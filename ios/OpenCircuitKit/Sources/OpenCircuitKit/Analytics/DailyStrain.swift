@@ -66,6 +66,15 @@ public enum DailyStrain {
 
         /// The score's band (WHOOP's published bands for the same 0…21 scale). nil when there's no score.
         public var band: Band? { strain.map(Band.init(strain:)) }
+
+        /// The heart rate strain starts counting at (`Strain.zone1FloorBPM`), or nil without a resting HR.
+        public var countsFromBPM: Int? {
+            restingHR.flatMap { Strain.zone1FloorBPM(maxHR: maxHR, restingHR: $0) }
+        }
+
+        /// Scored, but nothing has counted yet: every covered second sat below `countsFromBPM`.
+        /// (`Strain.trimpToStrain` returns exactly 0 only for a zero TRIMP; any time in zone 1 is > 0.)
+        public var nothingCountedYet: Bool { strain == 0 && countsFromBPM != nil }
     }
 
     /// WHOOP's published bands for the 0…21 strain scale: light below 10, moderate below 14,

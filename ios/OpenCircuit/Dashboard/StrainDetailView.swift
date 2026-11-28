@@ -26,7 +26,8 @@ struct StrainDetailView: View {
 
     static let bullets = [
         "Strain is how hard your heart has worked today, on a 0 to 21 scale. It adds up the time your "
-            + "heart rate spends in the upper zones of your heart-rate reserve, and harder zones count more.",
+            + "heart rate spends in the upper zones of your heart-rate reserve, and harder zones count more. "
+            + "Time below half your reserve doesn't count, so a quiet day can stay at 0.",
         "It starts again at midnight and only goes up through the day. There's no usual range here: a "
             + "running total would always look low next to whole past days.",
         "Light is under 10, moderate 10 to 14, high 14 to 18, and all out 18 or more.",
@@ -87,6 +88,13 @@ struct StrainDetailView: View {
                 if let fresh = StrainTileText.freshness(reading) {
                     Text(fresh).font(.caption).foregroundStyle(.secondary)
                 }
+                if let note = StrainTileText.zeroNote(reading) {
+                    Text(note)
+                        .font(.callout).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 4)
+                }
             } else {
                 Text(StrainTileText.status(reading))
                     .font(.callout).foregroundStyle(.secondary)
@@ -109,6 +117,9 @@ struct StrainDetailView: View {
                     LabeledContent("Resting heart rate", value: "\(rhr) bpm")
                     LabeledContent("Estimated maximum",
                                    value: "\(reading.maxHR) bpm" + (ageIsDefault ? " (default age)" : ""))
+                    if let floor = reading.countsFromBPM {
+                        LabeledContent("Starts counting at", value: "\(floor) bpm")
+                    }
                 }
                 if ageIsDefault { Text(Self.defaultAgeNote).font(.subheadline) }
             }

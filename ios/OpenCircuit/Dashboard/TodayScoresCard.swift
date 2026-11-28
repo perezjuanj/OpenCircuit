@@ -283,7 +283,9 @@ enum TodayScoresCopy {
     static func strainStatus(_ s: TodayScores.Strain) -> String {
         switch s {
         case .loading:                return " "
-        case let .scored(reading):    return reading.band.map { "\($0.label) · so far" } ?? " "
+        case let .scored(reading):
+            if reading.nothingCountedYet, let floor = reading.countsFromBPM { return "Starts at \(floor) bpm" }
+            return reading.band.map { "\($0.label) · so far" } ?? " "
         case .noHeartRate:            return "No HR yet"
         case let .needsMinutes(soFar): return "\(soFar) of \(DailyStrain.minCoveredSeconds / 60) min"
         case .needsRestingHR:         return "Needs resting HR"

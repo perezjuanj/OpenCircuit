@@ -541,7 +541,7 @@ private struct DemoTodayScoresStates: View {
                                           newestDataAt: now, now: now))
         }
         let a = TodayScores.build(night: night(daysAgo: 1, score: 81, stress: 40, asleep: 430),
-                                  strain: strain(1.2, minutes: 90), trendsLoaded: true, now: now)
+                                  strain: strain(0, minutes: 90), trendsLoaded: true, now: now)
         let b = TodayScores.build(night: night(daysAgo: 0, score: 0, stress: 0, asleep: 401),
                                   strain: strain(nil, minutes: 4), trendsLoaded: true, now: now)
         let c = TodayScores.build(night: night(daysAgo: 0, score: 52, stress: 0, asleep: 308),

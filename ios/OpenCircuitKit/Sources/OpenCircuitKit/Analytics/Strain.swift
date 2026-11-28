@@ -23,6 +23,15 @@ public struct Strain: Sendable {
         self.restingHR = restingHR
     }
 
+    /// The lowest whole bpm that lands in zone 1 (50 % of heart-rate reserve): every second below it
+    /// adds nothing to TRIMP, so a day spent under it scores 0.0. nil when maxHR ≤ restingHR.
+    /// Integer form of `zoneWeight`'s `pct >= 50`: (bpm − rest) × 2 ≥ reserve.
+    public static func zone1FloorBPM(maxHR: Int, restingHR: Int) -> Int? {
+        let reserve = maxHR - restingHR
+        guard reserve > 0 else { return nil }
+        return restingHR + (reserve + 1) / 2
+    }
+
     /// Edwards zone weight (1-5) for one BPM sample, 0 below zone 1.
     static func zoneWeight(bpm: Int, restingHR: Int, hrReserve: Double) -> Int {
         let pct = (Double(bpm) - Double(restingHR)) / hrReserve * 100.0
