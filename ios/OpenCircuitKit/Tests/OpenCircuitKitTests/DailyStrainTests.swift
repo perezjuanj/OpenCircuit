@@ -121,4 +121,42 @@ final class DailyStrainTests: XCTestCase {
         let r = DailyStrain.Reading(strain: 10.5, coveredSeconds: 3600, latestSampleAt: t0, maxHR: 190, restingHR: 60)
         XCTAssertEqual(r.gaugeFraction ?? -1, 0.5, accuracy: 1e-9)
     }
+
+    // MARK: Where strain starts counting (the 0.0 day)
+
+    func testZoneOneFloorIsTheFirstBPMThatScores() {
+        // Integer floor must agree with `zoneWeight`'s floating `pct >= 50` on both sides, odd and even reserves.
+        for rest in 35...90 {
+            for maxHR in (rest + 1)...210 {
+                let floor = try! XCTUnwrap(Strain.zone1FloorBPM(maxHR: maxHR, restingHR: rest))
+                let reserve = Double(maxHR - rest)
+                XCTAssertGreaterThanOrEqual(Strain.zoneWeight(bpm: floor, restingHR: rest, hrReserve: reserve), 1,
+                                            "rest \(rest) max \(maxHR)")
+                XCTAssertEqual(Strain.zoneWeight(bpm: floor - 1, restingHR: rest, hrReserve: reserve), 0,
+                               "rest \(rest) max \(maxHR)")
+            }
+        }
+        XCTAssertEqual(Strain.zone1FloorBPM(maxHR: 187, restingHR: 49), 118)
+        XCTAssertNil(Strain.zone1FloorBPM(maxHR: 60, restingHR: 60))
+    }
+
+    func testAQuietDayScoresZeroAndSaysWhereCountingStarts() {
+        // Ten hours of strap minutes at 117 bpm, one under the floor for rest 49 / max 187 (age 33).
+        let quiet = DailyStrain.reading(hr: points(117, count: 600, every: 60), window: window, age: 33, restingHR: 49)
+        XCTAssertEqual(quiet.strain, 0)
+        XCTAssertEqual(quiet.countsFromBPM, 118)
+        XCTAssertTrue(quiet.nothingCountedYet)
+
+        // One reading at the floor is enough to move it off zero.
+        let moved = DailyStrain.reading(hr: points(117, count: 600, every: 60) + points(118, count: 1, every: 60, offset: 36_000),
+                                        window: window, age: 33, restingHR: 49)
+        XCTAssertGreaterThan(try XCTUnwrap(moved.strain), 0)
+        XCTAssertFalse(moved.nothingCountedYet)
+    }
+
+    func testNoRestingHRHasNoFloorAndIsNotAZeroDay() {
+        let r = DailyStrain.reading(hr: points(70, count: 600, every: 60), window: window, age: 33, restingHR: nil)
+        XCTAssertNil(r.countsFromBPM)
+        XCTAssertFalse(r.nothingCountedYet)
+    }
 }

@@ -41,10 +41,23 @@ final class StrainTileTests: XCTestCase {
                        "Needs a resting heart rate first")
     }
 
+    func testZeroNoteOnlyOnAZeroDay() throws {
+        // rest 60, max 190: reserve 130 → counts from 125.
+        let note = try XCTUnwrap(StrainTileText.zeroNote(reading(0, covered: 30_000)))
+        XCTAssertTrue(note.contains("125 bpm"), note)
+        XCTAssertTrue(note.contains("half your heart-rate reserve"), note)
+        XCTAssertNil(StrainTileText.zeroNote(reading(0.04, covered: 30_000)), "anything counted: no note")
+        XCTAssertNil(StrainTileText.zeroNote(reading(nil, covered: 450)), "no score: the status explains it")
+        XCTAssertNil(StrainTileText.zeroNote(nil))
+        XCTAssertTrue(StrainInfoSheet.bullets[0].contains("a quiet day can stay at 0"))
+    }
+
     func testWordingNeverNamesADevice() {
         let states: [DailyStrain.Reading?] = [nil, reading(nil, covered: 0), reading(nil, covered: 450),
-                                              reading(nil, covered: 3600, rhr: nil), reading(19, covered: 9000)]
+                                              reading(nil, covered: 3600, rhr: nil), reading(19, covered: 9000),
+                                              reading(0, covered: 30_000)]
         let words = states.flatMap { [StrainTileText.status($0), StrainTileText.accessibilityLabel($0)] }
+            + states.compactMap(StrainTileText.zeroNote)
             + StrainInfoSheet.bullets
         for w in words {
             XCTAssertFalse(w.lowercased().contains("ring"), w)

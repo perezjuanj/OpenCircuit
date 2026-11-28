@@ -87,6 +87,17 @@ final class TodayScoresCopyTests: XCTestCase {
         XCTAssertEqual(TodayScoresCopy.strainValue(.loading), "—")
     }
 
+    func testAZeroStrainDaySaysWhereCountingStartsNotLight() {
+        // rest 54, max 185: reserve 131, half of it rounds up to 66 → 120 bpm.
+        let zero = reading(0, seconds: 30_000)
+        XCTAssertEqual(TodayScoresCopy.strainValue(.scored(zero)), "0.0")
+        XCTAssertEqual(TodayScoresCopy.strainStatus(.scored(zero)), "Starts at 120 bpm")
+        XCTAssertFalse(TodayScoresCopy.strainStatus(.scored(zero)).contains("Light"))
+        XCTAssertTrue(TodayScoresCopy.strainAccessibility(.scored(zero)).contains("starts at 120 beats per minute"))
+        // Anything above zero goes back to the band.
+        XCTAssertEqual(TodayScoresCopy.strainStatus(.scored(reading(0.04, seconds: 30_000))), "Light · so far")
+    }
+
     func testTheLabelsAndFooter() {
         XCTAssertEqual([TodayScoresCopy.sleepLabel, TodayScoresCopy.recoveryLabel, TodayScoresCopy.strainLabel],
                        ["SLEEP", "RECOVERY", "STRAIN"])
