@@ -108,12 +108,12 @@ public enum SleepEditedNightNotice {
         // into a small hole. Putting the span in a prepositional phrase makes the sentence agree for
         // both "1 minute" and "4h 1m" without branching on the number.
         if measuredAsleep < noMeasuredAsleep {
-            let head = "We kept the times you set. The ring wasn’t recording for any of this night, so all \(asserted) of the sleep above is your account, not a measurement."
+            let head = String(localized: "We kept the times you set. The ring wasn’t recording for any of this night, so all \(asserted) of the sleep above is your account, not a measurement.", bundle: .module)
             guard mirrorsSleepToHealth else { return head }
             return head + String(localized: " It all reaches Apple Health, marked there as entered by you.", bundle: .module)
         }
 
-        let head = "We kept the times you set. The ring recorded \(duration(measuredAsleep)) of the sleep above; for the other \(asserted) we have your account, not a measurement."
+        let head = String(localized: "We kept the times you set. The ring recorded \(duration(measuredAsleep)) of the sleep above; for the other \(asserted) we have your account, not a measurement.", bundle: .module)
         guard mirrorsSleepToHealth else { return head }
         return head + String(localized: " Both reach Apple Health; your part is marked there as entered by you.", bundle: .module)
     }

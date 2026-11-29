@@ -13,27 +13,49 @@
     "%@ awake" : {},
     "%@ bpm" : {},
     "%@ days old" : {},
-    "%@ is when the %@ started recording again, not when you settled — it recorded nothing for %@ before that. If you were already in bed, tap Edit to correct it." : {
+    "%@ h" : {},
+    "%@ h %@ m" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ is when the %2$@ started recording again, not when you settled — it recorded nothing for %3$@ before that. If you were already in bed, tap Edit to correct it."
+            "value" : "%1$@ h %2$@ m"
           }
         }
       }
     },
+    "%@ h %@ min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ h %2$@ min"
+          }
+        }
+      }
+    },
+    "%@ is when the ring started recording again, not when you settled — it recorded nothing for %@ before that. If you were already in bed, tap Edit to correct it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is when the ring started recording again, not when you settled — it recorded nothing for %2$@ before that. If you were already in bed, tap Edit to correct it."
+          }
+        }
+      }
+    },
+    "%@ is when the strap started recording again, not when you settled — it recorded nothing for %@ before that. If you were already in bed, tap Edit to correct it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is when the strap started recording again, not when you settled — it recorded nothing for %2$@ before that. If you were already in bed, tap Edit to correct it."
+          }
+        }
+      }
+    },
+    "%@ m" : {},
     "%@ min" : {},
-    "%@ min of this night's %@ min in-bed window holds no ring data" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ min of this night's %2$@ min in-bed window holds no ring data"
-          }
-        }
-      }
-    },
     "%@ of %@ goal" : {
       "localizations" : {
         "en" : {
@@ -140,6 +162,7 @@
       }
     },
     "%lld hours" : {
+      "comment" : "Duration",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -162,6 +185,7 @@
       }
     },
     "%lld minutes" : {
+      "comment" : "Duration",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -279,8 +303,20 @@
     "Time awake" : {},
     "Triple pulse" : {},
     "Very close" : {},
-    "Very still night — duration may read a little high. The %@ can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep." : {},
+    "Very still night — duration may read a little high. The ring can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep." : {},
+    "Very still night — duration may read a little high. The strap can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep." : {},
     "Vs your usual: " : {},
+    "We kept the times you set. The ring recorded %@ of the sleep above; for the other %@ we have your account, not a measurement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "We kept the times you set. The ring recorded %1$@ of the sleep above; for the other %2$@ we have your account, not a measurement."
+          }
+        }
+      }
+    },
+    "We kept the times you set. The ring wasn’t recording for any of this night, so all %@ of the sleep above is your account, not a measurement." : {},
     "Weighted average of the factors above. Missing factors are left out and the rest re-weighted." : {},
     "Working out today's recovery." : {},
     "Yoga" : {},
@@ -288,6 +324,9 @@
     "Your recent signals stood out" : {},
     "Zone %@" : {},
     "are" : {},
+    "bedtime" : {
+      "comment" : "A headache signal's name, lower-case, inserted into 'X drifted furthest from your usual range'"
+    },
     "breathing +" : {},
     "brpm" : {},
     "cycle phase" : {},

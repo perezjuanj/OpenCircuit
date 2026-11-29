@@ -195,7 +195,9 @@ public struct SleepScoreBreakdown: Equatable, Sendable {
     /// "6 h 52 m", "8 h", "14 m" — `short` renders minutes as "14 min" for the awake line.
     private static func duration(minutes: Int, short: Bool = false) -> String {
         let h = minutes / 60, m = minutes % 60
-        if h == 0 { return short ? String(localized: "\(String(m)) min", bundle: .module) : "\(m) m" }
-        return m == 0 ? "\(h) h" : "\(h) h \(m) \(short ? "min" : "m")"
+        if h == 0 { return short ? String(localized: "\(String(m)) min", bundle: .module) : String(localized: "\(String(m)) m", bundle: .module) }
+        if m == 0 { return String(localized: "\(String(h)) h", bundle: .module) }
+        return short ? String(localized: "\(String(h)) h \(String(m)) min", bundle: .module)
+                     : String(localized: "\(String(h)) h \(String(m)) m", bundle: .module)
     }
 }

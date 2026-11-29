@@ -1661,19 +1661,19 @@ struct ContentView: View {
         let ranADrain = !traces.isEmpty
         var detail: String
         if !ranADrain {
-            detail = "session replaced — no drain ran"
+            detail = "session replaced — no drain ran"   // i18n: machine (sync-outcome detail for the activity log)
         } else if pages > 0 || records > 0 || adopted > 0 {
-            detail = "synced from ring — \(records) epochs, \(pages) pages"
-            if adopted > 0 { detail += " (+\(adopted) adopted)" }
+            detail = "synced from ring — \(records) epochs, \(pages) pages"   // i18n: machine (sync-outcome detail for the activity log)
+            if adopted > 0 { detail += " (+\(adopted) adopted)" }   // i18n: machine (sync-outcome detail for the activity log)
         } else {
-            detail = "ring returned no history ("
+            detail = "ring returned no history ("   // i18n: machine (sync-outcome detail for the activity log)
                 + traces.map { "\($0.label)=\($0.outcome.rawValue)" }.joined(separator: " ") + ")"
         }
         if traces.contains(where: \.openedOntoLiveStream) {
-            detail += " — opened onto a live stream"
+            detail += " — opened onto a live stream"   // i18n: machine (sync-outcome detail for the activity log)
         }
         if let anomalies = session?.lastSyncAnomalies, !anomalies.isEmpty {
-            detail += " — anomaly: \(anomalies.map(\.rawValue).joined(separator: ", "))"
+            detail += " — anomaly: \(anomalies.map(\.rawValue).joined(separator: ", "))"   // i18n: machine (sync-outcome detail for the activity log)
         }
         let kind: TaskRecord.Kind = UIApplication.shared.applicationState == .active
             ? .foreground : .backgroundSync

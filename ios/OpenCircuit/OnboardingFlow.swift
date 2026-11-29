@@ -104,7 +104,10 @@ struct OnboardingFlow: Equatable {
         case .getStarted:
             return using + String(localized: " To switch, go to Profile ▸ Device.")
         case .setUpStrap:
-            return using + String(localized: " The \(pick.noun)'s setup at the end of this guide switches to the \(pick.noun); you can switch back in Profile ▸ Device.")
+            switch pick {
+            case .ringConn: return using + String(localized: " The ring's setup at the end of this guide switches to the ring; you can switch back in Profile ▸ Device.")
+            case .helioStrap: return using + String(localized: " The strap's setup at the end of this guide switches to the strap; you can switch back in Profile ▸ Device.")
+            }
         }
     }
 

@@ -137,7 +137,7 @@ struct WearableShortcuts {
         let result: WearableShortcutResult
         switch device.onDemandVibration {
         case .unsupported:
-            result = .init(dialog: "Your \(device.displayName) can't be made to vibrate from OpenCircuit.",
+            result = .init(dialog: String(localized: "Your \(device.displayName) can't be made to vibrate from OpenCircuit."),
                            outcome: "device can't vibrate")
         case .supported, .someModels:
             switch device {
@@ -163,11 +163,11 @@ struct WearableShortcuts {
         switch await reachRing(deadline: deadline) {
         case .ready(let ready): session = ready
         case .noMotor:
-            var dialog = "Your \(name) doesn't have a motor OpenCircuit can drive."
+            var dialog = String(localized: "Your \(name) doesn't have a motor OpenCircuit can drive.")
             if case .someModels(let only) = device.onDemandVibration { dialog += " Only \(only) has one." }
             return .init(dialog: dialog, outcome: "ring has no motor")
         case .unreachable(let why):
-            return .init(dialog: Self.sentence(why, name) + " It didn't vibrate.", outcome: "unreachable: \(why.label)")
+            return .init(dialog: Self.sentence(why, name) + String(localized: " It didn't vibrate."), outcome: "unreachable: \(why.label)")
         }
         for index in 0..<times {
             if index > 0 { await wait(Self.ringBuzzGap) }
@@ -178,7 +178,7 @@ struct WearableShortcuts {
                     await env.pause()
                     continue
                 }
-                let done = index > 0 ? " It vibrated \(index) of \(times) times first." : ""
+                let done = index > 0 ? String(localized: " It vibrated \(String(index)) of \(String(times)) times first.") : ""
                 return .init(dialog: Self.ringBlocked(session.lastVibrationBlock, name: name) + done,
                              outcome: "ring blocked: \(session.lastVibrationBlock?.rawValue ?? "unknown")")
             }
@@ -231,7 +231,7 @@ struct WearableShortcuts {
             return .init(dialog: Self.sentence(why, name) + String(localized: " It didn't vibrate."), outcome: "unreachable: \(why.label)")
         }
         guard session.capabilities.contains(.vibration) else {
-            return .init(dialog: "Your \(name) didn't report on this connection that it can buzz, so OpenCircuit sent nothing.",
+            return .init(dialog: String(localized: "Your \(name) didn't report on this connection that it can buzz, so OpenCircuit sent nothing."),
                          outcome: "buzz not offered")
         }
         for index in 0..<times {
@@ -247,7 +247,7 @@ struct WearableShortcuts {
             // the session's timer didn't run), send it now rather than return with the strap buzzing.
             if session.isFinding { session.stopFind() }
             if session.findPhase == .stopped(.linkLost) {
-                return .init(dialog: "The connection to your \(name) dropped mid-buzz. OpenCircuit sends the stop as soon as it reconnects.",
+                return .init(dialog: String(localized: "The connection to your \(name) dropped mid-buzz. OpenCircuit sends the stop as soon as it reconnects."),
                              outcome: "link dropped mid-buzz")
             }
             await wait(Self.stopMargin)
@@ -265,11 +265,11 @@ struct WearableShortcuts {
         if case .notStored(let alternative) = device.wakeAlarm {
             result = Self.storesNoAlarms(name, alternative: alternative)
         } else if !(0..<24).contains(hour) || !(0..<60).contains(minute) || !days.isValid {
-            result = .init(dialog: "That time isn't valid.", outcome: "invalid time")
+            result = .init(dialog: String(localized: "That time isn't valid."), outcome: "invalid time")
         } else {
             let time = StrapWakeAlarmTime(hour: UInt8(hour), minute: UInt8(minute), days: days)
             switch (device.wakeAlarm, device) {
-            case (.storedOnDevice, .helioStrap): result = await setOnStrap(time, name: name, noun: device.noun)
+            case (.storedOnDevice, .helioStrap): result = await setOnStrap(time, name: name)
             case (.appDriven, .ringConn): result = setOnRing(time, name: name)
             case (.notStored, _), (.storedOnDevice, .ringConn), (.appDriven, .helioStrap):
                 result = Self.storesNoAlarms(name, alternative: nil)   // not what today's descriptor says
@@ -286,7 +286,7 @@ struct WearableShortcuts {
         let result: WearableShortcutResult
         switch (device.wakeAlarm, device) {
         case (.notStored, _), (.storedOnDevice, .ringConn), (.appDriven, .helioStrap):
-            result = .init(dialog: "Your \(name) doesn't store alarms on itself, so there's nothing to clear.",
+            result = .init(dialog: String(localized: "Your \(name) doesn't store alarms on itself, so there's nothing to clear."),
                            outcome: "device stores no alarms")
         case (.storedOnDevice, .helioStrap):
             result = await clearOnStrap(name: name)
@@ -304,10 +304,10 @@ struct WearableShortcuts {
     private func ringAlarmRefusal(_ name: String) -> WearableShortcutResult? {
         guard env.ringSaved() else { return Self.noDevice(name, outcome: "no saved ring") }
         guard let generation = env.ringGeneration(), generation != .unknown else {
-            return .init(dialog: "OpenCircuit doesn't know your \(name)'s model yet. Open the app with the ring connected once, then try again.", outcome: "ring model unknown")
+            return .init(dialog: String(localized: "OpenCircuit doesn't know your \(name)'s model yet. Open the app with the ring connected once, then try again."), outcome: "ring model unknown")
         }
         guard RingVibration.isSupported(generation) else {
-            return .init(dialog: "Your \(name) (\(generation.rawValue)) doesn't have a motor OpenCircuit can drive, so it can't have a wake-up alarm. Only the RingConn Gen 3 has one.", outcome: "ring has no motor")
+            return .init(dialog: String(localized: "Your \(name) (\(generation.rawValue)) doesn't have a motor OpenCircuit can drive, so it can't have a wake-up alarm. Only the RingConn Gen 3 has one."), outcome: "ring has no motor")
         }
         return nil
     }
@@ -329,7 +329,7 @@ struct WearableShortcuts {
                                                                                           after: env.now(), calendar: .current)
             : sameSchedule && controller.oneShotOccurrence == nil && current.weekdays == time.days.ringWeekdays
         if alreadySet {
-            return .init(dialog: "Your \(name)'s wake-up alarm is already set for \(when). Nothing changed.", outcome: "already set")
+            return .init(dialog: String(localized: "Your \(name)'s wake-up alarm is already set for \(when). Nothing changed."), outcome: "already set")
         }
         let stored = controller.setFromShortcut(hour: hour, minute: minute, weekdays: time.days.ringWeekdays, once: once,
                                                 now: env.now())
@@ -339,7 +339,7 @@ struct WearableShortcuts {
         let backup = stored.alarm.backupNotification
             ? String(localized: "The backup notification is on.")
             : String(localized: "The backup notification is off, so nothing else goes off if the buzz is missed. Turn it on in OpenCircuit: Profile ▸ Device Info ▸ Vibration & alarm.")
-        return .init(dialog: "Set OpenCircuit's wake-up alarm for your \(name): \(when). The app buzzes the ring; nothing is stored on the ring, so the buzz can be up to 15 minutes late, or missed if the ring isn't connected then. " + backup, outcome: "set")
+        return .init(dialog: String(localized: "Set OpenCircuit's wake-up alarm for your \(name): \(when). The app buzzes the ring; nothing is stored on the ring, so the buzz can be up to 15 minutes late, or missed if the ring isn't connected then. ") + backup, outcome: "set")
     }
 
     /// Turns the ring's wake-up alarm off only while it still holds what Shortcuts last set (52c's rule).
@@ -347,22 +347,22 @@ struct WearableShortcuts {
         if let refusal = ringAlarmRefusal(name) { return refusal }
         let store = env.ringShortcutStore
         guard let record = store.record else {
-            return .init(dialog: "There's no wake-up alarm from Shortcuts for your \(name). An alarm you set in the app is never touched.", outcome: "nothing to clear")
+            return .init(dialog: String(localized: "There's no wake-up alarm from Shortcuts for your \(name). An alarm you set in the app is never touched."), outcome: "nothing to clear")
         }
         let controller = env.ringAlarm()
         let alarm = controller.alarm
         store.record = nil
         guard alarm.isEnabled else {
-            return .init(dialog: "The wake-up alarm Shortcuts set for your \(name) is already off.", outcome: "already off")
+            return .init(dialog: String(localized: "The wake-up alarm Shortcuts set for your \(name) is already off."), outcome: "already off")
         }
         guard record.matches(alarm, oneShot: controller.oneShotOccurrence) else {
-            return .init(dialog: "The wake-up alarm for your \(name) was changed in OpenCircuit since Shortcuts set it, so it was left as it is.", outcome: "changed in the app; left alone")
+            return .init(dialog: String(localized: "The wake-up alarm for your \(name) was changed in OpenCircuit since Shortcuts set it, so it was left as it is."), outcome: "changed in the app; left alone")
         }
         controller.turnOff()
-        return .init(dialog: "Turned off the wake-up alarm Shortcuts set for your \(name).", outcome: "cleared")
+        return .init(dialog: String(localized: "Turned off the wake-up alarm Shortcuts set for your \(name)."), outcome: "cleared")
     }
 
-    private func setOnStrap(_ time: StrapWakeAlarmTime, name: String, noun: String) async -> WearableShortcutResult {
+    private func setOnStrap(_ time: StrapWakeAlarmTime, name: String) async -> WearableShortcutResult {
         guard env.savedStrapID() != nil else { return Self.noStrap(name) }
         // Decision 52b: the request is persisted FIRST, so a strap out of range, an expiry or a link
         // drop leaves it for the next connection (`StrapWakeAlarmApplier.attach`).
@@ -372,36 +372,36 @@ struct WearableShortcuts {
         helioLog.notice("shortcuts: wake alarm \(when, privacy: .private) saved; applying")
         switch await apply(request, name: name) {
         case .done(.set):
-            return .init(dialog: "Set a wake alarm on your \(name) for \(when). It goes off on the \(noun) itself, even with your phone away.",
+            return .init(dialog: String(localized: "Set a wake alarm on your \(name) for \(when). It goes off on the strap itself, even with your phone away."),
                          outcome: "set")
         case .done(.noWrite(.alreadySet)):
-            return .init(dialog: "Your \(name) already has a wake alarm for \(when). Nothing changed.", outcome: "already set")
+            return .init(dialog: String(localized: "Your \(name) already has a wake alarm for \(when). Nothing changed."), outcome: "already set")
         case .done(.refused(.noFreeSlot)):
-            return .init(dialog: "Not set: your \(name) already has 10 alarms. Delete one on its Alarms screen in OpenCircuit, then run this again.",
+            return .init(dialog: String(localized: "Not set: your \(name) already has 10 alarms. Delete one on its Alarms screen in OpenCircuit, then run this again."),
                          outcome: "no free slot")
         case .done(.writeFailed):
-            return .init(dialog: "Your \(name) didn't accept the alarm. OpenCircuit kept the request and will try again the next time it connects.",
+            return .init(dialog: String(localized: "Your \(name) didn't accept the alarm. OpenCircuit kept the request and will try again the next time it connects."),
                          outcome: "write failed; pending")
         case .done(.cleared):
             // Decision 52f: the person's own alarm already holds this setting; the managed one went.
-            return .init(dialog: "Your \(name) already has its own alarm for \(when), so OpenCircuit removed the one it had set. Only yours will go off.",
+            return .init(dialog: String(localized: "Your \(name) already has its own alarm for \(when), so OpenCircuit removed the one it had set. Only yours will go off."),
                          outcome: "already on the strap; managed slot cleared")
         case .done(.noWrite(.expired)):
-            return .init(dialog: "Not set: \(when) passed before your \(name) could be reached.", outcome: "expired; dropped")
+            return .init(dialog: String(localized: "Not set: \(when) passed before your \(name) could be reached."), outcome: "expired; dropped")
         case .done(.notConfirmed):
             // Review-261b U-A: finished, never re-added at a later connection.
-            return .init(dialog: "Your \(name) took the alarm, but OpenCircuit couldn't confirm it when it read the alarms back, so it won't add it again. Check the strap's alarms in OpenCircuit.",
+            return .init(dialog: String(localized: "Your \(name) took the alarm, but OpenCircuit couldn't confirm it when it read the alarms back, so it won't add it again. Check the strap's alarms in OpenCircuit."),
                          outcome: "not confirmed; not added again")
         case .done(.noWrite(.otherStrap)):
-            return .init(dialog: "A different \(name) is connected now, so the request was dropped. Run it again to set it on this one.",
+            return .init(dialog: String(localized: "A different \(name) is connected now, so the request was dropped. Run it again to set it on this one."),
                          outcome: "other strap; dropped")
         case .done(.noWrite):
-            return .init(dialog: "Your \(name) didn't confirm the alarm. Check the strap's alarms in OpenCircuit.",
+            return .init(dialog: String(localized: "Your \(name) didn't confirm the alarm. Check the strap's alarms in OpenCircuit."),
                          outcome: "not confirmed")
         case .kept(let why, let label):
-            return .init(dialog: "Saved. \(why) The alarm will be set the next time it connects.", outcome: "pending: \(label)")
+            return .init(dialog: String(localized: "Saved. \(why) The alarm will be set the next time it connects."), outcome: "pending: \(label)")
         case .superseded:
-            return .init(dialog: "A newer wake alarm request replaced this one.", outcome: "superseded")
+            return .init(dialog: String(localized: "A newer wake alarm request replaced this one."), outcome: "superseded")
         }
     }
 
@@ -416,30 +416,30 @@ struct WearableShortcuts {
             // strap is withdrawn instead.
             if case .set? = state.pending?.kind {
                 env.store.pending = nil
-                return .init(dialog: "Cancelled the wake alarm that was waiting to be set on your \(name).",
+                return .init(dialog: String(localized: "Cancelled the wake alarm that was waiting to be set on your \(name)."),
                              outcome: "cancelled pending set")
             }
             if state.pending != nil { env.store.pending = nil }
-            return .init(dialog: "There's no wake alarm from Shortcuts on your \(name). Alarms you made yourself are never touched.",
+            return .init(dialog: String(localized: "There's no wake alarm from Shortcuts on your \(name). Alarms you made yourself are never touched."),
                          outcome: "nothing to clear")
         }
         let request = StrapWakeAlarmRequest(.clear, strapID: strapID, madeAt: env.now())
         env.store.pending = request
         switch await apply(request, name: name) {
         case .done(.cleared):
-            return .init(dialog: "Removed the wake alarm OpenCircuit set on your \(name).", outcome: "cleared")
+            return .init(dialog: String(localized: "Removed the wake alarm OpenCircuit set on your \(name)."), outcome: "cleared")
         case .done(.noWrite(.changedOnStrap)):
-            return .init(dialog: "The wake alarm OpenCircuit set on your \(name) was changed or removed since, so it was left as it is.",
+            return .init(dialog: String(localized: "The wake alarm OpenCircuit set on your \(name) was changed or removed since, so it was left as it is."),
                          outcome: "changed on strap; left alone")
         case .done(.noWrite):
-            return .init(dialog: "There's no wake alarm from Shortcuts on your \(name).", outcome: "nothing to clear")
+            return .init(dialog: String(localized: "There's no wake alarm from Shortcuts on your \(name)."), outcome: "nothing to clear")
         case .done(.writeFailed), .done(.notConfirmed), .done(.set), .done(.refused):
-            return .init(dialog: "Your \(name) didn't confirm removing the alarm. OpenCircuit kept the request and will try again the next time it connects.",
+            return .init(dialog: String(localized: "Your \(name) didn't confirm removing the alarm. OpenCircuit kept the request and will try again the next time it connects."),
                          outcome: "not confirmed; pending")
         case .kept(let why, let label):
-            return .init(dialog: "Saved. \(why) The alarm will be removed the next time it connects.", outcome: "pending: \(label)")
+            return .init(dialog: String(localized: "Saved. \(why) The alarm will be removed the next time it connects."), outcome: "pending: \(label)")
         case .superseded:
-            return .init(dialog: "A newer wake alarm request replaced this one.", outcome: "superseded")
+            return .init(dialog: String(localized: "A newer wake alarm request replaced this one."), outcome: "superseded")
         }
     }
 
@@ -467,15 +467,15 @@ struct WearableShortcuts {
             if let outcome = env.applier.outcome(for: request.id) { return .done(outcome) }
             if env.store.pending?.id != request.id { return .superseded }
             guard session.isLinkConnected else {
-                return .kept(why: String(localized: "The connection to your \(name) dropped before it confirmed."), label: "link dropped")
+                return .kept(why: String(localized: "The connection to your \(name) dropped before it confirmed."), label: "link dropped")   // i18n: machine (outcome label for the breadcrumb)
             }
             if !env.applier.isWriting(request.id) {
                 switch env.applier.applyPending(on: session) {
                 case .clockNotSet:
                     return .kept(why: String(localized: "Your \(name) didn't confirm its clock on this connection, so its alarms can't be changed now."),
-                                 label: "clock not set")
+                                 label: "clock not set")   // i18n: machine (outcome label for the breadcrumb)
                 case .alarmsUnavailable:
-                    return .kept(why: String(localized: "Your \(name)'s alarms couldn't be read on this connection."), label: "alarms unavailable")
+                    return .kept(why: String(localized: "Your \(name)'s alarms couldn't be read on this connection."), label: "alarms unavailable")   // i18n: machine (outcome label for the breadcrumb)
                 case .finished, .nothingPending:
                     continue   // the outcome (or the newer request) is checked at the top
                 case .writing, .reading, .busy:
@@ -486,7 +486,7 @@ struct WearableShortcuts {
                 return .kept(why: String(localized: "iOS ended the action before your \(name) confirmed."), label: "cancelled")
             }
             if env.now() >= deadline {
-                return .kept(why: String(localized: "Your \(name) didn't confirm in time."), label: "write timed out")
+                return .kept(why: String(localized: "Your \(name) didn't confirm in time."), label: "write timed out")   // i18n: machine (outcome label for the breadcrumb)
             }
             await env.pause()
         }
@@ -509,15 +509,15 @@ struct WearableShortcuts {
 
         var label: String {
             switch self {
-            case .timedOut: return "timed out"
-            case .notConnecting: return "no connection"
+            case .timedOut: return "timed out"   // i18n: machine (outcome label for the breadcrumb)
+            case .notConnecting: return "no connection"   // i18n: machine (outcome label for the breadcrumb)
             case .busy: return "busy"
-            case .keyNeeded: return "key needed"
-            case .keyRejected: return "key rejected"
+            case .keyNeeded: return "key needed"   // i18n: machine (outcome label for the breadcrumb)
+            case .keyRejected: return "key rejected"   // i18n: machine (outcome label for the breadcrumb)
             case .unsupported: return "unsupported"
             case .cancelled: return "cancelled"
             case .syncing: return "syncing"
-            case .modelUnknown: return "model unknown"
+            case .modelUnknown: return "model unknown"   // i18n: machine (outcome label for the breadcrumb)
             }
         }
     }
@@ -640,15 +640,17 @@ struct WearableShortcuts {
     /// "7:00 AM, once", in the phone's locale.
     static func describe(_ time: StrapWakeAlarmTime, now: Date, calendar: Calendar = .current) -> String {
         let date = calendar.date(bySettingHour: Int(time.hour), minute: Int(time.minute), second: 0, of: now) ?? now
-        let repeats: String
+        let clock = date.formatted(date: .omitted, time: .shortened)
+        // Whole phrases, so a translation can order the time and the repeat its own way (#397).
         switch time.days {
-        case .once: repeats = "once"
-        case .everyDay: repeats = "every day"
-        case .weekdays: repeats = "on weekdays"
-        case .weekend: repeats = "on weekends"
-        default: repeats = "on " + HelioAlarmsView.daysText(time.days)
+        case .once: return String(localized: "\(clock), once", comment: "Wake alarm: time, then how often")
+        case .everyDay: return String(localized: "\(clock), every day", comment: "Wake alarm: time, then how often")
+        case .weekdays: return String(localized: "\(clock), on weekdays", comment: "Wake alarm: time, then how often")
+        case .weekend: return String(localized: "\(clock), on weekends", comment: "Wake alarm: time, then how often")
+        default:
+            return String(localized: "\(clock), on \(HelioAlarmsView.daysText(time.days))",
+                          comment: "Wake alarm: time, then the days it repeats on (a list of day names)")
         }
-        return "\(date.formatted(date: .omitted, time: .shortened)), \(repeats)"
     }
 
     /// The outcome is public; nothing here carries a time of day (that is logged `.private`).

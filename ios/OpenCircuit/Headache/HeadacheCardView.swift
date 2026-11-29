@@ -508,7 +508,7 @@ struct HeadacheImportControl: View {
                 } else {
                     Text(oneTimePrompt
                          ? String(localized: "Already log headaches in Apple Health? Bring them across so they're all in one place.")
-                         : "Bring headaches you logged in Apple Health into this log.")
+                         : String(localized: "Bring headaches you logged in Apple Health into this log."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
 

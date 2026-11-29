@@ -9,9 +9,11 @@ import ZeppKit
 extension ActiveDeviceChoice {
     /// The short noun: "your ring", "the strap".
     var noun: String {
+        // Only ever joined into a list of every device ("ring or strap"); a sentence about ONE device
+        // spells that device out in full (#397, so a translation can decline the noun).
         switch self {
-        case .ringConn: return "ring"
-        case .helioStrap: return "strap"
+        case .ringConn: return String(localized: "ring", comment: "Device noun, joined into a list of devices: 'your ring or strap'")
+        case .helioStrap: return String(localized: "strap", comment: "Device noun, joined into a list of devices: 'your ring or strap'")
         }
     }
 
@@ -55,7 +57,7 @@ extension ActiveDeviceChoice {
     var makers: [String] {
         switch self {
         case .ringConn: return ["RingConn", "JZ_Tech"]
-        case .helioStrap: return ["Amazfit", "Zepp Health"]
+        case .helioStrap: return ["Amazfit", "Zepp Health"]   // i18n: machine (maker and trademark names)
         }
     }
 
@@ -63,7 +65,7 @@ extension ActiveDeviceChoice {
     var trademarks: [String] {
         switch self {
         case .ringConn: return ["RingConn"]
-        case .helioStrap: return ["Amazfit", "Helio", "Zepp"]
+        case .helioStrap: return ["Amazfit", "Helio", "Zepp"]   // i18n: machine (maker and trademark names)
         }
     }
 
@@ -178,17 +180,26 @@ enum SharedScreenCopy {
     /// Background Activity, when iOS limits Background App Refresh. Both devices sync on the app's
     /// background wakes, each only while chosen (docs/BACKGROUND_SYNC.md; B.5 is the strap).
     static func backgroundRefreshLimited(_ device: ActiveDeviceChoice) -> String {
-        String(localized: "iOS is limiting background activity. Turn on Settings ▸ General ▸ Background App Refresh so the \(device.noun) can sync while the app is closed.")
+        switch device {
+        case .ringConn: return String(localized: "iOS is limiting background activity. Turn on Settings ▸ General ▸ Background App Refresh so the ring can sync while the app is closed.")
+        case .helioStrap: return String(localized: "iOS is limiting background activity. Turn on Settings ▸ General ▸ Background App Refresh so the strap can sync while the app is closed.")
+        }
     }
 
     /// Data Export, "One night", with no night stored yet: syncing the device in use fills it.
     static func exportNoNights(_ device: ActiveDeviceChoice) -> String {
-        String(localized: "No recorded nights yet — sync your \(device.noun) first.")
+        switch device {
+        case .ringConn: return String(localized: "No recorded nights yet — sync your ring first.")
+        case .helioStrap: return String(localized: "No recorded nights yet — sync your strap first.")
+        }
     }
 
     /// Data Export, "New only", with no night stored yet.
     static func exportNoSessions(_ device: ActiveDeviceChoice) -> String {
-        String(localized: "No sleep sessions recorded yet — sync your \(device.noun) first.")
+        switch device {
+        case .ringConn: return String(localized: "No sleep sessions recorded yet — sync your ring first.")
+        case .helioStrap: return String(localized: "No sleep sessions recorded yet — sync your strap first.")
+        }
     }
 
     /// Data Export: what a file holds. The rows are every device's (see `ProfileDeviceCopy.exportNote`),
@@ -217,7 +228,8 @@ enum SharedScreenCopy {
 /// Copy composed over every device, so a new case joins it with no edit here.
 enum DeviceCopy {
     /// "A", "A or B", "A, B or C" (no serial comma, like the rest of the app's copy).
-    static func list(_ items: [String], _ conjunction: String = "or") -> String {
+    static func list(_ items: [String],
+                     _ conjunction: String = String(localized: "or", comment: "Joins the last two items of a list: 'ring or strap'")) -> String {
         switch items.count {
         case 0: return ""
         case 1: return items[0]
@@ -251,7 +263,7 @@ enum DeviceCopy {
         let marks = all.flatMap(\.trademarks).map { "\"\($0)\"" }
         let markVerb = marks.count == 1 ? String(localized: "is a trademark of its respective owner")
                                         : String(localized: "are trademarks of their respective owners")
-        return String(localized: "OpenCircuit is an independent, local-first app compatible with \(list(all.map(\.compatibilityPhrase), "and")). It is not affiliated with, authorized, or endorsed by \(list(all.flatMap(\.makers))); \(list(marks, "and")) \(markVerb).")
+        return String(localized: "OpenCircuit is an independent, local-first app compatible with \(list(all.map(\.compatibilityPhrase), String(localized: "and", comment: "Joins the last two items of a list"))). It is not affiliated with, authorized, or endorsed by \(list(all.flatMap(\.makers))); \(list(marks, String(localized: "and", comment: "Joins the last two items of a list"))) \(markVerb).")
     }
 
     /// The disclaimer's second half.
@@ -274,7 +286,10 @@ enum DeviceCopy {
 enum ProfileDeviceCopy {
     /// Apple Health, connected.
     static func healthWriting(_ device: ActiveDeviceChoice) -> String {
-        String(localized: "OpenCircuit is writing your \(device.noun)'s metrics into Apple Health.")
+        switch device {
+        case .ringConn: return String(localized: "OpenCircuit is writing your ring's metrics into Apple Health.")
+        case .helioStrap: return String(localized: "OpenCircuit is writing your strap's metrics into Apple Health.")
+        }
     }
 
     /// Apple Health, not connected yet.
@@ -282,7 +297,10 @@ enum ProfileDeviceCopy {
 
     /// Sleep Focus: the Focus-off run syncs the chosen device (`SleepFocusSyncFilter`).
     static func sleepFocusNote(_ device: ActiveDeviceChoice) -> String {
-        String(localized: "Add OpenCircuit to your Sleep Focus once, and turning that Focus off will trigger a \(device.noun) history sync alongside the existing automatic syncs.")
+        switch device {
+        case .ringConn: return String(localized: "Add OpenCircuit to your Sleep Focus once, and turning that Focus off will trigger a ring history sync alongside the existing automatic syncs.")
+        case .helioStrap: return String(localized: "Add OpenCircuit to your Sleep Focus once, and turning that Focus off will trigger a strap history sync alongside the existing automatic syncs.")
+        }
     }
 
     /// Reminders' footer.
@@ -293,7 +311,7 @@ enum ProfileDeviceCopy {
 
     /// Data export: the export reads every device's stored rows (no device predicate in
     /// `LocalStore.samplesDescriptor`, `stepSamplesDescriptor` or `sleepSummaries`).
-    static let exportNote = "Export all stored wearable data (HR, SpO₂, sleep, steps) as CSV or JSON for your own analysis. Data stays on your device unless you share it."
+    static let exportNote = String(localized: "Export all stored wearable data (HR, SpO₂, sleep, steps) as CSV or JSON for your own analysis. Data stays on your device unless you share it.")
 
     /// The medical disclaimer under Health alerts (`UserProfileSettingsView.medicalDisclaimer`). Both
     /// devices' syncs run the alert pass (decision 37).

@@ -77,7 +77,7 @@ enum TodayTileID: String, CaseIterable, Identifiable, Hashable {
         case .respiratoryRate: return String(localized: "respiratory rate")
         case .skinTemp:        return String(localized: "skin temperature")
         case .steps:           return String(localized: "steps")
-        case .stress:          return "stress"
+        case .stress:          return String(localized: "stress", comment: "Tile name VoiceOver reads inside 'Show %@' / 'Hide %@'")
         case .pai:             return String(localized: "PAI")
         }
     }

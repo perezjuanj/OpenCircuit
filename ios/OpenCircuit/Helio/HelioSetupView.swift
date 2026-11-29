@@ -169,7 +169,7 @@ struct HelioSetupView: View {
     /// The three blocks of this screen, also onboarding's strap sheet, so the two can't drift apart.
     static var whatYouGet: [String] {
         [
-            "Heart rate, HRV, steps, sleep stages, SpO₂, respiratory rate and skin temperature from the strap's own history, saved on this phone and written to Apple Health.",
+            String(localized: "Heart rate, HRV, steps, sleep stages, SpO₂, respiratory rate and skin temperature from the strap's own history, saved on this phone and written to Apple Health."),
             String(localized: "The strap's HRV is labelled RMSSD, like the ring's, based on Amazfit's statement that its devices measure HRV as RMSSD. Apple Health files it under its only HRV type (SDNN)."),
             String(localized: "Stress and PAI are shown in the app only. Apple Health has no type for them."),
             String(localized: "Find My Strap, a short buzz, and the strap's alarms."),
@@ -183,7 +183,7 @@ struct HelioSetupView: View {
     static let reinstallNote = String(localized: "OpenCircuit's own history lives on this phone and is removed if you delete the app. What was already written to Apple Health stays there.")
     static let firmwareNote = String(localized: "Firmware updates for the strap are done in the Zepp app. OpenCircuit doesn't update firmware.")
     static let iPhoneOnlyNote = String(localized: "OpenCircuit is iPhone only.")
-    static let keyStorageNote = "Stored in this phone's Keychain only. It's never shown again, logged or exported."
+    static let keyStorageNote = String(localized: "Stored in this phone's Keychain only. It's never shown again, logged or exported.")
 
     /// The computer route (`docs/HELIO_KEY_EXTRACTION.md` Methods 1–2), for accounts the sign-in can't
     /// use (Google/Apple/other sign-in) or when Zepp's sign-in breaks. Kept last and small: the button

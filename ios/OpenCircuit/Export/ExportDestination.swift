@@ -118,14 +118,14 @@ enum ExportDestination {
         guard hasChosenFolder else { return .temporaryFile(url: temp, reason: nil) }
         guard let folder = resolveFolder() else {
             return .temporaryFile(url: temp,
-                                  reason: "That saved folder is no longer reachable, so the export was prepared for sharing instead.")
+                                  reason: String(localized: "That saved folder is no longer reachable, so the export was prepared for sharing instead."))
         }
 
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
         guard scoped else {
             return .temporaryFile(url: temp,
-                                  reason: "OpenCircuit no longer has permission to write to \(folder.lastPathComponent). Pick the folder again, or share the file from here.")
+                                  reason: String(localized: "OpenCircuit no longer has permission to write to \(folder.lastPathComponent). Pick the folder again, or share the file from here."))
         }
 
         do {
@@ -133,7 +133,7 @@ enum ExportDestination {
             return .savedToFolder(url: target, folderName: folder.lastPathComponent)
         } catch {
             return .temporaryFile(url: temp,
-                                  reason: "Couldn't write to \(folder.lastPathComponent) (\(error.localizedDescription)); the export was prepared for sharing instead.")
+                                  reason: String(localized: "Couldn't write to \(folder.lastPathComponent) (\(error.localizedDescription)); the export was prepared for sharing instead."))
         }
     }
 

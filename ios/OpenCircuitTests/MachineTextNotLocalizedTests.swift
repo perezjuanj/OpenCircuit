@@ -38,7 +38,7 @@ final class MachineTextNotLocalizedTests: XCTestCase {
         let metrics = [MetricRecord(date: t0, source: "hr", detail: "stored=3")]
         let utc = TimeZone(identifier: "UTC")!
         let lines = CatalogLookupMarker.run {
-            ActivityLogExport.lines(periodLabel: "7d", records: records, metricRecords: metrics, now: t0, timeZone: utc)
+            ActivityLogExport.machineLines(periodLabel: "7d", records: records, metricRecords: metrics, now: t0, timeZone: utc)
         }
         XCTAssertFalse(lines.contains(where: CatalogLookupMarker.isMarked), lines.joined(separator: "\n"))
         XCTAssertEqual(lines[0], "=== OpenCircuit activity log (7d) ===")

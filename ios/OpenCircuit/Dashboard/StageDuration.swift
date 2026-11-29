@@ -6,7 +6,7 @@ import SwiftUI
 enum StageDuration {
     static func label(minutes: Int) -> String {
         let m = max(minutes, 0)
-        return m >= 60 ? String(localized: "\(String(m / 60))h \(String(m % 60))m") : "\(m)m"
+        return m >= 60 ? String(localized: "\(String(m / 60))h \(String(m % 60))m") : String(localized: "\(String(m))m")
     }
 
     /// What VoiceOver speaks for the same value.

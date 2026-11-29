@@ -73,8 +73,8 @@ struct TodayTile: Identifiable {
         if isNightly {
             return d >= today ? String(localized: "last night") : String(localized: "night to \(d.formatted(.dateTime.weekday(.abbreviated).day()))")
         }
-        if d == today { return "today" }
-        if d == yesterday { return "yesterday" }
+        if d == today { return String(localized: "today") }
+        if d == yesterday { return String(localized: "yesterday") }
         return String(localized: "as of \(d.formatted(.dateTime.weekday(.abbreviated).day()))")
     }
 
@@ -140,13 +140,16 @@ struct TodayTile: Identifiable {
         if let trend = statedTrend, let direction = trend.direction, let d = trend.delta, let r = trend.usualRange {
             let who = valueDate != trend.latest.date ? String(localized: "Yesterday was \(format(trend.latest.value)) \(spokenUnit),")
                 : trendIsYesterday ? String(localized: "Yesterday was") : String(localized: "That's")
-            let where_: String
+            // A whole sentence per direction, so a translation can place the verb (#397).
+            let (low, high, delta) = (format(r.lowerBound), format(r.upperBound), formatDelta(d))
             switch direction {
-            case .above:  where_ = "above"
-            case .within: where_ = "within"
-            case .below:  where_ = "below"
+            case .above:
+                parts.append(String(localized: "\(who) above your usual range of \(low) to \(high) \(spokenUnit), \(delta) versus your average"))
+            case .within:
+                parts.append(String(localized: "\(who) within your usual range of \(low) to \(high) \(spokenUnit), \(delta) versus your average"))
+            case .below:
+                parts.append(String(localized: "\(who) below your usual range of \(low) to \(high) \(spokenUnit), \(delta) versus your average"))
             }
-            parts.append(String(localized: "\(who) \(where_) your usual range of \(format(r.lowerBound)) to \(format(r.upperBound)) \(spokenUnit), \(formatDelta(d)) versus your average"))
         } else if let r = trend?.usualRange {
             // A usual range, but no verdict to state about the headline (steps, yesterday missing).
             parts.append(String(localized: "Your usual range is \(format(r.lowerBound)) to \(format(r.upperBound)) \(spokenUnit)"))
@@ -272,7 +275,7 @@ enum TodayTiles {
             let pts = series(\.skinTempC).map {
                 BaselineTrend.Point(date: $0.date, value: tempUnit.convert(fromCelsius: $0.value))
             }
-            return nightly(String(localized: "Skin temp"), "overnight", .thermometer, Theme.temp, tempUnit.symbol,
+            return nightly(String(localized: "Skin temp"), String(localized: "overnight"), .thermometer, Theme.temp, tempUnit.symbol,
                            spokenUnit: tempUnit == .fahrenheit ? String(localized: "degrees Fahrenheit") : String(localized: "degrees Celsius"),
                            pts: pts, floor: tempUnit.convertDelta(fromCelsius: 0.3),
                            format: oneDecimal, formatDelta: signedOne)

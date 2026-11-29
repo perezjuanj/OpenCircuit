@@ -841,7 +841,8 @@ public enum HeadacheSignsNotifications {
         case .restingHRDeviation:     return String(localized: "resting heart rate", bundle: .module)
         case .sleepFragmentation:     return String(localized: "time awake in bed", bundle: .module)
         case .sleepDurationDeviation: return String(localized: "sleep duration", bundle: .module)
-        case .scheduleShift:          return "bedtime"
+        case .scheduleShift:          return String(localized: "bedtime", bundle: .module,
+                                                            comment: "A headache signal's name, lower-case, inserted into 'X drifted furthest from your usual range'")
         case .skinTempDeviation:      return String(localized: "skin temperature", bundle: .module)
         case .perimenstrual:          return String(localized: "cycle phase", bundle: .module)
         }

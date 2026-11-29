@@ -156,7 +156,7 @@ def text_without_interp(lit):
 
 LABEL_OK = re.compile(
     r'^(title|subtitle|message|detail|details|text|label|caption|body|footer|header|hint|note|'
-    r'explanation|summary|description|headline|status|placeholder|unit|line|blurb|why|what|'
+    r'explanation|summary|description|headline|status|dialog|method|reason|why|failureReason|placeholder|unit|line|blurb|why|what|'
     r'tip|action|actionTitle|buttonTitle|heading|lead|primary|secondary|value|valueText|prefix|suffix|'
     r'empty|emptyText|emptyMessage|accessibility|spoken|short|long|question|answer|warning|error|info|'
     r'confirm|cancel|subheadline|badge|chip|pill|tag|kicker|eyebrow|sub|copy|statusText|name|displayName)$'
@@ -176,7 +176,7 @@ LINE_DENY = re.compile(r'Logger|\blog\.|logger\.|\bprint\(|breadcrumb|Breadcrumb
                        r'\.error\(|\.warning\(|\.fault\(|\.trace\(|Log\.|DisplayRepresentation|'
                        r'TypeDisplayRepresentation|caseDisplayRepresentations')
 POS_ONLY = None
-FUNC_DENY = re.compile(r'(?i)machine|drainSummary|breadcrumb|^log|Log$|diagnostic|trace|debug|csv|export(Name|Line|Row|Header|Text|File)|summaryLine|stamp|^describe$|instructions|prompt|identifier|^key|Key$|logLine|detailLine')
+FUNC_DENY = re.compile(r'(?i)machine|drainSummary|breadcrumb|^log|Log$|diagnostic|trace|debug|csv|export(Name|Line|Row|Header|Text|File)|summaryLine|stamp|instructions|prompt|identifier|^key|Key$|logLine|detailLine')
 KEYLIKE = re.compile(r'^[A-Za-z0-9_.\-/:+]+$')
 UNITS = {'bpm', 'min', 'kcal', 'ms', 'km', 'mi', 'h', 'm', 's', 'hr', 'cal', 'steps', 'sec', 'hrs',
          'mins', 'kg', 'lb', 'lbs', 'cm', 'ft', 'in', 'brpm', 'mmHg', 'rpm', 'yr', 'yrs', 'd', 'w', 'mo',
@@ -270,7 +270,7 @@ def context(src, start):
         return 'ternary-else'
     if prev.endswith(':'):
         ln = prev[prev.rfind('\n') + 1:]
-        if re.match(r'^\s*(case\b.*|default):$', ln):
+        if re.match(r'^\s*(case\b[^()"]*|default):$', ln):
             return 'case'
         m = re.search(r'([A-Za-z_][A-Za-z0-9_]*)\s*:$', prev)
         if m:
@@ -391,13 +391,14 @@ MACHINE = {
     'OpenCircuit/Store/EpochArchiveStore.swift': 'UserDefaults keys',
     'OpenCircuit/Store/StoreRefreshSignal.swift': 'main-thread timing breadcrumbs',
     'OpenCircuit/Background/HelioBackgroundSyncService.swift': 'background-run breadcrumbs',
+    'OpenCircuit/Export/ExportBuilder.swift': 'export file names and the export file\'s own notes',
     'OpenCircuit/Background/HelioWakeSync.swift': 'wake breadcrumbs',
     'OpenCircuit/Background/RingBackgroundSyncService.swift': 'background-run breadcrumbs',
     'OpenCircuit/Background/BackgroundRefreshScheduler.swift': 'BGTask breadcrumbs',
     'OpenCircuit/AppDelegate.swift': 'BGTask breadcrumbs',
+    'OpenCircuit/Background/SleepFocusSyncFilter.swift': 'Focus-read breadcrumbs; its two shown strings are App Intents LocalizedStringResource literals, localized already',
     'OpenCircuit/Health/VO2MaxHealthWriter.swift': 'HealthKit metadata values',
     'OpenCircuit/IndoorRun/IndoorRunHealthWriter.swift': 'HealthKit metadata values',
-    'OpenCircuit/Export/ExportBuilder.swift': 'export file names and the export file\'s own notes',
     'OpenCircuit/Observability/RingDebugToolsSection.swift': 'ring debug tools (hidden in Release)',
     'OpenCircuit/Observability/MainThreadStallProbe.swift': 'timing probe',
     'OpenCircuit/CalibrationSupport.swift': 'BP calibration developer tool (hidden in Release, talks to a desktop server)',

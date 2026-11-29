@@ -619,7 +619,7 @@ final class HelioSession: WearableSession {
         if failed {
             pendingNotify.removeAll()
             switch notifyPurpose {
-            case .auth?: failAuthentication(busy: .notifyEnableFailed, reason: "notify on \(characteristic.rawValue) failed")
+            case .auth?: failAuthentication(busy: .notifyEnableFailed, reason: "notify on \(characteristic.rawValue) failed")   // i18n: machine (reason for the log)
             case .fetch?: finishFetch(interrupted: true)
             case nil: break
             }
@@ -803,7 +803,7 @@ final class HelioSession: WearableSession {
     /// keep-alive and the sync watchdog. Production calls it every 250 ms; tests call it directly.
     func tick(now: Date) {
         if let authDeadline, now >= authDeadline, phase == .authenticating {
-            failAuthentication(busy: .authTimeout, reason: "no auth reply in \(Int(Self.authTimeout)) s")
+            failAuthentication(busy: .authTimeout, reason: "no auth reply in \(Int(Self.authTimeout)) s")   // i18n: machine (reason for the log)
         }
         if findState.machine.nextDeadline.map({ now >= $0 }) == true {
             performFind(findState.machine.tick(now: now))
@@ -906,7 +906,7 @@ final class HelioSession: WearableSession {
             case .authenticationFailed(.wrongAuthKey):
                 // Decision 7: "key rejected", never a retry loop. The mark stays until the key changes.
                 keyStore?.markRejected()
-                failAuthentication(busy: nil, reason: "10 05 25, wrong key")
+                failAuthentication(busy: nil, reason: "10 05 25, wrong key")   // i18n: machine (reason for the log)
             case .authenticationFailed(let failure):
                 failAuthentication(busy: BusyReason(failure), reason: "\(failure)")
             case .message(let message):
@@ -1973,34 +1973,34 @@ final class HelioSession: WearableSession {
     static func describe(_ error: Error) -> String {
         switch error {
         case ZeppControlError.unsupported:
-            return "The strap didn't report support for this on this connection."
+            return String(localized: "The strap didn't report support for this on this connection.")
         case ZeppFindDevice.Error.alreadyActive:
-            return "The strap is already vibrating."
+            return String(localized: "The strap is already vibrating.")
         case let error as ZeppAlarmEditor.Error:
             switch error {
-            case .busy: return "Another alarm change is still in progress."
-            case .listMalformedThisConnection: return "The strap's alarm list couldn't be read on this connection."
-            case .listNotRead: return "The alarm list hasn't been read yet."
-            case .listChangedOnStrap: return "The strap's alarms changed. Review them and try again."
-            case .timeNotSet: return "The strap's clock wasn't confirmed on this connection, so alarms can't be edited."
-            case .noFreeSlot: return "The strap already has 10 alarms."
-            case .slotEmpty: return "That alarm is no longer on the strap."
-            case .smartWakeNotOffered: return "Smart wake can't be changed in this version."
-            case .invalidAlarm: return "That time isn't valid."
+            case .busy: return String(localized: "Another alarm change is still in progress.")
+            case .listMalformedThisConnection: return String(localized: "The strap's alarm list couldn't be read on this connection.")
+            case .listNotRead: return String(localized: "The alarm list hasn't been read yet.")
+            case .listChangedOnStrap: return String(localized: "The strap's alarms changed. Review them and try again.")
+            case .timeNotSet: return String(localized: "The strap's clock wasn't confirmed on this connection, so alarms can't be edited.")
+            case .noFreeSlot: return String(localized: "The strap already has 10 alarms.")
+            case .slotEmpty: return String(localized: "That alarm is no longer on the strap.")
+            case .smartWakeNotOffered: return String(localized: "Smart wake can't be changed in this version.")
+            case .invalidAlarm: return String(localized: "That time isn't valid.")
             }
         case let error as ZeppSettingsEditor.Error:
             switch error {
-            case .busy: return "Another change is still being saved."
-            case .groupNotOffered: return "The strap didn't offer these settings on this connection."
-            case .notRead: return "The strap's settings haven't been read on this connection."
-            case .notReported: return "The strap didn't report this setting."
-            case .readOnly: return "The strap's version of these settings isn't one OpenCircuit knows, so they're read-only."
-            case .unchanged: return "That's already the strap's setting."
-            case .valueNotAllowed: return "The strap doesn't allow that value."
+            case .busy: return String(localized: "Another change is still being saved.")
+            case .groupNotOffered: return String(localized: "The strap didn't offer these settings on this connection.")
+            case .notRead: return String(localized: "The strap's settings haven't been read on this connection.")
+            case .notReported: return String(localized: "The strap didn't report this setting.")
+            case .readOnly: return String(localized: "The strap's version of these settings isn't one OpenCircuit knows, so they're read-only.")
+            case .unchanged: return String(localized: "That's already the strap's setting.")
+            case .valueNotAllowed: return String(localized: "The strap doesn't allow that value.")
             case .prerequisiteOff(_, let needs): return HelioSettingsCopy.needs(needs)
             }
         default:
-            return "That didn't work."
+            return String(localized: "That didn't work.")
         }
     }
 }

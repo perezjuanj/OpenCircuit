@@ -27,7 +27,7 @@ struct HelioStatus: Equatable {
     /// shown here; the computer route lives in the setup screen's Troubleshooting section. One constant
     /// for the setup screen's "Before you start" and onboarding's first steps, so the two can't fork
     /// (review-256 F1, F9).
-    static let keyOriginCopy = "The strap talks only to an app that knows its 16-byte key. Zepp's servers create the key once, when you pair the strap in the Zepp app. OpenCircuit gets it for you when you sign in once to your Zepp account with its email and password. Syncing never signs in to Zepp."
+    static let keyOriginCopy = String(localized: "The strap talks only to an app that knows its 16-byte key. Zepp's servers create the key once, when you pair the strap in the Zepp app. OpenCircuit gets it for you when you sign in once to your Zepp account with its email and password. Syncing never signs in to Zepp.")
 
     /// Decision 6's coexistence copy, verbatim.
     static let dontUnpairCopy = String(localized: "Don't unpair the strap in the Zepp app; unpairing makes the key stop working.")

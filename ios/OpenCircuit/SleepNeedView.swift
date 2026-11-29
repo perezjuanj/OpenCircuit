@@ -22,7 +22,7 @@ struct SleepNeedView: View {
                         result.hasEnoughNights
                             ? String(localized: "Worked out over your last \(String(result.nightsUsed)) recorded nights. A night with no recording is left out, not counted as no sleep.")
                             : String(localized: "Debt needs at least 3 recorded nights; you have \(String(result.knownNights)). Until then it adds nothing."))
-                    row(String(localized: "Recent naps"), result.napMin > 0 ? "−\(SleepNeedText.duration(result.napMin))" : "none",
+                    row(String(localized: "Recent naps"), result.napMin > 0 ? "−\(SleepNeedText.duration(result.napMin))" : String(localized: "none"),
                         String(localized: "Naps since you last woke, in the past 18 hours, taken off tonight's need."))
                     row(String(localized: "Need tonight"), SleepNeedText.duration(result.needMin), needNote)
                 } header: {
@@ -39,7 +39,7 @@ struct SleepNeedView: View {
                             ? String(localized: "Assumed until 3 nights record when you fell asleep.")
                             : String(localized: "The median of your recent nights, between 0 and 60 minutes."))
                     if result.nextWake != nil {
-                        row(String(localized: "In bed by"), bedtime.map(SleepNeedText.clock) ?? "now",
+                        row(String(localized: "In bed by"), bedtime.map(SleepNeedText.clock) ?? String(localized: "now"),
                             bedtime == nil
                                 ? String(localized: "Past the time to be in bed for your wake time. Sooner is better.")
                                 : String(localized: "Wake time, minus need, minus time to fall asleep."))

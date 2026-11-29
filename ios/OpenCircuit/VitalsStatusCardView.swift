@@ -329,15 +329,19 @@ struct VitalsStatusCardView: View {
     }
 
     private func title(for signal: VitalsBaseline.Signal) -> String {
-        let dir = signal.direction == .rise ? "elevated" : "low"
+        // Whole titles per direction, so a translation can agree the words (#397).
+        let rise = signal.direction == .rise
         let sev = signal.severity == .significant ? String(localized: "Significant") : String(localized: "Minor")
         if signal.isTemperature {
-            return String(localized: "\(sev) skin-temperature change (\(signal.direction == .rise ? "rise" : "drop"))")
+            return rise ? String(localized: "\(sev) skin-temperature change (rise)") : String(localized: "\(sev) skin-temperature change (drop)")
         }
         switch signal.vital {
-        case .restingHR: return String(localized: "\(sev) resting heart rate (\(dir))")
-        case .overnightSpO2: return String(localized: "\(sev) overnight SpO₂ (\(dir))")
-        case .overnightHRV: return String(localized: "\(sev) overnight HRV (\(dir))")
+        case .restingHR:
+            return rise ? String(localized: "\(sev) resting heart rate (elevated)") : String(localized: "\(sev) resting heart rate (low)")
+        case .overnightSpO2:
+            return rise ? String(localized: "\(sev) overnight SpO₂ (elevated)") : String(localized: "\(sev) overnight SpO₂ (low)")
+        case .overnightHRV:
+            return rise ? String(localized: "\(sev) overnight HRV (elevated)") : String(localized: "\(sev) overnight HRV (low)")
         case .none: return String(localized: "\(sev) deviation")
         }
     }

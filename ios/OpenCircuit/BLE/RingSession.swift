@@ -1213,7 +1213,7 @@ final class RingSession: NSObject {
                         // Timed out with NO lock — surface actionable guidance for the banner.
                         self.userMeasureFailed = true
                         self.userMeasureFailedMessage = String(localized: "Couldn't get a reading — make sure the ring is worn snugly and not on the charger, then hold still.")
-                        let modeStr = self.liveMode == .hr ? "hr" : "spo2"
+                        let modeStr = self.liveMode == .hr ? "hr" : "spo2"   // i18n: machine (mode tag / reason, machine)
                         ringLog.notice("user measure: timeout, no lock (mode=\(modeStr, privacy: .public)) → userMeasureFailed (#55)")
                     }
                     // Full teardown on ANY deadline exit — locked OR not (#65). Previously this
@@ -1292,7 +1292,7 @@ final class RingSession: NSObject {
                 await self.refreshNightWindowIfNeeded()
                 self.checkRingAlarm()
                 if self.ready, !self.monitoring, !self.livePreparing, self.syncTask == nil, !self.calibrationCapturing {
-                    self.maybeRequestDeviceStatusRefresh(reason: "idle keepalive")
+                    self.maybeRequestDeviceStatusRefresh(reason: "idle keepalive")   // i18n: machine (mode tag / reason, machine)
                     // Connected+idle: either drain the ring's 0x4c history on a cadence
                     // (`evaluatePeriodicDrain` — shared with the background BLE-wake path,
                     // #119), or just keep the link warm.
@@ -3392,13 +3392,14 @@ final class RingSession: NSObject {
         let time = calendar.isDate(start, inSameDayAs: now)
             ? start.formatted(date: .omitted, time: .shortened)
             : start.formatted(date: .abbreviated, time: .shortened)
-        let kind: String
+        // A whole title per kind, so a translation can inflect it (#397).
+        let title: String
         switch suggested {
-        case .walking: kind = "walk"
-        case .running: kind = "run"
-        case nil: kind = "workout"
+        case .walking: title = String(localized: "Possible walk detected")
+        case .running: title = String(localized: "Possible run detected")
+        case nil: title = String(localized: "Possible workout detected")
         }
-        return (String(localized: "Possible \(kind) detected"),
+        return (title,
                 String(localized: "Your ring detected about \(durationText) starting at \(time). Open Workouts to review it."))
     }
 

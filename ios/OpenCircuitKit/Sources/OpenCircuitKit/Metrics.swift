@@ -39,14 +39,14 @@ public enum MetricKind: String, Codable, CaseIterable, Sendable {
     public var unit: String {
         switch self {
         case .heartRate, .restingHeartRate, .respiratoryRate: return "count/min"
-        case .hrvSDNN: return "ms"
+        case .hrvSDNN: return "ms"   // i18n: machine (HealthKit unit identifier)
         case .spo2: return "fraction"        // HealthKit oxygenSaturation wants 0…1
         case .temperature: return "degC"
         case .steps: return "count"
-        case .activeEnergy: return "kcal"
+        case .activeEnergy: return "kcal"   // i18n: machine (HealthKit unit identifier)
         case .sleep: return "category"
-        case .distance: return "m"           // meters
-        case .exerciseMinutes: return "min"  // minutes
+        case .distance: return "m"           // meters   // i18n: machine (HealthKit unit identifier)
+        case .exerciseMinutes: return "min"  // minutes   // i18n: machine (HealthKit unit identifier)
         case .stress: return "score"         // 0–100, the strap's own scale; no physical unit
         case .pai: return "points"           // PAI points, Amazfit's own score; no physical unit
         }

@@ -173,7 +173,7 @@ struct ActivityLogView: View {
     }
 
     private func prepareShare() {
-        let lines = ActivityLogExport.lines(periodLabel: period.rawValue, records: filteredRecords,
+        let lines = ActivityLogExport.machineLines(periodLabel: period.rawValue, records: filteredRecords,
                                             metricRecords: filteredMetricRecords, now: Date())
         let fileName = "opencircuit-log-\(period.rawValue)-\(Int(Date().timeIntervalSince1970)).txt"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
@@ -247,7 +247,7 @@ struct ActivityLogView: View {
 /// The activity log's share file. Machine text (#397, 99d): English, POSIX dates, and the record kind's
 /// machine label, never the on-screen (localized) one, so a tester's file reads the same on any phone.
 enum ActivityLogExport {
-    static func lines(periodLabel: String, records: [TaskRecord], metricRecords: [MetricRecord], now: Date,
+    static func machineLines(periodLabel: String, records: [TaskRecord], metricRecords: [MetricRecord], now: Date,
                       timeZone: TimeZone? = nil) -> [String] {
         let df = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
         var lines: [String] = ["=== OpenCircuit activity log (\(periodLabel)) ===",

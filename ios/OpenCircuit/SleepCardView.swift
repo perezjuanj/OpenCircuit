@@ -793,7 +793,7 @@ struct SleepCardView: View {
             }()
             let truncated = isLikelyTruncated(night)
             let rows = SleepConfidence.hints(assessment, clock: Self.clock,
-                                             device: recordingDevice(night).noun).filter { hint in
+                                             recorder: recordingDevice(night) == .helioStrap ? .strap : .ring).filter { hint in
                 switch hint.reason {
                 case .durationLikelyHigh:        return contiguous && !truncated
                 case .noRecordingBeforeBedtime:  return !truncated
@@ -1769,7 +1769,7 @@ struct SleepCardView: View {
     /// is dropped here because it disagreed with the (gap-excluded) in-bed duration on stitched
     /// multi-fragment nights — efficiency, in-bed, asleep and awake now all reconcile to one basis.
     private func footer(_ night: Night) -> [String] {
-        [String(localized: "\(String(Int((night.summary.efficiency * 100).rounded())))% efficiency"), "est."]
+        [String(localized: "\(String(Int((night.summary.efficiency * 100).rounded())))% efficiency"), String(localized: "est.")]
     }
 
     /// No-sleep state, scoped to SLEEP only. It deliberately does NOT claim HRV / Resting HR /
@@ -1824,7 +1824,7 @@ struct SleepCardView: View {
         switch days {
         case ..<0: return nightDate.string(from: when)   // future (shouldn't happen) — show date
         case 0: return String(localized: "last night")
-        case 1: return "yesterday"
+        case 1: return String(localized: "yesterday")
         default: return nightDate.string(from: when)
         }
     }

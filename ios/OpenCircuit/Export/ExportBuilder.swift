@@ -178,9 +178,7 @@ enum ExportBuilder {
             let earliest = calendar.date(byAdding: .day, value: -maxExportDays, to: to) ?? requestedFrom
             if requestedFrom < earliest {
                 from = earliest
-                rangeNotice = "Ranges longer than \(maxExportDays) days are exported one year at a "
-                    + "time. This file covers \(ExportEngine.dayStamp(from)) onwards — export an "
-                    + "earlier range separately for the rest."
+                rangeNotice = String(localized: "Ranges longer than \(String(maxExportDays)) days are exported one year at a time. This file covers \(ExportEngine.dayStamp(from)) onwards — export an earlier range separately for the rest.")
             } else {
                 from = requestedFrom
             }
@@ -193,7 +191,7 @@ enum ExportBuilder {
                let onsetDay = effectiveInBedStart(oldest).map({ calendar.startOfDay(for: $0) }) {
                 from = min(from, onsetDay)
             }
-            fileStem = "opencircuit-export-\(ExportEngine.dayStamp(now))"
+            fileStem = "opencircuit-export-\(ExportEngine.dayStamp(now))"   // i18n: machine (file name)
             watermarkAdvance = nil
 
         case .singleSession(let night):
@@ -216,7 +214,7 @@ enum ExportBuilder {
             let sessionEnd = effectiveInBedEnd(session) ?? bucket
             to = calendar.date(byAdding: .day, value: 1,
                                to: calendar.startOfDay(for: sessionEnd)) ?? bucket
-            fileStem = "opencircuit-\(ExportEngine.sessionID(night: session.night))"
+            fileStem = "opencircuit-\(ExportEngine.sessionID(night: session.night))"   // i18n: machine (file name)
             watermarkAdvance = nil
 
         case .newSessions:
@@ -266,9 +264,7 @@ enum ExportBuilder {
                 let withinWindow = newNights.filter { $0.night < horizon }
                 if withinWindow.count < newNights.count {
                     newNights = withinWindow
-                    rangeNotice = "More than \(maxExportDays) days of sessions are waiting. This "
-                        + "file carries the oldest \(maxExportDays) days; run the export again for "
-                        + "the rest."
+                    rangeNotice = String(localized: "More than \(String(maxExportDays)) days of sessions are waiting. This file carries the oldest \(String(maxExportDays)) days; run the export again for the rest.")
                 }
             }
             let fresh = (changed + newNights).sorted { $0.night < $1.night }
@@ -285,7 +281,7 @@ enum ExportBuilder {
             let sessionEnd = effectiveInBedEnd(last) ?? last.night
             to = calendar.date(byAdding: .day, value: 1,
                                to: calendar.startOfDay(for: sessionEnd)) ?? today
-            fileStem = "opencircuit-new-sessions-\(ExportEngine.dayStamp(now))"
+            fileStem = "opencircuit-new-sessions-\(ExportEngine.dayStamp(now))"   // i18n: machine (file name)
             // Every row in this file was read at `now`; anything rewritten after this instant is
             // content this export does not contain, so it must be re-offered. Safe to commit even
             // when the backlog was trimmed, because the trim only ever drops nights the NIGHT

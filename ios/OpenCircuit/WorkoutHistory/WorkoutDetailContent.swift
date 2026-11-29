@@ -232,7 +232,7 @@ enum WorkoutDetailContent {
             let perHour = unit == .metric ? meters / 1_000 : meters / 1_609.344
             let speed = perHour / (movingSeconds / 3600)
             return Row(title: String(localized: "Average speed"),
-                       value: OnScreenFormat.string(format: "%.1f %@", speed, unit == .metric ? "km/h" : "mph"))
+                       value: OnScreenFormat.string(format: "%.1f %@", speed, unit == .metric ? String(localized: "km/h") : String(localized: "mph")))
         }
         return Row(title: String(localized: "Average pace"),
                    value: WorkoutTrainingMetricsSection.pace(meters / (movingSeconds / 60), unit: unit))
@@ -264,11 +264,11 @@ enum WorkoutDetailContent {
             guard split.movingSeconds > 0 else { return nil }
             let label = split.isPartial
                 ? UnitsFormatter.distance(split.meters, unit: unit, fractionDigits: 2)
-                : "\(unit == .metric ? "Km" : "Mile") \(split.index)"
+                : (unit == .metric ? String(localized: "Km \(String(split.index))") : String(localized: "Mile \(String(split.index))"))
             let value: String
             if isCycling {
                 let speed = unit.convert(fromMeters: split.meters) / (split.movingSeconds / 3600)
-                value = OnScreenFormat.string(format: "%.1f %@", speed, unit == .metric ? "km/h" : "mph")
+                value = OnScreenFormat.string(format: "%.1f %@", speed, unit == .metric ? String(localized: "km/h") : String(localized: "mph"))
             } else {
                 value = WorkoutTrainingMetricsSection.pace(split.meters / (split.movingSeconds / 60), unit: unit)
             }
