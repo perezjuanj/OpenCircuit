@@ -2,7 +2,20 @@
   "sourceLanguage" : "en",
   "strings" : {
     " · " : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        }
+      }
     },
     " · %lld workouts without heart rate not counted" : {
       "comment" : "Training load trend line suffix",
@@ -326,7 +339,20 @@
       }
     },
     " and " : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " und "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " y "
+          }
+        }
+      }
     },
     " and an estimated calorie total" : {
       "localizations" : {
@@ -345,7 +371,20 @@
       }
     },
     " at %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " um %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " a las %@"
+          }
+        }
+      }
     },
     " bpm" : {
       "localizations" : {
@@ -531,7 +570,20 @@
       }
     },
     " ms" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " ms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " ms"
+          }
+        }
+      }
     },
     " No heart-rate readings were captured before it stopped." : {
       "localizations" : {
@@ -582,7 +634,20 @@
       }
     },
     " Only %@ has one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Nur %@ hat einen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Solo %@ tiene uno."
+          }
+        }
+      }
     },
     " overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days." : {
       "localizations" : {
@@ -810,7 +875,20 @@
       }
     },
     "--" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "--"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "--"
+          }
+        }
+      }
     },
     "-%@ bpm" : {
       "localizations" : {
@@ -829,10 +907,36 @@
       }
     },
     "–" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "–"
+          }
+        }
+      }
     },
     "—" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        }
+      }
     },
     ", %@ active kcal" : {
       "localizations" : {
@@ -1222,10 +1326,36 @@
       }
     },
     "·" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "·"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "·"
+          }
+        }
+      }
     },
     "· %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %@"
+          }
+        }
+      }
     },
     "· %lldm · est." : {
       "localizations" : {
@@ -1308,10 +1438,36 @@
       }
     },
     "/" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/"
+          }
+        }
+      }
     },
     "/ %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %@"
+          }
+        }
+      }
     },
     "/ 100" : {
       "localizations" : {
@@ -1330,7 +1486,20 @@
       }
     },
     "%" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%"
+          }
+        }
+      }
     },
     "% of heart rate reserve" : {
       "localizations" : {
@@ -1381,10 +1550,36 @@
       }
     },
     "%.1f kg" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f kg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f kg"
+          }
+        }
+      }
     },
     "%.2f h" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.2f h"
+          }
+        }
+      }
     },
     "%@ – %@ · tap the chart to read a day" : {
       "localizations" : {
@@ -1432,9 +1627,21 @@
     },
     "%@ — %@h %@m" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@h %3$@m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ — %2$@h %3$@m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ — %2$@h %3$@m"
           }
         }
@@ -1474,9 +1681,21 @@
     },
     "%@ · %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
         }
@@ -1582,9 +1801,21 @@
     },
     "%@ %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ %2$@"
           }
         }
@@ -1841,13 +2072,38 @@
       }
     },
     "%@ h" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        }
+      }
     },
     "%@ h %@ m" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ h %2$@ m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ h %2$@ m"
           }
         }
@@ -1968,10 +2224,36 @@
       }
     },
     "%@ lb" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lb"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lb"
+          }
+        }
+      }
     },
     "%@ m" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ m"
+          }
+        }
+      }
     },
     "%@ min" : {
       "localizations" : {
@@ -2060,7 +2342,20 @@
       }
     },
     "%@ ms" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ms"
+          }
+        }
+      }
     },
     "%@ not measured: no heart-rate reading within 10 seconds of %@ after End" : {
       "localizations" : {
@@ -2086,10 +2381,22 @@
     },
     "%@ of %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ of %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
           }
         }
       }
@@ -2118,20 +2425,44 @@
     },
     "%@ of %@, " : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@, "
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ of %2$@, "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@, "
           }
         }
       }
     },
     "%@ of %@, %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@, %3$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ of %2$@, %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@, %3$@"
           }
         }
       }
@@ -2230,10 +2561,22 @@
     },
     "%@ or %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ oder %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ or %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ o %2$@"
           }
         }
       }
@@ -2680,9 +3023,21 @@
     },
     "%@–%@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@–%2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@–%2$@"
           }
         }
@@ -2690,9 +3045,21 @@
     },
     "%@–%@ · %@m" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@ · %3$@m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@–%2$@ · %3$@m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@–%2$@ · %3$@m"
           }
         }
@@ -2700,9 +3067,21 @@
     },
     "%@, %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@, %2$@"
           }
         }
@@ -2953,9 +3332,21 @@
     },
     "%@. %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@. %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@. %2$@"
           }
         }
@@ -2963,9 +3354,21 @@
     },
     "%@%@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@%2$@"
           }
         }
@@ -3026,26 +3429,76 @@
       }
     },
     "%@d" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ T"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d"
+          }
+        }
+      }
     },
     "%@d %@h" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ T %2$@ h"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@d %2$@h"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ d %2$@ h"
+          }
         }
       }
     },
     "%@h" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@h"
+          }
+        }
+      }
     },
     "%@h %@m" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@h %2$@m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@h %2$@m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@h %2$@m"
           }
         }
@@ -3075,16 +3528,41 @@
     },
     "%@h%@m" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@h%2$@m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@h%2$@m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@h%2$@m"
           }
         }
       }
     },
     "%@m" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@m"
+          }
+        }
+      }
     },
     "%+.0f bpm vs your ~%.0f bpm baseline." : {
       "localizations" : {
@@ -3154,9 +3632,21 @@
     },
     "%dh %02dm" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$dh %2$02dm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$dh %2$02dm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$dh %2$02dm"
           }
         }
@@ -3164,9 +3654,21 @@
     },
     "%dh %02dm %02ds" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$dh %2$02dm %3$02ds"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$dh %2$02dm %3$02ds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$dh %2$02dm %3$02ds"
           }
         }
@@ -3174,9 +3676,21 @@
     },
     "%dm %02ds" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$dm %2$02ds"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$dm %2$02ds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$dm %2$02ds"
           }
         }
@@ -3199,7 +3713,20 @@
       }
     },
     "%lld" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
     },
     "%lld / %lld mmHg" : {
       "localizations" : {
@@ -3242,6 +3769,24 @@
     "%lld days" : {
       "comment" : "Headache signals: a count inside a sentence",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3259,12 +3804,54 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld headaches" : {
       "comment" : "Headache signals: a count inside a sentence",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kopfschmerzepisode"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Kopfschmerzepisoden"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3278,6 +3865,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld headaches"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dolores de cabeza"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dolor de cabeza"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dolores de cabeza"
                 }
               }
             }
@@ -3628,6 +4239,24 @@
     "%lld mornings" : {
       "comment" : "Headache signals: a count inside a sentence",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Morgen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Morgen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3645,12 +4274,54 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañanas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañanas"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld mornings were" : {
       "comment" : "Headache signals: starts a sentence that continues 'scored while a headache was already under way'",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Morgen wurde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Morgen wurden"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3664,6 +4335,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld mornings were"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañanas fueron"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañana fue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañanas fueron"
                 }
               }
             }
@@ -3831,6 +4526,24 @@
     "%lld scored mornings are" : {
       "comment" : "Headache signals: starts a sentence that continues 'still too recent'",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bewerteter Morgen ist"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bewertete Morgen sind"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3848,12 +4561,54 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañanas puntuadas están"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañana puntuada está"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mañanas puntuadas están"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld scores were" : {
       "comment" : "Headache signals: starts a sentence that continues 'written by a newer version of OpenCircuit'",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wert wurde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Werte wurden"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3867,6 +4622,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld scores were"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld puntuaciones fueron"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld puntuación fue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld puntuaciones fueron"
                 }
               }
             }
@@ -4270,19 +5049,57 @@
     },
     "%lld. %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$lld. %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$lld. %2$@"
           }
         }
       }
     },
     "%lld/4" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/4"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/4"
+          }
+        }
+      }
     },
     "%lld%%" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        }
+      }
     },
     "%lld%% of last night's index came from this." : {
       "localizations" : {
@@ -4301,29 +5118,106 @@
       }
     },
     "%lld×" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld×"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld×"
+          }
+        }
+      }
     },
     "%lldh" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldh"
+          }
+        }
+      }
     },
     "%lldh %lldm" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lldh %2$lldm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$lldh %2$lldm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$lldh %2$lldm"
           }
         }
       }
     },
     "•" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "•"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "•"
+          }
+        }
+      }
     },
     "°C" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        }
+      }
     },
     "°F" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
+        }
+      }
     },
     "+%@ bpm" : {
       "localizations" : {
@@ -4524,7 +5418,20 @@
       }
     },
     "1d" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 T"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 d"
+          }
+        }
+      }
     },
     "2 min" : {
       "localizations" : {
@@ -4559,10 +5466,36 @@
       }
     },
     "3d" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 T"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 d"
+          }
+        }
+      }
     },
     "7d" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 T"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 d"
+          }
+        }
+      }
     },
     "7d avg" : {
       "localizations" : {
@@ -4725,7 +5658,20 @@
       }
     },
     "¹ Activity Score is an on-device estimate — the weighted attainment of your step, active-calorie & elevated-HR goals, not your device app's own number. Elevated HR counts time at or above half your age-estimated maximum heart rate while you are moving (steps around it, or a recorded workout), so a raised pulse while sitting still doesn't count. Active calories use those same periods and count only energy above resting, which goes to Health as Resting Energy; steps remain the calorie fallback. Elevated HR is not detected workout duration." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¹ Der Aktivitätswert ist eine Schätzung auf dem Gerät: die gewichtete Erfüllung deiner Ziele für Schritte, aktive Kalorien und erhöhte HF, nicht die Zahl der App deines Geräts. Erhöhte HF zählt die Zeit bei oder über der Hälfte deiner nach Alter geschätzten maximalen Herzfrequenz, während du dich bewegst (mit Schritten in der Nähe oder in einem aufgezeichneten Training), sodass ein erhöhter Puls im Sitzen nicht zählt. Aktive Kalorien nutzen dieselben Zeiträume und zählen nur die Energie über dem Ruheumsatz, die als Ruheenergie an Health geht; Schritte bleiben die Ersatzquelle für Kalorien. Erhöhte HF ist keine erkannte Trainingsdauer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¹ La puntuación de actividad es una estimación hecha en el dispositivo: el cumplimiento ponderado de tus metas de pasos, calorías activas y FC elevada, no el número de la app de tu dispositivo. La FC elevada cuenta el tiempo en o por encima de la mitad de tu frecuencia cardiaca máxima estimada según tu edad mientras te mueves (con pasos alrededor o en un entrenamiento registrado), así que un pulso alto mientras estás quieto no cuenta. Las calorías activas usan esos mismos periodos y cuentan solo la energía por encima de la de reposo, que va a Salud como energía en reposo; los pasos siguen siendo la alternativa para las calorías. La FC elevada no es la duración de entrenamiento detectada."
+          }
+        }
+      }
     },
     "A 0–100 score from time asleep against your sleep goal (adults are advised 7–9 hours), the share of deep and REM sleep, sleep efficiency (time asleep out of time in bed), time awake, sleeping heart rate, and skin temperature against your usual. The weighting is OpenCircuit's own." : {
       "localizations" : {
@@ -5332,7 +6278,20 @@
       }
     },
     "Activity Score¹" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitätswert¹"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación de actividad¹"
+          }
+        }
+      }
     },
     "Activity Trends" : {
       "localizations" : {
@@ -5735,7 +6694,20 @@
       }
     },
     "age" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "edad"
+          }
+        }
+      }
     },
     "Age" : {
       "localizations" : {
@@ -6250,7 +7222,20 @@
       }
     },
     "an unknown ring" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ein unbekannter Ring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un anillo desconocido"
+          }
+        }
+      }
     },
     "and" : {
       "comment" : "Joins the last two items of a list",
@@ -6798,7 +7783,20 @@
       }
     },
     "at %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "um %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a las %@"
+          }
+        }
+      }
     },
     "at least %@ %@ from your usual" : {
       "localizations" : {
@@ -8949,7 +9947,20 @@
       }
     },
     "cm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cm"
+          }
+        }
+      }
     },
     "Coherent 5.5" : {
       "localizations" : {
@@ -9422,7 +10433,20 @@
       }
     },
     "Couldn't read that file: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei konnte nicht gelesen werden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer ese archivo: %@"
+          }
+        }
+      }
     },
     "Couldn't read the strap's alarms." : {
       "localizations" : {
@@ -9505,7 +10529,20 @@
       }
     },
     "Couldn't write diagnostics: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnose konnte nicht geschrieben werden: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo escribir el diagnóstico: %@"
+          }
+        }
+      }
     },
     "Couldn't write the export file: %@" : {
       "localizations" : {
@@ -11280,7 +12317,20 @@
       }
     },
     "Elevated HR¹" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhöhte HF¹"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC elevada¹"
+          }
+        }
+      }
     },
     "Elevated-HR minutes" : {
       "localizations" : {
@@ -11973,7 +13023,20 @@
       }
     },
     "Export ${scope} as ${format}" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${scope} als ${format} exportieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar ${scope} como ${format}"
+          }
+        }
+      }
     },
     "Export all stored wearable data (HR, SpO₂, sleep, steps) as CSV or JSON for your own analysis. Data stays on your device unless you share it." : {
       "localizations" : {
@@ -12613,10 +13676,22 @@
     },
     "Found %@ frames but none decoded (%@ rejected). Nothing imported." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Frames gefunden, aber keiner decodiert (%2$@ abgelehnt). Nichts importiert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Found %1$@ frames but none decoded (%2$@ rejected). Nothing imported."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se encontraron %1$@ tramas, pero ninguna se decodificó (%2$@ rechazadas). No se importó nada."
           }
         }
       }
@@ -12852,7 +13927,20 @@
       }
     },
     "ft" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ft"
+          }
+        }
+      }
     },
     "Full" : {
       "localizations" : {
@@ -13191,7 +14279,20 @@
       }
     },
     "h" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "h"
+          }
+        }
+      }
     },
     "h asleep" : {
       "localizations" : {
@@ -13738,7 +14839,20 @@
       }
     },
     "height" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estatura"
+          }
+        }
+      }
     },
     "Height" : {
       "localizations" : {
@@ -14381,7 +15495,20 @@
       }
     },
     "HR" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HF"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC"
+          }
+        }
+      }
     },
     "HR Readings" : {
       "localizations" : {
@@ -14608,7 +15735,20 @@
       }
     },
     "in" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in"
+          }
+        }
+      }
     },
     "In bed" : {
       "localizations" : {
@@ -15545,7 +16685,20 @@
       }
     },
     "kg" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg"
+          }
+        }
+      }
     },
     "kg, cm" : {
       "localizations" : {
@@ -15564,10 +16717,36 @@
       }
     },
     "km" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        }
+      }
     },
     "Km %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Km %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Km %@"
+          }
+        }
+      }
     },
     "km/h" : {
       "localizations" : {
@@ -15890,7 +17069,20 @@
       }
     },
     "lb" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lb"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lb"
+          }
+        }
+      }
     },
     "lb, ft/in" : {
       "localizations" : {
@@ -16568,7 +17760,20 @@
       }
     },
     "Looks like a key." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieht nach einem Schlüssel aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece una clave."
+          }
+        }
+      }
     },
     "Low" : {
       "localizations" : {
@@ -17287,7 +18492,20 @@
       }
     },
     "mi" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        }
+      }
     },
     "migraine" : {
       "localizations" : {
@@ -17306,7 +18524,20 @@
       }
     },
     "mild" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leve"
+          }
+        }
+      }
     },
     "Mild" : {
       "localizations" : {
@@ -17325,7 +18556,20 @@
       }
     },
     "mild headache" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leichte Kopfschmerzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dolor de cabeza leve"
+          }
+        }
+      }
     },
     "Mile %@" : {
       "localizations" : {
@@ -17520,7 +18764,20 @@
       }
     },
     "moderate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mittel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moderado"
+          }
+        }
+      }
     },
     "Moderate" : {
       "localizations" : {
@@ -17539,7 +18796,20 @@
       }
     },
     "moderate headache" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mittlere Kopfschmerzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dolor de cabeza moderado"
+          }
+        }
+      }
     },
     "Mon" : {
       "localizations" : {
@@ -17826,7 +19096,20 @@
       }
     },
     "ms" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ms"
+          }
+        }
+      }
     },
     "Multiple rings found — pick one" : {
       "localizations" : {
@@ -17925,7 +19208,20 @@
       }
     },
     "Needed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforderlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesaria"
+          }
+        }
+      }
     },
     "Needs %@ min of heart rate · %@ min so far" : {
       "localizations" : {
@@ -18302,7 +19598,20 @@
       }
     },
     "No %@ is set up in OpenCircuit yet. Set it up in the app first." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In OpenCircuit ist noch kein %@ eingerichtet. Richte es zuerst in der App ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay ningún %@ configurado en OpenCircuit. Configúralo primero en la app."
+          }
+        }
+      }
     },
     "no %@ last night" : {
       "localizations" : {
@@ -18897,7 +20206,20 @@
       }
     },
     "No raw history frames in that file — it was exported with frame capture off, so there is nothing to recover." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei enthält keine Roh-Verlaufsframes – sie wurde mit ausgeschalteter Frame-Aufzeichnung exportiert, daher gibt es nichts wiederherzustellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese archivo no tiene tramas de historial sin procesar: se exportó con la captura de tramas desactivada, así que no hay nada que recuperar."
+          }
+        }
+      }
     },
     "no reading last night" : {
       "localizations" : {
@@ -19460,7 +20782,20 @@
       }
     },
     "Not a key yet: %@ of 32 hex characters." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Schlüssel: %@ von 32 Hex-Zeichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no es una clave: %@ de 32 caracteres hexadecimales."
+          }
+        }
+      }
     },
     "Not a medical device" : {
       "localizations" : {
@@ -20563,17 +21898,55 @@
       }
     },
     "OK" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
     },
     "On" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado"
+          }
+        }
+      }
     },
     "on %@ at %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "am %1$@ um %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "on %1$@ at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el %1$@ a las %2$@"
           }
         }
       }
@@ -20739,7 +22112,20 @@
       }
     },
     "once" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "einmal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una vez"
+          }
+        }
+      }
     },
     "Once" : {
       "localizations" : {
@@ -21602,7 +22988,21 @@
       }
     },
     "or" : {
-      "comment" : "Joins the last two items of a list: 'ring or strap'"
+      "comment" : "Joins the last two items of a list: 'ring or strap'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o"
+          }
+        }
+      }
     },
     "Other" : {
       "localizations" : {
@@ -22305,7 +23705,20 @@
       }
     },
     "Paste the key from the guide." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge den Schlüssel aus der Anleitung ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega la clave de la guía."
+          }
+        }
+      }
     },
     "Paste the key: 32 characters, 0–9 and a–f" : {
       "localizations" : {
@@ -23698,7 +25111,20 @@
       }
     },
     "Rejected by the strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Armband abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada por la banda"
+          }
+        }
+      }
     },
     "Relax reminder" : {
       "localizations" : {
@@ -25384,7 +26810,20 @@
       }
     },
     "Set a wake alarm on the wearable at ${time}" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm auf dem Wearable auf ${time} stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar una alarma para despertar en el dispositivo a las ${time}"
+          }
+        }
+      }
     },
     "Set a wake alarm on your %@ for %@. It goes off on the strap itself, even with your phone away." : {
       "localizations" : {
@@ -25719,7 +27158,20 @@
       }
     },
     "severe" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stark"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "intenso"
+          }
+        }
+      }
     },
     "Severe" : {
       "localizations" : {
@@ -25738,7 +27190,20 @@
       }
     },
     "severe headache" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "starke Kopfschmerzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dolor de cabeza intenso"
+          }
+        }
+      }
     },
     "Severity" : {
       "localizations" : {
@@ -25757,7 +27222,20 @@
       }
     },
     "sex" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschlecht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sexo"
+          }
+        }
+      }
     },
     "Sex" : {
       "localizations" : {
@@ -27522,7 +29000,20 @@
       }
     },
     "Start a ${workoutType} workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${workoutType}-Training starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar un entrenamiento de ${workoutType}"
+          }
+        }
+      }
     },
     "Start date" : {
       "localizations" : {
@@ -29099,7 +30590,20 @@
       }
     },
     "Syncing sends nothing to Zepp or any other server. The only time OpenCircuit contacts Zepp is if you use “%@”, once." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Synchronisieren wird nichts an Zepp oder einen anderen Server gesendet. OpenCircuit kontaktiert Zepp nur, wenn du „%@“ verwendest, und dann nur einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sincronización no envía nada a Zepp ni a ningún otro servidor. La única vez que OpenCircuit contacta a Zepp es si usas “%@”, una sola vez."
+          }
+        }
+      }
     },
     "Syncing…" : {
       "localizations" : {
@@ -29390,7 +30894,20 @@
       }
     },
     "That file is too large to be a diagnostics export (%@ MB). Pick the .txt this app produced." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist zu groß für einen Diagnose-Export (%@ MB). Wähle die .txt-Datei, die diese App erstellt hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese archivo es demasiado grande para ser una exportación de diagnóstico (%@ MB). Elige el .txt que generó esta app."
+          }
+        }
+      }
     },
     "That file looks like it came from %@, but this ring is %@. Importing it would mix another ring's history into this one." : {
       "localizations" : {
@@ -31843,7 +33360,20 @@
       }
     },
     "To" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta"
+          }
+        }
+      }
     },
     "To let OpenCircuit connect, turn off Bluetooth for Zepp (Settings ▸ Zepp ▸ Bluetooth) or delete the Zepp app." : {
       "localizations" : {
@@ -32700,7 +34230,20 @@
       }
     },
     "Unlock your iPhone once after restarting, then try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entsperre dein iPhone nach dem Neustart einmal und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu iPhone una vez después de reiniciarlo y vuelve a intentarlo."
+          }
+        }
+      }
     },
     "Unspecified" : {
       "localizations" : {
@@ -33083,7 +34626,20 @@
       }
     },
     "v" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v"
+          }
+        }
+      }
     },
     "Version" : {
       "localizations" : {
@@ -33188,7 +34744,20 @@
       }
     },
     "Vibrate the wearable ${times} time(s)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wearable ${times}-mal vibrieren lassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer vibrar el dispositivo ${times} vez/veces"
+          }
+        }
+      }
     },
     "Vibrate Wearable" : {
       "localizations" : {
@@ -34035,7 +35604,20 @@
       }
     },
     "weight" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "peso"
+          }
+        }
+      }
     },
     "Weight" : {
       "localizations" : {
@@ -35210,7 +36792,20 @@
       }
     },
     "Your %@ doesn't store alarms on itself." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ speichert selbst keine Alarme."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no guarda alarmas en sí mismo."
+          }
+        }
+      }
     },
     "Your %@ hasn't said which model it is yet. Open OpenCircuit with the ring connected once, then try again." : {
       "localizations" : {
