@@ -49,15 +49,22 @@ def main():
         path = os.path.join(IOS, rel)
         with open(path, encoding='utf-8') as f:
             cat = json.load(f)
+        changed = 0
         for key, (one, other) in keys.items():
             if key not in cat['strings']:
                 raise SystemExit(f'{rel}: key {key!r} is not in the catalog (refresh it first)')
             entry = cat['strings'][key]
-            entry['localizations'] = {'en': {'variations': {'plural': {'one': unit(one), 'other': unit(other)}}}}
-        with open(path, 'w', encoding='utf-8') as f:
-            json.dump(cat, f, ensure_ascii=False, indent=2, separators=(',', ' : '), sort_keys=True)
-            f.write('\n')
-        print(f'{rel}: {len(keys)} plural keys')
+            want = {'en': {'variations': {'plural': {'one': unit(one), 'other': unit(other)}}}}
+            if entry.get('localizations') != want:
+                entry['localizations'] = want
+                changed += 1
+        if changed:
+            # Written only when a variant changed; the refresh's final export puts the file back
+            # into Xcode's own format, so a refresh on an unchanged tree is a zero diff (N1).
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(cat, f, ensure_ascii=False, indent=2, separators=(',', ' : '), sort_keys=True)
+                f.write('\n')
+        print(f'{rel}: {len(keys)} plural keys, {changed} written')
 
 
 if __name__ == '__main__':

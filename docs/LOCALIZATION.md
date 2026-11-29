@@ -61,17 +61,18 @@ localized or edited; their text that reaches the screen is mapped to app copy.
 ## Refreshing the catalogs (command line)
 
 ```sh
-cd ios && xcodegen generate -q
-xcodebuild -exportLocalizations -project OpenCircuit.xcodeproj \
-  -localizationPath /tmp/oc-loc -exportLanguage en
-python3 scripts/l10n_plurals.py
+ios/scripts/l10n_refresh.sh
 ```
 
-`-exportLocalizations` builds every target with string extraction and **writes the extracted keys back
-into each `.xcstrings` in the source tree** (new keys added, removed ones marked `stale`); the `.xcloc`
-it leaves in `/tmp/oc-loc` is not needed. Then delete any `stale` entries the change left behind
-(`LocalizationCatalogTests` fails on them) and commit the catalogs. A plain `xcodebuild build` does
-not update the catalogs.
+It runs `xcodegen generate`, then `xcodebuild -exportLocalizations -project OpenCircuit.xcodeproj
+-localizationPath <tmp> -exportLanguage en`, which builds every target with string extraction and
+**writes the extracted keys back into each `.xcstrings` in the source tree** (in Xcode's own format;
+Xcode leaves a catalog untouched when nothing in it changed). Then `scripts/l10n_plurals.py` adds the
+English plural variants (it writes only when a variant changed), and a second export puts anything it
+wrote back into Xcode's format. On an unchanged tree the refresh is a zero diff, so a refresh's diff is
+exactly the keys that changed. Delete any `stale` entry a removal left behind
+(`LocalizationCatalogTests` fails on them) and commit the catalogs. A plain `xcodebuild build` does not
+update the catalogs.
 
 ## Adding a language
 
