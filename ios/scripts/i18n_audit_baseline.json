@@ -1,0 +1,45 @@
+{
+  "files": {
+    "OpenCircuit/BLE/RingSession.swift": {
+      "bare-copy": 1,
+      "format-not-local": 7
+    },
+    "OpenCircuit/Background/SleepFocusSyncFilter.swift": {
+      "bare-copy": 16
+    },
+    "OpenCircuit/ContentView.swift": {
+      "bare-copy": 6
+    },
+    "OpenCircuit/Headache/HeadacheLogIntent.swift": {
+      "bare-copy": 8
+    },
+    "OpenCircuit/Health/HealthKitWriter.swift": {
+      "format-not-local": 1
+    },
+    "OpenCircuit/Helio/HelioConnection.swift": {
+      "bare-copy": 1
+    },
+    "OpenCircuit/Helio/HelioSession.swift": {
+      "bare-copy": 1
+    },
+    "OpenCircuit/Observability/ActivityLogView.swift": {
+      "bare-copy": 3
+    },
+    "OpenCircuit/Wearable/DeviceCopy.swift": {
+      "bare-copy": 3
+    },
+    "OpenCircuit/Wearable/WearableShortcuts.swift": {
+      "bare-copy": 9
+    },
+    "OpenCircuitKit/Sources/OpenCircuitKit/Metrics.swift": {
+      "bare-copy": 4
+    },
+    "OpenCircuitKit/Sources/OpenCircuitKit/Opcodes.swift": {
+      "bare-copy": 1
+    },
+    "OpenCircuitKit/Sources/OpenCircuitKit/StrapWorkout.swift": {
+      "format-not-local": 1
+    }
+  },
+  "note": "Allowed remaining counts per file and category. Lower them as copy moves to the catalog; never raise them by hand. See docs/LOCALIZATION.md."
+}

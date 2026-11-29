@@ -1,0 +1,96 @@
+# Localization
+
+OpenCircuit is ready for translation and ships **English only** (#397, step 1; decision 99).
+Translations (Spanish, German) are step 2, a separate PR. This file is how to add a string, how to
+add a language, and how to refresh the catalogs from the command line.
+
+## The catalogs
+
+| Catalog | Target | Holds |
+|---|---|---|
+| `ios/OpenCircuit/Localizable.xcstrings` | app | every on-screen and spoken string of the app |
+| `ios/OpenCircuit/InfoPlist.xcstrings` | app | permission prompts and the display name (keys are the Info.plist keys) |
+| `ios/OpenCircuit/AppShortcuts.xcstrings` | app | Siri/Shortcuts phrases (one entry per shortcut, keyed by its first phrase) |
+| `ios/ScoresWidget/Localizable.xcstrings`, `InfoPlist.xcstrings` | ScoresWidget | widget text (shared `ScoresShared/` copy too) |
+| `ios/WorkoutWidget/Localizable.xcstrings`, `InfoPlist.xcstrings` | WorkoutWidget | Live Activity and the headache control |
+| `ios/OpenCircuitKit/Sources/OpenCircuitKit/Resources/Localizable.xcstrings` | Kit package | the Kit's user-facing copy, looked up with `bundle: .module` |
+
+`project.yml` sets `developmentLanguage: en`, `LOCALIZATION_PREFERS_STRING_CATALOGS` and
+`SWIFT_EMIT_LOC_STRINGS`; the Kit's `Package.swift` sets `defaultLocalization: "en"` and
+`resources: [.process("Resources")]`.
+
+For the development language the compiler emits only entries whose value differs from the key (the
+plural variants), so English text comes from the source literal itself. That is expected: an empty
+`en.lproj/Localizable.strings` is not a missing catalog.
+
+## Adding a string
+
+- **SwiftUI literals** (`Text("…")`, `Label("…", systemImage:)`, `Button("…")`, `.navigationTitle("…")`,
+  `.accessibilityLabel("…")`) are already localized keys. Nothing to do.
+- **Any other user-facing `String`** (a `*Copy` member, a function's return, a ternary, a notification
+  body, a value handed to `Text(someString)`) goes through `String(localized: "…")`. In the Kit it is
+  `String(localized: "…", bundle: .module)`; a Kit lookup without `.module` would miss the Kit catalog.
+  `*Copy` members stay `String`, so tests keep comparing plain strings.
+- **Interpolation**: `String(localized:)` formats an interpolated `Int` with grouping ("1,234") and a
+  `Double` as `%lf` ("3.500000"). Interpolate strings only: `\(String(n))` for a count that must read
+  as before, or a formatted number (below). The one exception is a plural.
+- **Plurals**: one key with the count interpolated as an `Int`, e.g.
+  `String(localized: "\(n) sessions ready to export.")`, and `one`/`other` variants in the catalog. Never
+  `n == 1 ? "" : "s"`. `ios/scripts/l10n_plurals.py` holds the English variants and writes them; add new
+  ones there.
+- **Numbers on screen**: `OnScreenFormat.fixed(x, digits: 1)` or `OnScreenFormat.string(format: "%.1f km", x)`
+  (Kit), or FormatStyle (`x.formatted(...)`). Not `String(format:locale:)`: with a real locale it
+  groups thousands and rounds like a number formatter (3.45 → "3.4"), which changes English.
+- **Dates on screen**: FormatStyle, or `OnScreenFormat.dateFormatter(template: "MMMd")`. Never a fixed
+  `dateFormat` (it would keep the US order in German).
+
+## Machine text (never localized)
+
+Logs, breadcrumbs, the diagnostics bundle, exports (CSV/JSON/files and file names), UserDefaults,
+Keychain, notification and BGTask identifiers, HealthKit metadata keys and values, BLE/protocol strings,
+Foundation Models instructions and prompts, and `#if DEBUG` tooling. These stay English and byte-identical
+on any phone: dates through `MachineFormat.dateFormatter("yyyy-MM-dd", timeZone:)` (`en_US_POSIX`,
+Gregorian), numbers through `MachineFormat.fixed(x, digits:)` or a plain `String(format:)` with no locale.
+`MachineTextPOSIXTests` pins this. ZeppKit, ZeppAccountKit, HelioVerify and ZeppKitTesting are never
+localized or edited; their text that reaches the screen is mapped to app copy.
+
+## Refreshing the catalogs (command line)
+
+```sh
+cd ios && xcodegen generate -q
+xcodebuild -exportLocalizations -project OpenCircuit.xcodeproj \
+  -localizationPath /tmp/oc-loc -exportLanguage en
+python3 scripts/l10n_plurals.py
+```
+
+`-exportLocalizations` builds every target with string extraction and **writes the extracted keys back
+into each `.xcstrings` in the source tree** (new keys added, removed ones marked `stale`); the `.xcloc`
+it leaves in `/tmp/oc-loc` is not needed. Then delete any `stale` entries the change left behind
+(`LocalizationCatalogTests` fails on them) and commit the catalogs. A plain `xcodebuild build` does
+not update the catalogs.
+
+## Adding a language
+
+1. Refresh the catalogs (above).
+2. Export the language: `xcodebuild -exportLocalizations … -exportLanguage es` gives `es.xcloc`.
+3. Translate the `.xcloc` (or edit the `es` column of each catalog in Xcode), then
+   `xcodebuild -importLocalizations -project OpenCircuit.xcodeproj -localizationPath es.xcloc`.
+4. Check plurals (`one`/`other`, and `many` where the language has it), the permission prompts in
+   `InfoPlist.xcstrings`, and the Shortcuts phrases.
+5. Shoot the first-launch path, Today, Sleep and Settings at the largest text size.
+
+## Guards
+
+- `python3 ios/scripts/i18n_audit.py`: counts bare user-facing literals, hand-rolled plurals, on-screen
+  floats not through `OnScreenFormat`, `String(format:locale:)`, fixed on-screen `dateFormat`s, machine
+  formatters not pinned to POSIX, and Kit lookups without `.module`, per file. It fails when any file has
+  more than `ios/scripts/i18n_audit_baseline.json` allows; machine-text files are allowlisted with a
+  reason. `--list` prints every remaining site, `--self-test` proves a planted literal is caught. Lower
+  the baseline (`--update-baseline`) only after moving copy into the catalog.
+- `LocalizationCatalogTests` (catalogs parse, source `en`, nothing stale, English for every key, each
+  target bundles its catalogs), `LocaleFormattingTests` (on-screen output: en_US unchanged, de_DE and
+  es_ES local), `MachineTextPOSIXTests` (machine output POSIX under a German Buddhist locale), and the
+  Kit's `LocalizationBundleTests` (the Kit catalog resolves through `Bundle.module`).
+- Missed-string check on the simulator: launch with `-NSDoubleLocalizedStrings YES`; every localized
+  string renders doubled, so any text that is not doubled was missed. `-AppleLocale de_DE -AppleLanguages "(en)"`
+  shows German numbers and dates with English text.
