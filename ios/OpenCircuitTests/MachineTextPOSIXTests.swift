@@ -89,4 +89,44 @@ final class MachineTextPOSIXTests: XCTestCase {
             XCTAssertTrue(text.contains("MachineFormat."), "\(path) no longer uses MachineFormat")
         }
     }
+
+    // MARK: Production paths under a hostile process locale (N2)
+
+    /// The guard really is hostile: an unpinned formatter writes a Buddhist year under it.
+    func testTheHostileLocaleReachesUnpinnedFormatters() {
+        let year = HostileLocale.run { () -> String in
+            let f = DateFormatter(); f.timeZone = utc; f.dateFormat = "yyyy"; return f.string(from: date)
+        }
+        XCTAssertEqual(year, "2569")
+    }
+
+    /// The sleep export: POSIX day, dot decimals and no grouping, even for a value of 1000 or more.
+    func testTheSleepCSVIsPOSIXUnderAHostileLocale() {
+        let night = Calendar(identifier: .gregorian).startOfDay(for: date)
+        let row = ExportEngine.SleepRow(night: night, asleepMin: 420, deepMin: 80, lightMin: 240, remMin: 100,
+                                        awakeMin: 30, efficiency: 0.91254, skinTempC: 1234.5,
+                                        sleepScore: 81, stressScore: 30, feelScore: 0,
+                                        hrDeep: 50, hrLight: 55, hrRem: 58, hrAwake: 62, movementLevels: [1, 2])
+        let line = HostileLocale.run { ExportEngine.sleepCSV([row]).components(separatedBy: "\n")[1] }
+        XCTAssertTrue(line.hasPrefix(MachineFormat.dateFormatter("yyyy-MM-dd").string(from: night) + ","), line)
+        XCTAssertTrue(line.contains(",0.9125,"), line)
+        XCTAssertTrue(line.contains(",1234.50,"), line)
+        XCTAssertFalse(line.contains("2569"), line)
+    }
+
+    /// The strap's diagnostics bundle header timestamp.
+    @MainActor func testTheDiagnosticsTimestampIsPOSIXUnderAHostileLocale() {
+        let report = HostileLocale.run {
+            DiagnosticsReport.buildForStrap(firmware: "1.0", hardware: "A", focusDefaults: UserDefaults(suiteName: "oc.test.posix")!,
+                                            timeZone: utc, now: date)
+        }
+        XCTAssertTrue(report.contains("Generated: 2026-03-05 12:34 (\(utc.identifier))"), String(report.prefix(200)))
+    }
+
+    /// The history-frame capture report's "Generated:" line.
+    func testTheFrameCaptureReportIsPOSIXUnderAHostileLocale() {
+        let capture = HistoryFrameCapture()
+        let report = HostileLocale.run { capture.report(firmware: FirmwareInfo(), generatedAt: date) }
+        XCTAssertTrue(report.contains("Generated: 2026-03-05T12:34:56Z"), String(report.prefix(300)))
+    }
 }
