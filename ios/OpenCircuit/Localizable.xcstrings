@@ -86,7 +86,20 @@
       }
     },
     " · in use in Zepp" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · in Zepp aktiv"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · en uso en Zepp"
+          }
+        }
+      }
     },
     " · inferred charging" : {
       "localizations" : {
@@ -357,7 +370,20 @@
 
     },
     " In use" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " In Verwendung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " En uso"
+          }
+        }
+      }
     },
     " It didn't vibrate." : {
 
@@ -608,7 +634,20 @@
       }
     },
     " The ring's setup at the end of this guide switches to the ring; you can switch back in Profile ▸ Device." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Die Einrichtung des Rings am Ende dieser Anleitung wechselt zum Ring; zurückwechseln kannst du unter Profil ▸ Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La configuración del anillo al final de esta guía cambia al anillo; puedes volver a cambiar en Perfil ▸ Dispositivo."
+          }
+        }
+      }
     },
     " The strap also recorded this workout in its workout mode." : {
       "localizations" : {
@@ -643,10 +682,36 @@
       }
     },
     " The strap's setup at the end of this guide switches to the strap; you can switch back in Profile ▸ Device." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Die Einrichtung des Armbands am Ende dieser Anleitung wechselt zum Armband; zurückwechseln kannst du unter Profil ▸ Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La configuración de la banda al final de esta guía cambia a la banda; puedes volver a cambiar en Perfil ▸ Dispositivo."
+          }
+        }
+      }
     },
     " To switch, go to Profile ▸ Device." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Zum Wechseln öffne Profil ▸ Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Para cambiar, ve a Perfil ▸ Dispositivo."
+          }
+        }
+      }
     },
     " vs usual" : {
       "localizations" : {
@@ -4851,7 +4916,20 @@
       }
     },
     "Address ending %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse endet auf %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección terminada en %@"
+          }
+        }
+      }
     },
     "Adds a buzz on the ring whenever OpenCircuit sends you a notification — move and wear reminders, bedtime, and health alerts. It follows the settings those already have, including quiet hours, so it can't produce a buzz you weren't going to get a notification for. Skipped while the ring is charging or busy syncing." : {
       "localizations" : {
@@ -4905,7 +4983,20 @@
       }
     },
     "After about a week, whether last night looked unusual for you — how far your sleep, heart rate, HRV and skin temperature drifted from your own normal. After about three weeks it can also tell you, at most once in a morning, when a night stood out. You can switch those mornings off in Settings whenever you like." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach etwa einer Woche, ob die letzte Nacht für dich ungewöhnlich aussah – wie weit Schlaf, Herzfrequenz, HRV und Hauttemperatur von deinem eigenen Normalwert abwichen. Nach etwa drei Wochen kann es dir außerdem, höchstens einmal an einem Morgen, sagen, wenn eine Nacht herausstach. Diese Morgenhinweise kannst du jederzeit in den Einstellungen ausschalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras aproximadamente una semana, si la noche anterior fue inusual para ti: cuánto se alejaron tu sueño, tu frecuencia cardiaca, tu VFC y la temperatura de la piel de tu propia normalidad. Tras aproximadamente tres semanas, también puede avisarte, como máximo una vez en una mañana, cuando una noche haya destacado. Puedes desactivar esos avisos matutinos en Configuración cuando quieras."
+          }
+        }
+      }
     },
     "After this one-time setup, turning off Sleep Focus starts a short history sync from your device and saves it to Apple Health. Your other automatic syncs continue to work as before. iOS doesn't always run it when Focus ends on a schedule; then the next automatic sync picks the night up." : {
       "localizations" : {
@@ -5285,7 +5376,20 @@
       }
     },
     "Already track them in Apple Health?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst du sie schon in Health?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya los registras en Salud?"
+          }
+        }
+      }
     },
     "Also removes it from Apple Health, if it was written there." : {
 
@@ -6466,7 +6570,20 @@
       }
     },
     "Before you\nstart" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor du\nloslegst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de\nempezar"
+          }
+        }
+      }
     },
     "Before you start" : {
       "localizations" : {
@@ -7297,7 +7414,20 @@
       }
     },
     "Change device" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät wechseln"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar dispositivo"
+          }
+        }
+      }
     },
     "Charge it as usual" : {
       "localizations" : {
@@ -7577,7 +7707,20 @@
 
     },
     "Collapsed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeklappt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraído"
+          }
+        }
+      }
     },
     "Compared to your personal 7–30 day baseline. On-device estimate — not a medical device." : {
       "localizations" : {
@@ -7852,7 +7995,20 @@
       }
     },
     "Continue" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        }
+      }
     },
     "Continuous" : {
       "localizations" : {
@@ -7871,10 +8027,36 @@
       }
     },
     "Copied" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado"
+          }
+        }
+      }
     },
     "Copy key snippet" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel-Snippet kopieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar fragmento de clave"
+          }
+        }
+      }
     },
     "Couldn't get a reading — make sure the ring is worn snugly and not on the charger, then hold still." : {
       "localizations" : {
@@ -7935,7 +8117,20 @@
       }
     },
     "Couldn't reach Zepp. Check the connection and try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zepp war nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo conectar con Zepp. Revisa la conexión e inténtalo de nuevo."
+          }
+        }
+      }
     },
     "Couldn't read Apple Health history on this build." : {
       "localizations" : {
@@ -7989,7 +8184,20 @@
       }
     },
     "Couldn't save the key in the Keychain." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlüssel konnte nicht im Schlüsselbund gesichert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la clave en el llavero."
+          }
+        }
+      }
     },
     "Couldn’t save the nap. Please try again." : {
       "localizations" : {
@@ -9027,7 +9235,20 @@
 
     },
     "Don't get headaches? Still useful" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Kopfschmerzen? Trotzdem nützlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No tienes dolores de cabeza? Igual es útil"
+          }
+        }
+      }
     },
     "Don't unpair the strap in the Zepp app; unpairing makes the key stop working." : {
       "localizations" : {
@@ -10275,7 +10496,20 @@
       }
     },
     "Find My Strap, a short buzz, and the strap's alarms." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Mein Armband finden“, ein kurzes Vibrieren und die Alarme des Armbands."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar mi banda, una vibración breve y las alarmas de la banda."
+          }
+        }
+      }
     },
     "Finds and connects to your %@. Without it, nothing can sync." : {
       "localizations" : {
@@ -10310,7 +10544,20 @@
       }
     },
     "Firmware updates for the strap are done in the Zepp app. OpenCircuit doesn't update firmware." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware-Updates für das Armband erfolgen in der Zepp-App. OpenCircuit aktualisiert keine Firmware."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las actualizaciones de firmware de la banda se hacen en la app Zepp. OpenCircuit no actualiza el firmware."
+          }
+        }
+      }
     },
     "Firmware version differs from tested build" : {
       "localizations" : {
@@ -10370,10 +10617,36 @@
       }
     },
     "Forget Key" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel vergessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidar clave"
+          }
+        }
+      }
     },
     "Forget the key?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel vergessen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Olvidar la clave?"
+          }
+        }
+      }
     },
     "Format" : {
       "localizations" : {
@@ -10635,7 +10908,20 @@
       }
     },
     "Get Started" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comenzar"
+          }
+        }
+      }
     },
     "Get the key again" : {
       "localizations" : {
@@ -10654,7 +10940,20 @@
       }
     },
     "Get the key from my Zepp account" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel aus meinem Zepp-Konto holen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener la clave de mi cuenta de Zepp"
+          }
+        }
+      }
     },
     "Getting ready. Settings can be changed once the strap is connected." : {
       "localizations" : {
@@ -10673,7 +10972,20 @@
       }
     },
     "Getting started" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeros pasos"
+          }
+        }
+      }
     },
     "Goal Attainment" : {
       "localizations" : {
@@ -10804,7 +11116,20 @@
       }
     },
     "Good to know" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut zu wissen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es bueno saber"
+          }
+        }
+      }
     },
     "GPS route captured and saved to Apple Health." : {
       "localizations" : {
@@ -10995,7 +11320,20 @@
       }
     },
     "Headache Signals" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzsignale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Señales de dolor de cabeza"
+          }
+        }
+      }
     },
     "Health access was declined earlier, and iOS only shows that prompt once. In Health: profile picture ▸ Privacy ▸ Apps ▸ OpenCircuit — switch on what you'd like to share, then come back. Syncing resumes automatically." : {
       "localizations" : {
@@ -11221,7 +11559,20 @@
       }
     },
     "Heart rate, HRV, steps, sleep stages, SpO₂, respiratory rate and skin temperature from the strap's own history, saved on this phone and written to Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz, HRV, Schritte, Schlafphasen, SpO₂, Atemfrequenz und Hauttemperatur aus dem eigenen Verlauf des Armbands, auf diesem iPhone gespeichert und in Health geschrieben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca, VFC, pasos, fases del sueño, SpO₂, frecuencia respiratoria y temperatura de la piel del propio historial de la banda, guardados en este teléfono y escritos en Salud."
+          }
+        }
+      }
     },
     "Heart-rate effort · 0–21 scale" : {
       "localizations" : {
@@ -11463,7 +11814,20 @@
       }
     },
     "History stops syncing until a key is saved again. Stored history stays." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Verlauf wird nicht mehr synchronisiert, bis wieder ein Schlüssel gespeichert ist. Gespeicherter Verlauf bleibt erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El historial deja de sincronizarse hasta que se vuelva a guardar una clave. El historial guardado se conserva."
+          }
+        }
+      }
     },
     "Hold" : {
       "localizations" : {
@@ -11792,7 +12156,20 @@
       }
     },
     "How to get the key" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So bekommst du den Schlüssel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo obtener la clave"
+          }
+        }
+      }
     },
     "How unusual last night was for you — in either direction, not how bad it was. Not a prediction." : {
 
@@ -11964,7 +12341,20 @@
 
     },
     "Import them from the card. Those count from day one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiere sie über die Karte. Diese zählen ab dem ersten Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impórtalos desde la tarjeta. Esos cuentan desde el primer día."
+          }
+        }
+      }
     },
     "Imported %@ headaches from Apple Health." : {
 
@@ -12045,7 +12435,20 @@
 
     },
     "In use" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Verwendung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En uso"
+          }
+        }
+      }
     },
     "In, hold, out, hold, four seconds each" : {
 
@@ -12083,7 +12486,20 @@
       }
     },
     "Independent app" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unabhängige App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App independiente"
+          }
+        }
+      }
     },
     "Index" : {
       "localizations" : {
@@ -12253,7 +12669,20 @@
 
     },
     "It never tells you a headache is coming — it only ever reports what it measured. \"Unusual\" cuts both ways: a genuinely great night looks unusual too, and so does a hangover, a late night, or a hard workout. Whether any of it relates to your headaches is exactly what your logging is there to find out, and for some people the answer will be no." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sagt dir nie, dass Kopfschmerzen kommen – es meldet immer nur, was es gemessen hat. „Ungewöhnlich“ gilt in beide Richtungen: Auch eine richtig gute Nacht sieht ungewöhnlich aus, ebenso ein Kater, eine lange Nacht oder ein hartes Training. Ob irgendetwas davon mit deinen Kopfschmerzen zusammenhängt, soll dein Protokoll genau herausfinden – und für manche Menschen lautet die Antwort Nein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca te dice que viene un dolor de cabeza; solo informa lo que midió. “Inusual” vale en ambos sentidos: una noche realmente buena también parece inusual, igual que una resaca, una noche en que te acostaste tarde o un entrenamiento intenso. Si algo de esto tiene que ver con tus dolores de cabeza es justo lo que tu registro debe averiguar, y para algunas personas la respuesta será no."
+          }
+        }
+      }
     },
     "It starts again at midnight and only goes up through the day. There's no usual range here: a running total would always look low next to whole past days." : {
       "localizations" : {
@@ -13233,7 +13662,20 @@
 
     },
     "Log every headache — even mild ones" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasse alle Kopfschmerzen – auch leichte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra cada dolor de cabeza, incluso los leves"
+          }
+        }
+      }
     },
     "Log every headache you get — including the mild ones, and the ones that pass in an hour. This log is the only record of what actually happened to you, and it's what would let this feature ever tell you anything. A headache you don't log can't be filled in later." : {
 
@@ -13458,7 +13900,20 @@
       }
     },
     "Make it quick" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach es schnell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazlo rápido"
+          }
+        }
+      }
     },
     "Make sure it's charged and nearby. " : {
       "localizations" : {
@@ -14170,7 +14625,20 @@
       }
     },
     "More than one Helio Strap on this account" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr als ein Helio Strap in diesem Konto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más de una Helio Strap en esta cuenta"
+          }
+        }
+      }
     },
     "Morning alerts are off." : {
 
@@ -15059,7 +15527,20 @@
       }
     },
     "No Helio Strap on this account" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Helio Strap in diesem Konto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna Helio Strap en esta cuenta"
+          }
+        }
+      }
     },
     "No HR yet" : {
       "localizations" : {
@@ -15193,7 +15674,20 @@
       }
     },
     "No OpenCircuit account" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein OpenCircuit-Konto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cuenta de OpenCircuit"
+          }
+        }
+      }
     },
     "No qualifying overnight Apple Health sleep history was found in the last 30 days, or OpenCircuit does not have Health read permission yet." : {
       "localizations" : {
@@ -15528,10 +16022,36 @@
       }
     },
     "No subscription" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Abo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin suscripción"
+          }
+        }
+      }
     },
     "No subscription · No OpenCircuit account" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Abo · Kein OpenCircuit-Konto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin suscripción · Sin cuenta de OpenCircuit"
+          }
+        }
+      }
     },
     "No subscription." : {
       "localizations" : {
@@ -15662,7 +16182,20 @@
       }
     },
     "None of these is marked as a Helio Strap. Pick one only if you're sure it's your strap. If the strap isn't here, pair it in the Zepp app, then try again. A wrong key is refused by the strap, and OpenCircuit tells you." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keines davon ist als Helio Strap gekennzeichnet. Wähle eins nur, wenn du sicher bist, dass es dein Armband ist. Wenn das Armband nicht dabei ist, kopple es in der Zepp-App und versuche es dann erneut. Einen falschen Schlüssel lehnt das Armband ab, und OpenCircuit sagt es dir."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno de estos está marcado como Helio Strap. Elige uno solo si estás seguro de que es tu banda. Si la banda no aparece, emparéjala en la app Zepp e inténtalo de nuevo. La banda rechaza una clave incorrecta, y OpenCircuit te lo indica."
+          }
+        }
+      }
     },
     "none yet" : {
       "localizations" : {
@@ -16708,7 +17241,20 @@
       }
     },
     "Open this guide again any time in Profile ▸ About." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Anleitung kannst du jederzeit unter Profil ▸ Info erneut öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a abrir esta guía cuando quieras en Perfil ▸ Acerca de."
+          }
+        }
+      }
     },
     "Open to update" : {
 
@@ -16853,10 +17399,36 @@
       }
     },
     "OpenCircuit is iPhone only." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit gibt es nur für iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit es solo para iPhone."
+          }
+        }
+      }
     },
     "OpenCircuit is not a medical device. A headache log is your own record, not a diagnosis. If you feel unwell, consult a qualified medical professional." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit ist kein Medizinprodukt. Ein Kopfschmerzprotokoll ist deine eigene Aufzeichnung, keine Diagnose. Wenn du dich unwohl fühlst, wende dich an qualifiziertes medizinisches Fachpersonal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit no es un dispositivo médico. Un registro de dolores de cabeza es tu propio registro, no un diagnóstico. Si te sientes mal, consulta a un profesional médico calificado."
+          }
+        }
+      }
     },
     "OpenCircuit is not a medical device. Its readings are estimates for personal insight, not diagnosis. Talk to a clinician about any health concern." : {
       "localizations" : {
@@ -17044,7 +17616,20 @@
 
     },
     "OpenCircuit's own history lives on this phone and is removed if you delete the app. What was already written to Apple Health stays there." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der eigene Verlauf von OpenCircuit liegt auf diesem iPhone und wird entfernt, wenn du die App löschst. Was bereits in Health geschrieben wurde, bleibt dort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El historial propio de OpenCircuit vive en este teléfono y se borra si eliminas la app. Lo que ya se escribió en Salud permanece allí."
+          }
+        }
+      }
     },
     "Opens every metric's chart for today" : {
       "localizations" : {
@@ -17235,7 +17820,20 @@
       }
     },
     "Other Amazfit device" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Amazfit-Gerät"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro dispositivo Amazfit"
+          }
+        }
+      }
     },
     "Outdoor Cycling" : {
 
@@ -17510,7 +18108,20 @@
 
     },
     "Pair the strap in the Zepp app first. The key only exists after pairing." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopple das Armband zuerst in der Zepp-App. Den Schlüssel gibt es erst nach dem Koppeln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero empareja la banda en la app Zepp. La clave solo existe después del emparejamiento."
+          }
+        }
+      }
     },
     "Partial" : {
       "localizations" : {
@@ -17612,10 +18223,36 @@
 
     },
     "Paste the key: 32 characters, 0–9 and a–f" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel einfügen: 32 Zeichen, 0–9 und a–f"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega la clave: 32 caracteres, 0–9 y a–f"
+          }
+        }
+      }
     },
     "Paste the snippet in the browser console on watchface.zepp.com while signed in on a computer. Universal Clipboard can carry it to a Mac." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge das Snippet auf einem Computer in die Browserkonsole auf watchface.zepp.com ein, während du angemeldet bist. Die universelle Zwischenablage kann es auf einen Mac übertragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega el fragmento en la consola del navegador en watchface.zepp.com con la sesión iniciada en una computadora. El Portapapeles universal puede llevarlo a una Mac."
+          }
+        }
+      }
     },
     "Pattern" : {
       "localizations" : {
@@ -17787,10 +18424,36 @@
       }
     },
     "Pick one and we'll show only its first steps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eins, dann zeigen wir nur seine ersten Schritte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige uno y te mostraremos solo sus primeros pasos."
+          }
+        }
+      }
     },
     "Pick the strap you're setting up. The address ending is shown so you can tell them apart." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle das Armband, das du einrichtest. Das Ende der Adresse wird angezeigt, damit du sie unterscheiden kannst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la banda que estás configurando. Se muestra el final de la dirección para que puedas distinguirlas."
+          }
+        }
+      }
     },
     "Pickleball" : {
       "localizations" : {
@@ -18915,7 +19578,20 @@
       }
     },
     "Replace Key" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel ersetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar clave"
+          }
+        }
+      }
     },
     "Replace or forget the key" : {
       "localizations" : {
@@ -19739,10 +20415,36 @@
       }
     },
     "Save pasted key and reconnect" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingefügten Schlüssel sichern und neu verbinden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar la clave pegada y reconectar"
+          }
+        }
+      }
     },
     "Save pasted key and use the Helio Strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingefügten Schlüssel sichern und Helio Strap nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar la clave pegada y usar la Helio Strap"
+          }
+        }
+      }
     },
     "Save to" : {
       "localizations" : {
@@ -19895,7 +20597,20 @@
       }
     },
     "Saved, rejected by the strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichert, vom Armband abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada, rechazada por la banda"
+          }
+        }
+      }
     },
     "Saved. %@ The alarm will be removed the next time it connects." : {
 
@@ -19904,7 +20619,20 @@
 
     },
     "Saves your metrics to Apple Health. You choose exactly which types to share." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichert deine Messwerte in Health. Du wählst genau, welche Typen geteilt werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda tus métricas en Salud. Tú eliges exactamente qué tipos compartir."
+          }
+        }
+      }
     },
     "Saving the estimate to Apple Health…" : {
       "localizations" : {
@@ -19955,7 +20683,20 @@
       }
     },
     "Say \"Hey Siri, log a headache in OpenCircuit\", or add the Control Centre button. If you only remember the next morning, the card will ask you — that counts just as much." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag „Hey Siri, Kopfschmerzen in OpenCircuit erfassen“ oder füge die Taste zum Kontrollzentrum hinzu. Wenn du erst am nächsten Morgen daran denkst, fragt dich die Karte – das zählt genauso."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di “Oye Siri, registra un dolor de cabeza en OpenCircuit” o agrega el botón al Centro de control. Si solo lo recuerdas a la mañana siguiente, la tarjeta te lo preguntará, y eso cuenta igual."
+          }
+        }
+      }
     },
     "Scan & Connect" : {
       "localizations" : {
@@ -20201,7 +20942,20 @@
       }
     },
     "Set it up in Profile ▸ Device." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte es unter Profil ▸ Gerät ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configúralo en Perfil ▸ Dispositivo."
+          }
+        }
+      }
     },
     "Set OpenCircuit's wake-up alarm for your %@: %@. The app buzzes the ring; nothing is stored on the ring, so the buzz can be up to 15 minutes late, or missed if the ring isn't connected then. " : {
       "localizations" : {
@@ -20230,7 +20984,20 @@
       }
     },
     "Set Up Later" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später einrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar después"
+          }
+        }
+      }
     },
     "Set Up Once" : {
       "localizations" : {
@@ -20265,13 +21032,52 @@
       }
     },
     "Set Up Strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband einrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar banda"
+          }
+        }
+      }
     },
     "Set up the strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband einrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura la banda"
+          }
+        }
+      }
     },
     "Set up the strap at the end of this guide, or later in Profile ▸ Device." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte das Armband am Ende dieser Anleitung ein oder später unter Profil ▸ Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura la banda al final de esta guía o más tarde en Perfil ▸ Dispositivo."
+          }
+        }
+      }
     },
     "Set Wake Alarm on Wearable" : {
 
@@ -20624,7 +21430,20 @@
 
     },
     "Sign in and get the key" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmelden und Schlüssel holen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión y obtener la clave"
+          }
+        }
+      }
     },
     "Sign in once with your Zepp account" : {
       "localizations" : {
@@ -20643,7 +21462,20 @@
       }
     },
     "Sign-in didn't work, or your Zepp account uses Google or Apple?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung hat nicht geklappt oder dein Zepp-Konto nutzt Google oder Apple?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No funcionó el inicio de sesión o tu cuenta de Zepp usa Google o Apple?"
+          }
+        }
+      }
     },
     "Signal %lld percent" : {
       "localizations" : {
@@ -20678,7 +21510,20 @@
       }
     },
     "Signed in, but no device on this Zepp account has a key. Pair the strap in the Zepp app, then try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angemeldet, aber kein Gerät in diesem Zepp-Konto hat einen Schlüssel. Kopple das Armband in der Zepp-App und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesión iniciada, pero ningún dispositivo de esta cuenta de Zepp tiene clave. Empareja la banda en la app Zepp e inténtalo de nuevo."
+          }
+        }
+      }
     },
     "Significant" : {
       "localizations" : {
@@ -20697,7 +21542,20 @@
       }
     },
     "Signing in…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung läuft…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciando sesión…"
+          }
+        }
+      }
     },
     "Skin temp" : {
       "localizations" : {
@@ -20910,7 +21768,20 @@
       }
     },
     "Skip for now" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorerst überspringen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir por ahora"
+          }
+        }
+      }
     },
     "Skipped %@ — the ring is in its charging case." : {
       "localizations" : {
@@ -21623,7 +22494,20 @@
       }
     },
     "Spaces, colons and a leading 0x are fine." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leerzeichen, Doppelpunkte und ein vorangestelltes 0x sind okay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se aceptan espacios, dos puntos y un 0x al inicio."
+          }
+        }
+      }
     },
     "Spin" : {
 
@@ -21756,7 +22640,20 @@
 
     },
     "Start Logging" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfassung starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar a registrar"
+          }
+        }
+      }
     },
     "Start over" : {
       "localizations" : {
@@ -22247,7 +23144,20 @@
       }
     },
     "Stored in this phone's Keychain only. It's never shown again, logged or exported." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur im Schlüsselbund dieses iPhones gespeichert. Er wird nie wieder angezeigt, protokolliert oder exportiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda solo en el llavero de este teléfono. Nunca se vuelve a mostrar, registrar ni exportar."
+          }
+        }
+      }
     },
     "Strain" : {
       "localizations" : {
@@ -22587,7 +23497,20 @@
       }
     },
     "Stress and PAI are shown in the app only. Apple Health has no type for them." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress und PAI werden nur in der App angezeigt. Health hat keinen Typ dafür."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El estrés y el PAI solo se muestran en la app. Salud no tiene un tipo para ellos."
+          }
+        }
+      }
     },
     "Stress monitoring" : {
       "localizations" : {
@@ -22750,7 +23673,20 @@
       }
     },
     "Switch to the RingConn ring?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum RingConn-Ring wechseln?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambiar al anillo RingConn?"
+          }
+        }
+      }
     },
     "Switched off once — and back on because you asked for it." : {
 
@@ -23078,7 +24014,20 @@
       }
     },
     "Syncs offline" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisiert offline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se sincroniza sin conexión"
+          }
+        }
+      }
     },
     "Systolic" : {
       "localizations" : {
@@ -23161,7 +24110,20 @@
       }
     },
     "Tap Continue and iOS asks for both." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf „Weiter“, dann fragt iOS nach beidem."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca Continuar e iOS te pedirá ambos."
+          }
+        }
+      }
     },
     "Tap Done." : {
 
@@ -23313,7 +24275,20 @@
 
     },
     "That isn't a 32-character key." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein 32-stelliger Schlüssel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa no es una clave de 32 caracteres."
+          }
+        }
+      }
     },
     "That morning: index %lld" : {
 
@@ -23463,7 +24438,20 @@
       }
     },
     "The %@ disconnects. Its history stays on this phone." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird getrennt. Sein Verlauf bleibt auf diesem iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desconecta: %@. Su historial se queda en este teléfono."
+          }
+        }
+      }
     },
     "The 55% carry, the 14-night window, the 10-minute floor, the 18-hour window for recent naps, the limits on need and the 15-minute default for falling asleep are OpenCircuit estimates, not published figures. This is an estimate to plan around, not medical advice." : {
       "localizations" : {
@@ -23609,7 +24597,20 @@
 
     },
     "The days nothing happens are exactly what tells us whether the signals mean anything. Leaving this on helps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade die Tage, an denen nichts passiert, zeigen uns, ob die Signale etwas bedeuten. Es eingeschaltet zu lassen, hilft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días en que no pasa nada son justo lo que nos dice si las señales significan algo. Dejarlo activado ayuda."
+          }
+        }
+      }
     },
     "The distance is an ESTIMATE: your steps times a stride from your height. Type the treadmill's distance to correct it." : {
       "localizations" : {
@@ -23679,7 +24680,20 @@
 
     },
     "The first sync brings in only what the strap still holds, often about a week. History then builds up day by day." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erste Synchronisierung holt nur, was das Armband noch gespeichert hat, oft etwa eine Woche. Danach wächst der Verlauf Tag für Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera sincronización trae solo lo que la banda aún guarda, a menudo aproximadamente una semana. Después, el historial crece día a día."
+          }
+        }
+      }
     },
     "The heart rate after End didn't reach Apple Health." : {
       "localizations" : {
@@ -24558,7 +25572,20 @@
       }
     },
     "The strap's HRV is labelled RMSSD, like the ring's, based on Amazfit's statement that its devices measure HRV as RMSSD. Apple Health files it under its only HRV type (SDNN)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die HRV des Armbands wird wie die des Rings als RMSSD bezeichnet, gestützt auf Amazfits Aussage, dass seine Geräte die HRV als RMSSD messen. Health legt sie unter seinem einzigen HRV-Typ (SDNN) ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VFC de la banda se etiqueta como RMSSD, igual que la del anillo, según la declaración de Amazfit de que sus dispositivos miden la VFC como RMSSD. Salud la guarda en su único tipo de VFC (SDNN)."
+          }
+        }
+      }
     },
     "The strap's HRV statistic is unconfirmed (RMSSD or SDNN)." : {
       "localizations" : {
@@ -24872,7 +25899,20 @@
       }
     },
     "This one needs your help to work at all." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Funktion braucht deine Hilfe, um überhaupt zu funktionieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta función solo funciona con tu ayuda."
+          }
+        }
+      }
     },
     "This overlaps another nap." : {
       "localizations" : {
@@ -25003,7 +26043,20 @@
       }
     },
     "This uses the same sign-in as the Zepp app. If Zepp changes it, it can stop working; Troubleshooting on the setup screen has another way." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier wird dieselbe Anmeldung wie in der Zepp-App genutzt. Wenn Zepp sie ändert, kann das nicht mehr funktionieren; unter „Fehlerbehebung“ auf dem Einrichtungsbildschirm gibt es einen anderen Weg."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el mismo inicio de sesión que la app Zepp. Si Zepp lo cambia, puede dejar de funcionar; en Solución de problemas, en la pantalla de configuración, hay otra forma."
+          }
+        }
+      }
     },
     "This workout is saved to Apple Health when you save or skip the treadmill distance, close this summary, or 10 minutes after End." : {
       "localizations" : {
@@ -25818,10 +26871,36 @@
       }
     },
     "Two things\nto allow" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Dinge\nzum Erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos cosas\nque permitir"
+          }
+        }
+      }
     },
     "Two things worth knowing. Then you're in." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Dinge, die du wissen solltest. Dann geht’s los."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos cosas que vale la pena saber. Y listo."
+          }
+        }
+      }
     },
     "Typical" : {
 
@@ -26076,10 +27155,36 @@
       }
     },
     "Use the Helio Strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helio Strap nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la Helio Strap"
+          }
+        }
+      }
     },
     "Use the RingConn ring" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn-Ring nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar el anillo RingConn"
+          }
+        }
+      }
     },
     "User Profile" : {
       "localizations" : {
@@ -26994,7 +28099,20 @@
 
     },
     "What it won't do" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was es nicht tut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que no hará"
+          }
+        }
+      }
     },
     "What to export" : {
       "localizations" : {
@@ -27029,10 +28147,36 @@
       }
     },
     "What you get" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du bekommst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que obtienes"
+          }
+        }
+      }
     },
     "What you'll see" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du siehst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que verás"
+          }
+        }
+      }
     },
     "When" : {
 
@@ -27054,7 +28198,20 @@
       }
     },
     "Which one\ndo you wear?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welches\nträgst du?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuál\nusas?"
+          }
+        }
+      }
     },
     "While connected, OpenCircuit periodically records heart rate (~every 10 min) and blood oxygen in the background so the app and Apple Health pick up fresh samples without relying on a live home-screen reading. Uses more ring battery." : {
       "localizations" : {
@@ -27360,10 +28517,36 @@
       }
     },
     "Works only if you sign in to Zepp with an email and password. If your Zepp account uses Google, Apple, Facebook or another sign-in, this can't sign in: see Troubleshooting at the bottom of the strap's setup screen." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert nur, wenn du dich bei Zepp mit E-Mail und Passwort anmeldest. Nutzt dein Zepp-Konto Google, Apple, Facebook oder eine andere Anmeldung, klappt die Anmeldung hier nicht: Sieh unter „Fehlerbehebung“ unten auf dem Einrichtungsbildschirm des Armbands nach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo funciona si inicias sesión en Zepp con correo y contraseña. Si tu cuenta de Zepp usa Google, Apple, Facebook u otro inicio de sesión, aquí no se puede iniciar sesión: consulta Solución de problemas al final de la pantalla de configuración de la banda."
+          }
+        }
+      }
     },
     "Works only if you sign in to Zepp with an email and password. If your Zepp account uses Google, Apple, Facebook or another sign-in, this can't sign in: see Troubleshooting at the bottom." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert nur, wenn du dich bei Zepp mit E-Mail und Passwort anmeldest. Nutzt dein Zepp-Konto Google, Apple, Facebook oder eine andere Anmeldung, klappt die Anmeldung hier nicht: Sieh unten unter „Fehlerbehebung“ nach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo funciona si inicias sesión en Zepp con correo y contraseña. Si tu cuenta de Zepp usa Google, Apple, Facebook u otro inicio de sesión, aquí no se puede iniciar sesión: consulta Solución de problemas al final."
+          }
+        }
+      }
     },
     "Write your ring's heart rate, HRV, SpO₂, temperature, sleep and more into Apple Health." : {
       "localizations" : {
@@ -27541,10 +28724,36 @@
       }
     },
     "You can change either one later in iOS Settings." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst beides später in den iOS-Einstellungen ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiar cualquiera de los dos más tarde en Configuración de iOS."
+          }
+        }
+      }
     },
     "You can change it later in Profile ▸ Device." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst das später unter Profil ▸ Gerät ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiarlo más tarde en Perfil ▸ Dispositivo."
+          }
+        }
+      }
     },
     "You can set any time between %@ and %@. If your ring missed part of the night, we keep your times and mark the rest as yours rather than measured." : {
       "localizations" : {
@@ -27614,7 +28823,20 @@
 
     },
     "You're using the %@ now." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du nutzt jetzt: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora usas: %@."
+          }
+        }
+      }
     },
     "You've been inactive for a while — time to move! (estimated)" : {
 
@@ -27762,7 +28984,20 @@
       }
     },
     "Your device.\nYour data.\nYour iPhone." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Gerät.\nDeine Daten.\nDein iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu dispositivo.\nTus datos.\nTu iPhone."
+          }
+        }
+      }
     },
     "Your device's skin temperature for each night. Skin temperature runs below core body temperature; what matters is the change from your usual." : {
       "localizations" : {
@@ -27781,7 +29016,20 @@
       }
     },
     "Your email and password go straight from this phone to Zepp, once, to read the strap's key. OpenCircuit doesn't save them and signs out of Zepp right after. Syncing never contacts Zepp." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine E-Mail und dein Passwort gehen einmalig direkt von diesem iPhone an Zepp, um den Schlüssel des Armbands zu lesen. OpenCircuit speichert sie nicht und meldet sich direkt danach bei Zepp ab. Die Synchronisierung kontaktiert Zepp nie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo y contraseña van directo de este teléfono a Zepp, una sola vez, para leer la clave de la banda. OpenCircuit no los guarda y cierra la sesión de Zepp justo después. La sincronización nunca contacta con Zepp."
+          }
+        }
+      }
     },
     "Your goal for the day tonight's sleep ends on, weekday or weekend. Change it in Profile." : {
       "localizations" : {
@@ -27809,7 +29057,20 @@
 
     },
     "Your logged headaches are the only thing any of this can ever be checked against. One you don't log can't be filled in later, the way your device's data can." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine erfassten Kopfschmerzen sind das Einzige, woran all das je überprüft werden kann. Einen, den du nicht erfasst, kann man später nicht nachtragen – anders als die Daten deines Geräts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus dolores de cabeza registrados son lo único con lo que se puede comprobar todo esto. Uno que no registres no se puede completar después, como sí ocurre con los datos de tu dispositivo."
+          }
+        }
+      }
     },
     "Your Numbers" : {
       "localizations" : {
@@ -28069,7 +29330,20 @@
       }
     },
     "Your strap needs its 16-byte key from your Zepp account. OpenCircuit reads it once; syncing never signs in to Zepp." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Armband braucht seinen 16-Byte-Schlüssel aus deinem Zepp-Konto. OpenCircuit liest ihn einmal; die Synchronisierung meldet sich nie bei Zepp an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu banda necesita su clave de 16 bytes de tu cuenta de Zepp. OpenCircuit la lee una vez; la sincronización nunca inicia sesión en Zepp."
+          }
+        }
+      }
     },
     "Your strap recorded about %@ starting at %@. Open Workouts to review it." : {
       "localizations" : {
@@ -28183,13 +29457,52 @@
       }
     },
     "Zepp Account" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zepp-Konto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta de Zepp"
+          }
+        }
+      }
     },
     "Zepp account uses Google, Apple or another sign-in, or the sign-in above doesn't work? Copy the key from your Zepp account on a computer, then paste it here." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Zepp-Konto nutzt Google, Apple oder eine andere Anmeldung, oder die Anmeldung oben klappt nicht? Kopiere den Schlüssel auf einem Computer aus deinem Zepp-Konto und füge ihn hier ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tu cuenta de Zepp usa Google, Apple u otro inicio de sesión, o el inicio de sesión de arriba no funciona? Copia la clave de tu cuenta de Zepp en una computadora y pégala aquí."
+          }
+        }
+      }
     },
     "Zepp answered in a way OpenCircuit doesn't understand. Zepp may have changed its sign-in; see Troubleshooting on the setup screen." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zepp hat auf eine Weise geantwortet, die OpenCircuit nicht versteht. Möglicherweise hat Zepp die Anmeldung geändert; sieh unter „Fehlerbehebung“ auf dem Einrichtungsbildschirm nach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zepp respondió de una forma que OpenCircuit no entiende. Puede que Zepp haya cambiado su inicio de sesión; consulta Solución de problemas en la pantalla de configuración."
+          }
+        }
+      }
     },
     "Zepp can stay installed" : {
       "localizations" : {
@@ -28224,7 +29537,20 @@
       }
     },
     "Zepp didn't accept that email and password. If you sign in to Zepp with Google, Apple or another account, see Troubleshooting on the setup screen." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zepp hat diese E-Mail-Adresse und dieses Passwort nicht akzeptiert. Wenn du dich bei Zepp mit Google, Apple oder einem anderen Konto anmeldest, sieh unter „Fehlerbehebung“ auf dem Einrichtungsbildschirm nach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zepp no aceptó ese correo y contraseña. Si inicias sesión en Zepp con Google, Apple u otra cuenta, consulta Solución de problemas en la pantalla de configuración."
+          }
+        }
+      }
     },
     "Zone %@" : {
       "localizations" : {
