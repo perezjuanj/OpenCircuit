@@ -37,7 +37,7 @@ struct HealthKitHistoryInspector {
     /// The Recovery HRV row, present only where the type exists. Not a baseline input: the baseline
     /// reader reads the regular HRV type, which every HRV reading also reaches while its switch is on.
     static func recoveryHRVCoverage(nightsWithData: Int) -> MetricCoverage {
-        MetricCoverage(title: "Sleep Recovery HRV", nightsWithData: nightsWithData,
+        MetricCoverage(title: String(localized: "Sleep Recovery HRV"), nightsWithData: nightsWithData,
                        minimumBaselineNights: minimumBaselineNights, supportsCurrentBaseline: false)
     }
 
@@ -54,19 +54,19 @@ struct HealthKitHistoryInspector {
                 lookbackDays: lookbackDays,
                 nightsFound: 0,
                 metrics: [
-                    MetricCoverage(title: "Skin temperature", nightsWithData: 0,
+                    MetricCoverage(title: String(localized: "Skin temperature"), nightsWithData: 0,
                                    minimumBaselineNights: Self.minimumBaselineNights,
                                    supportsCurrentBaseline: true),
-                    MetricCoverage(title: "Sleep heart rate", nightsWithData: 0,
+                    MetricCoverage(title: String(localized: "Sleep heart rate"), nightsWithData: 0,
                                    minimumBaselineNights: Self.minimumBaselineNights,
                                    supportsCurrentBaseline: false),
-                    MetricCoverage(title: "Sleep HRV", nightsWithData: 0,
+                    MetricCoverage(title: String(localized: "Sleep HRV"), nightsWithData: 0,
                                    minimumBaselineNights: Self.minimumBaselineNights,
                                    supportsCurrentBaseline: true),
-                    MetricCoverage(title: "Sleep SpO₂", nightsWithData: 0,
+                    MetricCoverage(title: String(localized: "Sleep SpO₂"), nightsWithData: 0,
                                    minimumBaselineNights: Self.minimumBaselineNights,
                                    supportsCurrentBaseline: true),
-                    MetricCoverage(title: "Sleep respiratory rate", nightsWithData: 0,
+                    MetricCoverage(title: String(localized: "Sleep respiratory rate"), nightsWithData: 0,
                                    minimumBaselineNights: Self.minimumBaselineNights,
                                    supportsCurrentBaseline: false),
                 ] + (recoveryHRVType == nil ? [] : [Self.recoveryHRVCoverage(nightsWithData: 0)]),
@@ -124,19 +124,19 @@ struct HealthKitHistoryInspector {
             lookbackDays: lookbackDays,
             nightsFound: nights.count,
             metrics: [
-                MetricCoverage(title: "Skin temperature", nightsWithData: tempNights,
+                MetricCoverage(title: String(localized: "Skin temperature"), nightsWithData: tempNights,
                                minimumBaselineNights: Self.minimumBaselineNights,
                                supportsCurrentBaseline: true),
-                MetricCoverage(title: "Sleep heart rate", nightsWithData: hrNights,
+                MetricCoverage(title: String(localized: "Sleep heart rate"), nightsWithData: hrNights,
                                minimumBaselineNights: Self.minimumBaselineNights,
                                supportsCurrentBaseline: false),
-                MetricCoverage(title: "Sleep HRV", nightsWithData: hrvNights,
+                MetricCoverage(title: String(localized: "Sleep HRV"), nightsWithData: hrvNights,
                                minimumBaselineNights: Self.minimumBaselineNights,
                                supportsCurrentBaseline: true),
-                MetricCoverage(title: "Sleep SpO₂", nightsWithData: spo2Nights,
+                MetricCoverage(title: String(localized: "Sleep SpO₂"), nightsWithData: spo2Nights,
                                minimumBaselineNights: Self.minimumBaselineNights,
                                supportsCurrentBaseline: true),
-                MetricCoverage(title: "Sleep respiratory rate", nightsWithData: rrNights,
+                MetricCoverage(title: String(localized: "Sleep respiratory rate"), nightsWithData: rrNights,
                                minimumBaselineNights: Self.minimumBaselineNights,
                                supportsCurrentBaseline: false),
             ] + (recoveryHRVNights.map { [Self.recoveryHRVCoverage(nightsWithData: $0)] } ?? []),
@@ -146,9 +146,9 @@ struct HealthKitHistoryInspector {
 
     private static let defaultMissingCapabilities: [String] = [
         "Apple Health history can now help Vitals Status baseline-building for skin temperature, overnight HRV and overnight SpO₂.",
-        "Apple Health history still can't rebuild OpenCircuit's stage-estimated sleep architecture.",
-        "Sleep Score, movement, resting-stage HR and per-stage HR still require your wearable's own overnight data.",
-        "This check only reads Apple Health. It doesn't copy anything into OpenCircuit."
+        String(localized: "Apple Health history still can't rebuild OpenCircuit's stage-estimated sleep architecture."),
+        String(localized: "Sleep Score, movement, resting-stage HR and per-stage HR still require your wearable's own overnight data."),
+        String(localized: "This check only reads Apple Health. It doesn't copy anything into OpenCircuit.")
     ]
 
     private func fetchNightWindows(from start: Date, to end: Date) async throws -> [NightWindow] {
