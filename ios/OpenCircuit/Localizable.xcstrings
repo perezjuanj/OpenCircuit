@@ -475,7 +475,20 @@
       }
     },
     ", %@ asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", %@ Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", %@ de sueño"
+          }
+        }
+      }
     },
     ", %@ min exercise (est.)" : {
       "localizations" : {
@@ -607,6 +620,24 @@
     ", %lld naps" : {
       "comment" : "Health import summary suffix",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld Nickerchen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld Nickerchen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -620,6 +651,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : ", %lld naps"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld siestas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld siesta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld siestas"
                 }
               }
             }
@@ -666,7 +721,20 @@
 
     },
     ", sleep score %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", Schlafwert %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", puntuación de sueño %@"
+          }
+        }
+      }
     },
     ", smart wake (set in Zepp)" : {
 
@@ -719,13 +787,52 @@
 
     },
     "· %lldm · est." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min · gesch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min · est."
+          }
+        }
+      }
     },
     "· %lldm total · est." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min gesamt · gesch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min en total · est."
+          }
+        }
+      }
     },
     "· entered by you" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· von dir eingetragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· ingresado por ti"
+          }
+        }
+      }
     },
     "· est." : {
 
@@ -740,7 +847,20 @@
 
     },
     "/ 100" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ 100"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ 100"
+          }
+        }
+      }
     },
     "%" : {
 
@@ -810,10 +930,22 @@
     },
     "%@ – %@ in bed" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@ im Bett"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ – %2$@ in bed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@ en cama"
           }
         }
       }
@@ -1269,7 +1401,20 @@
       }
     },
     "%@ of score" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ des Werts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de la puntuación"
+          }
+        }
+      }
     },
     "%@ of the last %@ days have data" : {
       "localizations" : {
@@ -1569,7 +1714,20 @@
       }
     },
     "%@ vs baseline" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ggü. Basiswert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs. referencia"
+          }
+        }
+      }
     },
     "%@ vs your baseline." : {
       "localizations" : {
@@ -1644,10 +1802,22 @@
     },
     "%@, %@ of the score" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ des Werts"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, %2$@ of the score"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ de la puntuación"
           }
         }
       }
@@ -1776,17 +1946,42 @@
       }
     },
     "%@%% efficiency" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %% Effizienz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %% de eficiencia"
+          }
+        }
+      }
     },
     "%@+ headaches logged this month" : {
 
     },
     "%@average %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@Durchschnitt %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@average %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@promedio %2$@"
           }
         }
       }
@@ -1819,10 +2014,22 @@
     },
     "%@h %@m in bed" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min im Bett"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@h %2$@m in bed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min en cama"
           }
         }
       }
@@ -2285,7 +2492,20 @@
       }
     },
     "%lld of 9" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von 9"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de 9"
+          }
+        }
+      }
     },
     "%lld percent" : {
 
@@ -2910,13 +3130,52 @@
 
     },
     "A nap has to be during the day." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Nickerchen muss tagsüber sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una siesta tiene que ser durante el día."
+          }
+        }
+      }
     },
     "A nap is 15 minutes to 6 hours, during the day, and can't overlap your main sleep or another nap." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Nickerchen dauert 15 Minuten bis 6 Stunden, findet tagsüber statt und darf sich nicht mit deinem Hauptschlaf oder einem anderen Nickerchen überschneiden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una siesta dura de 15 minutos a 6 horas, es durante el día y no puede superponerse con tu sueño principal ni con otra siesta."
+          }
+        }
+      }
     },
     "A nap is at least %@ minutes." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Nickerchen dauert mindestens %@ Minuten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una siesta dura al menos %@ minutos."
+          }
+        }
+      }
     },
     "A newer wake alarm request replaced this one." : {
 
@@ -2950,16 +3209,55 @@
 
     },
     "A summary couldn’t be written for this night." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Nacht konnte keine Zusammenfassung geschrieben werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo escribir un resumen para esta noche."
+          }
+        }
+      }
     },
     "A summary needs a few more nights from this device to compare with." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für eine Zusammenfassung braucht es noch ein paar Nächte von diesem Gerät zum Vergleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un resumen necesita algunas noches más de este dispositivo para comparar."
+          }
+        }
+      }
     },
     "A text file of when OpenCircuit synced and connected to the strap, for troubleshooting. It holds no health values." : {
 
     },
     "A very still night with almost no detected wake — the time asleep may read high." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine sehr ruhige Nacht fast ohne erkannte Wachphasen – die Schlafzeit kann zu hoch ausfallen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una noche muy quieta, casi sin despertares detectados: el tiempo dormido puede aparecer más alto."
+          }
+        }
+      }
     },
     "A vital outside your usual range" : {
       "localizations" : {
@@ -3160,10 +3458,36 @@
 
     },
     "Add Nap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar siesta"
+          }
+        }
+      }
     },
     "Add OpenCircuit" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar OpenCircuit"
+          }
+        }
+      }
     },
     "Add OpenCircuit to your Sleep Focus once, and turning that Focus off will trigger a ring history sync alongside the existing automatic syncs." : {
 
@@ -3190,10 +3514,36 @@
 
     },
     "added" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hinzugefügt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "agregado"
+          }
+        }
+      }
     },
     "Adding a nap records it as sleep in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein hinzugefügtes Nickerchen wird in Health als Schlaf erfasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar una siesta la registra como sueño en Salud."
+          }
+        }
+      }
     },
     "Address ending %@" : {
 
@@ -3214,7 +3564,20 @@
 
     },
     "After this one-time setup, turning off Sleep Focus starts a short history sync from your device and saves it to Apple Health. Your other automatic syncs continue to work as before. iOS doesn't always run it when Focus ends on a schedule; then the next automatic sync picks the night up." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach dieser einmaligen Einrichtung startet das Ausschalten des Fokus „Schlafen“ eine kurze Synchronisierung des Verlaufs von deinem Gerät und sichert ihn in Health. Deine anderen automatischen Synchronisierungen laufen wie bisher. iOS führt sie nicht immer aus, wenn der Fokus nach Zeitplan endet; dann holt die nächste automatische Synchronisierung die Nacht nach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de esta configuración única, al desactivar el modo de concentración Dormir se inicia una breve sincronización del historial desde tu dispositivo y se guarda en Salud. Tus otras sincronizaciones automáticas siguen funcionando como antes. iOS no siempre la ejecuta cuando el modo termina según un horario; en ese caso, la siguiente sincronización automática recoge la noche."
+          }
+        }
+      }
     },
     "Again" : {
       "localizations" : {
@@ -3585,25 +3948,90 @@
 
     },
     "as of " : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "actualizado "
+          }
+        }
+      }
     },
     "as of %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "actualizado: %@"
+          }
+        }
+      }
     },
     "As of %@" : {
 
     },
     "asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de sueño"
+          }
+        }
+      }
     },
     "ASLEEP · LAST %lld NIGHTS" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SCHLAF · LETZTE %lld NÄCHTE"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DORMIDO · ÚLTIMAS %lld NOCHES"
+          }
+        }
+      }
     },
     "assumed flat (GPS elevation not reliable)" : {
 
     },
     "Assumed until 3 nights record when you fell asleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angenommen, bis 3 Nächte aufzeichnen, wann du eingeschlafen bist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se asume hasta que 3 noches registren cuándo te dormiste."
+          }
+        }
+      }
     },
     "at %@" : {
 
@@ -3698,7 +4126,20 @@
       }
     },
     "Automatic sync when you wake up" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatische Synchronisierung beim Aufwachen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización automática al despertar"
+          }
+        }
+      }
     },
     "Automatic Workout Detection" : {
 
@@ -3763,7 +4204,20 @@
 
     },
     "Avg HR by stage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø HF pro Phase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC prom. por fase"
+          }
+        }
+      }
     },
     "Awake" : {
       "localizations" : {
@@ -3877,7 +4331,20 @@
       }
     },
     "baseline building" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basiswert im Aufbau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "creando valor de referencia"
+          }
+        }
+      }
     },
     "Battery" : {
 
@@ -3908,7 +4375,20 @@
 
     },
     "Bedtime can’t be earlier than %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schlafenszeit darf nicht vor %@ liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora de dormir no puede ser anterior a %@."
+          }
+        }
+      }
     },
     "Bedtime reminder" : {
 
@@ -3951,7 +4431,20 @@
 
     },
     "Blood oxygen" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blutsauerstoff"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxígeno en la sangre"
+          }
+        }
+      }
     },
     "Blood Pressure" : {
 
@@ -4342,7 +4835,20 @@
 
     },
     "Choose OpenCircuit, leave “Sync when this Focus ends” on, then tap Add." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle OpenCircuit, lass „Synchronisieren, wenn dieser Fokus endet“ aktiviert und tippe auf „Hinzufügen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige OpenCircuit, deja activado “Sincronizar al terminar este modo” y toca Agregar."
+          }
+        }
+      }
     },
     "Choose Run Immediately, then tap Next." : {
 
@@ -4572,7 +5078,20 @@
 
     },
     "Couldn’t save the nap. Please try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Nickerchen konnte nicht gesichert werden. Bitte versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la siesta. Inténtalo de nuevo."
+          }
+        }
+      }
     },
     "Couldn't start a connection to your %@." : {
 
@@ -4762,7 +5281,20 @@
       }
     },
     "Days" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días"
+          }
+        }
+      }
     },
     "days all 4 closed" : {
       "localizations" : {
@@ -4800,13 +5332,52 @@
 
     },
     "debt %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defizit %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deuda %@"
+          }
+        }
+      }
     },
     "Debt needs at least 3 recorded nights; you have %@. Until then it adds nothing." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Defizit braucht mindestens 3 erfasste Nächte; du hast %@. Bis dahin kommt nichts hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La deuda necesita al menos 3 noches registradas; tienes %@. Hasta entonces no suma nada."
+          }
+        }
+      }
     },
     "debt: not enough nights yet" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defizit: noch nicht genug Nächte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deuda: aún no hay suficientes noches"
+          }
+        }
+      }
     },
     "Debug — last sync & frame" : {
 
@@ -5079,7 +5650,20 @@
       }
     },
     "Edit" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
+          }
+        }
+      }
     },
     "Edit Alarm" : {
 
@@ -5088,10 +5672,36 @@
 
     },
     "Edit Nap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar siesta"
+          }
+        }
+      }
     },
     "Edit nap, %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen bearbeiten, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar siesta, %@"
+          }
+        }
+      }
     },
     "Edit period" : {
 
@@ -5100,10 +5710,36 @@
 
     },
     "Edit Sleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar sueño"
+          }
+        }
+      }
     },
     "Edit sleep times" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafzeiten bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar horas de sueño"
+          }
+        }
+      }
     },
     "Edit this entry" : {
 
@@ -5125,16 +5761,55 @@
       }
     },
     "Editable Time Range" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeitbarer Zeitraum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango de tiempo editable"
+          }
+        }
+      }
     },
     "edited" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bearbeitet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "editado"
+          }
+        }
+      }
     },
     "Editing needs the strap's clock set on this connection; reconnect to set it." : {
 
     },
     "Editing updates this app; a nap already recorded in Apple Health is left as-is (never deleted)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten ändert diese App; ein bereits in Health erfasstes Nickerchen bleibt unverändert (wird nie gelöscht)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar actualiza esta app; una siesta ya registrada en Salud se deja como está (nunca se elimina)."
+          }
+        }
+      }
     },
     "Elevated heart rate while inactive" : {
 
@@ -5189,7 +5864,20 @@
 
     },
     "End time must be after the start." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Ende muss nach dem Beginn liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora de fin debe ser posterior al inicio."
+          }
+        }
+      }
     },
     "End today" : {
 
@@ -5214,7 +5902,20 @@
 
     },
     "Estimate from the ring's overnight PPG — not a medical diagnosis. See a clinician for sleep-apnea evaluation." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung aus dem nächtlichen PPG des Rings – keine medizinische Diagnose. Für eine Abklärung auf Schlafapnoe wende dich an eine Ärztin oder einen Arzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación a partir del PPG nocturno del anillo, no un diagnóstico médico. Consulta a un médico para una evaluación de apnea del sueño."
+          }
+        }
+      }
     },
     "estimate only" : {
 
@@ -5388,7 +6089,20 @@
 
     },
     "EXPERIMENTAL" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXPERIMENTELL"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXPERIMENTAL"
+          }
+        }
+      }
     },
     "Explains what PAI is" : {
       "localizations" : {
@@ -5410,7 +6124,20 @@
 
     },
     "Export" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar"
+          }
+        }
+      }
     },
     "Export ${scope} as ${format}" : {
 
@@ -5472,10 +6199,36 @@
 
     },
     "Faded blocks are time you entered when editing this night, not something the device measured." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blasse Blöcke sind Zeit, die du beim Bearbeiten dieser Nacht eingetragen hast, nicht etwas, das das Gerät gemessen hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los bloques atenuados son tiempo que ingresaste al editar esta noche, no algo que midió el dispositivo."
+          }
+        }
+      }
     },
     "Faded blocks are time you entered when editing this night, not something your device measured." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blasse Blöcke sind Zeit, die du beim Bearbeiten dieser Nacht eingetragen hast, nicht etwas, das dein Gerät gemessen hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los bloques atenuados son tiempo que ingresaste al editar esta noche, no algo que midió tu dispositivo."
+          }
+        }
+      }
     },
     "Failed to serialise the export — please try again." : {
 
@@ -5484,10 +6237,36 @@
 
     },
     "Fell asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeschlafen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te dormiste"
+          }
+        }
+      }
     },
     "Fell asleep can’t be before In bed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Eingeschlafen“ darf nicht vor „Im Bett“ liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Te dormiste” no puede ser antes de “En cama”."
+          }
+        }
+      }
     },
     "Female" : {
 
@@ -5655,7 +6434,20 @@
 
     },
     "From the sleep schedule you set in OpenCircuit (Profile)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Schlafplan, den du in OpenCircuit festgelegt hast (Profil)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del horario de sueño que configuraste en OpenCircuit (Perfil)."
+          }
+        }
+      }
     },
     "ft" : {
 
@@ -5733,10 +6525,36 @@
       }
     },
     "Goal plus debt less naps is %@; held to 1 hour under your goal." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel plus Defizit minus Nickerchen ergibt %@; begrenzt auf 1 Stunde unter deinem Ziel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivo más deuda menos siestas da %@; limitado a 1 hora menos que tu objetivo."
+          }
+        }
+      }
     },
     "Goal plus debt less naps is %@; held to 2 hours over your goal." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel plus Defizit minus Nickerchen ergibt %@; begrenzt auf 2 Stunden über deinem Ziel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivo más deuda menos siestas da %@; limitado a 2 horas más que tu objetivo."
+          }
+        }
+      }
     },
     "Goal Rings History" : {
       "localizations" : {
@@ -5755,7 +6573,20 @@
       }
     },
     "Goal, plus debt, less naps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel plus Defizit minus Nickerchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivo, más deuda, menos siestas."
+          }
+        }
+      }
     },
     "Goals Closed" : {
       "localizations" : {
@@ -5827,7 +6658,20 @@
 
     },
     "Hatched: %@ — your own account of time the ring recorded nothing across. Still counted in the totals above, marked so it reads as yours rather than as a measurement." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schraffiert: %@ – deine eigene Angabe für Zeit, in der der Ring nichts aufgezeichnet hat. Zählt weiter in den Summen oben, ist aber markiert, damit sie als deine Angabe und nicht als Messung gilt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rayado: %@, tu propio registro del tiempo en que el anillo no registró nada. Sigue contando en los totales de arriba, marcado para que se lea como tuyo y no como una medición."
+          }
+        }
+      }
     },
     "headache" : {
 
@@ -6106,13 +6950,52 @@
 
     },
     "Hours asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stunden Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horas dormido"
+          }
+        }
+      }
     },
     "Hours asleep over the last %lld nights. Use the previous and next night buttons to choose a night." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stunden Schlaf in den letzten %lld Nächten. Wähle mit den Tasten für vorherige und nächste Nacht eine Nacht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horas dormido en las últimas %lld noches. Usa los botones de noche anterior y siguiente para elegir una noche."
+          }
+        }
+      }
     },
     "How did you sleep?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie hast du geschlafen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo dormiste?"
+          }
+        }
+      }
     },
     "How each health number is worked out, with links to the published research" : {
       "localizations" : {
@@ -6137,7 +7020,20 @@
 
     },
     "How it is worked out" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So wird er berechnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calcula"
+          }
+        }
+      }
     },
     "How it works" : {
 
@@ -6165,7 +7061,20 @@
 
     },
     "How sleep need is worked out" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So wird der Schlafbedarf berechnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calcula la necesidad de sueño"
+          }
+        }
+      }
     },
     "How These Are Estimated" : {
       "localizations" : {
@@ -6200,10 +7109,36 @@
       }
     },
     "How this night compares with your recent ones, in a few sentences." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie diese Nacht im Vergleich zu deinen letzten abschneidet, in ein paar Sätzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se compara esta noche con las recientes, en unas pocas frases."
+          }
+        }
+      }
     },
     "How this score is made" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So entsteht dieser Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calcula esta puntuación"
+          }
+        }
+      }
     },
     "How to get the key" : {
 
@@ -6273,13 +7208,52 @@
 
     },
     "In bed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Bett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cama"
+          }
+        }
+      }
     },
     "In bed by" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Bett bis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cama a más tardar"
+          }
+        }
+      }
     },
     "in bed by %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im Bett bis %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en cama a más tardar a las %@"
+          }
+        }
+      }
     },
     "In for 4, hold for 7, out for 8" : {
 
@@ -6393,7 +7367,20 @@
       }
     },
     "iOS does not allow apps to open the Focus page directly. Settings opens to OpenCircuit; go back to the main Settings screen, then follow steps 2 and 3." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS lässt Apps die Fokus-Seite nicht direkt öffnen. Die Einstellungen öffnen sich bei OpenCircuit; geh zurück zur Hauptseite der Einstellungen und folge dann den Schritten 2 und 3."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no permite que las apps abran directamente la página de Concentración. Configuración se abre en OpenCircuit; vuelve a la pantalla principal de Configuración y sigue los pasos 2 y 3."
+          }
+        }
+      }
     },
     "iOS ended the action before your %@ answered." : {
 
@@ -6614,7 +7601,20 @@
       }
     },
     "Last night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche"
+          }
+        }
+      }
     },
     "Last night doesn't have a sleep score, so there's no recovery to show today." : {
       "localizations" : {
@@ -6633,7 +7633,20 @@
       }
     },
     "Last night hasn’t synced yet. Open OpenCircuit near your device to pull it in — showing your most recent recorded night until then." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzte Nacht ist noch nicht synchronisiert. Öffne OpenCircuit in der Nähe deines Geräts, um sie zu holen – bis dahin wird deine letzte aufgezeichnete Nacht angezeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La noche de ayer aún no se sincronizó. Abre OpenCircuit cerca de tu dispositivo para traerla; mientras tanto, se muestra tu noche registrada más reciente."
+          }
+        }
+      }
     },
     "Last night was unusual for you" : {
 
@@ -7032,7 +8045,20 @@
 
     },
     "m asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min de sueño"
+          }
+        }
+      }
     },
     "MAC address" : {
 
@@ -7072,10 +8098,36 @@
 
     },
     "Manual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
+          }
+        }
+      }
     },
     "Manually edited" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuell bearbeitet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editado manualmente"
+          }
+        }
+      }
     },
     "Manufacturer" : {
 
@@ -7392,7 +8444,20 @@
 
     },
     "Mostly still" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist ruhig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi quieto"
+          }
+        }
+      }
     },
     "Move around the room to pick up a signal." : {
 
@@ -7433,7 +8498,20 @@
       }
     },
     "Movement" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewegung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movimiento"
+          }
+        }
+      }
     },
     "mph" : {
       "localizations" : {
@@ -7474,16 +8552,68 @@
 
     },
     "Naps since you last woke, in the past 18 hours, taken off tonight's need." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen seit deinem letzten Aufwachen in den vergangenen 18 Stunden, abgezogen vom Bedarf für heute Nacht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestas desde que despertaste por última vez, en las últimas 18 horas, que se restan de la necesidad de esta noche."
+          }
+        }
+      }
     },
     "Naps today" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen heute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestas de hoy"
+          }
+        }
+      }
     },
     "Need tonight" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedarf heute Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesidad esta noche"
+          }
+        }
+      }
     },
     "Need tonight %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedarf heute Nacht %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesidad esta noche %@"
+          }
+        }
+      }
     },
     "Needed" : {
 
@@ -7608,7 +8738,20 @@
 
     },
     "Next night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche siguiente"
+          }
+        }
+      }
     },
     "Next on desktop" : {
 
@@ -7633,10 +8776,36 @@
       }
     },
     "Night summary" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassung der Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumen de la noche"
+          }
+        }
+      }
     },
     "Night to " : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacht bis "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche hasta el "
+          }
+        }
+      }
     },
     "night to %@" : {
 
@@ -7877,7 +9046,20 @@
       }
     },
     "No nights yet" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Nächte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay noches"
+          }
+        }
+      }
     },
     "No OpenCircuit account" : {
 
@@ -8006,16 +9188,68 @@
 
     },
     "No skin temperature for this night — it's only recorded while the ring stays connected, and there weren't enough readings to compare." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Hauttemperatur für diese Nacht – sie wird nur aufgezeichnet, solange der Ring verbunden bleibt, und es gab nicht genug Messwerte zum Vergleichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay temperatura de la piel para esta noche: solo se registra mientras el anillo sigue conectado, y no hubo suficientes lecturas para comparar."
+          }
+        }
+      }
     },
     "No skin temperature for this night — the strap recorded too few usable readings while worn during this sleep to compare." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Hauttemperatur für diese Nacht – das Armband hat während dieses Schlafs beim Tragen zu wenige brauchbare Messwerte für einen Vergleich aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay temperatura de la piel para esta noche: la banda registró muy pocas lecturas útiles mientras la llevabas puesta durante este sueño como para comparar."
+          }
+        }
+      }
     },
     "No sleep recorded for last night. Showing your most recent recorded night — wear your device to bed and sync in the morning." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für letzte Nacht wurde kein Schlaf aufgezeichnet. Angezeigt wird deine letzte aufgezeichnete Nacht – trag dein Gerät im Bett und synchronisiere morgens."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró sueño anoche. Se muestra tu noche registrada más reciente: usa tu dispositivo para dormir y sincroniza por la mañana."
+          }
+        }
+      }
     },
     "No sleep schedule is set in OpenCircuit, so there is no bedtime to suggest. Turn on a sleep schedule in Profile to get one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In OpenCircuit ist kein Schlafplan festgelegt, daher gibt es keine Schlafenszeit als Vorschlag. Schalte im Profil einen Schlafplan ein, um eine zu bekommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay un horario de sueño configurado en OpenCircuit, así que no hay hora de dormir que sugerir. Activa un horario de sueño en Perfil para obtener una."
+          }
+        }
+      }
     },
     "No sleep sessions recorded since then." : {
 
@@ -8027,7 +9261,20 @@
 
     },
     "No stages" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Phasen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin fases"
+          }
+        }
+      }
     },
     "No steps were counted during this workout, so it has no distance estimate or cadence." : {
 
@@ -8092,7 +9339,20 @@
 
     },
     "none yet" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch keine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún ninguna"
+          }
+        }
+      }
     },
     "Normal" : {
       "localizations" : {
@@ -8135,7 +9395,20 @@
 
     },
     "not enough nights yet" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht genug Nächte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no hay suficientes noches"
+          }
+        }
+      }
     },
     "not enough nights yet to know your normal" : {
 
@@ -8224,7 +9497,20 @@
 
     },
     "not set" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht festgelegt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin configurar"
+          }
+        }
+      }
     },
     "Not set on this connection" : {
 
@@ -8484,7 +9770,20 @@
 
     },
     "Open iOS Settings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS-Einstellungen öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configuración de iOS"
+          }
+        }
+      }
     },
     "Open Settings" : {
       "localizations" : {
@@ -8518,7 +9817,20 @@
 
     },
     "Open your Sleep Focus" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne deinen Fokus „Schlafen“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre tu modo de concentración Dormir"
+          }
+        }
+      }
     },
     "OpenCircuit" : {
 
@@ -8680,7 +9992,20 @@
 
     },
     "Opens OpenCircuit's page in the iOS Settings app" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Seite von OpenCircuit in der iOS-App „Einstellungen“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la página de OpenCircuit en la app Configuración de iOS"
+          }
+        }
+      }
     },
     "Opens Sleep" : {
       "localizations" : {
@@ -8715,7 +10040,20 @@
       }
     },
     "Opens the source in Safari" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Quelle in Safari"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la fuente en Safari"
+          }
+        }
+      }
     },
     "Opens today's %@ chart and its trend" : {
       "localizations" : {
@@ -8847,7 +10185,20 @@
 
     },
     "Overnight average" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächtlicher Durchschnitt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promedio nocturno"
+          }
+        }
+      }
     },
     "overnight avg" : {
       "localizations" : {
@@ -9061,7 +10412,20 @@
       }
     },
     "Past the time to be in bed for your wake time. Sooner is better." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeit, zu der du für deine Weckzeit im Bett sein solltest, ist vorbei. Je früher, desto besser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya pasó la hora de estar en cama para tu hora de despertar. Cuanto antes, mejor."
+          }
+        }
+      }
     },
     "Paste the key from the guide." : {
 
@@ -9241,7 +10605,20 @@
 
     },
     "Previous night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherige Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche anterior"
+          }
+        }
+      }
     },
     "Privacy Policy" : {
 
@@ -9306,7 +10683,20 @@
 
     },
     "Range" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitraum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango"
+          }
+        }
+      }
     },
     "Ranges longer than %@ days are exported one year at a time. This file covers %@ onwards — export an earlier range separately for the rest." : {
       "localizations" : {
@@ -9374,7 +10764,20 @@
 
     },
     "Recent naps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nickerchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestas recientes"
+          }
+        }
+      }
     },
     "Recent Readings" : {
       "localizations" : {
@@ -9605,7 +11008,20 @@
 
     },
     "Research shows that restricted sleep accumulates and takes several nights to repay. The goal itself follows the published adult sleep-duration advice." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Forschung zeigt, dass eingeschränkter Schlaf sich anhäuft und mehrere Nächte braucht, um ausgeglichen zu werden. Das Ziel selbst folgt der veröffentlichten Empfehlung zur Schlafdauer für Erwachsene."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las investigaciones muestran que la restricción de sueño se acumula y tarda varias noches en recuperarse. El objetivo en sí sigue la recomendación publicada de duración del sueño para adultos."
+          }
+        }
+      }
     },
     "Reset to default layout" : {
       "localizations" : {
@@ -9751,7 +11167,20 @@
       }
     },
     "Restless" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unruhig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inquieto"
+          }
+        }
+      }
     },
     "Restricted" : {
 
@@ -9956,7 +11385,20 @@
 
     },
     "Save" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar"
+          }
+        }
+      }
     },
     "Save Distance" : {
 
@@ -10223,7 +11665,20 @@
 
     },
     "Set Up Once" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einmal einrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar una vez"
+          }
+        }
+      }
     },
     "Set Up Profile" : {
       "localizations" : {
@@ -10388,10 +11843,36 @@
 
     },
     "Shows how sleep need is worked out" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie der Schlafbedarf berechnet wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cómo se calcula la necesidad de sueño"
+          }
+        }
+      }
     },
     "Shows how this score is made" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie dieser Wert entsteht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cómo se calcula esta puntuación"
+          }
+        }
+      }
     },
     "Shows other nearby rings so you can switch. Each ring's data merges into one shared health timeline — switching never erases the other's data." : {
 
@@ -10557,7 +12038,20 @@
 
     },
     "Skin temperature vs baseline, last %lld nights" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur ggü. Basiswert, letzte %lld Nächte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura de la piel vs. referencia, últimas %lld noches"
+          }
+        }
+      }
     },
     "Skin temperature, vitals status and fever signs" : {
 
@@ -10612,7 +12106,20 @@
 
     },
     "Sleep debt" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafdefizit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deuda de sueño"
+          }
+        }
+      }
     },
     "Sleep Duration" : {
       "localizations" : {
@@ -10653,7 +12160,20 @@
 
     },
     "Sleep Focus Sync" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierung mit Fokus „Schlafen“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronización con el modo Dormir"
+          }
+        }
+      }
     },
     "SLEEP FOCUS SYNC" : {
       "localizations" : {
@@ -10672,7 +12192,20 @@
       }
     },
     "Sleep goal" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafziel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objetivo de sueño"
+          }
+        }
+      }
     },
     "Sleep heart rate" : {
 
@@ -10684,7 +12217,20 @@
 
     },
     "Sleep quality" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafqualität"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad del sueño"
+          }
+        }
+      }
     },
     "Sleep Recovery HRV" : {
 
@@ -10693,16 +12239,55 @@
 
     },
     "Sleep schedule" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafplan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario de sueño"
+          }
+        }
+      }
     },
     "sleep score" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafwert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "puntuación de sueño"
+          }
+        }
+      }
     },
     "Sleep score" : {
 
     },
     "Sleep Score" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafwert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación de sueño"
+          }
+        }
+      }
     },
     "Sleep score counts %@%%, sleeping HRV %@%%, vitals %@%%." : {
       "localizations" : {
@@ -10804,10 +12389,22 @@
     },
     "Sleep stages from %@ to %@, %@ awake periods" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafphasen von %1$@ bis %2$@, %3$@ Wachphasen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Sleep stages from %1$@ to %2$@, %3$@ awake periods"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fases del sueño de %1$@ a %2$@, %3$@ periodos despierto"
           }
         }
       }
@@ -10864,7 +12461,20 @@
       }
     },
     "Sleep window" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaffenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana de sueño"
+          }
+        }
+      }
     },
     "Sleep-Window HR" : {
       "localizations" : {
@@ -11060,7 +12670,20 @@
 
     },
     "Stage" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase"
+          }
+        }
+      }
     },
     "STAGES" : {
 
@@ -11236,7 +12859,20 @@
 
     },
     "Still all night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die ganze Nacht ruhig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quieto toda la noche"
+          }
+        }
+      }
     },
     "Still learning — %@ of %@ nights scored." : {
       "localizations" : {
@@ -11565,10 +13201,36 @@
       }
     },
     "Summarize" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumir"
+          }
+        }
+      }
     },
     "Summarize this night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nacht zusammenfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumir esta noche"
+          }
+        }
+      }
     },
     "Sun" : {
 
@@ -11706,7 +13368,20 @@
 
     },
     "Sync when this Focus ends" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisieren, wenn dieser Fokus endet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar al terminar este modo"
+          }
+        }
+      }
     },
     "Sync your device a few times to build your history." : {
       "localizations" : {
@@ -11728,13 +13403,52 @@
 
     },
     "Synced" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado"
+          }
+        }
+      }
     },
     "Synced %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisiert %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado %@"
+          }
+        }
+      }
     },
     "Synced only from %@ — the rest of the night didn’t transfer off the ring. Make sure the official RingConn app isn’t connected (only one app can pull the ring), then open OpenCircuit in the morning to sync the full night." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur ab %@ synchronisiert – der Rest der Nacht wurde nicht vom Ring übertragen. Achte darauf, dass die offizielle RingConn-App nicht verbunden ist (nur eine App kann den Ring auslesen), und öffne OpenCircuit am Morgen, um die ganze Nacht zu synchronisieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se sincronizó desde las %@; el resto de la noche no se transfirió desde el anillo. Asegúrate de que la app oficial de RingConn no esté conectada (solo una app puede descargar los datos del anillo) y abre OpenCircuit por la mañana para sincronizar la noche completa."
+          }
+        }
+      }
     },
     "Synced to Health: %@" : {
 
@@ -11806,7 +13520,20 @@
       }
     },
     "Tap a block to see its times" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf einen Block, um seine Zeiten zu sehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un bloque para ver sus horas"
+          }
+        }
+      }
     },
     "Tap a day to see its time-of-day breakdown." : {
       "localizations" : {
@@ -11825,7 +13552,20 @@
       }
     },
     "tap a night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tippe auf eine Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toca una noche"
+          }
+        }
+      }
     },
     "Tap Continue and iOS asks for both." : {
 
@@ -11834,7 +13574,20 @@
 
     },
     "Tap Focus, then Sleep, then Add Filter." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf „Fokus“, dann auf „Schlafen“ und dann auf „Filter hinzufügen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca Concentración, luego Dormir y después Agregar filtro."
+          }
+        }
+      }
     },
     "Tap New Blank Automation, add the action Vibrate Wearable, and set Times." : {
 
@@ -11902,13 +13655,39 @@
 
     },
     "That time hasn’t happened yet." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zeit liegt noch in der Zukunft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa hora aún no ha llegado."
+          }
+        }
+      }
     },
     "That time isn't valid." : {
 
     },
     "That window is too short for a night." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Zeitfenster ist zu kurz für eine Nacht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese periodo es demasiado corto para una noche."
+          }
+        }
+      }
     },
     "That's" : {
 
@@ -11917,7 +13696,20 @@
 
     },
     "That’s over %@ hours — log it as a night, not a nap." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind über %@ Stunden – erfasse es als Nacht, nicht als Nickerchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son más de %@ horas: regístralo como una noche, no como una siesta."
+          }
+        }
+      }
     },
     "the %@ alarm" : {
 
@@ -12029,7 +13821,20 @@
 
     },
     "The edit couldn’t be saved. Please try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Änderung konnte nicht gesichert werden. Bitte versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la edición. Inténtalo de nuevo."
+          }
+        }
+      }
     },
     "The end time is before the start." : {
 
@@ -12097,7 +13902,20 @@
 
     },
     "The median of your recent nights, between 0 and 60 minutes." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Median deiner letzten Nächte, zwischen 0 und 60 Minuten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mediana de tus noches recientes, entre 0 y 60 minutos."
+          }
+        }
+      }
     },
     "The next period is your average logged cycle length after your last period. Ovulation is estimated 14 days before it and the fertile window as the 5 days before ovulation. A skin-temperature rise of 0.2 °C or more for 2 nights can support the estimate but never moves it. Estimates only, not a contraception tool." : {
 
@@ -12143,7 +13961,20 @@
 
     },
     "The ring’s latest night began while the Helio Strap was your chosen device, so it’s the strap’s night. The ring’s reading of it isn’t saved or sent to Apple Health, and no strap night is stored for it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzte Nacht des Rings begann, während der Helio Strap dein gewähltes Gerät war, daher ist es die Nacht des Armbands. Die Messung des Rings dafür wird weder gesichert noch an Health gesendet, und dafür wird keine Armband-Nacht gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La noche más reciente del anillo comenzó mientras la Helio Strap era tu dispositivo elegido, así que es la noche de la banda. La lectura del anillo no se guarda ni se envía a Salud, y no se almacena ninguna noche de la banda para ella."
+          }
+        }
+      }
     },
     "the RingConn Gen 3" : {
 
@@ -12400,22 +14231,87 @@
 
     },
     "This night couldn’t be saved. It isn’t in Apple Health and won’t survive a restart. Send a diagnostics export from Device Info if it keeps happening." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nacht konnte nicht gesichert werden. Sie ist nicht in Health und übersteht keinen Neustart. Sende einen Diagnose-Export aus „Geräteinfo“, wenn das weiter passiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche no se pudo guardar. No está en Salud y no sobrevivirá a un reinicio. Envía una exportación de diagnóstico desde Información del dispositivo si sigue pasando."
+          }
+        }
+      }
     },
     "This night hasn’t been saved yet, so it isn’t in Apple Health and won’t survive a restart. Sync again near the ring — the epochs are still on it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nacht wurde noch nicht gesichert, daher ist sie nicht in Health und übersteht keinen Neustart. Synchronisiere erneut in der Nähe des Rings – die Epochen sind noch darauf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche aún no se ha guardado, así que no está en Salud y no sobrevivirá a un reinicio. Vuelve a sincronizar cerca del anillo: las épocas siguen en él."
+          }
+        }
+      }
     },
     "This night's stage timeline isn't stored — only its totals are, shown below." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Phasenverlauf dieser Nacht ist nicht gespeichert – nur ihre Summen, unten angezeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de tiempo de fases de esta noche no está guardada; solo sus totales, que se muestran abajo."
+          }
+        }
+      }
     },
     "This one needs your help to work at all." : {
 
     },
     "This overlaps another nap." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das überschneidet sich mit einem anderen Nickerchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se superpone con otra siesta."
+          }
+        }
+      }
     },
     "This overlaps your main sleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das überschneidet sich mit deinem Hauptschlaf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se superpone con tu sueño principal."
+          }
+        }
+      }
     },
     "This removes the workout from OpenCircuit and Apple Health, together with the calorie estimate, distance and route saved with it. Heart-rate readings and steps are kept. This can't be undone." : {
 
@@ -12460,17 +14356,55 @@
 
     },
     "Time before “Fell asleep” counts as awake in bed. Changing the sleep window updates the estimate without changing your ring's original recording." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeit vor „Eingeschlafen“ zählt als wach im Bett. Eine Änderung des Schlaffensters aktualisiert die Schätzung, ohne die ursprüngliche Aufzeichnung deines Rings zu ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tiempo antes de “Te dormiste” cuenta como despierto en cama. Cambiar la ventana de sueño actualiza la estimación sin cambiar la grabación original de tu anillo."
+          }
+        }
+      }
     },
     "Time in bed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit im Bett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo en cama"
+          }
+        }
+      }
     },
     "Time in bed can’t be longer than %@h %@m." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zeit im Bett darf %1$@ h %2$@ min nicht überschreiten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Time in bed can’t be longer than %1$@h %2$@m."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tiempo en cama no puede superar %1$@ h %2$@ min."
           }
         }
       }
@@ -12479,7 +14413,20 @@
 
     },
     "Time to fall asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschlafdauer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo para dormirte"
+          }
+        }
+      }
     },
     "Time to wake up." : {
 
@@ -12605,14 +14552,39 @@
       }
     },
     "Tonight" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche"
+          }
+        }
+      }
     },
     "Tonight %@ from baseline; %@ of %@ nights outside the normal band" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute Nacht %1$@ vom Basiswert; %2$@ von %3$@ Nächten außerhalb des Normalbereichs"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Tonight %1$@ from baseline; %2$@ of %3$@ nights outside the normal band"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche %1$@ respecto a la referencia; %2$@ de %3$@ noches fuera del rango normal"
           }
         }
       }
@@ -12813,7 +14785,20 @@
 
     },
     "Unknown" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconocido"
+          }
+        }
+      }
     },
     "Unknown (0x%02x)" : {
 
@@ -12897,7 +14882,20 @@
 
     },
     "Use the button below, then return to the main Settings screen." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutze die Taste unten und geh dann zurück zur Hauptseite der Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el botón de abajo y luego vuelve a la pantalla principal de Configuración."
+          }
+        }
+      }
     },
     "Use the Helio Strap" : {
 
@@ -13206,16 +15204,68 @@
 
     },
     "Wake time" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufwachzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de despertar"
+          }
+        }
+      }
     },
     "Wake time can’t be later than %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufwachzeit darf nicht nach %@ liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora de despertar no puede ser posterior a %@."
+          }
+        }
+      }
     },
     "Wake time must be after bedtime." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufwachzeit muss nach der Schlafenszeit liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora de despertar debe ser posterior a la hora de dormir."
+          }
+        }
+      }
     },
     "Wake time, minus need, minus time to fall asleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckzeit minus Bedarf minus Einschlafdauer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de despertar, menos la necesidad, menos el tiempo para dormirte."
+          }
+        }
+      }
     },
     "wake up" : {
 
@@ -13277,10 +15327,36 @@
       }
     },
     "Wear your device overnight and sync in the morning; each night will appear here." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag dein Gerät über Nacht und synchronisiere morgens; jede Nacht erscheint hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa tu dispositivo durante la noche y sincroniza por la mañana; cada noche aparecerá aquí."
+          }
+        }
+      }
     },
     "Wear your device to bed and connect in the morning. Once it syncs, last night's sleep stays here all day." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trag dein Gerät im Bett und verbinde es morgens. Sobald es synchronisiert ist, bleibt der Schlaf der letzten Nacht den ganzen Tag hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa tu dispositivo para dormir y conéctalo por la mañana. Tras la sincronización, el sueño de anoche se queda aquí todo el día."
+          }
+        }
+      }
     },
     "wearable" : {
 
@@ -13393,16 +15469,55 @@
 
     },
     "Woke up" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgewacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te despertaste"
+          }
+        }
+      }
     },
     "Woke up must be after Fell asleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Aufgewacht“ muss nach „Eingeschlafen“ liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Te despertaste” debe ser posterior a “Te dormiste”."
+          }
+        }
+      }
     },
     "Women's health" : {
 
     },
     "Worked out over your last %@ recorded nights. A night with no recording is left out, not counted as no sleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berechnet über deine letzten %@ erfassten Nächte. Eine Nacht ohne Aufzeichnung wird ausgelassen, nicht als Nacht ohne Schlaf gezählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculado con tus últimas %@ noches registradas. Una noche sin registro se omite, no se cuenta como sin sueño."
+          }
+        }
+      }
     },
     "workout" : {
 
@@ -13456,16 +15571,68 @@
 
     },
     "Writes a short summary of this night on your iPhone" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibt auf deinem iPhone eine kurze Zusammenfassung dieser Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un breve resumen de esta noche en tu iPhone"
+          }
+        }
+      }
     },
     "Writing a summary…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassung wird geschrieben…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribiendo un resumen…"
+          }
+        }
+      }
     },
     "Written on this iPhone by Apple Intelligence" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPhone von Apple Intelligence geschrieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrito en este iPhone por Apple Intelligence"
+          }
+        }
+      }
     },
     "Written on this iPhone by Apple Intelligence from the numbers on this card. Nothing is sent off your phone. Not medical advice." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPhone von Apple Intelligence aus den Zahlen dieser Karte geschrieben. Nichts verlässt dein iPhone. Keine medizinische Beratung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrito en este iPhone por Apple Intelligence a partir de los números de esta tarjeta. No se envía nada fuera de tu teléfono. No es un consejo médico."
+          }
+        }
+      }
     },
     "yesterday" : {
       "localizations" : {
@@ -13541,10 +15708,22 @@
     },
     "You can set any time between %@ and %@. If your ring missed part of the night, we keep your times and mark the rest as yours rather than measured." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst jede Zeit zwischen %1$@ und %2$@ festlegen. Wenn dein Ring einen Teil der Nacht verpasst hat, behalten wir deine Zeiten und markieren den Rest als deine Angabe statt als Messung."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "You can set any time between %1$@ and %2$@. If your ring missed part of the night, we keep your times and mark the rest as yours rather than measured."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes elegir cualquier hora entre %1$@ y %2$@. Si tu anillo no registró parte de la noche, conservamos tus horas y marcamos el resto como tuyo y no como medido."
           }
         }
       }
@@ -13726,7 +15905,20 @@
 
     },
     "Your goal for the day tonight's sleep ends on, weekday or weekend. Change it in Profile." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel für den Tag, an dem der Schlaf heute Nacht endet, Wochentag oder Wochenende. Ändere es im Profil."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo para el día en que termina el sueño de esta noche, entre semana o fin de semana. Cámbialo en Perfil."
+          }
+        }
+      }
     },
     "Your headache log is untouched. Every entry is still here, and last night's signals are still measured and shown above — only the notification stopped." : {
 
@@ -13873,7 +16065,20 @@
 
     },
     "Your sleep appears here after an overnight sync" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schlaf erscheint hier nach einer nächtlichen Synchronisierung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sueño aparece aquí después de una sincronización nocturna"
+          }
+        }
+      }
     },
     "Your sleep goal is the one you set (weekday or weekend, adults are advised 7–9 hours). A short night leaves a shortfall, and research finds that restricted sleep accumulates and takes several nights to repay, so OpenCircuit carries part of each shortfall into the next night over your last 14 recorded nights. Tonight's need is your goal plus that debt, less any naps since you last woke in the past 18 hours. The carry share (0.55), the 14-night window, the 10-minute floor, the 18-hour nap window and the limits on need (1 hour under to 2 hours over your goal) are OpenCircuit's own choices, not published figures. Bedtime is your wake time minus need and the time you usually take to fall asleep." : {
 
