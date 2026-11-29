@@ -51,7 +51,7 @@ enum TodayScoresWords {
     static let sleepLabel = "SLEEP"
     static let recoveryLabel = "RECOVERY"
     static let strainLabel = "STRAIN"
-    static let footer = "On-device estimates · not medical advice"
+    static let footer = String(localized: "On-device estimates · not medical advice")
 }
 
 struct ScoresWidgetSnapshot: Codable, Equatable {

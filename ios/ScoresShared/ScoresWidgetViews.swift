@@ -44,8 +44,8 @@ struct ScoresWidgetDisplay: Equatable {
     /// "As of 9:41" for a stale snapshot; nil otherwise.
     let asOf: String?
 
-    static let notUpdatedToday = "Open to update"
-    static let neverWritten = "Open the app"
+    static let notUpdatedToday = String(localized: "Open to update")
+    static let neverWritten = String(localized: "Open the app")
 
     /// A stale snapshot is drawn dimmed, on every size; the home-screen footer and the rectangular
     /// lock-screen widget also show `asOf`, so stale is never marked by opacity alone there.
@@ -69,7 +69,7 @@ struct ScoresWidgetDisplay: Equatable {
             style.calendar = calendar
             style.timeZone = calendar.timeZone
             style.locale = locale
-            asOf = "As of \(snapshot.writtenAt.formatted(style))"
+            asOf = String(localized: "As of \(snapshot.writtenAt.formatted(style))")
         }
         let dials = [dial(.sleep, snapshot.sleep, asOf: asOf), dial(.recovery, snapshot.recovery, asOf: asOf),
                      dial(.strain, snapshot.strain, asOf: asOf)]
@@ -95,10 +95,10 @@ struct ScoresWidgetDisplay: Equatable {
 
     private static func empty(_ kind: ScoresWidgetDial.Kind, reason: String) -> ScoresWidgetDial {
         let tint: ScoresWidgetSnapshot.Tint = kind == .sleep ? .sleep : kind == .strain ? .strain : .recoveryNone
-        let name = kind == .sleep ? "Sleep score" : kind == .recovery ? "Recovery" : "Strain"
+        let name = kind == .sleep ? String(localized: "Sleep score") : kind == .recovery ? String(localized: "Recovery") : String(localized: "Strain")
         return ScoresWidgetDial(kind: kind, label: label(kind), value: TodayScoresWords.missing, fill: nil,
                                 status: reason, tint: tint, dashed: false,
-                                spoken: "\(name) unavailable. \(reason == neverWritten ? "Open OpenCircuit to see today's scores." : "Not updated today. Open OpenCircuit to update.")")
+                                spoken: String(localized: "\(name) unavailable. \(reason == neverWritten ? "Open OpenCircuit to see today's scores." : "Not updated today. Open OpenCircuit to update.")"))
     }
 }
 
