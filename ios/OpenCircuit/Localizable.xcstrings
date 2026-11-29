@@ -367,7 +367,20 @@
       }
     },
     " could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " konnte die Daten, die es auf diesem iPhone speichert, nicht öffnen und musste sie neu aufbauen. Ein Neuaufbau soll deine Schlafzusammenfassungen, die täglichen Schrittsummen und deine erfassten Einträge behalten, aber die detaillierten Messwerte, die nur auf diesem iPhone gespeichert waren, wurden entfernt. Alles, was bereits in Health gespeichert wurde, ist weiterhin dort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " no pudo abrir los datos que guarda en este teléfono y tuvo que reconstruirlos. Una reconstrucción está pensada para conservar tus resúmenes de sueño, los totales diarios de pasos y las entradas registradas, pero se eliminaron las lecturas detalladas guardadas solo en este teléfono. Todo lo que ya estaba guardado en Salud sigue ahí."
+          }
+        }
+      }
     },
     " In use" : {
       "localizations" : {
@@ -1043,7 +1056,20 @@
       }
     },
     ", resting heart rate %@ bpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", Ruheherzfrequenz %@ bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", frecuencia cardiaca en reposo %@ bpm"
+          }
+        }
+      }
     },
     ", sleep score %@" : {
       "localizations" : {
@@ -3292,14 +3318,39 @@
       }
     },
     "%lld nights available in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Nächte in Health verfügbar."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld noches disponibles en Salud."
+          }
+        }
+      }
     },
     "%lld nights available. %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Nächte verfügbar. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld nights available. %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld noches disponibles. %2$@"
           }
         }
       }
@@ -4031,10 +4082,36 @@
 
     },
     "2 min" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        }
+      }
     },
     "2 minutes" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Minuten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 minutos"
+          }
+        }
+      }
     },
     "3d" : {
 
@@ -4059,7 +4136,20 @@
       }
     },
     "14 days" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 días"
+          }
+        }
+      }
     },
     "30 days" : {
       "localizations" : {
@@ -4174,13 +4264,39 @@
       }
     },
     "220 minus your age" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "220 minus dein Alter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "220 menos tu edad"
+          }
+        }
+      }
     },
     "¹ Activity Score is an on-device estimate — the weighted attainment of your step, active-calorie & elevated-HR goals, not your device app's own number. Elevated HR counts time at or above half your age-estimated maximum heart rate while you are moving (steps around it, or a recorded workout), so a raised pulse while sitting still doesn't count. Active calories use those same periods and count only energy above resting, which goes to Health as Resting Energy; steps remain the calorie fallback. Elevated HR is not detected workout duration." : {
 
     },
     "A 0–100 score from time asleep against your sleep goal (adults are advised 7–9 hours), the share of deep and REM sleep, sleep efficiency (time asleep out of time in bed), time awake, sleeping heart rate, and skin temperature against your usual. The weighting is OpenCircuit's own." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Wert von 0–100 aus der Schlafdauer im Verhältnis zu deinem Schlafziel (Erwachsenen werden 7–9 Stunden empfohlen), dem Anteil an Tief- und REM-Schlaf, der Schlafeffizienz (Schlafzeit im Verhältnis zur Zeit im Bett), der Wachzeit, der Herzfrequenz im Schlaf und der Hauttemperatur im Vergleich zu deinem üblichen Wert. Die Gewichtung stammt von OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una puntuación de 0 a 100 basada en el tiempo dormido frente a tu objetivo de sueño (se recomiendan 7–9 horas a los adultos), la proporción de sueño profundo y REM, la eficiencia del sueño (tiempo dormido respecto al tiempo en cama), el tiempo despierto, la frecuencia cardiaca durante el sueño y la temperatura de la piel frente a tu valor habitual. La ponderación es propia de OpenCircuit."
+          }
+        }
+      }
     },
     "A daily resting heart rate: the day's lowest sustained heart rate (or its lowest reading when readings are sparse), the same estimate Vitals Status uses. A day with fewer than %@ readings, or less than %@ hours of them, has no value; until today has enough, this shows the last day that does." : {
       "localizations" : {
@@ -4473,7 +4589,20 @@
       }
     },
     "About These Estimates" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über diese Schätzungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre estas estimaciones"
+          }
+        }
+      }
     },
     "Above %@ bpm" : {
       "localizations" : {
@@ -4588,7 +4717,20 @@
       }
     },
     "Active energy" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Energie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía activa"
+          }
+        }
+      }
     },
     "Active Energy (est.)" : {
       "localizations" : {
@@ -5395,7 +5537,20 @@
 
     },
     "Also write HRV as Heart Rate Variability" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV auch als Herzfrequenzvariabilität schreiben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También escribir la VFC como Variabilidad de la frecuencia cardiaca"
+          }
+        }
+      }
     },
     "Always first" : {
       "localizations" : {
@@ -5430,7 +5585,20 @@
       }
     },
     "Amazfit Helio Strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazfit Helio Strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazfit Helio Strap"
+          }
+        }
+      }
     },
     "Amazfit's own score · no usual range" : {
       "localizations" : {
@@ -5747,10 +5915,36 @@
 
     },
     "Apple Health history can now help Vitals Status baseline-building for skin temperature, overnight HRV and overnight SpO₂." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Health-Verlauf kann jetzt beim Aufbau der Basiswerte für den Vitalwerte-Status bei Hauttemperatur, nächtlicher HRV und nächtlicher SpO₂ helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El historial de Salud ahora puede ayudar a crear el valor de referencia del estado de signos vitales para la temperatura de la piel, la VFC nocturna y la SpO₂ nocturna."
+          }
+        }
+      }
     },
     "Apple Health history still can't rebuild OpenCircuit's stage-estimated sleep architecture." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Health-Verlauf lässt sich die nach Phasen geschätzte Schlafarchitektur von OpenCircuit weiterhin nicht rekonstruieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El historial de Salud aún no puede reconstruir la arquitectura del sueño estimada por fases de OpenCircuit."
+          }
+        }
+      }
     },
     "Apple Health isn't available on this device or build. OpenCircuit still works as a local dashboard." : {
       "localizations" : {
@@ -5998,7 +6192,20 @@
       }
     },
     "At some point before this version (the date was not recorded), OpenCircuit" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Irgendwann vor dieser Version (das Datum wurde nicht erfasst): OpenCircuit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En algún momento antes de esta versión (no se registró la fecha), OpenCircuit"
+          }
+        }
+      }
     },
     "Authorize Apple Health" : {
       "localizations" : {
@@ -6822,7 +7029,20 @@
       }
     },
     "BMR is the energy your body uses at rest. It comes from the Mifflin-St Jeor formula, using your height, age and sex from Profile, and your weight from Profile or, if newer, your latest body mass in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Grundumsatz (BMR) ist die Energie, die dein Körper in Ruhe verbraucht. Er stammt aus der Formel von Mifflin-St Jeor und nutzt deine Größe, dein Alter und Geschlecht aus dem Profil sowie dein Gewicht aus dem Profil oder, falls neuer, deine letzte Körpermasse in Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La TMB es la energía que tu cuerpo usa en reposo. Se calcula con la fórmula de Mifflin-St Jeor, usando tu estatura, edad y sexo de Perfil, y tu peso de Perfil o, si es más reciente, tu última masa corporal en Salud."
+          }
+        }
+      }
     },
     "Body measurements" : {
       "localizations" : {
@@ -6841,7 +7061,20 @@
       }
     },
     "Both use Edwards' training impulse (TRIMP): minutes in each heart-rate zone times the zone number (1 to 5). Training load is that sum for one workout. Strain sums it over the day using heart-rate-reserve zones and puts it on a 0–21 scale (OpenCircuit's own scaling)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide nutzen Edwards’ Trainingsimpuls (TRIMP): Minuten in jeder Herzfrequenzzone mal die Zonennummer (1 bis 5). Die Trainingslast ist diese Summe für ein Training. Die Belastung summiert sie über den Tag mit Zonen der Herzfrequenzreserve und bringt sie auf eine Skala von 0–21 (eigene Skalierung von OpenCircuit)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambas usan el impulso de entrenamiento de Edwards (TRIMP): minutos en cada zona de frecuencia cardiaca multiplicados por el número de la zona (1 a 5). La carga de entrenamiento es esa suma para un entrenamiento. El Esfuerzo la suma a lo largo del día usando zonas de reserva de frecuencia cardiaca y la pone en una escala de 0 a 21 (escala propia de OpenCircuit)."
+          }
+        }
+      }
     },
     "Bounds the overnight skin-temp window. When Apple Health is authorized, your iOS Sleep schedule is used instead." : {
       "localizations" : {
@@ -7255,7 +7488,20 @@
       }
     },
     "Calories (resting and active energy)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorien (Ruheenergie und aktive Energie)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorías (energía en reposo y energía activa)"
+          }
+        }
+      }
     },
     "Calories use %@ from Apple Health (%@), newer than this entry." : {
       "localizations" : {
@@ -8361,7 +8607,20 @@
 
     },
     "Cycle Tracking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklusprotokoll"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguimiento del ciclo"
+          }
+        }
+      }
     },
     "cycle tracking is off, or too few periods are logged to know" : {
 
@@ -8383,7 +8642,20 @@
       }
     },
     "Cycling Distance" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz (Radfahren)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia en bicicleta"
+          }
+        }
+      }
     },
     "Daily Breakdown" : {
       "localizations" : {
@@ -9382,7 +9654,20 @@
       }
     },
     "Each night's sleeping skin temperature is compared with your average of the previous 30 nights; within 1 °C counts as usual. Vitals status compares each vital with your own recent range. Fever signs need both a skin-temperature rise of at least 1 °C and a resting heart rate at least 8 bpm above your 7-day average." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hauttemperatur im Schlaf wird jede Nacht mit deinem Durchschnitt der vorherigen 30 Nächte verglichen; innerhalb von 1 °C gilt sie als üblich. Der Vitalwerte-Status vergleicht jeden Vitalwert mit deinem eigenen jüngsten Bereich. Für Fieberanzeichen braucht es sowohl einen Hauttemperaturanstieg von mindestens 1 °C als auch eine Ruheherzfrequenz von mindestens 8 bpm über deinem 7-Tage-Durchschnitt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La temperatura de la piel durante el sueño de cada noche se compara con tu promedio de las 30 noches anteriores; dentro de 1 °C se considera habitual. El estado de signos vitales compara cada signo vital con tu propio rango reciente. Los indicios de fiebre requieren a la vez un aumento de la temperatura de la piel de al menos 1 °C y una frecuencia cardiaca en reposo al menos 8 bpm por encima de tu promedio de 7 días."
+          }
+        }
+      }
     },
     "Each zone must start higher than the one before it, between %lld and %lld bpm. Your zones keep their last valid values until this is fixed." : {
       "localizations" : {
@@ -9837,7 +10122,20 @@
       }
     },
     "Est. max HR is 220 minus your age, unless you set your own in Heart Rate Zones. It is a rule of thumb, not a measured peak, and it sets the heart rate intensity behind the Active estimate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die gesch. max. HF ist 220 minus dein Alter, außer du legst unter „Herzfrequenzzonen“ deine eigene fest. Sie ist eine Faustregel, kein gemessener Spitzenwert, und bestimmt die Herzfrequenz-Intensität hinter der Schätzung „Aktiv“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La FC máx. est. es 220 menos tu edad, salvo que definas la tuya en Zonas de frecuencia cardiaca. Es una regla general, no un pico medido, y determina la intensidad de frecuencia cardiaca detrás de la estimación de Activa."
+          }
+        }
+      }
     },
     "Estimate from the ring's overnight PPG — not a medical diagnosis. See a clinician for sleep-apnea evaluation." : {
       "localizations" : {
@@ -9919,7 +10217,20 @@
       }
     },
     "Estimated maximum" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätztes Maximum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máximo estimado"
+          }
+        }
+      }
     },
     "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve (maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the Tanaka formula (208 − 0.7 × age) or your highest recorded heart rate, whichever is higher." : {
       "localizations" : {
@@ -10091,10 +10402,36 @@
       }
     },
     "Exercise minutes and activity score" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsminuten und Aktivitätswert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de ejercicio y puntuación de actividad"
+          }
+        }
+      }
     },
     "Exercise minutes are minutes at or above half your estimated maximum heart rate while you are moving. The activity score is how much of your own step, exercise-minute and active-calorie goals you reached." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsminuten sind Minuten, in denen deine Herzfrequenz bei oder über der Hälfte deiner geschätzten maximalen Herzfrequenz liegt, während du dich bewegst. Der Aktivitätswert gibt an, wie viel du von deinen eigenen Zielen für Schritte, Trainingsminuten und aktive Kalorien erreicht hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los minutos de ejercicio son los minutos en o por encima de la mitad de tu frecuencia cardiaca máxima estimada mientras te mueves. La puntuación de actividad es cuánto alcanzaste de tus propios objetivos de pasos, minutos de ejercicio y calorías activas."
+          }
+        }
+      }
     },
     "Exercise Time (est.)" : {
       "localizations" : {
@@ -10676,10 +11013,22 @@
     },
     "Found %lld nights of sleep in Apple Health from the last %lld days." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Nächte mit Schlaf aus den letzten %2$lld Tagen in Health gefunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Found %1$lld nights of sleep in Apple Health from the last %2$lld days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se encontraron %1$lld noches de sueño en Salud de los últimos %2$lld días."
           }
         }
       }
@@ -10755,7 +11104,20 @@
       }
     },
     "From a steady-paced run: the oxygen cost of your pace and slope (the American College of Sports Medicine running equation), extended to your maximum heart rate on the basis that the share of heart-rate reserve you use matches the share of VO₂ reserve." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus einem Lauf mit gleichmäßigem Tempo: der Sauerstoffbedarf deines Tempos und der Steigung (die Laufgleichung des American College of Sports Medicine), hochgerechnet auf deine maximale Herzfrequenz unter der Annahme, dass dein genutzter Anteil der Herzfrequenzreserve dem Anteil der VO₂-Reserve entspricht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de una carrera a ritmo constante: el costo de oxígeno de tu ritmo y pendiente (la ecuación de carrera del American College of Sports Medicine), extendido hasta tu frecuencia cardiaca máxima, partiendo de que la proporción de reserva de frecuencia cardiaca que usas coincide con la proporción de reserva de VO₂."
+          }
+        }
+      }
     },
     "From Apple Health" : {
 
@@ -11295,7 +11657,20 @@
       }
     },
     "Headache Log" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzprotokoll"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro de dolor de cabeza"
+          }
+        }
+      }
     },
     "Headache log. %@" : {
 
@@ -11480,7 +11855,20 @@
       }
     },
     "Heart rate recovery" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzerholung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperación de la frecuencia cardiaca"
+          }
+        }
+      }
     },
     "HEART RATE RECOVERY" : {
       "localizations" : {
@@ -11537,7 +11925,20 @@
 
     },
     "Heart rate variability (HRV)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzvariabilität (HRV)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilidad de la frecuencia cardiaca (VFC)"
+          }
+        }
+      }
     },
     "Heart rate zone %@" : {
 
@@ -11990,7 +12391,20 @@
       }
     },
     "How far your heart rate falls 1 and 2 minutes after a workout ends, from its peak during the workout. It is shown only when the workout reached zone 4." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie weit deine Herzfrequenz 1 und 2 Minuten nach Ende eines Trainings gegenüber ihrem Spitzenwert im Training fällt. Wird nur angezeigt, wenn das Training Zone 4 erreicht hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto baja tu frecuencia cardiaca 1 y 2 minutos después de terminar un entrenamiento, desde su pico durante el entrenamiento. Solo se muestra cuando el entrenamiento llegó a la zona 4."
+          }
+        }
+      }
     },
     "How it buzzes" : {
       "localizations" : {
@@ -13615,7 +14029,20 @@
       }
     },
     "Local history was reset" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokaler Verlauf wurde zurückgesetzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se restableció el historial local"
+          }
+        }
+      }
     },
     "Location is off, so tracking will pause when the screen locks. Keep the app open, or enable location for OpenCircuit in Settings." : {
       "localizations" : {
@@ -14082,13 +14509,52 @@
       }
     },
     "Maximum" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máximo"
+          }
+        }
+      }
     },
     "Maximum heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale Herzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca máxima"
+          }
+        }
+      }
     },
     "Maximum heart rate and heart-rate zones" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale Herzfrequenz und Herzfrequenzzonen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca máxima y zonas de frecuencia cardiaca"
+          }
+        }
+      }
     },
     "Maximum heart rate in beats per minute" : {
       "localizations" : {
@@ -14371,7 +14837,20 @@
 
     },
     "migraine" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Migräne"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "migraña"
+          }
+        }
+      }
     },
     "mild" : {
 
@@ -17054,7 +17533,20 @@
       }
     },
     "On a day your strap reports its own resting heart rate, that value is used. Otherwise it's worked out from your heart rate at rest: the average while you sleep, or the day's lowest sustained heart rate. A day without enough readings has no value." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An einem Tag, an dem dein Armband seine eigene Ruheherzfrequenz meldet, wird dieser Wert verwendet. Andernfalls wird sie aus deiner Herzfrequenz in Ruhe ermittelt: dem Durchschnitt, während du schläfst, oder der niedrigsten anhaltenden Herzfrequenz des Tages. Ein Tag ohne genügend Messwerte hat keinen Wert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días en que tu banda informa su propia frecuencia cardiaca en reposo, se usa ese valor. Si no, se calcula a partir de tu frecuencia cardiaca en reposo: el promedio mientras duermes o la frecuencia cardiaca sostenida más baja del día. Un día sin suficientes lecturas no tiene valor."
+          }
+        }
+      }
     },
     "On ring nights, the overnight lowest SpO₂, time below 90 % and ODI are EXPERIMENTAL estimates; only the average SpO₂ is validated (±1 %) against the RingConn app." : {
       "localizations" : {
@@ -17594,7 +18086,20 @@
       }
     },
     "OpenCircuit works these numbers out on your phone from your wearable's readings. Each one is an estimate based on the published methods below, not a medical device or a diagnosis. Tap a source to read it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit berechnet diese Werte auf deinem iPhone aus den Messwerten deines Wearables. Jeder ist eine Schätzung auf Basis der unten aufgeführten veröffentlichten Methoden, kein Medizinprodukt und keine Diagnose. Tippe auf eine Quelle, um sie zu lesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit calcula estas cifras en tu teléfono a partir de las lecturas de tu dispositivo. Cada una es una estimación basada en los métodos publicados de abajo, no un dispositivo médico ni un diagnóstico. Toca una fuente para leerla."
+          }
+        }
+      }
     },
     "OpenCircuit works with %@." : {
       "localizations" : {
@@ -17613,7 +18118,20 @@
       }
     },
     "OpenCircuit writes your HRV to Apple Health as Recovery HRV. With this on, it also writes it to the older Heart Rate Variability type, for apps that don't read Recovery HRV yet. Turning it off removes nothing already in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit schreibt deine HRV als Erholungs-HRV in Health. Ist dies eingeschaltet, schreibt es sie zusätzlich in den älteren Typ Herzfrequenzvariabilität, für Apps, die Erholungs-HRV noch nicht lesen. Ausschalten entfernt nichts, was schon in Health ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit escribe tu VFC en Salud como VFC de recuperación. Con esta opción activada, también la escribe en el tipo anterior Variabilidad de la frecuencia cardiaca, para las apps que aún no leen la VFC de recuperación. Desactivarla no elimina nada de lo que ya está en Salud."
+          }
+        }
+      }
     },
     "OpenCircuit's own history lives on this phone and is removed if you delete the app. What was already written to Apple Health stays there." : {
       "localizations" : {
@@ -17979,7 +18497,20 @@
       }
     },
     "Overnight HRV" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächtliche HRV"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC nocturna"
+          }
+        }
+      }
     },
     "Overnight signals" : {
 
@@ -18001,7 +18532,20 @@
       }
     },
     "Overnight stress" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächtlicher Stress"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrés nocturno"
+          }
+        }
+      }
     },
     "Overnight Stress" : {
       "localizations" : {
@@ -18020,10 +18564,36 @@
       }
     },
     "Overnight stress and recovery" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächtlicher Stress und Erholung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrés nocturno y recuperación"
+          }
+        }
+      }
     },
     "Overnight stress is read from your sleeping HRV: lower HRV than usual reads as more stress. Recovery combines last night's sleep score with overnight stress and, when Vitals Status has a verdict for that same night, with your vitals against your own range. Vitals Status is OpenCircuit's own comparison of your resting heart rate, overnight SpO₂, overnight HRV and skin temperature with your recent range, described under \"Skin temperature, vitals status and fever signs\". Without a verdict, or with one from another night, Recovery uses the first two alone. Overnight HRV informs two of Recovery's inputs: overnight stress and Vitals Status. The weighting is OpenCircuit's own, and it is not a published or clinically validated score. The sources below cover sleep duration, HRV, resting heart rate and skin temperature." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächtlicher Stress wird aus deiner HRV im Schlaf abgelesen: eine niedrigere HRV als üblich gilt als mehr Stress. Die Erholung kombiniert den Schlafwert der letzten Nacht mit dem nächtlichen Stress und, wenn der Vitalwerte-Status für dieselbe Nacht ein Urteil hat, mit deinen Vitalwerten im Vergleich zu deinem eigenen Bereich. Der Vitalwerte-Status ist der eigene Vergleich von OpenCircuit, der deine Ruheherzfrequenz, nächtliche SpO₂, nächtliche HRV und Hauttemperatur deinem jüngsten Bereich gegenüberstellt, beschrieben unter „Hauttemperatur, Vitalwerte-Status und Fieberanzeichen“. Ohne Urteil oder mit einem aus einer anderen Nacht nutzt die Erholung nur die ersten beiden. Die nächtliche HRV fließt in zwei Eingaben der Erholung ein: den nächtlichen Stress und den Vitalwerte-Status. Die Gewichtung stammt von OpenCircuit und ist kein veröffentlichter oder klinisch validierter Wert. Die Quellen unten behandeln Schlafdauer, HRV, Ruheherzfrequenz und Hauttemperatur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El estrés nocturno se obtiene de tu VFC durante el sueño: una VFC más baja de lo habitual se interpreta como más estrés. La Recuperación combina la puntuación de sueño de anoche con el estrés nocturno y, cuando el estado de signos vitales tiene un veredicto para esa misma noche, con tus signos vitales frente a tu propio rango. El estado de signos vitales es la comparación propia de OpenCircuit de tu frecuencia cardiaca en reposo, SpO₂ nocturna, VFC nocturna y temperatura de la piel con tu rango reciente, descrita en “Temperatura de la piel, estado de signos vitales e indicios de fiebre”. Sin veredicto, o con uno de otra noche, la Recuperación usa solo los dos primeros. La VFC nocturna influye en dos de las entradas de la Recuperación: el estrés nocturno y el estado de signos vitales. La ponderación es propia de OpenCircuit y no es una puntuación publicada ni validada clínicamente. Las fuentes de abajo cubren la duración del sueño, la VFC, la frecuencia cardiaca en reposo y la temperatura de la piel."
+          }
+        }
+      }
     },
     "Ovulation est." : {
 
@@ -18032,7 +18602,20 @@
 
     },
     "PAI" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI"
+          }
+        }
+      }
     },
     "PAI · HELIO STRAP" : {
       "localizations" : {
@@ -18051,7 +18634,20 @@
       }
     },
     "PAI (Amazfit Helio Strap)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI (Amazfit Helio Strap)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI (Amazfit Helio Strap)"
+          }
+        }
+      }
     },
     "PAI is Amazfit's activity score. The strap works it out on its own, from the time your heart rate spends in its zones over a rolling week. OpenCircuit doesn't calculate it." : {
       "localizations" : {
@@ -18070,7 +18666,20 @@
       }
     },
     "PAI is calculated by the strap itself from the time your heart rate spends in its zones over a rolling week. OpenCircuit shows the strap's number and doesn't calculate it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI wird vom Armband selbst aus der Zeit berechnet, die deine Herzfrequenz über eine gleitende Woche in ihren Zonen verbringt. OpenCircuit zeigt den Wert des Armbands und berechnet ihn nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El PAI lo calcula la propia banda a partir del tiempo que tu frecuencia cardiaca pasa en sus zonas durante una semana deslizante. OpenCircuit muestra el número de la banda y no lo calcula."
+          }
+        }
+      }
     },
     "PAI stays in the app. Apple Health has no type for it." : {
       "localizations" : {
@@ -18887,7 +19496,20 @@
       }
     },
     "Raised when at least two of skin temperature, sleeping heart rate, HRV and breathing rate move away from your usual (the median of up to 30 earlier nights). These are changes studies have seen early in common infections; alcohol, a late meal, a hot room or hard training can cause the same pattern." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird ausgelöst, wenn mindestens zwei von Hauttemperatur, Herzfrequenz im Schlaf, HRV und Atemfrequenz von deinem üblichen Wert abweichen (dem Median von bis zu 30 früheren Nächten). Das sind Veränderungen, die Studien früh bei häufigen Infekten beobachtet haben; Alkohol, eine späte Mahlzeit, ein warmes Zimmer oder hartes Training können dasselbe Muster verursachen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se activa cuando al menos dos de estos valores se alejan de lo habitual (la mediana de hasta 30 noches anteriores): temperatura de la piel, frecuencia cardiaca durante el sueño, VFC y frecuencia respiratoria. Son cambios que los estudios han observado al inicio de infecciones comunes; el alcohol, una cena tardía, una habitación calurosa o un entrenamiento intenso pueden causar el mismo patrón."
+          }
+        }
+      }
     },
     "Range" : {
       "localizations" : {
@@ -19760,7 +20382,20 @@
       }
     },
     "Resting energy (BMR) uses the Mifflin-St Jeor equation with your height, weight, age and sex. Active energy uses the Keytel heart-rate equation for the time your heart rate is raised while you move, and counts steps when there is no raised heart rate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ruheenergie (BMR) nutzt die Gleichung von Mifflin-St Jeor mit deiner Größe, deinem Gewicht, Alter und Geschlecht. Die aktive Energie nutzt die Herzfrequenzgleichung von Keytel für die Zeit, in der deine Herzfrequenz beim Bewegen erhöht ist, und zählt Schritte, wenn keine erhöhte Herzfrequenz vorliegt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La energía en reposo (TMB) usa la ecuación de Mifflin-St Jeor con tu estatura, peso, edad y sexo. La energía activa usa la ecuación de frecuencia cardiaca de Keytel para el tiempo en que tu frecuencia cardiaca está elevada mientras te mueves, y cuenta los pasos cuando no hay frecuencia cardiaca elevada."
+          }
+        }
+      }
     },
     "resting heart rate" : {
       "localizations" : {
@@ -19779,7 +20414,20 @@
       }
     },
     "Resting heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruheherzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca en reposo"
+          }
+        }
+      }
     },
     "Resting heart rate is one value per day. This is the day's heart rate it comes from." : {
       "localizations" : {
@@ -21344,7 +21992,20 @@
       }
     },
     "Shows how far last night's sleeping vitals were from your own usual, as a position on your own scale. It records what was measured and never predicts a headache." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, wie weit die Vitalwerte der letzten Nacht im Schlaf von deinem eigenen üblichen Wert entfernt waren, als Position auf deiner eigenen Skala. Es hält fest, was gemessen wurde, und sagt nie Kopfschmerzen voraus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cuánto se alejaron los signos vitales de anoche durante el sueño de tu propio valor habitual, como una posición en tu propia escala. Registra lo que se midió y nunca predice un dolor de cabeza."
+          }
+        }
+      }
     },
     "Shows how sleep need is worked out" : {
       "localizations" : {
@@ -21714,7 +22375,20 @@
       }
     },
     "Skin temperature, vitals status and fever signs" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur, Vitalwerte-Status und Fieberanzeichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura de la piel, estado de signos vitales e indicios de fiebre"
+          }
+        }
+      }
     },
     "Skin-temp data shows a rise near the predicted ovulation window (soft signal only — not a confirmation)." : {
 
@@ -21998,13 +22672,52 @@
       }
     },
     "Sleep heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz im Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca durante el sueño"
+          }
+        }
+      }
     },
     "Sleep HRV" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV im Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC durante el sueño"
+          }
+        }
+      }
     },
     "Sleep need, sleep debt and bedtime" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafbedarf, Schlafdefizit und Schlafenszeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesidad de sueño, deuda de sueño y hora de dormir"
+          }
+        }
+      }
     },
     "Sleep quality" : {
       "localizations" : {
@@ -22023,10 +22736,36 @@
       }
     },
     "Sleep Recovery HRV" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholungs-HRV im Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC de recuperación durante el sueño"
+          }
+        }
+      }
     },
     "Sleep respiratory rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atemfrequenz im Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia respiratoria durante el sueño"
+          }
+        }
+      }
     },
     "Sleep schedule" : {
       "localizations" : {
@@ -22061,7 +22800,20 @@
       }
     },
     "Sleep score" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafwert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación de sueño"
+          }
+        }
+      }
     },
     "Sleep Score" : {
       "localizations" : {
@@ -22172,10 +22924,36 @@
       }
     },
     "Sleep Score, movement, resting-stage HR and per-stage HR still require your wearable's own overnight data." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafwert, Bewegung, HF in der Ruhephase und HF pro Phase benötigen weiterhin die nächtlichen Daten deines eigenen Wearables."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Puntuación de sueño, el movimiento, la FC en la fase de reposo y la FC por fase aún requieren los datos nocturnos de tu propio dispositivo."
+          }
+        }
+      }
     },
     "Sleep SpO₂" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂ im Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂ durante el sueño"
+          }
+        }
+      }
     },
     "Sleep stages from %@ to %@, %@ awake periods" : {
       "localizations" : {
@@ -22344,7 +23122,20 @@
       }
     },
     "Sleep, sleep stages and naps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf, Schlafphasen und Nickerchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño, fases del sueño y siestas"
+          }
+        }
+      }
     },
     "Sleeping HRV vs your usual" : {
       "localizations" : {
@@ -22475,7 +23266,20 @@
       }
     },
     "Sources & Methods" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quellen und Methoden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuentes y métodos"
+          }
+        }
+      }
     },
     "SOURCES & METHODS" : {
       "localizations" : {
@@ -22513,7 +23317,20 @@
 
     },
     "Splits" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Splits"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parciales"
+          }
+        }
+      }
     },
     "SpO2 %" : {
       "localizations" : {
@@ -22580,7 +23397,20 @@
       }
     },
     "STAGES" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PHASEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FASES"
+          }
+        }
+      }
     },
     "Standard" : {
       "localizations" : {
@@ -23179,7 +24009,20 @@
 
     },
     "Strain and training load" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastung und Trainingslast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esfuerzo y carga de entrenamiento"
+          }
+        }
+      }
     },
     "Strain is how hard your heart has worked today, on a 0 to 21 scale. It adds up the time your heart rate spends in the upper zones of your heart-rate reserve, and harder zones count more." : {
       "localizations" : {
@@ -23915,17 +24758,55 @@
       }
     },
     "Synced to Health: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Health synchronisiert: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado con Salud: %@"
+          }
+        }
+      }
     },
     "Synced to Health: %@ samples" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Health synchronisiert: %@ Messwerte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado con Salud: %@ muestras"
+          }
+        }
+      }
     },
     "Synced to Health: %@ samples, %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Health synchronisiert: %1$@ Messwerte, %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Synced to Health: %1$@ samples, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado con Salud: %1$@ muestras, %2$@"
           }
         }
       }
@@ -24572,7 +25453,20 @@
 
     },
     "The BMR figure and the Resting number on the card are that formula alone. When Apple Health gets resting energy from this app, it is nudged by your measured resting heart rate compared with your own recent average: about 1%% per bpm, never more than 20%% either way. With fewer than %@ earlier days of resting heart rate, there is no nudge." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der BMR-Wert und die Zahl „Ruhe“ auf der Karte sind allein diese Formel. Wenn Health Ruheenergie von dieser App erhält, wird sie anhand deiner gemessenen Ruheherzfrequenz im Vergleich zu deinem eigenen jüngsten Durchschnitt angepasst: etwa 1 %% pro bpm, nie mehr als 20 %% in beide Richtungen. Mit weniger als %@ früheren Tagen Ruheherzfrequenz gibt es keine Anpassung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cifra de TMB y el número de Reposo en la tarjeta son solo esa fórmula. Cuando Salud recibe energía en reposo de esta app, se ajusta según tu frecuencia cardiaca en reposo medida frente a tu propio promedio reciente: aprox. un 1 %% por bpm, nunca más del 20 %% en ningún sentido. Con menos de %@ días previos de frecuencia cardiaca en reposo, no hay ajuste."
+          }
+        }
+      }
     },
     "the buzz" : {
       "localizations" : {
@@ -24862,7 +25756,20 @@
       }
     },
     "The next period is your average logged cycle length after your last period. Ovulation is estimated 14 days before it and the fertile window as the 5 days before ovulation. A skin-temperature rise of 0.2 °C or more for 2 nights can support the estimate but never moves it. Estimates only, not a contraception tool." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die nächste Periode ist deine durchschnittliche erfasste Zykluslänge nach deiner letzten Periode. Der Eisprung wird 14 Tage davor geschätzt und das fruchtbare Fenster als die 5 Tage vor dem Eisprung. Ein Hauttemperaturanstieg von 0,2 °C oder mehr über 2 Nächte kann die Schätzung stützen, verschiebt sie aber nie. Nur Schätzungen, kein Verhütungsmittel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El próximo período es la duración promedio de tus ciclos registrados después de tu último período. La ovulación se estima 14 días antes y la ventana fértil como los 5 días antes de la ovulación. Un aumento de la temperatura de la piel de 0.2 °C o más durante 2 noches puede respaldar la estimación, pero nunca la mueve. Solo estimaciones, no es un método anticonceptivo."
+          }
+        }
+      }
     },
     "The percentage beside each signal below is the weight it was designed to carry. Only measured signals count, so a missing one raises every other signal's real share." : {
 
@@ -25804,7 +26711,20 @@
 
     },
     "These are estimates, not a medical device. If age, weight, height or sex still show as default, set them in Profile." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind Schätzungen, kein Medizinprodukt. Wenn Alter, Gewicht, Größe oder Geschlecht noch als Standard angezeigt werden, lege sie im Profil fest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son estimaciones, no un dispositivo médico. Si la edad, el peso, la estatura o el sexo aún aparecen con el valor predeterminado, configúralos en Perfil."
+          }
+        }
+      }
     },
     "These aren't reaching Apple Health: %@." : {
       "localizations" : {
@@ -25829,7 +26749,20 @@
 
     },
     "This check only reads Apple Health. It doesn't copy anything into OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Prüfung liest nur Health. Sie kopiert nichts in OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta comprobación solo lee Salud. No copia nada a OpenCircuit."
+          }
+        }
+      }
     },
     "This device doesn't offer what OpenCircuit needs." : {
       "localizations" : {
@@ -28233,7 +29166,20 @@
 
     },
     "With the RingConn ring, sleep is found from long still periods in the ring's motion readings, and stages (awake, light, deep, REM) are estimated from heart rate, HRV and movement in each 2.5-minute period, the approach consumer rings and wristbands use. The Helio Strap reports its own sleep and stages. Stages are approximate, not a sleep-lab result. Daytime still periods of 15 minutes or more count as naps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem RingConn-Ring wird Schlaf aus langen Ruhezeiten in den Bewegungsdaten des Rings erkannt, und die Phasen (wach, leicht, tief, REM) werden aus Herzfrequenz, HRV und Bewegung in jedem 2,5-Minuten-Abschnitt geschätzt – der Ansatz, den Ringe und Armbänder für Verbraucher nutzen. Der Helio Strap meldet seinen eigenen Schlaf und seine Phasen. Die Phasen sind Näherungen, kein Schlaflaborergebnis. Ruhezeiten tagsüber von 15 Minuten oder mehr zählen als Nickerchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el anillo RingConn, el sueño se detecta a partir de periodos largos sin movimiento en las lecturas de movimiento del anillo, y las fases (despierto, ligero, profundo, REM) se estiman a partir de la frecuencia cardiaca, la VFC y el movimiento en cada periodo de 2.5 minutos, el enfoque que usan los anillos y pulseras de consumo. La Helio Strap informa su propio sueño y sus fases. Las fases son aproximadas, no un resultado de laboratorio del sueño. Los periodos diurnos sin movimiento de 15 minutos o más cuentan como siestas."
+          }
+        }
+      }
     },
     "Within your usual range — it added nothing to last night's index." : {
 
@@ -29311,7 +30257,20 @@
       }
     },
     "Your sleep goal is the one you set (weekday or weekend, adults are advised 7–9 hours). A short night leaves a shortfall, and research finds that restricted sleep accumulates and takes several nights to repay, so OpenCircuit carries part of each shortfall into the next night over your last 14 recorded nights. Tonight's need is your goal plus that debt, less any naps since you last woke in the past 18 hours. The carry share (0.55), the 14-night window, the 10-minute floor, the 18-hour nap window and the limits on need (1 hour under to 2 hours over your goal) are OpenCircuit's own choices, not published figures. Bedtime is your wake time minus need and the time you usually take to fall asleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schlafziel ist das, das du festgelegt hast (Wochentag oder Wochenende; Erwachsenen werden 7–9 Stunden empfohlen). Eine kurze Nacht hinterlässt ein Defizit, und die Forschung zeigt, dass eingeschränkter Schlaf sich anhäuft und mehrere Nächte braucht, um ausgeglichen zu werden. Daher überträgt OpenCircuit einen Teil jedes Defizits in die nächste Nacht, über deine letzten 14 erfassten Nächte. Der Bedarf für heute Nacht ist dein Ziel plus dieses Defizit, abzüglich der Nickerchen seit deinem letzten Aufwachen in den vergangenen 18 Stunden. Der Übertragungsanteil (0,55), das 14-Nächte-Fenster, die Untergrenze von 10 Minuten, das 18-Stunden-Fenster für Nickerchen und die Grenzen für den Bedarf (1 Stunde unter bis 2 Stunden über deinem Ziel) sind eigene Festlegungen von OpenCircuit, keine veröffentlichten Werte. Die Schlafenszeit ist deine Weckzeit minus Bedarf und der Zeit, die du normalerweise zum Einschlafen brauchst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo de sueño es el que configuraste (entre semana o fin de semana; se recomiendan 7–9 horas a los adultos). Una noche corta deja un déficit, y las investigaciones indican que la restricción de sueño se acumula y tarda varias noches en recuperarse, así que OpenCircuit traslada parte de cada déficit a la noche siguiente a lo largo de tus últimas 14 noches registradas. La necesidad de esta noche es tu objetivo más esa deuda, menos las siestas desde que despertaste por última vez en las últimas 18 horas. La proporción trasladada (0.55), la ventana de 14 noches, el mínimo de 10 minutos, la ventana de siestas de 18 horas y los límites de la necesidad (de 1 hora menos a 2 horas más que tu objetivo) son decisiones propias de OpenCircuit, no cifras publicadas. La hora de dormir es tu hora de despertar menos la necesidad y el tiempo que sueles tardar en dormirte."
+          }
+        }
+      }
     },
     "Your strap buzzes on its own when one of these triggers, even when your phone isn't nearby. OpenCircuit isn't notified when it buzzes, and these are separate from OpenCircuit's own notifications." : {
       "localizations" : {
@@ -29406,7 +30365,20 @@
       }
     },
     "Your wearable measures HRV as RMSSD, the variation between consecutive heartbeats. OpenCircuit shows the average of the readings taken while you slept, and compares it with your own recent nights rather than a population norm." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Wearable misst die HRV als RMSSD, die Schwankung zwischen aufeinanderfolgenden Herzschlägen. OpenCircuit zeigt den Durchschnitt der Messwerte, die während deines Schlafs erfasst wurden, und vergleicht ihn mit deinen eigenen letzten Nächten statt mit einer Bevölkerungsnorm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu dispositivo mide la VFC como RMSSD, la variación entre latidos consecutivos. OpenCircuit muestra el promedio de las lecturas tomadas mientras dormías y lo compara con tus propias noches recientes, no con una norma de la población."
+          }
+        }
+      }
     },
     "Your workout paused when the call connected. Resume it now?" : {
       "localizations" : {

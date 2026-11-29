@@ -5,9 +5,21 @@
       "comment" : "Bundle display name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "OpenCircuit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "OpenCircuit"
           }
         }
@@ -17,9 +29,21 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "OpenCircuit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "OpenCircuit"
           }
         }
@@ -29,10 +53,22 @@
       "comment" : "Privacy - Bluetooth Always Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit verbindet sich über Bluetooth Low Energy mit deinem RingConn-Ring oder Amazfit Helio Strap."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "OpenCircuit connects to your RingConn ring or Amazfit Helio Strap over Bluetooth Low Energy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit se conecta a tu anillo RingConn o Amazfit Helio Strap mediante Bluetooth Low Energy."
           }
         }
       }
@@ -41,10 +77,22 @@
       "comment" : "Privacy - Health Share Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit liest deine Health-Daten wie Schlaf, Herzfrequenz und Aktivität, um deine Trends und Basiswerte neben den Messwerten deines Rings oder Armbands anzuzeigen. Wenn du die Hintergrund-Synchronisierung für das Armband einschaltest, liest OpenCircuit auch die Schrittzahl deines iPhones, nur um zu wissen, wann synchronisiert werden soll."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "OpenCircuit reads your Apple Health data, such as sleep, heart rate, and activity, to show your trends and baselines alongside your ring's or strap's readings. If you turn on background syncing for the strap, it also reads your iPhone's step count, only to know when to sync."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit lee tus datos de Salud, como sueño, frecuencia cardiaca y actividad, para mostrar tus tendencias y valores de referencia junto a las lecturas de tu anillo o banda. Si activas la sincronización en segundo plano para la banda, también lee el conteo de pasos de tu iPhone, solo para saber cuándo sincronizar."
           }
         }
       }
@@ -53,10 +101,22 @@
       "comment" : "Privacy - Health Update Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit schreibt die Messwerte deines Rings oder Armbands in Health."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "OpenCircuit writes your ring's or strap's metrics into Apple Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit escribe en Salud las métricas de tu anillo o banda."
           }
         }
       }
@@ -65,10 +125,22 @@
       "comment" : "Privacy - Location When In Use Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit nutzt deinen Standort während eines laufenden Trainings, um Outdoor-Routen aufzuzeichnen und deine Herzfrequenz weiter zu erfassen, während dein iPhone gesperrt ist. Außerhalb eines Trainings wird er nie verwendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "OpenCircuit uses your location during an active workout to map outdoor routes and to keep recording your heart rate while your phone is locked. It is never used outside of a workout."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit usa tu ubicación durante un entrenamiento activo para trazar rutas al aire libre y seguir registrando tu frecuencia cardiaca mientras tu teléfono está bloqueado. Nunca se usa fuera de un entrenamiento."
           }
         }
       }
