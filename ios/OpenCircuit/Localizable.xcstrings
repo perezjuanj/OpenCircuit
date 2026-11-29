@@ -214,7 +214,20 @@
       }
     },
     " (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (estimación)."
+          }
+        }
+      }
     },
     " (inactive: needs %@ on)" : {
       "localizations" : {
@@ -3981,13 +3994,39 @@
       }
     },
     "~%@ to full" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ bis voll"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ para carga completa"
+          }
+        }
+      }
     },
     "~%@-day avg cycle" : {
 
     },
     "0 bpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 bpm"
+          }
+        }
+      }
     },
     "1 headache logged this month" : {
 
@@ -6576,7 +6615,20 @@
       }
     },
     "Background App Refresh" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hintergrundaktualisierung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualización en segundo plano"
+          }
+        }
+      }
     },
     "Background heart-rate runs at iOS's discretion (usually overnight while charging) and is best-effort — daytime background HR is not guaranteed." : {
       "localizations" : {
@@ -6704,10 +6756,36 @@
       }
     },
     "Battery" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batería"
+          }
+        }
+      }
     },
     "Battery %lld percent" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akku %lld Prozent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batería al %lld por ciento"
+          }
+        }
+      }
     },
     "Battery, key, settings, Find My Strap, alarms" : {
       "localizations" : {
@@ -6825,10 +6903,36 @@
       }
     },
     "Below %@ %%" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter %@ %%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos de %@ %%"
+          }
+        }
+      }
     },
     "Below %@ bpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter %@ bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos de %@ bpm"
+          }
+        }
+      }
     },
     "best streak" : {
       "localizations" : {
@@ -7010,7 +7114,20 @@
       }
     },
     "Bluetooth wake" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-Weckruf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activación por Bluetooth"
+          }
+        }
+      }
     },
     "BMR %@ kcal/day" : {
       "localizations" : {
@@ -9201,7 +9318,20 @@
       }
     },
     "DEVICE" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GERÄT"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DISPOSITIVO"
+          }
+        }
+      }
     },
     "Device Info" : {
 
@@ -9880,7 +10010,20 @@
       }
     },
     "Elevated heart rate while inactive" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhöhte Herzfrequenz bei Inaktivität"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca elevada en inactividad"
+          }
+        }
+      }
     },
     "Elevated HR est." : {
       "localizations" : {
@@ -12097,7 +12240,20 @@
       }
     },
     "High heart rate detected" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hohe Herzfrequenz erkannt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó frecuencia cardiaca alta"
+          }
+        }
+      }
     },
     "High-accuracy sleep" : {
       "localizations" : {
@@ -13492,7 +13648,20 @@
       }
     },
     "Last Health write" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Health-Schreibvorgang"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última escritura en Salud"
+          }
+        }
+      }
     },
     "last night" : {
       "localizations" : {
@@ -14241,7 +14410,20 @@
       }
     },
     "Low blood oxygen detected" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedriger Blutsauerstoff erkannt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó oxígeno en la sangre bajo"
+          }
+        }
+      }
     },
     "Low heart rate" : {
       "localizations" : {
@@ -15206,7 +15388,20 @@
       }
     },
     "Move reminder" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewegungserinnerung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorio para moverte"
+          }
+        }
+      }
     },
     "Move up" : {
       "localizations" : {
@@ -16712,10 +16907,36 @@
 
     },
     "Not a medical device" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Medizinprodukt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es un dispositivo médico"
+          }
+        }
+      }
     },
     "Not a medical device or a diagnosis." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Medizinprodukt und keine Diagnose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es un dispositivo médico ni un diagnóstico."
+          }
+        }
+      }
     },
     "Not a Workout" : {
       "localizations" : {
@@ -19113,7 +19334,20 @@
       }
     },
     "Possible illness signs" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mögliche Krankheitsanzeichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posibles señales de enfermedad"
+          }
+        }
+      }
     },
     "Possible Run" : {
       "localizations" : {
@@ -19413,7 +19647,20 @@
       }
     },
     "Put your ring back on to continue tracking." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setz deinen Ring wieder auf, um die Aufzeichnung fortzusetzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a ponerte el anillo para seguir registrando datos."
+          }
+        }
+      }
     },
     "python bp_calibration.py --all" : {
       "localizations" : {
@@ -20089,7 +20336,20 @@
       }
     },
     "REM" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REM"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REM"
+          }
+        }
+      }
     },
     "Remind after" : {
       "localizations" : {
@@ -20712,7 +20972,20 @@
       }
     },
     "Ring fully charged" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring vollständig geladen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anillo con carga completa"
+          }
+        }
+      }
     },
     "Ring is finishing its sync — you can start a workout in a moment." : {
       "localizations" : {
@@ -20795,7 +21068,20 @@
       }
     },
     "Ring not detected" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring nicht erkannt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anillo no detectado"
+          }
+        }
+      }
     },
     "Ring unreachable%@ — reconnecting automatically" : {
       "localizations" : {
@@ -20865,7 +21151,20 @@
 
     },
     "RingConn ring" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn Ring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anillo RingConn"
+          }
+        }
+      }
     },
     "Rings are scored against your current goals (weekday/weekend split follows each day's own date) — earlier goal settings were never stored, so changing a goal re-scores this history. A dashed ring means that metric has no retained data for that day; it is not counted as a missed goal. Active calories and elevated-HR minutes are on-device estimates." : {
       "localizations" : {
@@ -21801,7 +22100,20 @@
       }
     },
     "Several overnight vitals moved away from your usual. Alcohol, a late meal or a hot room can do this too (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere nächtliche Vitalwerte sind von deinem Üblichen abgewichen. Alkohol, eine späte Mahlzeit oder ein warmer Raum können das auch bewirken (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varios signos vitales nocturnos se alejaron de lo habitual para ti. El alcohol, una comida tarde o una habitación caliente también pueden causarlo (estimación)."
+          }
+        }
+      }
     },
     "severe" : {
 
@@ -22347,16 +22659,68 @@
       }
     },
     "Skin temperature dropped" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur gesunken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La temperatura de la piel bajó"
+          }
+        }
+      }
     },
     "Skin temperature elevated" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur erhöht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura de la piel elevada"
+          }
+        }
+      }
     },
     "Skin temperature jumped" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur sprunghaft gestiegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La temperatura de la piel subió de golpe"
+          }
+        }
+      }
     },
     "Skin temperature low" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur niedrig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura de la piel baja"
+          }
+        }
+      }
     },
     "Skin temperature vs baseline, last %lld nights" : {
       "localizations" : {
@@ -24554,7 +24918,20 @@
       }
     },
     "Sync after Sleep Focus" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Fokus „Schlafen“ synchronisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar al terminar el modo Dormir"
+          }
+        }
+      }
     },
     "Sync from Ring" : {
       "localizations" : {
@@ -24589,7 +24966,20 @@
       }
     },
     "Sync in the background more reliably" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuverlässiger im Hintergrund synchronisieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar en segundo plano de forma más confiable"
+          }
+        }
+      }
     },
     "Sync interrupted: what arrived is saved, the rest stays on the strap" : {
       "localizations" : {
@@ -24656,7 +25046,20 @@
       }
     },
     "Sync when Focus ends" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisieren, wenn der Fokus endet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar al terminar el modo de concentración"
+          }
+        }
+      }
     },
     "Sync when Sleep Focus ends" : {
       "localizations" : {
@@ -24707,7 +25110,20 @@
       }
     },
     "Sync your device when the Sleep Focus this filter belongs to turns off." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisiere dein Wearable, wenn der Fokus „Schlafen“, zu dem dieser Filter gehört, ausgeschaltet wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza tu dispositivo cuando se desactive el modo de concentración Dormir al que pertenece este filtro."
+          }
+        }
+      }
     },
     "Synced" : {
       "localizations" : {
@@ -27180,7 +27596,20 @@
       }
     },
     "Time to wind down for bed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit, zur Ruhe zu kommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es hora de relajarte para ir a dormir."
+          }
+        }
+      }
     },
     "Time, heart rate and distance stop counting until you resume." : {
       "localizations" : {
@@ -29607,13 +30036,52 @@
       }
     },
     "Yesterday " : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer "
+          }
+        }
+      }
     },
     "Yesterday %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer %@"
+          }
+        }
+      }
     },
     "yesterday at %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gestern um %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ayer a las %@"
+          }
+        }
+      }
     },
     "Yesterday was" : {
       "localizations" : {
@@ -29785,7 +30253,20 @@
       }
     },
     "You've been inactive for a while — time to move! (estimated)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du warst eine Weile inaktiv – Zeit für Bewegung! (geschätzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llevas un rato sin moverte: ¡es hora de moverte! (estimado)"
+          }
+        }
+      }
     },
     "Your %@ (%@) doesn't have a motor OpenCircuit can drive, so it can't have a wake-up alarm. Only the RingConn Gen 3 has one." : {
       "localizations" : {
@@ -30000,7 +30481,20 @@
 
     },
     "Your heart rate stayed above your %@ bpm threshold for over 10 minutes while you were inactive." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Herzfrequenz lag über 10 Minuten lang über deinem Schwellenwert von %@ bpm, während du inaktiv warst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca se mantuvo por encima de tu umbral de %@ bpm durante más de 10 minutos mientras estabas inactivo."
+          }
+        }
+      }
     },
     "Your logged headaches are the only thing any of this can ever be checked against. One you don't log can't be filled in later, the way your device's data can." : {
       "localizations" : {
@@ -30067,16 +30561,68 @@
       }
     },
     "Your overnight skin temperature fell sharply versus the previous night (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine nächtliche Hauttemperatur ist im Vergleich zur Vornacht stark gesunken (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu temperatura de la piel nocturna bajó mucho respecto a la noche anterior (estimación)."
+          }
+        }
+      }
     },
     "Your overnight skin temperature is well above your personal baseline (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine nächtliche Hauttemperatur liegt deutlich über deinem persönlichen Basiswert (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu temperatura de la piel nocturna está muy por encima de tu valor de referencia personal (estimación)."
+          }
+        }
+      }
     },
     "Your overnight skin temperature is well below your personal baseline (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine nächtliche Hauttemperatur liegt deutlich unter deinem persönlichen Basiswert (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu temperatura de la piel nocturna está muy por debajo de tu valor de referencia personal (estimación)."
+          }
+        }
+      }
     },
     "Your overnight skin temperature rose sharply versus the previous night (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine nächtliche Hauttemperatur ist im Vergleich zur Vornacht stark gestiegen (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu temperatura de la piel nocturna subió mucho respecto a la noche anterior (estimación)."
+          }
+        }
+      }
     },
     "Your own hunches about the day. OpenCircuit doesn't check them against anything." : {
 
@@ -30238,7 +30784,20 @@
       }
     },
     "Your skin temperature and heart rate are both above your usual, which can come with a fever (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Hauttemperatur und Herzfrequenz liegen beide über deinem Üblichen, was mit Fieber einhergehen kann (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu temperatura de la piel y tu frecuencia cardiaca están por encima de lo habitual, lo que puede acompañar a la fiebre (estimación)."
+          }
+        }
+      }
     },
     "Your sleep appears here after an overnight sync" : {
       "localizations" : {
