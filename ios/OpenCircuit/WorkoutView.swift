@@ -328,7 +328,7 @@ struct WorkoutView: View {
                     .contentTransition(.numericText())
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .foregroundStyle(manager.isPaused ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                Text(manager.isPaused ? "PAUSED" : manager.selectedSport.displayName.uppercased())
+                Text(manager.isPaused ? String(localized: "PAUSED") : manager.selectedSport.displayName.uppercased())
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(manager.isPaused ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
             }
@@ -609,8 +609,8 @@ struct WorkoutView: View {
     private func formattedDuration(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600; let m = (t % 3600) / 60; let s = t % 60
-        if h > 0 { return OnScreenFormat.string(format: "%dh %02dm", h, m) }
-        return OnScreenFormat.string(format: "%dm %02ds", m, s)
+        if h > 0 { return OnScreenFormat.string(format: String(localized: "%dh %02dm"), h, m) }
+        return OnScreenFormat.string(format: String(localized: "%dm %02ds"), m, s)
     }
 
     private func summarySubtitle(_ s: WorkoutSummary) -> String {

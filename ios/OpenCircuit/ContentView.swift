@@ -687,7 +687,7 @@ struct ContentView: View {
                 VStack(spacing: Theme.sectionSpacing) {
                     let sleepHours = heroPoints { $0.sleepMinutes.map { Double($0) / 60.0 } }
                     if sleepHours.count >= 2, let last = sleepHours.last {
-                        heroCard(title: "Sleep", systemImage: "bed.double.fill", tint: Theme.sleep,
+                        heroCard(title: String(localized: "Sleep"), systemImage: "bed.double.fill", tint: Theme.sleep,
                                  points: sleepHours, value: OnScreenFormat.string(format: "%.1f", last.1), unit: String(localized: "h asleep"),
                                  metricUnit: "h", metricDecimals: 1)
                     }
@@ -770,7 +770,7 @@ struct ContentView: View {
         if !trends.points.isEmpty {
             // The wide pane's navigation title already says "Sleep Trends".
             if showsHeader {
-                OCSectionHeader("Sleep Trends", systemImage: "chart.xyaxis.line", tint: Theme.sleep)
+                OCSectionHeader(String(localized: "Sleep Trends"), systemImage: "chart.xyaxis.line", tint: Theme.sleep)
             }
             SleepTrendsSection(points: trends.points, tempUnitRaw: tempUnitRaw)
         }
@@ -783,7 +783,7 @@ struct ContentView: View {
                 VStack(spacing: Theme.sectionSpacing) {
                     let stepPts = heroPoints { $0.steps.map(Double.init) }
                     if stepPts.count >= 2, let last = stepPts.last {
-                        heroCard(title: "Activity", systemImage: "figure.walk", tint: Theme.steps,
+                        heroCard(title: String(localized: "Activity"), systemImage: "figure.walk", tint: Theme.steps,
                                  points: stepPts, value: Int(last.1).formatted(), unit: String(localized: "steps"),
                                  metricUnit: "", metricDecimals: 0)
                     }
@@ -828,7 +828,7 @@ struct ContentView: View {
     @ViewBuilder
     private var activityHistory: some View {
         if !trends.goalDays.isEmpty {
-            OCSectionHeader("Goal Rings History", systemImage: "circle.dashed", tint: Theme.steps)
+            OCSectionHeader(String(localized: "Goal Rings History"), systemImage: "circle.dashed", tint: Theme.steps)
             GoalRingsHistorySection(days: trends.goalDays, summary: trends.goalSummary)
         }
     }
@@ -836,7 +836,7 @@ struct ContentView: View {
     @ViewBuilder
     private var activityTrends: some View {
         if !trends.points.isEmpty {
-            OCSectionHeader("Activity Trends", systemImage: "chart.bar.fill", tint: Theme.steps)
+            OCSectionHeader(String(localized: "Activity Trends"), systemImage: "chart.bar.fill", tint: Theme.steps)
             GoalRingsTrendsSection(days: trends.goalDays)
             ActivityTrendsSection(points: trends.points, distUnitRaw: distUnitRaw)
         }

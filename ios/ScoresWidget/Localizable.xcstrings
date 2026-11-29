@@ -38,6 +38,12 @@
     "Recovery" : {
 
     },
+    "RECOVERY" : {
+
+    },
+    "SLEEP" : {
+
+    },
     "Sleep score" : {
 
     },
@@ -45,6 +51,9 @@
 
     },
     "Strain" : {
+
+    },
+    "STRAIN" : {
 
     },
     "Today's %@ from the Today card. An on-device estimate, not medical advice." : {

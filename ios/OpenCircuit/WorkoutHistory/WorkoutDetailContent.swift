@@ -279,8 +279,8 @@ enum WorkoutDetailContent {
     static func duration(_ seconds: TimeInterval) -> String {
         let t = Int(seconds.rounded())
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        if h > 0 { return OnScreenFormat.string(format: "%dh %02dm %02ds", h, m, s) }
-        return OnScreenFormat.string(format: "%dm %02ds", m, s)
+        if h > 0 { return OnScreenFormat.string(format: String(localized: "%dh %02dm %02ds"), h, m, s) }
+        return OnScreenFormat.string(format: String(localized: "%dm %02ds"), m, s)
     }
 
     private static func mean(_ hr: [HRSample]) -> Int? {

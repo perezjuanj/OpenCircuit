@@ -104,7 +104,7 @@ struct VitalMeasureCard: View {
             EmptyView()
         } else {
             OCCard {
-                OCSectionHeader("Measure", systemImage: vital == .heartRate ? "heart.fill" : "lungs.fill",
+                OCSectionHeader(String(localized: "Measure"), systemImage: vital == .heartRate ? "heart.fill" : "lungs.fill",
                                 tint: vital == .heartRate ? Theme.hr : Theme.spo2)
                 readingRow(state)
                 if state.streaming {

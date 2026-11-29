@@ -18,7 +18,7 @@ struct ShortcutsGuideView: View {
             Section("Vibrate Wearable") {
                 Text("Makes your wearable vibrate, 1 to 5 times in a row.")
                 recipe([
-                    "Open Shortcuts and tap Automation, then New Automation.",
+                    String(localized: "Open Shortcuts and tap Automation, then New Automation."),
                     String(localized: "Choose Message and pick the sender, for example a family member."),
                     String(localized: "Choose Run Immediately, then tap Next."),
                     String(localized: "Tap New Blank Automation, add the action Vibrate Wearable, and set Times."),
@@ -29,7 +29,7 @@ struct ShortcutsGuideView: View {
             Section("Set Wake Alarm on Wearable") {
                 Text("Sets a wake alarm on your wearable for a time of day. Choose Once, Every Day, Weekdays or Weekends. If a Once alarm's time has already passed today, it fires at that time tomorrow instead. Repeating alarms never expire.")
                 recipe([
-                    "Open Shortcuts, tap Automation, then New Automation.",
+                    String(localized: "Open Shortcuts, tap Automation, then New Automation."),
                     String(localized: "Choose Sleep, then Bedtime Begins (or Wind Down), and Run Immediately."),
                     String(localized: "Add Get All Alarms from the Clock app, then Repeat with Each."),
                     String(localized: "Inside the repeat, add Filter Alarms by Label, matching the name of your iPhone alarm."),
@@ -41,7 +41,7 @@ struct ShortcutsGuideView: View {
             Section("Clear Wake Alarm on Wearable") {
                 Text("Removes the wake alarm that Set Wake Alarm on Wearable set, if it is still as it was set. Alarms you made yourself are never touched.")
                 recipe([
-                    "Open Shortcuts, tap Automation, then New Automation.",
+                    String(localized: "Open Shortcuts, tap Automation, then New Automation."),
                     String(localized: "Choose Alarm, then When Alarm is Stopped, and Run Immediately."),
                     String(localized: "Add Clear Wake Alarm on Wearable."),
                     String(localized: "Tap Done."),

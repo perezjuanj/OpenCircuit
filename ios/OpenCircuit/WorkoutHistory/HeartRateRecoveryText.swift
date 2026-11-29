@@ -38,9 +38,9 @@ enum HeartRateRecoveryText {
     static func reasons(_ outcome: HeartRateRecovery.Outcome, closedBy: RecoveryWindowClose? = nil) -> [String] {
         switch outcome.oneMinute {
         case .notMeasured(.noWorkoutHeartRate):
-            return ["Not measured: no heart rate was recorded during the workout."]
+            return [String(localized: "Not measured: no heart rate was recorded during the workout.")]
         case .notMeasured(.peakBelowZoneFour(let peak, let bound)):
-            return ["Not measured: heart rate peaked at \(peak) bpm, below zone 4 (from \(bound) bpm). Recovery is measured after workouts that reach zone 4."]
+            return [String(localized: "Not measured: heart rate peaked at \(String(peak)) bpm, below zone 4 (from \(String(bound)) bpm). Recovery is measured after workouts that reach zone 4.")]
         default:
             break
         }

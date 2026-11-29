@@ -73,14 +73,14 @@ extension ActiveDeviceChoice {
         switch self {
         case .ringConn:
             return [
-                "No account, no official app",
+                String(localized: "No account, no official app"),
                 String(localized: "Close the RingConn app first"),
                 String(localized: "Keep your phone nearby overnight"),
                 String(localized: "Charge it as usual"),
             ]
         case .helioStrap:
             return [
-                "Sign in once with your Zepp account",
+                String(localized: "Sign in once with your Zepp account"),
                 String(localized: "Keep it paired in Zepp"),
                 String(localized: "Zepp can stay installed"),
             ]
@@ -92,7 +92,7 @@ extension ActiveDeviceChoice {
         switch self {
         case .ringConn:
             return [
-                "No RingConn account and no official app needed — OpenCircuit connects to your ring on its own, even a brand-new ring straight out of the box.",
+                String(localized: "No RingConn account and no official app needed — OpenCircuit connects to your ring on its own, even a brand-new ring straight out of the box."),
                 String(localized: "If the official RingConn app is installed, fully close it (swipe it away) before using OpenCircuit — only one app can talk to the ring at a time."),
                 String(localized: "Keep your phone nearby — especially overnight — so OpenCircuit can capture your full night of sleep and skin-temperature data."),
                 String(localized: "Charge the ring as usual; OpenCircuit picks up where it left off."),
@@ -201,8 +201,8 @@ enum SharedScreenCopy {
     /// (`ExportBuilder.metadata`), and nothing of the strap's identity is read into the export.
     static var exportCaveats: String {
         let all = ActiveDeviceChoice.allCases
-        return (["Sleep stages:"] + all.map(\.sleepStagingNote) + all.compactMap(\.overnightSpO2Note)
-            + ["Nothing leaves this device unless you share or save the file yourself, and your wearable's Bluetooth address and your phone's name are never included."])
+        return ([String(localized: "Sleep stages:")] + all.map(\.sleepStagingNote) + all.compactMap(\.overnightSpO2Note)
+            + [String(localized: "Nothing leaves this device unless you share or save the file yourself, and your wearable's Bluetooth address and your phone's name are never included.")])
             .joined(separator: " ")
     }
 
@@ -233,7 +233,7 @@ enum DeviceCopy {
     /// Onboarding's welcome: the subscription and account bullet.
     /// "No cloud" isn't here: the local-first bullet says nothing is sent to any server, and next to the
     /// strap's account step it would read as covering the key too.
-    static var accounts: String { (["No subscription."] + all.map(\.accountSentence)).joined(separator: " ") }
+    static var accounts: String { ([String(localized: "No subscription.")] + all.map(\.accountSentence)).joined(separator: " ") }
 
     /// Onboarding's permissions page.
     static var bluetoothPermission: String { String(localized: "Bluetooth — to find and connect to your \(list(all.map(\.noun))).") }

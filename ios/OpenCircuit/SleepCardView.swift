@@ -1769,7 +1769,7 @@ struct SleepCardView: View {
     /// is dropped here because it disagreed with the (gap-excluded) in-bed duration on stitched
     /// multi-fragment nights — efficiency, in-bed, asleep and awake now all reconcile to one basis.
     private func footer(_ night: Night) -> [String] {
-        ["\(Int((night.summary.efficiency * 100).rounded()))% efficiency", "est."]
+        [String(localized: "\(String(Int((night.summary.efficiency * 100).rounded())))% efficiency"), "est."]
     }
 
     /// No-sleep state, scoped to SLEEP only. It deliberately does NOT claim HRV / Resting HR /

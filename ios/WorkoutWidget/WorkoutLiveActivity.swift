@@ -143,7 +143,7 @@ private struct LockScreenLiveActivityView: View {
                         .monospacedDigit()
                 }
                 Spacer()
-                metric(title: "CALORIES") {
+                metric(title: String(localized: "CALORIES")) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Image(systemName: "flame.fill")
                             .font(.caption).foregroundStyle(.orange)
@@ -153,7 +153,7 @@ private struct LockScreenLiveActivityView: View {
                     }
                 }
                 Spacer()
-                metric(title: "HEART") {
+                metric(title: String(localized: "HEART")) {
                     HeartRateLabel(bpm: context.state.bpm, isStale: context.state.hrIsStale || context.isStale)
                         .font(.system(.title, design: .rounded).weight(.bold))
                 }
@@ -164,7 +164,7 @@ private struct LockScreenLiveActivityView: View {
             if context.state.hasGPSMetrics || zoneText != nil {
                 HStack(alignment: .top) {
                     if let meters = context.state.distanceMeters {
-                        metric(title: "DISTANCE") {
+                        metric(title: String(localized: "DISTANCE")) {
                             Text(LiveFormat.distance(meters, miles: context.state.usesMiles))
                                 .font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
                         }

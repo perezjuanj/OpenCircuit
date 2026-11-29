@@ -170,7 +170,7 @@ LINE_DENY = re.compile(r'Logger|\blog\.|logger\.|\bprint\(|breadcrumb|Breadcrumb
                        r'UserDefaults|forKey|[iI]dentifier|#Predicate|URL\(string|dateFormat|'
                        r'HKMetadata|metadata\[|Notification\.Name|fatalError|precondition|assert|'
                        r'debugDescription|\.appendLog|activityLog|ActivityLog|\.record\(|diag\.|Diag\.|'
-                       r'csv|CSV|header|systemImage|systemName|Image\(|Color\(|UIImage|'
+                       r'csv|CSV|header|systemName|Image\(|Color\(|UIImage|'
                        r'accessibilityIdentifier|ProcessInfo|launchArg|arguments\.contains|LocalizedStringResource|'
                        r'LocalizedStringKey|@Parameter|IntentDialog|\.result\(|\.notice\(|\.debug\(|'
                        r'\.error\(|\.warning\(|\.fault\(|\.trace\(|Log\.|DisplayRepresentation|'
@@ -183,6 +183,8 @@ UNITS = {'bpm', 'min', 'kcal', 'ms', 'km', 'mi', 'h', 'm', 's', 'hr', 'cal', 'st
          'Off', 'On', 'None', 'Done', 'Cancel', 'OK', 'Save', 'Edit', 'Delete', 'Close', 'Back', 'Next'}
 
 
+ALLCAPS_MACHINE = {'GET', 'POST', 'PUT', 'CSV', 'JSON', 'UTC', 'GMT', 'BLE', 'HRV', 'PAI', 'REM', 'ODI', 'BMR', 'ECG',
+                   'PPG', 'GPS', 'MAC', 'UUID', 'SDNN', 'RMSSD', 'TRIMP'}
 KV = re.compile(r'[A-Za-z]=(\\\(|\[|[A-Za-z0-9])')
 
 
@@ -198,6 +200,8 @@ def user_text(lit):
         if body in UNITS:
             return True
         if re.match(r'^[A-Z][a-z]+$', body):
+            return True
+        if re.match(r'^[A-Z]{3,}$', body) and body not in ALLCAPS_MACHINE:
             return True
         if re.match(r'^[A-Z][A-Za-z]+$', body) and len(body) <= 4:  # HRV, SpO2-ish abbreviations
             return True
@@ -230,6 +234,20 @@ def debug_ranges(src):
     return ranges
 
 
+def encloses(src, start, pos):
+    """True when the declaration ending at `start` has a body still open at `pos`."""
+    depth = 0
+    for k in re.finditer(r'[{}]', strip_strings(src[start:pos])):
+        depth += 1 if k.group(0) == '{' else -1
+        if depth < 0:
+            return False
+    return depth > 0
+
+
+def strip_strings(text):
+    return re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', text)
+
+
 def line_of(src, pos):
     s = src.rfind('\n', 0, pos) + 1
     e = src.find('\n', pos)
@@ -260,7 +278,7 @@ def context(src, start):
         return None
     if re.search(r'(?<![\w.])in$', prev) or prev.endswith('{'):
         return 'closure'
-    if prev.endswith('(') or prev.endswith(','):
+    if prev.endswith('(') or prev.endswith(',') or prev.endswith('['):
         return 'pos:' + callee(src, start)
     return None
 
@@ -324,7 +342,7 @@ def bare_sites(src, kit=False):
             continue
         base = max(0, s - 20000)
         fm = list(re.finditer(r'\b(?:func|var)\s+(\w+)', src[base:s]))
-        if fm and FUNC_DENY.search(fm[-1].group(1)):
+        if any(FUNC_DENY.search(f.group(1)) and encloses(src, base + f.end(), s) for f in fm):
             continue
         # A getter or function typed LocalizedStringResource/Key returns an already-localized literal.
         if fm and re.search(r'LocalizedString(Resource|Key)', line_of(src, base + fm[-1].start())):
@@ -351,7 +369,8 @@ def bare_sites(src, kit=False):
 POS_CALLEES = {'', '<[>', 'row', 'card', 'notes.append', 'parts.append', 'out.append', 'lines.append',
                'notice', 'joined', 'reasons.append', 'missing', 'statCell', 'stat', 'nightly', 'noteRow',
                'infoRow', 'timeRow', 'statRow', 'predictionRow', 'disclosure', 'capsuleButton',
-               'freshnessStat', 'linkRow', 'hintRow', 'noRingHint', 'OCSectionHeader', 'setOutcome'}
+               'freshnessStat', 'linkRow', 'hintRow', 'noRingHint', 'OCSectionHeader', 'setOutcome',
+               'HeroCard', 'heroCard'}
 
 IOS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ROOTS = ['OpenCircuit', 'Shared', 'ScoresShared', 'ScoresWidget', 'WorkoutWidget',

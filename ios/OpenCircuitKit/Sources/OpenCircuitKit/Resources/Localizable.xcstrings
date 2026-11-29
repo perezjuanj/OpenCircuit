@@ -187,6 +187,16 @@
     ". Alcohol, a late meal or a hot room can do this too (estimate)." : {},
     "Active Energy" : {},
     "All out" : {},
+    "Asleep %@–%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Asleep %1$@–%2$@"
+          }
+        }
+      }
+    },
     "Asleep between %@ and %@ · nothing was recorded across part of that %@ window" : {
       "localizations" : {
         "en" : {

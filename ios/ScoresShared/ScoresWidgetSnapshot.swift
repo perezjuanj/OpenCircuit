@@ -48,9 +48,9 @@ enum ScoresWidgetKind {
 enum TodayScoresWords {
     /// A missing value's centre: a dash, never a 0.
     static let missing = "—"
-    static let sleepLabel = "SLEEP"
-    static let recoveryLabel = "RECOVERY"
-    static let strainLabel = "STRAIN"
+    static let sleepLabel = String(localized: "SLEEP")
+    static let recoveryLabel = String(localized: "RECOVERY")
+    static let strainLabel = String(localized: "STRAIN")
     static let footer = String(localized: "On-device estimates · not medical advice")
 }
 

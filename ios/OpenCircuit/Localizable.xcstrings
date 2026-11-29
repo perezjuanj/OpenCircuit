@@ -527,6 +527,7 @@
     },
     "%@ — last night's sleep stages were recalculated after it was saved, so everything else here is a fresh reading that no longer reproduces it." : {},
     "%@ — tap to turn them on in Health." : {},
+    "%@%% efficiency" : {},
     "%@%@" : {
       "localizations" : {
         "en" : {
@@ -668,6 +669,36 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@–%2$@ · %3$@m"
+          }
+        }
+      }
+    },
+    "%dh %02dm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$dh %2$02dm"
+          }
+        }
+      }
+    },
+    "%dh %02dm %02ds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$dh %2$02dm %3$02ds"
+          }
+        }
+      }
+    },
+    "%dm %02ds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$dm %2$02ds"
           }
         }
       }
@@ -1148,6 +1179,7 @@
       }
     },
     "Activity Score¹" : {},
+    "Activity Trends" : {},
     "Add" : {},
     "Add Alarm" : {},
     "Add Clear Wake Alarm on Wearable." : {},
@@ -1180,6 +1212,8 @@
     "All %@ epochs in that file were already in the app." : {},
     "All tracked vitals are within your personal baseline." : {},
     "All tracked vitals within your range" : {},
+    "All-Day Heart Rate" : {},
+    "All-Day Vitals" : {},
     "All-day SpO₂" : {},
     "All-day SpO₂ is off, so automatic SpO₂ readings will be empty." : {},
     "All-day heart rate" : {},
@@ -1213,6 +1247,7 @@
     "Apple Health didn't accept this workout, so it isn't in Health." : {},
     "Apple Health doesn't tell apps when a read is blocked, so this can also mean OpenCircuit isn't allowed to read headaches yet — check its permissions in the Health app." : {},
     "Apple Health gets one entry per day, from the start through the end date." : {},
+    "Apple Health history can now help Vitals Status baseline-building for skin temperature, overnight HRV and overnight SpO₂." : {},
     "Apple Health history still can't rebuild OpenCircuit's stage-estimated sleep architecture." : {},
     "Apple Health isn't available on this device or build. OpenCircuit still works as a local dashboard." : {},
     "Apple Health isn't available on this device." : {},
@@ -1242,6 +1277,7 @@
     "Awake" : {},
     "BACKGROUND ACTIVITY" : {},
     "BMR %@ kcal/day" : {},
+    "BMR is the energy your body uses at rest. It comes from the Mifflin-St Jeor formula, using your height, age and sex from Profile, and your weight from Profile or, if newer, your latest body mass in Apple Health." : {},
     "Back" : {},
     "Background Activity" : {},
     "Background App Refresh" : {},
@@ -1441,6 +1477,7 @@
     "DETECTED BY STRAP" : {},
     "DEVICE" : {},
     "DEVICE INFO" : {},
+    "Daily Breakdown" : {},
     "Daily Goals" : {},
     "Daily Steps" : {},
     "Daily goals" : {},
@@ -1676,6 +1713,7 @@
     "Getting ready. Settings can be changed once the strap is connected." : {},
     "Getting started" : {},
     "Goal Attainment" : {},
+    "Goal Rings History" : {},
     "Goal plus debt less naps is %@; held to 1 hour under your goal." : {},
     "Goal plus debt less naps is %@; held to 2 hours over your goal." : {},
     "Goal, plus debt, less naps." : {},
@@ -1708,6 +1746,7 @@
     "Heart Rate" : {},
     "Heart Rate Broadcast" : {},
     "Heart Rate Zones" : {},
+    "Heart rate" : {},
     "Heart rate and blood oxygen alerts are sent only for readings from the last hour and a half. Older readings, such as ones that sync after a long gap, appear in your charts without an alert." : {},
     "Heart rate recovery" : {},
     "Heart rate recovery: " : {},
@@ -1737,6 +1776,7 @@
     "Hold still — getting a reading" : {},
     "Hold still — getting a reading…" : {},
     "Hold still…" : {},
+    "Hold to end" : {},
     "Hour" : {},
     "Hours asleep" : {},
     "Hours asleep over the last %lld nights. Use the previous and next night buttons to choose a night." : {},
@@ -1942,6 +1982,7 @@
     "Maximum heart rate" : {},
     "Maximum heart rate and heart-rate zones" : {},
     "Maximum heart rate in beats per minute" : {},
+    "Measure" : {},
     "Measure %@" : {},
     "Measure heart rate" : {},
     "Measured %lld of %lld signals" : {
@@ -2016,6 +2057,7 @@
     "Naps since you last woke, in the past 18 hours, taken off tonight's need." : {},
     "Naps today" : {},
     "Need tonight" : {},
+    "Need tonight %@" : {},
     "Needs %@ min of heart rate · %@ min so far" : {
       "localizations" : {
         "en" : {
@@ -2053,7 +2095,10 @@
     "No HR zone data captured (no readings from the strap)." : {},
     "No Helio Strap found" : {},
     "No Helio Strap on this account" : {},
+    "No OpenCircuit account" : {},
+    "No RingConn account and no official app needed — OpenCircuit connects to your ring on its own, even a brand-new ring straight out of the box." : {},
     "No VO₂ max estimate: " : {},
+    "No account, no official app" : {},
     "No activity in the last %@." : {},
     "No alarms on the strap." : {},
     "No background activity recorded yet." : {},
@@ -2091,7 +2136,9 @@
     "No sleep sessions recorded yet — sync your %@ first." : {},
     "No stages" : {},
     "No steps were counted during this workout, so it has no distance estimate or cadence." : {},
+    "No subscription" : {},
     "No subscription · No OpenCircuit account" : {},
+    "No subscription." : {},
     "No trend data yet" : {},
     "No workouts recorded yet. Ones you record here are saved to Apple Health and listed back here." : {},
     "None" : {},
@@ -2110,6 +2157,17 @@
     "Not enough was measured last night" : {},
     "Not in Apple Health yet: waiting for the treadmill distance." : {},
     "Not measured" : {},
+    "Not measured: heart rate peaked at %@ bpm, below zone 4 (from %@ bpm). Recovery is measured after workouts that reach zone 4." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not measured: heart rate peaked at %1$@ bpm, below zone 4 (from %2$@ bpm). Recovery is measured after workouts that reach zone 4."
+          }
+        }
+      }
+    },
+    "Not measured: no heart rate was recorded during the workout." : {},
     "Not offered on this model" : {},
     "Not ready to sync" : {},
     "Not reported" : {},
@@ -2129,6 +2187,7 @@
     "Notes" : {},
     "Nothing is logged for %@. You can add it now and set the time yourself." : {},
     "Nothing is scored until then." : {},
+    "Nothing leaves this device unless you share or save the file yourself, and your wearable's Bluetooth address and your phone's name are never included." : {},
     "Nothing logged yet" : {},
     "Nothing new to import from Apple Health." : {},
     "Nothing new — every night up to %@ has already been exported." : {},
@@ -2163,6 +2222,8 @@
     "One night" : {},
     "One-time setup in iOS Settings" : {},
     "Open Settings" : {},
+    "Open Shortcuts and tap Automation, then New Automation." : {},
+    "Open Shortcuts, tap Automation, then New Automation." : {},
     "Open iOS Settings" : {},
     "Open the app" : {},
     "Open this guide again any time in Profile ▸ About." : {},
@@ -2267,9 +2328,12 @@
     "Ovulation estimate" : {},
     "PAI" : {},
     "PAI (Amazfit Helio Strap)" : {},
+    "PAI is Amazfit's activity score. The strap works it out on its own, from the time your heart rate spends in its zones over a rolling week. OpenCircuit doesn't calculate it." : {},
     "PAI stays in the app. Apple Health has no type for it." : {},
     "PAI · HELIO STRAP" : {},
+    "PAI, from the Helio Strap" : {},
     "PAST NIGHTS" : {},
+    "PAUSED" : {},
     "PPG session: %@" : {},
     "Pair the strap in the Zepp app first. The key only exists after pairing." : {},
     "Partial" : {},
@@ -2333,6 +2397,7 @@
     "Put your ring back on to continue tracking." : {},
     "Quiet hours" : {},
     "Quiet hours and backoff use the same settings as health alerts above." : {},
+    "RECOVERY" : {},
     "REM" : {},
     "Range" : {},
     "Re-fetch" : {},
@@ -2348,6 +2413,8 @@
     "Readings" : {},
     "Reads heart rate, HRV, SpO₂, sleep and skin temperature from your %@ over Bluetooth, and writes them to Apple Health on this iPhone." : {},
     "Ready" : {},
+    "Recent Readings" : {},
+    "Recent Workouts" : {},
     "Recent days" : {},
     "Recent naps" : {},
     "Recent skin-temperature readings were outside a plausible range for a sustained run." : {},
@@ -2453,6 +2520,7 @@
     "RingConn doesn't list this overnight blood-oxygen check for the Gen 2 Air, so OpenCircuit doesn't offer the switch on this ring. That's about the feature, not the sensor — a Gen 2 Air has been seen recording a full night of the dense blood-oxygen data this check reads, and when that happens OpenCircuit decodes it and the results appear on the Sleep card just like on any other model. Your ring's blood oxygen, heart rate, and sleep tracking all work normally." : {},
     "RingConn ring" : {},
     "Rings are scored against your current goals (weekday/weekend split follows each day's own date) — earlier goal settings were never stored, so changing a goal re-scores this history. A dashed ring means that metric has no retained data for that day; it is not counted as a missed goal. Active calories and elevated-HR minutes are on-device estimates." : {},
+    "Route" : {},
     "Row" : {},
     "Rowing" : {},
     "Run" : {},
@@ -2468,6 +2536,7 @@
     "STAGES" : {},
     "STEPS" : {},
     "STEPS AND DISTANCE" : {},
+    "STRAIN" : {},
     "STRESS · HELIO STRAP" : {},
     "Sat" : {},
     "Saturday" : {},
@@ -2547,6 +2616,7 @@
     "Shows what went into recovery" : {},
     "Shows your logged headaches" : {},
     "Sign in and get the key" : {},
+    "Sign in once with your Zepp account" : {},
     "Sign-in didn't work, or your Zepp account uses Google or Apple?" : {},
     "Signal %lld percent" : {},
     "Signal strength" : {},
@@ -2628,6 +2698,7 @@
         }
       }
     },
+    "Sleep stages:" : {},
     "Sleep start" : {},
     "Sleep window" : {},
     "Sleep, sleep stages and naps" : {},
@@ -2647,6 +2718,7 @@
     "SpO₂" : {},
     "Spaces, colons and a leading 0x are fine." : {},
     "Spin" : {},
+    "Splits" : {},
     "Stage" : {},
     "Standard" : {},
     "StandardSoftware.io" : {},
@@ -2721,6 +2793,7 @@
     "Stops by itself after 90 seconds." : {},
     "Strain" : {},
     "Strain and training load" : {},
+    "Strain is how hard your heart has worked today, on a 0 to 21 scale. It adds up the time your heart rate spends in the upper zones of your heart-rate reserve, and harder zones count more." : {},
     "Strain needs %@ minutes of heart rate, %@ so far." : {
       "localizations" : {
         "en" : {
@@ -2748,6 +2821,7 @@
     "Stress monitoring" : {},
     "Stress monitoring is off, so stress will be empty." : {},
     "Stress · Helio Strap" : {},
+    "Stress, from the Helio Strap" : {},
     "Summarize" : {},
     "Summarize this night" : {},
     "Sun" : {},
@@ -2793,9 +2867,11 @@
     "Syncing sends nothing to Zepp or any other server. The only time OpenCircuit contacts Zepp is if you use “%@”, once." : {},
     "Syncing…" : {},
     "Syncs after the workout ends" : {},
+    "Syncs offline" : {},
     "Systolic" : {},
     "TRAINING" : {},
     "Take the ring out of its charging case and put it on." : {},
+    "Tap Continue and iOS asks for both." : {},
     "Tap Done." : {},
     "Tap Focus, then Sleep, then Add Filter." : {},
     "Tap New Blank Automation, add the action Vibrate Wearable, and set Times." : {},
@@ -2894,6 +2970,7 @@
     "The strap refused the saved key. It stops working after the strap is unpaired in Zepp or reset. Get the key again and replace it." : {},
     "The strap sent beat-to-beat (RR) intervals during this workout (%@)." : {},
     "The strap sent no beat-to-beat (RR) intervals during this workout, only heart rate." : {},
+    "The strap vibrates for up to a minute; tap it to stop. Times are the strap's local time." : {},
     "The strap's HRV is labelled RMSSD, like the ring's, based on Amazfit's statement that its devices measure HRV as RMSSD. Apple Health files it under its only HRV type (SDNN)." : {},
     "The strap's HRV statistic is unconfirmed (RMSSD or SDNN)." : {},
     "The strap's alarms changed. Reading them again." : {},
@@ -2936,6 +3013,7 @@
     "Time asleep" : {},
     "Time awake in bed" : {},
     "Time before “Fell asleep” counts as awake in bed. Changing the sleep window updates the estimate without changing your ring's original recording." : {},
+    "Time in Heart-Rate Zones" : {},
     "Time in bed" : {},
     "Time in bed can’t be longer than %@h %@m." : {
       "localizations" : {
@@ -3140,6 +3218,7 @@
     "When your iPhone counts new steps, Apple Health can wake OpenCircuit about once an hour to sync the strap, so your data reaches Apple Health without opening the app. Turning this on asks to read your iPhone's step count." : {},
     "Which one\ndo you wear?" : {},
     "While connected, OpenCircuit periodically records heart rate (~every 10 min) and blood oxygen in the background so the app and Apple Health pick up fresh samples without relying on a live home-screen reading. Uses more ring battery." : {},
+    "With fewer than %@ scored nights there is no usual to compare a night against, so nothing here has been measured yet. Wearing your device overnight is all it needs." : {},
     "Within your usual range — it added nothing to last night's index." : {},
     "Without an end date this period keeps adding a day at a time — to Apple Health too — for up to %@ days, then stops. You can end it any time." : {},
     "Without the key the strap shares only live heart rate, and only if its Heart Rate Broadcast setting is on in the Zepp app." : {},
@@ -3181,6 +3260,8 @@
       }
     },
     "Yoga" : {},
+    "You can change either one later in iOS Settings." : {},
+    "You can change it later in Profile ▸ Device." : {},
     "You can set any time between %@ and %@. If your ring missed part of the night, we keep your times and mark the rest as yours rather than measured." : {
       "localizations" : {
         "en" : {
@@ -3235,6 +3316,7 @@
     "Your age isn't set in Profile, so this maximum uses a default age of 35. Set your age in Profile for zones that fit you." : {},
     "Your age isn't set in Profile, so this uses a default age of %lld." : {},
     "Your device's skin temperature for each night. Skin temperature runs below core body temperature; what matters is the change from your usual." : {},
+    "Your device.\nYour data.\nYour iPhone." : {},
     "Your email and password go straight from this phone to Zepp, once, to read the strap's key. OpenCircuit doesn't save them and signs out of Zepp right after. Syncing never contacts Zepp." : {},
     "Your goal for the day tonight's sleep ends on, weekday or weekend. Change it in Profile." : {},
     "Your headache log is untouched. Every entry is still here, and last night's signals are still measured and shown above — only the notification stopped." : {},

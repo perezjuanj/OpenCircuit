@@ -10,26 +10,20 @@
     "OpenCircuit/ContentView.swift": {
       "bare-copy": 6
     },
-    "OpenCircuit/Headache/HeadacheLogIntent.swift": {
-      "bare-copy": 8
-    },
     "OpenCircuit/Health/HealthKitWriter.swift": {
       "format-not-local": 1
-    },
-    "OpenCircuit/Helio/HelioConnection.swift": {
-      "bare-copy": 1
     },
     "OpenCircuit/Helio/HelioSession.swift": {
       "bare-copy": 1
     },
     "OpenCircuit/Observability/ActivityLogView.swift": {
-      "bare-copy": 3
+      "bare-copy": 4
     },
     "OpenCircuit/Wearable/DeviceCopy.swift": {
-      "bare-copy": 3
+      "bare-copy": 5
     },
     "OpenCircuit/Wearable/WearableShortcuts.swift": {
-      "bare-copy": 9
+      "bare-copy": 12
     },
     "OpenCircuitKit/Sources/OpenCircuitKit/Metrics.swift": {
       "bare-copy": 4

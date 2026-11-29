@@ -237,7 +237,7 @@ struct WorkoutDetailView: View {
     private var heartRateCard: some View {
         if !hr.isEmpty {
             OCCard {
-                OCSectionHeader("Heart Rate", systemImage: "heart.fill", tint: .red)
+                OCSectionHeader(String(localized: "Heart Rate"), systemImage: "heart.fill", tint: .red)
                 Chart(hr, id: \.start) { sample in
                     LineMark(x: .value("Time", sample.start), y: .value("bpm", sample.bpm))
                         .foregroundStyle(.red)
@@ -262,7 +262,7 @@ struct WorkoutDetailView: View {
     private var zonesCard: some View {
         if let breakdown = WorkoutDetailContent.zones(hr, zones: zones, end: item.end) {
             OCCard {
-                OCSectionHeader("Time in Heart-Rate Zones", systemImage: "chart.bar.fill", tint: .orange)
+                OCSectionHeader(String(localized: "Time in Heart-Rate Zones"), systemImage: "chart.bar.fill", tint: .orange)
                 ForEach(HRZone.allCases, id: \.rawValue) { zone in
                     ZoneBarRow(zone: zone, seconds: breakdown.seconds(in: zone),
                                fraction: breakdown.fraction(in: zone), rangeText: zones.rangeText(of: zone))
@@ -280,7 +280,7 @@ struct WorkoutDetailView: View {
         let rows = splitRows
         if !rows.isEmpty {
             OCCard {
-                OCSectionHeader("Splits", systemImage: "flag.checkered", tint: .green)
+                OCSectionHeader(String(localized: "Splits"), systemImage: "flag.checkered", tint: .green)
                 ForEach(rows) { row in
                     HStack {
                         Text(row.label).font(.subheadline)
@@ -299,7 +299,7 @@ struct WorkoutDetailView: View {
     private var routeCard: some View {
         if route.count >= 2 {
             OCCard {
-                OCSectionHeader("Route", systemImage: "map", tint: .blue)
+                OCSectionHeader(String(localized: "Route"), systemImage: "map", tint: .blue)
                 Map(initialPosition: .automatic) {
                     MapPolyline(coordinates: route.map(\.coordinate)).stroke(.blue, lineWidth: 4)
                 }
@@ -311,7 +311,7 @@ struct WorkoutDetailView: View {
 
     private var deleteButton: some View {
         Button(role: .destructive) { confirming = true } label: {
-            Label(deleting ? "Deleting…" : "Delete Workout", systemImage: "trash")
+            Label(deleting ? String(localized: "Deleting…") : String(localized: "Delete Workout"), systemImage: "trash")
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.bordered)

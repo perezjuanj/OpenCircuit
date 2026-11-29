@@ -91,7 +91,7 @@ enum SleepNeedText {
 
     /// "Need tonight 8 h 10 m · debt 45 m · in bed by 22:40".
     static func line(_ result: SleepNeed.Result, now: Date) -> String {
-        var parts = ["Need tonight \(duration(result.needMin))",
+        var parts = [String(localized: "Need tonight \(duration(result.needMin))"),
                      result.hasEnoughNights ? String(localized: "debt \(debt(result))") : String(localized: "debt: not enough nights yet")]
         if let bed = upcomingBedtime(result, now: now) { parts.append(String(localized: "in bed by \(clock(bed))")) }
         return parts.joined(separator: " · ")

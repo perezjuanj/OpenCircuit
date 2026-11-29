@@ -42,7 +42,7 @@ enum StrainTileText {
     }
 
     static func accessibilityLabel(_ reading: DailyStrain.Reading?) -> String {
-        var parts = ["Strain"]
+        var parts = [String(localized: "Strain")]
         if let reading, let strain = reading.strain {
             parts.append(String(localized: "\(OnScreenFormat.string(format: "%.1f", strain)) out of 21"))
             if let band = reading.band { parts.append(String(localized: "\(band.label), so far today")) }

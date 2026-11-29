@@ -139,7 +139,7 @@ struct StrapWorkoutView: View {
                     .contentTransition(.numericText())
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .foregroundStyle(recorder.isPaused ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                Text(recorder.isPaused ? "PAUSED" : recorder.selectedSport.displayName.uppercased())
+                Text(recorder.isPaused ? String(localized: "PAUSED") : recorder.selectedSport.displayName.uppercased())
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(recorder.isPaused ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
             }
@@ -502,7 +502,7 @@ struct StrapWorkoutView: View {
     static func duration(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        return h > 0 ? OnScreenFormat.string(format: "%dh %02dm", h, m) : OnScreenFormat.string(format: "%dm %02ds", m, s)
+        return h > 0 ? OnScreenFormat.string(format: String(localized: "%dh %02dm"), h, m) : OnScreenFormat.string(format: String(localized: "%dm %02ds"), m, s)
     }
 }
 

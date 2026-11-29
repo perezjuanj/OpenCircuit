@@ -242,7 +242,7 @@ struct StrapStressTileView: View {
     }
 
     private var accessibilityLabel: String {
-        var parts = ["Stress, from the Helio Strap", String(localized: "\(String(level)) out of 100")]
+        var parts = [String(localized: "Stress, from the Helio Strap"), String(localized: "\(String(level)) out of 100")]
         if let band = tile.band { parts.append(band.rawValue) }
         parts.append(String(localized: "at \(StrapStressTile.timeLabel(tile.latest.at, now: Date()))"))
         parts.append(String(localized: "The strap's own scale, with no usual range"))
@@ -298,7 +298,7 @@ struct StrapPAITileView: View {
     }
 
     private var accessibilityLabel: String {
-        ["PAI, from the Helio Strap", "\(score)",
+        [String(localized: "PAI, from the Helio Strap"), "\(score)",
          String(localized: "at \(StrapStressTile.timeLabel(reading.latest.at, now: Date()))"),
          String(localized: "Amazfit's own score, with no usual range")].joined(separator: ". ")
     }

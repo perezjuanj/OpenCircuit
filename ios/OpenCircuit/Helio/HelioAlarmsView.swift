@@ -108,7 +108,7 @@ struct HelioAlarmsView: View {
     }
 
     private func footer(_ editor: ZeppAlarmEditor) -> String {
-        var parts = ["The strap vibrates for up to a minute; tap it to stop. Times are the strap's local time."]
+        var parts = [String(localized: "The strap vibrates for up to a minute; tap it to stop. Times are the strap's local time.")]
         if !editor.canEdit {
             if !editor.isTimeSet {
                 parts.append(String(localized: "Editing needs the strap's clock set on this connection; reconnect to set it."))

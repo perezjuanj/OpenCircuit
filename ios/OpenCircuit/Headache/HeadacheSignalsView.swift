@@ -1159,7 +1159,7 @@ enum HeadacheMonitorCopy {
             // nothing checkable yet, which is a fact about the calendar rather than about the user.
             let scored = max(0, report.daysNeeded - daysRemaining)
             return (String(localized: "Still learning — \(String(scored)) of \(String(report.daysNeeded)) nights scored."),
-                    ["With fewer than \(report.daysNeeded) scored nights there is no usual to compare a night against, so nothing here has been measured yet. Wearing your device overnight is all it needs."])
+                    [String(localized: "With fewer than \(String(report.daysNeeded)) scored nights there is no usual to compare a night against, so nothing here has been measured yet. Wearing your device overnight is all it needs.")])
 
         case .monitoring(let m):
             var lines: [String] = []

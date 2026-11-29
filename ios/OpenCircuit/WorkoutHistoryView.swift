@@ -230,7 +230,7 @@ struct RecentWorkoutsCard: View {
 
     var body: some View {
         OCCard {
-            OCSectionHeader("Recent Workouts", systemImage: "figure.run.square.stack",
+            OCSectionHeader(String(localized: "Recent Workouts"), systemImage: "figure.run.square.stack",
                             tint: Theme.steps)
             if !loaded {
                 ProgressView().frame(maxWidth: .infinity)
@@ -324,7 +324,7 @@ struct WorkoutHistoryRow: View {
     private func durationText(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        if h > 0 { return OnScreenFormat.string(format: "%dh %02dm", h, m) }
-        return OnScreenFormat.string(format: "%dm %02ds", m, s)
+        if h > 0 { return OnScreenFormat.string(format: String(localized: "%dh %02dm"), h, m) }
+        return OnScreenFormat.string(format: String(localized: "%dm %02ds"), m, s)
     }
 }

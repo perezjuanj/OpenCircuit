@@ -145,7 +145,7 @@ struct HealthKitHistoryInspector {
     }
 
     private static let defaultMissingCapabilities: [String] = [
-        "Apple Health history can now help Vitals Status baseline-building for skin temperature, overnight HRV and overnight SpO₂.",
+        String(localized: "Apple Health history can now help Vitals Status baseline-building for skin temperature, overnight HRV and overnight SpO₂."),
         String(localized: "Apple Health history still can't rebuild OpenCircuit's stage-estimated sleep architecture."),
         String(localized: "Sleep Score, movement, resting-stage HR and per-stage HR still require your wearable's own overnight data."),
         String(localized: "This check only reads Apple Health. It doesn't copy anything into OpenCircuit.")

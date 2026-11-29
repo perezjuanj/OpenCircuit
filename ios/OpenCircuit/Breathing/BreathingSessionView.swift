@@ -174,7 +174,7 @@ struct BreathingSessionView: View {
     private var heartRateArea: some View {
         if hasDevice {
             OCCard {
-                OCSectionHeader("Heart rate", systemImage: "heart.fill", tint: Theme.hr)
+                OCSectionHeader(String(localized: "Heart rate"), systemImage: "heart.fill", tint: Theme.hr)
                 LiveVitalReadout(value: hrState.latestFrame, unit: String(localized: "bpm"), tint: Theme.hr,
                                  pulses: false, sessionRange: LiveSessionRange(), compact: true)
             }
@@ -190,11 +190,11 @@ struct BreathingSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
                 OCCard {
-                    OCSectionHeader("Done", systemImage: nil)
+                    OCSectionHeader(String(localized: "Done"), systemImage: nil)
                     Text("\(length.title) of \(pattern.name)").font(.headline)
                 }
                 OCCard {
-                    OCSectionHeader("Heart rate", systemImage: "heart.fill", tint: Theme.hr)
+                    OCSectionHeader(String(localized: "Heart rate"), systemImage: "heart.fill", tint: Theme.hr)
                     if summary.hasReadings {
                         statRow(String(localized: "Start"), summary.start)
                         statRow(String(localized: "End"), summary.end)

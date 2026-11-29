@@ -155,14 +155,14 @@ struct OnboardingFlow: Equatable {
 /// and Apple Health may sync to iCloud. What stays true is said instead: no OpenCircuit account, and
 /// syncing works offline.
 enum OnboardingCopy {
-    static let welcomeHeadline = "Your device.\nYour data.\nYour iPhone."
+    static let welcomeHeadline = String(localized: "Your device.\nYour data.\nYour iPhone.")
 
     /// The permissions step asks iOS for both on Continue (`OnboardingPermissions`).
-    static let permissionsLead = "Tap Continue and iOS asks for both."
-    static let permissionsNote = "You can change either one later in iOS Settings."
+    static let permissionsLead = String(localized: "Tap Continue and iOS asks for both.")
+    static let permissionsNote = String(localized: "You can change either one later in iOS Settings.")
 
     /// The last step's ticks.
-    static let ticks = ["No subscription", "No OpenCircuit account", "Syncs offline"]
+    static let ticks = [String(localized: "No subscription"), String(localized: "No OpenCircuit account"), String(localized: "Syncs offline")]
 
-    static let changeLater = "You can change it later in Profile ▸ Device."
+    static let changeLater = String(localized: "You can change it later in Profile ▸ Device.")
 }

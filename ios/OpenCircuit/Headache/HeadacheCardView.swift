@@ -429,7 +429,7 @@ struct HeadacheCardView: View {
     /// history either way — from our own button or from the dashboard's wrapper.
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            OCSectionHeader("Headache Log", systemImage: "brain.head.profile",
+            OCSectionHeader(String(localized: "Headache Log"), systemImage: "brain.head.profile",
                             tint: Theme.accent) {
                 Image(systemName: "chevron.right")
                     .font(.caption).foregroundStyle(.tertiary)
