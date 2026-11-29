@@ -70,7 +70,20 @@
       }
     },
     " · 4-week average %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · 4-Wochen-Durchschnitt %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · promedio de 4 semanas %@"
+          }
+        }
+      }
     },
     " · in use in Zepp" : {
 
@@ -92,7 +105,20 @@
       }
     },
     " · no earlier workouts to compare" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · keine früheren Trainings zum Vergleich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · no hay entrenamientos anteriores para comparar"
+          }
+        }
+      }
     },
     " (%@ bpm)" : {
       "localizations" : {
@@ -114,7 +140,20 @@
 
     },
     " (auto)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (auto)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (auto)"
+          }
+        }
+      }
     },
     " (default %@)" : {
 
@@ -416,10 +455,36 @@
 
     },
     " The strap also recorded this workout in its workout mode." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Das Armband hat dieses Training auch in seinem Trainingsmodus aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La banda también registró este entrenamiento en su modo de entrenamiento."
+          }
+        }
+      }
     },
     " The strap made no record of this workout." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Das Armband hat dieses Training nicht aufgezeichnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La banda no guardó ningún registro de este entrenamiento."
+          }
+        }
+      }
     },
     " The strap's setup at the end of this guide switches to the strap; you can switch back in Profile ▸ Device." : {
 
@@ -898,7 +963,20 @@
       }
     },
     "%.0f%% grade from GPS elevation" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.0f %% Steigung laut GPS-Höhe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.0f%% de pendiente según la altitud GPS"
+          }
+        }
+      }
     },
     "%.1f kg" : {
 
@@ -1263,10 +1341,22 @@
     },
     "%@ It also starts the strap's own workout mode, which reads better during hard effort; the strap then saves its own record of the workout, which the Zepp app shows. %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Außerdem startet es den eigenen Trainingsmodus des Armbands, der bei hoher Anstrengung besser misst; das Armband speichert dann eine eigene Aufzeichnung des Trainings, die die Zepp-App anzeigt. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ It also starts the strap's own workout mode, which reads better during hard effort; the strap then saves its own record of the workout, which the Zepp app shows. %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ También inicia el modo de entrenamiento propio de la banda, que mide mejor durante el esfuerzo intenso; luego la banda guarda su propio registro del entrenamiento, que muestra la app Zepp. %2$@"
           }
         }
       }
@@ -1313,7 +1403,20 @@
       }
     },
     "%@ mL/kg/min" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml/kg/min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        }
+      }
     },
     "%@ ms" : {
 
@@ -1631,7 +1734,20 @@
 
     },
     "%@ seconds" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Sekunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ segundos"
+          }
+        }
+      }
     },
     "%@ skin-temperature change (drop)" : {
       "localizations" : {
@@ -1666,7 +1782,20 @@
       }
     },
     "%@ spm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Schr./min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ppm"
+          }
+        }
+      }
     },
     "%@ steps" : {
 
@@ -1676,10 +1805,22 @@
     },
     "%@ The strap keeps no workout record of its own. %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Das Armband speichert keine eigene Aufzeichnung des Trainings. %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ The strap keeps no workout record of its own. %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ La banda no guarda un registro propio del entrenamiento. %2$@"
           }
         }
       }
@@ -1846,10 +1987,22 @@
     },
     "%@, %lld seconds" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld Sekunden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, %2$lld seconds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld segundos"
           }
         }
       }
@@ -2144,7 +2297,20 @@
       }
     },
     "%g%% incline as you typed it" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%g %% Steigung, wie eingegeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%g%% de inclinación, como lo ingresaste"
+          }
+        }
+      }
     },
     "%lld" : {
 
@@ -2710,7 +2876,20 @@
       }
     },
     "%lld spm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Schr./min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ppm"
+          }
+        }
+      }
     },
     "%lld steps" : {
 
@@ -3032,7 +3211,20 @@
 
     },
     "1-minute recovery saved to Apple Health as Cardio Recovery." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1-Minuten-Erholung als Cardio-Erholung in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperación de 1 minuto guardada en Salud como recuperación cardiaca."
+          }
+        }
+      }
     },
     "1d" : {
 
@@ -3127,7 +3319,20 @@
 
     },
     "A heart rate below Zone 1 is not counted in any zone." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Herzfrequenz unter Zone 1 zählt zu keiner Zone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una frecuencia cardiaca por debajo de la zona 1 no se cuenta en ninguna zona."
+          }
+        }
+      }
     },
     "A nap has to be during the day." : {
       "localizations" : {
@@ -3206,7 +3411,20 @@
 
     },
     "A rule of thumb, not a measured peak. If you know your own maximum, set it here." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Faustregel, kein gemessener Höchstwert. Wenn du dein eigenes Maximum kennst, stelle es hier ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una regla general, no un máximo medido. Si conoces tu propio máximo, configúralo aquí."
+          }
+        }
+      }
     },
     "A summary couldn’t be written for this night." : {
       "localizations" : {
@@ -3317,22 +3535,87 @@
 
     },
     "Active Cal (est.)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive kcal (gesch.)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cal activas (est.)"
+          }
+        }
+      }
     },
     "Active calories" : {
 
     },
     "Active calories are an ESTIMATE (from GPS distance x body mass — HR didn't lock; not ring sensor data)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Kalorien sind eine SCHÄTZUNG (aus GPS-Distanz x Körpermasse – die HF wurde nicht erfasst; keine Sensordaten des Rings)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las calorías activas son una ESTIMACIÓN (a partir de la distancia GPS x la masa corporal; la FC no se fijó; no son datos del sensor del anillo)."
+          }
+        }
+      }
     },
     "Active calories are an ESTIMATE (from GPS distance x body mass; no heart rate was recorded)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Kalorien sind eine SCHÄTZUNG (aus GPS-Distanz x Körpermasse; es wurde keine Herzfrequenz aufgezeichnet)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las calorías activas son una ESTIMACIÓN (a partir de la distancia GPS x la masa corporal; no se registró la frecuencia cardiaca)."
+          }
+        }
+      }
     },
     "Active calories are an ESTIMATE (from your heart rate, active time, age and body mass; not strap sensor data)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Kalorien sind eine SCHÄTZUNG (aus deiner Herzfrequenz, aktiven Zeit, Alter und Körpermasse; keine Sensordaten des Armbands)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las calorías activas son una ESTIMACIÓN (a partir de tu frecuencia cardiaca, tiempo activo, edad y masa corporal; no son datos del sensor de la banda)."
+          }
+        }
+      }
     },
     "Active calories are an ESTIMATE (from your heart rate, duration, age and body mass — not ring sensor data)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Kalorien sind eine SCHÄTZUNG (aus deiner Herzfrequenz, Dauer, Alter und Körpermasse – keine Sensordaten des Rings)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las calorías activas son una ESTIMACIÓN (a partir de tu frecuencia cardiaca, duración, edad y masa corporal; no son datos del sensor del anillo)."
+          }
+        }
+      }
     },
     "Active energy" : {
 
@@ -3508,7 +3791,20 @@
 
     },
     "Add to Apple Health" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Health hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar a Salud"
+          }
+        }
+      }
     },
     "Add your own" : {
 
@@ -3897,22 +4193,100 @@
 
     },
     "Apple Health did not accept the detected workout. It was not removed, so you can try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health hat das erkannte Training nicht angenommen. Es wurde nicht entfernt, du kannst es also erneut versuchen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud no aceptó el entrenamiento detectado. No se quitó, así que puedes volver a intentarlo."
+          }
+        }
+      }
     },
     "Apple Health did not remove this workout's calories, distance or route, so the workout was kept. Check that OpenCircuit can still write workouts in the Health app, then try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health hat Kalorien, Distanz und Route dieses Trainings nicht entfernt, daher wurde das Training behalten. Prüfe, ob OpenCircuit in der Health-App noch Trainings schreiben darf, und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud no quitó las calorías, la distancia ni la ruta de este entrenamiento, así que el entrenamiento se conservó. Comprueba que OpenCircuit aún pueda escribir entrenamientos en la app Salud y vuelve a intentarlo."
+          }
+        }
+      }
     },
     "Apple Health didn't accept the Cardio Recovery value." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health hat den Cardio-Erholungswert nicht angenommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud no aceptó el valor de recuperación cardiaca."
+          }
+        }
+      }
     },
     "Apple Health didn't accept the running speed and stride length." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health hat Laufgeschwindigkeit und Schrittlänge nicht angenommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud no aceptó la velocidad de carrera ni la longitud de zancada."
+          }
+        }
+      }
     },
     "Apple Health didn't accept the typed distance; the estimate stays there." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health hat die eingegebene Distanz nicht angenommen; die Schätzung bleibt dort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud no aceptó la distancia ingresada; la estimación se mantiene."
+          }
+        }
+      }
     },
     "Apple Health didn't accept this workout, so it isn't in Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health hat dieses Training nicht angenommen, daher ist es nicht in Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud no aceptó este entrenamiento, así que no está en Salud."
+          }
+        }
+      }
     },
     "Apple Health doesn't tell apps when a read is blocked, so this can also mean OpenCircuit isn't allowed to read headaches yet — check its permissions in the Health app." : {
 
@@ -3933,7 +4307,20 @@
 
     },
     "Apple Health removed this workout's calories, distance and route but kept the workout itself. Try deleting it again to finish." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health hat Kalorien, Distanz und Route dieses Trainings entfernt, das Training selbst aber behalten. Lösche es erneut, um den Vorgang abzuschließen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud quitó las calorías, la distancia y la ruta de este entrenamiento, pero conservó el entrenamiento. Intenta eliminarlo de nuevo para terminar."
+          }
+        }
+      }
     },
     "Apple Watch ECG not available on this device" : {
 
@@ -4015,7 +4402,20 @@
       }
     },
     "assumed flat (GPS elevation not reliable)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "als flach angenommen (GPS-Höhe nicht zuverlässig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se asume plano (la altitud GPS no es confiable)"
+          }
+        }
+      }
     },
     "Assumed until 3 nights record when you fell asleep." : {
       "localizations" : {
@@ -4145,19 +4545,84 @@
 
     },
     "Average" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnitt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promedio"
+          }
+        }
+      }
     },
     "Average heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittliche Herzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca media"
+          }
+        }
+      }
     },
     "Average pace" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittliches Tempo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo medio"
+          }
+        }
+      }
     },
     "Average speed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittsgeschwindigkeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad media"
+          }
+        }
+      }
     },
     "avg" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prom."
+          }
+        }
+      }
     },
     "Avg" : {
       "localizations" : {
@@ -4192,16 +4657,68 @@
       }
     },
     "avg %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prom. %@"
+          }
+        }
+      }
     },
     "avg %@ bpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %@ bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prom. %@ bpm"
+          }
+        }
+      }
     },
     "Avg cadence" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø Schrittfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadencia media"
+          }
+        }
+      }
     },
     "Avg HR" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø HF"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC media"
+          }
+        }
+      }
     },
     "Avg HR by stage" : {
       "localizations" : {
@@ -4369,7 +4886,20 @@
       }
     },
     "beats per minute" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schläge pro Minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "latidos por minuto"
+          }
+        }
+      }
     },
     "Bedtime" : {
 
@@ -4660,10 +5190,36 @@
 
     },
     "Cadence per minute" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrittfrequenz pro Minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadencia por minuto"
+          }
+        }
+      }
     },
     "Cadence stays in OpenCircuit: Apple Health has no cadence type." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schrittfrequenz bleibt in OpenCircuit: Health hat keinen Datentyp dafür."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cadencia se queda en OpenCircuit: Salud no tiene un tipo de dato para la cadencia."
+          }
+        }
+      }
     },
     "Calibration failed" : {
 
@@ -4729,13 +5285,52 @@
 
     },
     "Cardio Recovery" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio-Erholung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperación cardiaca"
+          }
+        }
+      }
     },
     "Cardio Recovery isn't saved: Apple Health hasn't allowed it yet. OpenCircuit asks the next time it opens." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio-Erholung wird nicht gesichert: Health hat sie noch nicht erlaubt. OpenCircuit fragt beim nächsten Öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación cardiaca no se guarda: Salud aún no la ha permitido. OpenCircuit te lo pedirá la próxima vez que se abra."
+          }
+        }
+      }
     },
     "Cardio Recovery isn't saved: it's turned off for OpenCircuit in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio-Erholung wird nicht gesichert, da für OpenCircuit in Health deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación cardiaca no se guarda: está desactivada para OpenCircuit en Salud."
+          }
+        }
+      }
     },
     "Cards" : {
       "localizations" : {
@@ -4757,7 +5352,20 @@
 
     },
     "Change" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar"
+          }
+        }
+      }
     },
     "Change device" : {
 
@@ -4857,7 +5465,20 @@
 
     },
     "clear" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "borrar"
+          }
+        }
+      }
     },
     "Clear frame capture" : {
 
@@ -4935,10 +5556,36 @@
 
     },
     "CONFIRM ACTIVITY" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AKTIVITÄT BESTÄTIGEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CONFIRMAR ACTIVIDAD"
+          }
+        }
+      }
     },
     "Connect" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar"
+          }
+        }
+      }
     },
     "Connect a Different Ring" : {
 
@@ -4950,13 +5597,52 @@
 
     },
     "Connect the strap to start a workout." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde das Armband, um ein Training zu starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta la banda para iniciar un entrenamiento."
+          }
+        }
+      }
     },
     "Connect to the ring before starting a workout." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dich mit dem Ring, bevor du ein Training startest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conéctate al anillo antes de iniciar un entrenamiento."
+          }
+        }
+      }
     },
     "Connected" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado"
+          }
+        }
+      }
     },
     "Connected, but the ring hasn't sent data yet. Check that it's on your finger and off the charger, and fully close the official RingConn app if it's running — only one app can connect to the ring at a time. This often clears on the next reconnect." : {
       "localizations" : {
@@ -5122,10 +5808,36 @@
 
     },
     "Custom" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
+        }
+      }
     },
     "Custom zone starts" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Zonengrenzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicios de zona personalizados"
+          }
+        }
+      }
     },
     "Cycle" : {
 
@@ -5168,7 +5880,20 @@
 
     },
     "Cycling" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radfahren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo"
+          }
+        }
+      }
     },
     "Cycling Distance" : {
 
@@ -5190,7 +5915,20 @@
       }
     },
     "daily estimate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tägliche Schätzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimación diaria"
+          }
+        }
+      }
     },
     "Daily goals" : {
 
@@ -5443,25 +6181,103 @@
 
     },
     "Delete this workout?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Training löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este entrenamiento?"
+          }
+        }
+      }
     },
     "Delete Workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar entrenamiento"
+          }
+        }
+      }
     },
     "Deleting…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gelöscht …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando…"
+          }
+        }
+      }
     },
     "Destination" : {
 
     },
     "DETECTED BY RING" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VOM RING ERKANNT"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DETECTADO POR EL ANILLO"
+          }
+        }
+      }
     },
     "DETECTED BY STRAP" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VOM ARMBAND ERKANNT"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DETECTADO POR LA BANDA"
+          }
+        }
+      }
     },
     "Detected Workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkanntes Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento detectado"
+          }
+        }
+      }
     },
     "Detection sensitivity" : {
 
@@ -5554,16 +6370,68 @@
       }
     },
     "Distance as you typed it; your stride for the next one is calibrated from it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz wie eingegeben; deine Schrittlänge für das nächste Mal wird daraus kalibriert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia tal como la ingresaste; tu zancada para la próxima se calibra a partir de ella."
+          }
+        }
+      }
     },
     "Distance as you typed it. It doesn't fit your step count as a stride, so your stride wasn't changed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz wie eingegeben. Sie passt als Schrittlänge nicht zu deiner Schrittzahl, daher wurde deine Schrittlänge nicht geändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia tal como la ingresaste. No coincide con tu conteo de pasos como zancada, así que tu zancada no cambió."
+          }
+        }
+      }
     },
     "Distance as you typed it. No steps were counted, so there is no cadence and no stride to calibrate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz wie eingegeben. Es wurden keine Schritte gezählt, daher gibt es keine Schrittfrequenz und keine Schrittlänge zum Kalibrieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia tal como la ingresaste. No se contaron pasos, así que no hay cadencia ni zancada que calibrar."
+          }
+        }
+      }
     },
     "Distance as you typed it. Steps stopped when the strap disconnected, so this run didn't calibrate your stride." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz wie eingegeben. Die Schritte stoppten, als sich das Armband trennte, daher hat dieser Lauf deine Schrittlänge nicht kalibriert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia tal como la ingresaste. Los pasos se detuvieron cuando la banda se desconectó, así que esta carrera no calibró tu zancada."
+          }
+        }
+      }
     },
     "Distance is a rough Bluetooth estimate — walls, your hand, and how the ring is turned all affect it. Use “Light Up Ring” to spot it once you're close." : {
 
@@ -5572,7 +6440,20 @@
 
     },
     "Distance saved to Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia guardada en Salud."
+          }
+        }
+      }
     },
     "doesn't apply to last night" : {
 
@@ -5612,10 +6493,36 @@
       }
     },
     "Duration" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        }
+      }
     },
     "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate%@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer, Kalorien und Zonen stammen von OpenCircuit, berechnet auf deinem iPhone aus der Live-Herzfrequenz des Armbands%@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La duración, las calorías y las zonas son de OpenCircuit, calculadas en tu iPhone a partir de la frecuencia cardiaca en vivo de la banda%@."
+          }
+        }
+      }
     },
     "Each export carries the raw timestamped measurements your wearable delivered — heart rate, HRV, SpO₂, respiratory rate, skin temperature, step deltas — plus one row per sleep session: bedtime and wake times, the per-epoch sleep stages, the overnight SpO₂ (apnea) figures, and a coverage measurement showing how much of the night this app currently holds. Every section is labelled measured, derived or diagnostic, and the file records the app build, the model and firmware of the last ring connected (if any), and which timezone its timestamps are in." : {
 
@@ -5641,10 +6548,22 @@
     },
     "Each zone must start higher than the one before it, between %lld and %lld bpm. Your zones keep their last valid values until this is fixed." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Zone muss höher beginnen als die vorherige, zwischen %1$lld und %2$lld bpm. Deine Zonen behalten ihre letzten gültigen Werte, bis das behoben ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Each zone must start higher than the one before it, between %1$lld and %2$lld bpm. Your zones keep their last valid values until this is fixed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada zona debe empezar más alto que la anterior, entre %1$lld y %2$lld bpm. Tus zonas mantienen sus últimos valores válidos hasta que se corrija."
           }
         }
       }
@@ -5849,19 +6768,71 @@
 
     },
     "End" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizar"
+          }
+        }
+      }
     },
     "End %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizar %@"
+          }
+        }
+      }
     },
     "End and Save" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden und sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizar y guardar"
+          }
+        }
+      }
     },
     "End date" : {
 
     },
     "End this workout?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Training beenden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Finalizar este entrenamiento?"
+          }
+        }
+      }
     },
     "End time must be after the start." : {
       "localizations" : {
@@ -5883,14 +6854,39 @@
 
     },
     "Ended" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beendet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finalizado"
+          }
+        }
+      }
     },
     "Enter a whole number from %lld to %lld." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib eine ganze Zahl von %1$lld bis %2$lld ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Enter a whole number from %1$lld to %2$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresa un número entero del %1$lld al %2$lld."
           }
         }
       }
@@ -5922,26 +6918,63 @@
     },
     "Estimated from a steady 5-minute stretch at %@ (your steps times the stride the treadmill distance gave) and %@ bpm, %@; resting heart rate %@, maximum %@ (%@)." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzt aus einem gleichmäßigen 5-Minuten-Abschnitt bei %1$@ (deine Schritte mal die Schrittlänge aus der Laufband-Distanz) und %2$@ bpm, %3$@; Ruheherzfrequenz %4$@, Maximum %5$@ (%6$@)."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Estimated from a steady 5-minute stretch at %1$@ (your steps times the stride the treadmill distance gave) and %2$@ bpm, %3$@; resting heart rate %4$@, maximum %5$@ (%6$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado a partir de un tramo constante de 5 minutos a %1$@ (tus pasos por la zancada que dio la distancia de la caminadora) y %2$@ bpm, %3$@; frecuencia cardiaca en reposo %4$@, máxima %5$@ (%6$@)."
           }
         }
       }
     },
     "Estimated from a steady 5-minute stretch at %@ and %@ bpm, %@; resting heart rate %@, maximum %@ (%@)." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschätzt aus einem gleichmäßigen 5-Minuten-Abschnitt bei %1$@ und %2$@ bpm, %3$@; Ruheherzfrequenz %4$@, Maximum %5$@ (%6$@)."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Estimated from a steady 5-minute stretch at %1$@ and %2$@ bpm, %3$@; resting heart rate %4$@, maximum %5$@ (%6$@)."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado a partir de un tramo constante de 5 minutos a %1$@ y %2$@ bpm, %3$@; frecuencia cardiaca en reposo %4$@, máxima %5$@ (%6$@)."
+          }
         }
       }
     },
     "Estimated from heart rate or distance, not measured." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Herzfrequenz oder Distanz geschätzt, nicht gemessen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado a partir de la frecuencia cardiaca o la distancia, no medido."
+          }
+        }
+      }
     },
     "Estimated maximum" : {
 
@@ -6278,7 +7311,20 @@
 
     },
     "Few HR readings captured (%@). Live heart rate is best-effort — the ring may have missed updates." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenige HF-Messwerte erfasst (%@). Die Live-Herzfrequenz ist nach bestem Bemühen; der Ring hat möglicherweise Aktualisierungen verpasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se capturaron pocas lecturas de FC (%@). La frecuencia cardiaca en vivo se mide lo mejor posible; es posible que el anillo haya omitido actualizaciones."
+          }
+        }
+      }
     },
     "Find My Ring" : {
 
@@ -6428,10 +7474,36 @@
       }
     },
     "From OpenCircuit's stored readings: none were saved with this workout in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus den gespeicherten Messwerten von OpenCircuit: Mit diesem Training wurden keine in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De las lecturas guardadas de OpenCircuit: no se guardó ninguna con este entrenamiento en Salud."
+          }
+        }
+      }
     },
     "From the GPS route, over moving time." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der GPS-Route, über die Bewegungszeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de la ruta GPS, sobre el tiempo en movimiento."
+          }
+        }
+      }
     },
     "From the sleep schedule you set in OpenCircuit (Profile)." : {
       "localizations" : {
@@ -6624,13 +7696,52 @@
 
     },
     "GPS route captured and saved to Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-Route erfasst und in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta GPS capturada y guardada en Salud."
+          }
+        }
+      }
     },
     "GPS route captured." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS-Route erfasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta GPS capturada."
+          }
+        }
+      }
     },
     "GPS route will be captured using your phone's location." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die GPS-Route wird über den Standort deines iPhones erfasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ruta GPS se capturará con la ubicación de tu iPhone."
+          }
+        }
+      }
     },
     "h" : {
 
@@ -6741,7 +7852,20 @@
 
     },
     "HEART RATE RECOVERY" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HERZFREQUENZERHOLUNG"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECUPERACIÓN DE LA FRECUENCIA CARDIACA"
+          }
+        }
+      }
     },
     "Heart rate recovery: " : {
 
@@ -6806,7 +7930,20 @@
 
     },
     "Height" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estatura"
+          }
+        }
+      }
     },
     "Helio Strap" : {
 
@@ -6852,7 +7989,20 @@
 
     },
     "Hiking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senderismo"
+          }
+        }
+      }
     },
     "History & Sleep" : {
       "localizations" : {
@@ -6893,7 +8043,20 @@
 
     },
     "Hold" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén"
+          }
+        }
+      }
     },
     "Hold still — getting a reading" : {
       "localizations" : {
@@ -6944,7 +8107,20 @@
       }
     },
     "Hold to end" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beenden halten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén para finalizar"
+          }
+        }
+      }
     },
     "Hour" : {
 
@@ -7150,13 +8326,52 @@
 
     },
     "HR Readings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HF-Messwerte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecturas de FC"
+          }
+        }
+      }
     },
     "HR ZONE DISTRIBUTION" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HF-ZONENVERTEILUNG"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DISTRIBUCIÓN POR ZONAS DE FC"
+          }
+        }
+      }
     },
     "HR ZONES (live)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HF-ZONEN (live)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZONAS DE FC (en vivo)"
+          }
+        }
+      }
     },
     "HRV" : {
 
@@ -7181,7 +8396,20 @@
 
     },
     "If the strap disconnects, the workout keeps running and the gap is shown; nothing is filled in." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn sich das Armband trennt, läuft das Training weiter und die Lücke wird angezeigt; nichts wird aufgefüllt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la banda se desconecta, el entrenamiento sigue y se muestra el hueco; no se rellena nada."
+          }
+        }
+      }
     },
     "If your sleep, HRV, or other data isn't showing up, tap Export diagnostics and send us the file — it tells us exactly what your ring synced. The optional frame capture records raw bytes to help support new ring models; turn it on, wear the ring overnight, then export in the morning. The file contains your overnight HR/HRV/SpO₂ data — share it only with someone you trust.\n\nRepair reads an older diagnostics file from this ring and restores any sleep epochs it contains that are missing from the app. It only ever adds data." : {
 
@@ -7439,7 +8667,20 @@
       }
     },
     "It will be saved to Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wird in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guardará en Salud."
+          }
+        }
+      }
     },
     "It's an estimate from your wearable's heart-rate readings, which come every minute or few minutes, not every beat. It needs at least 10 minutes of them to score." : {
       "localizations" : {
@@ -7496,7 +8737,20 @@
       }
     },
     "Keep Going" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitermachen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        }
+      }
     },
     "Keep it close to the phone. " : {
 
@@ -7570,7 +8824,20 @@
 
     },
     "km/h" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km/h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km/h"
+          }
+        }
+      }
     },
     "Known channels drained; probing unknown channels…" : {
 
@@ -7661,7 +8928,20 @@
 
     },
     "Last reading…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Messwert …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última lectura…"
+          }
+        }
+      }
     },
     "Last scheduled" : {
 
@@ -7843,7 +9123,20 @@
       }
     },
     "Left wrist" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linkes Handgelenk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muñeca izquierda"
+          }
+        }
+      }
     },
     "Length" : {
 
@@ -7880,13 +9173,52 @@
 
     },
     "Live heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Herzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca en vivo"
+          }
+        }
+      }
     },
     "Live heart rate is best-effort; gaps are shown as gaps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Live-Herzfrequenz ist nach bestem Bemühen; Lücken werden als Lücken angezeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca en vivo se mide lo mejor posible; los huecos se muestran como huecos."
+          }
+        }
+      }
     },
     "Live heart rate is best-effort. Any gaps are shown as gaps — nothing is filled in." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Live-Herzfrequenz ist nach bestem Bemühen. Lücken werden als Lücken angezeigt – nichts wird aufgefüllt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca en vivo se mide lo mejor posible. Los huecos se muestran como huecos; no se rellena nada."
+          }
+        }
+      }
     },
     "Live heart rate when the app opens" : {
       "localizations" : {
@@ -7940,7 +9272,20 @@
 
     },
     "Location is off, so tracking will pause when the screen locks. Keep the app open, or enable location for OpenCircuit in Settings." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Standort ist aus, daher pausiert die Aufzeichnung, wenn der Bildschirm gesperrt wird. Lass die App geöffnet oder aktiviere den Standort für OpenCircuit in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada, así que el seguimiento se pausará cuando se bloquee la pantalla. Mantén la app abierta o activa la ubicación para OpenCircuit en Configuración."
+          }
+        }
+      }
     },
     "log" : {
 
@@ -8181,7 +9526,20 @@
       }
     },
     "Max HR" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max. HF"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC máx."
+          }
+        }
+      }
     },
     "Maximum" : {
 
@@ -8193,7 +9551,20 @@
 
     },
     "Maximum heart rate in beats per minute" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale Herzfrequenz in Schlägen pro Minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca máxima en latidos por minuto"
+          }
+        }
+      }
     },
     "Measure" : {
 
@@ -8202,7 +9573,20 @@
 
     },
     "Measure heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz messen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medir frecuencia cardiaca"
+          }
+        }
+      }
     },
     "Measured %lld of %lld signals" : {
       "localizations" : {
@@ -8302,7 +9686,20 @@
       }
     },
     "measuring…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wird gemessen …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "midiendo…"
+          }
+        }
+      }
     },
     "Medium" : {
 
@@ -8329,7 +9726,20 @@
 
     },
     "Mile %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meile %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milla %@"
+          }
+        }
+      }
     },
     "min" : {
 
@@ -8341,7 +9751,20 @@
 
     },
     "Minimize" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizar"
+          }
+        }
+      }
     },
     "Minor" : {
       "localizations" : {
@@ -8363,10 +9786,36 @@
 
     },
     "Minutes in each heart-rate zone times the zone number (1 to 5)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten in jeder Herzfrequenzzone mal die Zonennummer (1 bis 5)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos en cada zona de frecuencia cardiaca por el número de zona (1 a 5)."
+          }
+        }
+      }
     },
     "Minutes in each heart-rate zone times the zone number (1 to 5). Minutes without a heart-rate reading add nothing." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten in jeder Herzfrequenzzone mal die Zonennummer (1 bis 5). Minuten ohne Herzfrequenz-Messwert zählen nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos en cada zona de frecuencia cardiaca por el número de zona (1 a 5). Los minutos sin lectura de frecuencia cardiaca no suman nada."
+          }
+        }
+      }
     },
     "Missed the %@ alarm — the app got no chance to run near that time, so the ring was never told to buzz." : {
 
@@ -8956,7 +10405,20 @@
 
     },
     "No GPS route — location access is off for OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine GPS-Route – der Standortzugriff ist für OpenCircuit deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin ruta GPS: el acceso a la ubicación está desactivado para OpenCircuit."
+          }
+        }
+      }
     },
     "No headaches logged in %@." : {
 
@@ -8965,13 +10427,52 @@
 
     },
     "No heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Herzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin frecuencia cardiaca"
+          }
+        }
+      }
     },
     "No heart rate for %@ while the strap was disconnected. That time has no readings and no zone time." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Herzfrequenz für %@, während das Armband getrennt war. Diese Zeit hat keine Messwerte und keine Zonenzeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin frecuencia cardiaca durante %@ mientras la banda estaba desconectada. Ese tiempo no tiene lecturas ni tiempo en zonas."
+          }
+        }
+      }
     },
     "No heart rate was recorded, so this workout has no training load." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde keine Herzfrequenz aufgezeichnet, daher hat dieses Training keine Trainingslast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró la frecuencia cardiaca, así que este entrenamiento no tiene carga de entrenamiento."
+          }
+        }
+      }
     },
     "No heart rate yet today" : {
       "localizations" : {
@@ -9012,13 +10513,52 @@
       }
     },
     "No HR zone data captured (insufficient readings)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine HF-Zonendaten erfasst (zu wenige Messwerte)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se capturaron datos de zonas de FC (lecturas insuficientes)."
+          }
+        }
+      }
     },
     "No HR zone data captured (no readings from the strap)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine HF-Zonendaten erfasst (keine Messwerte vom Armband)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se capturaron datos de zonas de FC (sin lecturas de la banda)."
+          }
+        }
+      }
     },
     "no incline (treated as flat)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keine Steigung (als flach behandelt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin inclinación (se trata como plano)"
+          }
+        }
+      }
     },
     "No metric events in the last %@." : {
 
@@ -9277,7 +10817,20 @@
       }
     },
     "No steps were counted during this workout, so it has no distance estimate or cadence." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während dieses Trainings wurden keine Schritte gezählt, daher hat es keine Distanzschätzung und keine Schrittfrequenz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se contaron pasos durante este entrenamiento, así que no tiene estimación de distancia ni cadencia."
+          }
+        }
+      }
     },
     "No subscription" : {
 
@@ -9289,7 +10842,20 @@
 
     },
     "no time" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keine Zeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin tiempo"
+          }
+        }
+      }
     },
     "No trend data yet" : {
       "localizations" : {
@@ -9311,10 +10877,36 @@
 
     },
     "No VO₂ max estimate: " : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine VO₂max-Schätzung: "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin estimación de VO₂ máx.: "
+          }
+        }
+      }
     },
     "No workouts recorded yet. Ones you record here are saved to Apple Health and listed back here." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Trainings aufgezeichnet. Trainings, die du hier aufzeichnest, werden in Health gesichert und hier wieder aufgelistet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay entrenamientos registrados. Los que registres aquí se guardan en Salud y se muestran de nuevo aquí."
+          }
+        }
+      }
     },
     "none" : {
 
@@ -9380,7 +10972,20 @@
 
     },
     "Not a Workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es un entrenamiento"
+          }
+        }
+      }
     },
     "Not assessed" : {
 
@@ -9432,7 +11037,20 @@
 
     },
     "Not in Apple Health yet: waiting for the treadmill distance." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht in Health: Warten auf die Laufband-Distanz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no está en Salud: esperando la distancia de la caminadora."
+          }
+        }
+      }
     },
     "not measured" : {
 
@@ -9479,13 +11097,52 @@
 
     },
     "Not saved to Apple Health: Apple Health isn't connected." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in Health gesichert: Health ist nicht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó en Salud: Salud no está conectada."
+          }
+        }
+      }
     },
     "Not saved to Apple Health: VO₂ max sharing is off for OpenCircuit in the Health app." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in Health gesichert: Die Freigabe von VO₂max ist für OpenCircuit in der Health-App deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó en Salud: compartir VO₂ máx. está desactivado para OpenCircuit en la app Salud."
+          }
+        }
+      }
     },
     "Not saved to Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó en Salud."
+          }
+        }
+      }
     },
     "Not saved: a sync started. Try again when it finishes." : {
 
@@ -9843,10 +11500,22 @@
     },
     "OpenCircuit closed during a strap workout on %@. It can be saved as %@, %@ long, with %@. It ends at the last reading the app received, so it may be short. The GPS route isn't kept." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit wurde während eines Armband-Trainings am %1$@ geschlossen. Es kann als %2$@ gesichert werden, %3$@ lang, mit %4$@. Es endet beim letzten Messwert, den die App empfangen hat, und kann daher zu kurz sein. Die GPS-Route wird nicht behalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "OpenCircuit closed during a strap workout on %1$@. It can be saved as %2$@, %3$@ long, with %4$@. It ends at the last reading the app received, so it may be short. The GPS route isn't kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit se cerró durante un entrenamiento con la banda el %1$@. Puede guardarse como %2$@, de %3$@ de duración, con %4$@. Termina en la última lectura que recibió la app, así que puede ser más corto. La ruta GPS no se conserva."
           }
         }
       }
@@ -9930,7 +11599,20 @@
 
     },
     "OpenCircuit records this workout on your phone: heart rate from the strap once a second, and your phone's location outdoors." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit zeichnet dieses Training auf deinem iPhone auf: die Herzfrequenz vom Armband einmal pro Sekunde und draußen den Standort deines iPhones."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit registra este entrenamiento en tu iPhone: la frecuencia cardiaca de la banda una vez por segundo y la ubicación de tu iPhone al aire libre."
+          }
+        }
+      }
     },
     "OpenCircuit stops syncing until you connect again." : {
 
@@ -10110,7 +11792,20 @@
 
     },
     "Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Gib ein, was das Laufband anzeigt, um die Schätzung zu ersetzen. Das kalibriert auch deine Schrittlänge für das nächste Mal (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Escribe lo que muestra la caminadora para reemplazar la estimación. También calibra tu zancada para la próxima sesión de %@."
+          }
+        }
+      }
     },
     "or" : {
       "comment" : "Joins the last two items of a list: 'ring or strap'"
@@ -10440,29 +12135,106 @@
 
     },
     "Pause" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
+        }
+      }
     },
     "Pause this workout?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Training pausieren?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Pausar este entrenamiento?"
+          }
+        }
+      }
     },
     "Paused" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
+          }
+        }
+      }
     },
     "PAUSED" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSIERT"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EN PAUSA"
+          }
+        }
+      }
     },
     "Paused %@ for %@ in total; that time isn't counted." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pausiert, insgesamt %2$@; diese Zeit wird nicht gezählt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Paused %1$@ for %2$@ in total; that time isn't counted."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa %1$@ durante %2$@ en total; ese tiempo no se cuenta."
+          }
         }
       }
     },
     "Paused. Time, heart rate and distance aren't counted until you resume." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert. Zeit, Herzfrequenz und Distanz werden erst wieder gezählt, wenn du fortsetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa. El tiempo, la frecuencia cardiaca y la distancia no se cuentan hasta que reanudes."
+          }
+        }
+      }
     },
     "percent" : {
 
@@ -10483,7 +12255,20 @@
 
     },
     "Pickleball" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        }
+      }
     },
     "Pinned" : {
       "localizations" : {
@@ -10521,7 +12306,20 @@
 
     },
     "Possible Run" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möglicher Lauf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posible carrera"
+          }
+        }
+      }
     },
     "Possible run detected" : {
 
@@ -10530,13 +12328,39 @@
 
     },
     "Possible Walk" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möglicher Spaziergang"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posible caminata"
+          }
+        }
+      }
     },
     "Possible walk detected" : {
 
     },
     "Possible Workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mögliches Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posible entrenamiento"
+          }
+        }
+      }
     },
     "Possible workout detected" : {
 
@@ -10799,7 +12623,20 @@
 
     },
     "Recent Workouts" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Trainings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamientos recientes"
+          }
+        }
+      }
     },
     "Record a workout with heart-rate zones and an outdoor GPS route" : {
       "localizations" : {
@@ -10818,13 +12655,39 @@
       }
     },
     "Record a workout with the strap's heart rate, zones + GPS route (outdoor)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichne ein Training mit der Herzfrequenz des Armbands, Zonen und GPS-Route (draußen) auf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un entrenamiento con la frecuencia cardiaca de la banda, zonas y ruta GPS (al aire libre)"
+          }
+        }
+      }
     },
     "Recorded for today: index %@. That saved number is the official one" : {
 
     },
     "Recorded with" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgezeichnet mit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado con"
+          }
+        }
+      }
     },
     "Recording %@ — tap to open" : {
       "localizations" : {
@@ -11186,22 +13049,74 @@
 
     },
     "Resume" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar"
+          }
+        }
+      }
     },
     "Review in the Health App" : {
 
     },
     "Review within two days. The ring supplies the time, heart rate, and steps; confirm the activity type before saving." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innerhalb von zwei Tagen prüfen. Der Ring liefert Zeit, Herzfrequenz und Schritte; bestätige die Aktivitätsart vor dem Sichern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revísalo en un plazo de dos días. El anillo aporta el tiempo, la frecuencia cardiaca y los pasos; confirma el tipo de actividad antes de guardar."
+          }
+        }
+      }
     },
     "Review within two days. The strap supplies the time, heart rate, and calories; confirm the activity type before saving." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innerhalb von zwei Tagen prüfen. Das Armband liefert Zeit, Herzfrequenz und Kalorien; bestätige die Aktivitätsart vor dem Sichern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revísalo en un plazo de dos días. La banda aporta el tiempo, la frecuencia cardiaca y las calorías; confirma el tipo de actividad antes de guardar."
+          }
+        }
+      }
     },
     "ride" : {
 
     },
     "Right wrist" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechtes Handgelenk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muñeca derecha"
+          }
+        }
+      }
     },
     "ring" : {
       "comment" : "Device noun, joined into a list of devices: 'your ring or strap'"
@@ -11251,7 +13166,20 @@
 
     },
     "Ring is finishing its sync — you can start a workout in a moment." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ring schließt gerade seine Synchronisierung ab – du kannst gleich ein Training starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El anillo está terminando de sincronizar; podrás iniciar un entrenamiento en un momento."
+          }
+        }
+      }
     },
     "Ring is on the charger — auto-measure paused" : {
       "localizations" : {
@@ -11355,13 +13283,39 @@
       }
     },
     "Route" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruta"
+          }
+        }
+      }
     },
     "Row" : {
 
     },
     "Rowing" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rudern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remo"
+          }
+        }
+      }
     },
     "run" : {
 
@@ -11370,13 +13324,52 @@
 
     },
     "Running" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        }
+      }
     },
     "Running speed and stride length aren't saved: they're turned off for OpenCircuit in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufgeschwindigkeit und Schrittlänge werden nicht gesichert, da für OpenCircuit in Health deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocidad de carrera y la longitud de zancada no se guardan: están desactivadas para OpenCircuit en Salud."
+          }
+        }
+      }
     },
     "Running speed and stride length saved to Apple Health, minute by minute." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufgeschwindigkeit und Schrittlänge Minute für Minute in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad de carrera y longitud de zancada guardadas en Salud, minuto a minuto."
+          }
+        }
+      }
     },
     "Sat" : {
 
@@ -11401,7 +13394,20 @@
       }
     },
     "Save Distance" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar distancia"
+          }
+        }
+      }
     },
     "Save pasted key and reconnect" : {
 
@@ -11448,7 +13454,20 @@
 
     },
     "Saved to Apple Health as a submaximal estimate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als submaximale Schätzung in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado en Salud como estimación submáxima."
+          }
+        }
+      }
     },
     "Saved to Health" : {
       "localizations" : {
@@ -11482,13 +13501,39 @@
 
     },
     "Saving the estimate to Apple Health…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung wird in Health gesichert …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando la estimación en Salud…"
+          }
+        }
+      }
     },
     "Saving to the strap…" : {
 
     },
     "Saving workout…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training wird gesichert …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando entrenamiento…"
+          }
+        }
+      }
     },
     "Say \"Hey Siri, log a headache in OpenCircuit\", or add the Control Centre button. If you only remember the next morning, the card will ask you — that counts just as much." : {
 
@@ -11599,10 +13644,36 @@
 
     },
     "See All Workouts" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Trainings anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todos los entrenamientos"
+          }
+        }
+      }
     },
     "SELECT SPORT" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SPORTART WÄHLEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ELIGE UN DEPORTE"
+          }
+        }
+      }
     },
     "Selected" : {
 
@@ -11709,7 +13780,20 @@
 
     },
     "Set your height in Profile for a distance estimate from your steps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deine Größe im Profil ein, um die Distanz aus deinen Schritten zu schätzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura tu estatura en Perfil para estimar la distancia a partir de tus pasos."
+          }
+        }
+      }
     },
     "Sets a wake alarm for the wearable you use with OpenCircuit. On the Helio Strap it is stored on the strap, which vibrates by itself at that time, even with your phone away; OpenCircuit uses one alarm slot and never changes alarms you made yourself. On a RingConn Gen 3, OpenCircuit's own wake-up alarm buzzes the ring at that time. Only the time of day is used." : {
 
@@ -11837,7 +13921,20 @@
       }
     },
     "Shows and edits where each zone starts" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt und bearbeitet, wo jede Zone beginnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra y edita dónde empieza cada zona"
+          }
+        }
+      }
     },
     "Shows how far last night's sleeping vitals were from your own usual, as a position on your own scale. It records what was measured and never predicts a headache." : {
 
@@ -12078,7 +14175,20 @@
 
     },
     "sleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sueño"
+          }
+        }
+      }
     },
     "Sleep" : {
 
@@ -12760,10 +14870,36 @@
 
     },
     "Stay Paused" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert lassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir en pausa"
+          }
+        }
+      }
     },
     "Stay still for the most accurate recovery reading." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleib still, um den genauesten Erholungswert zu erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quédate quieto para obtener la lectura de recuperación más precisa."
+          }
+        }
+      }
     },
     "Step %@ of %@" : {
       "localizations" : {
@@ -12834,7 +14970,20 @@
       }
     },
     "STEPS AND DISTANCE" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SCHRITTE UND DISTANZ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PASOS Y DISTANCIA"
+          }
+        }
+      }
     },
     "Steps counted by your device each day. Today's total is still growing, so the comparison uses yesterday, the last complete day." : {
       "localizations" : {
@@ -12853,10 +15002,36 @@
       }
     },
     "Steps stopped when the strap disconnected, so the steps and the estimate cover only the time before." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schritte stoppten, als sich das Armband trennte, daher decken Schritte und Schätzung nur die Zeit davor ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pasos se detuvieron cuando la banda se desconectó, así que los pasos y la estimación cubren solo el tiempo anterior."
+          }
+        }
+      }
     },
     "Steps/min" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte/min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos/min"
+          }
+        }
+      }
     },
     "Still all night" : {
       "localizations" : {
@@ -12901,10 +15076,36 @@
       }
     },
     "Stop measuring %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nicht mehr messen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de medir %@"
+          }
+        }
+      }
     },
     "Stop measuring heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzmessung beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de medir la frecuencia cardiaca"
+          }
+        }
+      }
     },
     "Stop Reconnecting" : {
       "localizations" : {
@@ -12951,7 +15152,20 @@
 
     },
     "Stops by itself after 90 seconds." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppt nach 90 Sekunden von selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detiene solo después de 90 segundos."
+          }
+        }
+      }
     },
     "Stored in this phone's Keychain only. It's never shown again, logged or exported." : {
 
@@ -13087,25 +15301,103 @@
 
     },
     "strap disconnected" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband getrennt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "banda desconectada"
+          }
+        }
+      }
     },
     "Strap estimate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband-Schätzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación de la banda"
+          }
+        }
+      }
     },
     "Strap estimate · %@ kcal" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband-Schätzung · %@ kcal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación de la banda · %@ kcal"
+          }
+        }
+      }
     },
     "Strap on" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband am"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banda en"
+          }
+        }
+      }
     },
     "Strap settings" : {
 
     },
     "Strap workout mode unavailable for this sport; recording continues." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Trainingsmodus des Armbands ist für diese Sportart nicht verfügbar; die Aufzeichnung läuft weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo de entrenamiento de la banda no está disponible para este deporte; el registro continúa."
+          }
+        }
+      }
     },
     "Strength" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krafttraining"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerza"
+          }
+        }
+      }
     },
     "Strength Training" : {
 
@@ -13258,7 +15550,20 @@
 
     },
     "Swings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schläge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Golpes"
+          }
+        }
+      }
     },
     "Switch to the RingConn ring?" : {
 
@@ -13599,7 +15904,20 @@
 
     },
     "Tennis" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tennis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenis"
+          }
+        }
+      }
     },
     "Tested firmware" : {
 
@@ -13734,7 +16052,20 @@
       }
     },
     "The activity type is suggested from your step rate, so check it before saving. No GPS route is available for a workout recognized after it ended." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aktivitätsart wird aus deiner Schrittrate vorgeschlagen, prüfe sie also vor dem Sichern. Für ein Training, das erst nach dem Ende erkannt wurde, gibt es keine GPS-Route."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tipo de actividad se sugiere a partir de tu ritmo de pasos, así que revísalo antes de guardar. No hay ruta GPS para un entrenamiento reconocido después de terminar."
+          }
+        }
+      }
     },
     "The alarm list hasn't been read yet." : {
 
@@ -13812,13 +16143,52 @@
 
     },
     "The distance is an ESTIMATE: your steps times a stride from your height. Type the treadmill's distance to correct it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Distanz ist eine SCHÄTZUNG: deine Schritte mal eine Schrittlänge aus deiner Größe. Gib die Distanz des Laufbands ein, um sie zu korrigieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distancia es una ESTIMACIÓN: tus pasos por una zancada calculada a partir de tu estatura. Ingresa la distancia de la caminadora para corregirla."
+          }
+        }
+      }
     },
     "The distance is an ESTIMATE: your steps times the stride your last treadmill distance gave." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Distanz ist eine SCHÄTZUNG: deine Schritte mal die Schrittlänge aus deiner letzten Laufband-Distanz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distancia es una ESTIMACIÓN: tus pasos por la zancada que dio tu última distancia en caminadora."
+          }
+        }
+      }
     },
     "The distance isn't in Apple Health: Health isn't connected." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Distanz ist nicht in Health: Health ist nicht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distancia no está en Salud: Salud no está conectada."
+          }
+        }
+      }
     },
     "The edit couldn’t be saved. Please try again." : {
       "localizations" : {
@@ -13843,10 +16213,36 @@
 
     },
     "The heart rate after End didn't reach Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz nach „Beenden“ hat Health nicht erreicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca posterior a Finalizar no llegó a Salud."
+          }
+        }
+      }
     },
     "The heart rate after End isn't in Apple Health: Health isn't connected." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz nach „Beenden“ ist nicht in Health: Health ist nicht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca posterior a Finalizar no está en Salud: Salud no está conectada."
+          }
+        }
+      }
     },
     "The Helio Strap stages its own nights, and the export carries the stages it sent." : {
 
@@ -13868,7 +16264,20 @@
       }
     },
     "the highest in this run" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der höchste Wert dieses Laufs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la más alta de esta carrera"
+          }
+        }
+      }
     },
     "The kind of workout to record." : {
 
@@ -13980,7 +16389,20 @@
 
     },
     "The same percentages of the range between your resting and maximum heart rate (Karvonen). Uses your resting heart rate from the active device." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieselben Prozentsätze des Bereichs zwischen deiner Ruhe- und maximalen Herzfrequenz (Karvonen). Nutzt deine Ruheherzfrequenz vom aktiven Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos porcentajes del rango entre tu frecuencia cardiaca en reposo y la máxima (Karvonen). Usa tu frecuencia cardiaca en reposo del dispositivo activo."
+          }
+        }
+      }
     },
     "The strap already has 10 alarms." : {
 
@@ -14016,13 +16438,39 @@
 
     },
     "The strap estimate is the strap's own calorie count from its workout mode. Apple Health gets OpenCircuit's estimate above, not this one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Armband-Schätzung ist die eigene Kalorienzählung des Armbands aus seinem Trainingsmodus. Health erhält die obige Schätzung von OpenCircuit, nicht diese."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La estimación de la banda es el conteo de calorías propio de la banda en su modo de entrenamiento. Salud recibe la estimación de OpenCircuit de arriba, no esta."
+          }
+        }
+      }
     },
     "The strap is already vibrating." : {
 
     },
     "The strap is disconnected. The workout keeps running, and heart rate resumes when it reconnects." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband ist getrennt. Das Training läuft weiter, und die Herzfrequenz wird fortgesetzt, sobald es sich wieder verbindet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda está desconectada. El entrenamiento sigue y la frecuencia cardiaca se reanuda cuando se vuelva a conectar."
+          }
+        }
+      }
     },
     "The strap is full (10 alarms)." : {
 
@@ -14037,7 +16485,20 @@
 
     },
     "The strap may still keep a record of this workout in Zepp." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband behält möglicherweise noch eine Aufzeichnung dieses Trainings in Zepp."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que la banda aún guarde un registro de este entrenamiento en Zepp."
+          }
+        }
+      }
     },
     "The strap needs a Zepp account once: pairing it in the Zepp app has Zepp's servers create its key, and OpenCircuit reads it when you sign in with your Zepp email and password. After that, OpenCircuit talks only to the strap and syncing never signs in to Zepp." : {
 
@@ -14046,7 +16507,20 @@
 
     },
     "The strap recorded this workout on its own, so check the activity type before saving. No GPS route is available for it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband hat dieses Training selbst aufgezeichnet, prüfe also die Aktivitätsart vor dem Sichern. Dafür gibt es keine GPS-Route."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda registró este entrenamiento por su cuenta, así que revisa el tipo de actividad antes de guardar. No hay ruta GPS disponible."
+          }
+        }
+      }
     },
     "The strap records it about once a day, so the time on the tile is often yesterday's." : {
       "localizations" : {
@@ -14071,10 +16545,36 @@
 
     },
     "The strap sent beat-to-beat (RR) intervals during this workout (%@)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband hat während dieses Trainings Schlag-zu-Schlag-Intervalle (RR) gesendet (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda envió intervalos latido a latido (RR) durante este entrenamiento (%@)."
+          }
+        }
+      }
     },
     "The strap sent no beat-to-beat (RR) intervals during this workout, only heart rate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband hat während dieses Trainings keine Schlag-zu-Schlag-Intervalle (RR) gesendet, nur die Herzfrequenz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda no envió intervalos latido a latido (RR) durante este entrenamiento, solo la frecuencia cardiaca."
+          }
+        }
+      }
     },
     "The strap talks only to an app that knows its 16-byte key. Zepp's servers create the key once, when you pair the strap in the Zepp app. OpenCircuit gets it for you when you sign in once to your Zepp account with its email and password. Syncing never signs in to Zepp." : {
 
@@ -14117,7 +16617,20 @@
 
     },
     "The strap's own count from its workout mode. Apple Health has OpenCircuit's estimate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die eigene Zählung des Armbands aus seinem Trainingsmodus. Health hat die Schätzung von OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El conteo propio de la banda en su modo de entrenamiento. Salud tiene la estimación de OpenCircuit."
+          }
+        }
+      }
     },
     "The strap's own scale · no usual range" : {
       "localizations" : {
@@ -14164,7 +16677,20 @@
 
     },
     "The typed distance is in Apple Health, but the estimate couldn't be removed, so Health shows both for this workout." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die eingegebene Distanz ist in Health, aber die Schätzung konnte nicht entfernt werden, daher zeigt Health beide für dieses Training."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distancia ingresada está en Salud, pero no se pudo quitar la estimación, así que Salud muestra ambas para este entrenamiento."
+          }
+        }
+      }
     },
     "The wake alarm OpenCircuit set on your %@ was changed or removed since, so it was left as it is." : {
 
@@ -14176,7 +16702,20 @@
 
     },
     "The workout was deleted, but Apple Health also removed %@ saved with it, and they couldn't be saved back. They are still in OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Training wurde gelöscht, aber Health hat auch %@ entfernt, die damit gesichert waren, und sie konnten nicht erneut gesichert werden. Sie sind noch in OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entrenamiento se eliminó, pero Salud también quitó %@ guardados con él y no se pudieron volver a guardar. Siguen en OpenCircuit."
+          }
+        }
+      }
     },
     "There are no recorded nights to export yet." : {
 
@@ -14314,7 +16853,20 @@
       }
     },
     "This removes the workout from OpenCircuit and Apple Health, together with the calorie estimate, distance and route saved with it. Heart-rate readings and steps are kept. This can't be undone." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dadurch wird das Training aus OpenCircuit und Health entfernt, zusammen mit der Kalorienschätzung, der Distanz und der Route, die damit gesichert wurden. Herzfrequenz-Messwerte und Schritte bleiben erhalten. Das kann nicht rückgängig gemacht werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto quita el entrenamiento de OpenCircuit y de Salud, junto con la estimación de calorías, la distancia y la ruta guardadas con él. Las lecturas de frecuencia cardiaca y los pasos se conservan. Esta acción no se puede deshacer."
+          }
+        }
+      }
     },
     "This ring doesn't have a vibration motor that OpenCircuit can drive." : {
 
@@ -14335,10 +16887,36 @@
 
     },
     "This workout is saved to Apple Health when you save or skip the treadmill distance, close this summary, or 10 minutes after End." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Training wird in Health gesichert, wenn du die Laufband-Distanz sicherst oder überspringst, diese Übersicht schließt oder 10 Minuten nach „Beenden“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento se guarda en Salud cuando guardas u omites la distancia de la caminadora, cierras este resumen o 10 minutos después de Finalizar."
+          }
+        }
+      }
     },
     "This workout was deleted." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Training wurde gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este entrenamiento se eliminó."
+          }
+        }
+      }
     },
     "Thu" : {
 
@@ -14410,7 +16988,20 @@
       }
     },
     "Time in Heart-Rate Zones" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit in Herzfrequenzzonen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo en zonas de frecuencia cardiaca"
+          }
+        }
+      }
     },
     "Time to fall asleep" : {
       "localizations" : {
@@ -14435,7 +17026,20 @@
 
     },
     "Time, heart rate and distance stop counting until you resume." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit, Herzfrequenz und Distanz werden erst wieder gezählt, wenn du fortsetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tiempo, la frecuencia cardiaca y la distancia dejan de contar hasta que reanudes."
+          }
+        }
+      }
     },
     "Times" : {
 
@@ -14596,25 +17200,103 @@
 
     },
     "Touch and hold to end the workout, or use the activate action." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte gedrückt, um das Training zu beenden, oder nutze die Aktivieren-Aktion."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén presionado para finalizar el entrenamiento o usa la acción de activar."
+          }
+        }
+      }
     },
     "Tracking" : {
 
     },
     "training" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamiento"
+          }
+        }
+      }
     },
     "TRAINING" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAINING"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENTRENAMIENTO"
+          }
+        }
+      }
     },
     "Training load" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingslast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga de entrenamiento"
+          }
+        }
+      }
     },
     "Training load, last 7 days: %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingslast, letzte 7 Tage: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga de entrenamiento, últimos 7 días: %@"
+          }
+        }
+      }
     },
     "Treadmill distance?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufband-Distanz?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Distancia de la caminadora?"
+          }
+        }
+      }
     },
     "Treadmill Run" : {
 
@@ -15135,7 +17817,20 @@
       }
     },
     "VO₂ max (estimate)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO₂max (Schätzung)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO₂ máx. (estimación)"
+          }
+        }
+      }
     },
     "vs your usual · %lld days" : {
       "localizations" : {
@@ -15186,7 +17881,20 @@
       }
     },
     "Waiting for the strap's sync to finish…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten, bis die Synchronisierung des Armbands abgeschlossen ist …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que termine la sincronización de la banda…"
+          }
+        }
+      }
     },
     "Waiting on %@ — the ring is busy syncing; it'll retry shortly." : {
 
@@ -15277,10 +17985,36 @@
 
     },
     "Walk" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata"
+          }
+        }
+      }
     },
     "Walking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar"
+          }
+        }
+      }
     },
     "Warn before bed" : {
 
@@ -15520,34 +18254,151 @@
       }
     },
     "workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamiento"
+          }
+        }
+      }
     },
     "Workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        }
+      }
     },
     "WORKOUT" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TRAINING"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENTRENAMIENTO"
+          }
+        }
+      }
     },
     "Workout deleted" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento eliminado"
+          }
+        }
+      }
     },
     "Workout Detection" : {
 
     },
     "Workout error" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsfehler"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error del entrenamiento"
+          }
+        }
+      }
     },
     "Workout not fully deleted" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training nicht vollständig gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento no eliminado por completo"
+          }
+        }
+      }
     },
     "Workout paused for a call" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training wegen eines Anrufs pausiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento en pausa por una llamada"
+          }
+        }
+      }
     },
     "Workout recorded by your strap" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von deinem Armband aufgezeichnetes Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento registrado por tu banda"
+          }
+        }
+      }
     },
     "Workout saved to Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training in Health gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento guardado en Salud."
+          }
+        }
+      }
     },
     "Workout Type" : {
 
@@ -15556,7 +18407,20 @@
 
     },
     "Workouts need the strap's live heart rate, which needs its key." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainings brauchen die Live-Herzfrequenz des Armbands, und die braucht dessen Schlüssel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los entrenamientos necesitan la frecuencia cardiaca en vivo de la banda, que requiere su clave."
+          }
+        }
+      }
     },
     "Works only if you sign in to Zepp with an email and password. If your Zepp account uses Google, Apple, Facebook or another sign-in, this can't sign in: see Troubleshooting at the bottom of the strap's setup screen." : {
 
@@ -15698,7 +18562,20 @@
       }
     },
     "Yoga" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        }
+      }
     },
     "You can change either one later in iOS Settings." : {
 
@@ -15729,10 +18606,36 @@
       }
     },
     "You choose" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du wählst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges"
+          }
+        }
+      }
     },
     "You choose where each zone starts." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du legst fest, wo jede Zone beginnt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges dónde empieza cada zona."
+          }
+        }
+      }
     },
     "You logged %@ in %@. %@ landed on a morning this check could use." : {
       "localizations" : {
@@ -15880,7 +18783,20 @@
       }
     },
     "Your age isn't set in Profile, so this uses a default age of %lld." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Alter ist im Profil nicht festgelegt, daher wird ein Standardalter von %lld verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu edad no está configurada en Perfil, así que se usa una edad predeterminada de %lld."
+          }
+        }
+      }
     },
     "Your device.\nYour data.\nYour iPhone." : {
 
@@ -16056,10 +18972,36 @@
       }
     },
     "Your shortcut starts this workout as soon as the ring is ready. Close this to cancel." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kurzbefehl startet dieses Training, sobald der Ring bereit ist. Schließe dies, um abzubrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu atajo inicia este entrenamiento en cuanto el anillo esté listo. Cierra esto para cancelar."
+          }
+        }
+      }
     },
     "Your shortcut starts this workout as soon as the strap is ready. Close this to cancel." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kurzbefehl startet dieses Training, sobald das Armband bereit ist. Schließe dies, um abzubrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu atajo inicia este entrenamiento en cuanto la banda esté lista. Cierra esto para cancelar."
+          }
+        }
+      }
     },
     "Your skin temperature and heart rate are both above your usual, which can come with a fever (estimate)." : {
 
@@ -16141,10 +19083,36 @@
 
     },
     "Your workout paused when the call connected. Resume it now?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Training wurde pausiert, als der Anruf verbunden wurde. Jetzt fortsetzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento se pausó cuando se conectó la llamada. ¿Reanudarlo ahora?"
+          }
+        }
+      }
     },
     "Your zones" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Zonen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus zonas"
+          }
+        }
+      }
     },
     "Your zones come from your resting heart rate (the same one the Resting HR tile shows) and an estimated maximum of 220 minus the age in your profile, or the maximum you set in Heart Rate Zones." : {
       "localizations" : {
@@ -16197,10 +19165,36 @@
       }
     },
     "Zone %lld starts at" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %lld beginnt bei"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La zona %lld empieza en"
+          }
+        }
+      }
     },
     "Zones are used for the live workout screen, the Live Activity, and the time-in-zone bars and training load in workout history. History is worked out again from each workout's heart-rate readings with the zones you have set now. A maximum heart rate you set also replaces 220 minus your age in the calorie, strain and exercise-minute estimates." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonen werden für den Live-Trainingsbildschirm, die Live-Aktivität sowie die Zeit-in-Zone-Balken und die Trainingslast im Trainingsverlauf verwendet. Der Verlauf wird aus den Herzfrequenz-Messwerten jedes Trainings mit den aktuell eingestellten Zonen neu berechnet. Eine von dir eingestellte maximale Herzfrequenz ersetzt außerdem 220 minus dein Alter in den Schätzungen für Kalorien, Belastung und Trainingsminuten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las zonas se usan en la pantalla del entrenamiento en vivo, la Actividad en vivo y las barras de tiempo en zona y la carga de entrenamiento del historial de entrenamientos. El historial se vuelve a calcular a partir de las lecturas de frecuencia cardiaca de cada entrenamiento con las zonas que tienes configuradas ahora. Una frecuencia cardiaca máxima que configures también reemplaza 220 menos tu edad en las estimaciones de calorías, esfuerzo y minutos de ejercicio."
+          }
+        }
+      }
     },
     "Zones start at 50, 60, 70, 80 and 90 % of your maximum." : {
       "localizations" : {
