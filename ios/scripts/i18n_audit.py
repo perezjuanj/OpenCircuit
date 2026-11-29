@@ -593,8 +593,13 @@ def self_test():
     kitfile = KIT + 'RingProximity.swift'
     ksrc = open(os.path.join(IOS, kitfile), encoding='utf-8').read()
     kplanted = ksrc.replace(', bundle: .module)', ')', 1)
+    shortcuts = 'OpenCircuit/Wearable/WearableShortcuts.swift'
+    ssrc = open(os.path.join(IOS, shortcuts), encoding='utf-8').read()
+    splanted = ssrc.replace('struct WearableShortcuts {', 'struct WearableShortcuts {\n    static let planted = '
+                            'WearableShortcutResult(dialog: "A planted bare dialog", outcome: "x")', 1)
     ok = True
-    for rel, text, cat in [(view, planted, 'bare-copy'), (kitfile, kplanted, 'kit-not-module')]:
+    for rel, text, cat in [(view, planted, 'bare-copy'), (kitfile, kplanted, 'kit-not-module'),
+                           (shortcuts, splanted, 'bare-copy')]:
         bad = compare(run({rel: text}), baseline)
         caught = any(line.startswith(f'{rel}: {cat}') for line in bad)
         print(f'self-test: planted {cat} in {rel}: {"caught" if caught else "MISSED"}')
