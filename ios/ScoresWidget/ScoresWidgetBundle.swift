@@ -93,9 +93,9 @@ private enum ScoreDial {
         let widgetKind: String
         let name: String
         switch kind {
-        case .sleep:    (widgetKind, name) = (ScoresWidgetKind.sleep, "Sleep score")
-        case .recovery: (widgetKind, name) = (ScoresWidgetKind.recovery, "Recovery")
-        case .strain:   (widgetKind, name) = (ScoresWidgetKind.strain, "Strain")
+        case .sleep:    (widgetKind, name) = (ScoresWidgetKind.sleep, String(localized: "Sleep score"))
+        case .recovery: (widgetKind, name) = (ScoresWidgetKind.recovery, String(localized: "Recovery"))
+        case .strain:   (widgetKind, name) = (ScoresWidgetKind.strain, String(localized: "Strain"))
         }
         return StaticConfiguration(kind: widgetKind, provider: ScoresProvider()) { entry in
             ScoresWidgetCircularView(dial: entry.display.dial(kind))

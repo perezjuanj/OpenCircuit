@@ -4,6 +4,11 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  # Localization (#397, decision 99): English is the development language and, for now, the only
+  # one shipped. Every target that shows text bundles its own Localizable.xcstrings (plus
+  # InfoPlist.xcstrings for permission/display strings; the app also has AppShortcuts.xcstrings).
+  # See docs/LOCALIZATION.md.
+  developmentLanguage: en
 
 # Project-wide version/build — SINGLE SOURCE OF TRUTH, inherited by BOTH the app and the
 # WorkoutWidget extension. Bump CURRENT_PROJECT_VERSION here for every TestFlight upload
@@ -20,6 +25,10 @@ settings:
     # key, which `ScoresWidgetAppGroup` reads at run time. It must exist in the developer portal and
     # be on both App IDs before a device or TestFlight build (see the PR's portal steps).
     OC_APP_GROUP_ID: group.com.standardsoftwaresolutions.opencircuit
+    # String catalogs (#397): extract `String(localized:)`, SwiftUI literals and friends at build time
+    # and prefer .xcstrings over legacy .strings. docs/LOCALIZATION.md has the refresh command.
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
 
 packages:
   OpenCircuitKit:

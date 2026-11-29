@@ -177,9 +177,7 @@ struct EditSleepView: View {
     /// longer tied to what the ring recorded (see `SleepEdit.bounds`), and telling a wearer whose
     /// ring stopped at 02:31 that the limit is what it recorded is both false and an accusation.
     private var boundsFooter: String {
-        "You can set any time between \(clock(bounds.earliest)) and \(clock(bounds.latest)). "
-            + "If your ring missed part of the night, we keep your times and mark the rest as "
-            + "yours rather than measured."
+        String(localized: "You can set any time between \(clock(bounds.earliest)) and \(clock(bounds.latest)). If your ring missed part of the night, we keep your times and mark the rest as yours rather than measured.")
     }
 
     private func clock(_ d: Date) -> String {
@@ -191,24 +189,24 @@ struct EditSleepView: View {
 
     private var durationText: String {
         let mins = Int(max(0, wake.timeIntervalSince(bedtime)) / 60)
-        return "\(mins / 60)h \(mins % 60)m"
+        return String(localized: "\(String(mins / 60))h \(String(mins % 60))m")
     }
 
     private var asleepDurationText: String {
         let mins = Int(max(0, wake.timeIntervalSince(onset)) / 60)
-        return "\(mins / 60)h \(mins % 60)m"
+        return String(localized: "\(String(mins / 60))h \(String(mins % 60))m")
     }
 
     private func message(for e: SleepEdit.Invalid) -> String {
         switch e {
-        case .endNotAfterStart:    return "Wake time must be after bedtime."
-        case .onsetBeforeBedtime:  return "Fell asleep can’t be before In bed."
-        case .wakeNotAfterOnset:   return "Woke up must be after Fell asleep."
-        case .startBeforeEarliest: return "Bedtime can’t be earlier than \(clock(bounds.earliest))."
-        case .endAfterLatest:      return "Wake time can’t be later than \(clock(bounds.latest))."
-        case .tooShort:            return "That window is too short for a night."
+        case .endNotAfterStart:    return String(localized: "Wake time must be after bedtime.")
+        case .onsetBeforeBedtime:  return String(localized: "Fell asleep can’t be before In bed.")
+        case .wakeNotAfterOnset:   return String(localized: "Woke up must be after Fell asleep.")
+        case .startBeforeEarliest: return String(localized: "Bedtime can’t be earlier than \(clock(bounds.earliest)).")
+        case .endAfterLatest:      return String(localized: "Wake time can’t be later than \(clock(bounds.latest)).")
+        case .tooShort:            return String(localized: "That window is too short for a night.")
         case .tooLong(let maxMinutes):
-            return "Time in bed can’t be longer than \(maxMinutes / 60)h \(maxMinutes % 60)m."
+            return String(localized: "Time in bed can’t be longer than \(String(maxMinutes / 60))h \(String(maxMinutes % 60))m.")
         }
     }
 

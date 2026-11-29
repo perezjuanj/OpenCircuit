@@ -114,7 +114,7 @@ enum WorkoutDetailContent {
     /// The detail's recovery row: the values, and why one is missing.
     static func recoveryRow(_ outcome: HeartRateRecovery.Outcome) -> Row {
         let reasons = HeartRateRecoveryText.reasons(outcome)
-        return Row(title: "Heart rate recovery", value: HeartRateRecoveryText.values(outcome),
+        return Row(title: String(localized: "Heart rate recovery"), value: HeartRateRecoveryText.values(outcome),
                    caption: reasons.isEmpty ? nil : reasons.joined(separator: " "))
     }
 
@@ -130,8 +130,8 @@ enum WorkoutDetailContent {
             return name
         }
         switch owner {
-        case .ringConn: return "RingConn ring"
-        case .zeppOS: return "Helio Strap"
+        case .ringConn: return String(localized: "RingConn ring")
+        case .zeppOS: return String(localized: "Helio Strap")
         }
     }
 
@@ -194,33 +194,33 @@ enum WorkoutDetailContent {
         var rows: [Row] = []
         let paused = item.pausedSeconds
         let moving = item.movingSeconds
-        rows.append(Row(title: "Duration", value: duration(moving)))
-        if paused >= 1 { rows.append(Row(title: "Paused", value: duration(paused))) }
+        rows.append(Row(title: String(localized: "Duration"), value: duration(moving)))
+        if paused >= 1 { rows.append(Row(title: String(localized: "Paused"), value: duration(paused))) }
         if let kcal = item.activeKcal, kcal > 0 {
-            rows.append(Row(title: "Active energy", value: "\(Int(kcal.rounded())) kcal",
-                            caption: "Estimated from heart rate or distance, not measured."))
+            rows.append(Row(title: String(localized: "Active energy"), value: String(localized: "\(String(Int(kcal.rounded()))) kcal"),
+                            caption: String(localized: "Estimated from heart rate or distance, not measured.")))
         }
         // #359 (89e): the strap's own estimate, beside OpenCircuit's (which is the one in Apple Health).
         if let strapKcal = item.strapExtras.strapKilocalories {
-            rows.append(Row(title: "Strap estimate", value: "\(strapKcal) kcal",
-                            caption: "The strap's own count from its workout mode. Apple Health has OpenCircuit's estimate."))
+            rows.append(Row(title: String(localized: "Strap estimate"), value: String(localized: "\(String(strapKcal)) kcal"),
+                            caption: String(localized: "The strap's own count from its workout mode. Apple Health has OpenCircuit's estimate.")))
         }
-        if let avg = item.avgHR ?? mean(hr) { rows.append(Row(title: "Average heart rate", value: "\(avg) bpm")) }
-        if let max = item.maxHR ?? hr.map(\.bpm).max() { rows.append(Row(title: "Maximum heart rate", value: "\(max) bpm")) }
+        if let avg = item.avgHR ?? mean(hr) { rows.append(Row(title: String(localized: "Average heart rate"), value: String(localized: "\(String(avg)) bpm"))) }
+        if let max = item.maxHR ?? hr.map(\.bpm).max() { rows.append(Row(title: String(localized: "Maximum heart rate"), value: String(localized: "\(String(max)) bpm"))) }
         if let meters = item.distanceMeters, meters > 0 {
-            rows.append(Row(title: "Distance", value: UnitsFormatter.distance(meters, unit: unit, fractionDigits: 2)))
+            rows.append(Row(title: String(localized: "Distance"), value: UnitsFormatter.distance(meters, unit: unit, fractionDigits: 2)))
             if let pace = paceOrSpeed(meters: meters, movingSeconds: moving,
                                       isCycling: item.activityType == .cycling, unit: unit) {
                 rows.append(pace)
             }
         }
-        if let swings = item.strapExtras.swings { rows.append(Row(title: "Swings", value: "\(swings)")) }
+        if let swings = item.strapExtras.swings { rows.append(Row(title: String(localized: "Swings"), value: "\(swings)")) }
         if let load = TrainingLoad.workoutLoad(hrSamples: hr, zones: zones, sessionEnd: item.end) {
-            rows.append(Row(title: "Training load", value: "\(Int(load.rounded()))",
-                            caption: "Minutes in each heart-rate zone times the zone number (1 to 5)."))
+            rows.append(Row(title: String(localized: "Training load"), value: "\(Int(load.rounded()))",
+                            caption: String(localized: "Minutes in each heart-rate zone times the zone number (1 to 5).")))
         }
         if let recovery { rows.append(recoveryRow(recovery)) }
-        rows.append(Row(title: "Recorded with", value: recordedWith))
+        rows.append(Row(title: String(localized: "Recorded with"), value: recordedWith))
         return rows
     }
 
@@ -231,10 +231,10 @@ enum WorkoutDetailContent {
         if isCycling {
             let perHour = unit == .metric ? meters / 1_000 : meters / 1_609.344
             let speed = perHour / (movingSeconds / 3600)
-            return Row(title: "Average speed",
-                       value: String(format: "%.1f %@", speed, unit == .metric ? "km/h" : "mph"))
+            return Row(title: String(localized: "Average speed"),
+                       value: OnScreenFormat.string(format: "%.1f %@", speed, unit == .metric ? String(localized: "km/h") : String(localized: "mph")))
         }
-        return Row(title: "Average pace",
+        return Row(title: String(localized: "Average pace"),
                    value: WorkoutTrainingMetricsSection.pace(meters / (movingSeconds / 60), unit: unit))
     }
 
@@ -264,11 +264,11 @@ enum WorkoutDetailContent {
             guard split.movingSeconds > 0 else { return nil }
             let label = split.isPartial
                 ? UnitsFormatter.distance(split.meters, unit: unit, fractionDigits: 2)
-                : "\(unit == .metric ? "Km" : "Mile") \(split.index)"
+                : (unit == .metric ? String(localized: "Km \(String(split.index))") : String(localized: "Mile \(String(split.index))"))
             let value: String
             if isCycling {
                 let speed = unit.convert(fromMeters: split.meters) / (split.movingSeconds / 3600)
-                value = String(format: "%.1f %@", speed, unit == .metric ? "km/h" : "mph")
+                value = OnScreenFormat.string(format: "%.1f %@", speed, unit == .metric ? String(localized: "km/h") : String(localized: "mph"))
             } else {
                 value = WorkoutTrainingMetricsSection.pace(split.meters / (split.movingSeconds / 60), unit: unit)
             }
@@ -279,8 +279,8 @@ enum WorkoutDetailContent {
     static func duration(_ seconds: TimeInterval) -> String {
         let t = Int(seconds.rounded())
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        if h > 0 { return String(format: "%dh %02dm %02ds", h, m, s) }
-        return String(format: "%dm %02ds", m, s)
+        if h > 0 { return OnScreenFormat.string(format: String(localized: "%dh %02dm %02ds"), h, m, s) }
+        return OnScreenFormat.string(format: String(localized: "%dm %02ds"), m, s)
     }
 
     private static func mean(_ hr: [HRSample]) -> Int? {

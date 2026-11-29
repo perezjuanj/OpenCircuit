@@ -1,0 +1,14 @@
+{
+  "files": {
+    "OpenCircuit/BLE/RingSession.swift": {
+      "format-not-local": 7
+    },
+    "OpenCircuit/Health/HealthKitWriter.swift": {
+      "format-not-local": 1
+    },
+    "OpenCircuitKit/Sources/OpenCircuitKit/StrapWorkout.swift": {
+      "format-not-local": 1
+    }
+  },
+  "note": "Allowed remaining counts per file and category. Lower them as copy moves to the catalog; never raise them by hand. See docs/LOCALIZATION.md."
+}

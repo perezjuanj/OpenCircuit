@@ -60,10 +60,7 @@ struct HeartRateZonesSettingsView: View {
             if method == .custom { customSection }
             zonesSection
             Section {
-                Text("Zones are used for the live workout screen, the Live Activity, and the time-in-zone bars "
-                     + "and training load in workout history. History is worked out again from each workout's "
-                     + "heart-rate readings with the zones you have set now. A maximum heart rate you set "
-                     + "also replaces 220 minus your age in the calorie, strain and exercise-minute estimates.")
+                Text("Zones are used for the live workout screen, the Live Activity, and the time-in-zone bars and training load in workout history. History is worked out again from each workout's heart-rate readings with the zones you have set now. A maximum heart rate you set also replaces 220 minus your age in the calorie, strain and exercise-minute estimates.")
                     .font(.footnote).foregroundStyle(.secondary)
                 NavigationLink {
                     HealthSourcesView(focus: .heartRate)
@@ -108,7 +105,7 @@ struct HeartRateZonesSettingsView: View {
             } else {
                 let defaults = ProfileDefaultsStatus.current()
                 LabeledContent("220 minus your age",
-                               value: "\(MaxHeartRate.automatic(age: age)) bpm")
+                               value: String(localized: "\(String(MaxHeartRate.automatic(age: age))) bpm"))
                 if defaults.age {
                     Text("Your age isn't set in Profile, so this uses a default age of \(age).")
                         .font(.caption).foregroundStyle(.secondary)
@@ -147,7 +144,7 @@ struct HeartRateZonesSettingsView: View {
         Section {
             ForEach(0..<5, id: \.self) { index in
                 Stepper(value: customBinding(index), in: HeartRateZones.customRange) {
-                    LabeledContent("Zone \(index + 1) starts at", value: "\(customDraft[index]) bpm")
+                    LabeledContent("Zone \(index + 1) starts at", value: String(localized: "\(String(customDraft[index])) bpm"))
                 }
             }
             if customIsInvalid {
@@ -180,7 +177,7 @@ struct HeartRateZonesSettingsView: View {
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Maximum heart rate \(zones.maxHR) bpm"
-                     + (zones.method == .percentOfReserve ? ", resting heart rate \(zones.restingHR ?? 0) bpm" : "") + ".")
+                     + (zones.method == .percentOfReserve ? String(localized: ", resting heart rate \(String(zones.restingHR ?? 0)) bpm") : "") + ".")
                 Text("A heart rate below Zone 1 is not counted in any zone.")
             }
         }
@@ -190,18 +187,18 @@ struct HeartRateZonesSettingsView: View {
 
     static func title(_ method: HeartRateZoneMethod) -> String {
         switch method {
-        case .percentOfMax: return "% of max heart rate"
-        case .percentOfReserve: return "% of heart rate reserve"
-        case .custom: return "Custom"
+        case .percentOfMax: return String(localized: "% of max heart rate")
+        case .percentOfReserve: return String(localized: "% of heart rate reserve")
+        case .custom: return String(localized: "Custom")
         }
     }
 
     static func detail(_ method: HeartRateZoneMethod) -> String {
         switch method {
-        case .percentOfMax: return "Zones start at 50, 60, 70, 80 and 90 % of your maximum."
+        case .percentOfMax: return String(localized: "Zones start at 50, 60, 70, 80 and 90 % of your maximum.")
         case .percentOfReserve:
-            return "The same percentages of the range between your resting and maximum heart rate (Karvonen). Uses your resting heart rate from the active device."
-        case .custom: return "You choose where each zone starts."
+            return String(localized: "The same percentages of the range between your resting and maximum heart rate (Karvonen). Uses your resting heart rate from the active device.")
+        case .custom: return String(localized: "You choose where each zone starts.")
         }
     }
 

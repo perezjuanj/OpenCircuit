@@ -47,9 +47,9 @@ struct ExportView: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .dateRange:     return "Date range"
-            case .singleSession: return "One night"
-            case .newSessions:   return "New only"
+            case .dateRange:     return String(localized: "Date range")
+            case .singleSession: return String(localized: "One night")
+            case .newSessions:   return String(localized: "New only")
             }
         }
     }
@@ -63,7 +63,7 @@ struct ExportView: View {
         var label: String {
             let day = night.formatted(date: .abbreviated, time: .omitted)
             guard asleepMin > 0 else { return day }
-            return "\(day) — \(asleepMin / 60)h \(asleepMin % 60)m"
+            return String(localized: "\(day) — \(String(asleepMin / 60))h \(String(asleepMin % 60))m")
         }
     }
 
@@ -83,8 +83,7 @@ struct ExportView: View {
                                in: ...endDate, displayedComponents: .date)
                     DatePicker("End", selection: $endDate,
                                in: startDate..., displayedComponents: .date)
-                    Text("Up to \(ExportBuilder.maxExportDays) days per file. A longer range is "
-                         + "exported one year at a time, ending on the End date.")
+                    Text("Up to \(ExportBuilder.maxExportDays) days per file. A longer range is exported one year at a time, ending on the End date.")
                         .font(.caption).foregroundStyle(.secondary)
 
                 case .singleSession:
@@ -103,7 +102,7 @@ struct ExportView: View {
                     LabeledContent("Last exported",
                                    value: lastExported.map {
                                        $0.formatted(date: .abbreviated, time: .omitted)
-                                   } ?? "Never")
+                                   } ?? String(localized: "Never"))
                     Text(newSessionsSummary)
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -119,7 +118,7 @@ struct ExportView: View {
             }
 
             Section("Destination") {
-                LabeledContent("Save to", value: folderName ?? "Share sheet")
+                LabeledContent("Save to", value: folderName ?? String(localized: "Share sheet"))
                 Button("Choose folder…") { showFolderImporter = true }
                 if folderName != nil {
                     Button("Use share sheet instead") {
@@ -129,10 +128,8 @@ struct ExportView: View {
                     }
                 }
                 Text(folderName == nil
-                     ? "Exports open the share sheet so you can file them wherever you like. Pick a "
-                       + "folder to save straight there every time."
-                     : "Exports are written into this folder. If it ever becomes unavailable, "
-                       + "OpenCircuit falls back to the share sheet instead of failing.")
+                     ? String(localized: "Exports open the share sheet so you can file them wherever you like. Pick a folder to save straight there every time.")
+                     : String(localized: "Exports are written into this folder. If it ever becomes unavailable, OpenCircuit falls back to the share sheet instead of failing."))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -199,11 +196,11 @@ struct ExportView: View {
     /// install that has never exported anything — there is no "then" yet.
     private var newSessionsSummary: String {
         if newSessionCount > 0 {
-            return "\(newSessionCount) session\(newSessionCount == 1 ? "" : "s") ready to export."
+            return PluralCopy.sessionsReadyToExport(newSessionCount)
         }
         return lastExported == nil
             ? SharedScreenCopy.exportNoSessions(ActiveDeviceChoiceStore.shared.current)
-            : "No sleep sessions recorded since then."
+            : String(localized: "No sleep sessions recorded since then.")
     }
 
     // MARK: - Loading
@@ -239,14 +236,14 @@ struct ExportView: View {
             guard let url = urls.first else { return }
             if ExportDestination.remember(folder: url) {
                 folderName = ExportDestination.chosenFolderName
-                statusMessage = "Exports will be saved to \(url.lastPathComponent)."
+                statusMessage = String(localized: "Exports will be saved to \(url.lastPathComponent).")
             } else {
                 // Keeping the bookmark failed, so a later export could not reach the folder. Say so
                 // now rather than showing a folder name that silently won't be used.
-                errorMessage = "Couldn't keep access to that folder — exports will use the share sheet."
+                errorMessage = String(localized: "Couldn't keep access to that folder — exports will use the share sheet.")
             }
         case .failure(let error):
-            errorMessage = "Couldn't open that folder: \(error.localizedDescription)"
+            errorMessage = String(localized: "Couldn't open that folder: \(error.localizedDescription)")
         }
     }
 
@@ -276,7 +273,7 @@ struct ExportView: View {
             builderMode = .dateRange(start: startDate, end: endDate)
         case .singleSession:
             guard let night = selectedNight else {
-                errorMessage = "Pick a night to export."
+                errorMessage = String(localized: "Pick a night to export.")
                 return
             }
             builderMode = .singleSession(night: night)
@@ -290,16 +287,15 @@ struct ExportView: View {
                 // An empty file would look like a night that contained nothing. Say what actually
                 // happened instead.
                 statusMessage = since.map {
-                    "Nothing new — every night up to "
-                    + "\($0.formatted(date: .abbreviated, time: .omitted)) has already been exported."
-                } ?? "There are no recorded nights to export yet."
+                    String(localized: "Nothing new — every night up to \($0.formatted(date: .abbreviated, time: .omitted)) has already been exported.")
+                } ?? String(localized: "There are no recorded nights to export yet.")
 
             case .file(let payload):
                 switch try ExportDestination.deliver(payload) {
                 case .savedToFolder(_, let folder):
                     // Durably written: the watermark may advance now (I2/I3).
                     commitWatermark(payload, store: store)
-                    statusMessage = joined("Saved \(payload.fileName) to \(folder).",
+                    statusMessage = joined(String(localized: "Saved \(payload.fileName) to \(folder)."),
                                            payload.rangeNotice)
                     refreshSessions()
 
@@ -313,9 +309,9 @@ struct ExportView: View {
                 }
             }
         } catch ExportBuilder.Failure.sessionNotStored {
-            errorMessage = "That night is no longer in the local store."
+            errorMessage = String(localized: "That night is no longer in the local store.")
         } catch ExportBuilder.Failure.serializationFailed {
-            errorMessage = "Failed to serialise the export — please try again."
+            errorMessage = String(localized: "Failed to serialise the export — please try again.")
         } catch {
             errorMessage = error.localizedDescription
         }

@@ -41,8 +41,8 @@ struct OnboardingFlow: Equatable {
 
         var title: String {
             switch self {
-            case .getStarted: return "Get Started"
-            case .setUpStrap: return "Set Up Strap"
+            case .getStarted: return String(localized: "Get Started")
+            case .setUpStrap: return String(localized: "Set Up Strap")
             }
         }
     }
@@ -56,8 +56,8 @@ struct OnboardingFlow: Equatable {
 
         var title: String {
             switch self {
-            case .skip: return "Skip"
-            case .setUpLater: return "Set Up Later"
+            case .skip: return String(localized: "Skip")
+            case .setUpLater: return String(localized: "Set Up Later")
             }
         }
     }
@@ -99,13 +99,15 @@ struct OnboardingFlow: Equatable {
     /// its save button activates the device through `DeviceSwitcher`.
     func switchNote(for pick: ActiveDeviceChoice?) -> String? {
         guard let pick, let inUse, pick != inUse else { return nil }
-        let using = "You're using the \(inUse.displayName) now."
+        let using = String(localized: "You're using the \(inUse.displayName) now.")
         switch finish(for: pick) {
         case .getStarted:
-            return using + " To switch, go to Profile ▸ Device."
+            return using + String(localized: " To switch, go to Profile ▸ Device.")
         case .setUpStrap:
-            return using + " The \(pick.noun)'s setup at the end of this guide switches to the \(pick.noun); "
-                + "you can switch back in Profile ▸ Device."
+            switch pick {
+            case .ringConn: return using + String(localized: " The ring's setup at the end of this guide switches to the ring; you can switch back in Profile ▸ Device.")
+            case .helioStrap: return using + String(localized: " The strap's setup at the end of this guide switches to the strap; you can switch back in Profile ▸ Device.")
+            }
         }
     }
 
@@ -117,15 +119,15 @@ struct OnboardingFlow: Equatable {
             return nil   // the ring sets itself up on Today (Scan & connect)
         case .helioStrap:
             guard !strapIsSetUp else { return nil }
-            return pick == .helioStrap ? "Set up the strap at the end of this guide, or later in Profile ▸ Device."
-                                       : "Set it up in Profile ▸ Device."
+            return pick == .helioStrap ? String(localized: "Set up the strap at the end of this guide, or later in Profile ▸ Device.")
+                                       : String(localized: "Set it up in Profile ▸ Device.")
         }
     }
 
     /// What VoiceOver reads for a card: the device, then its detail.
     func cardAccessibilityLabel(_ device: ActiveDeviceChoice) -> String {
         let base = "\(device.displayName). \(device.cardDetail)"
-        return inUse == device ? base + " In use" : base
+        return inUse == device ? base + String(localized: " In use") : base
     }
 
 #if DEBUG && targetEnvironment(simulator)
@@ -156,14 +158,14 @@ struct OnboardingFlow: Equatable {
 /// and Apple Health may sync to iCloud. What stays true is said instead: no OpenCircuit account, and
 /// syncing works offline.
 enum OnboardingCopy {
-    static let welcomeHeadline = "Your device.\nYour data.\nYour iPhone."
+    static let welcomeHeadline = String(localized: "Your device.\nYour data.\nYour iPhone.")
 
     /// The permissions step asks iOS for both on Continue (`OnboardingPermissions`).
-    static let permissionsLead = "Tap Continue and iOS asks for both."
-    static let permissionsNote = "You can change either one later in iOS Settings."
+    static let permissionsLead = String(localized: "Tap Continue and iOS asks for both.")
+    static let permissionsNote = String(localized: "You can change either one later in iOS Settings.")
 
     /// The last step's ticks.
-    static let ticks = ["No subscription", "No OpenCircuit account", "Syncs offline"]
+    static let ticks = [String(localized: "No subscription"), String(localized: "No OpenCircuit account"), String(localized: "Syncs offline")]
 
-    static let changeLater = "You can change it later in Profile ▸ Device."
+    static let changeLater = String(localized: "You can change it later in Profile ▸ Device.")
 }

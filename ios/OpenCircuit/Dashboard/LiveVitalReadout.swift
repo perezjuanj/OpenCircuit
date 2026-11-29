@@ -7,10 +7,19 @@
 
 import SwiftUI
 
+/// What a live readout measures: its symbol on screen and its words for VoiceOver (#397: decided on
+/// this value, never by comparing the localized symbol).
+enum LiveVitalUnit: Equatable {
+    case beatsPerMinute, percent
+
+    var symbol: String { self == .beatsPerMinute ? String(localized: "bpm") : "%" }
+    var spoken: String { self == .beatsPerMinute ? String(localized: "beats per minute") : String(localized: "percent") }
+}
+
 struct LiveVitalReadout: View {
     /// The latest reading, or nil while the sensor is still warming up.
     let value: Int?
-    let unit: String
+    let unit: LiveVitalUnit
     let tint: Color
     /// Beat the heart glyph at `value` bpm (HR only).
     var pulses = false
@@ -39,7 +48,7 @@ struct LiveVitalReadout: View {
                 .animation(reduceMotion ? nil : .snappy, value: value)
                 .lineLimit(1).minimumScaleFactor(0.6)
             VStack(alignment: .leading, spacing: 2) {
-                Text(unit).font(compact ? .subheadline.weight(.medium) : .title3.weight(.medium))
+                Text(unit.symbol).font(compact ? .subheadline.weight(.medium) : .title3.weight(.medium))
                     .foregroundStyle(.secondary)
                 if !compact, let r = sessionRange.range {
                     Text("\(Int(r.lowerBound.rounded()))–\(Int(r.upperBound.rounded())) so far")
@@ -53,11 +62,13 @@ struct LiveVitalReadout: View {
         .accessibilityAddTraits(.updatesFrequently)
     }
 
-    private var accessibilityText: String {
-        guard let value else { return "Waiting for a reading" }
-        var s = "\(value) \(unit == "%" ? "percent" : unit == "bpm" ? "beats per minute" : unit)"
-        if let r = sessionRange.range {
-            s += ", \(Int(r.lowerBound.rounded())) to \(Int(r.upperBound.rounded())) so far"
+    private var accessibilityText: String { Self.accessibilityText(value: value, unit: unit, range: sessionRange.range) }
+
+    static func accessibilityText(value: Int?, unit: LiveVitalUnit, range: ClosedRange<Double>?) -> String {
+        guard let value else { return String(localized: "Waiting for a reading") }
+        var s = "\(value) \(unit.spoken)"
+        if let r = range {
+            s += String(localized: ", \(String(Int(r.lowerBound.rounded()))) to \(String(Int(r.upperBound.rounded()))) so far")
         }
         return s
     }
@@ -69,7 +80,7 @@ struct LiveVitalReadout: View {
 struct LiveMeasureStrip: View {
     let title: String
     let value: Int?
-    let unit: String
+    let unit: LiveVitalUnit
     let tint: Color
     var pulses = false
     var sessionRange = LiveSessionRange()
@@ -87,8 +98,8 @@ struct LiveMeasureStrip: View {
                     }
                 }
                 Spacer(minLength: 0)
-                LiveVitalsChart(buffer: buffer, color: tint, window: 90, unit: unit,
-                                emptyText: "Hold still…", compact: true)
+                LiveVitalsChart(buffer: buffer, color: tint, window: 90, unit: unit.symbol,
+                                emptyText: String(localized: "Hold still…"), compact: true)
                     .frame(width: 112, height: 48)
                     .padding(.trailing, 10)   // room for the endpoint's pulse ring
                     .accessibilityHidden(true)

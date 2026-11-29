@@ -21,10 +21,7 @@ enum DiagnosticsReport {
                       redactMAC: Bool = true,
                       timeZone: TimeZone = .current,
                       now: Date = Date()) -> String {
-        let fmt = DateFormatter()
-        fmt.timeZone = timeZone
-        fmt.locale = Locale(identifier: "en_US_POSIX")
-        fmt.dateFormat = "yyyy-MM-dd HH:mm"
+        let fmt = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
         func t(_ d: Date?) -> String { d.map { fmt.string(from: $0) } ?? "—" }
 
         let fw = session.firmwareInfo
@@ -264,10 +261,7 @@ enum DiagnosticsReport {
                               focusDefaults: UserDefaults = .standard,
                               timeZone: TimeZone = .current,
                               now: Date = Date()) -> String {
-        let fmt = DateFormatter()
-        fmt.timeZone = timeZone
-        fmt.locale = Locale(identifier: "en_US_POSIX")
-        fmt.dateFormat = "yyyy-MM-dd HH:mm"
+        let fmt = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
         func t(_ d: Date?) -> String { d.map { fmt.string(from: $0) } ?? "—" }
         let build = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "?"
         let short = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "?"
@@ -391,10 +385,7 @@ enum DiagnosticsReport {
         let windowEnd = cal.date(byAdding: .day, value: 1, to: today) ?? now
         let windowStart = cal.date(byAdding: .day, value: -(headacheWindowDays - 1), to: today) ?? today
 
-        let dayFmt = DateFormatter()
-        dayFmt.timeZone = timeZone
-        dayFmt.locale = Locale(identifier: "en_US_POSIX")
-        dayFmt.dateFormat = "yyyy-MM-dd"
+        let dayFmt = MachineFormat.dateFormatter("yyyy-MM-dd", timeZone: timeZone)
 
         // Feature flags. `promotedOnDayKey` is written by the Phase-3 unlock gate, which is not built
         // yet, so its stored type (an Int `yyyymmdd` like `TempFeverNotifications.dayKey`, or a

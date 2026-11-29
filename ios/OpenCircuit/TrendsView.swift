@@ -34,16 +34,16 @@ struct TrendsView: View {
                 } else {
                     // Historical day picker pinned at the top — tap a day to drill into its
                     // time-of-day breakdown (DayDetailView).
-                    OCSectionHeader("Daily Breakdown", systemImage: "calendar", tint: Theme.accent)
+                    OCSectionHeader(String(localized: "Daily Breakdown"), systemImage: "calendar", tint: Theme.accent)
                     Text("Tap a day to see its time-of-day breakdown.")
                         .font(.caption2).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     dayPicker
                     hero
                     availableMetricsNote
-                    OCSectionHeader("All-Day Vitals", systemImage: "waveform.path.ecg", tint: Theme.hr)
+                    OCSectionHeader(String(localized: "All-Day Vitals"), systemImage: "waveform.path.ecg", tint: Theme.hr)
                     AllDayVitalsSection(points: data.points, tempUnitRaw: tempUnitRaw)
-                    OCSectionHeader("Recent Readings", systemImage: "list.bullet.rectangle", tint: .secondary)
+                    OCSectionHeader(String(localized: "Recent Readings"), systemImage: "list.bullet.rectangle", tint: .secondary)
                     RecentReadingsSection(rows: data.recentRows)
                 }
             }
@@ -67,8 +67,8 @@ struct TrendsView: View {
             p.dayHRAvg.flatMap { hr in hr > TrendsEngine.minValidHR ? (p.date, hr) : nil }
         }
         if hrPts.count >= 2, let last = hrPts.last {
-            HeroCard(title: "All-Day Heart Rate", systemImage: "heart.fill", tint: Theme.hr,
-                     points: hrPts, value: "\(Int(last.1.rounded()))", unit: "bpm avg",
+            HeroCard(title: String(localized: "All-Day Heart Rate"), systemImage: "heart.fill", tint: Theme.hr,
+                     points: hrPts, value: "\(Int(last.1.rounded()))", unit: String(localized: "bpm avg"),
                      metricUnit: "bpm", metricDecimals: 0)
         }
     }
@@ -90,8 +90,7 @@ struct TrendsView: View {
     private var availableMetricsNote: some View {
         HStack(spacing: 6) {
             Image(systemName: "info.circle").foregroundStyle(.secondary)
-            Text("All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for "
-                 + "a time-of-day breakdown.")
+            Text("All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for a time-of-day breakdown.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

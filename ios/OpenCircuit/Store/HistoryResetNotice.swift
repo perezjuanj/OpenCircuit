@@ -23,7 +23,7 @@ struct HistoryResetNotice: Equatable {
     /// When the wipe ran (#243). Absent on a flag raised before #243.
     static let dateKey = "localHistoryResetAt"
 
-    static let title = "Local history was reset"
+    static let title = String(localized: "Local history was reset")
 
     /// Raise the flag and stamp its date. Called only by `wipeAndRecoverForeground`. The date is
     /// written first, so a reader never sees a fresh flag paired with no date.
@@ -54,13 +54,10 @@ struct HistoryResetNotice: Equatable {
     func message(dateText: (Date) -> String = { $0.formatted(date: .abbreviated, time: .shortened) }) -> String {
         let when: String
         if let resetAt {
-            when = "On \(dateText(resetAt)), OpenCircuit"
+            when = String(localized: "On \(dateText(resetAt)), OpenCircuit")
         } else {
-            when = "At some point before this version (the date was not recorded), OpenCircuit"
+            when = String(localized: "At some point before this version (the date was not recorded), OpenCircuit")
         }
-        return when + " could not open the data it keeps on this phone and had to rebuild it. "
-            + "A rebuild is meant to keep your sleep summaries, daily step totals and logged "
-            + "entries, but the detailed readings stored only on this phone were removed. "
-            + "Anything already saved to Apple Health is still there."
+        return when + String(localized: " could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there.")
     }
 }

@@ -225,8 +225,7 @@ enum SleepFocusDetection {
         }
         let t = SleepFocusFinalization.persisted(defaults: defaults)
         let source = t == nil ? "" : " (\(SleepFocusFinalization.persistedSource(defaults: defaults).rawValue))"
-        return "Sleep Focus: last read \(defaults.string(forKey: lastShapeKey) ?? "none"); seen on \(age(seenActive(defaults: defaults)));"
-            + " Focus end \(age(t))\(source)"
+        return "Sleep Focus: last read \(defaults.string(forKey: lastShapeKey) ?? "none"); seen on \(age(seenActive(defaults: defaults))); Focus end \(age(t))\(source)"
     }
 }
 

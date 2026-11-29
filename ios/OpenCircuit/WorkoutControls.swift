@@ -29,7 +29,7 @@ struct HoldToEndButton: View {
         // The fill lives in `.background` so it never takes part in layout: a `GeometryReader` as a
         // ZStack child is greedy and stretched this button far taller than the Pause button beside it.
         // The label alone sets the height, matching a `.bordered` `.controlSize(.large)` button.
-        Label(hint ? "Hold to end" : title, systemImage: "stop.fill")
+        Label(hint ? String(localized: "Hold to end") : title, systemImage: "stop.fill")
             .font(.headline)
             .foregroundStyle(progress > 0.5 ? Color.white : Color.red)
             .frame(maxWidth: .infinity, minHeight: 50)

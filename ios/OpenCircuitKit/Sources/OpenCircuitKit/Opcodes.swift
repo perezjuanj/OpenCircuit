@@ -203,7 +203,7 @@ public enum Transport {
 
     /// Advertised-name prefixes to match while scanning. Observed name is
     /// "RingConn Gen2-<MAC suffix>" (🟢); kept broad for older variants.
-    public static let namePrefixes = ["RingConn", "Ring"]
+    public static let namePrefixes = ["RingConn", "Ring"]   // i18n: machine (advertised-name prefix)
 
     public static func matchesRingName(_ name: String) -> Bool {
         namePrefixes.contains { name.hasPrefix($0) }

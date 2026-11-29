@@ -206,7 +206,7 @@ private struct NightDetail: View {
             .monospacedDigit()
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(night.asleepMin / 60) hours \(night.asleepMin % 60) minutes asleep"
-                                + (night.sleepScore > 0 ? ", sleep score \(night.sleepScore)" : ""))
+                                + (night.sleepScore > 0 ? String(localized: ", sleep score \(String(night.sleepScore))") : ""))
         }
         .ocCardSurface()
     }
@@ -216,13 +216,13 @@ private struct NightDetail: View {
     private var title: String {
         let f = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
         if hasClock { return night.inBedStart.formatted(f) + " → " + night.inBedEnd.formatted(f) }
-        return "Night to " + night.night.formatted(f)
+        return String(localized: "Night to ") + night.night.formatted(f)
     }
 
     private var totals: some View {
         let rows: [(String, Int, Color)] = [
-            ("Deep", night.deepMin, .indigo), ("Light", night.lightMin, .teal),
-            ("REM", night.remMin, .purple), ("Awake", night.awakeMin, .orange),
+            (String(localized: "Deep"), night.deepMin, .indigo), (String(localized: "Light"), night.lightMin, .teal),
+            (String(localized: "REM"), night.remMin, .purple), (String(localized: "Awake"), night.awakeMin, .orange),
         ]
         let total = max(rows.reduce(0) { $0 + $1.1 }, 1)
         return VStack(spacing: 6) {

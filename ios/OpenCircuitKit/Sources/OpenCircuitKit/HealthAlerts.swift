@@ -835,15 +835,16 @@ public enum HeadacheSignsNotifications {
     /// our vocabulary, not the user's, and a notification is the worst place to teach it.
     public static func plainName(_ feature: HeadacheSignals.Feature) -> String {
         switch feature {
-        case .sleepEfficiencyDrop:    return "sleep efficiency"
-        case .arousalLetdown:         return "daytime heart rate"
-        case .hrvDeviation:           return "heart rate variability"
-        case .restingHRDeviation:     return "resting heart rate"
-        case .sleepFragmentation:     return "time awake in bed"
-        case .sleepDurationDeviation: return "sleep duration"
-        case .scheduleShift:          return "bedtime"
-        case .skinTempDeviation:      return "skin temperature"
-        case .perimenstrual:          return "cycle phase"
+        case .sleepEfficiencyDrop:    return String(localized: "sleep efficiency", bundle: .module)
+        case .arousalLetdown:         return String(localized: "daytime heart rate", bundle: .module)
+        case .hrvDeviation:           return String(localized: "heart rate variability", bundle: .module)
+        case .restingHRDeviation:     return String(localized: "resting heart rate", bundle: .module)
+        case .sleepFragmentation:     return String(localized: "time awake in bed", bundle: .module)
+        case .sleepDurationDeviation: return String(localized: "sleep duration", bundle: .module)
+        case .scheduleShift:          return String(localized: "bedtime", bundle: .module,
+                                                            comment: "A headache signal's name, lower-case, inserted into 'X drifted furthest from your usual range'")
+        case .skinTempDeviation:      return String(localized: "skin temperature", bundle: .module)
+        case .perimenstrual:          return String(localized: "cycle phase", bundle: .module)
         }
     }
 
@@ -883,10 +884,10 @@ public enum HeadacheSignsNotifications {
     /// signal is nightly without re-encoding the answer — a second copy of the string is how the
     /// title and the body drift apart, which is the exact defect this pair of functions exists to
     /// prevent.
-    static let nightlyPhrase = "last night"
+    static let nightlyPhrase = String(localized: "last night", bundle: .module)
 
     public static func timeframe(_ feature: HeadacheSignals.Feature) -> String {
-        feature == .arousalLetdown ? "over the past two days" : nightlyPhrase
+        feature == .arousalLetdown ? String(localized: "over the past two days", bundle: .module) : nightlyPhrase
     }
 
     /// The notification copy. A MEASUREMENT, never a forecast — see the type comment.
@@ -900,7 +901,7 @@ public enum HeadacheSignsNotifications {
     /// no percentage, no probability, no "risk"/"warning"/"likely"/"predict"/"will"; and by
     /// `testTheTimeframeFollowsTheNamedSignals` for the daytime term.
     public static func copy(topSignals: [HeadacheSignals.Feature]) -> (title: String, body: String) {
-        let drifted = " drifted furthest from your usual range"
+        let drifted = String(localized: " drifted furthest from your usual range", bundle: .module)
         let subject: String
         switch topSignals.count {
         case 0:
@@ -908,7 +909,7 @@ public enum HeadacheSignsNotifications {
             // miss). Still true, still a measurement — just less specific. Naming a feature we
             // cannot actually evidence would be the one thing worse than being vague. Nothing
             // daytime can be named here, so the nightly phrase is the correct one.
-            subject = "Several of your overnight signals" + drifted + " last night"
+            subject = String(localized: "Several of your overnight signals", bundle: .module) + drifted + String(localized: " last night", bundle: .module)
         case 1:
             subject = sentenceCased(plainName(topSignals[0])) + drifted
                 + " " + timeframe(topSignals[0])
@@ -926,12 +927,12 @@ public enum HeadacheSignsNotifications {
         // it. Reachable, if uncommon: gate 4 requires a nightly anchor to be PRESENT, not to
         // CONTRIBUTE, so a day can score entirely on the daytime term.
         let allDaytime = !topSignals.isEmpty && topSignals.allSatisfy { timeframe($0) != nightlyPhrase }
-        let title = allDaytime ? "Your recent signals stood out" : "Last night was unusual for you"
+        let title = allDaytime ? String(localized: "Your recent signals stood out", bundle: .module) : String(localized: "Last night was unusual for you", bundle: .module)
         // Tail kept short (was "That is what we measured — it is not a forecast."): the longest
         // mixed-timeframe pair plus the disclaimer wrapped past the expanded-notification budget
         // `NotificationBudget` sets (`AllNotificationsFitTests`). Same claim.
         return (title,
-                subject + " (estimate). A measurement, not a forecast.")
+                subject + String(localized: " (estimate). A measurement, not a forecast.", bundle: .module))
     }
 
     private static func sentenceCased(_ s: String) -> String {

@@ -68,19 +68,19 @@ enum HelioSettingsCopy {
 
     static func label(_ setting: ZeppSetting) -> String {
         switch setting {
-        case .heartRateMonitoring: return "All-day heart rate"
-        case .activeHeartRateMonitoring: return "Active heart-rate monitoring"
-        case .highAccuracySleep: return "High-accuracy sleep"
-        case .sleepBreathingQuality: return "Sleep breathing quality"
-        case .stressMonitoring: return "Stress monitoring"
-        case .allDaySpO2: return "All-day SpO₂"
-        case .highHeartRateAlert: return "High heart rate"
-        case .lowHeartRateAlert: return "Low heart rate"
-        case .relaxReminder: return "Relax reminder"
-        case .lowSpO2Alert: return "Low SpO₂"
-        case .workoutDetectionAlert: return "Alert when a workout is detected"
-        case .workoutDetectionSensitivity: return "Detection sensitivity"
-        case .heartRateBroadcast: return "Heart Rate Broadcast"
+        case .heartRateMonitoring: return String(localized: "All-day heart rate")
+        case .activeHeartRateMonitoring: return String(localized: "Active heart-rate monitoring")
+        case .highAccuracySleep: return String(localized: "High-accuracy sleep")
+        case .sleepBreathingQuality: return String(localized: "Sleep breathing quality")
+        case .stressMonitoring: return String(localized: "Stress monitoring")
+        case .allDaySpO2: return String(localized: "All-day SpO₂")
+        case .highHeartRateAlert: return String(localized: "High heart rate")
+        case .lowHeartRateAlert: return String(localized: "Low heart rate")
+        case .relaxReminder: return String(localized: "Relax reminder")
+        case .lowSpO2Alert: return String(localized: "Low SpO₂")
+        case .workoutDetectionAlert: return String(localized: "Alert when a workout is detected")
+        case .workoutDetectionSensitivity: return String(localized: "Detection sensitivity")
+        case .heartRateBroadcast: return String(localized: "Heart Rate Broadcast")
         }
     }
 
@@ -88,31 +88,29 @@ enum HelioSettingsCopy {
     static func explanation(_ setting: ZeppSetting) -> String {
         switch setting {
         case .heartRateMonitoring:
-            return "How often the strap measures your heart rate. Heart rate, resting heart rate and HRV history come from these readings. "
-                + "More frequent readings use more battery; Smart lets the strap decide."
+            return String(localized: "How often the strap measures your heart rate. Heart rate, resting heart rate and HRV history come from these readings. More frequent readings use more battery; Smart lets the strap decide.")
         case .activeHeartRateMonitoring:
-            return "Measures heart rate more often while you're active. It doesn't decide whether heart rate is recorded: "
-                + "the strap records it either way. Uses more battery during activity."
+            return String(localized: "Measures heart rate more often while you're active. It doesn't decide whether heart rate is recorded: the strap records it either way. Uses more battery during activity.")
         case .highAccuracySleep:
-            return "Uses heart rate to track your sleep in more detail. Uses more battery overnight."
+            return String(localized: "Uses heart rate to track your sleep in more detail. Uses more battery overnight.")
         case .sleepBreathingQuality:
-            return "Measures blood oxygen while you sleep. Running the sensor overnight uses more battery."
+            return String(localized: "Measures blood oxygen while you sleep. Running the sensor overnight uses more battery.")
         case .stressMonitoring:
-            return "Estimates stress through the day from extra heart-rate readings, which use more battery. The relax reminder needs it on."
+            return String(localized: "Estimates stress through the day from extra heart-rate readings, which use more battery. The relax reminder needs it on.")
         case .allDaySpO2:
-            return "Measures blood oxygen through the day. Running the sensor uses more battery. The low SpO₂ alert needs it on."
+            return String(localized: "Measures blood oxygen through the day. Running the sensor uses more battery. The low SpO₂ alert needs it on.")
         case .highHeartRateAlert:
-            return "Buzzes when your heart rate stays above this for 10 minutes in a row while you're at rest. Never during sleep."
+            return String(localized: "Buzzes when your heart rate stays above this for 10 minutes in a row while you're at rest. Never during sleep.")
         case .lowHeartRateAlert:
-            return "Buzzes when your heart rate stays below this for 10 minutes in a row while you're at rest. Never during sleep."
+            return String(localized: "Buzzes when your heart rate stays below this for 10 minutes in a row while you're at rest. Never during sleep.")
         case .relaxReminder:
-            return "Buzzes when your stress stays high for 10 minutes in a row while you're at rest. Never during sleep."
+            return String(localized: "Buzzes when your stress stays high for 10 minutes in a row while you're at rest. Never during sleep.")
         case .lowSpO2Alert:
-            return "Buzzes when your blood oxygen stays below this for 10 minutes in a row. Never during sleep."
+            return String(localized: "Buzzes when your blood oxygen stays below this for 10 minutes in a row. Never during sleep.")
         case .workoutDetectionAlert:
-            return "Lets you know when the strap detects a workout. On the strap this is probably a buzz; that isn't confirmed yet."
+            return String(localized: "Lets you know when the strap detects a workout. On the strap this is probably a buzz; that isn't confirmed yet.")
         case .workoutDetectionSensitivity:
-            return "Higher notices a workout sooner; lower waits longer."
+            return String(localized: "Higher notices a workout sooner; lower waits longer.")
         case .heartRateBroadcast:
             // Its section footer says it (`broadcastFooter`): no second caption under the switch.
             return ""
@@ -124,11 +122,11 @@ enum HelioSettingsCopy {
         let off = value == .bool(false) || value == .byte(0)
         guard off else { return nil }
         switch setting {
-        case .heartRateMonitoring: return "Off: heart rate, resting heart rate and HRV history may be missing."
-        case .highAccuracySleep: return "Off: sleep stages may be missing."
-        case .sleepBreathingQuality: return "Off: sleep SpO₂ and sleep respiratory rate may be missing."
-        case .stressMonitoring: return "Off: stress will be empty."
-        case .allDaySpO2: return "Off: automatic SpO₂ readings will be empty."
+        case .heartRateMonitoring: return String(localized: "Off: heart rate, resting heart rate and HRV history may be missing.")
+        case .highAccuracySleep: return String(localized: "Off: sleep stages may be missing.")
+        case .sleepBreathingQuality: return String(localized: "Off: sleep SpO₂ and sleep respiratory rate may be missing.")
+        case .stressMonitoring: return String(localized: "Off: stress will be empty.")
+        case .allDaySpO2: return String(localized: "Off: automatic SpO₂ readings will be empty.")
         default: return nil
         }
     }
@@ -136,23 +134,23 @@ enum HelioSettingsCopy {
     /// One value as the strap means it.
     static func value(_ value: ZeppConfigValue, for setting: ZeppSetting) -> String {
         switch (setting, value) {
-        case (_, .bool(let on)): return on ? "On" : "Off"
-        case (.workoutDetectionSensitivity, .byte(0)): return "High"
-        case (.workoutDetectionSensitivity, .byte(1)): return "Standard"
-        case (.workoutDetectionSensitivity, .byte(2)): return "Low"
-        case (.workoutDetectionSensitivity, .byte(let n)): return "Level \(n)"
-        case (_, .byte(0)): return "Off"
+        case (_, .bool(let on)): return on ? String(localized: "On") : String(localized: "Off")
+        case (.workoutDetectionSensitivity, .byte(0)): return String(localized: "High")
+        case (.workoutDetectionSensitivity, .byte(1)): return String(localized: "Standard")
+        case (.workoutDetectionSensitivity, .byte(2)): return String(localized: "Low")
+        case (.workoutDetectionSensitivity, .byte(let n)): return String(localized: "Level \(String(describing: n))")
+        case (_, .byte(0)): return String(localized: "Off")
         // §17.9: ff smart, fe continuous, 01–78 every N minutes.
-        case (.heartRateMonitoring, .byte(0xff)): return "Smart"
-        case (.heartRateMonitoring, .byte(0xfe)): return "Continuous"
-        case (.heartRateMonitoring, .byte(1)): return "Every minute"
-        case (.heartRateMonitoring, .byte(let n)) where n <= 0x78: return "Every \(n) min"
+        case (.heartRateMonitoring, .byte(0xff)): return String(localized: "Smart")
+        case (.heartRateMonitoring, .byte(0xfe)): return String(localized: "Continuous")
+        case (.heartRateMonitoring, .byte(1)): return String(localized: "Every minute")
+        case (.heartRateMonitoring, .byte(let n)) where n <= 0x78: return String(localized: "Every \(String(describing: n)) min")
         // Outside §17.9's defined set: don't guess a meaning (review-240 N4).
-        case (.heartRateMonitoring, .byte(let n)): return String(format: "Unknown (0x%02x)", n)
-        case (.highHeartRateAlert, .byte(let n)): return "Above \(n) bpm"
-        case (.lowHeartRateAlert, .byte(let n)): return "Below \(n) bpm"
-        case (.lowSpO2Alert, .byte(let n)): return "Below \(n) %"
-        default: return "Not reported"
+        case (.heartRateMonitoring, .byte(let n)): return String(format: String(localized: "Unknown (0x%02x)"), n)
+        case (.highHeartRateAlert, .byte(let n)): return String(localized: "Above \(String(describing: n)) bpm")
+        case (.lowHeartRateAlert, .byte(let n)): return String(localized: "Below \(String(describing: n)) bpm")
+        case (.lowSpO2Alert, .byte(let n)): return String(localized: "Below \(String(describing: n)) %")
+        default: return String(localized: "Not reported")
         }
     }
 
@@ -162,9 +160,9 @@ enum HelioSettingsCopy {
                               availability: ZeppSettingsSnapshot.Availability) -> String {
         let shown = Self.value(value, for: setting)
         switch availability {
-        case .needs(.heartRateMonitoring): return shown + " (inactive: needs all-day heart rate on)"
-        case .needs(let parent): return shown + " (inactive: needs \(label(parent).lowercasedFirst) on)"
-        case .readOnly: return shown + " (read-only)"
+        case .needs(.heartRateMonitoring): return shown + String(localized: " (inactive: needs all-day heart rate on)")
+        case .needs(let parent): return shown + String(localized: " (inactive: needs \(label(parent).lowercasedFirst) on)")
+        case .readOnly: return shown + String(localized: " (read-only)")
         default: return shown
         }
     }
@@ -172,51 +170,47 @@ enum HelioSettingsCopy {
     /// The dependent control's one-line reason (§17.7).
     static func needs(_ parent: ZeppSetting) -> String {
         switch parent {
-        case .heartRateMonitoring: return "Needs all-day heart rate set to anything but Off, in Measurement."
-        default: return "Needs \(label(parent).lowercasedFirst) on. Turn it on in Measurement."
+        case .heartRateMonitoring: return String(localized: "Needs all-day heart rate set to anything but Off, in Measurement.")
+        default: return String(localized: "Needs \(label(parent).lowercasedFirst) on. Turn it on in Measurement.")
         }
     }
 
-    static let readOnly = "Read-only: the strap's version of these settings isn't one OpenCircuit knows."
+    static let readOnly = String(localized: "Read-only: the strap's version of these settings isn't one OpenCircuit knows.")
 
     /// Why the settings can't be changed right now; nil when they can.
     static func blockedReason(status: HelioStatus, canChange: Bool, offered: Bool?) -> String? {
         switch status.kind {
         case .ready, .syncing:
             if canChange { return nil }
-            if offered == false { return "The strap didn't offer these settings on this connection." }
+            if offered == false { return String(localized: "The strap didn't offer these settings on this connection.") }
             return status.kind == .syncing
-                ? "Syncing history. Settings can be changed when the sync finishes."
-                : "The strap isn't ready for changes yet."
+                ? String(localized: "Syncing history. Settings can be changed when the sync finishes.")
+                : String(localized: "The strap isn't ready for changes yet.")
         case .notSetUp, .keyNeeded:
-            return "Add the strap's key to change its settings."
+            return String(localized: "Add the strap's key to change its settings.")
         case .keyRejected:
-            return "The strap refused the saved key, so its settings can't be changed. Replace the key first."
+            return String(localized: "The strap refused the saved key, so its settings can't be changed. Replace the key first.")
         case .strapBusy:
-            return "Another phone or app seems to hold the strap, so its settings can't be changed. " + HelioStatus.zeppBluetoothCopy
+            return String(localized: "Another phone or app seems to hold the strap, so its settings can't be changed. ") + HelioStatus.zeppBluetoothCopy
         case .bluetoothOff, .bluetoothDenied:
             return status.title + ". " + (status.detail ?? "")
         case .unsupported:
-            return "This strap doesn't offer its settings over Bluetooth."
+            return String(localized: "This strap doesn't offer its settings over Bluetooth.")
         case .authenticating, .settingUp:
-            return "Getting ready. Settings can be changed once the strap is connected."
+            return String(localized: "Getting ready. Settings can be changed once the strap is connected.")
         case .searching, .notFound, .connecting, .disconnected:
-            return "Connect the strap to change its settings."
+            return String(localized: "Connect the strap to change its settings.")
         }
     }
 
     /// §20.1: no message tells the phone when the strap buzzes.
-    static let alertsHeader = "Your strap buzzes on its own when one of these triggers, even when your phone isn't nearby. "
-        + "OpenCircuit isn't notified when it buzzes, and these are separate from OpenCircuit's own notifications."
+    static let alertsHeader = String(localized: "Your strap buzzes on its own when one of these triggers, even when your phone isn't nearby. OpenCircuit isn't notified when it buzzes, and these are separate from OpenCircuit's own notifications.")
     /// §19; decision 91 (#226) superseded decision 34: the strap's own records are imported for review.
-    static let workoutHeader = "The strap can notice a workout from your heart rate and record it by itself. "
-        + "Amazfit says workout detection greatly reduces battery life. "
-        + "OpenCircuit picks up these workouts when it syncs and asks you to review each one before it's saved to Apple Health."
-    static let workoutSwitchNote = "Turning detection itself on or off isn't here yet: which strap setting does that hasn't been identified."
-    static let savedOnStrap = "Saved on the strap itself. OpenCircuit changes a setting only when you do."
+    static let workoutHeader = String(localized: "The strap can notice a workout from your heart rate and record it by itself. Amazfit says workout detection greatly reduces battery life. OpenCircuit picks up these workouts when it syncs and asks you to review each one before it's saved to Apple Health.")
+    static let workoutSwitchNote = String(localized: "Turning detection itself on or off isn't here yet: which strap setting does that hasn't been identified.")
+    static let savedOnStrap = String(localized: "Saved on the strap itself. OpenCircuit changes a setting only when you do.")
     /// 89g, verbatim.
-    static let broadcastFooter = "Lets gym equipment, other apps and devices read your heart rate from the strap. "
-        + "Turning it on can use a little more battery."
+    static let broadcastFooter = String(localized: "Lets gym equipment, other apps and devices read your heart rate from the strap. Turning it on can use a little more battery.")
 }
 
 private extension String {

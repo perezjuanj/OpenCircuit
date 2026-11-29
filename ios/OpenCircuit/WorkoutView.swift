@@ -240,10 +240,10 @@ struct WorkoutView: View {
                 }
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                    statCell("Duration", formattedDuration(candidate.duration))
-                    statCell("Steps", candidate.steps > 0 ? "\(candidate.steps)" : "--")
-                    statCell("Avg HR", candidate.averageHeartRate.map { "\(Int($0.rounded())) bpm" } ?? "--")
-                    statCell("Max HR", candidate.maximumHeartRate.map { "\($0) bpm" } ?? "--")
+                    statCell(String(localized: "Duration"), formattedDuration(candidate.duration))
+                    statCell(String(localized: "Steps"), candidate.steps > 0 ? "\(candidate.steps)" : "--")
+                    statCell(String(localized: "Avg HR"), candidate.averageHeartRate.map { String(localized: "\(String(Int($0.rounded()))) bpm") } ?? "--")
+                    statCell(String(localized: "Max HR"), candidate.maximumHeartRate.map { String(localized: "\(String($0)) bpm") } ?? "--")
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -303,9 +303,9 @@ struct WorkoutView: View {
 
     private func candidateTitle(_ candidate: AutomaticWorkoutDetector.Candidate) -> String {
         switch candidate.suggestedKind {
-        case .walking: return "Possible Walk"
-        case .running: return "Possible Run"
-        case nil: return "Possible Workout"
+        case .walking: return String(localized: "Possible Walk")
+        case .running: return String(localized: "Possible Run")
+        case nil: return String(localized: "Possible Workout")
         }
     }
 
@@ -328,7 +328,7 @@ struct WorkoutView: View {
                     .contentTransition(.numericText())
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .foregroundStyle(manager.isPaused ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-                Text(manager.isPaused ? "PAUSED" : manager.selectedSport.displayName.uppercased())
+                Text(manager.isPaused ? String(localized: "PAUSED") : manager.selectedSport.displayName.uppercased())
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(manager.isPaused ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
             }
@@ -446,14 +446,14 @@ struct WorkoutView: View {
                 Button {
                     if manager.isPaused { manager.resume() } else { confirmPause = true }
                 } label: {
-                    Label(manager.isPaused ? "Resume" : "Pause",
+                    Label(manager.isPaused ? String(localized: "Resume") : String(localized: "Pause"),
                           systemImage: manager.isPaused ? "play.fill" : "pause.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .disabled(manager.recordingState != .active)
-                HoldToEndButton(title: "End") { confirmEnd = true }
+                HoldToEndButton(title: String(localized: "End")) { confirmEnd = true }
             }
             .padding()
             .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
@@ -489,25 +489,25 @@ struct WorkoutView: View {
 
                 // Stats grid
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                    statCell("Duration", formattedDuration(manager.finishedActiveSeconds ?? summary.durationSeconds))
+                    statCell(String(localized: "Duration"), formattedDuration(manager.finishedActiveSeconds ?? summary.durationSeconds))
                     if let avg = summary.avgHR {
-                        statCell("Avg HR", "\(avg) bpm")
+                        statCell(String(localized: "Avg HR"), String(localized: "\(String(avg)) bpm"))
                     } else {
-                        statCell("Avg HR", "--")
+                        statCell(String(localized: "Avg HR"), "--")
                     }
                     if let max = summary.maxHR {
-                        statCell("Max HR", "\(max) bpm")
+                        statCell(String(localized: "Max HR"), String(localized: "\(String(max)) bpm"))
                     } else {
-                        statCell("Max HR", "--")
+                        statCell(String(localized: "Max HR"), "--")
                     }
                     if let kcal = summary.estimatedActiveKcal {
-                        statCell("Active Cal (est.)", "\(Int(kcal.rounded())) kcal")
+                        statCell(String(localized: "Active Cal (est.)"), String(localized: "\(String(Int(kcal.rounded()))) kcal"))
                     } else {
-                        statCell("Active Cal (est.)", "--")
+                        statCell(String(localized: "Active Cal (est.)"), "--")
                     }
-                    statCell("HR Readings", "\(summary.hrSampleCount)")
+                    statCell(String(localized: "HR Readings"), "\(summary.hrSampleCount)")
                     if let dist = summary.distanceMeters {
-                        statCell("Distance", UnitsFormatter.distance(dist, unit: distanceUnit, fractionDigits: 2))
+                        statCell(String(localized: "Distance"), UnitsFormatter.distance(dist, unit: distanceUnit, fractionDigits: 2))
                     }
                 }
                 .padding(.horizontal)
@@ -548,7 +548,7 @@ struct WorkoutView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if summary.hrSampleCount < 30 {
                         noteRow(icon: "exclamationmark.triangle", color: .orange,
-                                text: "Few HR readings captured (\(summary.hrSampleCount)). Live heart rate is best-effort — the ring may have missed updates.")
+                                text: String(localized: "Few HR readings captured (\(String(summary.hrSampleCount))). Live heart rate is best-effort — the ring may have missed updates."))
                     }
                     if summary.estimatedActiveKcal != nil {
                         // Label the ACTUAL source: an HR-based energy estimate when HR was captured,
@@ -556,26 +556,26 @@ struct WorkoutView: View {
                         // distance x body mass).
                         noteRow(icon: "info.circle", color: .secondary,
                                 text: summary.hrSampleCount > 0
-                                    ? "Active calories are an ESTIMATE (from your heart rate, duration, age and body mass — not ring sensor data)."
-                                    : "Active calories are an ESTIMATE (from GPS distance x body mass — HR didn't lock; not ring sensor data).")
+                                    ? String(localized: "Active calories are an ESTIMATE (from your heart rate, duration, age and body mass — not ring sensor data).")
+                                    : String(localized: "Active calories are an ESTIMATE (from GPS distance x body mass — HR didn't lock; not ring sensor data)."))
                     }
                     if summary.hasRoute {
                         noteRow(icon: "location.fill", color: .blue,
-                                text: "GPS route captured and saved to Apple Health.")
+                                text: String(localized: "GPS route captured and saved to Apple Health."))
                     } else if summary.sport.isOutdoor {
                         noteRow(icon: "location.slash", color: .secondary,
-                                text: "No GPS route — location access is off for OpenCircuit.")
+                                text: String(localized: "No GPS route — location access is off for OpenCircuit."))
                     }
                     if manager.indoorRun?.savePending == true {
                         // 84j: an indoor run or walk waits for its distance prompt (the note is in its section).
                         noteRow(icon: "clock", color: .secondary,
-                                text: "Not in Apple Health yet: waiting for the treadmill distance.")
+                                text: String(localized: "Not in Apple Health yet: waiting for the treadmill distance."))
                     } else if manager.indoorRun?.workoutSaved == false {
                         noteRow(icon: "exclamationmark.triangle", color: .orange,
-                                text: "Apple Health didn't accept this workout, so it isn't in Health.")
+                                text: String(localized: "Apple Health didn't accept this workout, so it isn't in Health."))
                     } else {
                         noteRow(icon: "checkmark.circle", color: .green,
-                                text: "Workout saved to Apple Health.")
+                                text: String(localized: "Workout saved to Apple Health."))
                     }
                 }
                 .padding(.horizontal)
@@ -597,20 +597,20 @@ struct WorkoutView: View {
         let h = t / 3600
         let m = (t % 3600) / 60
         let s = t % 60
-        if h > 0 { return String(format: "%d:%02d:%02d", h, m, s) }
-        return String(format: "%02d:%02d", m, s)
+        if h > 0 { return OnScreenFormat.string(format: "%d:%02d:%02d", h, m, s) }
+        return OnScreenFormat.string(format: "%02d:%02d", m, s)
     }
 
     private var distanceText: String {
         let v = distanceUnit.convert(fromMeters: manager.distanceMeters ?? 0)
-        return String(format: "%.2f", v)
+        return OnScreenFormat.string(format: "%.2f", v)
     }
 
     private func formattedDuration(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600; let m = (t % 3600) / 60; let s = t % 60
-        if h > 0 { return String(format: "%dh %02dm", h, m) }
-        return String(format: "%dm %02ds", m, s)
+        if h > 0 { return OnScreenFormat.string(format: String(localized: "%dh %02dm"), h, m) }
+        return OnScreenFormat.string(format: String(localized: "%dm %02ds"), m, s)
     }
 
     private func summarySubtitle(_ s: WorkoutSummary) -> String {
@@ -727,7 +727,7 @@ struct ZoneBarRow: View {   // also the strap's zones (StrapWorkoutView, #227)
                 .replacingOccurrences(of: " bpm", with: " beats per minute"))
         }
         let t = Int(seconds)
-        parts.append(t == 0 ? "no time" : t < 60 ? "\(t) seconds" : "\(t / 60) minutes \(t % 60) seconds")
+        parts.append(t == 0 ? String(localized: "no time") : t < 60 ? String(localized: "\(String(t)) seconds") : String(localized: "\(String(t / 60)) minutes \(String(t % 60)) seconds"))
         return parts.joined(separator: ", ")
     }
 
@@ -735,6 +735,6 @@ struct ZoneBarRow: View {   // also the strap's zones (StrapWorkoutView, #227)
         let t = Int(seconds)
         if t == 0 { return "  0:00" }
         let m = t / 60; let s = t % 60
-        return String(format: "%2d:%02d", m, s)
+        return OnScreenFormat.string(format: "%2d:%02d", m, s)
     }
 }

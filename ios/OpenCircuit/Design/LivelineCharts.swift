@@ -34,7 +34,7 @@ struct LiveVitalsChart: View {
     /// Suffix appended to the formatted value (e.g. "bpm", "%").
     var unit: String = ""
     /// Shown centered when there are no points yet (warm-up).
-    var emptyText: String = "Waiting for a reading…"
+    var emptyText: String = String(localized: "Waiting for a reading…")
     /// A bare sparkline for the Today strip: no badge, no big value, a thinner line.
     var compact = false
 

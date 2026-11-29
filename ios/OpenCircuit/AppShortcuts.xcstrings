@@ -1,0 +1,109 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Clear the wake alarm on my wearable with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Clear the wake alarm on my wearable with ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Export my ${applicationName} data" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Export my ${applicationName} data",
+              "Export my wearable data with ${applicationName}",
+              "Export health data from ${applicationName}",
+              "Export my ring data with ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Log a headache in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Log a headache in ${applicationName}",
+              "Log a headache with ${applicationName}",
+              "Record a headache in ${applicationName}",
+              "I have a headache, ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Log yesterday’s headache in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Log yesterday’s headache in ${applicationName}",
+              "Log a headache for yesterday in ${applicationName}",
+              "I had a headache yesterday, ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Set a wake alarm on my wearable with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Set a wake alarm on my wearable with ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Start a ${workoutType} workout in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Start a ${workoutType} workout in ${applicationName}",
+              "Start ${workoutType} in ${applicationName}",
+              "Start a workout in ${applicationName}",
+              "Start a workout with ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Vibrate my wearable with ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Vibrate my wearable with ${applicationName}",
+              "Buzz my wearable with ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

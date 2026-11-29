@@ -56,10 +56,12 @@ Health** — no cloud, no subscription.
 | `docs/SHORTCUTS.md` | **Shortcuts actions (#260, decision 52): Vibrate Wearable, Set / Clear Wake Alarm on Wearable.** `Wearable/WearableShortcuts.swift` reaches the strap (chosen AND saved, else nothing is created; a ready session as it is, else the standing connect for ≤ 15 s; never disconnects); the buzz returns only after its `06` went out. The wake alarm is ONE managed slot planned by the pure `StrapWakeAlarmPlanner` (`Helio/StrapWakeAlarm.swift`), persisted first and applied right after the next connection's setup alarm read; the record changes only on a confirming re-read. Never touches another slot. **RingConn Gen 3 (52g, untested on hardware)**: Vibrate via the saved ring's standing connect + the same 15 s wait for a ready, idle session (`Wearable/RingShortcutSupport.swift`); Set/Clear drive the app's own ring alarm (`RingAlarmController`, nothing on the ring), "Once" is an app-layer one-shot (`alarm.ring.oneShotOccurrence.v1`), Clear only while it matches `shortcuts.ringAlarm.v1` |
 | `docs/HANDOFF_MACOS_IOS.md` | **Pickup instructions for the iOS work on macOS** |
 | `docs/APP_STORE_SUBMISSION.md` | **App Store 1.0 submission: store-build state, ASC checklist, review notes, open guideline risks.** Developer tools, the BP calibration flow (and its HealthKit BP types) and the ring Debug card (7 taps on Profile's version line in Release; its activity-channel probe is Debug-only) are hidden so Release passes review; keep it that way. The indoor location keep-alive stays in Release by owner decision (§4 risk) |
+| `docs/LOCALIZATION.md` | **String catalogs (#397): how to add a string or a language, the command-line catalog refresh, and why `String(format:locale:)` and interpolated numbers in `String(localized:)` change English** |
 | `docs/ROADMAP.md` | Phases + risks |
 | `ios/` | Swift app (Phase 3+, not yet created) |
 
 ## Conventions
+- **Localization (#397):** new user-facing copy goes through the string catalog (`String(localized:)`, `bundle: .module` in the Kit; SwiftUI literals already do), and machine text (logs, exports, diagnostics, HealthKit metadata, identifiers, model prompts) stays English with `en_US_POSIX` formatting via `MachineFormat`. `docs/LOCALIZATION.md`; `python3 ios/scripts/i18n_audit.py` must pass.
 - Captures in `desktop/captures/` are gitignored — they hold real health data. Commit
   decoded *findings* only, never raw captures.
 - Tag every protocol claim 🟢 confirmed / 🟡 probable / 🔴 guess, with its source.

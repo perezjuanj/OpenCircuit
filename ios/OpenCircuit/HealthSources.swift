@@ -44,9 +44,7 @@ struct HealthSource: Identifiable {
 }
 
 enum HealthSources {
-    static let intro = "OpenCircuit works these numbers out on your phone from your wearable's readings. "
-        + "Each one is an estimate based on the published methods below, not a medical device or a diagnosis. "
-        + "Tap a source to read it."
+    static let intro = String(localized: "OpenCircuit works these numbers out on your phone from your wearable's readings. Each one is an estimate based on the published methods below, not a medical device or a diagnosis. Tap a source to read it.")
 
     // Shared citations.
     private static let fox = HealthCitation(
@@ -95,34 +93,23 @@ enum HealthSources {
     static let all: [HealthSource] = [
         // HeartRateZones.swift, MaxHeartRate, VO2MaxEstimate.swift
         HealthSource(
-            topic: .heartRate, title: "Maximum heart rate and heart-rate zones",
-            method: "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate "
-                + "Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve "
-                + "(maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the "
-                + "Tanaka formula (208 − 0.7 × age) or your highest recorded heart rate, whichever is higher.",
+            topic: .heartRate, title: String(localized: "Maximum heart rate and heart-rate zones"),
+            method: String(localized: "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve (maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the Tanaka formula (208 − 0.7 × age) or your highest recorded heart rate, whichever is higher."),
             citations: [fox, tanaka, karvonen, garber]),
         // RestingHR.swift
         HealthSource(
-            topic: .restingHR, title: "Resting heart rate",
-            method: "On a day your strap reports its own resting heart rate, that value is used. Otherwise it's "
-                + "worked out from your heart rate at rest: the average while you sleep, or the day's lowest "
-                + "sustained heart rate. A day without enough readings has no value.",
+            topic: .restingHR, title: String(localized: "Resting heart rate"),
+            method: String(localized: "On a day your strap reports its own resting heart rate, that value is used. Otherwise it's worked out from your heart rate at rest: the average while you sleep, or the day's lowest sustained heart rate. A day without enough readings has no value."),
             citations: [nanchen]),
         // HRV.swift, OvernightAverages.swift
         HealthSource(
-            topic: .hrv, title: "Heart rate variability (HRV)",
-            method: "Your wearable measures HRV as RMSSD, the variation between consecutive heartbeats. "
-                + "OpenCircuit shows the average of the readings taken while you slept, and compares it with "
-                + "your own recent nights rather than a population norm.",
+            topic: .hrv, title: String(localized: "Heart rate variability (HRV)"),
+            method: String(localized: "Your wearable measures HRV as RMSSD, the variation between consecutive heartbeats. OpenCircuit shows the average of the readings taken while you slept, and compares it with your own recent nights rather than a population norm."),
             citations: [shaffer, taskForce]),
         // SleepDetection.swift, SleepStaging.swift, NapDetection.swift
         HealthSource(
-            topic: .sleep, title: "Sleep, sleep stages and naps",
-            method: "With the RingConn ring, sleep is found from long still periods in the ring's motion "
-                + "readings, and stages (awake, light, deep, REM) are estimated from heart rate, HRV and "
-                + "movement in each 2.5-minute period, the approach consumer rings and wristbands use. The "
-                + "Helio Strap reports its own sleep and stages. Stages are approximate, not a sleep-lab "
-                + "result. Daytime still periods of 15 minutes or more count as naps.",
+            topic: .sleep, title: String(localized: "Sleep, sleep stages and naps"),
+            method: String(localized: "With the RingConn ring, sleep is found from long still periods in the ring's motion readings, and stages (awake, light, deep, REM) are estimated from heart rate, HRV and movement in each 2.5-minute period, the approach consumer rings and wristbands use. The Helio Strap reports its own sleep and stages. Stages are approximate, not a sleep-lab result. Daytime still periods of 15 minutes or more count as naps."),
             citations: [
                 HealthCitation(
                     "Ancoli-Israel S et al. (2003). The role of actigraphy in the study of sleep and circadian rhythms. Sleep 26(3):342–392.",
@@ -133,10 +120,8 @@ enum HealthSources {
             ]),
         // SleepScore.swift
         HealthSource(
-            topic: .sleepScore, title: "Sleep score",
-            method: "A 0–100 score from time asleep against your sleep goal (adults are advised 7–9 hours), the "
-                + "share of deep and REM sleep, sleep efficiency (time asleep out of time in bed), time awake, "
-                + "sleeping heart rate, and skin temperature against your usual. The weighting is OpenCircuit's own.",
+            topic: .sleepScore, title: String(localized: "Sleep score"),
+            method: String(localized: "A 0–100 score from time asleep against your sleep goal (adults are advised 7–9 hours), the share of deep and REM sleep, sleep efficiency (time asleep out of time in bed), time awake, sleeping heart rate, and skin temperature against your usual. The weighting is OpenCircuit's own."),
             citations: [
                 hirshkowitz, watson,
                 HealthCitation(
@@ -148,43 +133,23 @@ enum HealthSources {
             ]),
         // SleepNeed.swift (OpenCircuitKit), SleepNeedAdapter.swift
         HealthSource(
-            topic: .sleepNeed, title: "Sleep need, sleep debt and bedtime",
-            method: "Your sleep goal is the one you set (weekday or weekend, adults are advised 7–9 hours). "
-                + "A short night leaves a shortfall, and research finds that restricted sleep accumulates and "
-                + "takes several nights to repay, so OpenCircuit carries part of each shortfall into the next "
-                + "night over your last 14 recorded nights. Tonight's need is your goal plus that debt, "
-                + "less any naps since you last woke in the past 18 hours. The carry share (0.55), the 14-night "
-                + "window, the 10-minute floor, the 18-hour nap window and the limits on need (1 hour under to 2 hours over your goal) are "
-                + "OpenCircuit's own choices, not published figures. Bedtime is your wake time minus need "
-                + "and the time you usually take to fall asleep.",
+            topic: .sleepNeed, title: String(localized: "Sleep need, sleep debt and bedtime"),
+            method: String(localized: "Your sleep goal is the one you set (weekday or weekend, adults are advised 7–9 hours). A short night leaves a shortfall, and research finds that restricted sleep accumulates and takes several nights to repay, so OpenCircuit carries part of each shortfall into the next night over your last 14 recorded nights. Tonight's need is your goal plus that debt, less any naps since you last woke in the past 18 hours. The carry share (0.55), the 14-night window, the 10-minute floor, the 18-hour nap window and the limits on need (1 hour under to 2 hours over your goal) are OpenCircuit's own choices, not published figures. Bedtime is your wake time minus need and the time you usually take to fall asleep."),
             citations: [vanDongen, kitamura, hirshkowitz, watson]),
         // SleepStress.swift, WellnessBalance.swift, BaselineTrend.swift, VitalsBaseline.swift
         HealthSource(
-            topic: .readiness, title: "Overnight stress and recovery",
-            method: "Overnight stress is read from your sleeping HRV: lower HRV than usual reads as more "
-                + "stress. Recovery combines last night's sleep score with overnight stress and, when Vitals "
-                + "Status has a verdict for that same night, with your vitals against your own range. Vitals "
-                + "Status is OpenCircuit's own comparison of your resting heart rate, overnight SpO₂, overnight "
-                + "HRV and skin temperature with your recent range, described under \"Skin temperature, vitals "
-                + "status and fever signs\". Without a verdict, or with one from another night, Recovery uses "
-                + "the first two alone. Overnight HRV informs two of Recovery's inputs: overnight stress and "
-                + "Vitals Status. The weighting is OpenCircuit's own, "
-                + "and it is not a published or clinically validated score. The sources below cover sleep "
-                + "duration, HRV, resting heart rate and skin temperature.",
+            topic: .readiness, title: String(localized: "Overnight stress and recovery"),
+            method: String(localized: "Overnight stress is read from your sleeping HRV: lower HRV than usual reads as more stress. Recovery combines last night's sleep score with overnight stress and, when Vitals Status has a verdict for that same night, with your vitals against your own range. Vitals Status is OpenCircuit's own comparison of your resting heart rate, overnight SpO₂, overnight HRV and skin temperature with your recent range, described under \"Skin temperature, vitals status and fever signs\". Without a verdict, or with one from another night, Recovery uses the first two alone. Overnight HRV informs two of Recovery's inputs: overnight stress and Vitals Status. The weighting is OpenCircuit's own, and it is not a published or clinically validated score. The sources below cover sleep duration, HRV, resting heart rate and skin temperature."),
             citations: [shaffer, taskForce, hirshkowitz, nanchen, smarr]),
         // Strain.swift, DailyStrain.swift, TrainingLoad.swift
         HealthSource(
-            topic: .strain, title: "Strain and training load",
-            method: "Both use Edwards' training impulse (TRIMP): minutes in each heart-rate zone times the zone "
-                + "number (1 to 5). Training load is that sum for one workout. Strain sums it over the day "
-                + "using heart-rate-reserve zones and puts it on a 0–21 scale (OpenCircuit's own scaling).",
+            topic: .strain, title: String(localized: "Strain and training load"),
+            method: String(localized: "Both use Edwards' training impulse (TRIMP): minutes in each heart-rate zone times the zone number (1 to 5). Training load is that sum for one workout. Strain sums it over the day using heart-rate-reserve zones and puts it on a 0–21 scale (OpenCircuit's own scaling)."),
             citations: [borresen, karvonen, fox]),
         // Calories.swift, WorkoutSession.swift
         HealthSource(
-            topic: .calories, title: "Calories (resting and active energy)",
-            method: "Resting energy (BMR) uses the Mifflin-St Jeor equation with your height, weight, age and "
-                + "sex. Active energy uses the Keytel heart-rate equation for the time your heart rate is "
-                + "raised while you move, and counts steps when there is no raised heart rate.",
+            topic: .calories, title: String(localized: "Calories (resting and active energy)"),
+            method: String(localized: "Resting energy (BMR) uses the Mifflin-St Jeor equation with your height, weight, age and sex. Active energy uses the Keytel heart-rate equation for the time your heart rate is raised while you move, and counts steps when there is no raised heart rate."),
             citations: [
                 HealthCitation(
                     "Mifflin MD, St Jeor ST et al. (1990). A new predictive equation for resting energy expenditure in healthy individuals. American Journal of Clinical Nutrition 51(2):241–247.",
@@ -196,10 +161,8 @@ enum HealthSources {
             ]),
         // ExerciseMinutes.swift, ActivityScore.swift
         HealthSource(
-            topic: .activity, title: "Exercise minutes and activity score",
-            method: "Exercise minutes are minutes at or above half your estimated maximum heart rate while you "
-                + "are moving. The activity score is how much of your own step, exercise-minute and "
-                + "active-calorie goals you reached.",
+            topic: .activity, title: String(localized: "Exercise minutes and activity score"),
+            method: String(localized: "Exercise minutes are minutes at or above half your estimated maximum heart rate while you are moving. The activity score is how much of your own step, exercise-minute and active-calorie goals you reached."),
             citations: [
                 garber,
                 HealthCitation(
@@ -208,10 +171,8 @@ enum HealthSources {
             ]),
         // VO2MaxEstimate.swift, VO2MaxEstimate+Indoor.swift
         HealthSource(
-            topic: .vo2Max, title: "VO₂ max (estimate)",
-            method: "From a steady-paced run: the oxygen cost of your pace and slope (the American College of "
-                + "Sports Medicine running equation), extended to your maximum heart rate on the basis that "
-                + "the share of heart-rate reserve you use matches the share of VO₂ reserve.",
+            topic: .vo2Max, title: String(localized: "VO₂ max (estimate)"),
+            method: String(localized: "From a steady-paced run: the oxygen cost of your pace and slope (the American College of Sports Medicine running equation), extended to your maximum heart rate on the basis that the share of heart-rate reserve you use matches the share of VO₂ reserve."),
             citations: [
                 HealthCitation(
                     "Swain DP, Leutholtz BC (1997). Heart rate reserve is equivalent to %VO2 reserve, not to %VO2max. Medicine & Science in Sports & Exercise 29(3):410–414.",
@@ -220,9 +181,8 @@ enum HealthSources {
             ]),
         // HeartRateRecovery.swift
         HealthSource(
-            topic: .heartRateRecovery, title: "Heart rate recovery",
-            method: "How far your heart rate falls 1 and 2 minutes after a workout ends, from its peak during the "
-                + "workout. It is shown only when the workout reached zone 4.",
+            topic: .heartRateRecovery, title: String(localized: "Heart rate recovery"),
+            method: String(localized: "How far your heart rate falls 1 and 2 minutes after a workout ends, from its peak during the workout. It is shown only when the workout reached zone 4."),
             citations: [
                 HealthCitation(
                     "Cole CR et al. (1999). Heart-rate recovery immediately after exercise as a predictor of mortality. New England Journal of Medicine 341(18):1351–1357.",
@@ -230,19 +190,13 @@ enum HealthSources {
             ]),
         // SkinTempBaseline.swift, VitalsBaseline.swift
         HealthSource(
-            topic: .skinTemperature, title: "Skin temperature, vitals status and fever signs",
-            method: "Each night's sleeping skin temperature is compared with your average of the previous 30 "
-                + "nights; within 1 °C counts as usual. Vitals status compares each vital with your own recent "
-                + "range. Fever signs need both a skin-temperature rise of at least 1 °C and a resting heart "
-                + "rate at least 8 bpm above your 7-day average.",
+            topic: .skinTemperature, title: String(localized: "Skin temperature, vitals status and fever signs"),
+            method: String(localized: "Each night's sleeping skin temperature is compared with your average of the previous 30 nights; within 1 °C counts as usual. Vitals status compares each vital with your own recent range. Fever signs need both a skin-temperature rise of at least 1 °C and a resting heart rate at least 8 bpm above your 7-day average."),
             citations: [smarr, maijala]),
         // IllnessSignals.swift
         HealthSource(
-            topic: .illness, title: "Possible illness signs",
-            method: "Raised when at least two of skin temperature, sleeping heart rate, HRV and breathing rate "
-                + "move away from your usual (the median of up to 30 earlier nights). These are changes "
-                + "studies have seen early in common infections; alcohol, a late meal, a hot room or hard "
-                + "training can cause the same pattern.",
+            topic: .illness, title: String(localized: "Possible illness signs"),
+            method: String(localized: "Raised when at least two of skin temperature, sleeping heart rate, HRV and breathing rate move away from your usual (the median of up to 30 earlier nights). These are changes studies have seen early in common infections; alcohol, a late meal, a hot room or hard training can cause the same pattern."),
             citations: [
                 HealthCitation(
                     "Radin JM et al. (2020). Harnessing wearable device data to improve state-level real-time surveillance of influenza-like illness in the USA: a population-based study. The Lancet Digital Health 2(2):e85–e93.",
@@ -251,11 +205,8 @@ enum HealthSources {
             ]),
         // CyclePredictor.swift
         HealthSource(
-            topic: .cycle, title: "Cycle predictions",
-            method: "The next period is your average logged cycle length after your last period. Ovulation is "
-                + "estimated 14 days before it and the fertile window as the 5 days before ovulation. A "
-                + "skin-temperature rise of 0.2 °C or more for 2 nights can support the estimate but never "
-                + "moves it. Estimates only, not a contraception tool.",
+            topic: .cycle, title: String(localized: "Cycle predictions"),
+            method: String(localized: "The next period is your average logged cycle length after your last period. Ovulation is estimated 14 days before it and the fertile window as the 5 days before ovulation. A skin-temperature rise of 0.2 °C or more for 2 nights can support the estimate but never moves it. Estimates only, not a contraception tool."),
             citations: [
                 HealthCitation(
                     "Bull JR et al. (2019). Real-world menstrual cycle characteristics of more than 600,000 menstrual cycles. npj Digital Medicine 2:83.",
@@ -267,9 +218,8 @@ enum HealthSources {
             ]),
         // HeadacheSignals.swift
         HealthSource(
-            topic: .headache, title: "Headache signals",
-            method: "Shows how far last night's sleeping vitals were from your own usual, as a position on your "
-                + "own scale. It records what was measured and never predicts a headache.",
+            topic: .headache, title: String(localized: "Headache signals"),
+            method: String(localized: "Shows how far last night's sleeping vitals were from your own usual, as a position on your own scale. It records what was measured and never predicts a headache."),
             citations: [
                 HealthCitation(
                     "Lipton RB et al. (2014). Reduction in perceived stress as a migraine trigger: testing the \"let-down headache\" hypothesis. Neurology 82(16):1395–1401.",
@@ -278,9 +228,8 @@ enum HealthSources {
             ]),
         // StrapPAIReading.swift (the strap's own number)
         HealthSource(
-            topic: .pai, title: "PAI (Amazfit Helio Strap)",
-            method: "PAI is calculated by the strap itself from the time your heart rate spends in its zones over "
-                + "a rolling week. OpenCircuit shows the strap's number and doesn't calculate it.",
+            topic: .pai, title: String(localized: "PAI (Amazfit Helio Strap)"),
+            method: String(localized: "PAI is calculated by the strap itself from the time your heart rate spends in its zones over a rolling week. OpenCircuit shows the strap's number and doesn't calculate it."),
             citations: [
                 HealthCitation(
                     "Nes BM et al. (2017). Personalized Activity Intelligence (PAI) for prevention of cardiovascular disease and promotion of physical activity. American Journal of Medicine 130(3):328–336.",
@@ -334,7 +283,7 @@ struct HealthSourcesView: View {
 /// stays its own tap target inside a List row or a card.
 struct HealthSourcesButton: View {
     var topic: HealthSourceTopic? = nil
-    var title = "Sources & methods"
+    var title = String(localized: "Sources & methods")
 
     @State private var presented = false
 

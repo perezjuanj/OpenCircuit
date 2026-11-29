@@ -27,7 +27,7 @@ struct DayDetailView: View {
     @AppStorage("units.temperature") private var tempUnitRaw = TemperatureUnit.localeDefault.rawValue
 
     private static let dayTitle: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "EEEE, MMM d"; return f
+        OnScreenFormat.dateFormatter(template: "EEEEMMMd")   // en_US: "EEEE, MMM d" (#397)
     }()
 
     /// The cards, top to bottom. Stress shows only where the strap owned some of the day.
@@ -93,24 +93,24 @@ struct DayMetricCard: View {
     var body: some View {
         switch metric {
         case .heartRate:
-            card("Heart Rate", unit: "bpm", color: .red)
+            card(String(localized: "Heart Rate"), unit: String(localized: "bpm"), color: .red)
         case .hrv:
-            card("HRV (RMSSD est.)", unit: "ms", color: .green,
-                 footnote: hasStrapReadings ? "The strap's HRV statistic is unconfirmed (RMSSD or SDNN)." : nil)
+            card(String(localized: "HRV (RMSSD est.)"), unit: String(localized: "ms"), color: .green,
+                 footnote: hasStrapReadings ? String(localized: "The strap's HRV statistic is unconfirmed (RMSSD or SDNN).") : nil)
         case .spo2:
-            card("SpO₂", unit: "%", color: .cyan)
+            card(String(localized: "SpO₂"), unit: "%", color: .cyan)
         case .respiratoryRate:
-            card("Respiratory Rate", unit: UnitsFormatter.respiratoryRateUnit, color: .teal)
+            card(String(localized: "Respiratory Rate"), unit: UnitsFormatter.respiratoryRateUnit, color: .teal)
         case .skinTemp:
             // Converted at render (not at load) so switching the unit re-renders live.
             let tempUnit = TemperatureUnit(rawValue: tempUnitRaw) ?? .celsius
-            card("Skin Temp", unit: tempUnit.symbol, color: .orange,
+            card(String(localized: "Skin Temp"), unit: tempUnit.symbol, color: .orange,
                  convert: { tempUnit.convert(fromCelsius: $0) },
                  footnote: timeline.day(.skinTemp).families.count > 1
-                    ? "The ring reads skin temperature on the finger and the strap on the arm, so each has its own line and average."
+                    ? String(localized: "The ring reads skin temperature on the finger and the strap on the arm, so each has its own line and average.")
                     : nil)
         case .stress:
-            card("Stress · Helio Strap", unit: "", color: Theme.stress, fixedYDomain: 0...100, decimals: 0,
+            card(String(localized: "Stress · Helio Strap"), unit: "", color: Theme.stress, fixedYDomain: 0...100, decimals: 0,
                  footnote: Self.stressFootnote)
         case .steps:
             IntradayStepsCard(buckets: timeline.stepBuckets, total: timeline.stepsTotal, domain: domain,
@@ -121,11 +121,10 @@ struct DayMetricCard: View {
 
     /// What the strap's stress is and is not. The bands are the ones ZEPP_PROTOCOL.md §6.5 (`0x13`)
     /// records for Amazfit; nothing else is labelled.
-    static let stressFootnote = "The Helio Strap's all-day stress, 0 to 100, as the strap measures it. "
-        + "It is not the ring's Overnight Stress score. Amazfit's bands: "
+    static let stressFootnote = String(localized: "The Helio Strap's all-day stress, 0 to 100, as the strap measures it. It is not the ring's Overnight Stress score. Amazfit's bands: ")
         + HelioStressBand.allCases.map { "\($0.range.lowerBound)–\($0.range.upperBound) \($0.rawValue)" }
             .joined(separator: ", ")
-        + ". Stays in the app: Apple Health has no stress type."
+        + String(localized: ". Stays in the app: Apple Health has no stress type.")
 
     private var hasStrapReadings: Bool { timeline.day(metric).averages[.zeppOS] != nil }
 

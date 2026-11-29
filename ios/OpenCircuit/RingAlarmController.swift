@@ -69,7 +69,7 @@ final class RingAlarmController {
     /// Identifier for the OS-scheduled backup alert.
     private static let notificationID = "alarm.ring.backup"
     /// The backup alert's text (held to `NotificationBudget` by `AllNotificationsFitTests`).
-    nonisolated static let backupCopy = (title: "Alarm", body: "Time to wake up.")
+    nonisolated static let backupCopy = (title: String(localized: "Alarm"), body: String(localized: "Time to wake up."))
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -228,15 +228,14 @@ final class RingAlarmController {
 
         case .missed(let scheduled):
             markHandled(scheduled)
-            setOutcome("Missed the \(Self.clock(scheduled)) alarm — the app got no chance to run "
-                + "near that time, so the ring was never told to buzz.")
+            setOutcome(String(localized: "Missed the \(Self.clock(scheduled)) alarm — the app got no chance to run near that time, so the ring was never told to buzz."))
             log.notice("alarm MISSED for \(scheduled, privacy: .public) — no runtime inside the grace window")
             if oneShot != nil { turnOff() }   // a one-shot never fires for a later occurrence (52g)
 
         case .fire(let scheduled, let lateBy):
             guard let session, session.supportsVibration else {
                 // Don't mark handled: a ring may reconnect inside the grace window and still make it.
-                setOutcome("Waiting to buzz the \(Self.clock(scheduled)) alarm — no Gen 3 ring connected yet.")
+                setOutcome(String(localized: "Waiting to buzz the \(Self.clock(scheduled)) alarm — no Gen 3 ring connected yet."))
                 return
             }
             guard session.vibrateBurst(a.pattern,
@@ -293,9 +292,9 @@ final class RingAlarmController {
     /// Buzz right now so the user can feel the pattern they picked. Returns nil on success, or a
     /// user-facing reason it didn't happen.
     func testBuzz(session: RingSession?) -> String? {
-        guard let session else { return "No ring connected." }
+        guard let session else { return String(localized: "No ring connected.") }
         guard session.supportsVibration else {
-            return "This ring doesn't have a vibration motor that OpenCircuit can drive."
+            return String(localized: "This ring doesn't have a vibration motor that OpenCircuit can drive.")
         }
         guard session.vibrate(alarm.pattern) else {
             return Self.blockedMessage(session.lastVibrationBlock, scheduled: nil)
@@ -363,29 +362,28 @@ final class RingAlarmController {
     }
 
     private static func firedMessage(scheduled: Date, lateBy: TimeInterval, bursts: Int) -> String {
-        let times = bursts == 1 ? "once" : "\(bursts) times"
+        let times = PluralCopy.timesBuzzed(bursts)
         // Report the lateness rather than implying we hit the mark — the buzz rides on whatever
         // runtime iOS handed us, and pretending otherwise would make a real delay look like a
         // ring fault the next time someone investigates one.
         if lateBy < 60 {
-            return "Buzzed \(times) at the \(clock(scheduled)) alarm."
+            return String(localized: "Buzzed \(times) at the \(clock(scheduled)) alarm.")
         }
         let minutes = Int((lateBy / 60).rounded())
-        return "Buzzed \(times) for the \(clock(scheduled)) alarm, about \(minutes) min late — "
-            + "the ring wasn't heard from any sooner."
+        return String(localized: "Buzzed \(times) for the \(clock(scheduled)) alarm, about \(String(minutes)) min late — the ring wasn't heard from any sooner.")
     }
 
     private static func blockedMessage(_ block: RingAlarmBlock?, scheduled: Date?) -> String {
-        let subject = scheduled.map { "the \(clock($0)) alarm" } ?? "the buzz"
+        let subject = scheduled.map { String(localized: "the \(clock($0)) alarm") } ?? String(localized: "the buzz")
         switch block {
         case .ringOnCharger:
-            return "Skipped \(subject) — the ring is in its charging case."
+            return String(localized: "Skipped \(subject) — the ring is in its charging case.")
         case .ringUnsupported:
-            return "Skipped \(subject) — this ring has no vibration motor OpenCircuit can drive."
+            return String(localized: "Skipped \(subject) — this ring has no vibration motor OpenCircuit can drive.")
         case .linkNotReady:
-            return "Waiting on \(subject) — the ring isn't connected right now."
+            return String(localized: "Waiting on \(subject) — the ring isn't connected right now.")
         case .ringBusy, .none:
-            return "Waiting on \(subject) — the ring is busy syncing; it'll retry shortly."
+            return String(localized: "Waiting on \(subject) — the ring is busy syncing; it'll retry shortly.")
         }
     }
 }

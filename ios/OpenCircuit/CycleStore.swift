@@ -61,9 +61,9 @@ final class StoredPeriodEntry {
     /// Convenience flow-level label.
     var flowLabel: String {
         switch flowLevelRaw {
-        case 1: return "Light"
-        case 3: return "Heavy"
-        default: return "Medium"
+        case 1: return String(localized: "Light")
+        case 3: return String(localized: "Heavy")
+        default: return String(localized: "Medium")
         }
     }
 }

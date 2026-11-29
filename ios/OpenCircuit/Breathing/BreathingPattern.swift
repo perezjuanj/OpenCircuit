@@ -12,9 +12,9 @@ enum BreathingPhaseKind: String, Equatable {
 
     var label: String {
         switch self {
-        case .inhale: return "Breathe in"
-        case .holdFull, .holdEmpty: return "Hold"
-        case .exhale: return "Breathe out"
+        case .inhale: return String(localized: "Breathe in")
+        case .holdFull, .holdEmpty: return String(localized: "Hold")
+        case .exhale: return String(localized: "Breathe out")
         }
     }
 }
@@ -47,14 +47,14 @@ struct BreathingPattern: Equatable, Identifiable {
         ].filter { $0.duration > 0 }
     }
 
-    static let box = BreathingPattern(id: "box", name: "Box 4-4-4-4",
-                                      summary: "In, hold, out, hold, four seconds each",
+    static let box = BreathingPattern(id: "box", name: String(localized: "Box 4-4-4-4"),
+                                      summary: String(localized: "In, hold, out, hold, four seconds each"),
                                       inhale: 4, holdFull: 4, exhale: 4, holdEmpty: 4)
     static let fourSevenEight = BreathingPattern(id: "478", name: "4-7-8",
-                                                 summary: "In for 4, hold for 7, out for 8",
+                                                 summary: String(localized: "In for 4, hold for 7, out for 8"),
                                                  inhale: 4, holdFull: 7, exhale: 8, holdEmpty: 0)
-    static let coherent = BreathingPattern(id: "coherent", name: "Coherent 5.5",
-                                           summary: "In for 5.5, out for 5.5, about 5.5 breaths a minute",
+    static let coherent = BreathingPattern(id: "coherent", name: String(localized: "Coherent 5.5"),
+                                           summary: String(localized: "In for 5.5, out for 5.5, about 5.5 breaths a minute"),
                                            inhale: 5.5, holdFull: 0, exhale: 5.5, holdEmpty: 0)
 
     static let all: [BreathingPattern] = [.box, .fourSevenEight, .coherent]
@@ -126,7 +126,7 @@ enum BreathingLength: Int, CaseIterable, Identifiable {
 
     var id: Int { rawValue }
     var seconds: TimeInterval { TimeInterval(rawValue) }
-    var title: String { "\(rawValue / 60) min" }
+    var title: String { String(localized: "\(String(rawValue / 60)) min") }
 
     static func from(seconds: Int) -> BreathingLength { BreathingLength(rawValue: seconds) ?? .three }
 

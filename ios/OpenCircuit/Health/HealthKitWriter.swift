@@ -342,16 +342,16 @@ final class HealthKitWriter {
             if let qt = quantityType(for: k), qt.isEqual(type) { return k.displayName }
         }
         if let recoveryHRVType, type.isEqual(recoveryHRVType) { return recoveryHRVName }
-        if type.isEqual(HKCategoryType(.sleepAnalysis)) { return "Sleep" }
-        if type.isEqual(HKQuantityType(.basalEnergyBurned)) { return "Resting Energy" }
-        if type.isEqual(HKCategoryType(.menstrualFlow)) { return "Cycle Tracking" }
-        if type.isEqual(systolicType) || type.isEqual(diastolicType) { return "Blood Pressure" }
-        if type.isEqual(HKQuantityType(.distanceCycling)) { return "Cycling Distance" }
-        if type.isEqual(HKQuantityType(.heartRateRecoveryOneMinute)) { return "Cardio Recovery" }
-        if type is HKWorkoutType || type is HKSeriesType { return "Workouts" }
+        if type.isEqual(HKCategoryType(.sleepAnalysis)) { return String(localized: "Sleep") }
+        if type.isEqual(HKQuantityType(.basalEnergyBurned)) { return String(localized: "Resting Energy") }
+        if type.isEqual(HKCategoryType(.menstrualFlow)) { return String(localized: "Cycle Tracking") }
+        if type.isEqual(systolicType) || type.isEqual(diastolicType) { return String(localized: "Blood Pressure") }
+        if type.isEqual(HKQuantityType(.distanceCycling)) { return String(localized: "Cycling Distance") }
+        if type.isEqual(HKQuantityType(.heartRateRecoveryOneMinute)) { return String(localized: "Cardio Recovery") }
+        if type is HKWorkoutType || type is HKSeriesType { return String(localized: "Workouts") }
         // Without this the #132 partial-grant banner would show the raw
         // "HKCategoryTypeIdentifierHeadache" from the fallthrough below.
-        if type.isEqual(HKCategoryType(.headache)) { return "Headache" }
+        if type.isEqual(HKCategoryType(.headache)) { return String(localized: "Headache") }
         return type.identifier
     }
 

@@ -39,14 +39,14 @@ public enum MetricKind: String, Codable, CaseIterable, Sendable {
     public var unit: String {
         switch self {
         case .heartRate, .restingHeartRate, .respiratoryRate: return "count/min"
-        case .hrvSDNN: return "ms"
+        case .hrvSDNN: return "ms"   // i18n: machine (HealthKit unit identifier)
         case .spo2: return "fraction"        // HealthKit oxygenSaturation wants 0…1
         case .temperature: return "degC"
         case .steps: return "count"
-        case .activeEnergy: return "kcal"
+        case .activeEnergy: return "kcal"   // i18n: machine (HealthKit unit identifier)
         case .sleep: return "category"
-        case .distance: return "m"           // meters
-        case .exerciseMinutes: return "min"  // minutes
+        case .distance: return "m"           // meters   // i18n: machine (HealthKit unit identifier)
+        case .exerciseMinutes: return "min"  // minutes   // i18n: machine (HealthKit unit identifier)
         case .stress: return "score"         // 0–100, the strap's own scale; no physical unit
         case .pai: return "points"           // PAI points, Amazfit's own score; no physical unit
         }
@@ -55,19 +55,19 @@ public enum MetricKind: String, Codable, CaseIterable, Sendable {
     /// Human-readable label for dashboards.
     public var displayName: String {
         switch self {
-        case .heartRate: return "Heart Rate"
-        case .restingHeartRate: return "Resting HR"
-        case .hrvSDNN: return "HRV"
-        case .spo2: return "SpO₂"
-        case .temperature: return "Skin Temp"
-        case .respiratoryRate: return "Respiratory Rate"
-        case .steps: return "Steps"
-        case .activeEnergy: return "Active Energy"
-        case .sleep: return "Sleep"
-        case .distance: return "Distance (est.)"
-        case .exerciseMinutes: return "Exercise Time (est.)"
-        case .stress: return "Stress"
-        case .pai: return "PAI"
+        case .heartRate: return String(localized: "Heart Rate", bundle: .module)
+        case .restingHeartRate: return String(localized: "Resting HR", bundle: .module)
+        case .hrvSDNN: return String(localized: "HRV", bundle: .module)
+        case .spo2: return String(localized: "SpO₂", bundle: .module)
+        case .temperature: return String(localized: "Skin Temp", bundle: .module)
+        case .respiratoryRate: return String(localized: "Respiratory Rate", bundle: .module)
+        case .steps: return String(localized: "Steps", bundle: .module)
+        case .activeEnergy: return String(localized: "Active Energy", bundle: .module)
+        case .sleep: return String(localized: "Sleep", bundle: .module)
+        case .distance: return String(localized: "Distance (est.)", bundle: .module)
+        case .exerciseMinutes: return String(localized: "Exercise Time (est.)", bundle: .module)
+        case .stress: return String(localized: "Stress", bundle: .module)
+        case .pai: return String(localized: "PAI", bundle: .module)
         }
     }
 }

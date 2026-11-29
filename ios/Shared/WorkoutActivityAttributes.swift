@@ -66,9 +66,9 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         public var usesMiles: Bool = false
 
         /// "Zone 3": how the Live Activity names a zone (decision 83a), the same name the app uses.
-        public static func zoneLabel(_ zone: Int) -> String { "Zone \(zone)" }
+        public static func zoneLabel(_ zone: Int) -> String { String(localized: "Zone \(String(zone))") }
         /// What VoiceOver says for the zone: "Heart rate zone 3".
-        public static func zoneAccessibilityLabel(_ zone: Int) -> String { "Heart rate zone \(zone)" }
+        public static func zoneAccessibilityLabel(_ zone: Int) -> String { String(localized: "Heart rate zone \(String(zone))") }
     }
 
     // MARK: Fixed attributes (set once at start, immutable for the Activity's life)

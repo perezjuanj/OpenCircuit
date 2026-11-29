@@ -12,7 +12,7 @@ struct PermissionsStep: View {
         OCStepScroll {
             VStack(alignment: .leading, spacing: 0) {
                 OCStepTitle(
-                    headline: "Two things\nto allow",
+                    headline: String(localized: "Two things\nto allow"),
                     lead: OnboardingCopy.permissionsLead,
                     compact: true
                 )
@@ -22,17 +22,17 @@ struct PermissionsStep: View {
                 VStack(spacing: 11) {
                     PermissionPanel(
                         assetName: "PermissionBluetooth",
-                        title: "Bluetooth",
-                        tag: "Required",
+                        title: String(localized: "Bluetooth"),
+                        tag: String(localized: "Required"),
                         tagIsSolid: true,
                         detail: DeviceCopy.bluetoothPurpose
                     )
 
                     PermissionPanel(
                         assetName: "PermissionAppleHealth",
-                        title: "Apple Health",
-                        tag: "You choose",
-                        detail: "Saves your metrics to Apple Health. You choose exactly which types to share."
+                        title: String(localized: "Apple Health"),
+                        tag: String(localized: "You choose"),
+                        detail: String(localized: "Saves your metrics to Apple Health. You choose exactly which types to share.")
                     )
                 }
                 .padding(.horizontal, OCMetric.gutter)

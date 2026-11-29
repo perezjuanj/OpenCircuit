@@ -31,11 +31,11 @@ public enum RingProximity {
 
         public var label: String {
             switch self {
-            case .searching: return "Searching…"
-            case .far:       return "Far"
-            case .nearby:    return "Nearby"
-            case .close:     return "Close"
-            case .veryClose: return "Very close"
+            case .searching: return String(localized: "Searching…", bundle: .module)
+            case .far:       return String(localized: "Far", bundle: .module)
+            case .nearby:    return String(localized: "Nearby", bundle: .module)
+            case .close:     return String(localized: "Close", bundle: .module)
+            case .veryClose: return String(localized: "Very close", bundle: .module)
             }
         }
     }
@@ -70,9 +70,9 @@ public enum RingProximity {
     /// "≈ 20+ ft" past the point the estimate is trustworthy. `nil` when there's no signal.
     public static func distanceText(forRSSI rssi: Int?) -> String? {
         guard let feet = approximateFeet(forRSSI: rssi) else { return nil }
-        if feet < 1.5 { return "Right here" }
-        if feet >= 20 { return "≈ 20+ ft" }
-        return "≈ \(Int(feet.rounded())) ft"
+        if feet < 1.5 { return String(localized: "Right here", bundle: .module) }
+        if feet >= 20 { return String(localized: "≈ 20+ ft", bundle: .module) }
+        return String(localized: "≈ \(String(Int(feet.rounded()))) ft", bundle: .module)
     }
 
     /// Signal strength as a 0…1 fraction for a meter/dial, mapping −95…−45 dBm linearly onto 0…1.

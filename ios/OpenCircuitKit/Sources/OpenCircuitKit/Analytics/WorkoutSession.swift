@@ -48,19 +48,19 @@ public enum WorkoutSportType: String, Codable, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .walkingOutdoor: return "Outdoor Walking"
-        case .walkingIndoor:  return "Indoor Walking"
-        case .runningOutdoor: return "Outdoor Running"
-        case .runningIndoor:  return "Indoor Running"
-        case .cyclingOutdoor: return "Outdoor Cycling"
-        case .cyclingIndoor:  return "Indoor Cycling"
-        case .rowing:         return "Indoor Rowing"
-        case .hiking:         return "Hiking"
-        case .strengthTraining: return "Strength"
-        case .yoga:           return "Yoga"
-        case .other:          return "Other"
-        case .tennis:         return "Tennis"
-        case .pickleball:     return "Pickleball"
+        case .walkingOutdoor: return String(localized: "Outdoor Walking", bundle: .module)
+        case .walkingIndoor:  return String(localized: "Indoor Walking", bundle: .module)
+        case .runningOutdoor: return String(localized: "Outdoor Running", bundle: .module)
+        case .runningIndoor:  return String(localized: "Indoor Running", bundle: .module)
+        case .cyclingOutdoor: return String(localized: "Outdoor Cycling", bundle: .module)
+        case .cyclingIndoor:  return String(localized: "Indoor Cycling", bundle: .module)
+        case .rowing:         return String(localized: "Indoor Rowing", bundle: .module)
+        case .hiking:         return String(localized: "Hiking", bundle: .module)
+        case .strengthTraining: return String(localized: "Strength", bundle: .module)
+        case .yoga:           return String(localized: "Yoga", bundle: .module)
+        case .other:          return String(localized: "Other", bundle: .module)
+        case .tennis:         return String(localized: "Tennis", bundle: .module)
+        case .pickleball:     return String(localized: "Pickleball", bundle: .module)
         }
     }
 
@@ -127,7 +127,7 @@ public enum HRZone: Int, CaseIterable, Sendable {
     case extreme   = 5
 
     /// "Zone 1" … "Zone 5".
-    public var displayName: String { "Zone \(rawValue)" }
+    public var displayName: String { String(localized: "Zone \(String(rawValue))", bundle: .module) }
 
     /// Color token names (used in the app UI; resolved in SwiftUI).
     public var colorName: String {

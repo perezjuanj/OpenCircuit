@@ -308,14 +308,14 @@ private struct HeadacheSignalsBody: View {
     /// Three different facts, three different sentences: the night re-staged under the score, the
     /// score can no longer be reproduced at all, or it reproduces to a different number.
     private func driftLine(_ recorded: FrozenDay, reproduced: Int?) -> String {
-        let lead = "Recorded for today: index \(recorded.index). That saved number is the official one"
+        let lead = String(localized: "Recorded for today: index \(String(recorded.index)). That saved number is the official one")
         if recorded.restaged {
-            return "\(lead) — last night's sleep stages were recalculated after it was saved, so everything else here is a fresh reading that no longer reproduces it."
+            return String(localized: "\(lead) — last night's sleep stages were recalculated after it was saved, so everything else here is a fresh reading that no longer reproduces it.")
         }
         if reproduced == nil {
-            return "\(lead); it can no longer be reproduced from what is stored today, so the rest of this section describes today's data instead of that score."
+            return String(localized: "\(lead); it can no longer be reproduced from what is stored today, so the rest of this section describes today's data instead of that score.")
         }
-        return "\(lead); everything else here is a fresh reproduction and no longer matches it."
+        return String(localized: "\(lead); everything else here is a fresh reproduction and no longer matches it.")
     }
 
     /// The scored night: the index (shown HERE and nowhere else), what we measured, and every
@@ -710,9 +710,9 @@ private struct HeadacheSignalsBody: View {
     /// length: a missing end means the user didn't record one, which is a different fact from a
     /// short headache.
     private func durationLabel(_ entry: StoredHeadacheEntry) -> String {
-        guard let end = entry.end, end > entry.onset else { return "no end logged" }
+        guard let end = entry.end, end > entry.onset else { return String(localized: "no end logged") }
         let minutes = Int(end.timeIntervalSince(entry.onset) / 60)
-        return minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h \(minutes % 60)m"
+        return minutes < 60 ? String(localized: "\(String(minutes))m") : String(localized: "\(String(minutes / 60))h \(String(minutes % 60))m")
     }
 
     // MARK: Grouping
@@ -825,21 +825,21 @@ enum HeadacheSignalCopy {
 
     static func name(_ feature: Feature) -> String {
         switch feature {
-        case .sleepEfficiencyDrop:    return "Sleep efficiency"
-        case .arousalLetdown:         return "Daytime heart rate"
-        case .hrvDeviation:           return "Overnight HRV"
-        case .restingHRDeviation:     return "Resting heart rate"
-        case .sleepFragmentation:     return "Time awake in bed"
-        case .sleepDurationDeviation: return "Time asleep"
-        case .scheduleShift:          return "Bedtime"
-        case .skinTempDeviation:      return "Skin temperature"
-        case .perimenstrual:          return "Cycle phase"
+        case .sleepEfficiencyDrop:    return String(localized: "Sleep efficiency")
+        case .arousalLetdown:         return String(localized: "Daytime heart rate")
+        case .hrvDeviation:           return String(localized: "Overnight HRV")
+        case .restingHRDeviation:     return String(localized: "Resting heart rate")
+        case .sleepFragmentation:     return String(localized: "Time awake in bed")
+        case .sleepDurationDeviation: return String(localized: "Time asleep")
+        case .scheduleShift:          return String(localized: "Bedtime")
+        case .skinTempDeviation:      return String(localized: "Skin temperature")
+        case .perimenstrual:          return String(localized: "Cycle phase")
         }
     }
 
     /// Mid-sentence form. Only HRV needs a special case — lowercasing an initialism reads as a typo.
     static func inlineName(_ feature: Feature) -> String {
-        feature == .hrvDeviation ? "overnight HRV" : name(feature).lowercased()
+        feature == .hrvDeviation ? String(localized: "overnight HRV") : name(feature).lowercased()
     }
 
     // MARK: Verdict headlines
@@ -850,25 +850,25 @@ enum HeadacheSignalCopy {
         switch verdict {
         case .notEnabled:
             // Never rendered — visibility is the caller's job on both surfaces.
-            return ("Not assessed", nil)
+            return (String(localized: "Not assessed"), nil)
 
         case .buildingBaseline(let daysRemaining):
             guard daysRemaining > 0 else {
-                return ("Learning your normal",
-                        "A few more nights of overnight wear before anything is scored.")
+                return (String(localized: "Learning your normal"),
+                        String(localized: "A few more nights of overnight wear before anything is scored."))
             }
-            return ("Learning your normal — \(daysRemaining) more night\(daysRemaining == 1 ? "" : "s")",
-                    "Nothing is scored until then.")
+            return (PluralCopy.moreNightsToLearn(daysRemaining),
+                    String(localized: "Nothing is scored until then."))
 
         case .interrupted(let since):
             guard let since else {
-                return ("No data from your device for over 24 hours", "Last night wasn't assessed.")
+                return (String(localized: "No data from your device for over 24 hours"), String(localized: "Last night wasn't assessed."))
             }
-            return ("No data from your device for over 24 hours",
-                    "Last reading \(since.formatted(.relative(presentation: .named))). Last night wasn't assessed.")
+            return (String(localized: "No data from your device for over 24 hours"),
+                    String(localized: "Last reading \(since.formatted(.relative(presentation: .named))). Last night wasn't assessed."))
 
         case .insufficientData(let missing):
-            return ("Not enough was measured last night", missingPhrase(missing))
+            return (String(localized: "Not enough was measured last night"), missingPhrase(missing))
 
         case .scored(let assessment):
             return headline(recordedBand: displayBand(assessment))
@@ -882,8 +882,8 @@ enum HeadacheSignalCopy {
     /// band and a live one can never be described in different words.
     static func headline(recordedBand band: Band) -> (title: String, detail: String?) {
         band == .typical
-            ? ("Nothing unusual for you last night", nil)
-            : ("Last night was unusual for you", nil)
+            ? (String(localized: "Nothing unusual for you last night"), nil)
+            : (String(localized: "Last night was unusual for you"), nil)
     }
 
     /// Names the missing inputs in WORDS — never a count, never a score.
@@ -915,28 +915,28 @@ enum HeadacheSignalCopy {
         /// Sentence-case + full stop over clauses that each already carry their own timeframe.
         func sentence(_ clauses: [String]) -> String? {
             guard let first = clauses.first else { return nil }
-            let body = clauses.count > 1 ? "\(first), and \(clauses[1])" : first
+            let body = clauses.count > 1 ? String(localized: "\(first), and \(clauses[1])") : first
             return "\(body.prefix(1).uppercased())\(body.dropFirst())."
         }
         func orList(_ named: [String]) -> String {
-            named.count > 1 ? "\(named[0]) or \(named[1])" : (named.first ?? "")
+            named.count > 1 ? String(localized: "\(named[0]) or \(named[1])") : (named.first ?? "")
         }
 
         let unread = features([.noDataThisDay, .lowCoverage])
         if !unread.isEmpty {
             return unread.contains(.arousalLetdown)
                 ? sentence(unread.map(unreadClause))
-                : "No \(orList(unread.map(inlineName))) last night."
+                : String(localized: "No \(orList(unread.map(inlineName))) last night.")
         }
         let unlearned = features([.noBaseline])
         if !unlearned.isEmpty {
             return unlearned.contains(.arousalLetdown)
                 ? sentence(unlearned.map(unlearnedClause))
-                : "Not enough nights yet to know your usual \(orList(unlearned.map(inlineName)))."
+                : String(localized: "Not enough nights yet to know your usual \(orList(unlearned.map(inlineName))).")
         }
         let off = features([.featureDisabled])
         if !off.isEmpty {
-            return "Turned off in Settings: \(orList(off.map(inlineName)))."
+            return String(localized: "Turned off in Settings: \(orList(off.map(inlineName))).")
         }
         return nil
     }
@@ -947,15 +947,15 @@ enum HeadacheSignalCopy {
         // Named in full here — unlike `absence`, this sentence stands alone with no feature name
         // above it, so "no daytime readings" would leave the reader asking "of what?".
         feature == .arousalLetdown
-            ? "no daytime heart rate readings yesterday or the day before"
-            : "no \(inlineName(feature)) last night"
+            ? String(localized: "no daytime heart rate readings yesterday or the day before")
+            : String(localized: "no \(inlineName(feature)) last night")
     }
 
     /// The same, for an input that IS being read but has no baseline behind it yet.
     private static func unlearnedClause(_ feature: Feature) -> String {
         feature == .arousalLetdown
-            ? "not enough days yet to know your usual daytime heart rate"
-            : "not enough nights yet to know your usual \(inlineName(feature))"
+            ? String(localized: "not enough days yet to know your usual daytime heart rate")
+            : String(localized: "not enough nights yet to know your usual \(inlineName(feature))")
     }
 
     // MARK: Bands
@@ -973,9 +973,9 @@ enum HeadacheSignalCopy {
 
     static func band(_ band: Band) -> (glyph: String, label: String, tint: Color, spoken: String) {
         switch band {
-        case .typical:  return ("circle.fill",   "Typical",      .secondary,   "Typical for you")
-        case .elevated: return ("triangle.fill", "Unusual",      Theme.accent, "Unusual for you")
-        case .flagged:  return ("diamond.fill",  "Very unusual", Theme.temp,   "Very unusual for you")
+        case .typical:  return ("circle.fill",   String(localized: "Typical"),      .secondary,   String(localized: "Typical for you"))
+        case .elevated: return ("triangle.fill", String(localized: "Unusual"),      Theme.accent, String(localized: "Unusual for you"))
+        case .flagged:  return ("diamond.fill",  String(localized: "Very unusual"), Theme.temp,   String(localized: "Very unusual for you"))
         }
     }
 
@@ -1019,42 +1019,42 @@ enum HeadacheSignalCopy {
         guard let z = contribution.z else { return nil }
         switch contribution.feature {
         case .restingHRDeviation:
-            return boundPhrase(z, contribution.feature, unit: "bpm")
+            return boundPhrase(z, contribution.feature, unit: String(localized: "bpm"))
         case .hrvDeviation:
-            return boundPhrase(z, contribution.feature, unit: "ms")
+            return boundPhrase(z, contribution.feature, unit: String(localized: "ms"))
         case .sleepEfficiencyDrop:
-            return boundPhrase(z, contribution.feature, unit: "percentage points")
+            return boundPhrase(z, contribution.feature, unit: String(localized: "percentage points"))
 
         case .sleepFragmentation:
             let m = boundMinutes(z, contribution.feature)
-            return m == 0 ? "in line with your usual time awake in bed"
-                          : "at least \(minutes(m)) from your usual time awake in bed"
+            return m == 0 ? String(localized: "in line with your usual time awake in bed")
+                          : String(localized: "at least \(minutes(m)) from your usual time awake in bed")
         case .sleepDurationDeviation:
             let m = boundMinutes(z, contribution.feature)
-            return m == 0 ? "in line with your usual night"
-                          : "at least \(minutes(m)) from your usual night"
+            return m == 0 ? String(localized: "in line with your usual night")
+                          : String(localized: "at least \(minutes(m)) from your usual night")
 
         case .scheduleShift:
             // EXACT, not a bound: this z is literally `deltaMinutes / noiseFloor`
             // (HeadacheSignals.swift:371-380), and the delta is circular, so a 23:50-vs-00:10
             // sleeper reads as regular rather than maximally irregular.
             let m = boundMinutes(z, contribution.feature)
-            return m == 0 ? "on your usual schedule"
-                          : "\(minutes(m)) from your usual bedtime, earlier or later"
+            return m == 0 ? String(localized: "on your usual schedule")
+                          : String(localized: "\(minutes(m)) from your usual bedtime, earlier or later")
 
         case .skinTempDeviation:
             // The canonical signed offset — the only feature whose actual reading survives into the
             // assessment, so it is the only one allowed to state a direction. Formatted through the
             // shared delta formatter, which scales by 9/5 with NO +32 (#83): an absolute conversion
             // would render a +0.5 °C offset as +32.9 °F.
-            return "\(UnitsFormatter.temperatureDelta(z, unit: tempUnit)) against your baseline"
+            return String(localized: "\(UnitsFormatter.temperatureDelta(z, unit: tempUnit)) against your baseline")
 
         case .arousalLetdown:
-            guard z > 0 else { return "no fall from the day before yesterday" }
-            return String(format: "fell %.1f× your usual day-to-day spread, from the day before yesterday to yesterday", z)
+            guard z > 0 else { return String(localized: "no fall from the day before yesterday") }
+            return OnScreenFormat.string(format: String(localized: "fell %.1f× your usual day-to-day spread, from the day before yesterday to yesterday"), z)
 
         case .perimenstrual:
-            return z > 0 ? "in the days around your period" : "outside the days around your period"
+            return z > 0 ? String(localized: "in the days around your period") : String(localized: "outside the days around your period")
         }
     }
 
@@ -1070,20 +1070,20 @@ enum HeadacheSignalCopy {
         switch reason {
         case .noBaseline:
             return feature == .scheduleShift
-                ? "not enough nights yet to know your usual bedtime"
-                : "not enough nights yet to know your normal"
+                ? String(localized: "not enough nights yet to know your usual bedtime")
+                : String(localized: "not enough nights yet to know your normal")
         case .noDataThisDay:
-            return "no reading last night"
+            return String(localized: "no reading last night")
         case .featureDisabled:
-            return "turned off in Settings"
+            return String(localized: "turned off in Settings")
         case .lowCoverage:
-            return "too little of the night was measured"
+            return String(localized: "too little of the night was measured")
         case .notApplicable:
             // `isPerimenstrual` is nil when cycle tracking is off OR too few periods are logged to
             // know (HeadacheSignals.swift:213) — both, because we can't tell them apart here.
             return feature == .perimenstrual
-                ? "cycle tracking is off, or too few periods are logged to know"
-                : "doesn't apply to last night"
+                ? String(localized: "cycle tracking is off, or too few periods are logged to know")
+                : String(localized: "doesn't apply to last night")
         }
     }
 
@@ -1091,11 +1091,11 @@ enum HeadacheSignalCopy {
     /// per reason, so no future reason can inherit a nightly timeframe by default.
     private static func daytimeAbsence(_ reason: AbsentReason) -> String {
         switch reason {
-        case .noDataThisDay:   return "no daytime readings yesterday or the day before"
-        case .noBaseline:      return "not enough days yet to know your usual daytime heart rate"
-        case .lowCoverage:     return "too little of those two days was measured"
-        case .featureDisabled: return "turned off in Settings"
-        case .notApplicable:   return "doesn't apply to those days"
+        case .noDataThisDay:   return String(localized: "no daytime readings yesterday or the day before")
+        case .noBaseline:      return String(localized: "not enough days yet to know your usual daytime heart rate")
+        case .lowCoverage:     return String(localized: "too little of those two days was measured")
+        case .featureDisabled: return String(localized: "turned off in Settings")
+        case .notApplicable:   return String(localized: "doesn't apply to those days")
         }
     }
 
@@ -1104,7 +1104,7 @@ enum HeadacheSignalCopy {
     /// printing "at least 0".
     private static func boundPhrase(_ z: Double, _ feature: Feature, unit: String) -> String {
         let bound = Int((abs(z) * feature.noiseFloor).rounded())
-        return bound == 0 ? "in line with your usual" : "at least \(bound) \(unit) from your usual"
+        return bound == 0 ? String(localized: "in line with your usual") : String(localized: "at least \(String(bound)) \(unit) from your usual")
     }
 
     private static func boundMinutes(_ z: Double, _ feature: Feature) -> Int {
@@ -1112,8 +1112,8 @@ enum HeadacheSignalCopy {
     }
 
     static func minutes(_ m: Int) -> String {
-        if m < 60 { return "\(m) min" }
-        return m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60) min"
+        if m < 60 { return String(localized: "\(String(m)) min") }
+        return m % 60 == 0 ? String(localized: "\(String(m / 60)) h") : String(localized: "\(String(m / 60)) h \(String(m % 60)) min")
     }
 }
 
@@ -1158,8 +1158,8 @@ enum HeadacheMonitorCopy {
             // Stated as progress, never as a lack. Nothing has been checked yet because there is
             // nothing checkable yet, which is a fact about the calendar rather than about the user.
             let scored = max(0, report.daysNeeded - daysRemaining)
-            return ("Still learning — \(scored) of \(report.daysNeeded) nights scored.",
-                    ["With fewer than \(report.daysNeeded) scored nights there is no usual to compare a night against, so nothing here has been measured yet. Wearing your device overnight is all it needs."])
+            return (String(localized: "Still learning — \(String(scored)) of \(String(report.daysNeeded)) nights scored."),
+                    [String(localized: "With fewer than \(String(report.daysNeeded)) scored nights there is no usual to compare a night against, so nothing here has been measured yet. Wearing your device overnight is all it needs.")])
 
         case .monitoring(let m):
             var lines: [String] = []
@@ -1171,38 +1171,38 @@ enum HeadacheMonitorCopy {
                 // Apple Health entries, or logged before switching this on, has logged plenty and
                 // still has almost none that LANDED anywhere. Telling them they haven't logged
                 // enough is false, and it asks them to fix something that is already done.
-                title = "Not enough of your headaches have landed on a scored morning to tell yet."
-                lines.append("\(m.labelledDays) of your logged headaches landed on a morning this check could use. It needs at least \(tuning.minPositivesForWorking) before it can conclude anything either way, and usually a good deal more.")
+                title = String(localized: "Not enough of your headaches have landed on a scored morning to tell yet.")
+                lines.append(String(localized: "\(String(m.labelledDays)) of your logged headaches landed on a morning this check could use. It needs at least \(String(tuning.minPositivesForWorking)) before it can conclude anything either way, and usually a good deal more."))
             } else if m.scoredDays < tuning.minScoredDaysForWorking {
-                title = "Not enough scored days yet to tell whether this is meaningful for you."
-                lines.append("\(m.scoredDays) days scored of the \(tuning.minScoredDaysForWorking) this check needs, with \(count(m.labelledDays, "headache", "headaches")) among them.")
+                title = String(localized: "Not enough scored days yet to tell whether this is meaningful for you.")
+                lines.append(String(localized: "\(String(m.scoredDays)) days scored of the \(String(tuning.minScoredDaysForWorking)) this check needs, with \(count(m.labelledDays, "headache", "headaches")) among them."))
             } else {
-                title = "Measured, and still too close to call."
+                title = String(localized: "Measured, and still too close to call.")
                 lines.append(contentsOf: [comparisonLine(m, window: window),
                                           rankingLine(m)].compactMap { $0 })
             }
             // The line that stops the whole panel reading as a fault report. §1.1's own arithmetic:
             // at the realistic operating point a detector that genuinely works still cannot clear
             // the bar inside a year for most people. Staying here is the expected outcome.
-            lines.append("This is the ordinary place to be, not a fault. For most people a year does not contain enough headaches to settle the question in either direction.")
+            lines.append(String(localized: "This is the ordinary place to be, not a fault. For most people a year does not contain enough headaches to settle the question in either direction."))
             return (title, lines)
 
         case .working(let m):
             var lines = [comparisonLine(m, window: window), rankingLine(m)].compactMap { $0 }
             // Attached to the good news, not tucked into a footer. A user who has just read that
             // flagged mornings beat their normal rate is precisely the user about to over-read it.
-            lines.append("That is a measured difference, not a forecast. Most of the mornings it flags are still followed by nothing at all.")
-            return ("On the mornings this flagged, a headache followed more often than usual.", lines)
+            lines.append(String(localized: "That is a measured difference, not a forecast. Most of the mornings it flags are still followed by nothing at all."))
+            return (String(localized: "On the mornings this flagged, a headache followed more often than usual."), lines)
 
         case .retired(let m, let reason):
             let title = alertsLive
-                ? "Switched off once — and back on because you asked for it."
-                : "Morning alerts are off."
+                ? String(localized: "Switched off once — and back on because you asked for it.")
+                : String(localized: "Morning alerts are off.")
             var lines = [retirementLine(m, reason: reason, window: window)]
             // Said plainly and immediately. The feature being switched off must not leave any doubt
             // that the user's own entries survived it — that log is the most irreplaceable data in
             // the app, and a person who suspects it was cleared will stop logging.
-            lines.append("Your headache log is untouched. Every entry is still here, and last night's signals are still measured and shown above — only the notification stopped.")
+            lines.append(String(localized: "Your headache log is untouched. Every entry is still here, and last night's signals are still measured and shown above — only the notification stopped."))
             return (title, lines)
         }
     }
@@ -1215,7 +1215,7 @@ enum HeadacheMonitorCopy {
     /// its own is unreadable: 27 % sounds poor next to nothing and is excellent next to 13 %.
     static func comparisonLine(_ m: Metrics, window: String) -> String? {
         guard let precision = m.precision, let base = m.baseRate, m.flaggedDays > 0 else { return nil }
-        return "It flagged \(count(m.flaggedDays, "morning", "mornings")) in \(window). \(m.truePositives) of those were followed by a headache within a day — \(pct(precision)). Across all \(count(m.scoredDays, "day", "days")) it scored, \(pct(base)) were."
+        return String(localized: "It flagged \(count(m.flaggedDays, "morning", "mornings")) in \(window). \(String(m.truePositives)) of those were followed by a headache within a day — \(pct(precision)). Across all \(count(m.scoredDays, "day", "days")) it scored, \(pct(base)) were.")
     }
 
     /// The AUC and its 95 % interval, stated as the thing they literally measure.
@@ -1226,7 +1226,7 @@ enum HeadacheMonitorCopy {
     /// rather than as uncertainty — which is the opposite of what an interval is for.
     static func rankingLine(_ m: Metrics) -> String? {
         guard let auc = m.auc, let low = m.aucCILow, let high = m.aucCIHigh else { return nil }
-        return "Put two of your mornings side by side — one that was followed by a headache, one that wasn't. This scored the headache morning higher \(pct(auc)) of the time, and your data narrows that to somewhere between \(pct(low)) and \(pct(high)). A coin toss would be 50%."
+        return String(localized: "Put two of your mornings side by side — one that was followed by a headache, one that wasn't. This scored the headache morning higher \(pct(auc)) of the time, and your data narrows that to somewhere between \(pct(low)) and \(pct(high)). A coin toss would be 50%.")
     }
 
     /// Why the notification was withdrawn — the measured finding, in the user's own numbers.
@@ -1235,13 +1235,13 @@ enum HeadacheMonitorCopy {
                                window: String) -> String {
         switch reason {
         case .noBetterThanChance:
-            let measured = m.auc.map { " It put a headache morning above an ordinary one \(pct($0)) of the time, where a coin toss is 50%." } ?? ""
-            return "Over \(window), this did no better than chance at telling your headache mornings apart from your ordinary ones, so OpenCircuit stopped sending the alert.\(measured)"
+            let measured = m.auc.map { String(localized: " It put a headache morning above an ordinary one \(pct($0)) of the time, where a coin toss is 50%.") } ?? ""
+            return String(localized: "Over \(window), this did no better than chance at telling your headache mornings apart from your ordinary ones, so OpenCircuit stopped sending the alert.\(measured)")
         case .noUsefulPrecisionGain:
             guard let precision = m.precision, let base = m.baseRate else {
-                return "Over \(window), the mornings this flagged were followed by a headache no more often than any other morning, so OpenCircuit stopped sending the alert."
+                return String(localized: "Over \(window), the mornings this flagged were followed by a headache no more often than any other morning, so OpenCircuit stopped sending the alert.")
             }
-            return "Over \(window), the mornings this flagged were followed by a headache about as often as any other morning — \(pct(precision)) against \(pct(base)) — so OpenCircuit stopped sending the alert."
+            return String(localized: "Over \(window), the mornings this flagged were followed by a headache about as often as any other morning — \(pct(precision)) against \(pct(base)) — so OpenCircuit stopped sending the alert.")
         }
     }
 
@@ -1250,8 +1250,8 @@ enum HeadacheMonitorCopy {
     /// "You logged N … K of them landed on a morning this check could use."
     static func usableLine(_ report: HeadacheMonitorReport, _ m: Metrics) -> String {
         let window = windowPhrase(report)
-        guard report.loggedHeadaches > 0 else { return "No headaches logged in \(window)." }
-        return "You logged \(count(report.loggedHeadaches, "headache", "headaches")) in \(window). \(m.labelledDays) landed on a morning this check could use."
+        guard report.loggedHeadaches > 0 else { return String(localized: "No headaches logged in \(window).") }
+        return String(localized: "You logged \(count(report.loggedHeadaches, "headache", "headaches")) in \(window). \(String(m.labelledDays)) landed on a morning this check could use.")
     }
 
     /// Every reason a day or a label was left out, itemised, non-zero terms only.
@@ -1273,21 +1273,21 @@ enum HeadacheMonitorCopy {
         var out: [String] = []
         // Never scored — outside what the check can see, rather than something it rejected.
         if report.labelsWithNoScore > 0 {
-            out.append("\(count(report.labelsWithNoScore, "headache", "headaches")) fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced.")
+            out.append(String(localized: "\(count(report.labelsWithNoScore, "headache", "headaches")) fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced."))
         }
         // Scored, then set aside for a stated reason. Each says "scored" out loud so the reader can
         // tell this group from the one above it.
         if m.excludedInProgress > 0 {
-            out.append("\(count(m.excludedInProgress, "morning was", "mornings were")) scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started.")
+            out.append(String(localized: "\(count(m.excludedInProgress, "morning was", "mornings were")) scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started."))
         }
         if m.excludedRestaged > 0 {
-            out.append("\(count(m.excludedRestaged, "morning", "mornings")) had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.")
+            out.append(String(localized: "\(count(m.excludedRestaged, "morning", "mornings")) had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept."))
         }
         if m.excludedUnresolved > 0 {
-            out.append("\(count(m.excludedUnresolved, "scored morning is", "scored mornings are")) still too recent — the day after them isn't over yet.")
+            out.append(String(localized: "\(count(m.excludedUnresolved, "scored morning is", "scored mornings are")) still too recent — the day after them isn't over yet."))
         }
         if report.rowsWithUnknownBand > 0 {
-            out.append("\(count(report.rowsWithUnknownBand, "score was", "scores were")) written by a newer version of OpenCircuit and can't be read by this one.")
+            out.append(String(localized: "\(count(report.rowsWithUnknownBand, "score was", "scores were")) written by a newer version of OpenCircuit and can't be read by this one."))
         }
         return out
     }
@@ -1297,9 +1297,9 @@ enum HeadacheMonitorCopy {
     /// How many times the check has been run, and when it last was.
     static func lookLine(_ report: HeadacheMonitorReport) -> String? {
         guard report.lookCount > 0 else { return nil }
-        let times = report.lookCount == 1 ? "once" : "\(report.lookCount) times"
-        guard let at = report.lastDecisionAt else { return "Checked \(times)." }
-        return "Checked \(times), most recently on \(at.formatted(.dateTime.day().month(.wide)))."
+        let times = report.lookCount == 1 ? "once" : String(localized: "\(String(report.lookCount)) times")
+        guard let at = report.lastDecisionAt else { return String(localized: "Checked \(times).") }
+        return String(localized: "Checked \(times), most recently on \(at.formatted(.dateTime.day().month(.wide))).")
     }
 
     /// Whether the morning notification is live, and — only when we can honestly say so — why not.
@@ -1323,13 +1323,13 @@ enum HeadacheMonitorCopy {
                                everLive: Bool,
                                retired: Bool) -> String {
         if alertsLive {
-            return retired ? "Morning alerts are on because you turned them back on."
-                           : "Morning alerts are on."
+            return retired ? String(localized: "Morning alerts are on because you turned them back on.")
+                           : String(localized: "Morning alerts are on.")
         }
         if !everLive {
-            return "Morning alerts haven't started yet. They begin once \(report.daysNeeded) nights have been scored inside the last \(HeadacheSignals.Tuning().bandWindowDays) days — that is the point at which an unusual night can be told apart from an ordinary one at all."
+            return String(localized: "Morning alerts haven't started yet. They begin once \(String(report.daysNeeded)) nights have been scored inside the last \(String(HeadacheSignals.Tuning().bandWindowDays)) days — that is the point at which an unusual night can be told apart from an ordinary one at all.")
         }
-        return "Morning alerts are off. You can turn them back on below."
+        return String(localized: "Morning alerts are off. You can turn them back on below.")
     }
 
     // MARK: Formatting
@@ -1348,6 +1348,6 @@ enum HeadacheMonitorCopy {
     /// The evaluation window in words. Kept in step with the Kit's own value rather than hardcoded,
     /// so a retuned window can't leave the copy quoting a horizon nobody measures over any more.
     static func windowPhrase(_ report: HeadacheMonitorReport) -> String {
-        report.windowDays == 365 ? "the last year" : "the last \(report.windowDays) days"
+        report.windowDays == 365 ? String(localized: "the last year") : String(localized: "the last \(String(report.windowDays)) days")
     }
 }

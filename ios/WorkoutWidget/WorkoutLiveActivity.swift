@@ -137,13 +137,13 @@ private struct LockScreenLiveActivityView: View {
 
             // Three metrics: time, calories, BPM.
             HStack(alignment: .top) {
-                metric(title: "TIME") {
+                metric(title: String(localized: "TIME")) {
                     ElapsedText(startDate: context.attributes.startDate, state: context.state)
                         .font(.system(.title, design: .rounded).weight(.bold))
                         .monospacedDigit()
                 }
                 Spacer()
-                metric(title: "CALORIES") {
+                metric(title: String(localized: "CALORIES")) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Image(systemName: "flame.fill")
                             .font(.caption).foregroundStyle(.orange)
@@ -153,7 +153,7 @@ private struct LockScreenLiveActivityView: View {
                     }
                 }
                 Spacer()
-                metric(title: "HEART") {
+                metric(title: String(localized: "HEART")) {
                     HeartRateLabel(bpm: context.state.bpm, isStale: context.state.hrIsStale || context.isStale)
                         .font(.system(.title, design: .rounded).weight(.bold))
                 }
@@ -164,28 +164,28 @@ private struct LockScreenLiveActivityView: View {
             if context.state.hasGPSMetrics || zoneText != nil {
                 HStack(alignment: .top) {
                     if let meters = context.state.distanceMeters {
-                        metric(title: "DISTANCE") {
+                        metric(title: String(localized: "DISTANCE")) {
                             Text(LiveFormat.distance(meters, miles: context.state.usesMiles))
                                 .font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
                         }
                     }
                     if let pace = context.state.currentPaceSecPerKm {
                         Spacer()
-                        metric(title: "PACE (GPS)") {
+                        metric(title: String(localized: "PACE (GPS)")) {
                             Text(LiveFormat.pace(pace, miles: context.state.usesMiles))
                                 .font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
                         }
                     }
                     if let avg = context.state.avgPaceSecPerKm {
                         Spacer()
-                        metric(title: "AVG PACE") {
+                        metric(title: String(localized: "AVG PACE")) {
                             Text(LiveFormat.pace(avg, miles: context.state.usesMiles))
                                 .font(.system(.headline, design: .rounded).weight(.bold)).monospacedDigit()
                         }
                     }
                     if let zoneText {
                         Spacer()
-                        metric(title: "HEART RATE") {
+                        metric(title: String(localized: "HEART RATE")) {
                             Text(zoneText)
                                 .font(.system(.headline, design: .rounded).weight(.bold))
                                 .accessibilityLabel(zoneAccessibilityText ?? zoneText)
@@ -232,13 +232,17 @@ private extension WorkoutActivityAttributes.ContentState {
 /// Distance and pace text, in the unit the app chose (`usesMiles`; the widget cannot read the setting).
 private enum LiveFormat {
     static func distance(_ meters: Double, miles: Bool) -> String {
-        miles ? String(format: "%.2f mi", meters / 1609.344) : String(format: "%.2f km", meters / 1000)
+        // printf's "%.2f" with the locale's decimal separator (#397). This extension has no Kit, so
+        // no OnScreenFormat; the digits and rounding are exactly the old ones.
+        let value = String(format: "%.2f", miles ? meters / 1609.344 : meters / 1000)
+            .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".")
+        return String(format: miles ? String(localized: "%@ mi") : String(localized: "%@ km"), value)
     }
 
     /// m:ss per km (or per mi).
     static func pace(_ secPerKm: Double, miles: Bool) -> String {
         let t = Int((miles ? secPerKm * 1.609344 : secPerKm).rounded())
-        return String(format: "%d:%02d/%@", t / 60, t % 60, miles ? "mi" : "km")
+        return String(format: "%d:%02d/%@", t / 60, t % 60, miles ? String(localized: "mi") : String(localized: "km"))
     }
 }
 

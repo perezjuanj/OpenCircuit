@@ -86,61 +86,61 @@ public enum TodaySynthesis {
 
     public static func sentence(_ input: Input) -> String {
         guard let newest = input.newestDataAt else {
-            return "There's no data from your device yet, so connect and sync it to see today's summary."
+            return String(localized: "There's no data from your device yet, so connect and sync it to see today's summary.", bundle: .module)
         }
         let age = input.now.timeIntervalSince(newest)
         if age > staleAfter {
             let days = Int(age / 86_400)
             // The app only looks back two weeks, so it can't honestly name an age past that.
-            let howOld = days <= 1 ? "over a day old" : days >= 14 ? "more than two weeks old" : "\(days) days old"
-            return "Your newest data is \(howOld), so sync your device to bring today's summary up to date."
+            let howOld = days <= 1 ? String(localized: "over a day old", bundle: .module) : days >= 14 ? String(localized: "more than two weeks old", bundle: .module) : String(localized: "\(String(days)) days old", bundle: .module)
+            return String(localized: "Your newest data is \(howOld), so sync your device to bring today's summary up to date.", bundle: .module)
         }
 
         let concerns = concernClauses(input)
         let positives = positiveClauses(input)
         let steady = steadyClause(input)
         let feverPair = input.feverSuspected
-        let feverClause = "skin temperature and resting heart rate are both above your usual"
+        let feverClause = String(localized: "skin temperature and resting heart rate are both above your usual", bundle: .module)
 
         switch input.readiness {
         case let .scored(score, tier, factorCount):
             var lead: String
             switch tier {
-            case .excellent:        lead = "Recovery is excellent at \(score)"
-            case .good:             lead = "Recovery is good at \(score)"
-            case .needsImprovement: lead = "Recovery needs improvement at \(score)"
+            case .excellent:        lead = String(localized: "Recovery is excellent at \(String(score))", bundle: .module)
+            case .good:             lead = String(localized: "Recovery is good at \(String(score))", bundle: .module)
+            case .needsImprovement: lead = String(localized: "Recovery needs improvement at \(String(score))", bundle: .module)
             }
             if factorCount <= 1 {
-                lead += " based on last night's sleep alone"
+                lead += String(localized: " based on last night's sleep alone", bundle: .module)
             } else if input.withoutSleepingHRV {
-                lead += " based on last night's sleep and vitals alone"
+                lead += String(localized: " based on last night's sleep and vitals alone", bundle: .module)
             }
-            if feverPair { return "\(lead), but \(feverClause), so take today gently." }
+            if feverPair { return String(localized: "\(lead), but \(feverClause), so take today gently.", bundle: .module) }
             switch tier {
             case .excellent, .good:
-                if let c = concerns.first { return "\(lead), though \(c)." }
-                if let p = positives.first { return "\(lead), and \(p)." }
-                if let s = steady { return "\(lead), with \(s.subject) in your usual range." }
+                if let c = concerns.first { return String(localized: "\(lead), though \(c).", bundle: .module) }
+                if let p = positives.first { return String(localized: "\(lead), and \(p).", bundle: .module) }
+                if let s = steady { return String(localized: "\(lead), with \(s.subject) in your usual range.", bundle: .module) }
                 return "\(lead)."
             case .needsImprovement:
-                if let c = concerns.first { return "\(lead), and \(c), so an easier day may help." }
-                return "\(lead), so an easier day may help."
+                if let c = concerns.first { return String(localized: "\(lead), and \(c), so an easier day may help.", bundle: .module) }
+                return String(localized: "\(lead), so an easier day may help.", bundle: .module)
             }
 
         case .noNight, .noScore:
             let lead = input.readiness == .noNight
-                ? "Last night's sleep hasn't synced yet, so there's no recovery score"
-                : "Last night has no sleep score, so there's no recovery today"
-            if feverPair { return "\(lead), but \(feverClause)." }
-            if let c = concerns.first ?? positives.first { return "\(lead), but \(c)." }
-            if let s = steady { return "\(lead), but \(s.subject) \(s.verb) in your usual range." }
+                ? String(localized: "Last night's sleep hasn't synced yet, so there's no recovery score", bundle: .module)
+                : String(localized: "Last night has no sleep score, so there's no recovery today", bundle: .module)
+            if feverPair { return String(localized: "\(lead), but \(feverClause).", bundle: .module) }
+            if let c = concerns.first ?? positives.first { return String(localized: "\(lead), but \(c).", bundle: .module) }
+            if let s = steady { return String(localized: "\(lead), but \(s.subject) \(s.verb) in your usual range.", bundle: .module) }
             return "\(lead)."
 
         case .pending:
-            if feverPair { return capitalized(feverClause) + ", so take today gently." }
+            if feverPair { return capitalized(feverClause) + String(localized: ", so take today gently.", bundle: .module) }
             if let c = concerns.first ?? positives.first { return capitalized(c) + "." }
-            if let s = steady { return capitalized(s.subject) + " \(s.verb) in your usual range." }
-            return "Working out today's recovery."
+            if let s = steady { return capitalized(s.subject) + String(localized: " \(s.verb) in your usual range.", bundle: .module) }
+            return String(localized: "Working out today's recovery.", bundle: .module)
         }
     }
 
@@ -155,26 +155,26 @@ public enum TodaySynthesis {
 
     private static func concernClauses(_ i: Input) -> [String] {
         var out: [String] = []
-        if sleepWasShort(i) { out.append("last night's sleep was short") }
-        if i.hrv == .below { out.append("HRV is below your usual") }
-        if i.restingHR == .above { out.append("resting heart rate is above your usual") }
-        if i.skinTemp == .above { out.append("skin temperature is above your usual") }
+        if sleepWasShort(i) { out.append(String(localized: "last night's sleep was short", bundle: .module)) }
+        if i.hrv == .below { out.append(String(localized: "HRV is below your usual", bundle: .module)) }
+        if i.restingHR == .above { out.append(String(localized: "resting heart rate is above your usual", bundle: .module)) }
+        if i.skinTemp == .above { out.append(String(localized: "skin temperature is above your usual", bundle: .module)) }
         return out
     }
 
     private static func positiveClauses(_ i: Input) -> [String] {
         var out: [String] = []
-        if i.hrv == .above { out.append("HRV is above your usual") }
-        if i.restingHR == .below { out.append("resting heart rate is below your usual") }
+        if i.hrv == .above { out.append(String(localized: "HRV is above your usual", bundle: .module)) }
+        if i.restingHR == .below { out.append(String(localized: "resting heart rate is below your usual", bundle: .module)) }
         return out
     }
 
     /// The metrics that are known AND within their usual range, with the verb that agrees with them.
     private static func steadyClause(_ i: Input) -> (subject: String, verb: String)? {
         switch (i.hrv == .within, i.restingHR == .within) {
-        case (true, true):  return ("HRV and resting heart rate", "are")
-        case (true, false): return ("HRV", "is")
-        case (false, true): return ("resting heart rate", "is")
+        case (true, true):  return (String(localized: "HRV and resting heart rate", bundle: .module), String(localized: "are", bundle: .module))
+        case (true, false): return (String(localized: "HRV", bundle: .module), String(localized: "is", bundle: .module))
+        case (false, true): return (String(localized: "resting heart rate", bundle: .module), String(localized: "is", bundle: .module))
         default:            return nil
         }
     }

@@ -96,15 +96,14 @@ public enum SleepWindowCaption {
             // No latency clause here on purpose. A stitched night's head fragment can begin anywhere,
             // so "2m to fall asleep" alongside "part of this was never recorded" reads as a precision
             // the night does not have — and the wearer already has the one number that matters.
-            return "Asleep between \(clock(onset)) and \(clock(wake)) · nothing was recorded across "
-                + "part of that \(SleepConfidence.approximateDuration(span)) window"
+            return String(localized: "Asleep between \(clock(onset)) and \(clock(wake)) · nothing was recorded across part of that \(SleepConfidence.approximateDuration(span)) window", bundle: .module)
         }
 
-        var parts = ["Asleep \(clock(onset))–\(clock(wake))"]
+        var parts = [String(localized: "Asleep \(clock(onset))–\(clock(wake))", bundle: .module)]
         if let inBedStart {
             let latency = onset.timeIntervalSince(inBedStart)
             if latency >= minimumLatency, latency < maximumLatency {
-                parts.append("\(Int((latency / 60).rounded()))m to fall asleep")
+                parts.append(String(localized: "\(String(Int((latency / 60).rounded())))m to fall asleep", bundle: .module))
             }
         }
         return parts.joined(separator: " · ")

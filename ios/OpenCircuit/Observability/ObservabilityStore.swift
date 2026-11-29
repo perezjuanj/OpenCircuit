@@ -270,21 +270,21 @@ struct LocalAlertCenter {
     static func copy(for alert: SyncAlert) -> (title: String, body: String) {
         switch alert {
         case .notSynced:
-            return ("Not synced lately",
-                    "OpenCircuit hasn't synced your device in a while. Open the app to refresh, and check Settings ▸ General ▸ Background App Refresh.")
+            return (String(localized: "Not synced lately"),
+                    String(localized: "OpenCircuit hasn't synced your device in a while. Open the app to refresh, and check Settings ▸ General ▸ Background App Refresh."))
         case .lowBattery:
-            return ("Ring battery low",
-                    "Your RingConn battery is low — charge it soon to keep tracking.")
+            return (String(localized: "Ring battery low"),
+                    String(localized: "Your RingConn battery is low — charge it soon to keep tracking."))
         case .healthAuthLost:
-            return ("Apple Health access off",
-                    "OpenCircuit can no longer write to Apple Health. Re-enable it in Settings ▸ Health ▸ Data Access & Devices.")
+            return (String(localized: "Apple Health access off"),
+                    String(localized: "OpenCircuit can no longer write to Apple Health. Re-enable it in Settings ▸ Health ▸ Data Access & Devices."))
         case .notRecording:
             // Names the SYMPTOM the wearer can verify (nothing new for hours) and the ONE action
             // that clears the proven cause, without asserting a cause we cannot confirm from here —
             // the ring's mode is not queryable. Deliberately concrete about what is being lost:
             // "not recording" is abstract, "heart rate and sleep" is not.
-            return ("Ring isn't recording",
-                    "Your ring is connected but hasn't stored any heart rate or sleep data for several hours. Start a workout and stop it again — that usually clears it.")
+            return (String(localized: "Ring isn't recording"),
+                    String(localized: "Your ring is connected but hasn't stored any heart rate or sleep data for several hours. Start a workout and stop it again — that usually clears it."))
         }
     }
 }

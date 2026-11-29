@@ -59,11 +59,11 @@ struct NapEditView: View {
                     }
                 } footer: {
                     Text(isAdd
-                         ? "Adding a nap records it as sleep in Apple Health."
-                         : "Editing updates this app; a nap already recorded in Apple Health is left as-is (never deleted).")
+                         ? String(localized: "Adding a nap records it as sleep in Apple Health.")
+                         : String(localized: "Editing updates this app; a nap already recorded in Apple Health is left as-is (never deleted)."))
                 }
             }
-            .navigationTitle(isAdd ? "Add Nap" : "Edit Nap")
+            .navigationTitle(isAdd ? String(localized: "Add Nap") : String(localized: "Edit Nap"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
@@ -76,18 +76,18 @@ struct NapEditView: View {
 
     private var durationText: String {
         let mins = Int(max(0, end.timeIntervalSince(start)) / 60)
-        return "\(mins / 60)h \(mins % 60)m"
+        return String(localized: "\(String(mins / 60))h \(String(mins % 60))m")
     }
 
     private func message(for e: NapEdit.Invalid) -> String {
         switch e {
-        case .endNotAfterStart:   return "End time must be after the start."
-        case .tooShort(let m):    return "A nap is at least \(m) minutes."
-        case .tooLong(let h):     return "That’s over \(h) hours — log it as a night, not a nap."
-        case .notDaytime:         return "A nap has to be during the day."
-        case .inFuture:           return "That time hasn’t happened yet."
-        case .overlapsNight:      return "This overlaps your main sleep."
-        case .overlapsNap:        return "This overlaps another nap."
+        case .endNotAfterStart:   return String(localized: "End time must be after the start.")
+        case .tooShort(let m):    return String(localized: "A nap is at least \(String(m)) minutes.")
+        case .tooLong(let h):     return String(localized: "That’s over \(String(h)) hours — log it as a night, not a nap.")
+        case .notDaytime:         return String(localized: "A nap has to be during the day.")
+        case .inFuture:           return String(localized: "That time hasn’t happened yet.")
+        case .overlapsNight:      return String(localized: "This overlaps your main sleep.")
+        case .overlapsNap:        return String(localized: "This overlaps another nap.")
         }
     }
 

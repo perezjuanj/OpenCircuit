@@ -1102,7 +1102,7 @@ struct HealthNotificationCenter {
     /// and cuts the rest, and the 190-character version (plus a blank line) pushed the alert's own
     /// text off the end on a real phone. The full wording still lives where there is room for it:
     /// `DeviceCopy.alertsDisclaimer` under the alert switches in Profile, and onboarding.
-    static let disclaimer = "Not a medical device or a diagnosis."
+    static let disclaimer = String(localized: "Not a medical device or a diagnosis.")
 
     /// The exact text `post` hands to iOS: the copy, then the disclaimer on its own line for the
     /// body-vital alerts. One function so the length budget test measures what really ships.
@@ -1138,11 +1138,11 @@ struct HealthNotificationCenter {
         // (adversarial review, 2026-08-12). Day-difference arithmetic honours the parameter.
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
                                            to: calendar.startOfDay(for: now)).day ?? 0
-        if days == 0 { return "at \(clock)" }
-        if days == 1 { return "yesterday at \(clock)" }
+        if days == 0 { return String(localized: "at \(clock)") }
+        if days == 1 { return String(localized: "yesterday at \(clock)") }
         let day = DateFormatter()
         day.setLocalizedDateFormatFromTemplate("EEE")
-        return "on \(day.string(from: date)) at \(clock)"
+        return String(localized: "on \(day.string(from: date)) at \(clock)")
     }
 
     /// `signals` is used only by `.headacheSigns` — the ring-derived features that drifted furthest,
@@ -1158,54 +1158,52 @@ struct HealthNotificationCenter {
         switch n {
         case .highHR:
             let bpm = hit.map { Int($0.value) }
-            return ("High heart rate",
-                    "High heart rate detected"
-                    + (bpm.map { " (\($0) bpm)" } ?? "")
+            return (String(localized: "High heart rate"),
+                    String(localized: "High heart rate detected")
+                    + (bpm.map { String(localized: " (\(String($0)) bpm)") } ?? "")
                     + (at.isEmpty ? "" : " \(at)") + ".")
         case .lowSpO2:
             let pct = hit.map { Int($0.value) }
-            return ("Low blood oxygen",
-                    "Low blood oxygen detected"
+            return (String(localized: "Low blood oxygen"),
+                    String(localized: "Low blood oxygen detected")
                     + (pct.map { " (\($0)%)" } ?? "")
-                    + (at.isEmpty ? "" : " \(at)") + " (estimate).")
+                    + (at.isEmpty ? "" : " \(at)") + String(localized: " (estimate)."))
         case .elevatedHRInactive:
             // Cite the user's CONFIGURED threshold, not the completing sample's bpm. `hit.value` here is
             // the reading that finished the 10-min run (HealthAlerts elevatedHRInactive), NOT the peak
             // and NOT the threshold — phrasing it as "above N bpm" misrepresented N as the trigger.
             let threshold = HealthAlertDefaults.thresholds().elevatedHRBpm
-            return ("Elevated heart rate while inactive",
-                    "Your heart rate stayed above your \(threshold) bpm threshold "
-                    + "for over 10 minutes while you were inactive.")
+            return (String(localized: "Elevated heart rate while inactive"),
+                    String(localized: "Your heart rate stayed above your \(String(threshold)) bpm threshold for over 10 minutes while you were inactive."))
         case .skinTempRise:
-            return ("Skin temperature elevated",
-                    "Your overnight skin temperature is well above your personal baseline (estimate).")
+            return (String(localized: "Skin temperature elevated"),
+                    String(localized: "Your overnight skin temperature is well above your personal baseline (estimate)."))
         case .skinTempDrop:
-            return ("Skin temperature low",
-                    "Your overnight skin temperature is well below your personal baseline (estimate).")
+            return (String(localized: "Skin temperature low"),
+                    String(localized: "Your overnight skin temperature is well below your personal baseline (estimate)."))
         case .skinTempFluctuationRise:
-            return ("Skin temperature jumped",
-                    "Your overnight skin temperature rose sharply versus the previous night (estimate).")
+            return (String(localized: "Skin temperature jumped"),
+                    String(localized: "Your overnight skin temperature rose sharply versus the previous night (estimate)."))
         case .skinTempFluctuationDrop:
-            return ("Skin temperature dropped",
-                    "Your overnight skin temperature fell sharply versus the previous night (estimate).")
+            return (String(localized: "Skin temperature dropped"),
+                    String(localized: "Your overnight skin temperature fell sharply versus the previous night (estimate)."))
         case .fever:
-            return ("Possible fever signs",
-                    "Your skin temperature and heart rate are both above your usual, "
-                    + "which can come with a fever (estimate).")
+            return (String(localized: "Possible fever signs"),
+                    String(localized: "Your skin temperature and heart rate are both above your usual, which can come with a fever (estimate)."))
         // #84 reminders — no medical disclaimer appended (they're lifestyle reminders)
         case .sedentaryReminder:
-            return ("Move reminder",
-                    "You've been inactive for a while — time to move! (estimated)")
+            return (String(localized: "Move reminder"),
+                    String(localized: "You've been inactive for a while — time to move! (estimated)"))
         case .wearReminder:
-            return ("Ring not detected",
-                    "Put your ring back on to continue tracking.")
+            return (String(localized: "Ring not detected"),
+                    String(localized: "Put your ring back on to continue tracking."))
         case .bedtimeReminder:
-            return ("Bedtime reminder",
-                    "Time to wind down for bed.")
+            return (String(localized: "Bedtime reminder"),
+                    String(localized: "Time to wind down for bed."))
         // #86 battery
         case .chargingComplete:
-            return ("Ring fully charged",
-                    "Your RingConn ring has reached 100% — disconnect the charger (estimated).")
+            return (String(localized: "Ring fully charged"),
+                    String(localized: "Your RingConn ring has reached 100% — disconnect the charger (estimated)."))
         // #183 — the morning overnight-signals verdict. The copy lives in the Kit (pure, CLI-tested)
         // because its wording is the load-bearing part of the design, not a presentation detail:
         // it reports WHAT WE MEASURED and never what we predict, and the word "headache" must not
@@ -1217,9 +1215,8 @@ struct HealthNotificationCenter {
         // moved and by how much, the common non-illness causes, never a named disease.
         case .illnessSigns:
             return illness.map { IllnessSignals.copy(for: $0, tempUnit: tempUnit) }
-                ?? ("Possible illness signs",
-                    "Several overnight vitals moved away from your usual. Alcohol, a late meal or a "
-                    + "hot room can do this too (estimate).")
+                ?? (String(localized: "Possible illness signs"),
+                    String(localized: "Several overnight vitals moved away from your usual. Alcohol, a late meal or a hot room can do this too (estimate)."))
         }
     }
 }

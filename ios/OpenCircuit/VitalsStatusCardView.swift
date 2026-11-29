@@ -47,8 +47,8 @@ struct VitalsStatusCardView: View {
 
             if let report {
                 if report.feverSuspected {
-                    signalRow(icon: "thermometer.medium", color: .red, title: "Possible fever signs",
-                              detail: "Skin temperature and heart rate are both elevated above baseline.")
+                    signalRow(icon: "thermometer.medium", color: .red, title: String(localized: "Possible fever signs"),
+                              detail: String(localized: "Skin temperature and heart rate are both elevated above baseline."))
                 }
                 ForEach(Array(report.signals.enumerated()), id: \.offset) { _, signal in
                     signalRow(icon: icon(for: signal), color: color(for: signal.severity),
@@ -64,9 +64,8 @@ struct VitalsStatusCardView: View {
                 Text("Building your baseline")
                     .font(.subheadline.weight(.medium))
                 // Decision 29: after a switch the new device learns its own baseline, like a new user.
-                Text((LocalStore.ownershipLog().currentFamily == .zeppOS ? "Wear the strap" : "Wear the ring")
-                     + " overnight for about a week so OpenCircuit can learn your personal "
-                     + "resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days.")
+                Text((LocalStore.ownershipLog().currentFamily == .zeppOS ? String(localized: "Wear the strap") : String(localized: "Wear the ring"))
+                     + String(localized: " overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -292,9 +291,9 @@ struct VitalsStatusCardView: View {
     @ViewBuilder private func statusBadge(_ status: VitalsBaseline.Status) -> some View {
         let (label, color): (String, Color) = {
             switch status {
-            case .normal: return ("Normal", .green)
-            case .watch: return ("Watch", .orange)
-            case .anomaly: return ("Anomaly", .red)
+            case .normal: return (String(localized: "Normal"), .green)
+            case .watch: return (String(localized: "Watch"), .orange)
+            case .anomaly: return (String(localized: "Anomaly"), .red)
             }
         }()
         Text(label.uppercased())
@@ -330,16 +329,20 @@ struct VitalsStatusCardView: View {
     }
 
     private func title(for signal: VitalsBaseline.Signal) -> String {
-        let dir = signal.direction == .rise ? "elevated" : "low"
-        let sev = signal.severity == .significant ? "Significant" : "Minor"
+        // Whole titles per direction, so a translation can agree the words (#397).
+        let rise = signal.direction == .rise
+        let sev = signal.severity == .significant ? String(localized: "Significant") : String(localized: "Minor")
         if signal.isTemperature {
-            return "\(sev) skin-temperature change (\(signal.direction == .rise ? "rise" : "drop"))"
+            return rise ? String(localized: "\(sev) skin-temperature change (rise)") : String(localized: "\(sev) skin-temperature change (drop)")
         }
         switch signal.vital {
-        case .restingHR: return "\(sev) resting heart rate (\(dir))"
-        case .overnightSpO2: return "\(sev) overnight SpO₂ (\(dir))"
-        case .overnightHRV: return "\(sev) overnight HRV (\(dir))"
-        case .none: return "\(sev) deviation"
+        case .restingHR:
+            return rise ? String(localized: "\(sev) resting heart rate (elevated)") : String(localized: "\(sev) resting heart rate (low)")
+        case .overnightSpO2:
+            return rise ? String(localized: "\(sev) overnight SpO₂ (elevated)") : String(localized: "\(sev) overnight SpO₂ (low)")
+        case .overnightHRV:
+            return rise ? String(localized: "\(sev) overnight HRV (elevated)") : String(localized: "\(sev) overnight HRV (low)")
+        case .none: return String(localized: "\(sev) deviation")
         }
     }
 
@@ -347,14 +350,14 @@ struct VitalsStatusCardView: View {
         if signal.isTemperature {
             // Skin-temp delta in the user's chosen unit (a delta scales by 9/5 with no +32 offset).
             let unit = TemperatureUnit(rawValue: tempUnitRaw) ?? .celsius
-            return "\(UnitsFormatter.temperatureDelta(signal.delta, unit: unit)) vs your baseline."
+            return String(localized: "\(UnitsFormatter.temperatureDelta(signal.delta, unit: unit)) vs your baseline.")
         }
-        guard let base = signal.baselineMean else { return "Outside your usual range." }
+        guard let base = signal.baselineMean else { return String(localized: "Outside your usual range.") }
         switch signal.vital {
-        case .restingHR: return String(format: "%+.0f bpm vs your ~%.0f bpm baseline.", signal.delta, base)
-        case .overnightSpO2: return String(format: "%+.0f%% vs your ~%.0f%% baseline.", signal.delta, base)
-        case .overnightHRV: return String(format: "%+.0f ms vs your ~%.0f ms baseline.", signal.delta, base)
-        case .none: return "Outside your usual range."
+        case .restingHR: return OnScreenFormat.string(format: String(localized: "%+.0f bpm vs your ~%.0f bpm baseline."), signal.delta, base)
+        case .overnightSpO2: return OnScreenFormat.string(format: String(localized: "%+.0f%% vs your ~%.0f%% baseline."), signal.delta, base)
+        case .overnightHRV: return OnScreenFormat.string(format: String(localized: "%+.0f ms vs your ~%.0f ms baseline."), signal.delta, base)
+        case .none: return String(localized: "Outside your usual range.")
         }
     }
 }
@@ -393,8 +396,7 @@ struct VitalsStatusLoader: View {
     /// Identity for the recompute `.task`: changes only when an input that affects the report changes,
     /// so the analysis re-runs on new data (not on every unrelated re-render).
     private var reportInputsKey: String {
-        "\(history == nil ? "-" : "")\(history?.heartRate.count ?? 0)|\(history?.spo2.count ?? 0)|\(history?.hrv.count ?? 0)|"
-        + "\(sleepNights.first?.night.timeIntervalSince1970 ?? 0)|\(healthBaselineReport == nil ? 0 : 1)\(healthBaselineTried ? 1 : 0)"
+        "\(history == nil ? "-" : "")\(history?.heartRate.count ?? 0)|\(history?.spo2.count ?? 0)|\(history?.hrv.count ?? 0)|\(sleepNights.first?.night.timeIntervalSince1970 ?? 0)|\(healthBaselineReport == nil ? 0 : 1)\(healthBaselineTried ? 1 : 0)"
     }
 
     private static let historyDays = 32

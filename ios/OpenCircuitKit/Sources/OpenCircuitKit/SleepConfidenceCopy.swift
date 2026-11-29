@@ -58,9 +58,9 @@ extension SleepConfidence {
     /// cannot render the same gap two different ways.
     public static func approximateDuration(_ seconds: TimeInterval) -> String {
         let minutes = max(Int((seconds / 60).rounded()), 1)
-        if minutes < 60 { return "\(minutes) minute\(minutes == 1 ? "" : "s")" }
+        if minutes < 60 { return CountText.format(NSLocalizedString("%lld minutes", bundle: .module, comment: "Duration"), minutes) }
         let (h, m) = (minutes / 60, minutes % 60)
-        return m == 0 ? "\(h) hour\(h == 1 ? "" : "s")" : "\(h)h \(m)m"
+        return m == 0 ? CountText.format(NSLocalizedString("%lld hours", bundle: .module, comment: "Duration"), h) : String(localized: "\(String(h))h \(String(m))m", bundle: .module)
     }
 
     /// Render an assessment's reasons, IN ORDER, as the card's caveat rows.
@@ -83,9 +83,20 @@ extension SleepConfidence {
     ///   inputs are read from the same single-kind store, so the second cannot hold when the first
     ///   does. The shipped card carried a sentence that could never render (`SleepCardView`
     ///   :542-544 before this change); it is not reproduced here.
+    /// Which wearable recorded the night, so each hint is a whole sentence about it (#397: a
+    /// translation must be able to decline the noun, which inserting "ring"/"strap" would not allow).
+    public enum Recorder: Sendable { case ring, strap }
+
+    /// `device` is the recorder's identifier, "ring" or "strap" (not display text).
     public static func hints(_ assessment: Assessment,
                              clock: (Date) -> String,
                              device: String) -> [Hint] {
+        hints(assessment, clock: clock, recorder: device == "strap" ? .strap : .ring)
+    }
+
+    public static func hints(_ assessment: Assessment,
+                             clock: (Date) -> String,
+                             recorder: Recorder) -> [Hint] {
         assessment.reasons.map { reason in
             switch reason {
 
@@ -99,11 +110,7 @@ extension SleepConfidence {
                 return Hint(
                     reason: reason,
                     systemImage: "sunrise",
-                    text: "Nothing was recorded between \(clock(from)) and "
-                        + "\(clock(from.addingTimeInterval(silentFor))) — "
-                        + "\(approximateDuration(silentFor)) with no data — so \(clock(from)) may be "
-                        + "where the data ends, not when you woke. If you slept longer, tap Edit to "
-                        + "correct it.")
+                    text: String(localized: "Nothing was recorded between \(clock(from)) and \(clock(from.addingTimeInterval(silentFor))) — \(approximateDuration(silentFor)) with no data — so \(clock(from)) may be where the data ends, not when you woke. If you slept longer, tap Edit to correct it.", bundle: .module))
 
             // FRONT EDGE — the sentence the shipped `bedtimeProvenanceHint` already carried, KEPT
             // WORD FOR WORD. It was written and reviewed for #198, it obeys all three rules above,
@@ -113,18 +120,18 @@ extension SleepConfidence {
                 return Hint(
                     reason: reason,
                     systemImage: "bed.double",
-                    text: "\(clock(until)) is when the \(device) started recording again, not when you "
-                        + "settled — it recorded nothing for \(approximateDuration(silentFor)) "
-                        + "before that. If you were already in bed, tap Edit to correct it.")
+                    text: recorder == .strap
+                        ? String(localized: "\(clock(until)) is when the strap started recording again, not when you settled — it recorded nothing for \(approximateDuration(silentFor)) before that. If you were already in bed, tap Edit to correct it.", bundle: .module)
+                        : String(localized: "\(clock(until)) is when the ring started recording again, not when you settled — it recorded nothing for \(approximateDuration(silentFor)) before that. If you were already in bed, tap Edit to correct it.", bundle: .module))
 
             // DURATION — also verbatim from the shipped `confidenceHint`. Same reasoning.
             case .durationLikelyHigh:
                 return Hint(
                     reason: reason,
                     systemImage: "info.circle",
-                    text: "Very still night — duration may read a little high. The \(device) can't sense "
-                        + "motionless wakefulness (no movement, near-sleep heart rate), so quiet "
-                        + "time awake in bed is counted as light sleep.")
+                    text: recorder == .strap
+                        ? String(localized: "Very still night — duration may read a little high. The strap can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep.", bundle: .module)
+                        : String(localized: "Very still night — duration may read a little high. The ring can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep.", bundle: .module))
             }
         }
     }

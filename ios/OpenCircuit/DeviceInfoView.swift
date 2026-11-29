@@ -53,9 +53,7 @@ struct DeviceInfoView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Firmware version differs from tested build")
                                 .font(.subheadline.weight(.medium))
-                            Text("OpenCircuit was tested with firmware \(FirmwareInfo.pinnedVersion). "
-                                 + "The ring may still work, but some readings could differ. "
-                                 + "If you see unexpected readings, check for app updates.")
+                            Text("OpenCircuit was tested with firmware \(FirmwareInfo.pinnedVersion). The ring may still work, but some readings could differ. If you see unexpected readings, check for app updates.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -64,19 +62,19 @@ struct DeviceInfoView: View {
             }
 
             Section("Firmware") {
-                infoRow("Version",    value: info.version)
-                infoRow("Generation", value: info.generation.rawValue)
-                infoRow("Tested firmware", value: FirmwareInfo.pinnedVersion)
+                infoRow(String(localized: "Version"),    value: info.version)
+                infoRow(String(localized: "Generation"), value: info.generation.rawValue)
+                infoRow(String(localized: "Tested firmware"), value: FirmwareInfo.pinnedVersion)
             }
 
             Section("Hardware") {
-                infoRow("Model",     value: info.modelName)
-                infoRow("Manufacturer", value: info.manufacturer)
-                infoRow("Hardware revision", value: info.hardwareRevision)
+                infoRow(String(localized: "Model"),     value: info.modelName)
+                infoRow(String(localized: "Manufacturer"), value: info.manufacturer)
+                infoRow(String(localized: "Hardware revision"), value: info.hardwareRevision)
             }
 
             Section("Connectivity") {
-                infoRow("MAC address", value: info.mac)
+                infoRow(String(localized: "MAC address"), value: info.mac)
                 Text("Read from the ring itself. iOS doesn't otherwise show a Bluetooth device's address.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
@@ -113,14 +111,11 @@ struct DeviceInfoView: View {
             } header: {
                 Text("Ring actions")
             } footer: {
-                Text("Find My Ring shows how close the ring is over Bluetooth and can flash its LED so "
-                     + "you can locate it. "
+                Text("Find My Ring shows how close the ring is over Bluetooth and can flash its LED so you can locate it. "
                      + (RingVibration.isSupported(info.generation)
-                        ? "Vibration & alarm sets a silent wake-up buzz on the ring's motor. "
+                        ? String(localized: "Vibration & alarm sets a silent wake-up buzz on the ring's motor. ")
                         : "")
-                     + "Airplane mode turns off the ring's Bluetooth to save power — "
-                     + "the ring reconnects only after you put it back in the charging case (there's no "
-                     + "way to turn it back on over Bluetooth).")
+                     + String(localized: "Airplane mode turns off the ring's Bluetooth to save power — the ring reconnects only after you put it back in the charging case (there's no way to turn it back on over Bluetooth)."))
             }
 
             // Sleep-apnea assessment (#91). Arms the ring's dense overnight blood-oxygen recording;
@@ -168,19 +163,9 @@ struct DeviceInfoView: View {
                 Text("Overnight blood oxygen (experimental)")
             } footer: {
                 if sleepApneaUnavailable {
-                    Text("RingConn doesn't list this overnight blood-oxygen check for the Gen 2 Air, so "
-                         + "OpenCircuit doesn't offer the switch on this ring. That's about the "
-                         + "feature, not the sensor — a Gen 2 Air has been seen recording a full "
-                         + "night of the dense blood-oxygen data this check reads, and when "
-                         + "that happens OpenCircuit decodes it and the results appear on the Sleep "
-                         + "card just like on any other model. Your ring's blood oxygen, heart rate, "
-                         + "and sleep tracking all work normally.")
+                    Text("RingConn doesn't list this overnight blood-oxygen check for the Gen 2 Air, so OpenCircuit doesn't offer the switch on this ring. That's about the feature, not the sensor — a Gen 2 Air has been seen recording a full night of the dense blood-oxygen data this check reads, and when that happens OpenCircuit decodes it and the results appear on the Sleep card just like on any other model. Your ring's blood oxygen, heart rate, and sleep tracking all work normally.")
                 } else {
-                    Text("Turn this on before bed and wear the ring overnight — it records a dense "
-                         + "blood-oxygen reading. Open the app in the morning to sync, and the results appear "
-                         + "on the Sleep card. Charge the ring above ~30% first so it lasts the night. This is "
-                         + "an experimental wellness estimate, not a medical diagnosis, and it can't tell you whether "
-                         + "you have sleep apnea.")
+                    Text("Turn this on before bed and wear the ring overnight — it records a dense blood-oxygen reading. Open the app in the morning to sync, and the results appear on the Sleep card. Charge the ring above ~30% first so it lasts the night. This is an experimental wellness estimate, not a medical diagnosis, and it can't tell you whether you have sleep apnea.")
                 }
             }
 
@@ -195,10 +180,7 @@ struct DeviceInfoView: View {
             } header: {
                 Text("Workouts")
             } footer: {
-                Text("The ring recognizes continuous workouts lasting at least 10 minutes and stores "
-                     + "their heart-rate and motion samples. Open OpenCircuit within two days to sync "
-                     + "and review detected periods; OpenCircuit notifies you when one arrives. This "
-                     + "uses more battery, matching the RingConn feature.")
+                Text("The ring recognizes continuous workouts lasting at least 10 minutes and stores their heart-rate and motion samples. Open OpenCircuit within two days to sync and review detected periods; OpenCircuit notifies you when one arrives. This uses more battery, matching the RingConn feature.")
             }
 
             AutoLiveHeartRateOnOpenRow(choice: .ringConn)
@@ -214,8 +196,7 @@ struct DeviceInfoView: View {
                     Label("Connect a Different Ring", systemImage: "arrow.left.arrow.right")
                 }
             } footer: {
-                Text("Shows other nearby rings so you can switch. Each ring's data merges into one "
-                     + "shared health timeline — switching never erases the other's data.")
+                Text("Shows other nearby rings so you can switch. Each ring's data merges into one shared health timeline — switching never erases the other's data.")
             }
 
             // Disconnect / forget the ACTIVE ring (#140). Reads the SHARED scanner (not `session`) so
@@ -230,8 +211,7 @@ struct DeviceInfoView: View {
                         Label("Disconnect ring", systemImage: "wifi.slash")
                     }
                 } footer: {
-                    Text("Stops automatically reconnecting and drops the current link. The ring stays "
-                         + "in your list, so you can reconnect with one tap from “Connect a Different Ring.”")
+                    Text("Stops automatically reconnecting and drops the current link. The ring stays in your list, so you can reconnect with one tap from “Connect a Different Ring.”")
                 }
             }
 
@@ -244,16 +224,14 @@ struct DeviceInfoView: View {
             Button("Disconnect", role: .destructive) { scanner.forgetActiveRing() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("OpenCircuit will stop reconnecting to this ring. It stays in your list for a one-tap "
-                 + "reconnect from “Connect a Different Ring.”")
+            Text("OpenCircuit will stop reconnecting to this ring. It stays in your list for a one-tap reconnect from “Connect a Different Ring.”")
         }
         .confirmationDialog("Turn on airplane mode?", isPresented: $showAirplaneConfirm,
                             titleVisibility: .visible) {
             Button("Turn on airplane mode", role: .destructive) { session?.setAirplaneModeOn() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This turns off the ring's Bluetooth and disconnects it. To turn it back on, put the "
-                 + "ring in its charging case — there's no way to re-enable Bluetooth remotely.")
+            Text("This turns off the ring's Bluetooth and disconnects it. To turn it back on, put the ring in its charging case — there's no way to re-enable Bluetooth remotely.")
         }
         .sheet(isPresented: $showRingPicker) { RingPickerSheet() }
         .sheet(isPresented: $showDiagnosticShare) {
@@ -320,13 +298,7 @@ struct DeviceInfoView: View {
         } header: {
             Text("Diagnostics")
         } footer: {
-            Text("If your sleep, HRV, or other data isn't showing up, tap Export diagnostics and send "
-                 + "us the file — it tells us exactly what your ring synced. The optional frame capture "
-                 + "records raw bytes to help support new ring models; turn it on, wear the ring "
-                 + "overnight, then export in the morning. The file contains your overnight HR/HRV/SpO₂ "
-                 + "data — share it only with someone you trust.\n\n"
-                 + "Repair reads an older diagnostics file from this ring and restores any sleep epochs "
-                 + "it contains that are missing from the app. It only ever adds data.")
+            Text("If your sleep, HRV, or other data isn't showing up, tap Export diagnostics and send us the file — it tells us exactly what your ring synced. The optional frame capture records raw bytes to help support new ring models; turn it on, wear the ring overnight, then export in the morning. The file contains your overnight HR/HRV/SpO₂ data — share it only with someone you trust.\n\nRepair reads an older diagnostics file from this ring and restores any sleep epochs it contains that are missing from the app. It only ever adds data.")
         }
         .alert("Different ring?", isPresented: Binding(
             get: { pendingForeignImport != nil },
@@ -340,8 +312,7 @@ struct DeviceInfoView: View {
             }
         } message: {
             if let (_, from, mine) = pendingForeignImport {
-                Text("That file looks like it came from \(from), but this ring is \(mine). "
-                     + "Importing it would mix another ring's history into this one.")
+                Text("That file looks like it came from \(from), but this ring is \(mine). Importing it would mix another ring's history into this one.")
             }
         }
         .fileImporter(isPresented: $showRepairImporter,
@@ -367,8 +338,7 @@ struct DeviceInfoView: View {
             // the main actor. A real export (1500-frame cap) is well under 1 MB (#188 review).
             if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
                size > Self.maxRepairFileBytes {
-                diagnosticsError = "That file is too large to be a diagnostics export "
-                    + "(\(size / 1_000_000) MB). Pick the .txt this app produced."
+                diagnosticsError = "That file is too large to be a diagnostics export (\(size / 1_000_000) MB). Pick the .txt this app produced."
                 return
             }
             let text = try String(contentsOf: url, encoding: .utf8)
@@ -397,22 +367,24 @@ struct DeviceInfoView: View {
     private func applyRepair(_ parsed: DiagnosticsFrameImport.Result, session: RingSession) {
         let outcome = session.repairFromRecoveredRecords(parsed.records)
         let span = parsed.coverage.map {
-            let f = DateFormatter(); f.dateFormat = "MMM d HH:mm"
-            return " (\(f.string(from: $0.lowerBound)) → \(f.string(from: $0.upperBound)))"
+            // Locale-aware day and 24 h clock, so English reads "Nov 14 17:13" exactly as before (#397).
+            let day = OnScreenFormat.dateFormatter(template: "MMMd")
+            let clock = OnScreenFormat.dateFormatter(template: "HHmm")   // en_US: "HH:mm"
+            func f(_ d: Date) -> String { "\(day.string(from: d)) \(clock.string(from: d))" }
+            return " (\(f($0.lowerBound)) → \(f($0.upperBound)))"
         } ?? ""
         var msg: String
         if outcome.added > 0 {
-            msg = "Recovered \(outcome.added) epochs\(span) from \(parsed.pagesSeen) frames."
+            msg = String(localized: "Recovered \(String(outcome.added)) epochs\(span) from \(String(parsed.pagesSeen)) frames.")
             msg += outcome.restagedNights > 0
-                ? " Re-staged \(outcome.restagedNights) night\(outcome.restagedNights == 1 ? "" : "s")."
-                : " Nothing to re-stage."
+                ? PluralCopy.restagedNights(outcome.restagedNights)
+                : String(localized: " Nothing to re-stage.")
         } else {
-            msg = "All \(parsed.records.count) epochs in that file were already in the app."
+            msg = String(localized: "All \(String(parsed.records.count)) epochs in that file were already in the app.")
         }
         // Never claim success for records the 30 h retention refused to keep.
         if outcome.agedOut > 0 {
-            msg += " \(outcome.agedOut) were too old to store (the app keeps ~30 hours of raw epochs) "
-                + "and could not be recovered."
+            msg += String(localized: " \(String(outcome.agedOut)) were too old to store (the app keeps ~30 hours of raw epochs) and could not be recovered.")
         }
         repairResult = msg
     }
@@ -458,13 +430,12 @@ struct DeviceInfoView: View {
     private func osaBurstProvenanceRow() -> some View {
         if let burst = session?.latestOSABurst {
             let cursor = burst.sessionCursor.map { String(format: "0x%08X", $0) } ?? "unknown"
-            let hours = burst.durationHours.map { String(format: "%.2f h", $0) }
-                ?? "no usable series"
+            let hours = burst.durationHours.map { OnScreenFormat.string(format: String(localized: "%.2f h"), $0) }
+                ?? String(localized: "no usable series")
             VStack(alignment: .leading, spacing: 2) {
                 Text("Last oxygen burst")
                     .font(.subheadline)
-                Text("\(burst.decodedAt.formatted(date: .abbreviated, time: .shortened)) · "
-                     + "\(burst.nightFrames) of \(burst.wireFrames) frames · \(hours)")
+                Text("\(burst.decodedAt.formatted(date: .abbreviated, time: .shortened)) · \(String(burst.nightFrames)) of \(String(burst.wireFrames)) frames · \(hours)")
                     .font(.caption).foregroundStyle(.secondary)
                 Text("session \(cursor)")
                     .font(.caption.monospaced()).foregroundStyle(.secondary)
@@ -516,8 +487,7 @@ private struct RingPickerSheet: View {
                         }
                     }
                 } footer: {
-                    Text("Make sure the other ring is awake (worn or just off the charger) and not "
-                         + "connected to another app. Switching keeps both rings' data in one timeline.")
+                    Text("Make sure the other ring is awake (worn or just off the charger) and not connected to another app. Switching keeps both rings' data in one timeline.")
                 }
             }
             .navigationTitle("Choose a Ring")

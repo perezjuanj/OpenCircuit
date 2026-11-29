@@ -55,11 +55,7 @@ struct RingVibrationView: View {
         } header: {
             Text("Notifications")
         } footer: {
-            Text("Adds a buzz on the ring whenever OpenCircuit sends you a notification — move and "
-                 + "wear reminders, bedtime, and health alerts. It follows the settings those "
-                 + "already have, including quiet hours, so it can't produce a buzz you weren't "
-                 + "going to get a notification for. Skipped while the ring is charging or busy "
-                 + "syncing.")
+            Text("Adds a buzz on the ring whenever OpenCircuit sends you a notification — move and wear reminders, bedtime, and health alerts. It follows the settings those already have, including quiet hours, so it can't produce a buzz you weren't going to get a notification for. Skipped while the ring is charging or busy syncing.")
         }
     }
 
@@ -86,8 +82,7 @@ struct RingVibrationView: View {
             if alarm.isEnabled, let next = controller.nextFireDate() {
                 Text("Next alarm \(next.formatted(date: .abbreviated, time: .shortened)).")
             } else {
-                Text("The ring buzzes to wake you without making a sound — useful if someone else "
-                     + "is asleep next to you.")
+                Text("The ring buzzes to wake you without making a sound — useful if someone else is asleep next to you.")
             }
         }
     }
@@ -117,8 +112,8 @@ struct RingVibrationView: View {
             Text("Repeat")
         } footer: {
             Text(alarm.weekdays.isEmpty
-                 ? "Every day. Tap days to limit it to some of them."
-                 : "Tap to add or remove days. Clear them all for every day.")
+                 ? String(localized: "Every day. Tap days to limit it to some of them.")
+                 : String(localized: "Tap to add or remove days. Clear them all for every day."))
         }
     }
 
@@ -140,7 +135,7 @@ struct RingVibrationView: View {
             Text("How it buzzes")
         } footer: {
             Text(alarm.pattern.displayDetail
-                 + " Repeating it a few times, a few seconds apart, makes it harder to sleep through.")
+                 + String(localized: " Repeating it a few times, a few seconds apart, makes it harder to sleep through."))
         }
     }
 
@@ -164,12 +159,7 @@ struct RingVibrationView: View {
         } footer: {
             // Say this plainly. The mechanism genuinely cannot guarantee the buzz, and a user who
             // finds that out by oversleeping is worse off than one who reads it here.
-            Text("The ring buzz is best-effort. iPhone apps can't run at an exact time in the "
-                 + "background, so OpenCircuit buzzes the ring at the first moment it hears from it "
-                 + "at or after your alarm — usually within a minute or two, and not at all if the "
-                 + "ring is charging, disconnected, or you've swiped the app closed. The backup "
-                 + "alert is a normal iPhone notification scheduled by iOS itself, so it always "
-                 + "arrives. Leave it on unless you have another alarm you trust.")
+            Text("The ring buzz is best-effort. iPhone apps can't run at an exact time in the background, so OpenCircuit buzzes the ring at the first moment it hears from it at or after your alarm — usually within a minute or two, and not at all if the ring is charging, disconnected, or you've swiped the app closed. The backup alert is a normal iPhone notification scheduled by iOS itself, so it always arrives. Leave it on unless you have another alarm you trust.")
         }
     }
 
@@ -178,7 +168,7 @@ struct RingVibrationView: View {
             Button {
                 let failure = controller.testBuzz(session: session)
                 testFailed = failure != nil
-                testMessage = failure ?? "Sent. You should feel the ring buzz now."
+                testMessage = failure ?? String(localized: "Sent. You should feel the ring buzz now.")
             } label: {
                 Label("Buzz Ring Now", systemImage: "waveform")
             }
@@ -189,8 +179,7 @@ struct RingVibrationView: View {
                     .foregroundStyle(testFailed ? Color.orange : Color.secondary)
             }
         } footer: {
-            Text("The ring confirms it received the command, but it can't tell us the motor "
-                 + "actually ran — if you don't feel anything, the ring is the place to check.")
+            Text("The ring confirms it received the command, but it can't tell us the motor actually ran — if you don't feel anything, the ring is the place to check.")
         }
     }
 

@@ -136,11 +136,9 @@ enum RecoveryHRVCopy {
     /// The row exists only where Recovery HRV does; below iOS 27 there is nothing to switch.
     static func showsSwitch(recoveryHRVType: HKQuantityType?) -> Bool { recoveryHRVType != nil }
 
-    static let switchTitle = "Also write HRV as Heart Rate Variability"
+    static let switchTitle = String(localized: "Also write HRV as Heart Rate Variability")
 
-    static let switchFooter = "OpenCircuit writes your HRV to Apple Health as Recovery HRV. With this on, "
-        + "it also writes it to the older Heart Rate Variability type, for apps that don't read Recovery HRV "
-        + "yet. Turning it off removes nothing already in Apple Health."
+    static let switchFooter = String(localized: "OpenCircuit writes your HRV to Apple Health as Recovery HRV. With this on, it also writes it to the older Heart Rate Variability type, for apps that don't read Recovery HRV yet. Turning it off removes nothing already in Apple Health.")
 }
 
 extension HealthKitWriter.FlushResult {
@@ -157,8 +155,8 @@ extension HealthKitWriter.FlushResult {
     /// Recovery HRV count named beside it, or alone on a pass that saved only Recovery HRV (the
     /// regular-HRV switch off), never folded into `samples`: the same readings would count twice.
     var syncedToHealthLead: String {
-        guard recoveryHRVSamples > 0 else { return "Synced to Health: \(samples) samples" }
+        guard recoveryHRVSamples > 0 else { return String(localized: "Synced to Health: \(String(samples)) samples") }
         let recovery = "\(recoveryHRVSamples) \(HealthKitWriter.recoveryHRVName)"
-        return samples > 0 ? "Synced to Health: \(samples) samples, \(recovery)" : "Synced to Health: \(recovery)"
+        return samples > 0 ? String(localized: "Synced to Health: \(String(samples)) samples, \(recovery)") : String(localized: "Synced to Health: \(recovery)")
     }
 }

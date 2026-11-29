@@ -63,7 +63,7 @@ struct WorkoutDeleter {
         }
 
         /// The alert title that goes with `failureMessage`.
-        var failureTitle: String { removedWorkout ? "Workout deleted" : "Workout not fully deleted" }
+        var failureTitle: String { removedWorkout ? String(localized: "Workout deleted") : String(localized: "Workout not fully deleted") }
 
         /// What the screen says when a delete did not finish cleanly. nil when it did.
         var failureMessage: String? {
@@ -71,20 +71,20 @@ struct WorkoutDeleter {
             case .deleted:
                 return nil
             case .deletedLosingReadings(let n):
-                return "The workout was deleted, but Apple Health also removed \(n) heart-rate or step \(n == 1 ? "reading" : "readings") saved with it, and they couldn't be saved back. They are still in OpenCircuit."
+                return String(localized: "The workout was deleted, but Apple Health also removed \(PluralCopy.healthReadingsRemoved(n)) saved with it, and they couldn't be saved back. They are still in OpenCircuit.")
             case .samplesNotDeleted:
-                return "Apple Health did not remove this workout's calories, distance or route, so the workout was kept. Check that OpenCircuit can still write workouts in the Health app, then try again."
+                return String(localized: "Apple Health did not remove this workout's calories, distance or route, so the workout was kept. Check that OpenCircuit can still write workouts in the Health app, then try again.")
             case .workoutNotDeleted:
-                return "Apple Health removed this workout's calories, distance and route but kept the workout itself. Try deleting it again to finish."
+                return String(localized: "Apple Health removed this workout's calories, distance and route but kept the workout itself. Try deleting it again to finish.")
             }
         }
     }
 
-    static let confirmationTitle = "Delete this workout?"
+    static let confirmationTitle = String(localized: "Delete this workout?")
     /// Names what goes and what stays. Heart rate and steps are measurements, not part of the
     /// workout's estimate, so they are kept: in the app, and in Apple Health (put back by
     /// `HealthKitWorkoutStore.deleteWorkout` if deleting the workout took them).
-    static let confirmationMessage = "This removes the workout from OpenCircuit and Apple Health, together with the calorie estimate, distance and route saved with it. Heart-rate readings and steps are kept. This can't be undone."
+    static let confirmationMessage = String(localized: "This removes the workout from OpenCircuit and Apple Health, together with the calorie estimate, distance and route saved with it. Heart-rate readings and steps are kept. This can't be undone.")
 
     let health: any WorkoutHealthDeleting
     var tombstones = WorkoutTombstones()

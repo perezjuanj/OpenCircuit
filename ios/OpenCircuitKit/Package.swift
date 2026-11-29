@@ -10,8 +10,15 @@ import PackageDescription
 // The Zepp targets are not pure: `ZeppKit` imports CommonCrypto (AES) and Security (the
 // CSPRNG), and the `HelioVerify` tool imports CoreBluetooth. The app links only the
 // `OpenCircuitKit` product.
+//
+// Localization (#397, decision 99b): `OpenCircuitKit` bundles its own Localizable.xcstrings
+// (Sources/OpenCircuitKit/Resources), English is the default localization, and every user-facing
+// Kit string is looked up with `bundle: .module`. `String(localized:bundle:)` is why the package
+// names its platforms (iOS 17 matches the app; macOS 13 keeps `swift test` on the command line).
 let package = Package(
     name: "OpenCircuitKit",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v17), .macOS(.v13)],
     products: [
         .library(name: "OpenCircuitKit", targets: ["OpenCircuitKit"]),
         .library(name: "ZeppKit", targets: ["ZeppKit"]),
@@ -20,7 +27,7 @@ let package = Package(
         .library(name: "ZeppKitTesting", targets: ["ZeppKitTesting"]),
     ],
     targets: [
-        .target(name: "OpenCircuitKit"),
+        .target(name: "OpenCircuitKit", resources: [.process("Resources")]),
         // `swift test` (needs Xcode for XCTest) runs this suite.
         .testTarget(
             name: "OpenCircuitKitTests",

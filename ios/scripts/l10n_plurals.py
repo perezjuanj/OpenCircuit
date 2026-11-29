@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Adds the English plural variants the catalogs need (#397). Idempotent; run after a catalog refresh.
+
+Each former hand-rolled plural (`n == 1 ? "" : "s"`) is one `String(localized: "\\(n) things")` key whose
+`one` and `other` forms below are exactly the English the old code printed. Keys whose source text is
+not itself an English form (e.g. "%lld times buzzed") rely on these values, so the catalog tests and
+LocaleFormattingTests check them.
+"""
+import json
+import os
+
+IOS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+PLURALS = {
+    'OpenCircuit/Localizable.xcstrings': {
+        '%lld logged periods': ('%lld logged period', '%lld logged periods'),
+        ' Re-staged %lld nights.': (' Re-staged %lld night.', ' Re-staged %lld nights.'),
+        '%lld sessions ready to export.': ('%lld session ready to export.', '%lld sessions ready to export.'),
+        ' · %lld workouts without heart rate not counted': (' · %lld workout without heart rate not counted',
+                                                            ' · %lld workouts without heart rate not counted'),
+        ' Its %lld heart-rate readings were lost with the app, so only the time':
+            (' Its %lld heart-rate reading was lost with the app, so only the time',
+             ' Its %lld heart-rate readings were lost with the app, so only the time'),
+        '%lld workouts ready to review': ('%lld workout ready to review', '%lld workouts ready to review'),
+        ', %lld naps': (', %lld nap', ', %lld naps'),
+        '%lld restless periods': ('%lld restless period', '%lld restless periods'),
+        '%lld times paused': ('%lld time', '%lld times'),
+        'Learning your normal — %lld more nights': ('Learning your normal — %lld more night',
+                                                    'Learning your normal — %lld more nights'),
+        '%lld heart-rate or step readings': ('%lld heart-rate or step reading', '%lld heart-rate or step readings'),
+        '%lld heart-rate readings': ('%lld heart-rate reading', '%lld heart-rate readings'),
+        '%lld minutes': ('%lld minute', '%lld minutes'),
+        '%lld hours': ('%lld hour', '%lld hours'),
+        '%lld sleep sessions': ('%lld sleep session', '%lld sleep sessions'),
+        '%lld times buzzed': ('once', '%lld times'),
+    },
+    'OpenCircuitKit/Sources/OpenCircuitKit/Resources/Localizable.xcstrings': {
+        '%lld minutes': ('%lld minute', '%lld minutes'),
+        '%lld hours': ('%lld hour', '%lld hours'),
+    },
+}
+
+
+def unit(value):
+    return {'stringUnit': {'state': 'translated', 'value': value}}
+
+
+def main():
+    for rel, keys in PLURALS.items():
+        path = os.path.join(IOS, rel)
+        with open(path, encoding='utf-8') as f:
+            cat = json.load(f)
+        changed = 0
+        for key, (one, other) in keys.items():
+            if key not in cat['strings']:
+                raise SystemExit(f'{rel}: key {key!r} is not in the catalog (refresh it first)')
+            entry = cat['strings'][key]
+            want = {'en': {'variations': {'plural': {'one': unit(one), 'other': unit(other)}}}}
+            if entry.get('localizations') != want:
+                entry['localizations'] = want
+                changed += 1
+        if changed:
+            # Written only when a variant changed; the refresh's final export puts the file back
+            # into Xcode's own format, so a refresh on an unchanged tree is a zero diff (N1).
+            with open(path, 'w', encoding='utf-8') as f:
+                json.dump(cat, f, ensure_ascii=False, indent=2, separators=(',', ' : '), sort_keys=True)
+                f.write('\n')
+        print(f'{rel}: {len(keys)} plural keys, {changed} written')
+
+
+if __name__ == '__main__':
+    main()

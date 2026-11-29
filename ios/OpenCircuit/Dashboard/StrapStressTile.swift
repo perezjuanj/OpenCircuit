@@ -57,7 +57,7 @@ struct StrapStressTile: Equatable {
         if calendar.isDate(at, inSameDayAs: now) { return time }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
            calendar.isDate(at, inSameDayAs: yesterday) {
-            return "Yesterday \(time)"
+            return String(localized: "Yesterday \(time)")
         }
         return "\(at.formatted(.dateTime.weekday(.abbreviated))) \(time)"
     }
