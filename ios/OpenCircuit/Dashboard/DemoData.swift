@@ -329,6 +329,8 @@ struct DemoScreenModifier: ViewModifier {
             SleepNightsBrowserView()
         } else if id == "workout-detail" {
             DemoWorkoutDetail.view
+        } else if id == "export" {
+            ExportView()   // #397: the export screen's copy in the doubled-string screenshots
         } else if id == "sources" {
             HealthSourcesView()
         } else if id.hasPrefix("sources-"), let t = HealthSourceTopic(rawValue: String(id.dropFirst(8))) {

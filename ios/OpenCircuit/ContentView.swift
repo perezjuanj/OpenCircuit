@@ -2193,9 +2193,9 @@ struct ContentView: View {
         let d = totalMin / 1440
         let h = (totalMin % 1440) / 60
         let m = totalMin % 60
-        if d > 0 { return h > 0 ? String(localized: "\(String(d))d \(String(h))h") : "\(d)d" }
-        if h > 0 { return m > 0 ? String(localized: "\(String(h))h \(String(m))m") : "\(h)h" }
-        return "\(max(totalMin, 1))m"
+        if d > 0 { return h > 0 ? String(localized: "\(String(d))d \(String(h))h") : String(localized: "\(String(d))d") }
+        if h > 0 { return m > 0 ? String(localized: "\(String(h))h \(String(m))m") : String(localized: "\(String(h))h") }
+        return String(localized: "\(String(max(totalMin, 1)))m")
     }
 
     /// SF Symbol for the ring's battery level.

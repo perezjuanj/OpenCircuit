@@ -712,7 +712,7 @@ private struct HeadacheSignalsBody: View {
     private func durationLabel(_ entry: StoredHeadacheEntry) -> String {
         guard let end = entry.end, end > entry.onset else { return String(localized: "no end logged") }
         let minutes = Int(end.timeIntervalSince(entry.onset) / 60)
-        return minutes < 60 ? "\(minutes)m" : String(localized: "\(String(minutes / 60))h \(String(minutes % 60))m")
+        return minutes < 60 ? String(localized: "\(String(minutes))m") : String(localized: "\(String(minutes / 60))h \(String(minutes % 60))m")
     }
 
     // MARK: Grouping
@@ -1113,7 +1113,7 @@ enum HeadacheSignalCopy {
 
     static func minutes(_ m: Int) -> String {
         if m < 60 { return String(localized: "\(String(m)) min") }
-        return m % 60 == 0 ? "\(m / 60) h" : String(localized: "\(String(m / 60)) h \(String(m % 60)) min")
+        return m % 60 == 0 ? String(localized: "\(String(m / 60)) h") : String(localized: "\(String(m / 60)) h \(String(m % 60)) min")
     }
 }
 

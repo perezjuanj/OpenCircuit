@@ -66,8 +66,8 @@ enum SleepNeedText {
     /// "8 h 10 m", "45 m", "8 h".
     static func duration(_ minutes: Int) -> String {
         let m = max(0, minutes)
-        if m < 60 { return "\(m) m" }
-        return m % 60 == 0 ? "\(m / 60) h" : String(localized: "\(String(m / 60)) h \(String(m % 60)) m")
+        if m < 60 { return String(localized: "\(String(m)) m") }
+        return m % 60 == 0 ? String(localized: "\(String(m / 60)) h") : String(localized: "\(String(m / 60)) h \(String(m % 60)) m")
     }
 
     static func clock(_ date: Date) -> String {

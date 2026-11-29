@@ -206,6 +206,8 @@ def user_text(lit):
         if re.match(r'^[A-Z][A-Za-z]+$', body) and len(body) <= 4:  # HRV, SpO2-ish abbreviations
             return True
         return False
+    if '\\(' in lit and body in UNITS:
+        return True   # a number and its unit: "\\(m) m", "\\(h)h"
     if '\\(' in lit and ' ' not in body and not re.search(r'[A-Za-z]{2,}', body):
         return False
     return True

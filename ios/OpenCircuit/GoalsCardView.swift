@@ -357,7 +357,7 @@ private struct GoalsCardBody: View {
     private func formatDuration(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
         if h > 0 && m > 0 { return String(localized: "\(String(h))h\(String(m))m") }
-        if h > 0 { return "\(h)h" }
-        return "\(m)m"
+        if h > 0 { return String(localized: "\(String(h))h") }
+        return String(localized: "\(String(m))m")
     }
 }

@@ -765,7 +765,7 @@ struct UserProfileSettingsView: View {
 
     private func formatGoalSleep(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
-        return m > 0 ? String(localized: "\(String(h))h \(String(m))m") : "\(h)h"
+        return m > 0 ? String(localized: "\(String(h))h \(String(m))m") : String(localized: "\(String(h))h")
     }
 
     // MARK: About helpers

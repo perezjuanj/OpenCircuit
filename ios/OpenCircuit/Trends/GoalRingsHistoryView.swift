@@ -49,7 +49,7 @@ enum GoalRingStyle {
         switch ring {
         case .steps:           return Int(value.rounded()).formatted()
         case .activeKcal:      return "\(Int(value.rounded()))"
-        case .activityMinutes: return "\(Int(value.rounded()))m"
+        case .activityMinutes: return String(localized: "\(String(Int(value.rounded())))m")
         case .sleepMinutes:    return durationText(Int(value.rounded()))
         }
     }
@@ -57,8 +57,8 @@ enum GoalRingStyle {
     static func durationText(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
         if h > 0 && m > 0 { return String(localized: "\(String(h))h\(String(m))m") }
-        if h > 0 { return "\(h)h" }
-        return "\(m)m"
+        if h > 0 { return String(localized: "\(String(h))h") }
+        return String(localized: "\(String(m))m")
     }
 }
 

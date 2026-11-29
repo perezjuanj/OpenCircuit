@@ -538,6 +538,9 @@
     "%@ from your usual bedtime, earlier or later" : {
 
     },
+    "%@ h" : {
+
+    },
     "%@ h %@ m" : {
       "localizations" : {
         "en" : {
@@ -588,6 +591,9 @@
 
     },
     "%@ lb" : {
+
+    },
+    "%@ m" : {
 
     },
     "%@ min" : {
@@ -951,6 +957,9 @@
         }
       }
     },
+    "%@d" : {
+
+    },
     "%@d %@h" : {
       "localizations" : {
         "en" : {
@@ -960,6 +969,9 @@
           }
         }
       }
+    },
+    "%@h" : {
+
     },
     "%@h %@m" : {
       "localizations" : {
