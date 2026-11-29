@@ -35,13 +35,13 @@ public enum SportType: UInt8, CaseIterable, Sendable {
 
     public var displayName: String {
         switch self {
-        case .outdoorRunning: return "Outdoor Running"
-        case .outdoorWalking: return "Outdoor Walking"
-        case .indoorRunning:  return "Indoor Running"
-        case .outdoorCycling: return "Outdoor Cycling"
-        case .indoorCycling:  return "Indoor Cycling"
-        case .indoorRowing:   return "Indoor Rowing"
-        case .yoga:           return "Yoga"
+        case .outdoorRunning: return String(localized: "Outdoor Running", bundle: .module)
+        case .outdoorWalking: return String(localized: "Outdoor Walking", bundle: .module)
+        case .indoorRunning:  return String(localized: "Indoor Running", bundle: .module)
+        case .outdoorCycling: return String(localized: "Outdoor Cycling", bundle: .module)
+        case .indoorCycling:  return String(localized: "Indoor Cycling", bundle: .module)
+        case .indoorRowing:   return String(localized: "Indoor Rowing", bundle: .module)
+        case .yoga:           return String(localized: "Yoga", bundle: .module)
         }
     }
 }

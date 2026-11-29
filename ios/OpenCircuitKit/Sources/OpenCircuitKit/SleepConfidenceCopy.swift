@@ -58,9 +58,9 @@ extension SleepConfidence {
     /// cannot render the same gap two different ways.
     public static func approximateDuration(_ seconds: TimeInterval) -> String {
         let minutes = max(Int((seconds / 60).rounded()), 1)
-        if minutes < 60 { return "\(minutes) minute\(minutes == 1 ? "" : "s")" }
+        if minutes < 60 { return String(localized: "\(minutes) minutes", bundle: .module) }
         let (h, m) = (minutes / 60, minutes % 60)
-        return m == 0 ? "\(h) hour\(h == 1 ? "" : "s")" : "\(h)h \(m)m"
+        return m == 0 ? String(localized: "\(h) hours", bundle: .module) : String(localized: "\(String(h))h \(String(m))m", bundle: .module)
     }
 
     /// Render an assessment's reasons, IN ORDER, as the card's caveat rows.
@@ -99,11 +99,7 @@ extension SleepConfidence {
                 return Hint(
                     reason: reason,
                     systemImage: "sunrise",
-                    text: "Nothing was recorded between \(clock(from)) and "
-                        + "\(clock(from.addingTimeInterval(silentFor))) — "
-                        + "\(approximateDuration(silentFor)) with no data — so \(clock(from)) may be "
-                        + "where the data ends, not when you woke. If you slept longer, tap Edit to "
-                        + "correct it.")
+                    text: String(localized: "Nothing was recorded between \(clock(from)) and \(clock(from.addingTimeInterval(silentFor))) — \(approximateDuration(silentFor)) with no data — so \(clock(from)) may be where the data ends, not when you woke. If you slept longer, tap Edit to correct it.", bundle: .module))
 
             // FRONT EDGE — the sentence the shipped `bedtimeProvenanceHint` already carried, KEPT
             // WORD FOR WORD. It was written and reviewed for #198, it obeys all three rules above,
@@ -113,18 +109,14 @@ extension SleepConfidence {
                 return Hint(
                     reason: reason,
                     systemImage: "bed.double",
-                    text: "\(clock(until)) is when the \(device) started recording again, not when you "
-                        + "settled — it recorded nothing for \(approximateDuration(silentFor)) "
-                        + "before that. If you were already in bed, tap Edit to correct it.")
+                    text: String(localized: "\(clock(until)) is when the \(device) started recording again, not when you settled — it recorded nothing for \(approximateDuration(silentFor)) before that. If you were already in bed, tap Edit to correct it.", bundle: .module))
 
             // DURATION — also verbatim from the shipped `confidenceHint`. Same reasoning.
             case .durationLikelyHigh:
                 return Hint(
                     reason: reason,
                     systemImage: "info.circle",
-                    text: "Very still night — duration may read a little high. The \(device) can't sense "
-                        + "motionless wakefulness (no movement, near-sleep heart rate), so quiet "
-                        + "time awake in bed is counted as light sleep.")
+                    text: String(localized: "Very still night — duration may read a little high. The \(device) can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep.", bundle: .module))
             }
         }
     }

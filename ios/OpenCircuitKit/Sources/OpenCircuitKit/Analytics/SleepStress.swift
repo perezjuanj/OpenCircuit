@@ -39,10 +39,10 @@ public enum SleepStress {
 
         public var label: String {
             switch self {
-            case .relaxed: return "Relaxed"
-            case .normal: return "Normal"
-            case .medium: return "Medium"
-            case .high: return "High"
+            case .relaxed: return String(localized: "Relaxed", bundle: .module)
+            case .normal: return String(localized: "Normal", bundle: .module)
+            case .medium: return String(localized: "Medium", bundle: .module)
+            case .high: return String(localized: "High", bundle: .module)
             }
         }
     }

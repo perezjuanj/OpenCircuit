@@ -219,23 +219,23 @@ public enum IllnessSignals {
     public static func copy(for assessment: Assessment,
                             tempUnit: TemperatureUnit = .celsius) -> (title: String, body: String) {
         let parts = assessment.readings.filter(\.isElevated).map { phrase($0, tempUnit: tempUnit) }
-        let list = parts.isEmpty ? "several overnight vitals moved" : parts.joined(separator: ", ")
-        return ("Possible illness signs",
-                "Vs your usual: " + list + ". Alcohol, a late meal or a hot room can do this too (estimate).")
+        let list = parts.isEmpty ? String(localized: "several overnight vitals moved", bundle: .module) : parts.joined(separator: ", ")
+        return (String(localized: "Possible illness signs", bundle: .module),
+                String(localized: "Vs your usual: ", bundle: .module) + list + String(localized: ". Alcohol, a late meal or a hot room can do this too (estimate).", bundle: .module))
     }
 
     static func phrase(_ r: Reading, tempUnit: TemperatureUnit = .celsius) -> String {
         switch r.signal {
         case .skinTempRise:
-            return "skin temp +" + String(format: "%.1f", tempUnit.convertDelta(fromCelsius: r.delta))
+            return String(localized: "skin temp +", bundle: .module) + OnScreenFormat.string(format: "%.1f", tempUnit.convertDelta(fromCelsius: r.delta))
                 + " " + tempUnit.symbol
         case .restingHRRise:
-            return "sleeping HR +" + String(Int(r.delta.rounded())) + " bpm"
+            return String(localized: "sleeping HR +", bundle: .module) + String(Int(r.delta.rounded())) + String(localized: " bpm", bundle: .module)
         case .hrvDrop:
             let pct = r.baseline.map { $0 > 0 ? Int((-r.delta / $0 * 100).rounded()) : 0 } ?? 0
-            return "HRV \u{2212}" + String(pct) + "%"
+            return String(localized: "HRV \u{2212}", bundle: .module) + String(pct) + "%"
         case .respiratoryRateRise:
-            return "breathing +" + String(format: "%.1f", r.delta) + "/min"
+            return String(localized: "breathing +", bundle: .module) + OnScreenFormat.string(format: "%.1f", r.delta) + "/min"
         }
     }
 }

@@ -223,8 +223,7 @@ public struct SleepProvenanceBreakdown: Equatable, Sendable {
     public var withheldReason: String? {
         guard tuning.withholdingEnabled, hasAssertedTime else { return nil }
         let mins = Int((provenUnmeasuredInBed / 60).rounded())
-        return "\(mins) min of this night's \(Int((totalInBed / 60).rounded())) min in-bed window "
-            + "holds no ring data"
+        return String(localized: "\(String(mins)) min of this night's \(String(Int((totalInBed / 60).rounded()))) min in-bed window holds no ring data", bundle: .module)
     }
 
     // MARK: - Construction

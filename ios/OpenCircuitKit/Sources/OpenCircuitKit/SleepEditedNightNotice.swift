@@ -108,16 +108,14 @@ public enum SleepEditedNightNotice {
         // into a small hole. Putting the span in a prepositional phrase makes the sentence agree for
         // both "1 minute" and "4h 1m" without branching on the number.
         if measuredAsleep < noMeasuredAsleep {
-            let head = "We kept the times you set. The ring wasn’t recording for any of this night, "
-                + "so all \(asserted) of the sleep above is your account, not a measurement."
+            let head = "We kept the times you set. The ring wasn’t recording for any of this night, so all \(asserted) of the sleep above is your account, not a measurement."
             guard mirrorsSleepToHealth else { return head }
-            return head + " It all reaches Apple Health, marked there as entered by you."
+            return head + String(localized: " It all reaches Apple Health, marked there as entered by you.", bundle: .module)
         }
 
-        let head = "We kept the times you set. The ring recorded \(duration(measuredAsleep)) of the "
-            + "sleep above; for the other \(asserted) we have your account, not a measurement."
+        let head = "We kept the times you set. The ring recorded \(duration(measuredAsleep)) of the sleep above; for the other \(asserted) we have your account, not a measurement."
         guard mirrorsSleepToHealth else { return head }
-        return head + " Both reach Apple Health; your part is marked there as entered by you."
+        return head + String(localized: " Both reach Apple Health; your part is marked there as entered by you.", bundle: .module)
     }
 
     /// A span at the precision the measurement supports — whole minutes under an hour, then hours and
@@ -127,8 +125,8 @@ public enum SleepEditedNightNotice {
     /// bedtime-provenance line it sits beside cannot drift apart.
     public static func duration(_ seconds: TimeInterval) -> String {
         let minutes = max(Int((seconds / 60).rounded()), 1)
-        if minutes < 60 { return "\(minutes) minute\(minutes == 1 ? "" : "s")" }
+        if minutes < 60 { return String(localized: "\(minutes) minutes", bundle: .module) }
         let (h, m) = (minutes / 60, minutes % 60)
-        return m == 0 ? "\(h) hour\(h == 1 ? "" : "s")" : "\(h)h \(m)m"
+        return m == 0 ? String(localized: "\(h) hours", bundle: .module) : String(localized: "\(String(h))h \(String(m))m", bundle: .module)
     }
 }

@@ -52,16 +52,16 @@ public enum VibrationPattern: UInt8, CaseIterable, Codable, Sendable, Equatable 
     /// Short user-facing name for the settings screen.
     public var displayName: String {
         switch self {
-        case .notification: return "Triple pulse"
-        case .long:         return "Single long buzz"
+        case .notification: return String(localized: "Triple pulse", bundle: .module)
+        case .long:         return String(localized: "Single long buzz", bundle: .module)
         }
     }
 
     /// How it actually feels, for a picker where the user can't preview without a ring on.
     public var displayDetail: String {
         switch self {
-        case .notification: return "Short, short, long — the pattern RingConn uses for reminders."
-        case .long:         return "One sustained buzz — RingConn's workout-start signal."
+        case .notification: return String(localized: "Short, short, long — the pattern RingConn uses for reminders.", bundle: .module)
+        case .long:         return String(localized: "One sustained buzz — RingConn's workout-start signal.", bundle: .module)
         }
     }
 }

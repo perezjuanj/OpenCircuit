@@ -494,10 +494,7 @@ public enum ExportEngine {
         localFormatterLock.lock()
         defer { localFormatterLock.unlock() }
         if localFormatterZone != zone || cachedDateOnly == nil || cachedISO8601Offset == nil {
-            let day = DateFormatter()
-            day.dateFormat = "yyyy-MM-dd"
-            day.locale = Locale(identifier: "en_US_POSIX")
-            day.timeZone = zone
+            let day = MachineFormat.dateFormatter("yyyy-MM-dd", timeZone: zone)
             let offset = ISO8601DateFormatter()
             offset.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
             offset.timeZone = zone
@@ -557,7 +554,7 @@ public enum ExportEngine {
     /// always used, extracted so the new sections print numbers the same way.
     private static func plainNumber(_ value: Double) -> String {
         value.truncatingRemainder(dividingBy: 1) == 0
-            ? String(format: "%.0f", value)
+            ? MachineFormat.fixed(value, digits: 0)
             : String(value)
     }
 
@@ -587,10 +584,10 @@ public enum ExportEngine {
                 dateOnly.string(from: r.night),
                 "\(r.asleepMin)", "\(r.deepMin)", "\(r.lightMin)",
                 "\(r.remMin)", "\(r.awakeMin)",
-                String(format: "%.4f", r.efficiency),
+                MachineFormat.fixed(r.efficiency, digits: 4),
                 r.inBedStart.map { iso8601.string(from: $0) } ?? "",
                 r.inBedEnd.map { iso8601.string(from: $0) } ?? "",
-                String(format: "%.2f", r.skinTempC),
+                MachineFormat.fixed(r.skinTempC, digits: 2),
                 "\(r.sleepScore)", "\(r.stressScore)",
                 "\(r.feelScore)",
                 "\(r.hrDeep)", "\(r.hrLight)", "\(r.hrRem)", "\(r.hrAwake)",
@@ -637,7 +634,7 @@ public enum ExportEngine {
         var lines = ["time,celsius"]
         for r in rows {
             lines.append(csvLine([
-                iso8601.string(from: r.time), String(format: "%.2f", r.celsius)
+                iso8601.string(from: r.time), MachineFormat.fixed(r.celsius, digits: 2)
             ]))
         }
         return lines.joined(separator: "\n")
@@ -800,24 +797,24 @@ public enum ExportEngine {
                 "\(r.isManuallyEdited)",
                 "\(r.summary.asleepMin)", "\(r.summary.deepMin)", "\(r.summary.lightMin)",
                 "\(r.summary.remMin)", "\(r.summary.awakeMin)",
-                String(format: "%.4f", r.summary.efficiency),
+                MachineFormat.fixed(r.summary.efficiency, digits: 4),
                 "\(r.summary.sleepScore)", "\(r.summary.stressScore)",
                 hypnogramSegmentCount(r),
-                osa.map { String(format: "%.2f", $0.avgSpO2) } ?? "",
-                osa.map { String(format: "%.2f", $0.minSpO2) } ?? "",
-                osa.map { String(format: "%.1f", $0.timeBelow90Sec) } ?? "",
-                osa.map { String(format: "%.2f", $0.odi) } ?? "",
+                osa.map { MachineFormat.fixed($0.avgSpO2, digits: 2) } ?? "",
+                osa.map { MachineFormat.fixed($0.minSpO2, digits: 2) } ?? "",
+                osa.map { MachineFormat.fixed($0.timeBelow90Sec, digits: 1) } ?? "",
+                osa.map { MachineFormat.fixed($0.odi, digits: 2) } ?? "",
                 osa.map { "\($0.validWindows)" } ?? "",
-                cov.map { String(format: "%.4f", $0.coverageFraction) } ?? "",
+                cov.map { MachineFormat.fixed($0.coverageFraction, digits: 4) } ?? "",
                 cov.map { "\($0.expectedSamples)" } ?? "",
                 cov.map { "\($0.observedSamples)" } ?? "",
-                cov.map { String(format: "%.1f", $0.longestGapSeconds) } ?? "",
+                cov.map { MachineFormat.fixed($0.longestGapSeconds, digits: 1) } ?? "",
                 // A `witnessed`/`unknown` edge has NO gap; the field stays empty rather than
                 // printing 0, which would read as a measured zero-second silence.
                 edge?.bedtimeVerdict ?? "",
-                edge?.bedtimeGapSeconds.map { String(format: "%.1f", $0) } ?? "",
+                edge?.bedtimeGapSeconds.map { MachineFormat.fixed($0, digits: 1) } ?? "",
                 edge?.wakeVerdict ?? "",
-                edge?.wakeGapSeconds.map { String(format: "%.1f", $0) } ?? "",
+                edge?.wakeGapSeconds.map { MachineFormat.fixed($0, digits: 1) } ?? "",
                 // Space-separated so the field needs no CSV quoting and stays greppable. Empty means
                 // the CLASSIFIER found nothing to say — a real and common answer (12 of 21 corpus
                 // nights) — and says nothing about any screen: no coverage caveat ships in this
@@ -831,7 +828,7 @@ public enum ExportEngine {
                 // reader can tell "the check found nothing wrong" from "the check could not run".
                 referenceSource(r),
                 referenceRow(r).map { offsetISO8601($0.referenceEnd) } ?? "",
-                referenceRow(r).map { String(format: "%.4f", $0.assessment.coverageFraction) } ?? ""
+                referenceRow(r).map { MachineFormat.fixed($0.assessment.coverageFraction, digits: 4) } ?? ""
             ]))
         }
         return lines.joined(separator: "\n")

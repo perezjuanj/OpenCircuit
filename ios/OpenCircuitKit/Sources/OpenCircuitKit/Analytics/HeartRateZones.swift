@@ -199,17 +199,17 @@ public struct HeartRateZones: Equatable, Sendable {
 
     /// "120–139 bpm" for zones 1…4, "160+ bpm" for zone 5.
     public func rangeText(of zone: HRZone) -> String {
-        if let upper = upperBound(of: zone) { return "\(lowerBound(of: zone))–\(upper) bpm" }
-        return "\(lowerBound(of: zone))+ bpm"
+        if let upper = upperBound(of: zone) { return String(localized: "\(String(lowerBound(of: zone)))–\(String(upper)) bpm", bundle: .module) }
+        return String(localized: "\(String(lowerBound(of: zone)))+ bpm", bundle: .module)
     }
 
     /// One sentence for a `fallback`, shown with the zones; nil when the zones are the requested ones.
     public var fallbackNote: String? {
         switch fallback {
         case .noRestingHR?:
-            return "No resting heart rate yet, so these zones use % of max heart rate."
+            return String(localized: "No resting heart rate yet, so these zones use % of max heart rate.", bundle: .module)
         case .invalidCustom?:
-            return "The custom zones are not valid, so these zones use % of max heart rate."
+            return String(localized: "The custom zones are not valid, so these zones use % of max heart rate.", bundle: .module)
         case nil:
             return nil
         }

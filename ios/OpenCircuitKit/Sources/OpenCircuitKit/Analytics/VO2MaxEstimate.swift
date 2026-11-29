@@ -148,18 +148,18 @@ public enum VO2MaxEstimate {
         /// What the workout screen says, after "No VO₂ max estimate: ".
         public var explanation: String {
             switch self {
-            case .notAnOutdoorRun: return "it is only estimated for outdoor runs."
-            case .tooShort: return "the run was shorter than 10 minutes."
-            case .noGPS: return "there was no GPS route for this run."
-            case .noHeartRate: return "too few heart-rate readings during the run."
-            case .noAge: return "set your age in Profile so a maximum heart rate can be estimated."
-            case .noRestingHR: return "there isn't enough heart-rate history yet for a resting heart rate (3 days needed)."
-            case .noSteadySegment: return "the run had no steady 5-minute stretch (even pace, heart rate and GPS, level or uphill)."
-            case .intensityTooLow: return "the steady stretch was too easy (under half your heart-rate reserve) to extrapolate from."
-            case .implausible: return "the result fell outside a plausible range, so it was discarded."
-            case .noTypedDistance: return "enter the treadmill's distance above, so your steps can be turned into a speed."
-            case .noStepData: return "no steps were counted during this run."
-            case .notAnIndoorRun: return "it is only estimated for indoor runs."
+            case .notAnOutdoorRun: return String(localized: "it is only estimated for outdoor runs.", bundle: .module)
+            case .tooShort: return String(localized: "the run was shorter than 10 minutes.", bundle: .module)
+            case .noGPS: return String(localized: "there was no GPS route for this run.", bundle: .module)
+            case .noHeartRate: return String(localized: "too few heart-rate readings during the run.", bundle: .module)
+            case .noAge: return String(localized: "set your age in Profile so a maximum heart rate can be estimated.", bundle: .module)
+            case .noRestingHR: return String(localized: "there isn't enough heart-rate history yet for a resting heart rate (3 days needed).", bundle: .module)
+            case .noSteadySegment: return String(localized: "the run had no steady 5-minute stretch (even pace, heart rate and GPS, level or uphill).", bundle: .module)
+            case .intensityTooLow: return String(localized: "the steady stretch was too easy (under half your heart-rate reserve) to extrapolate from.", bundle: .module)
+            case .implausible: return String(localized: "the result fell outside a plausible range, so it was discarded.", bundle: .module)
+            case .noTypedDistance: return String(localized: "enter the treadmill's distance above, so your steps can be turned into a speed.", bundle: .module)
+            case .noStepData: return String(localized: "no steps were counted during this run.", bundle: .module)
+            case .notAnIndoorRun: return String(localized: "it is only estimated for indoor runs.", bundle: .module)
             }
         }
     }

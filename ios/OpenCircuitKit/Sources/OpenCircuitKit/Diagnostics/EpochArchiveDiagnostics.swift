@@ -31,10 +31,7 @@ public enum EpochArchiveDiagnostics {
             return lines.joined(separator: "\n")
         }
 
-        let fmt = DateFormatter()
-        fmt.timeZone = timeZone
-        fmt.locale = Locale(identifier: "en_US_POSIX")
-        fmt.dateFormat = "MM-dd HH:mm"
+        let fmt = MachineFormat.dateFormatter("MM-dd HH:mm", timeZone: timeZone)
         func t(_ d: Date) -> String { fmt.string(from: d) }
         let offH = timeZone.secondsFromGMT() / 3600
         let offLabel = "UTC\(offH >= 0 ? "+" : "")\(offH)"

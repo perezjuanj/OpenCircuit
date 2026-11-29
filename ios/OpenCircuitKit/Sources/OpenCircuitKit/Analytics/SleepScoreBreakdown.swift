@@ -91,12 +91,12 @@ public struct SleepScoreBreakdown: Equatable, Sendable {
 
         public var title: String {
             switch factor {
-            case .timeAsleep: return "Time asleep"
-            case .stages: return "Sleep stages"
-            case .efficiency: return "Efficiency"
-            case .heartRate: return "Heart rate"
-            case .temperature: return "Temperature"
-            case .timeAwake: return "Time awake"
+            case .timeAsleep: return String(localized: "Time asleep", bundle: .module)
+            case .stages: return String(localized: "Sleep stages", bundle: .module)
+            case .efficiency: return String(localized: "Efficiency", bundle: .module)
+            case .heartRate: return String(localized: "Heart rate", bundle: .module)
+            case .temperature: return String(localized: "Temperature", bundle: .module)
+            case .timeAwake: return String(localized: "Time awake", bundle: .module)
             }
         }
 
@@ -104,7 +104,7 @@ public struct SleepScoreBreakdown: Equatable, Sendable {
         public var weightText: String {
             let pct = weight * 100
             let rounded = (pct * 10).rounded() / 10
-            return rounded == rounded.rounded() ? "\(Int(rounded))%" : String(format: "%.1f%%", rounded)
+            return rounded == rounded.rounded() ? "\(Int(rounded))%" : OnScreenFormat.string(format: "%.1f%%", rounded)
         }
     }
 
@@ -113,7 +113,7 @@ public struct SleepScoreBreakdown: Equatable, Sendable {
     public let score: Int
 
     /// The sentence under the list.
-    public static let footnote = "Weighted average of the factors above. Missing factors are left out and the rest re-weighted."
+    public static let footnote = String(localized: "Weighted average of the factors above. Missing factors are left out and the rest re-weighted.", bundle: .module)
 
     // MARK: - Entry points
 
@@ -176,26 +176,26 @@ public struct SleepScoreBreakdown: Equatable, Sendable {
         func minutes(_ t: TimeInterval) -> Int { Int((t / 60).rounded()) }
         switch factor {
         case .timeAsleep:
-            return "\(duration(minutes: minutes(input.totalAsleep))) of \(duration(minutes: minutes(input.sleepGoal))) goal"
+            return String(localized: "\(duration(minutes: minutes(input.totalAsleep))) of \(duration(minutes: minutes(input.sleepGoal))) goal", bundle: .module)
         case .stages:
             let asleep = max(input.deep + input.light + input.rem, 1)
-            return "\(Int(((input.deep + input.rem) / asleep * 100).rounded()))% deep + REM"
+            return String(localized: "\(String(Int(((input.deep + input.rem) / asleep * 100).rounded())))% deep + REM", bundle: .module)
         case .efficiency:
-            return "\(Int((input.efficiency * 100).rounded()))% efficiency"
+            return String(localized: "\(String(Int((input.efficiency * 100).rounded())))% efficiency", bundle: .module)
         case .heartRate:
-            return "\(Int((input.restingHR ?? 0).rounded())) bpm"
+            return String(localized: "\(String(Int((input.restingHR ?? 0).rounded()))) bpm", bundle: .module)
         case .temperature:
             let off = input.tempOffsetC ?? 0
-            return abs(off) < 0.05 ? "0.0 °C" : String(format: "%+.1f °C", off)
+            return abs(off) < 0.05 ? OnScreenFormat.string(format: "%.1f °C", 0.0) : OnScreenFormat.string(format: "%+.1f °C", off)
         case .timeAwake:
-            return "\(duration(minutes: minutes(input.timeAwake), short: true)) awake"
+            return String(localized: "\(duration(minutes: minutes(input.timeAwake), short: true)) awake", bundle: .module)
         }
     }
 
     /// "6 h 52 m", "8 h", "14 m" — `short` renders minutes as "14 min" for the awake line.
     private static func duration(minutes: Int, short: Bool = false) -> String {
         let h = minutes / 60, m = minutes % 60
-        if h == 0 { return short ? "\(m) min" : "\(m) m" }
+        if h == 0 { return short ? String(localized: "\(String(m)) min", bundle: .module) : "\(m) m" }
         return m == 0 ? "\(h) h" : "\(h) h \(m) \(short ? "min" : "m")"
     }
 }

@@ -84,10 +84,10 @@ public enum DailyStrain {
 
         public var label: String {
             switch self {
-            case .light:    return "Light"
-            case .moderate: return "Moderate"
-            case .high:     return "High"
-            case .allOut:   return "All out"
+            case .light:    return String(localized: "Light", bundle: .module)
+            case .moderate: return String(localized: "Moderate", bundle: .module)
+            case .high:     return String(localized: "High", bundle: .module)
+            case .allOut:   return String(localized: "All out", bundle: .module)
             }
         }
     }
