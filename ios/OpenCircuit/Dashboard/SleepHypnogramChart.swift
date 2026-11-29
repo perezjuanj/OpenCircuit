@@ -30,6 +30,15 @@ struct SleepHypnogramChart: View {
 
     enum Row: String, CaseIterable {
         case awake = "Awake", rem = "REM", light = "Light", deep = "Deep"
+        /// The row's on-screen name: the chart's category axis and the readout (#397).
+        var title: String {
+            switch self {
+            case .awake: return String(localized: "Awake")
+            case .rem:   return String(localized: "REM")
+            case .light: return String(localized: "Light")
+            case .deep:  return String(localized: "Deep")
+            }
+        }
         var color: Color {
             switch self {
             case .awake: return .orange
@@ -90,14 +99,14 @@ struct SleepHypnogramChart: View {
             Chart {
                 ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
                     RuleMark(x: .value("Time", step.time),
-                             yStart: .value("Stage", step.from.rawValue),
-                             yEnd: .value("Stage", step.to.rawValue))
+                             yStart: .value("Stage", step.from.title),
+                             yEnd: .value("Stage", step.to.title))
                         .foregroundStyle(Color.secondary.opacity(0.35))
                         .lineStyle(StrokeStyle(lineWidth: 1))
                 }
                 ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                     RectangleMark(xStart: .value("Start", block.seg.start), xEnd: .value("End", block.seg.end),
-                                  y: .value("Stage", block.row.rawValue), height: .ratio(0.8))
+                                  y: .value("Stage", block.row.title), height: .ratio(0.8))
                         .foregroundStyle(block.row.color.opacity(opacity(block.seg, picked: picked)))
                         .cornerRadius(2)
                 }
@@ -107,7 +116,7 @@ struct SleepHypnogramChart: View {
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 }
             }
-            .chartYScale(domain: Row.allCases.map(\.rawValue))
+            .chartYScale(domain: Row.allCases.map(\.title))
             .chartXAxis {
                 AxisMarks(values: .stride(by: .hour, count: 2)) { _ in
                     AxisGridLine()
@@ -153,7 +162,7 @@ struct SleepHypnogramChart: View {
         if let picked, let row = Self.row(picked.stage) {
             HStack(spacing: 6) {
                 Circle().fill(row.color).frame(width: 8, height: 8)
-                Text(row.rawValue).font(.caption.weight(.semibold))
+                Text(row.title).font(.caption.weight(.semibold))
                 Text(Self.span(picked)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
                 if picked.provenance != .measured {
                     Text("· entered by you").font(.caption).foregroundStyle(.secondary)
@@ -170,14 +179,12 @@ struct SleepHypnogramChart: View {
     static func span(_ seg: SleepSegment) -> String {
         let minutes = Int((seg.end.timeIntervalSince(seg.start) / 60).rounded())
         let length = StageDuration.label(minutes: minutes)
-        return "\(seg.start.formatted(date: .omitted, time: .shortened)) – "
-            + "\(seg.end.formatted(date: .omitted, time: .shortened)) · \(length)"
+        return "\(seg.start.formatted(date: .omitted, time: .shortened)) – \(seg.end.formatted(date: .omitted, time: .shortened)) · \(length)"
     }
 
     static func summary(_ segs: [SleepSegment]) -> String {
-        guard let first = segs.first?.start, let last = segs.last?.end else { return "No stages" }
+        guard let first = segs.first?.start, let last = segs.last?.end else { return String(localized: "No stages") }
         let awakenings = segs.filter { $0.stage == .awake }.count
-        return "Sleep stages from \(first.formatted(date: .omitted, time: .shortened)) to "
-            + "\(last.formatted(date: .omitted, time: .shortened)), \(awakenings) awake periods"
+        return String(localized: "Sleep stages from \(first.formatted(date: .omitted, time: .shortened)) to \(last.formatted(date: .omitted, time: .shortened)), \(String(awakenings)) awake periods")
     }
 }

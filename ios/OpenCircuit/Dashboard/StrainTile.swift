@@ -17,37 +17,37 @@ import OpenCircuitKit
 enum StrainTileText {
     /// "8.4", or nil when there is no score.
     static func value(_ reading: DailyStrain.Reading?) -> String? {
-        reading?.strain.map { String(format: "%.1f", $0) }
+        reading?.strain.map { OnScreenFormat.string(format: "%.1f", $0) }
     }
 
     /// The line under the value: the band while there's a score, else nothing.
     static func bandLine(_ reading: DailyStrain.Reading?) -> String? {
-        reading?.band.map { "\($0.label) · so far today" }
+        reading?.band.map { String(localized: "\($0.label) · so far today") }
     }
 
     /// The bottom line: what the number is, or why there isn't one.
     static func status(_ reading: DailyStrain.Reading?) -> String {
-        guard let reading, !reading.hasNoData else { return "No heart rate yet today" }
-        if reading.strain != nil { return "Heart-rate effort · 0–21 scale" }
+        guard let reading, !reading.hasNoData else { return String(localized: "No heart rate yet today") }
+        if reading.strain != nil { return String(localized: "Heart-rate effort · 0–21 scale") }
         if reading.coveredSeconds < DailyStrain.minCoveredSeconds {
             let need = DailyStrain.minCoveredSeconds / 60
-            return "Needs \(need) min of heart rate · \(reading.coveredSeconds / 60) min so far"
+            return String(localized: "Needs \(String(need)) min of heart rate · \(String(reading.coveredSeconds / 60)) min so far")
         }
-        return "Needs a resting heart rate first"
+        return String(localized: "Needs a resting heart rate first")
     }
 
     /// "as of 9:41 AM" from the newest reading used, or nil without one.
     static func freshness(_ reading: DailyStrain.Reading?) -> String? {
-        reading?.latestSampleAt.map { "as of \($0.formatted(date: .omitted, time: .shortened))" }
+        reading?.latestSampleAt.map { String(localized: "as of \($0.formatted(date: .omitted, time: .shortened))") }
     }
 
     static func accessibilityLabel(_ reading: DailyStrain.Reading?) -> String {
         var parts = ["Strain"]
         if let reading, let strain = reading.strain {
-            parts.append("\(String(format: "%.1f", strain)) out of 21")
-            if let band = reading.band { parts.append("\(band.label), so far today") }
+            parts.append(String(localized: "\(OnScreenFormat.string(format: "%.1f", strain)) out of 21"))
+            if let band = reading.band { parts.append(String(localized: "\(band.label), so far today")) }
             if let fresh = freshness(reading) { parts.append(fresh) }
-            parts.append("Heart-rate effort on a 0 to 21 scale")
+            parts.append(String(localized: "Heart-rate effort on a 0 to 21 scale"))
         } else {
             parts.append(status(reading).replacingOccurrences(of: " · ", with: ", "))
         }

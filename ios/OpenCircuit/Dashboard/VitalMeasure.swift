@@ -25,8 +25,8 @@ enum MeasuredVital: String, Hashable, CaseIterable {
 
     var title: String {
         switch self {
-        case .heartRate: return "Heart Rate"
-        case .spo2:      return "SpO₂"
+        case .heartRate: return String(localized: "Heart Rate")
+        case .spo2:      return String(localized: "SpO₂")
         }
     }
 
@@ -36,7 +36,7 @@ enum MeasuredVital: String, Hashable, CaseIterable {
     /// Formats a LIVE reading, which arrives already in display units (bpm; whole-percent SpO₂).
     func formatLive(_ value: Int) -> String {
         switch self {
-        case .heartRate: return "\(value) bpm"
+        case .heartRate: return String(localized: "\(String(value)) bpm")
         case .spo2:      return "\(value) %"
         }
     }
@@ -44,7 +44,7 @@ enum MeasuredVital: String, Hashable, CaseIterable {
     /// Formats a STORED sample, whose SpO₂ is a fraction (0…1) rather than a whole percent.
     func formatStored(_ value: Double) -> String {
         switch self {
-        case .heartRate: return "\(Int(value)) bpm"
+        case .heartRate: return String(localized: "\(String(Int(value))) bpm")
         case .spo2:      return "\(Int((value * 100).rounded())) %"
         }
     }
@@ -202,7 +202,7 @@ struct VitalMeasureState: Equatable {
             state.latestFrame = state.streaming ? ring.latestFrame(vital).flatMap { $0 > 0 ? $0 : nil } : nil
             let settled = ring.settledValue(vital)
             if active && settled == nil {
-                state.statusText = ring.livePreparing ? "preparing…" : "measuring…"
+                state.statusText = ring.livePreparing ? String(localized: "preparing…") : String(localized: "measuring…")
             } else if active && !ring.liveReadingsStale {
                 state.liveValue = settled
             }
@@ -213,7 +213,7 @@ struct VitalMeasureState: Equatable {
         if strap.canMeasure { state.control = .strap }
         state.streaming = strap.measuring
         state.latestFrame = strap.liveHR
-        if strap.measuring && strap.liveHR == nil { state.statusText = "measuring…" }
+        if strap.measuring && strap.liveHR == nil { state.statusText = String(localized: "measuring…") }
         else { state.liveValue = strap.liveHR }
         return state
     }

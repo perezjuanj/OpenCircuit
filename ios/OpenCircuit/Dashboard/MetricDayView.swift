@@ -27,7 +27,7 @@ struct MetricDayView: View {
         } else {
             ScrollView { content.padding(16) }
                 .background(Theme.pageBackground)
-                .navigationTitle(metric == .stress ? "Stress" : "Day")
+                .navigationTitle(metric == .stress ? String(localized: "Stress") : String(localized: "Day"))
                 .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -56,7 +56,7 @@ struct MetricDayView: View {
             }
             .accessibilityLabel("Previous day")
             Spacer()
-            Text(isToday ? "Today" : day.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
+            Text(isToday ? String(localized: "Today") : day.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             Spacer()

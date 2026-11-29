@@ -35,10 +35,10 @@ enum GoalRingStyle {
 
     static func label(_ ring: GoalHistory.Ring) -> String {
         switch ring {
-        case .steps:           return "Steps"
-        case .activeKcal:      return "Active kcal est."
-        case .activityMinutes: return "Elevated HR est."
-        case .sleepMinutes:    return "Sleep"
+        case .steps:           return String(localized: "Steps")
+        case .activeKcal:      return String(localized: "Active kcal est.")
+        case .activityMinutes: return String(localized: "Elevated HR est.")
+        case .sleepMinutes:    return String(localized: "Sleep")
         }
     }
 
@@ -56,7 +56,7 @@ enum GoalRingStyle {
 
     static func durationText(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
-        if h > 0 && m > 0 { return "\(h)h\(m)m" }
+        if h > 0 && m > 0 { return String(localized: "\(String(h))h\(String(m))m") }
         if h > 0 { return "\(h)h" }
         return "\(m)m"
     }
@@ -100,13 +100,13 @@ struct GoalRingsGlyph: View {
 
     static func spokenLabel(_ day: GoalHistory.Day) -> String {
         let date = day.date.formatted(.dateTime.weekday(.wide).month().day())
-        guard day.hasData else { return "\(date), no data" }
+        guard day.hasData else { return String(localized: "\(date), no data") }
         let metPhrase = day.isPartial && !day.closedAll
-            ? "\(day.ringsMet) of 4 goals met so far"
-            : "\(day.ringsMet) of 4 goals met"
+            ? String(localized: "\(String(day.ringsMet)) of 4 goals met so far")
+            : String(localized: "\(String(day.ringsMet)) of 4 goals met")
         let rings = GoalRingStyle.drawOrder
             .filter { day.present.contains($0) }
-            .map { "\(GoalRingStyle.label($0)) \(Int(day.fraction(for: $0) * 100)) percent" }
+            .map { String(localized: "\(GoalRingStyle.label($0)) \(String(Int(day.fraction(for: $0) * 100))) percent") }
             .joined(separator: ", ")
         return "\(date), \(metPhrase), \(rings)"
     }
@@ -134,11 +134,7 @@ struct GoalRingsHistorySection: View {
             streakRow
             strip
             if let day = selectedDay { breakdown(day) }
-            Text("Rings are scored against your current goals (weekday/weekend split follows each "
-                 + "day's own date) — earlier goal settings were never stored, so changing a goal "
-                 + "re-scores this history. A dashed ring means that metric has no retained data "
-                 + "for that day; it is not counted as a missed goal. Active calories and elevated-"
-                 + "HR minutes are on-device estimates.")
+            Text("Rings are scored against your current goals (weekday/weekend split follows each day's own date) — earlier goal settings were never stored, so changing a goal re-scores this history. A dashed ring means that metric has no retained data for that day; it is not counted as a missed goal. Active calories and elevated-HR minutes are on-device estimates.")
                 .font(.caption2).foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -150,12 +146,12 @@ struct GoalRingsHistorySection: View {
     private var streakRow: some View {
         HStack(alignment: .center, spacing: 14) {
             stat(value: "\(summary.currentStreak)",
-                 caption: summary.currentStreak == 1 ? "day streak" : "days streak",
+                 caption: summary.currentStreak == 1 ? String(localized: "day streak") : String(localized: "days streak"),
                  tint: summary.currentStreak > 0 ? .green : .secondary)
             Divider().frame(height: 28)
-            stat(value: "\(summary.daysAllClosed)", caption: "days all 4 closed", tint: .primary)
+            stat(value: "\(summary.daysAllClosed)", caption: String(localized: "days all 4 closed"), tint: .primary)
             Divider().frame(height: 28)
-            stat(value: "\(summary.longestStreak)", caption: "best streak", tint: .primary)
+            stat(value: "\(summary.longestStreak)", caption: String(localized: "best streak"), tint: .primary)
             Spacer()
         }
         .accessibilityElement(children: .combine)
@@ -278,9 +274,9 @@ struct GoalRingsHistorySection: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(GoalRingStyle.label(ring))
         .accessibilityValue(present
-            ? "\(GoalRingStyle.format(ring, p.current)) of \(GoalRingStyle.format(ring, p.goal)), "
-              + (p.met ? "goal met" : "\(Int(p.fraction * 100)) percent")
-            : "no data")
+            ? String(localized: "\(GoalRingStyle.format(ring, p.current)) of \(GoalRingStyle.format(ring, p.goal)), ")
+              + (p.met ? String(localized: "goal met") : String(localized: "\(String(Int(p.fraction * 100))) percent"))
+            : String(localized: "no data"))
     }
 }
 
@@ -299,11 +295,11 @@ struct GoalRingsTrendsSection: View {
             // string). Every other caller feeds it `TrendsEngine.rollingAverages`, i.e. the last
             // SEVEN points. Averaging the whole up-to-14-day window here would print a 14-day mean
             // under a 7-day label — a number that is not the number it claims to be.
-            MetricChartCard(title: "Goals Closed", unit: "of 4", color: .green,
+            MetricChartCard(title: String(localized: "Goals Closed"), unit: String(localized: "of 4"), color: .green,
                 data: finished.filter(\.hasData).map { ($0.date, Double($0.ringsMet)) },
                 avg: average(finished.filter(\.hasData).suffix(7).map { Double($0.ringsMet) }),
-                formatAvg: { String(format: "%.1f", $0) }, clampsToData: false)
-            MetricChartCard(title: "Goal Attainment", unit: "%", color: Theme.accent,
+                formatAvg: { OnScreenFormat.string(format: "%.1f", $0) }, clampsToData: false)
+            MetricChartCard(title: String(localized: "Goal Attainment"), unit: "%", color: Theme.accent,
                 data: finished.compactMap { d in d.attainment.map { (d.date, $0 * 100) } },
                 avg: average(finished.compactMap { $0.attainment }.suffix(7)).map { $0 * 100 },
                 clampsToData: false)

@@ -54,10 +54,10 @@ struct LiveVitalReadout: View {
     }
 
     private var accessibilityText: String {
-        guard let value else { return "Waiting for a reading" }
+        guard let value else { return String(localized: "Waiting for a reading") }
         var s = "\(value) \(unit == "%" ? "percent" : unit == "bpm" ? "beats per minute" : unit)"
         if let r = sessionRange.range {
-            s += ", \(Int(r.lowerBound.rounded())) to \(Int(r.upperBound.rounded())) so far"
+            s += String(localized: ", \(String(Int(r.lowerBound.rounded()))) to \(String(Int(r.upperBound.rounded()))) so far")
         }
         return s
     }
@@ -88,7 +88,7 @@ struct LiveMeasureStrip: View {
                 }
                 Spacer(minLength: 0)
                 LiveVitalsChart(buffer: buffer, color: tint, window: 90, unit: unit,
-                                emptyText: "Hold still…", compact: true)
+                                emptyText: String(localized: "Hold still…"), compact: true)
                     .frame(width: 112, height: 48)
                     .padding(.trailing, 10)   // room for the endpoint's pulse ring
                     .accessibilityHidden(true)

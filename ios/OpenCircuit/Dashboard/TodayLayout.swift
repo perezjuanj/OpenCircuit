@@ -57,28 +57,28 @@ enum TodayTileID: String, CaseIterable, Identifiable, Hashable {
     /// The row's name in the Edit sheet: the tile's own title.
     var title: String {
         switch self {
-        case .hrv:             return "HRV"
-        case .restingHR:       return "Resting HR"
-        case .spo2:            return "SpO₂"
-        case .respiratoryRate: return "Resp. rate"
-        case .skinTemp:        return "Skin temp"
-        case .steps:           return "Steps"
-        case .stress:          return "Stress"
-        case .pai:             return "PAI"
+        case .hrv:             return String(localized: "HRV")
+        case .restingHR:       return String(localized: "Resting HR")
+        case .spo2:            return String(localized: "SpO₂")
+        case .respiratoryRate: return String(localized: "Resp. rate")
+        case .skinTemp:        return String(localized: "Skin temp")
+        case .steps:           return String(localized: "Steps")
+        case .stress:          return String(localized: "Stress")
+        case .pai:             return String(localized: "PAI")
         }
     }
 
     /// The name VoiceOver reads ("Show respiratory rate", not "Show Resp. rate").
     var spokenTitle: String {
         switch self {
-        case .hrv:             return "HRV"
-        case .restingHR:       return "resting heart rate"
-        case .spo2:            return "blood oxygen"
-        case .respiratoryRate: return "respiratory rate"
-        case .skinTemp:        return "skin temperature"
-        case .steps:           return "steps"
+        case .hrv:             return String(localized: "HRV")
+        case .restingHR:       return String(localized: "resting heart rate")
+        case .spo2:            return String(localized: "blood oxygen")
+        case .respiratoryRate: return String(localized: "respiratory rate")
+        case .skinTemp:        return String(localized: "skin temperature")
+        case .steps:           return String(localized: "steps")
         case .stress:          return "stress"
-        case .pai:             return "PAI"
+        case .pai:             return String(localized: "PAI")
         }
     }
 }
@@ -87,13 +87,13 @@ extension DashboardSection {
     /// The row's name in the Edit sheet.
     var editTitle: String {
         switch self {
-        case .metrics:      return "Your Numbers"
-        case .vitalsStatus: return "Vitals Status"
-        case .calories:     return "Calories"
-        case .goals:        return "Daily Goals"
-        case .cycle:        return "Cycle"
-        case .headache:     return "Headache log"
-        case .sync:         return "History & Sleep"
+        case .metrics:      return String(localized: "Your Numbers")
+        case .vitalsStatus: return String(localized: "Vitals Status")
+        case .calories:     return String(localized: "Calories")
+        case .goals:        return String(localized: "Daily Goals")
+        case .cycle:        return String(localized: "Cycle")
+        case .headache:     return String(localized: "Headache log")
+        case .sync:         return String(localized: "History & Sleep")
         }
     }
 }

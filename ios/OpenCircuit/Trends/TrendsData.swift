@@ -396,25 +396,25 @@ struct TrendsData {
             Array(samples.suffix(recentRowsLimit).reversed()).map { (time: $0.start, value: format($0)) }
         }
         return [
-            RecentMetricRow(metricKey: "steps", title: "Steps", unit: "", color: Theme.steps,
+            RecentMetricRow(metricKey: "steps", title: String(localized: "Steps"), unit: "", color: Theme.steps,
                 rows: Array(i.stepDeltas.filter { $0.delta > 0 }.suffix(recentRowsLimit).reversed())
-                    .map { (time: $0.end, value: "+\($0.delta) steps") }),
-            RecentMetricRow(metricKey: "heartRate", title: "Heart Rate", unit: "bpm", color: Theme.hr,
+                    .map { (time: $0.end, value: String(localized: "+\(String($0.delta)) steps")) }),
+            RecentMetricRow(metricKey: "heartRate", title: String(localized: "Heart Rate"), unit: String(localized: "bpm"), color: Theme.hr,
                 rows: recentRows(from: i.hr.filter { $0.value > TrendsEngine.minValidHR }) {
-                    "\(Int($0.value.rounded())) bpm" }),
-            RecentMetricRow(metricKey: "spo2", title: "SpO₂", unit: "%", color: Theme.spo2,
+                    String(localized: "\(String(Int($0.value.rounded()))) bpm") }),
+            RecentMetricRow(metricKey: "spo2", title: String(localized: "SpO₂"), unit: "%", color: Theme.spo2,
                 rows: recentRows(from: i.spo2.filter { $0.value > 0 }) {
                     "\(Int(($0.value * 100).rounded())) %" }),
-            RecentMetricRow(metricKey: "temperature", title: "Skin Temp", unit: tempUnit.symbol, color: Theme.temp,
+            RecentMetricRow(metricKey: "temperature", title: String(localized: "Skin Temp"), unit: tempUnit.symbol, color: Theme.temp,
                 rows: Array(i.temps.filter { $0.celsius > 0 }.suffix(recentRowsLimit).reversed())
                     .map { (time: $0.time,
-                            value: String(format: "%.1f \(tempUnit.symbol)", tempUnit.convert(fromCelsius: $0.celsius))) }),
-            RecentMetricRow(metricKey: "hrv", title: "HRV", unit: "ms", color: Theme.hrv,
+                            value: OnScreenFormat.string(format: "%.1f \(tempUnit.symbol)", tempUnit.convert(fromCelsius: $0.celsius))) }),
+            RecentMetricRow(metricKey: "hrv", title: String(localized: "HRV"), unit: String(localized: "ms"), color: Theme.hrv,
                 rows: recentRows(from: i.hrv.filter { $0.value > 0 }) {
-                    "\(Int($0.value.rounded())) ms" }),
-            RecentMetricRow(metricKey: "rr", title: "Respiratory Rate", unit: UnitsFormatter.respiratoryRateUnit, color: Theme.rr,
+                    String(localized: "\(String(Int($0.value.rounded()))) ms") }),
+            RecentMetricRow(metricKey: "rr", title: String(localized: "Respiratory Rate"), unit: UnitsFormatter.respiratoryRateUnit, color: Theme.rr,
                 rows: recentRows(from: i.rr.filter { $0.value > 0 }) {
-                    String(format: "%.1f \(UnitsFormatter.respiratoryRateUnit)", $0.value) })
+                    OnScreenFormat.string(format: "%.1f \(UnitsFormatter.respiratoryRateUnit)", $0.value) })
         ].filter { !$0.rows.isEmpty }
     }
 }
@@ -430,21 +430,21 @@ struct AllDayVitalsSection: View {
         let avgs = TrendsEngine.rollingAverages(points)
         let tempUnit = TemperatureUnit(rawValue: tempUnitRaw) ?? .celsius
         VStack(spacing: 12) {
-            MetricChartCard(title: "Heart Rate", unit: "bpm", color: Theme.hr,
+            MetricChartCard(title: String(localized: "Heart Rate"), unit: String(localized: "bpm"), color: Theme.hr,
                 data: points.compactMap { p in p.dayHRAvg.flatMap { hr in hr > TrendsEngine.minValidHR ? (p.date, hr) : nil } },
                 avg: avgs.dayHRAvg)
-            MetricChartCard(title: "HRV (RMSSD est.)", unit: "ms", color: Theme.hrv,
+            MetricChartCard(title: String(localized: "HRV (RMSSD est.)"), unit: String(localized: "ms"), color: Theme.hrv,
                 data: points.compactMap { p in p.dayHRVAvg.map { (p.date, $0) } },
                 avg: avgs.dayHRVAvg)
-            MetricChartCard(title: "SpO₂", unit: "%", color: Theme.spo2,
+            MetricChartCard(title: String(localized: "SpO₂"), unit: "%", color: Theme.spo2,
                 data: points.compactMap { p in p.daySpO2Avg.map { (p.date, $0 * 100) } },
-                avg: avgs.daySpO2Avg.map { $0 * 100 }, formatAvg: { String(format: "%.1f", $0) })
-            MetricChartCard(title: "Respiratory Rate", unit: UnitsFormatter.respiratoryRateUnit, color: Theme.rr,
+                avg: avgs.daySpO2Avg.map { $0 * 100 }, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) })
+            MetricChartCard(title: String(localized: "Respiratory Rate"), unit: UnitsFormatter.respiratoryRateUnit, color: Theme.rr,
                 data: points.compactMap { p in p.dayRRAvg.map { (p.date, $0) } },
-                avg: avgs.dayRRAvg, formatAvg: { String(format: "%.1f", $0) })
-            MetricChartCard(title: "Skin Temp (daytime)", unit: tempUnit.symbol, color: Theme.temp,
+                avg: avgs.dayRRAvg, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) })
+            MetricChartCard(title: String(localized: "Skin Temp (daytime)"), unit: tempUnit.symbol, color: Theme.temp,
                 data: points.compactMap { p in p.dayTempC.map { (p.date, tempUnit.convert(fromCelsius: $0)) } },
-                avg: avgs.dayTempC.map { tempUnit.convert(fromCelsius: $0) }, formatAvg: { String(format: "%.1f", $0) })
+                avg: avgs.dayTempC.map { tempUnit.convert(fromCelsius: $0) }, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) })
         }
     }
 }
@@ -457,33 +457,33 @@ struct SleepTrendsSection: View {
     var body: some View {
         let avgs = TrendsEngine.rollingAverages(points)
         VStack(spacing: 12) {
-            MetricChartCard(title: "Sleep Score", unit: "/100", color: Theme.sleep,
+            MetricChartCard(title: String(localized: "Sleep Score"), unit: "/100", color: Theme.sleep,
                 data: points.compactMap { p in p.sleepScore.map { (p.date, Double($0)) } },
                 avg: avgs.sleepScore)
-            MetricChartCard(title: "Overnight Stress", unit: "/100", color: Theme.stress,
+            MetricChartCard(title: String(localized: "Overnight Stress"), unit: "/100", color: Theme.stress,
                 data: points.compactMap { p in p.stressScore.map { (p.date, Double($0)) } },
                 avg: avgs.stressScore)
-            MetricChartCard(title: "Sleep Duration", unit: "h", color: Theme.accent,
+            MetricChartCard(title: String(localized: "Sleep Duration"), unit: String(localized: "h"), color: Theme.accent,
                 data: points.compactMap { p in p.sleepMinutes.map { (p.date, Double($0) / 60.0) } },
-                avg: avgs.sleepMinutes.map { $0 / 60.0 }, formatAvg: { String(format: "%.1f", $0) })
+                avg: avgs.sleepMinutes.map { $0 / 60.0 }, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) })
             if avgs.skinTempC != nil {
                 let tempUnit = TemperatureUnit(rawValue: tempUnitRaw) ?? .celsius
-                MetricChartCard(title: "Skin Temp (nightly)", unit: tempUnit.symbol, color: Theme.temp,
+                MetricChartCard(title: String(localized: "Skin Temp (nightly)"), unit: tempUnit.symbol, color: Theme.temp,
                     data: points.compactMap { p in p.skinTempC.flatMap { t in t > 0 ? (p.date, tempUnit.convert(fromCelsius: t)) : nil } },
-                    avg: avgs.skinTempC.map { tempUnit.convert(fromCelsius: $0) }, formatAvg: { String(format: "%.1f", $0) })
+                    avg: avgs.skinTempC.map { tempUnit.convert(fromCelsius: $0) }, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) })
             }
-            MetricChartCard(title: "Sleep-Window HR", unit: "bpm", color: Theme.hr,
+            MetricChartCard(title: String(localized: "Sleep-Window HR"), unit: String(localized: "bpm"), color: Theme.hr,
                 data: points.compactMap { p in p.sleepHRAvg.flatMap { hr in hr > TrendsEngine.minValidHR ? (p.date, hr) : nil } },
                 avg: avgs.sleepHRAvg)
-            MetricChartCard(title: "Sleep-Window HRV (RMSSD est.)", unit: "ms", color: Theme.hrv,
+            MetricChartCard(title: String(localized: "Sleep-Window HRV (RMSSD est.)"), unit: String(localized: "ms"), color: Theme.hrv,
                 data: points.compactMap { p in p.sleepHRVAvg.map { (p.date, $0) } },
                 avg: avgs.sleepHRVAvg)
-            MetricChartCard(title: "Sleep-Window SpO₂", unit: "%", color: Theme.spo2,
+            MetricChartCard(title: String(localized: "Sleep-Window SpO₂"), unit: "%", color: Theme.spo2,
                 data: points.compactMap { p in p.sleepSpO2Avg.map { (p.date, $0 * 100) } },
-                avg: avgs.sleepSpO2Avg.map { $0 * 100 }, formatAvg: { String(format: "%.1f", $0) })
-            MetricChartCard(title: "Sleep-Window RR", unit: UnitsFormatter.respiratoryRateUnit, color: Theme.rr,
+                avg: avgs.sleepSpO2Avg.map { $0 * 100 }, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) })
+            MetricChartCard(title: String(localized: "Sleep-Window RR"), unit: UnitsFormatter.respiratoryRateUnit, color: Theme.rr,
                 data: points.compactMap { p in p.sleepRRAvg.map { (p.date, $0) } },
-                avg: avgs.sleepRRAvg, formatAvg: { String(format: "%.1f", $0) })
+                avg: avgs.sleepRRAvg, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) })
         }
     }
 }
@@ -497,16 +497,16 @@ struct ActivityTrendsSection: View {
         let avgs = TrendsEngine.rollingAverages(points)
         let distUnit = DistanceUnit(rawValue: distUnitRaw) ?? .metric
         VStack(spacing: 12) {
-            MetricChartCard(title: "Daily Steps", unit: "", color: Theme.steps,
+            MetricChartCard(title: String(localized: "Daily Steps"), unit: "", color: Theme.steps,
                 data: points.compactMap { p in p.steps.map { (p.date, Double($0)) } },
                 avg: avgs.steps, formatAvg: { "\(Int($0.rounded()).formatted())" }, clampsToData: false)
-            MetricChartCard(title: "Active Energy (est.)", unit: "kcal", color: Theme.energy,
+            MetricChartCard(title: String(localized: "Active Energy (est.)"), unit: String(localized: "kcal"), color: Theme.energy,
                 data: points.compactMap { p in p.activeEnergyKcal.map { (p.date, $0) } },
                 avg: avgs.activeEnergyKcal, clampsToData: false)
-            MetricChartCard(title: "Distance (est.)", unit: distUnit.symbol, color: .indigo,
+            MetricChartCard(title: String(localized: "Distance (est.)"), unit: distUnit.symbol, color: .indigo,
                 data: points.compactMap { p in p.distanceM.map { (p.date, distUnit.convert(fromMeters: $0)) } },
-                avg: avgs.distanceM.map { distUnit.convert(fromMeters: $0) }, formatAvg: { String(format: "%.1f", $0) }, clampsToData: false)
-            MetricChartCard(title: "Exercise Time (est.)", unit: "min", color: .mint,
+                avg: avgs.distanceM.map { distUnit.convert(fromMeters: $0) }, formatAvg: { OnScreenFormat.string(format: "%.1f", $0) }, clampsToData: false)
+            MetricChartCard(title: String(localized: "Exercise Time (est.)"), unit: String(localized: "min"), color: .mint,
                 data: points.compactMap { p in p.exerciseMin.map { (p.date, $0) } },
                 avg: avgs.exerciseMin, clampsToData: false)
         }

@@ -21,20 +21,15 @@ struct StrainDetailView: View {
 
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 150
 
-    static let defaultAgeNote = "Your age isn't set in Profile, so this maximum uses a default age of 35. "
-        + "Set your age in Profile for zones that fit you."
+    static let defaultAgeNote = String(localized: "Your age isn't set in Profile, so this maximum uses a default age of 35. Set your age in Profile for zones that fit you.")
 
     static let bullets = [
-        "Strain is how hard your heart has worked today, on a 0 to 21 scale. It adds up the time your "
-            + "heart rate spends in the upper zones of your heart-rate reserve, and harder zones count more.",
-        "It starts again at midnight and only goes up through the day. There's no usual range here: a "
-            + "running total would always look low next to whole past days.",
-        "Light is under 10, moderate 10 to 14, high 14 to 18, and all out 18 or more.",
-        "Your zones come from your resting heart rate (the same one the Resting HR tile shows) and an "
-            + "estimated maximum of 220 minus the age in your profile, or the maximum you set in Heart Rate Zones.",
-        "It's an estimate from your wearable's heart-rate readings, which come every minute or few "
-            + "minutes, not every beat. It needs at least 10 minutes of them to score.",
-        "Strain stays in the app. Apple Health has no type for it.",
+        "Strain is how hard your heart has worked today, on a 0 to 21 scale. It adds up the time your heart rate spends in the upper zones of your heart-rate reserve, and harder zones count more.",
+        String(localized: "It starts again at midnight and only goes up through the day. There's no usual range here: a running total would always look low next to whole past days."),
+        String(localized: "Light is under 10, moderate 10 to 14, high 14 to 18, and all out 18 or more."),
+        String(localized: "Your zones come from your resting heart rate (the same one the Resting HR tile shows) and an estimated maximum of 220 minus the age in your profile, or the maximum you set in Heart Rate Zones."),
+        String(localized: "It's an estimate from your wearable's heart-rate readings, which come every minute or few minutes, not every beat. It needs at least 10 minutes of them to score."),
+        String(localized: "Strain stays in the app. Apple Health has no type for it."),
     ]
 
     private var valueText: String? { StrainTileText.value(reading) }
@@ -49,14 +44,14 @@ struct StrainDetailView: View {
             }
             Section {
                 if let onHeartRate {
-                    Button(action: onHeartRate) { linkRow("Today's heart rate", icon: .heart, tint: Theme.hr) }
+                    Button(action: onHeartRate) { linkRow(String(localized: "Today's heart rate"), icon: .heart, tint: Theme.hr) }
                         .buttonStyle(.plain)
                         .accessibilityHint("Opens today's heart-rate chart")
                 }
                 NavigationLink {
                     HealthSourcesView(focus: .strain)
                 } label: {
-                    linkRow("Sources & methods", icon: .info, tint: Theme.accent, chevron: false)
+                    linkRow(String(localized: "Sources & methods"), icon: .info, tint: Theme.accent, chevron: false)
                 }
             }
         }
@@ -106,9 +101,9 @@ struct StrainDetailView: View {
         if rhr != nil || ageIsDefault {
             Section("Today's zones use") {
                 if let reading, let rhr {
-                    LabeledContent("Resting heart rate", value: "\(rhr) bpm")
+                    LabeledContent("Resting heart rate", value: String(localized: "\(String(rhr)) bpm"))
                     LabeledContent("Estimated maximum",
-                                   value: "\(reading.maxHR) bpm" + (ageIsDefault ? " (default age)" : ""))
+                                   value: String(localized: "\(String(reading.maxHR)) bpm") + (ageIsDefault ? String(localized: " (default age)") : ""))
                 }
                 if ageIsDefault { Text(Self.defaultAgeNote).font(.subheadline) }
             }

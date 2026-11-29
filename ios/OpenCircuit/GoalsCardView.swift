@@ -117,8 +117,7 @@ private struct GoalsCardBody: View {
     /// so they re-run on new data (HR count grows, steps, profile, or last night) and never on an
     /// unrelated re-render.
     private var goalsInputsKey: String {
-        "\(activity == nil ? "-" : "")\(activity?.heartRate.count ?? 0)|\(currentSteps)|\(activity?.steps.count ?? 0)|\(age)|\(manualMaxHR)|\(effectiveWeightKg)|"
-        + "\(heightCm)|\(sexRaw)|\(latestSleep.first?.night.timeIntervalSince1970 ?? 0)|\(workoutCreditsRevision)"
+        "\(activity == nil ? "-" : "")\(activity?.heartRate.count ?? 0)|\(currentSteps)|\(activity?.steps.count ?? 0)|\(age)|\(manualMaxHR)|\(effectiveWeightKg)|\(heightCm)|\(sexRaw)|\(latestSleep.first?.night.timeIntervalSince1970 ?? 0)|\(workoutCreditsRevision)"
     }
     /// Bumped when a deleted workout's credited span is undone (#293), so the goals recompute.
     @AppStorage(HealthKitWriter.workoutCreditsRevisionKey) private var workoutCreditsRevision = 0
@@ -211,22 +210,22 @@ private struct GoalsCardBody: View {
             }
             HStack(spacing: 16) {
                 goalRing(progress: progress.steps,
-                         label: "Steps",
+                         label: String(localized: "Steps"),
                          current: "\(currentSteps.formatted())",
                          goal: "\(stepsGoal.formatted())",
                          color: .green)
                 goalRing(progress: progress.activeKcal,
-                         label: "Active kcal est.",
+                         label: String(localized: "Active kcal est."),
                          current: "\(Int(cachedActiveKcal))",
                          goal: "\(Int(activeKcalGoal))",
                          color: .orange)
                 goalRing(progress: progress.activityMinutes,
-                         label: "Elevated HR\u{B9}",
+                         label: String(localized: "Elevated HR\u{B9}"),
                          current: "\(Int(cachedActivityMin))",
                          goal: "\(Int(actMinGoal))",
                          color: .blue)
                 goalRing(progress: progress.sleepMinutes,
-                         label: "Sleep",
+                         label: String(localized: "Sleep"),
                          // "—" (not "0m") when no night ended today, so an empty ring reads as
                          // "no data yet", never "0 minutes slept" (#147).
                          current: hasSleepCredit ? formatDuration(creditedLastNightMin) : "—",
@@ -293,9 +292,9 @@ private struct GoalsCardBody: View {
 
     private func activityTierLabel(_ t: ActivityScore.Tier) -> String {
         switch t {
-        case .excellent:        return "Excellent"
-        case .good:             return "Good"
-        case .needsImprovement: return "Keep moving"
+        case .excellent:        return String(localized: "Excellent")
+        case .good:             return String(localized: "Good")
+        case .needsImprovement: return String(localized: "Keep moving")
         }
     }
 
@@ -314,7 +313,7 @@ private struct GoalsCardBody: View {
         // percent Text for a checkmark) still exposes an accessible progress value instead of silence.
         // Truncate (not round) to match the visible ring percent (Int(p.fraction * 100)) exactly.
         let pct = Int(p.fraction * 100)
-        let percentText = p.met ? "goal met" : "\(pct) percent"
+        let percentText = p.met ? String(localized: "goal met") : String(localized: "\(String(pct)) percent")
         // Spoken metric name without the estimate superscript (¹), which VoiceOver reads awkwardly.
         let spokenLabel = label.replacingOccurrences(of: "\u{B9}", with: "")
         VStack(spacing: 4) {
@@ -357,7 +356,7 @@ private struct GoalsCardBody: View {
 
     private func formatDuration(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
-        if h > 0 && m > 0 { return "\(h)h\(m)m" }
+        if h > 0 && m > 0 { return String(localized: "\(String(h))h\(String(m))m") }
         if h > 0 { return "\(h)h" }
         return "\(m)m"
     }

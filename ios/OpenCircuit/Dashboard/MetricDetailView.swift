@@ -151,9 +151,9 @@ struct MetricDetailView: View {
     private func stats(_ tile: TodayTile) -> some View {
         let vals = tile.values.compactMap { $0 }
         return HStack(spacing: 0) {
-            stat("MIN", vals.min().map(tile.format))
-            stat("AVG", vals.isEmpty ? nil : tile.format(vals.reduce(0, +) / Double(vals.count)))
-            stat("MAX", vals.max().map(tile.format))
+            stat(String(localized: "MIN"), vals.min().map(tile.format))
+            stat(String(localized: "AVG"), vals.isEmpty ? nil : tile.format(vals.reduce(0, +) / Double(vals.count)))
+            stat(String(localized: "MAX"), vals.max().map(tile.format))
         }
         .ocCardSurface()
     }
@@ -191,21 +191,21 @@ struct MetricDetailView: View {
     /// What the metric's number is, in plain words. Internal so a test can hold it to the math.
     static func what(_ m: TodayTile.Metric) -> String {
         switch m {
-        case .hrv:             return "The average of your device's heart-rate-variability readings while you slept, one value per night."
-        case .restingHR:       return "A daily resting heart rate: the day's lowest sustained heart rate (or its lowest reading when readings are sparse), the same estimate Vitals Status uses. A day with fewer than \(RestingHR.dayCoverage.minReadings) readings, or less than \(Int(RestingHR.dayCoverage.minSpan / 3600)) hours of them, has no value; until today has enough, this shows the last day that does."
-        case .spo2:            return "The average of your device's blood-oxygen readings while you slept, one value per night."
-        case .respiratoryRate: return "The average of your device's breathing-rate readings while you slept, one value per night."
-        case .skinTemp:        return "Your device's skin temperature for each night. Skin temperature runs below core body temperature; what matters is the change from your usual."
-        case .steps:           return "Steps counted by your device each day. Today's total is still growing, so the comparison uses yesterday, the last complete day."
+        case .hrv:             return String(localized: "The average of your device's heart-rate-variability readings while you slept, one value per night.")
+        case .restingHR:       return String(localized: "A daily resting heart rate: the day's lowest sustained heart rate (or its lowest reading when readings are sparse), the same estimate Vitals Status uses. A day with fewer than \(String(RestingHR.dayCoverage.minReadings)) readings, or less than \(String(Int(RestingHR.dayCoverage.minSpan / 3600))) hours of them, has no value; until today has enough, this shows the last day that does.")
+        case .spo2:            return String(localized: "The average of your device's blood-oxygen readings while you slept, one value per night.")
+        case .respiratoryRate: return String(localized: "The average of your device's breathing-rate readings while you slept, one value per night.")
+        case .skinTemp:        return String(localized: "Your device's skin temperature for each night. Skin temperature runs below core body temperature; what matters is the change from your usual.")
+        case .steps:           return String(localized: "Steps counted by your device each day. Today's total is still growing, so the comparison uses yesterday, the last complete day.")
         }
     }
 
     private func chartSummary(_ tile: TodayTile) -> String {
         let vals = tile.values.compactMap { $0 }
-        guard let lo = vals.min(), let hi = vals.max() else { return "\(tile.title) chart, no data in the last \(range) days" }
-        var s = "\(tile.title) over the last \(range) days, \(vals.count) days with data, ranging from \(tile.format(lo)) to \(tile.format(hi)) \(tile.spokenUnit)"
+        guard let lo = vals.min(), let hi = vals.max() else { return String(localized: "\(tile.title) chart, no data in the last \(String(range)) days") }
+        var s = String(localized: "\(tile.title) over the last \(String(range)) days, \(String(vals.count)) days with data, ranging from \(tile.format(lo)) to \(tile.format(hi)) \(tile.spokenUnit)")
         if let r = tile.trend?.usualRange {
-            s += ". Usual range \(tile.format(r.lowerBound)) to \(tile.format(r.upperBound))"
+            s += String(localized: ". Usual range \(tile.format(r.lowerBound)) to \(tile.format(r.upperBound))")
         }
         return s
     }

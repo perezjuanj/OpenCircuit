@@ -71,11 +71,11 @@ struct TodayTile: Identifiable {
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
         let d = calendar.startOfDay(for: valueDate)
         if isNightly {
-            return d >= today ? "last night" : "night to \(d.formatted(.dateTime.weekday(.abbreviated).day()))"
+            return d >= today ? String(localized: "last night") : String(localized: "night to \(d.formatted(.dateTime.weekday(.abbreviated).day()))")
         }
         if d == today { return "today" }
         if d == yesterday { return "yesterday" }
-        return "as of \(d.formatted(.dateTime.weekday(.abbreviated).day()))"
+        return String(localized: "as of \(d.formatted(.dateTime.weekday(.abbreviated).day()))")
     }
 
     /// True when the headline value is older than the most recent day it could be from: for a
@@ -113,20 +113,20 @@ struct TodayTile: Identifiable {
     /// day is neither the value's day nor yesterday: no line beats one about an unnamed day.
     static func comparisonLine(valueDay: Date?, judgedDay: Date, judgedDayIsYesterday: Bool,
                                judgedValue: String, delta: String) -> String? {
-        let comparison = delta + " vs usual"
+        let comparison = delta + String(localized: " vs usual")
         if valueDay == judgedDay { return comparison }
         guard judgedDayIsYesterday else { return nil }
-        return "Yesterday " + judgedValue + " · " + comparison
+        return String(localized: "Yesterday ") + judgedValue + " · " + comparison
     }
 
     /// "Usual 44–50 ms", or the learning state while the baseline is thin.
     var rangeText: String {
-        guard valueText != nil else { return "No data yet" }
+        guard valueText != nil else { return String(localized: "No data yet") }
         if let r = trend?.usualRange {
-            return "Usual \(format(r.lowerBound))–\(format(r.upperBound))\(unit.isEmpty ? "" : " \(unit)")"
+            return String(localized: "Usual \(format(r.lowerBound))–\(format(r.upperBound))\(unit.isEmpty ? "" : " \(unit)")")
         }
         let need = BaselineTrend.defaultMinBaselineDays
-        return "Learning your usual · \(min(trend?.baselineDays ?? 0, need))/\(need) days"
+        return String(localized: "Learning your usual · \(String(min(trend?.baselineDays ?? 0, need)))/\(String(need)) days")
     }
 
     var accessibilityLabel: String {
@@ -135,25 +135,25 @@ struct TodayTile: Identifiable {
             parts.append("\(valueText) \(spokenUnit), \(qualifier)")
             if isStale(), let f = freshnessText() { parts.append(f) }
         } else {
-            parts.append("no data yet")
+            parts.append(String(localized: "no data yet"))
         }
         if let trend = statedTrend, let direction = trend.direction, let d = trend.delta, let r = trend.usualRange {
-            let who = valueDate != trend.latest.date ? "Yesterday was \(format(trend.latest.value)) \(spokenUnit),"
-                : trendIsYesterday ? "Yesterday was" : "That's"
+            let who = valueDate != trend.latest.date ? String(localized: "Yesterday was \(format(trend.latest.value)) \(spokenUnit),")
+                : trendIsYesterday ? String(localized: "Yesterday was") : String(localized: "That's")
             let where_: String
             switch direction {
             case .above:  where_ = "above"
             case .within: where_ = "within"
             case .below:  where_ = "below"
             }
-            parts.append("\(who) \(where_) your usual range of \(format(r.lowerBound)) to \(format(r.upperBound)) \(spokenUnit), \(formatDelta(d)) versus your average")
+            parts.append(String(localized: "\(who) \(where_) your usual range of \(format(r.lowerBound)) to \(format(r.upperBound)) \(spokenUnit), \(formatDelta(d)) versus your average"))
         } else if let r = trend?.usualRange {
             // A usual range, but no verdict to state about the headline (steps, yesterday missing).
-            parts.append("Your usual range is \(format(r.lowerBound)) to \(format(r.upperBound)) \(spokenUnit)")
+            parts.append(String(localized: "Your usual range is \(format(r.lowerBound)) to \(format(r.upperBound)) \(spokenUnit)"))
         } else if valueText != nil {
-            parts.append("still learning your usual range")
+            parts.append(String(localized: "still learning your usual range"))
         }
-        parts.append("\(values.compactMap { $0 }.count) of the last \(values.count) days have data")
+        parts.append(String(localized: "\(String(values.compactMap { $0 }.count)) of the last \(String(values.count)) days have data"))
         return parts.joined(separator: ". ")
     }
 }
@@ -228,13 +228,13 @@ enum TodayTiles {
         }
 
         let whole: (Double) -> String = { String(Int($0.rounded())) }
-        let oneDecimal: (Double) -> String = { String(format: "%.1f", $0) }
+        let oneDecimal: (Double) -> String = { OnScreenFormat.string(format: "%.1f", $0) }
         let signedWhole: (Double) -> String = { d in
             let r = Int(d.rounded()); return r > 0 ? "+\(r)" : r < 0 ? "−\(-r)" : "±0"
         }
         let signedOne: (Double) -> String = { d in
             let r = (d * 10).rounded() / 10
-            return r > 0 ? String(format: "+%.1f", r) : r < 0 ? String(format: "−%.1f", -r) : "±0.0"
+            return r > 0 ? OnScreenFormat.string(format: "+%.1f", r) : r < 0 ? OnScreenFormat.string(format: "−%.1f", -r) : OnScreenFormat.string(format: "±%.1f", 0.0)
         }
 
         func nightly(_ title: String, _ qualifier: String, _ icon: KeylineIcon, _ tint: Color, _ unit: String,
@@ -251,20 +251,20 @@ enum TodayTiles {
 
         switch metric {
         case .hrv:
-            return nightly("HRV", "overnight avg", .activity, Theme.hrv, "ms", spokenUnit: "milliseconds",
+            return nightly(String(localized: "HRV"), String(localized: "overnight avg"), .activity, Theme.hrv, String(localized: "ms"), spokenUnit: "milliseconds",
                            pts: series(\.sleepHRVAvg), floor: 3, format: whole, formatDelta: signedWhole)
         case .restingHR:
             let pts = DeviceScope.sameDevice(restingHR
                 .map { BaselineTrend.Point(date: calendar.startOfDay(for: $0.day), value: $0.bpm) }
                 .filter { $0.value > 0 && $0.date >= first && $0.date <= today }, scope?.day)
-            return nightly("Resting HR", "daily estimate", .heart, Theme.hr, "bpm", spokenUnit: "beats per minute",
+            return nightly(String(localized: "Resting HR"), String(localized: "daily estimate"), .heart, Theme.hr, String(localized: "bpm"), spokenUnit: "beats per minute",
                            pts: pts, floor: 2, format: whole, formatDelta: signedWhole, isNightly: false)
         case .spo2:
-            return nightly("SpO₂", "overnight avg", .droplet, Theme.spo2, "%", spokenUnit: "percent",
+            return nightly(String(localized: "SpO₂"), String(localized: "overnight avg"), .droplet, Theme.spo2, "%", spokenUnit: "percent",
                            pts: series { $0.sleepSpO2Avg.map { $0 * 100 } }, floor: 1,
                            format: whole, formatDelta: signedWhole)
         case .respiratoryRate:
-            return nightly("Resp. rate", "overnight avg", .wind, Theme.rr, UnitsFormatter.respiratoryRateUnit,
+            return nightly(String(localized: "Resp. rate"), String(localized: "overnight avg"), .wind, Theme.rr, UnitsFormatter.respiratoryRateUnit,
                            spokenUnit: "breaths per minute", pts: series(\.sleepRRAvg), floor: 0.5,
                            format: oneDecimal, formatDelta: signedOne)
         case .skinTemp:
@@ -272,8 +272,8 @@ enum TodayTiles {
             let pts = series(\.skinTempC).map {
                 BaselineTrend.Point(date: $0.date, value: tempUnit.convert(fromCelsius: $0.value))
             }
-            return nightly("Skin temp", "overnight", .thermometer, Theme.temp, tempUnit.symbol,
-                           spokenUnit: tempUnit == .fahrenheit ? "degrees Fahrenheit" : "degrees Celsius",
+            return nightly(String(localized: "Skin temp"), "overnight", .thermometer, Theme.temp, tempUnit.symbol,
+                           spokenUnit: tempUnit == .fahrenheit ? String(localized: "degrees Fahrenheit") : String(localized: "degrees Celsius"),
                            pts: pts, floor: tempUnit.convertDelta(fromCelsius: 0.3),
                            format: oneDecimal, formatDelta: signedOne)
         case .steps:
@@ -292,8 +292,8 @@ enum TodayTiles {
                 let r = Int(d.rounded())
                 return r > 0 ? "+" + r.formatted(.number) : r < 0 ? "−" + (-r).formatted(.number) : "±0"
             }
-            return TodayTile(metric: .steps, title: "Steps",
-                             qualifier: todaySteps != nil ? "so far today" : "latest day",
+            return TodayTile(metric: .steps, title: String(localized: "Steps"),
+                             qualifier: todaySteps != nil ? String(localized: "so far today") : String(localized: "latest day"),
                              icon: .route, tint: Theme.steps, valueText: headline.map { fmt($0.value) },
                              // Complete days only: today's still-growing total would plot as a cliff.
                              unit: "", days: days, values: slots(pts.filter { $0.date < today }), trend: trend,

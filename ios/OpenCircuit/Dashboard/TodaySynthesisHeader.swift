@@ -76,7 +76,7 @@ struct TodayDateRow: View {
 
 /// The Today brief's words. Tests pin them.
 enum TodayBriefCopy {
-    static let byline = "Written on this iPhone by Apple Intelligence"
+    static let byline = String(localized: "Written on this iPhone by Apple Intelligence")
 }
 
 /// The last accepted brief and the prompt it answered (one entry: only the current day matters).

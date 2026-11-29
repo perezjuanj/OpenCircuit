@@ -629,7 +629,7 @@ struct ContentView: View {
                 }
                 .onMove(perform: moveSection)
                 // Where every number on this tab comes from (App Review 1.4.1): one tap from Today.
-                HealthSourcesButton(title: "How these numbers are worked out: sources & methods")
+                HealthSourcesButton(title: String(localized: "How these numbers are worked out: sources & methods"))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .listRowSeparator(.hidden)
@@ -666,14 +666,14 @@ struct ContentView: View {
             let isHR = session.liveMode == .hr
             // Small on Today (nil/0 = still warming up); the big readout and chart are on the
             // Measure card in the metric detail, one tap away.
-            LiveMeasureStrip(title: isHR ? "Live heart rate" : "Live SpO₂",
+            LiveMeasureStrip(title: isHR ? String(localized: "Live heart rate") : String(localized: "Live SpO₂"),
                              value: (isHR ? session.liveHR : session.liveSpO2).flatMap { $0 > 0 ? $0 : nil },
-                             unit: isHR ? "bpm" : "%", tint: isHR ? Theme.hr : Theme.spo2,
+                             unit: isHR ? String(localized: "bpm") : "%", tint: isHR ? Theme.hr : Theme.spo2,
                              pulses: isHR, sessionRange: liveRange, buffer: liveBuffer)
             .modifier(OpensMeasureDetail { path.append(.metric((isHR ? MeasuredVital.heartRate : .spo2).detailMetric)) })
         } else if let strapLive, strapLive.measuring {
             // The strap's measurement on the same card (decision 30); heart rate only, no SpO₂.
-            LiveMeasureStrip(title: "Live heart rate", value: strapLive.liveHR, unit: "bpm", tint: Theme.hr,
+            LiveMeasureStrip(title: String(localized: "Live heart rate"), value: strapLive.liveHR, unit: String(localized: "bpm"), tint: Theme.hr,
                              pulses: true, sessionRange: liveRange, buffer: liveBuffer)
             .modifier(OpensMeasureDetail { path.append(.metric(MeasuredVital.heartRate.detailMetric)) })
         }
@@ -688,7 +688,7 @@ struct ContentView: View {
                     let sleepHours = heroPoints { $0.sleepMinutes.map { Double($0) / 60.0 } }
                     if sleepHours.count >= 2, let last = sleepHours.last {
                         heroCard(title: "Sleep", systemImage: "bed.double.fill", tint: Theme.sleep,
-                                 points: sleepHours, value: String(format: "%.1f", last.1), unit: "h asleep",
+                                 points: sleepHours, value: OnScreenFormat.string(format: "%.1f", last.1), unit: String(localized: "h asleep"),
                                  metricUnit: "h", metricDecimals: 1)
                     }
                     sleepCard
@@ -784,7 +784,7 @@ struct ContentView: View {
                     let stepPts = heroPoints { $0.steps.map(Double.init) }
                     if stepPts.count >= 2, let last = stepPts.last {
                         heroCard(title: "Activity", systemImage: "figure.walk", tint: Theme.steps,
-                                 points: stepPts, value: Int(last.1).formatted(), unit: "steps",
+                                 points: stepPts, value: Int(last.1).formatted(), unit: String(localized: "steps"),
                                  metricUnit: "", metricDecimals: 0)
                     }
                     // Workouts record the ring's live heart rate and native sport mode: ring only (#215).
@@ -969,7 +969,7 @@ struct ContentView: View {
         let info = Bundle.main.infoDictionary
         let short = info?["CFBundleShortVersionString"] as? String ?? "—"
         let build = info?["CFBundleVersion"] as? String ?? "—"
-        return "Version \(short) (\(build))"
+        return String(localized: "Version \(short) (\(build))")
     }
 
     // MARK: - Tab helpers
@@ -1102,7 +1102,7 @@ struct ContentView: View {
     private func synthesisSentence(_ report: ReadinessReport) -> String {
         // Before the first trends load there is nothing to judge — and "no ring data yet" would be
         // a false claim to a wearer who has plenty.
-        guard let input = synthesisInput(report) else { return "Gathering today's numbers…" }
+        guard let input = synthesisInput(report) else { return String(localized: "Gathering today's numbers…") }
         return TodaySynthesis.sentence(input)
     }
 
@@ -1392,20 +1392,20 @@ struct ContentView: View {
     private func recoveryMessage(_ recovered: RecoveredWorkout) -> String {
         let df = DateFormatter(); df.dateStyle = .none; df.timeStyle = .short
         let minutes = Int((recovered.durationSeconds / 60).rounded())
-        var text = "OpenCircuit closed during a workout on "
+        var text = String(localized: "OpenCircuit closed during a workout on ")
         let dayFmt = DateFormatter(); dayFmt.dateStyle = .medium; dayFmt.timeStyle = .none
         text += dayFmt.string(from: recovered.start)
-        text += ", \(df.string(from: recovered.start))–\(df.string(from: recovered.end)) (\(minutes) min)."
+        text += String(localized: ", \(df.string(from: recovered.start))–\(df.string(from: recovered.end)) (\(String(minutes)) min).")
         // Honest about the ceiling: the end is the last moment we OBSERVED the session, so a
         // recovered workout can only ever be as long as, or shorter than, the real one.
-        text += " That end time is when the app last saw the workout running, so it may be short."
+        text += String(localized: " That end time is when the app last saw the workout running, so it may be short.")
         if recovered.hrSampleCount > 0 {
             let n = recovered.hrSampleCount
-            text += " Its \(n) heart-rate reading\(n == 1 ? " was" : "s were") lost with the app, so only the time"
-            text += recovered.activeKcal != nil ? " and an estimated calorie total" : ""
-            text += " can be saved."
+            text += String(localized: " Its \(n) heart-rate readings were lost with the app, so only the time")
+            text += recovered.activeKcal != nil ? String(localized: " and an estimated calorie total") : ""
+            text += String(localized: " can be saved.")
         } else {
-            text += " No heart-rate readings were captured before it stopped."
+            text += String(localized: " No heart-rate readings were captured before it stopped.")
         }
         return text
     }
@@ -1929,7 +1929,7 @@ struct ContentView: View {
                     // reconnect has stalled, relabel it "Stop reconnecting" to match the calmer status.
                     HStack {
                         Spacer()
-                        Button(scanner.reconnectStalled ? "Stop Reconnecting" : "Cancel") {
+                        Button(scanner.reconnectStalled ? String(localized: "Stop Reconnecting") : String(localized: "Cancel")) {
                             scanner.forgetActiveRing()
                         }.font(.subheadline)
                     }
@@ -2010,11 +2010,11 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("No ring found").font(.subheadline.weight(.medium))
             VStack(alignment: .leading, spacing: 4) {
-                noRingHint("Take the ring out of its charging case and put it on.")
-                noRingHint("Close the official RingConn app — it can hold the Bluetooth connection (only one app can connect to the ring at a time).")
-                noRingHint("Keep the ring within a few feet of your phone.")
+                noRingHint(String(localized: "Take the ring out of its charging case and put it on."))
+                noRingHint(String(localized: "Close the official RingConn app — it can hold the Bluetooth connection (only one app can connect to the ring at a time)."))
+                noRingHint(String(localized: "Keep the ring within a few feet of your phone."))
                 if scanner.hasSavedRing {
-                    noRingHint("A ring you’ve paired before reconnects automatically once it’s back in range.")
+                    noRingHint(String(localized: "A ring you’ve paired before reconnects automatically once it’s back in range."))
                 }
             }
             Button {
@@ -2049,7 +2049,7 @@ struct ContentView: View {
     /// are ordered active-first, then by name (a stable key), with a per-row signal glyph for proximity.
     private var ringPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(scanner.choosingRing ? "Choose a ring" : "Multiple rings found — pick one")
+            Text(scanner.choosingRing ? String(localized: "Choose a ring") : String(localized: "Multiple rings found — pick one"))
                 .font(.subheadline.weight(.medium))
             ForEach(sortedDiscoveredRings) { ring in
                 Button {
@@ -2129,8 +2129,8 @@ struct ContentView: View {
             Image(systemName: onCharger ? "bolt.circle" : "pause.circle")
                 .foregroundStyle(.secondary)
             Text(onCharger
-                 ? "Ring is on the charger — auto-measure paused"
-                 : "Ring may not be on your finger — auto-measure paused")
+                 ? String(localized: "Ring is on the charger — auto-measure paused")
+                 : String(localized: "Ring may not be on your finger — auto-measure paused"))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -2151,10 +2151,10 @@ struct ContentView: View {
     /// exposing internals; a plain "Measuring" covers SpO₂ and the no-frame case. (#55)
     private var measureStatusText: String {
         if session?.liveMode == .hr {
-            if session?.liveHRWarmup != nil { return "Hold still — getting a reading" }
-            return "Measuring heart rate…"
+            if session?.liveHRWarmup != nil { return String(localized: "Hold still — getting a reading") }
+            return String(localized: "Measuring heart rate…")
         }
-        return "Measuring SpO₂…"
+        return String(localized: "Measuring SpO₂…")
     }
     /// Inline failure banner: shown when a user-initiated measure timed out without a lock.
     /// Styled like `notStreamingHint` (orange, inside the connection card) for visual consistency.
@@ -2165,7 +2165,7 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Reading timed out").font(.subheadline.weight(.medium))
                 Text(session?.userMeasureFailedMessage
-                     ?? "Couldn't get a reading — make sure the ring is worn snugly and not on the charger, then hold still.")
+                     ?? String(localized: "Couldn't get a reading — make sure the ring is worn snugly and not on the charger, then hold still."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -2180,7 +2180,7 @@ struct ContentView: View {
     /// keep the timestamp artificially fresh while the actual battery reading is minutes old.
     private var batteryAsOf: String? {
         guard session?.batteryStale == true, let at = session?.batteryFetchedAt else { return nil }
-        return "as of " + Self.rel.localizedString(for: at, relativeTo: Date())
+        return String(localized: "as of ") + Self.rel.localizedString(for: at, relativeTo: Date())
     }
 
     private static let rel: RelativeDateTimeFormatter = {
@@ -2193,8 +2193,8 @@ struct ContentView: View {
         let d = totalMin / 1440
         let h = (totalMin % 1440) / 60
         let m = totalMin % 60
-        if d > 0 { return h > 0 ? "\(d)d \(h)h" : "\(d)d" }
-        if h > 0 { return m > 0 ? "\(h)h \(m)m" : "\(h)h" }
+        if d > 0 { return h > 0 ? String(localized: "\(String(d))d \(String(h))h") : "\(d)d" }
+        if h > 0 { return m > 0 ? String(localized: "\(String(h))h \(String(m))m") : "\(h)h" }
         return "\(max(totalMin, 1))m"
     }
 
@@ -2304,7 +2304,7 @@ struct ContentView: View {
                           systemImage: "record.circle")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.red)
                 } else if let count = session?.automaticWorkoutCandidates.count, count > 0 {
-                    Label("\(count) workout\(count == 1 ? "" : "s") ready to review", systemImage: "sparkles")
+                    Label("\(count) workouts ready to review", systemImage: "sparkles")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.blue)
                 } else {
                     Text("Record a workout with heart-rate zones and an outdoor GPS route")
@@ -2394,9 +2394,9 @@ struct ContentView: View {
             path.append(.activityLog)
         } label: {
             HStack(spacing: 16) {
-                freshnessStat("Last sync", lastSyncAt)
+                freshnessStat(String(localized: "Last sync"), lastSyncAt)
                 Divider().frame(height: 30)
-                freshnessStat("Saved to Health", lastHealthWriteAt)
+                freshnessStat(String(localized: "Saved to Health"), lastHealthWriteAt)
                 Spacer()
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
             }
@@ -2407,7 +2407,7 @@ struct ContentView: View {
     private func freshnessStat(_ label: String, _ date: Date?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(.caption2).foregroundStyle(.secondary)
-            Text(date.map { Self.rel.localizedString(for: $0, relativeTo: Date()) } ?? "Never")
+            Text(date.map { Self.rel.localizedString(for: $0, relativeTo: Date()) } ?? String(localized: "Never"))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(date == nil ? .secondary : .primary)
         }
@@ -2427,7 +2427,7 @@ struct ContentView: View {
             Button {
                 session?.syncHistory(manual: true)   // user-initiated: drains both channels (0x00 sleep + 0x03 all-day), bypasses overnight-quiet gate
             } label: {
-                Label(session?.syncing == true ? "Syncing…" : "Sync from Ring",
+                Label(session?.syncing == true ? String(localized: "Syncing…") : String(localized: "Sync from Ring"),
                       systemImage: "arrow.triangle.2.circlepath")
                     .frame(maxWidth: .infinity)
             }
@@ -2668,9 +2668,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            Text("Health access was declined earlier, and iOS only shows that prompt once. "
-                 + "In Health: profile picture ▸ Privacy ▸ Apps ▸ OpenCircuit — switch on "
-                 + "what you'd like to share, then come back. Syncing resumes automatically.")
+            Text("Health access was declined earlier, and iOS only shows that prompt once. In Health: profile picture ▸ Privacy ▸ Apps ▸ OpenCircuit — switch on what you'd like to share, then come back. Syncing resumes automatically.")
                 .font(.caption).foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
@@ -2705,8 +2703,7 @@ struct ContentView: View {
             .buttonStyle(.bordered)
             .disabled(!HealthKitWriter.isAvailable)
             if healthUnavailable {
-                Text("Apple Health isn't available on this device or build. OpenCircuit still works "
-                     + "as a local dashboard.")
+                Text("Apple Health isn't available on this device or build. OpenCircuit still works as a local dashboard.")
                     .font(.caption).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -2871,8 +2868,8 @@ struct ContentView: View {
                     observability.recordHealthWrite()
                     refreshObservability()
                     lastWrite = r.syncedToHealthLead
-                        + (r.sleepSegments > 0 ? ", \(r.sleepSegments) sleep segments" : "")
-                        + (r.steps > 0 ? ", \(r.steps) steps" : "")
+                        + (r.sleepSegments > 0 ? String(localized: ", \(String(r.sleepSegments)) sleep segments") : "")
+                        + (r.steps > 0 ? String(localized: ", \(String(r.steps)) steps") : "")
                 }
             }
             return
@@ -2916,14 +2913,14 @@ struct ContentView: View {
                     + r.recoveryHRVLogSuffix
                 print("[OC] healthKit WROTE \(summary)")
                 lastWrite = r.syncedToHealthLead
-                    + (r.sleepSegments > 0 ? ", \(r.sleepSegments) sleep segments" : "")
-                    + (r.steps > 0 ? ", \(r.steps) steps" : "")
-                    + (r.distanceM > 0 ? ", \(Int(r.distanceM.rounded()))m est." : "")
-                    + (r.restingDays > 0 ? ", \(r.restingDays) resting HR" : "")
-                    + (r.passiveHours > 0 ? ", \(r.passiveHours)h resting energy" : "")
-                    + (r.activeKcal > 0 ? ", \(Int(r.activeKcal.rounded())) active kcal" : "")
-                    + (r.exerciseMinutes > 0 ? ", \(Int(r.exerciseMinutes.rounded())) min exercise (est.)" : "")
-                    + (r.naps > 0 ? ", \(r.naps) nap\(r.naps == 1 ? "" : "s")" : "")
+                    + (r.sleepSegments > 0 ? String(localized: ", \(String(r.sleepSegments)) sleep segments") : "")
+                    + (r.steps > 0 ? String(localized: ", \(String(r.steps)) steps") : "")
+                    + (r.distanceM > 0 ? String(localized: ", \(String(Int(r.distanceM.rounded())))m est.") : "")
+                    + (r.restingDays > 0 ? String(localized: ", \(String(r.restingDays)) resting HR") : "")
+                    + (r.passiveHours > 0 ? String(localized: ", \(String(r.passiveHours))h resting energy") : "")
+                    + (r.activeKcal > 0 ? String(localized: ", \(String(Int(r.activeKcal.rounded()))) active kcal") : "")
+                    + (r.exerciseMinutes > 0 ? String(localized: ", \(String(Int(r.exerciseMinutes.rounded()))) min exercise (est.)") : "")
+                    + (r.naps > 0 ? String(localized: ", \(r.naps) naps") : "")
             } else {
                 print("[OC] healthKit flush: nothing new to write (authorized=\(health.isShareAuthorized))\(r.recoveryHRVLogSuffix)")
             }
@@ -2932,11 +2929,11 @@ struct ContentView: View {
 
     private var statusText: String {
         switch scanner.state {
-        case .idle: return "Ready"
-        case .noRingFound: return "No ring found"
-        case .poweredOff: return "Bluetooth off"
-        case .unauthorized: return "Bluetooth not authorized"
-        case .scanning: return "Scanning…"
+        case .idle: return String(localized: "Ready")
+        case .noRingFound: return String(localized: "No ring found")
+        case .poweredOff: return String(localized: "Bluetooth off")
+        case .unauthorized: return String(localized: "Bluetooth not authorized")
+        case .scanning: return String(localized: "Scanning…")
         case .connecting(let n):
             // After repeated failed reconnects, swap the permanent "Connecting…" for a calm note
             // (#35). The backoff count is NOT a charging signal — we never claim the ring is
@@ -2944,10 +2941,10 @@ struct ContentView: View {
             // If the last session's battery trend was strictly rising (🟢 proxy), append an honest
             // "inferred charging" hint — labeled so to avoid overstating certainty (#60).
             if scanner.reconnectStalled {
-                let chargingHint = lastInferredCharging ? " · inferred charging" : ""
-                return "Ring unreachable\(chargingHint) — reconnecting automatically"
+                let chargingHint = lastInferredCharging ? String(localized: " · inferred charging") : ""
+                return String(localized: "Ring unreachable\(chargingHint) — reconnecting automatically")
             }
-            return "Connecting to \(n)…"
+            return String(localized: "Connecting to \(n)…")
         case .connected(let n): return n
         }
     }
@@ -3172,9 +3169,7 @@ private struct CaloriesCardBody: View {
     @State private var cachedActiveKcal: Double = 0
     /// Identity for the recompute `.task` — the HR count, today's steps, and the profile inputs.
     private var caloriesInputsKey: String {
-        "\(activity == nil ? "-" : "")\(activity?.heartRate.count ?? 0)|\(todayDaily.first?.steps ?? 0)|\(activity?.steps.count ?? 0)|"
-        + "\(age)|\(manualMaxHR)|\(effectiveWeightKg)|\(heightCm)|\(sexRaw)|"
-        + "\(latestSleep.first?.night.timeIntervalSince1970 ?? 0)|\(workoutCreditsRevision)"
+        "\(activity == nil ? "-" : "")\(activity?.heartRate.count ?? 0)|\(todayDaily.first?.steps ?? 0)|\(activity?.steps.count ?? 0)|\(age)|\(manualMaxHR)|\(effectiveWeightKg)|\(heightCm)|\(sexRaw)|\(latestSleep.first?.night.timeIntervalSince1970 ?? 0)|\(workoutCreditsRevision)"
     }
     /// Bumped when a deleted workout's credited span is undone (#293), so the estimate recomputes.
     @AppStorage(HealthKitWriter.workoutCreditsRevisionKey) private var workoutCreditsRevision = 0

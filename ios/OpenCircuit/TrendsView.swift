@@ -68,7 +68,7 @@ struct TrendsView: View {
         }
         if hrPts.count >= 2, let last = hrPts.last {
             HeroCard(title: "All-Day Heart Rate", systemImage: "heart.fill", tint: Theme.hr,
-                     points: hrPts, value: "\(Int(last.1.rounded()))", unit: "bpm avg",
+                     points: hrPts, value: "\(Int(last.1.rounded()))", unit: String(localized: "bpm avg"),
                      metricUnit: "bpm", metricDecimals: 0)
         }
     }
@@ -90,8 +90,7 @@ struct TrendsView: View {
     private var availableMetricsNote: some View {
         HStack(spacing: 6) {
             Image(systemName: "info.circle").foregroundStyle(.secondary)
-            Text("All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for "
-                 + "a time-of-day breakdown.")
+            Text("All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for a time-of-day breakdown.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

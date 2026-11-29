@@ -36,7 +36,7 @@ struct IntradaySeriesCard: View {
 
     @State private var selected: Date?
 
-    private func text(_ v: Double) -> String { String(format: "%.\(decimals)f", v) }
+    private func text(_ v: Double) -> String { OnScreenFormat.string(format: "%.\(decimals)f", v) }
     private func withUnit(_ v: Double) -> String { unit.isEmpty ? text(v) : "\(text(v)) \(unit)" }
 
     /// Devices whose line is drawn dashed: only when two devices have readings on this card, the one
@@ -190,7 +190,7 @@ struct IntradaySeriesCard: View {
                         .stroke(color, style: stroke(family))
                         .frame(width: 16, height: 8)
                     Text(family.deviceName).font(.caption2).foregroundStyle(.secondary)
-                    Text(day.averages[family].map { "avg \(withUnit(convert($0)))" } ?? "no readings")
+                    Text(day.averages[family].map { String(localized: "avg \(withUnit(convert($0)))") } ?? String(localized: "no readings"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(day.averages[family] == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(color))
                 }
@@ -203,9 +203,9 @@ struct IntradaySeriesCard: View {
         let parts = day.families.compactMap { family -> String? in
             guard let avg = day.averages[family] else { return nil }
             let name = day.families.count > 1 || namesDevices ? "\(family.deviceName), " : ""
-            return "\(name)average \(withUnit(convert(avg)))"
+            return String(localized: "\(name)average \(withUnit(convert(avg)))")
         }
-        return "\(title) through the day. " + parts.joined(separator: ". ")
+        return String(localized: "\(title) through the day. ") + parts.joined(separator: ". ")
     }
 
     @ViewBuilder
@@ -343,7 +343,7 @@ struct IntradayStepsCard: View {
                             RoundedRectangle(cornerRadius: 2).fill(barColor(family)).frame(width: 12, height: 8)
                             Text(family.deviceName).font(.caption2).foregroundStyle(.secondary)
                             let count = steps(of: family)
-                            Text(count > 0 ? "\(count) steps" : "no readings")
+                            Text(count > 0 ? String(localized: "\(String(count)) steps") : String(localized: "no readings"))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(count > 0 ? AnyShapeStyle(Color.green) : AnyShapeStyle(.tertiary))
                         }

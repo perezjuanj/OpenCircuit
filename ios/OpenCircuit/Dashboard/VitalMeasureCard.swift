@@ -108,14 +108,14 @@ struct VitalMeasureCard: View {
                                 tint: vital == .heartRate ? Theme.hr : Theme.spo2)
                 readingRow(state)
                 if state.streaming {
-                    LiveVitalReadout(value: state.latestFrame, unit: vital == .heartRate ? "bpm" : "%",
+                    LiveVitalReadout(value: state.latestFrame, unit: vital == .heartRate ? String(localized: "bpm") : "%",
                                      tint: vital == .heartRate ? Theme.hr : Theme.spo2,
                                      pulses: vital == .heartRate, sessionRange: source.range)
                     LiveVitalsChart(buffer: source.buffer,
                                     color: vital == .heartRate ? Theme.hr : Theme.spo2,
                                     window: 90,
-                                    unit: vital == .heartRate ? "bpm" : "%",
-                                    emptyText: "Hold still — getting a reading…")
+                                    unit: vital == .heartRate ? String(localized: "bpm") : "%",
+                                    emptyText: String(localized: "Hold still — getting a reading…"))
                         .frame(height: 150)
                     if case .strap = state.control {
                         Text(StrapLiveHeartRate.durationCopy).font(.caption2).foregroundStyle(.secondary)
@@ -176,7 +176,7 @@ struct VitalMeasureCard: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(active ? "Stop measuring \(vital.title)" : "Measure \(vital.title)")
+        .accessibilityLabel(active ? String(localized: "Stop measuring \(vital.title)") : String(localized: "Measure \(vital.title)"))
     }
 
     // MARK: The latest reading (`VitalsTableView.latestReading` / `timeFor`)

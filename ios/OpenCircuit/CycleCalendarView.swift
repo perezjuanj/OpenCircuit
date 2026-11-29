@@ -149,17 +149,17 @@ struct CycleCalendarView: View {
     /// window). Glyphs are shape-distinct so the four states read in greyscale / with colour filters:
     /// drops = period (fill=logged, outline=predicted), diamond = ovulation peak, dot = fertile.
     private func dayState(_ date: Date) -> (desc: String, glyph: String)? {
-        if isLoggedPeriod(date) { return ("Logged period", "drop.fill") }
-        if isPredictedPeriod(date) { return ("Predicted period", "drop") }
-        if isOvulation(date) { return ("Ovulation estimate", "diamond.fill") }
-        if isFertile(date) { return ("Fertile", "circle.fill") }
+        if isLoggedPeriod(date) { return (String(localized: "Logged period"), "drop.fill") }
+        if isPredictedPeriod(date) { return (String(localized: "Predicted period"), "drop") }
+        if isOvulation(date) { return (String(localized: "Ovulation estimate"), "diamond.fill") }
+        if isFertile(date) { return (String(localized: "Fertile"), "circle.fill") }
         return nil
     }
 
     /// VoiceOver label for a day tile: full date (was just the bare day number) + Today + cycle state.
     private func dayAccessibilityLabel(_ date: Date, state: (desc: String, glyph: String)?) -> String {
         var parts = [date.formatted(.dateTime.weekday(.wide).month(.wide).day())]
-        if isToday(date) { parts.append("Today") }
+        if isToday(date) { parts.append(String(localized: "Today")) }
         if let s = state { parts.append(s.desc) }
         return parts.joined(separator: ", ")
     }
@@ -292,10 +292,10 @@ struct CycleCalendarView: View {
 
     private var legendRow: some View {
         HStack(spacing: 12) {
-            legendItem(color: .red.opacity(0.75), glyph: "drop.fill", label: "Period")
-            legendItem(color: .orange.opacity(0.25), glyph: "drop", label: "Predicted", outlined: .orange)
-            legendItem(color: .green.opacity(0.15), glyph: "circle.fill", label: "Fertile")
-            legendItem(color: .green.opacity(0.35), glyph: "diamond.fill", label: "Ovulation est.")
+            legendItem(color: .red.opacity(0.75), glyph: "drop.fill", label: String(localized: "Period"))
+            legendItem(color: .orange.opacity(0.25), glyph: "drop", label: String(localized: "Predicted"), outlined: .orange)
+            legendItem(color: .green.opacity(0.15), glyph: "circle.fill", label: String(localized: "Fertile"))
+            legendItem(color: .green.opacity(0.35), glyph: "diamond.fill", label: String(localized: "Ovulation est."))
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
@@ -328,17 +328,17 @@ struct CycleCalendarView: View {
                         .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
 
-                predictionRow("Next period",
+                predictionRow(String(localized: "Next period"),
                               value: p.nextPeriodStart.formatted(.dateTime.month().day()),
-                              note: "~\(Int(p.avgCycleLengthDays.rounded()))-day avg cycle")
+                              note: String(localized: "~\(String(Int(p.avgCycleLengthDays.rounded())))-day avg cycle"))
 
-                predictionRow("Fertile window",
+                predictionRow(String(localized: "Fertile window"),
                               value: fertileWindowLabel(p),
-                              note: "estimate only")
+                              note: String(localized: "estimate only"))
 
-                predictionRow("Ovulation est.",
+                predictionRow(String(localized: "Ovulation est."),
                               value: p.ovulationEstimate.formatted(.dateTime.month().day()),
-                              note: "estimate only")
+                              note: String(localized: "estimate only"))
 
                 if p.tempCorroborated {
                     HStack(spacing: 6) {
@@ -351,7 +351,7 @@ struct CycleCalendarView: View {
                         .fill(Color.orange.opacity(0.1)))
                 }
 
-                Text("Based on \(Int(p.avgCycleLengthDays.rounded()))-day average from \(predictorEntries.count) logged period\(predictorEntries.count == 1 ? "" : "s").")
+                Text("Based on \(Int(p.avgCycleLengthDays.rounded()))-day average from \(String(localized: "\(predictorEntries.count) logged periods")).")
                     .font(.caption2).foregroundStyle(.secondary)
             }
             .ocCardSurface()
@@ -382,8 +382,7 @@ struct CycleCalendarView: View {
     }
 
     private func fertileWindowLabel(_ p: CyclePredictor.CyclePrediction) -> String {
-        let fmt = DateFormatter()
-        fmt.dateFormat = "MMM d"
+        let fmt = OnScreenFormat.dateFormatter(template: "MMMd")   // en_US: "MMM d" (#397)
         return "\(fmt.string(from: p.fertileWindowStart))–\(fmt.string(from: p.fertileWindowEnd))"
     }
 
@@ -454,8 +453,8 @@ struct CycleCalendarView: View {
                 let lastMirrored = CyclePredictor.periodMirrorLastDay(
                     start: entry.start, end: nil, today: Date(),
                     alreadyCoveredDays: entry.hkSampleUUIDs.count)
-                Button(capped ? "End \(lastMirrored.formatted(.dateTime.month().day()))"
-                              : "End today") {
+                Button(capped ? String(localized: "End \(lastMirrored.formatted(.dateTime.month().day()))")
+                              : String(localized: "End today")) {
                     endPeriod(entry, on: capped ? lastMirrored : Date())
                 }
                     .font(.caption.weight(.medium))
@@ -494,8 +493,8 @@ struct CycleCalendarView: View {
         let capped = CyclePredictor.openPeriodHasReachedAutoExtendCap(start: entry.start,
                                                                       today: Date())
         Text(capped
-             ? "Stopped adding days after \(CyclePredictor.maxAutoExtendPeriodDays) days. Use the End button, or Edit to set a different last day."
-             : "Adds a day at a time until you end it, for up to \(CyclePredictor.maxAutoExtendPeriodDays) days.")
+             ? String(localized: "Stopped adding days after \(String(CyclePredictor.maxAutoExtendPeriodDays)) days. Use the End button, or Edit to set a different last day.")
+             : String(localized: "Adds a day at a time until you end it, for up to \(String(CyclePredictor.maxAutoExtendPeriodDays)) days."))
             .font(.caption2)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -548,9 +547,9 @@ struct PeriodLogSheet: View {
         case light = 1, medium = 2, heavy = 3
         var label: String {
             switch self {
-            case .light:  return "Light"
-            case .medium: return "Medium"
-            case .heavy:  return "Heavy"
+            case .light:  return String(localized: "Light")
+            case .medium: return String(localized: "Medium")
+            case .heavy:  return String(localized: "Heavy")
             }
         }
     }
@@ -593,8 +592,8 @@ struct PeriodLogSheet: View {
                     // adding days on its own. Say so where the toggle actually is, not only on
                     // the row outside.
                     Text(hasEndDate
-                         ? "Apple Health gets one entry per day, from the start through the end date."
-                         : "Without an end date this period keeps adding a day at a time — to Apple Health too — for up to \(CyclePredictor.maxAutoExtendPeriodDays) days, then stops. You can end it any time.")
+                         ? String(localized: "Apple Health gets one entry per day, from the start through the end date.")
+                         : String(localized: "Without an end date this period keeps adding a day at a time — to Apple Health too — for up to \(String(CyclePredictor.maxAutoExtendPeriodDays)) days, then stops. You can end it any time."))
                 }
 
                 Section("Flow") {
@@ -629,7 +628,7 @@ struct PeriodLogSheet: View {
                     }
                 }
             }
-            .navigationTitle(editing == nil ? "Log Period" : "Edit Period")
+            .navigationTitle(editing == nil ? String(localized: "Log Period") : String(localized: "Edit Period"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

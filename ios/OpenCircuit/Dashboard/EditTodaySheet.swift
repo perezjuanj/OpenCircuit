@@ -27,7 +27,7 @@ struct EditTodaySheet: View {
         NavigationStack {
             List {
                 Section("Pinned") {
-                    lockedRow(title: "Today's scores", note: "Always first", leadingLock: true)
+                    lockedRow(title: String(localized: "Today's scores"), note: String(localized: "Always first"), leadingLock: true)
                 }
 
                 Section {
@@ -104,7 +104,7 @@ struct EditTodaySheet: View {
                       isOn: Binding(get: { edit.draft.isShown(section) },
                                     set: { edit.draft.setShown(section, $0) }))
         } else {
-            lockedRow(title: section.editTitle, note: "Always shown", leadingLock: false)
+            lockedRow(title: section.editTitle, note: String(localized: "Always shown"), leadingLock: false)
         }
     }
 
@@ -125,7 +125,7 @@ struct EditTodaySheet: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Show \(spokenTitle)")
-        .accessibilityValue(isOn.wrappedValue ? "On" : "Off")
+        .accessibilityValue(isOn.wrappedValue ? String(localized: "On") : String(localized: "Off"))
         .accessibilityAddTraits(.isToggle)
         .accessibilityAction { isOn.wrappedValue.toggle() }
     }

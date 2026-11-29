@@ -209,17 +209,17 @@ enum TodayScoresCopy {
     static let recoveryLabel = TodayScoresWords.recoveryLabel
     static let strainLabel = TodayScoresWords.strainLabel
     static let footer = TodayScoresWords.footer
-    static let footerAccessibility = "On-device estimates, not medical advice. Sources and methods"
+    static let footerAccessibility = String(localized: "On-device estimates, not medical advice. Sources and methods")
 
-    static let sleepHint = "Opens Sleep"
-    static let recoveryHint = "Shows what went into recovery"
-    static let strainHint = "Shows today's strain"
+    static let sleepHint = String(localized: "Opens Sleep")
+    static let recoveryHint = String(localized: "Shows what went into recovery")
+    static let strainHint = String(localized: "Shows today's strain")
 
     static func tier(_ t: WellnessBalance.Tier) -> String {
         switch t {
-        case .excellent:        return "Excellent"
-        case .good:             return "Good"
-        case .needsImprovement: return "Needs improvement"
+        case .excellent:        return String(localized: "Excellent")
+        case .good:             return String(localized: "Good")
+        case .needsImprovement: return String(localized: "Needs improvement")
         }
     }
 
@@ -232,19 +232,19 @@ enum TodayScoresCopy {
     static func sleepStatus(_ s: TodayScores.Sleep) -> String {
         switch s {
         // A scored night always has time asleep; the fallback never prints "0m" for a missing one.
-        case let .scored(_, asleep): return asleep > 0 ? StageDuration.label(minutes: asleep) : "Last night"
-        case .noNight:               return "No night yet"
-        case .noScore:               return "No score"
+        case let .scored(_, asleep): return asleep > 0 ? StageDuration.label(minutes: asleep) : String(localized: "Last night")
+        case .noNight:               return String(localized: "No night yet")
+        case .noScore:               return String(localized: "No score")
         }
     }
 
     static func sleepAccessibility(_ s: TodayScores.Sleep) -> String {
         switch s {
         case let .scored(score, asleep):
-            return "Sleep score, \(score) out of 100"
-                + (asleep > 0 ? ", \(StageDuration.spoken(minutes: asleep)) asleep" : "")
-        case .noNight: return "Sleep score unavailable. Last night hasn't synced yet."
-        case .noScore: return "Sleep score unavailable. Last night has no score."
+            return String(localized: "Sleep score, \(String(score)) out of 100")
+                + (asleep > 0 ? String(localized: ", \(StageDuration.spoken(minutes: asleep)) asleep") : "")
+        case .noNight: return String(localized: "Sleep score unavailable. Last night hasn't synced yet.")
+        case .noScore: return String(localized: "Sleep score unavailable. Last night has no score.")
         }
     }
 
@@ -256,8 +256,8 @@ enum TodayScoresCopy {
     static func recoveryStatus(_ r: TodayScores.Recovery) -> String {
         switch r {
         case let .scored(result): return tier(result.tier)
-        case .noNight:            return "No night yet"
-        case .noScore:            return "No score"
+        case .noNight:            return String(localized: "No night yet")
+        case .noScore:            return String(localized: "No score")
         case .pending:            return " "
         }
     }
@@ -265,12 +265,12 @@ enum TodayScoresCopy {
     static func recoveryAccessibility(_ r: TodayScores.Recovery) -> String {
         switch r {
         case let .scored(result):
-            return "Recovery, estimate, \(result.score) out of 100, \(tier(result.tier))"
-                + (r.isSleepAndVitalsOnly ? ", based on last night's sleep and vitals alone, no sleeping HRV"
-                    : r.isLowConfidence ? ", based on last night's sleep alone" : "")
-        case .noNight: return "Recovery unavailable. Last night hasn't synced yet."
-        case .noScore: return "Recovery unavailable. Last night has no score."
-        case .pending: return "Recovery, loading"
+            return String(localized: "Recovery, estimate, \(String(result.score)) out of 100, \(tier(result.tier))")
+                + (r.isSleepAndVitalsOnly ? String(localized: ", based on last night's sleep and vitals alone, no sleeping HRV")
+                    : r.isLowConfidence ? String(localized: ", based on last night's sleep alone") : "")
+        case .noNight: return String(localized: "Recovery unavailable. Last night hasn't synced yet.")
+        case .noScore: return String(localized: "Recovery unavailable. Last night has no score.")
+        case .pending: return String(localized: "Recovery, loading")
         }
     }
 
@@ -283,40 +283,37 @@ enum TodayScoresCopy {
     static func strainStatus(_ s: TodayScores.Strain) -> String {
         switch s {
         case .loading:                return " "
-        case let .scored(reading):    return reading.band.map { "\($0.label) · so far" } ?? " "
-        case .noHeartRate:            return "No HR yet"
-        case let .needsMinutes(soFar): return "\(soFar) of \(DailyStrain.minCoveredSeconds / 60) min"
-        case .needsRestingHR:         return "Needs resting HR"
+        case let .scored(reading):    return reading.band.map { String(localized: "\($0.label) · so far") } ?? " "
+        case .noHeartRate:            return String(localized: "No HR yet")
+        case let .needsMinutes(soFar): return String(localized: "\(String(soFar)) of \(String(DailyStrain.minCoveredSeconds / 60)) min")
+        case .needsRestingHR:         return String(localized: "Needs resting HR")
         }
     }
 
     static func strainAccessibility(_ s: TodayScores.Strain) -> String {
         switch s {
-        case .loading:             return "Strain, loading"
+        case .loading:             return String(localized: "Strain, loading")
         case let .scored(reading): return StrainTileText.accessibilityLabel(reading)
-        case .noHeartRate:         return "Strain unavailable. No heart rate yet today."
+        case .noHeartRate:         return String(localized: "Strain unavailable. No heart rate yet today.")
         case let .needsMinutes(soFar):
-            return "Strain needs \(DailyStrain.minCoveredSeconds / 60) minutes of heart rate, \(soFar) so far."
-        case .needsRestingHR:      return "Strain needs a resting heart rate first."
+            return String(localized: "Strain needs \(String(DailyStrain.minCoveredSeconds / 60)) minutes of heart rate, \(String(soFar)) so far.")
+        case .needsRestingHR:      return String(localized: "Strain needs a resting heart rate first.")
         }
     }
 
     // Recovery detail
-    static let detailBasis = "From last night's sleep"
-    static let detailBasisWithVitals = "From last night's sleep and your vitals"
-    static let detailSleepFactor = "Sleep score"
-    static let detailHRVFactor = "Sleeping HRV vs your usual"
-    static let detailVitalsFactor = "Vitals vs your range"
-    static let detailSleepAlone = "Based on last night's sleep alone: no sleeping HRV was recorded."
-    static let detailSleepAndVitals = "Based on last night's sleep and vitals alone: no sleeping HRV was recorded."
-    static let detailNoVitals = "Vitals Status has no verdict yet, so your vitals aren't counted."
-    static let detailVitalsEarlier = "Vitals are from an earlier night, so they aren't counted."
-    static let detailVitalsPartlyEarlier = "Some vitals are from an earlier night, so they aren't counted."
-    static let detailVitalsOtherNight = "Vitals aren't from last night, so they aren't counted."
-    static let detailMethod = "An OpenCircuit estimate from last night's sleep score, your sleeping HRV "
-        + "against your usual, and your vitals against your own range when Vitals Status has a verdict "
-        + "for that same night. Overnight HRV informs two of these inputs: sleeping HRV and Vitals Status. "
-        + "Not your device app's own score, and not medical advice."
+    static let detailBasis = String(localized: "From last night's sleep")
+    static let detailBasisWithVitals = String(localized: "From last night's sleep and your vitals")
+    static let detailSleepFactor = String(localized: "Sleep score")
+    static let detailHRVFactor = String(localized: "Sleeping HRV vs your usual")
+    static let detailVitalsFactor = String(localized: "Vitals vs your range")
+    static let detailSleepAlone = String(localized: "Based on last night's sleep alone: no sleeping HRV was recorded.")
+    static let detailSleepAndVitals = String(localized: "Based on last night's sleep and vitals alone: no sleeping HRV was recorded.")
+    static let detailNoVitals = String(localized: "Vitals Status has no verdict yet, so your vitals aren't counted.")
+    static let detailVitalsEarlier = String(localized: "Vitals are from an earlier night, so they aren't counted.")
+    static let detailVitalsPartlyEarlier = String(localized: "Some vitals are from an earlier night, so they aren't counted.")
+    static let detailVitalsOtherNight = String(localized: "Vitals aren't from last night, so they aren't counted.")
+    static let detailMethod = String(localized: "An OpenCircuit estimate from last night's sleep score, your sleeping HRV against your usual, and your vitals against your own range when Vitals Status has a verdict for that same night. Overnight HRV informs two of these inputs: sleeping HRV and Vitals Status. Not your device app's own score, and not medical advice.")
 
     /// The detail's line where the Vitals row would be, when Recovery didn't count a verdict: an older
     /// one is never called "no verdict yet" (decision 98).
@@ -336,12 +333,12 @@ enum TodayScoresCopy {
 
     /// "Sleep score counts 62%, sleeping HRV 38%." from the Kit's weights, never typed.
     static func detailShares(_ shares: WellnessBalance.RecoveryShares = WellnessBalance.recoveryShares) -> String {
-        "Sleep score counts \(shares.sleep)%, sleeping HRV \(shares.hrv)%."
+        String(localized: "Sleep score counts \(String(shares.sleep))%, sleeping HRV \(String(shares.hrv))%.")
     }
 
     /// "Sleep score counts 47%, sleeping HRV 29%, vitals 24%." from the Kit's weights, never typed.
     static func detailVitalsShares(_ shares: WellnessBalance.RecoveryVitalsShares = WellnessBalance.recoveryVitalsShares) -> String {
-        "Sleep score counts \(shares.sleep)%, sleeping HRV \(shares.hrv)%, vitals \(shares.vitals)%."
+        String(localized: "Sleep score counts \(String(shares.sleep))%, sleeping HRV \(String(shares.hrv))%, vitals \(String(shares.vitals))%.")
     }
 
     /// The note under the factor bars: the shares that applied, or what was missing.
@@ -360,9 +357,9 @@ enum TodayScoresCopy {
     /// The Vitals Status card's own words for a verdict.
     static func vitalsVerdict(_ status: VitalsBaseline.Status) -> String {
         switch status {
-        case .normal:  return "Normal"
-        case .watch:   return "Watch"
-        case .anomaly: return "Anomaly"
+        case .normal:  return String(localized: "Normal")
+        case .watch:   return String(localized: "Watch")
+        case .anomaly: return String(localized: "Anomaly")
         }
     }
 
@@ -370,27 +367,27 @@ enum TodayScoresCopy {
     /// range, so it says so.
     static func vitalsValues(_ report: VitalsBaseline.Report, tempUnit: TemperatureUnit) -> [String] {
         var lines: [String] = []
-        if report.feverSuspected { lines.append("Possible fever signs") }
+        if report.feverSuspected { lines.append(String(localized: "Possible fever signs")) }
         for signal in report.signals {
             lines.append(vitalsValue(signal, tempUnit: tempUnit))
         }
-        if lines.isEmpty { lines.append("All tracked vitals within your range") }
+        if lines.isEmpty { lines.append(String(localized: "All tracked vitals within your range")) }
         return lines
     }
 
     static func vitalsValue(_ signal: VitalsBaseline.Signal, tempUnit: TemperatureUnit) -> String {
         if signal.isTemperature {
-            return "Skin temperature \(UnitsFormatter.temperatureDelta(signal.delta, unit: tempUnit)) vs your usual"
+            return String(localized: "Skin temperature \(UnitsFormatter.temperatureDelta(signal.delta, unit: tempUnit)) vs your usual")
         }
         let name: String, unit: String
         switch signal.vital {
-        case .restingHR:     (name, unit) = ("Resting heart rate", " bpm")
-        case .overnightSpO2: (name, unit) = ("Overnight SpO₂", "%")
-        case .overnightHRV:  (name, unit) = ("Overnight HRV", " ms")
-        case .none:          return "A vital outside your usual range"
+        case .restingHR:     (name, unit) = (String(localized: "Resting heart rate"), String(localized: " bpm"))
+        case .overnightSpO2: (name, unit) = (String(localized: "Overnight SpO₂"), "%")
+        case .overnightHRV:  (name, unit) = (String(localized: "Overnight HRV"), String(localized: " ms"))
+        case .none:          return String(localized: "A vital outside your usual range")
         }
-        guard let base = signal.baselineMean else { return "\(name) outside your usual range" }
-        return String(format: "%@ %+.0f%@ vs your usual %.0f%@", name, signal.delta, unit, base, unit)
+        guard let base = signal.baselineMean else { return String(localized: "\(name) outside your usual range") }
+        return OnScreenFormat.string(format: String(localized: "%@ %+.0f%@ vs your usual %.0f%@"), name, signal.delta, unit, base, unit)
     }
 
     /// The Vitals row for VoiceOver: the factor, the verdict, then each value.
@@ -408,9 +405,9 @@ enum TodayScoresCopy {
     static func detailGap(_ r: TodayScores.Recovery) -> String? {
         switch r {
         case .scored:  return nil
-        case .noNight: return "Sync last night's sleep to see today's recovery."
-        case .noScore: return "Last night doesn't have a sleep score, so there's no recovery to show today."
-        case .pending: return "Checking your vitals against your range."
+        case .noNight: return String(localized: "Sync last night's sleep to see today's recovery.")
+        case .noScore: return String(localized: "Last night doesn't have a sleep score, so there's no recovery to show today.")
+        case .pending: return String(localized: "Checking your vitals against your range.")
         }
     }
 }
