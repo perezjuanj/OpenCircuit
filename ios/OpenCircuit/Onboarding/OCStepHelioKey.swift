@@ -18,11 +18,10 @@ import ZeppAccountKit
 
 /// The sheet's own copy. Everything else is the setup screen's (`HelioSetupView`, `ZeppSignInCopy`).
 enum HelioKeySheetCopy {
-    static let intro = "Your strap needs its 16-byte key from your Zepp account. OpenCircuit reads it once; "
-        + "syncing never signs in to Zepp."
-    static let troubleshootingLink = "Troubleshooting"
-    static let troubleshootingNote = "Sign-in didn't work, or your Zepp account uses Google or Apple?"
-    static let signingIn = "Signing in…"
+    static let intro = String(localized: "Your strap needs its 16-byte key from your Zepp account. OpenCircuit reads it once; syncing never signs in to Zepp.")
+    static let troubleshootingLink = String(localized: "Troubleshooting")
+    static let troubleshootingNote = String(localized: "Sign-in didn't work, or your Zepp account uses Google or Apple?")
+    static let signingIn = String(localized: "Signing in…")
 }
 
 struct HelioKeySheet: View {
@@ -138,7 +137,7 @@ struct HelioKeySheet: View {
                     .foregroundStyle(Color.white)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                capsuleButton("Done", action: onDone)
+                capsuleButton(String(localized: "Done"), action: onDone)
             }
             .padding(.horizontal, 20)
             .padding(.top, 18)
@@ -147,7 +146,7 @@ struct HelioKeySheet: View {
 
         case .signIn:
             HStack(spacing: 12) {
-                capsuleButton("Cancel", action: cancelSignIn)
+                capsuleButton(String(localized: "Cancel"), action: cancelSignIn)
                     .disabled(isSigningIn)
                 Text(ZeppSignInCopy.title)
                     .font(.system(.callout, weight: .semibold))
@@ -156,7 +155,7 @@ struct HelioKeySheet: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityAddTraits(.isHeader)
                 // Balances Cancel so the title stays centred.
-                capsuleButton("Cancel") {}.hidden().accessibilityHidden(true)
+                capsuleButton(String(localized: "Cancel")) {}.hidden().accessibilityHidden(true)
             }
             .frame(minHeight: 40)
             .padding(.horizontal, 20)
@@ -198,9 +197,9 @@ struct HelioKeySheet: View {
                     .padding(.top, 10)
 
                 VStack(spacing: 8) {
-                    disclosure("What you get", HelioSetupView.whatYouGet)
-                    disclosure("Before you start", HelioSetupView.beforeYouStart)
-                    disclosure("Good to know", HelioSetupView.goodToKnow)
+                    disclosure(String(localized: "What you get"), HelioSetupView.whatYouGet)
+                    disclosure(String(localized: "Before you start"), HelioSetupView.beforeYouStart)
+                    disclosure(String(localized: "Good to know"), HelioSetupView.goodToKnow)
                 }
                 .padding(.top, 16)
 
@@ -413,7 +412,7 @@ struct OCDisclosureRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(OCPressStyle())
-            .accessibilityValue(Text(isExpanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(Text(isExpanded ? String(localized: "Expanded") : String(localized: "Collapsed")))
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: 10) {

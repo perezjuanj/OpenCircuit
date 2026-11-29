@@ -134,7 +134,7 @@ struct OnboardingFlowView: View {
             )
 
             if model.step == .welcome {
-                PillButton(title: "Skip for now", style: .dim, action: onSkip)
+                PillButton(title: String(localized: "Skip for now"), style: .dim, action: onSkip)
                     .padding(.top, 10)
             }
 

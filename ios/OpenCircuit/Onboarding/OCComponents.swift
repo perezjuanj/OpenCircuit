@@ -85,7 +85,7 @@ struct DevicePanel: View {
                         .tracking(-0.2)
                         .foregroundStyle(Color.white)
                         .fixedSize(horizontal: false, vertical: true)
-                    if isInUse { TagPill(text: "In use", isSolid: true) }
+                    if isInUse { TagPill(text: String(localized: "In use"), isSolid: true) }
                     Text(device.cardDetail)
                         .font(.footnote)
                         .foregroundStyle(OCColor.dim)

@@ -12,16 +12,16 @@ struct LegalStep: View {
         OCStepScroll {
             VStack(alignment: .leading, spacing: 0) {
                 OCStepTitle(
-                    headline: "Before you\nstart",
-                    lead: "Two things worth knowing. Then you're in.",
+                    headline: String(localized: "Before you\nstart"),
+                    lead: String(localized: "Two things worth knowing. Then you're in."),
                     compact: true
                 )
                 .padding(.horizontal, OCMetric.gutter)
                 .padding(.top, 20)
 
                 VStack(spacing: 11) {
-                    LegalPanel(icon: .info, title: "Independent app", detail: DeviceCopy.notAffiliated)
-                    LegalPanel(icon: .activity, title: "Not a medical device", detail: DeviceCopy.notMedical)
+                    LegalPanel(icon: .info, title: String(localized: "Independent app"), detail: DeviceCopy.notAffiliated)
+                    LegalPanel(icon: .activity, title: String(localized: "Not a medical device"), detail: DeviceCopy.notMedical)
                 }
                 .padding(.horizontal, OCMetric.gutter)
                 .padding(.top, 24)

@@ -94,7 +94,7 @@ struct HelioSetupView: View {
 
             Section {
                 if hasKey && !editingKey {
-                    LabeledContent("Key", value: keyRejected ? "Saved, rejected by the strap" : "Saved")
+                    LabeledContent("Key", value: keyRejected ? String(localized: "Saved, rejected by the strap") : String(localized: "Saved"))
                     // Coming back from the ring: the saved key is used as is, never shown or re-pasted.
                     if !choice.isHelio && !keyRejected {
                         Button("Use the Helio Strap") {
@@ -169,44 +169,37 @@ struct HelioSetupView: View {
     /// The three blocks of this screen, also onboarding's strap sheet, so the two can't drift apart.
     static var whatYouGet: [String] {
         [
-            "Heart rate, HRV, steps, sleep stages, SpO₂, respiratory rate and skin temperature from the strap's own history, "
-                + "saved on this phone and written to Apple Health.",
-            "The strap's HRV is labelled RMSSD, like the ring's, based on Amazfit's statement that its devices "
-                + "measure HRV as RMSSD. Apple Health files it under its only HRV type (SDNN).",
-            "Stress and PAI are shown in the app only. Apple Health has no type for them.",
-            "Find My Strap, a short buzz, and the strap's alarms.",
+            "Heart rate, HRV, steps, sleep stages, SpO₂, respiratory rate and skin temperature from the strap's own history, saved on this phone and written to Apple Health.",
+            String(localized: "The strap's HRV is labelled RMSSD, like the ring's, based on Amazfit's statement that its devices measure HRV as RMSSD. Apple Health files it under its only HRV type (SDNN)."),
+            String(localized: "Stress and PAI are shown in the app only. Apple Health has no type for them."),
+            String(localized: "Find My Strap, a short buzz, and the strap's alarms."),
             noServerNote,
         ]
     }
     static let beforeYouStart = [HelioStatus.keyOriginCopy, HelioStatus.dontUnpairCopy, HelioStatus.zeppCoexistCopy]
     static let goodToKnow = [firstSyncNote, reinstallNote, firmwareNote, iPhoneOnlyNote]
 
-    static let firstSyncNote = "The first sync brings in only what the strap still holds, often about a week. "
-        + "History then builds up day by day."
-    static let reinstallNote = "OpenCircuit's own history lives on this phone and is removed if you delete the app. "
-        + "What was already written to Apple Health stays there."
-    static let firmwareNote = "Firmware updates for the strap are done in the Zepp app. OpenCircuit doesn't update firmware."
-    static let iPhoneOnlyNote = "OpenCircuit is iPhone only."
+    static let firstSyncNote = String(localized: "The first sync brings in only what the strap still holds, often about a week. History then builds up day by day.")
+    static let reinstallNote = String(localized: "OpenCircuit's own history lives on this phone and is removed if you delete the app. What was already written to Apple Health stays there.")
+    static let firmwareNote = String(localized: "Firmware updates for the strap are done in the Zepp app. OpenCircuit doesn't update firmware.")
+    static let iPhoneOnlyNote = String(localized: "OpenCircuit is iPhone only.")
     static let keyStorageNote = "Stored in this phone's Keychain only. It's never shown again, logged or exported."
 
     /// The computer route (`docs/HELIO_KEY_EXTRACTION.md` Methods 1–2), for accounts the sign-in can't
     /// use (Google/Apple/other sign-in) or when Zepp's sign-in breaks. Kept last and small: the button
     /// in the Key section is the way we show.
-    static let troubleshootingIntro = "Zepp account uses Google, Apple or another sign-in, or the sign-in above "
-        + "doesn't work? Copy the key from your Zepp account on a computer, then paste it here."
-    static let snippetNote = "Paste the snippet in the browser console on watchface.zepp.com while signed in on a "
-        + "computer. Universal Clipboard can carry it to a Mac."
-    static let pasteNote = "Spaces, colons and a leading 0x are fine."
+    static let troubleshootingIntro = String(localized: "Zepp account uses Google, Apple or another sign-in, or the sign-in above doesn't work? Copy the key from your Zepp account on a computer, then paste it here.")
+    static let snippetNote = String(localized: "Paste the snippet in the browser console on watchface.zepp.com while signed in on a computer. Universal Clipboard can carry it to a Mac.")
+    static let pasteNote = String(localized: "Spaces, colons and a leading 0x are fine.")
     /// Syncing never contacts a server; the only exception is the optional, one-time Zepp account lookup.
-    static let noServerNote = "Syncing sends nothing to Zepp or any other server. The only time OpenCircuit contacts "
-        + "Zepp is if you use \u{201C}\(ZeppSignInCopy.buttonTitle)\u{201D}, once."
+    static let noServerNote = String(localized: "Syncing sends nothing to Zepp or any other server. The only time OpenCircuit contacts Zepp is if you use \u{201C}\(ZeppSignInCopy.buttonTitle)\u{201D}, once.")
 
     /// Small print, at the bottom: the guide, the console snippet and the paste field.
     private var troubleshooting: some View {
         Section {
             Text(Self.troubleshootingIntro).font(.footnote).foregroundStyle(.secondary)
             Link("How to get the key", destination: HelioStatus.keyGuideURL).font(.footnote)
-            Button(snippetCopied ? "Copied" : "Copy key snippet") { copySnippet() }.font(.footnote)
+            Button(snippetCopied ? String(localized: "Copied") : String(localized: "Copy key snippet")) { copySnippet() }.font(.footnote)
             Text(Self.snippetNote).font(.caption).foregroundStyle(.secondary)
             SecureField("Paste the key: 32 characters, 0–9 and a–f", text: $keyText)
                 .textInputAutocapitalization(.never)
@@ -217,7 +210,7 @@ struct HelioSetupView: View {
             }
             .controlSize(.small)
             Text(keyHint).font(.caption).foregroundStyle(normalized == nil ? Color.secondary : Theme.accent)
-            Button(choice.isHelio ? "Save pasted key and reconnect" : "Save pasted key and use the Helio Strap") {
+            Button(choice.isHelio ? String(localized: "Save pasted key and reconnect") : String(localized: "Save pasted key and use the Helio Strap")) {
                 saveAndConnect()
             }
             .font(.footnote)
@@ -261,9 +254,9 @@ struct HelioSetupView: View {
     @MainActor
     static func saveKeyAndUseStrap(_ text: String) -> String? {
         do {
-            guard try HelioKeyStore.shared.save(pasted: text) else { return "That isn't a 32-character key." }
+            guard try HelioKeyStore.shared.save(pasted: text) else { return String(localized: "That isn't a 32-character key.") }
         } catch {
-            return "Couldn't save the key in the Keychain."
+            return String(localized: "Couldn't save the key in the Keychain.")
         }
         if ActiveDeviceChoiceStore.shared.isHelio {
             HelioConnection.shared.reconnectNow()

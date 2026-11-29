@@ -79,14 +79,14 @@ final class OnboardingViewModel: ObservableObject {
     /// How the last step ends for the pick: Get Started, or Set Up Strap when the strap isn't set up.
     var finish: OnboardingFlow.Finish { flow.finish(for: device) }
 
-    var primaryCTATitle: String { isLastStep ? finish.title : "Continue" }
+    var primaryCTATitle: String { isLastStep ? finish.title : String(localized: "Continue") }
 
     var footnote: String {
         switch step {
-        case .welcome: return "No subscription · No OpenCircuit account"
+        case .welcome: return String(localized: "No subscription · No OpenCircuit account")
         case .device: return OnboardingCopy.changeLater
-        case .setup, .permissions: return "Step \(step.position) of \(totalSteps)"
-        case .legal: return "Open this guide again any time in Profile ▸ About."
+        case .setup, .permissions: return String(localized: "Step \(String(step.position)) of \(String(totalSteps))")
+        case .legal: return String(localized: "Open this guide again any time in Profile ▸ About.")
         }
     }
 

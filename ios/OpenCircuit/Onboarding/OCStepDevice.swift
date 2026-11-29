@@ -13,8 +13,8 @@ struct DeviceStep: View {
         OCStepScroll {
             VStack(alignment: .leading, spacing: 0) {
                 OCStepTitle(
-                    headline: "Which one\ndo you wear?",
-                    lead: "Pick one and we'll show only its first steps.",
+                    headline: String(localized: "Which one\ndo you wear?"),
+                    lead: String(localized: "Pick one and we'll show only its first steps."),
                     compact: true
                 )
                 .padding(.horizontal, OCMetric.gutter)

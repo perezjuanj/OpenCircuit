@@ -18,7 +18,7 @@ struct SetupStep: View {
     var body: some View {
         OCStepScroll {
             VStack(alignment: .leading, spacing: 0) {
-                OCStepTitle(headline: "Getting started", compact: true)
+                OCStepTitle(headline: String(localized: "Getting started"), compact: true)
                     .padding(.horizontal, OCMetric.gutter)
                     .padding(.top, 20)
 
