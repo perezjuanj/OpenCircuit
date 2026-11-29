@@ -61,12 +61,12 @@ struct HelioAlarmsView: View {
             }
         }
         .sheet(item: $editing) { edit in
-            HelioAlarmEditorSheet(title: "Edit Alarm", initial: edit.alarm) { edited in
+            HelioAlarmEditorSheet(title: String(localized: "Edit Alarm"), initial: edit.alarm) { edited in
                 session?.replaceAlarm(edited)
             }
         }
         .sheet(isPresented: $adding) {
-            HelioAlarmEditorSheet(title: "New Alarm", initial: ZeppAlarm(slot: 0, hour: 7, minute: 0, days: .weekdays)) { new in
+            HelioAlarmEditorSheet(title: String(localized: "New Alarm"), initial: ZeppAlarm(slot: 0, hour: 7, minute: 0, days: .weekdays)) { new in
                 session?.addAlarm(hour: new.hour, minute: new.minute, days: new.days)
             }
         }
@@ -86,8 +86,8 @@ struct HelioAlarmsView: View {
                 Text(String(format: "%02d:%02d", alarm.hour, alarm.minute))
                     .font(.title3.weight(.semibold).monospacedDigit())
                     .foregroundStyle(alarm.isEnabled ? .primary : .secondary)
-                Text(Self.daysText(alarm.days) + (alarm.smartWake ? ", smart wake (set in Zepp)" : "")
-                     + (managedSlot == alarm.slot ? ". Set by Shortcuts" : ""))
+                Text(Self.daysText(alarm.days) + (alarm.smartWake ? String(localized: ", smart wake (set in Zepp)") : "")
+                     + (managedSlot == alarm.slot ? String(localized: ". Set by Shortcuts") : ""))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
@@ -111,24 +111,24 @@ struct HelioAlarmsView: View {
         var parts = ["The strap vibrates for up to a minute; tap it to stop. Times are the strap's local time."]
         if !editor.canEdit {
             if !editor.isTimeSet {
-                parts.append("Editing needs the strap's clock set on this connection; reconnect to set it.")
+                parts.append(String(localized: "Editing needs the strap's clock set on this connection; reconnect to set it."))
             } else if editor.isListStale {
-                parts.append("The list changed on the strap. Refresh before editing.")
+                parts.append(String(localized: "The list changed on the strap. Refresh before editing."))
             }
         }
-        if editor.freeSlots.isEmpty { parts.append("The strap is full (10 alarms).") }
+        if editor.freeSlots.isEmpty { parts.append(String(localized: "The strap is full (10 alarms).")) }
         return parts.joined(separator: " ")
     }
 
     static func daysText(_ days: ZeppAlarmDays) -> String {
         switch days {
-        case .once: return "Once"
-        case .everyDay: return "Every day"
-        case .weekdays: return "Weekdays"
-        case .weekend: return "Weekends"
+        case .once: return String(localized: "Once")
+        case .everyDay: return String(localized: "Every day")
+        case .weekdays: return String(localized: "Weekdays")
+        case .weekend: return String(localized: "Weekends")
         default:
-            let names: [(ZeppAlarmDays, String)] = [(.monday, "Mon"), (.tuesday, "Tue"), (.wednesday, "Wed"),
-                                                    (.thursday, "Thu"), (.friday, "Fri"), (.saturday, "Sat"), (.sunday, "Sun")]
+            let names: [(ZeppAlarmDays, String)] = [(.monday, String(localized: "Mon")), (.tuesday, String(localized: "Tue")), (.wednesday, String(localized: "Wed")),
+                                                    (.thursday, String(localized: "Thu")), (.friday, String(localized: "Fri")), (.saturday, String(localized: "Sat")), (.sunday, String(localized: "Sun"))]
             return names.filter { days.contains($0.0) }.map(\.1).joined(separator: " ")
         }
     }
@@ -150,8 +150,8 @@ private struct HelioAlarmEditorSheet: View {
     @State private var days: ZeppAlarmDays = .once
 
     private static let dayOptions: [(ZeppAlarmDays, String)] = [
-        (.monday, "Monday"), (.tuesday, "Tuesday"), (.wednesday, "Wednesday"), (.thursday, "Thursday"),
-        (.friday, "Friday"), (.saturday, "Saturday"), (.sunday, "Sunday"),
+        (.monday, String(localized: "Monday")), (.tuesday, String(localized: "Tuesday")), (.wednesday, String(localized: "Wednesday")), (.thursday, String(localized: "Thursday")),
+        (.friday, String(localized: "Friday")), (.saturday, String(localized: "Saturday")), (.sunday, String(localized: "Sunday")),
     ]
 
     var body: some View {
@@ -164,7 +164,7 @@ private struct HelioAlarmEditorSheet: View {
                             get: { days.contains(option.0) },
                             set: { on in if on { days.insert(option.0) } else { days.remove(option.0) } }))
                     }
-                    Text(days.isEmpty ? "Once, at the next occurrence." : HelioAlarmsView.daysText(days))
+                    Text(days.isEmpty ? String(localized: "Once, at the next occurrence.") : HelioAlarmsView.daysText(days))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

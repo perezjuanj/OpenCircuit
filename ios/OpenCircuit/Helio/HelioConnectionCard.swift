@@ -33,7 +33,7 @@ struct HelioConnectionCard: View {
                 Text("HELIO STRAP").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
                 if let battery = session?.batteryPercent {
-                    Text(session?.charging == true ? "\(battery) %, charging" : "\(battery) %")
+                    Text(session?.charging == true ? String(localized: "\(String(battery)) %, charging") : "\(battery) %")
                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                         .accessibilityLabel("Battery \(battery) percent")
                 }
@@ -47,8 +47,8 @@ struct HelioConnectionCard: View {
                     ForEach(warnings, id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary) }
                     // Point at Measurement only when it can change them now (review-240 N3).
                     Text(session?.canFixRecordingWarningsHere == true
-                         ? "Turn these on in Helio Strap ▸ Measurement."
-                         : "Turn these on in the Zepp app's health monitoring settings.").font(.caption2).foregroundStyle(.secondary)
+                         ? String(localized: "Turn these on in Helio Strap ▸ Measurement.")
+                         : String(localized: "Turn these on in the Zepp app's health monitoring settings.")).font(.caption2).foregroundStyle(.secondary)
                 }
             }
         }
@@ -61,7 +61,7 @@ struct HelioConnectionCard: View {
     private var actions: some View {
         switch status.kind {
         case .notSetUp, .keyNeeded, .keyRejected:
-            Button(status.kind == .notSetUp ? "Set up the strap" : "Add the key", action: onSetUp)
+            Button(status.kind == .notSetUp ? String(localized: "Set up the strap") : String(localized: "Add the key"), action: onSetUp)
                 .buttonStyle(.borderedProminent)
         case .notFound, .disconnected, .strapBusy:
             Button("Try again") { connection.reconnectNow() }
@@ -75,7 +75,7 @@ struct HelioConnectionCard: View {
                     Text(text).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button(session?.syncing == true ? "Syncing…" : "Sync now") { session?.syncHistory(manual: true) }
+                Button(session?.syncing == true ? String(localized: "Syncing…") : String(localized: "Sync now")) { session?.syncHistory(manual: true) }
                     .buttonStyle(.bordered)
                     .disabled(session?.syncing == true)
             }

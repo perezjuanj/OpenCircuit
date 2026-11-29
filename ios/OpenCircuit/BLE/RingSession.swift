@@ -712,13 +712,12 @@ final class RingSession: NSObject {
         captureRawFrames = true
         rawCaptureLog.removeAll()
         probing = true
-        probeStatus = "Starting…"
+        probeStatus = String(localized: "Starting…")
         probeTask = Task { [weak self] in
             for channel in candidates {
                 guard let self, !Task.isCancelled else { break }
-                self.probeStatus = "Probing channel 0x\(String(format: "%02X", channel))…"
-                self.rawCaptureLog.append("# --- probe: channel 0x\(String(format: "%02X", channel)) "
-                                          + "at \(Date()) ---")
+                self.probeStatus = String(localized: "Probing channel 0x\(String(format: "%02X", channel))…")
+                self.rawCaptureLog.append("# --- probe: channel 0x\(String(format: "%02X", channel)) at \(Date()) ---")
                 self.write(Command.status0)
                 try? await Task.sleep(for: .milliseconds(200))
                 self.write(Command.syncUpToNow(channel: channel))
@@ -761,7 +760,7 @@ final class RingSession: NSObject {
         captureRawFrames = true
         rawCaptureLog.removeAll()
         capturingHistoricPull = true
-        historicPullStatus = "Starting one-time historic pull…"
+        historicPullStatus = String(localized: "Starting one-time historic pull…")
         rawCaptureLog.append("# --- one-time historic pull started at \(Date()) ---")
         rawCaptureLog.append("# drains known history channels: 0x00 sleep + 0x03 all-day")
         rawCaptureLog.append("# use this capture to map what the ring emitted before another client drains it")
@@ -770,7 +769,7 @@ final class RingSession: NSObject {
             await self.performHistoryDrain()
             self.rawCaptureLog.append("# --- one-time historic pull finished at \(Date()) ---")
             self.rawCaptureLog.append("# summary: \(self.lastDrainSummary ?? "no drain summary")")
-            self.historicPullStatus = "Done — \(self.lastDrainSummary ?? "capture complete")"
+            self.historicPullStatus = String(localized: "Done — \(self.lastDrainSummary ?? "capture complete")")
             self.capturingHistoricPull = false
             self.captureRawFrames = false
         }
@@ -787,7 +786,7 @@ final class RingSession: NSObject {
         captureRawFrames = true
         rawCaptureLog.removeAll()
         capturingForensicSweep = true
-        forensicSweepStatus = "Starting forensic sweep…"
+        forensicSweepStatus = String(localized: "Starting forensic sweep…")
         rawCaptureLog.append("# --- forensic sweep started at \(Date()) ---")
         rawCaptureLog.append("# phase 1: drain known channels 0x00 sleep + 0x03 all-day")
         rawCaptureLog.append("# phase 2: probe unknown channel selectors for hidden history streams")
@@ -795,13 +794,13 @@ final class RingSession: NSObject {
             guard let self else { return }
             await self.performHistoryDrain()
             self.rawCaptureLog.append("# --- known-channel drain complete: \(self.lastDrainSummary ?? "no drain summary") ---")
-            self.forensicSweepStatus = "Known channels drained; probing unknown channels…"
+            self.forensicSweepStatus = String(localized: "Known channels drained; probing unknown channels…")
             for channel in candidates {
                 guard !Task.isCancelled else { break }
                 await self.captureProbeChannel(channel: channel)
             }
             self.rawCaptureLog.append("# --- forensic sweep finished at \(Date()) ---")
-            self.forensicSweepStatus = "Done — known channels + \(candidates.count) unknown-channel probes captured"
+            self.forensicSweepStatus = String(localized: "Done — known channels + \(String(candidates.count)) unknown-channel probes captured")
             self.capturingForensicSweep = false
             self.captureRawFrames = false
         }
@@ -1213,7 +1212,7 @@ final class RingSession: NSObject {
                     if !locked {
                         // Timed out with NO lock — surface actionable guidance for the banner.
                         self.userMeasureFailed = true
-                        self.userMeasureFailedMessage = "Couldn't get a reading — make sure the ring is worn snugly and not on the charger, then hold still."
+                        self.userMeasureFailedMessage = String(localized: "Couldn't get a reading — make sure the ring is worn snugly and not on the charger, then hold still.")
                         let modeStr = self.liveMode == .hr ? "hr" : "spo2"
                         ringLog.notice("user measure: timeout, no lock (mode=\(modeStr, privacy: .public)) → userMeasureFailed (#55)")
                     }
@@ -2141,8 +2140,7 @@ final class RingSession: NSObject {
             }
         }
         lastSleepPersistOutcome = outcome
-        let detail = "outcome=\(outcome.rawValue) staged=\(stagedSegments.count) "
-            + "wroteRow=\(outcome.wroteRow) nightIsStored=\(outcome.nightIsStored)"
+        let detail = "outcome=\(outcome.rawValue) staged=\(stagedSegments.count) wroteRow=\(outcome.wroteRow) nightIsStored=\(outcome.nightIsStored)"
         observability.recordMetricEvent(source: "sleep-persist", detail: detail)
         if outcome.isSilentLoss {
             ringLog.error("sleep: NO stored night for this staging — \(detail, privacy: .public) (#204)")
@@ -3386,8 +3384,8 @@ final class RingSession: NSObject {
         let minutes = max(Int(duration / 60), 1)
         // "about 1093 minutes" for a multi-hour bout is unreadable; switch to h/min at 90 min.
         let durationText = minutes >= 90
-            ? "\(minutes / 60)h \(minutes % 60)m"
-            : "\(minutes) minutes"
+            ? String(localized: "\(String(minutes / 60))h \(String(minutes % 60))m")
+            : String(localized: "\(String(minutes)) minutes")
         // Time-only copy made a Saturday bout read as "today" (its pruned start was exactly
         // now − 48 h, so it always looked one minute old). Include the date when it isn't today,
         // matching the Workouts inbox subtitle.
@@ -3400,13 +3398,13 @@ final class RingSession: NSObject {
         case .running: kind = "run"
         case nil: kind = "workout"
         }
-        return ("Possible \(kind) detected",
-                "Your ring detected about \(durationText) starting at \(time). Open Workouts to review it.")
+        return (String(localized: "Possible \(kind) detected"),
+                String(localized: "Your ring detected about \(durationText) starting at \(time). Open Workouts to review it."))
     }
 
     /// The morning sleep notification's text (held to `NotificationBudget` too).
     nonisolated static func morningSummaryCopy(asleepMin: Int) -> (title: String, body: String) {
-        ("Last night", "\(asleepMin / 60) h \(asleepMin % 60) min asleep — synced from your ring.")
+        (String(localized: "Last night"), String(localized: "\(String(asleepMin / 60)) h \(String(asleepMin % 60)) min asleep — synced from your ring."))
     }
 
     /// The running manual workout's window as a cursor span (start → now), or nothing.
@@ -3733,7 +3731,7 @@ final class RingSession: NSObject {
                     ringLog.notice("calibration: stop mark reached with only \(self.calibrationSampleCount) samples (< \(minSamples)) — failing (partial)")
                     self.finishCalibrationPPGCapture(
                         success: false,
-                        failureReason: "The ring streamed too few PPG samples — try again and keep still.")
+                        failureReason: String(localized: "The ring streamed too few PPG samples — try again and keep still."))
                     return
                 }
                 self.finishCalibrationPPGCapture(success: true)
@@ -3924,9 +3922,9 @@ final class RingSession: NSObject {
             }
         }
         let sportSummary = automaticWorkoutDetectionEnabled
-            ? " · sport \(drainCountsByLabel["sport"] ?? 0) samples"
+            ? String(localized: " · sport \(String(drainCountsByLabel["sport"] ?? 0)) samples")
             : ""
-        lastDrainSummary = "sleep \(drainCountsByLabel["sleep"] ?? 0) · all-day \(drainCountsByLabel["all-day"] ?? 0) epochs\(sportSummary)"
+        lastDrainSummary = String(localized: "sleep \(String(drainCountsByLabel["sleep"] ?? 0)) · all-day \(String(drainCountsByLabel["all-day"] ?? 0)) epochs\(sportSummary)")
         finalizeSync()
         if inBackground { await deliverBackgroundResults(trigger: wakeTrigger) }
         endDrainAssertion()
@@ -4641,10 +4639,7 @@ final class RingSession: NSObject {
                 // the discriminator: two reports with the SAME cursor are the same night dumped twice.
                 self.observability.recordMetricEvent(
                     source: "osa",
-                    detail: "burst decoded wireFrames=\(count) nightFrames=\(nightFrames.count) "
-                        + "cursor=\(cursor.map { String(format: "0x%08x", $0) } ?? "none") "
-                        + "hours=\(summary.map { String(format: "%.2f", $0.durationHours) } ?? "none") "
-                        + "windows=\(summary?.validWindows ?? 0)")
+                    detail: "burst decoded wireFrames=\(count) nightFrames=\(nightFrames.count) cursor=\(cursor.map { String(format: "0x%08x", $0) } ?? "none") hours=\(summary.map { String(format: "%.2f", $0.durationHours) } ?? "none") windows=\(summary?.validWindows ?? 0)")
                 if let summary {
                     self.latestOSASummary = summary
                     let attached = self.localStore?.applyOSASummary(summary) ?? false
@@ -4686,8 +4681,8 @@ final class RingSession: NSObject {
             ringLog.notice("sync: FINALIZE records=0 (no re-stage; cadence stamped)")
             print("[OC] sync FINALIZE records=0 (ring empty)")
             syncStatus = steps != nil
-                ? "Up to date — last night is likely already in the vitals dashboard. The ring clears history after each sync, so nothing new to fetch."
-                : "No data received — make sure the ring is on your finger and nearby."
+                ? String(localized: "Up to date — last night is likely already in the vitals dashboard. The ring clears history after each sync, so nothing new to fetch.")
+                : String(localized: "No data received — make sure the ring is on your finger and nearby.")
             recordHistorySyncEvidence(nightRow: nil)
         } else {
             commitDrainedRecords()
@@ -4706,11 +4701,11 @@ final class RingSession: NSObject {
             // and suppressing it would also have to suppress the `.noAck`-derived half of the same
             // case, which is a real fault. Cosmetic either way — nothing reads `syncStatus`.
             if let sleepOutcome, sleepOutcome != .complete, sleepOutcome != .empty {
-                syncStatus = "Partial sync — the rest will be fetched next time"
+                syncStatus = String(localized: "Partial sync — the rest will be fetched next time")
             } else if wireRecords > 0 {
-                syncStatus = "Synced"
+                syncStatus = String(localized: "Synced")
             } else {
-                syncStatus = "Up to date"
+                syncStatus = String(localized: "Up to date")
             }
         }
         syncing = false
@@ -5604,8 +5599,7 @@ extension RingSession: CBPeripheralDelegate {
         let allSamples = records.flatMap { PPGTrend.samples(from: $0.rawPayload) }
         guard let lo = allSamples.min(), let hi = allSamples.max() else { return }
         let mean = Double(allSamples.reduce(0, +)) / Double(allSamples.count)
-        let summary = "\(records.count) records, \(allSamples.count) samples, "
-            + "range \(lo)–\(hi), mean \(String(format: "%.0f", mean))"
+        let summary = "\(records.count) records, \(allSamples.count) samples, range \(lo)–\(hi), mean \(String(format: "%.0f", mean))"
         self.lastPPGTrendSummary = summary
         ringLog.debug("0x47 optical-trend (diagnostic): \(summary, privacy: .public)")
     }
@@ -5697,7 +5691,7 @@ extension RingSession: CBPeripheralDelegate {
             // #138: make the (previously dead) failure branch real and specific. Default to the
             // disconnect message — that is the dominant failure (official-app contention, charger,
             // out of range) — but let callers pass a more precise reason (e.g. a partial capture).
-            let message = failureReason ?? "Ring disconnected — try again"
+            let message = failureReason ?? String(localized: "Ring disconnected — try again")
             calibrationContinuation?.resume(throwing: NSError(domain: "OpenCircuit.Calibration", code: 3, userInfo: [NSLocalizedDescriptionKey: message]))
         }
         calibrationContinuation = nil

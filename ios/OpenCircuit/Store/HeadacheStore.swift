@@ -101,11 +101,11 @@ extension StoredHeadacheEntry {
     /// Human-readable severity. Deliberately mirrors the four choices the log sheet offers.
     var severityLabel: String {
         switch severityRaw {
-        case 2: return "Mild"
-        case 3: return "Moderate"
-        case 4: return "Severe"
-        case 1: return "None"
-        default: return "Unspecified"
+        case 2: return String(localized: "Mild")
+        case 3: return String(localized: "Moderate")
+        case 4: return String(localized: "Severe")
+        case 1: return String(localized: "None")
+        default: return String(localized: "Unspecified")
         }
     }
 }

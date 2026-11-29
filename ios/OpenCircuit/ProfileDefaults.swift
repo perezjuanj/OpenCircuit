@@ -44,15 +44,15 @@ struct ProfileDefaultsStatus: Equatable {
 enum CaloriesReferenceLine {
     static func text(bmr: Int, maxHR: Int, age: Int, status: ProfileDefaultsStatus,
                      manualMaxHR: Int? = nil) -> String {
-        var bmrPart = "BMR \(bmr) kcal/day"
+        var bmrPart = String(localized: "BMR \(String(bmr)) kcal/day")
         if status.anyDefault {
-            bmrPart += " (default \(list(status.defaultBMRInputs)))"
+            bmrPart += String(localized: " (default \(list(status.defaultBMRInputs)))")
         }
         if let manualMaxHR, MaxHeartRate.isValidManual(manualMaxHR) {
-            return "\(bmrPart) · max HR \(manualMaxHR) bpm (set by you)"
+            return String(localized: "\(bmrPart) · max HR \(String(manualMaxHR)) bpm (set by you)")
         }
-        let formula = status.age ? "220 − default age \(age)" : "220 − age"
-        return "\(bmrPart) · est. max HR \(maxHR) bpm (\(formula))"
+        let formula = status.age ? String(localized: "220 − default age \(String(age))") : String(localized: "220 − age")
+        return String(localized: "\(bmrPart) · est. max HR \(String(maxHR)) bpm (\(formula))")
     }
 
     /// "age", "age and weight", "age, weight and sex".

@@ -1761,9 +1761,7 @@ struct LocalStore {
     /// Compact local timestamp for observability breadcrumbs (never user-facing, never a health
     /// value — just enough to identify a night in a diagnostics bundle).
     private static let breadcrumbFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "MM-dd HH:mm"
-        return f
+        MachineFormat.dateFormatter("MM-dd HH:mm")   // machine text, never localized (#397)
     }()
 
     private static func stamp(_ date: Date) -> String { breadcrumbFormatter.string(from: date) }

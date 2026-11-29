@@ -271,7 +271,7 @@ struct UserProfileSettingsView: View {
                 }
                 Picker("Sex", selection: $sexRaw) {
                     ForEach(BiologicalSex.allCases, id: \.rawValue) { sex in
-                        Text(sex.rawValue.capitalized).tag(sex.rawValue)
+                        Text(sex == .male ? String(localized: "Male") : String(localized: "Female")).tag(sex.rawValue)
                     }
                 }
             }
@@ -313,10 +313,7 @@ struct UserProfileSettingsView: View {
                         } label: {
                             Label("Turn On in the Health App", systemImage: "heart.text.square")
                         }
-                        Text("Health access was declined earlier, and iOS only shows that "
-                             + "prompt once. Tap above to open Health, then: profile picture "
-                             + "▸ Privacy ▸ Apps ▸ OpenCircuit — switch on what you'd like to "
-                             + "share. It takes effect the moment you come back.")
+                        Text("Health access was declined earlier, and iOS only shows that prompt once. Tap above to open Health, then: profile picture ▸ Privacy ▸ Apps ▸ OpenCircuit — switch on what you'd like to share. It takes effect the moment you come back.")
                             .font(.caption).foregroundStyle(.secondary)
                     } else {
                         Button {
@@ -336,8 +333,7 @@ struct UserProfileSettingsView: View {
                             Label("Connect Apple Health", systemImage: "heart.text.square")
                         }
                         if healthUnavailable {
-                            Text("Apple Health isn't available on this device or build. OpenCircuit "
-                                 + "still works as a local dashboard.")
+                            Text("Apple Health isn't available on this device or build. OpenCircuit still works as a local dashboard.")
                                 .font(.caption).foregroundStyle(.secondary)
                         } else {
                             Text(ProfileDeviceCopy.healthSummary(activeDevice))
@@ -386,9 +382,7 @@ struct UserProfileSettingsView: View {
             if ringChosen {
                 Section("Tracking") {
                     Toggle("Auto-record HR & SpO₂", isOn: $autoMeasureEnabled)
-                    Text("While connected, OpenCircuit periodically records heart rate (~every 10 min) "
-                         + "and blood oxygen in the background so the app and Apple Health pick up fresh "
-                         + "samples without relying on a live home-screen reading. Uses more ring battery.")
+                    Text("While connected, OpenCircuit periodically records heart rate (~every 10 min) and blood oxygen in the background so the app and Apple Health pick up fresh samples without relying on a live home-screen reading. Uses more ring battery.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -422,8 +416,7 @@ struct UserProfileSettingsView: View {
                     DatePicker("Wake", selection: wakeTimeBinding,
                                displayedComponents: .hourAndMinute)
                 }
-                Text("Bounds the overnight skin-temp window. When Apple Health is "
-                     + "authorized, your iOS Sleep schedule is used instead.")
+                Text("Bounds the overnight skin-temp window. When Apple Health is authorized, your iOS Sleep schedule is used instead.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -456,10 +449,10 @@ struct UserProfileSettingsView: View {
                     LabeledContent("Weekend steps", value: weekendSteps.formatted())
                 }
                 Stepper(value: $activeKcalGoal, in: 50...1_500, step: 25) {
-                    LabeledContent("Active calories", value: "\(Int(activeKcalGoal)) kcal")
+                    LabeledContent("Active calories", value: String(localized: "\(String(Int(activeKcalGoal))) kcal"))
                 }
                 Stepper(value: $actMinGoal, in: 5...180, step: 5) {
-                    LabeledContent("Elevated-HR minutes", value: "\(Int(actMinGoal)) min")
+                    LabeledContent("Elevated-HR minutes", value: String(localized: "\(String(Int(actMinGoal))) min"))
                 }
                 Stepper(value: $workdaySleepMin, in: 240...600, step: 15) {
                     LabeledContent("Weekday sleep", value: formatGoalSleep(workdaySleepMin))
@@ -477,7 +470,7 @@ struct UserProfileSettingsView: View {
                     .onChange(of: highHREnabled) { _, on in escalateNotifAuth(enabled: on) }
                 if highHREnabled {
                     Stepper(value: $highHRBpm, in: 80...200, step: 5) {
-                        LabeledContent("Notify above", value: "\(highHRBpm) bpm")
+                        LabeledContent("Notify above", value: String(localized: "\(String(highHRBpm)) bpm"))
                     }
                 }
                 Toggle("Low blood oxygen", isOn: $lowSpO2Enabled)
@@ -491,21 +484,16 @@ struct UserProfileSettingsView: View {
                     .onChange(of: elevatedHREnabled) { _, on in escalateNotifAuth(enabled: on) }
                 if elevatedHREnabled {
                     Stepper(value: $elevatedHRBpm, in: 80...160, step: 5) {
-                        LabeledContent("Sustained above", value: "\(elevatedHRBpm) bpm")
+                        LabeledContent("Sustained above", value: String(localized: "\(String(elevatedHRBpm)) bpm"))
                     }
-                    Text("Notifies if heart rate stays above this for 10 minutes while inactive. "
-                         + "Sharpens once activity detection lands.")
+                    Text("Notifies if heart rate stays above this for 10 minutes while inactive. Sharpens once activity detection lands.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Text("Heart rate and blood oxygen alerts are sent only for readings from the last "
-                     + "hour and a half. Older readings, such as ones that sync after a long gap, "
-                     + "appear in your charts without an alert.")
+                Text("Heart rate and blood oxygen alerts are sent only for readings from the last hour and a half. Older readings, such as ones that sync after a long gap, appear in your charts without an alert.")
                     .font(.caption).foregroundStyle(.secondary)
                 Toggle("Skin-temp, fever & illness alerts", isOn: $tempFeverEnabled)
                     .onChange(of: tempFeverEnabled) { _, on in escalateNotifAuth(enabled: on) }
-                Text("Illness signs alert when two or more of skin temperature, sleeping heart rate, "
-                     + "HRV and breathing rate move away from your usual overnight. A cold often "
-                     + "shows up this way before a fever does, if it ever does.")
+                Text("Illness signs alert when two or more of skin temperature, sleeping heart rate, HRV and breathing rate move away from your usual overnight. A cold often shows up this way before a fever does, if it ever does.")
                     .font(.caption).foregroundStyle(.secondary)
                 Text(Self.medicalDisclaimer)
                     .font(.caption2).foregroundStyle(.secondary)
@@ -525,10 +513,7 @@ struct UserProfileSettingsView: View {
 
             Section("Women's health") {
                 Toggle("Show cycle calendar", isOn: $womensHealthEnabled)
-                Text("Enables period logging, cycle predictions, and a menstrual-flow "
-                     + "write to Apple Health. The feature is hidden by default — only "
-                     + "turn it on if you want it. Predictions are estimates only and "
-                     + "are not a contraception tool or medical advice.")
+                Text("Enables period logging, cycle predictions, and a menstrual-flow write to Apple Health. The feature is hidden by default — only turn it on if you want it. Predictions are estimates only and are not a contraception tool or medical advice.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -545,11 +530,7 @@ struct UserProfileSettingsView: View {
                         guard isOn else { return }
                         presentHeadacheOnboardingIfNeeded()
                     }
-                Text("Adds a headache log to the dashboard, and an \"overnight signals\" view "
-                     + "showing whether last night looked unusual for you. You record when a "
-                     + "headache started, when it eased off and how bad it was, and OpenCircuit "
-                     + "mirrors each entry into Apple Health; headaches already in Apple Health can "
-                     + "be imported. It never predicts headaches.")
+                Text("Adds a headache log to the dashboard, and an \"overnight signals\" view showing whether last night looked unusual for you. You record when a headache started, when it eased off and how bad it was, and OpenCircuit mirrors each entry into Apple Health; headaches already in Apple Health can be imported. It never predicts headaches.")
                     .font(.caption).foregroundStyle(.secondary)
 
                 // A REAL control, not a status line. It used to be a hardcoded "Off" label with
@@ -560,14 +541,11 @@ struct UserProfileSettingsView: View {
                 // (which would silence the fever and reminder alerts too).
                 if headacheAlertsAvailable {
                     Toggle("Morning signal", isOn: $headacheAlertsOn)
-                    Text("At most once in a morning, when the night stood out from your normal. It "
-                         + "tells you what was measured — never that a headache is coming.")
+                    Text("At most once in a morning, when the night stood out from your normal. It tells you what was measured — never that a headache is coming.")
                         .font(.caption).foregroundStyle(.secondary)
                 } else {
-                    LabeledContent("Morning signal", value: "Not yet")
-                    Text("Needs about three weeks of scored nights before it can tell a stand-out "
-                         + "night from an ordinary one. It'll switch itself on then, and you can "
-                         + "turn it off here.")
+                    LabeledContent("Morning signal", value: String(localized: "Not yet"))
+                    Text("Needs about three weeks of scored nights before it can tell a stand-out night from an ordinary one. It'll switch itself on then, and you can turn it off here.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Text(Self.headacheDisclaimer)
@@ -582,9 +560,7 @@ struct UserProfileSettingsView: View {
                     DatePicker("To", selection: timeBinding($quietEnd),
                                displayedComponents: .hourAndMinute)
                 }
-                Text("Health alerts are muted during this window. Skin temperature and fever alerts, "
-                     + "and the headache Morning signal, are held and arrive once it ends; heart rate "
-                     + "and blood oxygen alerts from inside it are not sent later.")
+                Text("Health alerts are muted during this window. Skin temperature and fever alerts, and the headache Morning signal, are held and arrive once it ends; heart rate and blood oxygen alerts from inside it are not sent later.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -594,7 +570,7 @@ struct UserProfileSettingsView: View {
                     Toggle("Sedentary / move reminder", isOn: $sedentaryEnabled)
                     if sedentaryEnabled {
                         Stepper(value: $sedentaryIntervalMin, in: 30...120, step: 10) {
-                            LabeledContent("Remind after", value: "\(sedentaryIntervalMin) min inactive")
+                            LabeledContent("Remind after", value: String(localized: "\(String(sedentaryIntervalMin)) min inactive"))
                         }
                     }
                     Toggle("Wear reminder", isOn: $wearEnabled)
@@ -602,7 +578,7 @@ struct UserProfileSettingsView: View {
                 Toggle("Bedtime reminder", isOn: $bedtimeEnabled)
                 if bedtimeEnabled {
                     Stepper(value: $bedtimeMinutesBefore, in: 15...60, step: 15) {
-                        LabeledContent("Warn before bed", value: "\(bedtimeMinutesBefore) min")
+                        LabeledContent("Warn before bed", value: String(localized: "\(String(bedtimeMinutesBefore)) min"))
                     }
                 }
                 Text(ProfileDeviceCopy.remindersFooter(activeDevice))
@@ -612,10 +588,7 @@ struct UserProfileSettingsView: View {
             // MARK: Workouts
             Section("Workouts") {
                 Toggle("Keep tracking when screen is off", isOn: $indoorKeepAlive)
-                Text("For indoor workouts (strength, yoga), keep recording heart rate while your "
-                     + "phone is locked. Uses location to stay active, so the blue location "
-                     + "indicator shows and battery use is higher — no location is stored. Outdoor "
-                     + "workouts always keep tracking via GPS.")
+                Text("For indoor workouts (strength, yoga), keep recording heart rate while your phone is locked. Uses location to stay active, so the blue location indicator shows and battery use is higher — no location is stored. Outdoor workouts always keep tracking via GPS.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -633,8 +606,7 @@ struct UserProfileSettingsView: View {
                     Text("kg, cm").tag(BodyUnit.metric.rawValue)
                     Text("lb, ft/in").tag(BodyUnit.imperial.rawValue)
                 }
-                Text("Affects how temperature, distance, and body measurements are shown throughout "
-                     + "the app. Values are always stored in metric internally.")
+                Text("Affects how temperature, distance, and body measurements are shown throughout the app. Values are always stored in metric internally.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -680,8 +652,7 @@ struct UserProfileSettingsView: View {
                     Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
                 }
                 // The same constant as onboarding's last page (#255), so the two can't drift apart.
-                Text(DeviceCopy.disclaimer + " Your data stays on your device and is written only to "
-                     + "Apple Health — nothing is sent to any server.")
+                Text(DeviceCopy.disclaimer + String(localized: " Your data stays on your device and is written only to Apple Health — nothing is sent to any server."))
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -727,8 +698,7 @@ struct UserProfileSettingsView: View {
         switch notifStatus {
         case .denied:
             Label {
-                Text("Notifications are turned off for OpenCircuit, so no alerts or reminders "
-                     + "can be delivered.")
+                Text("Notifications are turned off for OpenCircuit, so no alerts or reminders can be delivered.")
             } icon: {
                 Image(systemName: "bell.slash.fill").foregroundStyle(.orange)
             }
@@ -791,13 +761,11 @@ struct UserProfileSettingsView: View {
     /// disclaiming is the safe direction, but a disclaimer that misdescribes the feature is its own
     /// kind of untrue, and this one has to carry the load-bearing sentence: we do not predict.
     private static let headacheDisclaimer =
-        "Note: OpenCircuit is not a medical device. A headache log is your own record, not a "
-        + "diagnosis, and OpenCircuit does not predict or detect headaches. If you feel unwell, "
-        + "consult a qualified medical professional."
+        String(localized: "Note: OpenCircuit is not a medical device. A headache log is your own record, not a diagnosis, and OpenCircuit does not predict or detect headaches. If you feel unwell, consult a qualified medical professional.")
 
     private func formatGoalSleep(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
-        return m > 0 ? "\(h)h \(m)m" : "\(h)h"
+        return m > 0 ? String(localized: "\(String(h))h \(String(m))m") : "\(h)h"
     }
 
     // MARK: About helpers
@@ -830,9 +798,9 @@ struct UserProfileSettingsView: View {
                                        healthKg: healthWeightKg, healthAtEpoch: healthWeightAtEpoch)
         guard r.source == .appleHealth, let date = r.date else { return nil }
         let shown = bodyUnit == .metric
-            ? String(format: "%.1f kg", r.kg)
-            : "\(Int((r.kg * Self.lbPerKg).rounded())) lb"
-        return "Calories use \(shown) from Apple Health (\(date.formatted(date: .abbreviated, time: .omitted))), newer than this entry."
+            ? OnScreenFormat.string(format: String(localized: "%.1f kg"), r.kg)
+            : String(localized: "\(String(Int((r.kg * Self.lbPerKg).rounded()))) lb")
+        return String(localized: "Calories use \(shown) from Apple Health (\(date.formatted(date: .abbreviated, time: .omitted))), newer than this entry.")
     }
 
     /// Seed the local lb editing field from the stored weight. Done on appear (and when the
@@ -909,11 +877,11 @@ struct UserProfileSettingsView: View {
             }
             historicalReport = try await historyInspector.inspectHistoricalCoverage()
             if historicalReport?.nightsFound == 0 {
-                historicalCheckError = "No qualifying overnight Apple Health sleep history was found in the last 30 days, or OpenCircuit does not have Health read permission yet."
+                historicalCheckError = String(localized: "No qualifying overnight Apple Health sleep history was found in the last 30 days, or OpenCircuit does not have Health read permission yet.")
             }
         } catch {
             historicalReport = nil
-            historicalCheckError = "Couldn't read Apple Health history on this build."
+            historicalCheckError = String(localized: "Couldn't read Apple Health history on this build.")
         }
     }
 }

@@ -41,11 +41,11 @@ struct HelioDeviceInfoView: View {
             Section {
                 HelioStatusRow(status: status)
                 LabeledContent("Battery", value: batteryText)
-                LabeledContent("Firmware", value: session?.firmwareVersion ?? "Not reported")
-                LabeledContent("Hardware", value: session?.hardwareVersion ?? "Not reported")
-                LabeledContent("Last sync", value: session?.lastSyncAt?.formatted(date: .abbreviated, time: .shortened) ?? "Not yet")
+                LabeledContent("Firmware", value: session?.firmwareVersion ?? String(localized: "Not reported"))
+                LabeledContent("Hardware", value: session?.hardwareVersion ?? String(localized: "Not reported"))
+                LabeledContent("Last sync", value: session?.lastSyncAt?.formatted(date: .abbreviated, time: .shortened) ?? String(localized: "Not yet"))
                 if let text = session?.syncStatus { Text(text).font(.caption).foregroundStyle(.secondary) }
-                LabeledContent("Clock", value: session?.clockSet == true ? "Set from this phone" : "Not set on this connection")
+                LabeledContent("Clock", value: session?.clockSet == true ? String(localized: "Set from this phone") : String(localized: "Not set on this connection"))
             } header: {
                 Text("Amazfit Helio Strap")
             }
@@ -65,7 +65,7 @@ struct HelioDeviceInfoView: View {
                         NavigationLink("Find My Strap") { FindMyStrapView(connection: connection) }
                     }
                     if session.capabilities.contains(.vibration) {
-                        Button(session.isFinding ? "Vibrating…" : "Buzz the strap") {
+                        Button(session.isFinding ? String(localized: "Vibrating…") : String(localized: "Buzz the strap")) {
                             buzzError = session.buzz()
                         }
                         .disabled(session.isFinding)
@@ -179,15 +179,15 @@ struct HelioDeviceInfoView: View {
 
     private var ringAlarmFooter: String {
         let time = RingAlarmController.shared.nextFireDate()
-            .map { " at \($0.formatted(date: .omitted, time: .shortened))" } ?? ""
+            .map { String(localized: " at \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
         return ringAlarm.backupNotification
-            ? "Your ring's wake-up alarm still sends this iPhone a notification\(time) while the strap is chosen. The ring doesn't buzz."
-            : "Off: your ring's wake-up alarm won't send this iPhone a notification. The alarm itself is kept."
+            ? String(localized: "Your ring's wake-up alarm still sends this iPhone a notification\(time) while the strap is chosen. The ring doesn't buzz.")
+            : String(localized: "Off: your ring's wake-up alarm won't send this iPhone a notification. The alarm itself is kept.")
     }
 
     private var batteryText: String {
-        guard let battery = session?.batteryPercent else { return "Not reported" }
-        return session?.charging == true ? "\(battery) %, charging" : "\(battery) %"
+        guard let battery = session?.batteryPercent else { return String(localized: "Not reported") }
+        return session?.charging == true ? String(localized: "\(String(battery)) %, charging") : "\(battery) %"
     }
 
     private var keyText: String {
@@ -234,15 +234,14 @@ struct FindMyStrapView: View {
             Button {
                 if finding { session?.stopFind() } else { error = session?.startFind() }
             } label: {
-                Text(finding ? "Stop vibrating" : "Vibrate the strap")
+                Text(finding ? String(localized: "Stop vibrating") : String(localized: "Vibrate the strap"))
                     .frame(maxWidth: .infinity).padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
             .tint(finding ? .orange : Theme.accent)
             .disabled(session?.ready != true)
             if let error { Text(error).font(.caption).foregroundStyle(.secondary) }
-            Text("Distance is a rough Bluetooth estimate: walls, your body and how the strap is turned all affect it. "
-                 + "The strap stops vibrating after a minute, or when you leave this screen.")
+            Text("Distance is a rough Bluetooth estimate: walls, your body and how the strap is turned all affect it. The strap stops vibrating after a minute, or when you leave this screen.")
                 .font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center).padding(.horizontal)
         }
         .padding()

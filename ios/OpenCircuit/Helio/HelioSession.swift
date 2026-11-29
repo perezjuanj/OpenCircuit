@@ -553,20 +553,20 @@ final class HelioSession: WearableSession {
         // SPEC-GAP: whether a history fetch (…0004/…0005) and the heart-rate stream (`0x001D`) can
         // run together on one connection is not specified, so they never do.
         guard !workoutHoldsLink() else {
-            if manual { syncStatus = "Syncs after the workout ends" }
+            if manual { syncStatus = String(localized: "Syncs after the workout ends") }
             helioLog.notice("helio: sync deferred, a workout holds the link")
             return
         }
         guard phase == .ready, isAuthenticated else {
-            if manual { syncStatus = phase == .syncing ? "Already syncing" : "Not ready to sync" }
+            if manual { syncStatus = phase == .syncing ? String(localized: "Already syncing") : String(localized: "Not ready to sync") }
             return
         }
         guard let transport, transport.has(.activityControl), transport.has(.activityData), sink != nil else {
-            syncStatus = "This strap doesn't offer history over Bluetooth"
+            syncStatus = String(localized: "This strap doesn't offer history over Bluetooth")
             return
         }
         phase = .syncing
-        syncStatus = "Syncing…"
+        syncStatus = String(localized: "Syncing…")
         lastFetchProgressAt = clock()
         notifyPurpose = .fetch
         pendingNotify = [.activityControl, .activityData]
@@ -1357,23 +1357,23 @@ final class HelioSession: WearableSession {
     static func recordingWarnings(_ settings: ZeppHealthSettings) -> [String] {
         var out: [String] = []
         if settings.heartRateMonitoring == 0x00 {
-            out.append("All-day heart rate is off, so heart rate, resting heart rate and HRV history may be missing.")
+            out.append(String(localized: "All-day heart rate is off, so heart rate, resting heart rate and HRV history may be missing."))
         }
         if settings.highAccuracySleep == false {
-            out.append("High-accuracy sleep monitoring is off, so sleep stages may be missing.")
+            out.append(String(localized: "High-accuracy sleep monitoring is off, so sleep stages may be missing."))
         }
         if settings.sleepBreathingQuality == false {
-            out.append("Sleep breathing quality is off, so sleep respiratory rate may be missing.")
+            out.append(String(localized: "Sleep breathing quality is off, so sleep respiratory rate may be missing."))
         }
-        if settings.stressMonitoring == false { out.append("Stress monitoring is off, so stress will be empty.") }
-        if settings.allDaySpO2 == false { out.append("All-day SpO₂ is off, so automatic SpO₂ readings will be empty.") }
+        if settings.stressMonitoring == false { out.append(String(localized: "Stress monitoring is off, so stress will be empty.")) }
+        if settings.allDaySpO2 == false { out.append(String(localized: "All-day SpO₂ is off, so automatic SpO₂ readings will be empty.")) }
         return out
     }
 
     static func status(for result: HelioSyncResult) -> String {
-        if result.interrupted { return "Sync interrupted: what arrived is saved, the rest stays on the strap" }
-        if result.roundsFailed > 0 { return "Synced with \(result.roundsFailed) failed round(s); they stay on the strap for next time" }
-        return result.roundsStored == 0 ? "Up to date" : "Synced"
+        if result.interrupted { return String(localized: "Sync interrupted: what arrived is saved, the rest stays on the strap") }
+        if result.roundsFailed > 0 { return String(localized: "Synced with \(String(result.roundsFailed)) failed round(s); they stay on the strap for next time") }
+        return result.roundsStored == 0 ? String(localized: "Up to date") : String(localized: "Synced")
     }
 
     // MARK: What the strap sends on its own (#233)
@@ -1758,12 +1758,12 @@ final class HelioSession: WearableSession {
     }
 
     private func editAlarm(quiet: Bool, _ body: (inout ZeppAlarmEditor) throws -> ZeppAlarmEditor.Output) -> String? {
-        guard var editor = alarmEditor else { return "Alarms aren't available on this connection." }
+        guard var editor = alarmEditor else { return String(localized: "Alarms aren't available on this connection.") }
         do {
             let out = try body(&editor)
             alarmEditor = editor
             quietAlarmWrite = quiet
-            if !quiet { alarmNotice = "Saving to the strap…" }
+            if !quiet { alarmNotice = String(localized: "Saving to the strap…") }
             performAlarm(out)
             return nil
         } catch {
@@ -1785,28 +1785,28 @@ final class HelioSession: WearableSession {
                 if currentStep == .alarms { onSetupAlarmsRead?() }
                 advance(from: .alarms)
             case .listUnreadable(let error):
-                alarmNotice = "Couldn't read the strap's alarms."
+                alarmNotice = String(localized: "Couldn't read the strap's alarms.")
                 helioLog.error("helio: alarm list unreadable (\(String(describing: error), privacy: .public))")
                 advance(from: .alarms)
             case .changedOnStrap:
-                alarmNotice = "The strap's alarms changed. Reading them again."
+                alarmNotice = String(localized: "The strap's alarms changed. Reading them again.")
                 readAlarms()
             case .writeAcknowledged(let write):
                 helioLog.notice("helio: alarm slot \(write.slot, privacy: .public) acknowledged; reading back")
             case .writeFailed(let write, let failure):
-                if !quietAlarmWrite { alarmNotice = "The strap didn't confirm the change. Nothing was retried." }
+                if !quietAlarmWrite { alarmNotice = String(localized: "The strap didn't confirm the change. Nothing was retried.") }
                 quietAlarmWrite = false
                 helioLog.error("helio: alarm slot \(write.slot, privacy: .public) write failed (\(String(describing: failure), privacy: .public))")
             case .writeChecked(let check):
                 if !quietAlarmWrite {
                     alarmNotice = check.slotMatches && check.otherSlotsUnchanged
-                        ? "Saved on the strap."
-                        : "The strap's list doesn't match what was saved. Check it below."
+                        ? String(localized: "Saved on the strap.")
+                        : String(localized: "The strap's list doesn't match what was saved. Check it below.")
                 }
                 quietAlarmWrite = false
                 helioLog.notice("helio: alarm slot \(check.write.slot, privacy: .public) re-read: matches \(check.slotMatches, privacy: .public), others unchanged \(check.otherSlotsUnchanged, privacy: .public)")
             case .writeUnverified:
-                if !quietAlarmWrite { alarmNotice = "Saved, but the strap's list couldn't be read back." }
+                if !quietAlarmWrite { alarmNotice = String(localized: "Saved, but the strap's list couldn't be read back.") }
                 quietAlarmWrite = false
             }
             alarmEventObserver?(event)
@@ -1829,9 +1829,9 @@ final class HelioSession: WearableSession {
     /// Why a config write may not leave right now; nil when it may. `syncHistory` never waits on the
     /// editor: a sync always wins, and a change caught by one is refused, not queued.
     private var settingsWriteBlockedNow: String? {
-        if appInBackground { return "Not saved: the app went to the background. Try again with the app open." }
-        if phase == .syncing { return "Not saved: a sync started. Try again when it finishes." }
-        if phase != .ready || !isLinkConnected { return "Not saved: the strap isn't ready for changes right now." }
+        if appInBackground { return String(localized: "Not saved: the app went to the background. Try again with the app open.") }
+        if phase == .syncing { return String(localized: "Not saved: a sync started. Try again when it finishes.") }
+        if phase != .ready || !isLinkConnected { return String(localized: "Not saved: the strap isn't ready for changes right now.") }
         return nil
     }
 
@@ -1859,11 +1859,11 @@ final class HelioSession: WearableSession {
             // Refused, not queued: the user tries again.
             let reason: String
             if appInBackground {
-                reason = "Settings can be changed with the app open."
+                reason = String(localized: "Settings can be changed with the app open.")
             } else if phase == .syncing {
-                reason = "Settings can be changed when the sync finishes."
+                reason = String(localized: "Settings can be changed when the sync finishes.")
             } else {
-                reason = "The strap isn't ready for changes right now."
+                reason = String(localized: "The strap isn't ready for changes right now.")
             }
             settingsNotice = HelioSettingsNotice(setting: setting, text: reason)
             return reason
@@ -1871,7 +1871,7 @@ final class HelioSession: WearableSession {
         do {
             let out = try editor.change(.init(setting: setting, from: from, to: to), now: clock())
             settingsEditor = editor
-            settingsNotice = HelioSettingsNotice(setting: setting, text: "Saving to the strap…")
+            settingsNotice = HelioSettingsNotice(setting: setting, text: String(localized: "Saving to the strap…"))
             performSettings(out)
             return nil
         } catch {
@@ -1895,17 +1895,17 @@ final class HelioSession: WearableSession {
                 cacheSettingsForDisplay()
                 helioLog.notice("helio: config group \(group, privacy: .public) read")
             case .readFailed(let group, let failure):
-                settingsNotice = HelioSettingsNotice(groups: [group], text: "Couldn't read the strap's settings.")
+                settingsNotice = HelioSettingsNotice(groups: [group], text: String(localized: "Couldn't read the strap's settings."))
                 helioLog.error("helio: config group \(group, privacy: .public) unreadable (\(String(describing: failure), privacy: .public))")
             case .changedOnStrap(let change, _):
                 settingsNotice = HelioSettingsNotice(setting: change.setting,
-                                                     text: "This setting changed on the strap since you opened the screen. Nothing was saved; check it and try again.")
+                                                     text: String(localized: "This setting changed on the strap since you opened the screen. Nothing was saved; check it and try again."))
                 helioLog.notice("helio: config \(change.setting.group, privacy: .public)/\(change.setting.argument, privacy: .public) changed on the strap; not written")
             case .refused(let change, let error):
                 // `.busy` here is the write gate (no other change can be in flight): say why.
                 let text = error == .busy
-                    ? (settingsWriteBlockedReason ?? "Not saved: the strap isn't ready for changes right now.")
-                    : Self.describe(error) + " Nothing was saved."
+                    ? (settingsWriteBlockedReason ?? String(localized: "Not saved: the strap isn't ready for changes right now."))
+                    : Self.describe(error) + String(localized: " Nothing was saved.")
                 settingsNotice = HelioSettingsNotice(setting: change.setting, text: text)
                 helioLog.notice("helio: config \(change.setting.group, privacy: .public)/\(change.setting.argument, privacy: .public) refused after the fresh read")
             case .writeAcknowledged(let change):
@@ -1921,8 +1921,8 @@ final class HelioSession: WearableSession {
                 helioLog.notice("helio: config \(check.change.setting.group, privacy: .public)/\(check.change.setting.argument, privacy: .public) re-read: took the change \(check.tookChange, privacy: .public), group version changed \(check.groupVersionChanged, privacy: .public)")
             case .writeUnverified(let change, let failure, let readFailure):
                 settingsNotice = HelioSettingsNotice(setting: change.setting, text: failure == nil
-                    ? "The strap confirmed the change, but the setting couldn't be read back. Reopen this screen to check."
-                    : "The strap didn't confirm the change, and the setting couldn't be read back. Reopen this screen to check.")
+                    ? String(localized: "The strap confirmed the change, but the setting couldn't be read back. Reopen this screen to check.")
+                    : String(localized: "The strap didn't confirm the change, and the setting couldn't be read back. Reopen this screen to check."))
                 helioLog.error("helio: config \(change.setting.group, privacy: .public)/\(change.setting.argument, privacy: .public) unverified (\(String(describing: readFailure), privacy: .public))")
             }
         }
@@ -1954,11 +1954,11 @@ final class HelioSession: WearableSession {
     /// The outcome of a write, from the strap's re-read value (§17.4: only `06 01` with the new value
     /// on re-read counts as taken).
     static func notice(for check: ZeppSettingsEditor.WriteCheck) -> String {
-        if check.readBack == nil { return "The strap no longer reports this setting, so it's hidden until the strap reconnects." }
-        if check.groupVersionChanged { return "The strap's settings changed version, so they're read-only until the strap reconnects." }
+        if check.readBack == nil { return String(localized: "The strap no longer reports this setting, so it's hidden until the strap reconnects.") }
+        if check.groupVersionChanged { return String(localized: "The strap's settings changed version, so they're read-only until the strap reconnects.") }
         return check.tookChange
-            ? "Saved on the strap."
-            : "The strap didn't take the change. Its current value is shown. Nothing was retried."
+            ? String(localized: "Saved on the strap.")
+            : String(localized: "The strap didn't take the change. Its current value is shown. Nothing was retried.")
     }
 
     // MARK: Plain-language errors

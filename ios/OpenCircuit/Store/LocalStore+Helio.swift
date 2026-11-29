@@ -893,9 +893,7 @@ final class HelioStoreSink: HelioHistorySink {
 
     /// `HH:mm–HH:mm` in the recorded zone, for the 28c log line: when a session ran, no health value.
     private static func clockSpan(_ window: DateInterval, in zone: TimeZone?) -> String {
-        let f = DateFormatter()
-        if let zone { f.timeZone = zone }
-        f.dateFormat = "HH:mm"
+        let f = MachineFormat.dateFormatter("HH:mm", timeZone: zone)   // breadcrumb text: machine (#397)
         return "\(f.string(from: window.start))–\(f.string(from: window.end))"
     }
 
@@ -904,8 +902,7 @@ final class HelioStoreSink: HelioHistorySink {
     private func recordExtension(_ night: HelioSleepSelection.Night, written: DateInterval) {
         let key = (try? store.sleepSummaryOverlapping(start: night.window.start, end: night.window.end))?.night
             ?? SleepNightKey.night(inBedStart: night.window.start, inBedEnd: night.window.end)
-        let day = DateFormatter()   // the key is a start of day in the current zone, as stored
-        day.dateFormat = "MM-dd"
+        let day = MachineFormat.dateFormatter("MM-dd")   // the key is a start of day in the current zone, as stored
         observability.recordMetricEvent(
             source: "sleep-extend",
             detail: "EXTENDED night=\(day.string(from: key)) written=\(Self.clockSpan(written, in: night.recordedTimeZone)) "

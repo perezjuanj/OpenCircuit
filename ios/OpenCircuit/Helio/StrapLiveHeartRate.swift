@@ -13,7 +13,7 @@ struct StrapLiveHeartRate {
     /// keep-alive (ZEPP_PROTOCOL.md §7.1), and stops on `04 00`.
     nonisolated static let duration: TimeInterval = 90
     /// Said on the live card, so the stop is never a surprise.
-    static let durationCopy = "Stops by itself after 90 seconds."
+    static let durationCopy = String(localized: "Stops by itself after 90 seconds.")
 
     /// The control appears only when this connection can start a stream: authenticated, with the
     /// heart-rate endpoint and characteristic present (a keyless strap has nothing to start).
@@ -50,6 +50,6 @@ struct StrapMeasureButton: View {
         }
         .buttonStyle(.plain)
         .disabled(live.disabled)
-        .accessibilityLabel(active ? "Stop measuring heart rate" : "Measure heart rate")
+        .accessibilityLabel(active ? String(localized: "Stop measuring heart rate") : String(localized: "Measure heart rate"))
     }
 }

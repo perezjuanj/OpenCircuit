@@ -12,6 +12,15 @@ private enum LogPeriod: String, CaseIterable, Identifiable {
     case week      = "7d"
     case all       = "All"
     var id: String { rawValue }
+    /// On screen (#397); the raw value stays the share text's machine label.
+    var title: String {
+        switch self {
+        case .day:       return String(localized: "1d")
+        case .threeDays: return String(localized: "3d")
+        case .week:      return String(localized: "7d")
+        case .all:       return String(localized: "All")
+        }
+    }
     var seconds: TimeInterval? {
         switch self {
         case .day:       return 86_400
@@ -55,15 +64,14 @@ struct ActivityLogView: View {
     private var decodeWarnings: [String] {
         var out: [String] = []
         if session?.firmwareInfo.hasFirmwareMismatch == true {
-            out.append("Ring firmware (\(session?.firmwareInfo.version ?? "?")) differs from the "
-                       + "tested version (\(FirmwareInfo.pinnedVersion)). Some readings could differ.")
+            out.append(String(localized: "Ring firmware (\(session?.firmwareInfo.version ?? "?")) differs from the tested version (\(FirmwareInfo.pinnedVersion)). Some readings could differ."))
         }
         for anomaly in session?.lastSyncAnomalies ?? [] {
             switch anomaly {
             case .allZeroHRWhileWorn:
-                out.append("The last sync had wear time but no usable heart rate. If this keeps happening, export diagnostics.")
+                out.append(String(localized: "The last sync had wear time but no usable heart rate. If this keeps happening, export diagnostics."))
             case .skinTempOutOfPhysicalRange:
-                out.append("Recent skin-temperature readings were outside a plausible range for a sustained run.")
+                out.append(String(localized: "Recent skin-temperature readings were outside a plausible range for a sustained run."))
             }
         }
         return out
@@ -74,7 +82,7 @@ struct ActivityLogView: View {
             Section {
                 Picker("Period", selection: $period) {
                     ForEach(LogPeriod.allCases) { p in
-                        Text(p.rawValue).tag(p)
+                        Text(p.title).tag(p)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -93,27 +101,26 @@ struct ActivityLogView: View {
             }
 
             Section("Freshness") {
-                timeRow("Last successful sync", store.lastSuccessfulSync)
-                timeRow("Last Health write", store.lastHealthWrite)
+                timeRow(String(localized: "Last successful sync"), store.lastSuccessfulSync)
+                timeRow(String(localized: "Last Health write"), store.lastHealthWrite)
             }
 
             Section("Background tasks") {
-                timeRow("Last background run", store.bgLastRun)
-                timeRow("Last scheduled", store.bgLastScheduled)
+                timeRow(String(localized: "Last background run"), store.bgLastRun)
+                timeRow(String(localized: "Last scheduled"), store.bgLastScheduled)
                 LabeledContent("Background App Refresh", value: refreshStatusText)
                 if refreshStatus != .available {
                     Text(SharedScreenCopy.backgroundRefreshLimited(ActiveDeviceChoiceStore.shared.current))
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                Text("Background heart-rate runs at iOS's discretion (usually overnight while "
-                     + "charging) and is best-effort — daytime background HR is not guaranteed.")
+                Text("Background heart-rate runs at iOS's discretion (usually overnight while charging) and is best-effort — daytime background HR is not guaranteed.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
 
             Section("Sync activity (\(filteredRecords.count))") {
                 if filteredRecords.isEmpty {
-                    Text(period == .all ? "No background activity recorded yet."
-                                       : "No activity in the last \(period.rawValue).")
+                    Text(period == .all ? String(localized: "No background activity recorded yet.")
+                                       : String(localized: "No activity in the last \(period.title)."))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(filteredRecords.reversed()) { record in
@@ -124,8 +131,8 @@ struct ActivityLogView: View {
 
             Section("Metric diagnostics (\(filteredMetricRecords.count))") {
                 if filteredMetricRecords.isEmpty {
-                    Text(period == .all ? "No metric-level capture diagnostics recorded yet."
-                                       : "No metric events in the last \(period.rawValue).")
+                    Text(period == .all ? String(localized: "No metric-level capture diagnostics recorded yet.")
+                                       : String(localized: "No metric events in the last \(period.title)."))
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(filteredMetricRecords.reversed()) { record in
@@ -166,9 +173,7 @@ struct ActivityLogView: View {
     }
 
     private func prepareShare() {
-        let df = DateFormatter()
-        df.dateFormat = "yyyy-MM-dd HH:mm"
-        df.locale = Locale(identifier: "en_US_POSIX")
+        let df = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm")
 
         var lines: [String] = ["=== OpenCircuit activity log (\(period.rawValue)) ===",
                                "Exported: \(df.string(from: Date()))", ""]
@@ -224,12 +229,12 @@ struct ActivityLogView: View {
 
     private func kindLabel(_ kind: TaskRecord.Kind) -> String {
         switch kind {
-        case .appRefresh: return "App refresh"
-        case .processing: return "Processing"
-        case .foreground: return "Foreground sync"
-        case .cbWake: return "Bluetooth wake"
-        case .sleepFocus: return "Sleep Focus sync"
-        case .backgroundSync: return "Background sync"
+        case .appRefresh: return String(localized: "App refresh")
+        case .processing: return String(localized: "Processing")
+        case .foreground: return String(localized: "Foreground sync")
+        case .cbWake: return String(localized: "Bluetooth wake")
+        case .sleepFocus: return String(localized: "Sleep Focus sync")
+        case .backgroundSync: return String(localized: "Background sync")
         }
     }
 
@@ -247,10 +252,10 @@ struct ActivityLogView: View {
 
     private var refreshStatusText: String {
         switch refreshStatus {
-        case .available: return "On"
-        case .denied: return "Off"
-        case .restricted: return "Restricted"
-        @unknown default: return "Unknown"
+        case .available: return String(localized: "On")
+        case .denied: return String(localized: "Off")
+        case .restricted: return String(localized: "Restricted")
+        @unknown default: return String(localized: "Unknown")
         }
     }
 }

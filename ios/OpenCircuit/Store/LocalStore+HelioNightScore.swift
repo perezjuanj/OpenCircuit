@@ -241,9 +241,7 @@ extension LocalStore {
     /// `LocalStore`'s is `private` and therefore file-scoped; the format matches it exactly so the
     /// sleep breadcrumbs all read the same way.
     private static let helioNightStampFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "MM-dd HH:mm"
-        return f
+        MachineFormat.dateFormatter("MM-dd HH:mm")   // machine text, never localized (#397)
     }()
 
     private static func helioNightStamp(_ date: Date) -> String { helioNightStampFormatter.string(from: date) }
