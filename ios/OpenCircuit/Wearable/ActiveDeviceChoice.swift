@@ -12,8 +12,8 @@ enum ActiveDeviceChoice: String, CaseIterable, Sendable {
 
     var displayName: String {
         switch self {
-        case .ringConn: return "RingConn ring"
-        case .helioStrap: return "Amazfit Helio Strap"
+        case .ringConn: return String(localized: "RingConn ring")
+        case .helioStrap: return String(localized: "Amazfit Helio Strap")
         }
     }
 
@@ -31,7 +31,7 @@ enum ActiveDeviceChoice: String, CaseIterable, Sendable {
     /// the connected ring's session decides; the strap buzzes through find device (§13.2).
     var onDemandVibration: OnDemandVibration {
         switch self {
-        case .ringConn: return .someModels(only: "the RingConn Gen 3")
+        case .ringConn: return .someModels(only: String(localized: "the RingConn Gen 3"))
         case .helioStrap: return .supported
         }
     }
@@ -41,7 +41,7 @@ enum ActiveDeviceChoice: String, CaseIterable, Sendable {
     /// stores none, and its wake-up alarm is the app's own buzz on a Gen 3 (`RingAlarmController`).
     var wakeAlarm: DeviceWakeAlarm {
         switch self {
-        case .ringConn: return .appDriven(models: "the RingConn Gen 3")
+        case .ringConn: return .appDriven(models: String(localized: "the RingConn Gen 3"))
         case .helioStrap: return .storedOnDevice
         }
     }

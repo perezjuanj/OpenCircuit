@@ -18,24 +18,24 @@ extension ActiveDeviceChoice {
     /// The models, as onboarding's welcome names them ("works with … or …").
     var modelPhrase: String {
         switch self {
-        case .ringConn: return "a RingConn ring (Gen 2, Gen 2 Air or Gen 3)"
-        case .helioStrap: return "the Amazfit Helio Strap"
+        case .ringConn: return String(localized: "a RingConn ring (Gen 2, Gen 2 Air or Gen 3)")
+        case .helioStrap: return String(localized: "the Amazfit Helio Strap")
         }
     }
 
     /// The models, as the not-affiliated disclaimer names them ("compatible with … and …").
     var compatibilityPhrase: String {
         switch self {
-        case .ringConn: return "RingConn Gen 2, Gen 2 Air and Gen 3 smart rings"
-        case .helioStrap: return "the Amazfit Helio Strap"
+        case .ringConn: return String(localized: "RingConn Gen 2, Gen 2 Air and Gen 3 smart rings")
+        case .helioStrap: return String(localized: "the Amazfit Helio Strap")
         }
     }
 
     /// One line under the device's name, on the onboarding card and in Profile ▸ Device.
     var cardDetail: String {
         switch self {
-        case .ringConn: return "RingConn Gen 2, Gen 2 Air or Gen 3. No account needed."
-        case .helioStrap: return "Needs a one-time key from your Zepp account (see setup)."
+        case .ringConn: return String(localized: "RingConn Gen 2, Gen 2 Air or Gen 3. No account needed.")
+        case .helioStrap: return String(localized: "Needs a one-time key from your Zepp account (see setup).")
         }
     }
 
@@ -45,11 +45,9 @@ extension ActiveDeviceChoice {
     /// screen's Troubleshooting, not shown here). Syncing never signs in to Zepp.
     var accountSentence: String {
         switch self {
-        case .ringConn: return "The ring needs no account."
+        case .ringConn: return String(localized: "The ring needs no account.")
         case .helioStrap:
-            return "The strap needs a Zepp account once: pairing it in the Zepp app has Zepp's servers create its key, "
-                + "and OpenCircuit reads it when you sign in with your Zepp email and password. After that, OpenCircuit "
-                + "talks only to the strap and syncing never signs in to Zepp."
+            return String(localized: "The strap needs a Zepp account once: pairing it in the Zepp app has Zepp's servers create its key, and OpenCircuit reads it when you sign in with your Zepp email and password. After that, OpenCircuit talks only to the strap and syncing never signs in to Zepp.")
         }
     }
 
@@ -76,15 +74,15 @@ extension ActiveDeviceChoice {
         case .ringConn:
             return [
                 "No account, no official app",
-                "Close the RingConn app first",
-                "Keep your phone nearby overnight",
-                "Charge it as usual",
+                String(localized: "Close the RingConn app first"),
+                String(localized: "Keep your phone nearby overnight"),
+                String(localized: "Charge it as usual"),
             ]
         case .helioStrap:
             return [
                 "Sign in once with your Zepp account",
-                "Keep it paired in Zepp",
-                "Zepp can stay installed",
+                String(localized: "Keep it paired in Zepp"),
+                String(localized: "Zepp can stay installed"),
             ]
         }
     }
@@ -94,13 +92,10 @@ extension ActiveDeviceChoice {
         switch self {
         case .ringConn:
             return [
-                "No RingConn account and no official app needed — OpenCircuit connects to your ring on its own, "
-                    + "even a brand-new ring straight out of the box.",
-                "If the official RingConn app is installed, fully close it (swipe it away) before using "
-                    + "OpenCircuit — only one app can talk to the ring at a time.",
-                "Keep your phone nearby — especially overnight — so OpenCircuit can capture your full night of "
-                    + "sleep and skin-temperature data.",
-                "Charge the ring as usual; OpenCircuit picks up where it left off.",
+                "No RingConn account and no official app needed — OpenCircuit connects to your ring on its own, even a brand-new ring straight out of the box.",
+                String(localized: "If the official RingConn app is installed, fully close it (swipe it away) before using OpenCircuit — only one app can talk to the ring at a time."),
+                String(localized: "Keep your phone nearby — especially overnight — so OpenCircuit can capture your full night of sleep and skin-temperature data."),
+                String(localized: "Charge the ring as usual; OpenCircuit picks up where it left off."),
             ]
         case .helioStrap:
             // `HelioSetupView`'s "Before you start", all three by reference (the setup variant of the Zepp copy).
@@ -119,10 +114,10 @@ extension ActiveDeviceChoice {
     var healthSummary: String {
         switch self {
         case .ringConn:
-            return "Write your ring's heart rate, HRV, SpO₂, temperature, sleep and more into Apple Health."
+            return String(localized: "Write your ring's heart rate, HRV, SpO₂, temperature, sleep and more into Apple Health.")
         case .helioStrap:
-            let hrv = HelioHealthPolicy.writesHRV ? ", HRV" : ""
-            return "Write your strap's heart rate\(hrv), SpO₂, temperature, sleep and more into Apple Health."
+            let hrv = HelioHealthPolicy.writesHRV ? String(localized: ", HRV") : ""
+            return String(localized: "Write your strap's heart rate\(hrv), SpO₂, temperature, sleep and more into Apple Health.")
         }
     }
 
@@ -130,8 +125,7 @@ extension ActiveDeviceChoice {
     var remindersPauseNote: String? {
         switch self {
         case .ringConn:
-            return "Reminders pause while the ring is on the charger or off your finger — it counts no steps "
-                + "there, so that time isn't treated as sitting still."
+            return String(localized: "Reminders pause while the ring is on the charger or off your finger — it counts no steps there, so that time isn't treated as sitting still.")
         case .helioStrap: return nil
         }
     }
@@ -141,7 +135,7 @@ extension ActiveDeviceChoice {
     /// steps come from its own activity records.
     var activityScoreAccuracyNote: String? {
         switch self {
-        case .ringConn: return "Full accuracy follows the ring activity-payload decode."
+        case .ringConn: return String(localized: "Full accuracy follows the ring activity-payload decode.")
         case .helioStrap: return nil
         }
     }
@@ -152,11 +146,9 @@ extension ActiveDeviceChoice {
     var sleepStagingNote: String {
         switch self {
         case .ringConn:
-            return "A RingConn ring sends no hypnogram, so OpenCircuit ESTIMATES its nights' stages on this "
-                + "phone: stage totals approximate the RingConn app's, but the placement of individual cycles "
-                + "is not validated."
+            return String(localized: "A RingConn ring sends no hypnogram, so OpenCircuit ESTIMATES its nights' stages on this phone: stage totals approximate the RingConn app's, but the placement of individual cycles is not validated.")
         case .helioStrap:
-            return "The Helio Strap stages its own nights, and the export carries the stages it sent."
+            return String(localized: "The Helio Strap stages its own nights, and the export carries the stages it sent.")
         }
     }
 
@@ -166,8 +158,7 @@ extension ActiveDeviceChoice {
     var overnightSpO2Note: String? {
         switch self {
         case .ringConn:
-            return "On ring nights, the overnight lowest SpO₂, time below 90 % and ODI are EXPERIMENTAL "
-                + "estimates; only the average SpO₂ is validated (±1 %) against the RingConn app."
+            return String(localized: "On ring nights, the overnight lowest SpO₂, time below 90 % and ODI are EXPERIMENTAL estimates; only the average SpO₂ is validated (±1 %) against the RingConn app.")
         case .helioStrap: return nil
         }
     }
@@ -180,41 +171,30 @@ enum SharedScreenCopy {
     /// Today and Activity ▸ Goals footnote. "Not your device app's own" matches the Recovery detail
     /// (`TodayScoresCopy.detailMethod`).
     static func goalsFootnote(_ device: ActiveDeviceChoice) -> String {
-        let base = "\u{B9} Activity Score is an on-device estimate — the weighted attainment of your step, "
-            + "active-calorie & elevated-HR goals, not your device app's own number. Elevated HR counts time "
-            + "at or above half your age-estimated maximum heart rate while you are moving (steps around it, "
-            + "or a recorded workout), so a raised pulse while sitting still doesn't count. Active calories "
-            + "use those same periods and count only energy above resting, which goes to Health as Resting "
-            + "Energy; steps remain the calorie fallback. Elevated HR is not detected workout duration."
+        let base = String(localized: "\u{B9} Activity Score is an on-device estimate — the weighted attainment of your step, active-calorie & elevated-HR goals, not your device app's own number. Elevated HR counts time at or above half your age-estimated maximum heart rate while you are moving (steps around it, or a recorded workout), so a raised pulse while sitting still doesn't count. Active calories use those same periods and count only energy above resting, which goes to Health as Resting Energy; steps remain the calorie fallback. Elevated HR is not detected workout duration.")
         return device.activityScoreAccuracyNote.map { base + " " + $0 } ?? base
     }
 
     /// Background Activity, when iOS limits Background App Refresh. Both devices sync on the app's
     /// background wakes, each only while chosen (docs/BACKGROUND_SYNC.md; B.5 is the strap).
     static func backgroundRefreshLimited(_ device: ActiveDeviceChoice) -> String {
-        "iOS is limiting background activity. Turn on Settings ▸ General ▸ Background App Refresh so the "
-            + "\(device.noun) can sync while the app is closed."
+        String(localized: "iOS is limiting background activity. Turn on Settings ▸ General ▸ Background App Refresh so the \(device.noun) can sync while the app is closed.")
     }
 
     /// Data Export, "One night", with no night stored yet: syncing the device in use fills it.
     static func exportNoNights(_ device: ActiveDeviceChoice) -> String {
-        "No recorded nights yet — sync your \(device.noun) first."
+        String(localized: "No recorded nights yet — sync your \(device.noun) first.")
     }
 
     /// Data Export, "New only", with no night stored yet.
     static func exportNoSessions(_ device: ActiveDeviceChoice) -> String {
-        "No sleep sessions recorded yet — sync your \(device.noun) first."
+        String(localized: "No sleep sessions recorded yet — sync your \(device.noun) first.")
     }
 
     /// Data Export: what a file holds. The rows are every device's (see `ProfileDeviceCopy.exportNote`),
     /// but the device metadata is the ring's only: `ExportBuilder.metadata` fills `ringModel`/`ringFirmware`
     /// from `RingMetadataStore`, which is blank when no ring was ever connected.
-    static let exportContents = "Each export carries the raw timestamped measurements your wearable delivered "
-        + "— heart rate, HRV, SpO₂, respiratory rate, skin temperature, step deltas — plus one row per sleep "
-        + "session: bedtime and wake times, the per-epoch sleep stages, the overnight SpO₂ (apnea) figures, and "
-        + "a coverage measurement showing how much of the night this app currently holds. Every section is "
-        + "labelled measured, derived or diagnostic, and the file records the app build, the model and "
-        + "firmware of the last ring connected (if any), and which timezone its timestamps are in."
+    static let exportContents = String(localized: "Each export carries the raw timestamped measurements your wearable delivered — heart rate, HRV, SpO₂, respiratory rate, skin temperature, step deltas — plus one row per sleep session: bedtime and wake times, the per-epoch sleep stages, the overnight SpO₂ (apnea) figures, and a coverage measurement showing how much of the night this app currently holds. Every section is labelled measured, derived or diagnostic, and the file records the app build, the model and firmware of the last ring connected (if any), and which timezone its timestamps are in.")
 
     /// Data Export: the caveats, over every device, because one file can hold every device's nights.
     /// No device's Bluetooth address is exported: `RingMetadataStore` caches no MAC-derived bytes
@@ -222,8 +202,7 @@ enum SharedScreenCopy {
     static var exportCaveats: String {
         let all = ActiveDeviceChoice.allCases
         return (["Sleep stages:"] + all.map(\.sleepStagingNote) + all.compactMap(\.overnightSpO2Note)
-            + ["Nothing leaves this device unless you share or save the file yourself, and your wearable's "
-                + "Bluetooth address and your phone's name are never included."])
+            + ["Nothing leaves this device unless you share or save the file yourself, and your wearable's Bluetooth address and your phone's name are never included."])
             .joined(separator: " ")
     }
 
@@ -249,7 +228,7 @@ enum DeviceCopy {
     static let all = ActiveDeviceChoice.allCases
 
     /// Onboarding's welcome: which devices OpenCircuit works with.
-    static var worksWith: String { "OpenCircuit works with \(list(all.map(\.modelPhrase)))." }
+    static var worksWith: String { String(localized: "OpenCircuit works with \(list(all.map(\.modelPhrase))).") }
 
     /// Onboarding's welcome: the subscription and account bullet.
     /// "No cloud" isn't here: the local-first bullet says nothing is sent to any server, and next to the
@@ -257,11 +236,10 @@ enum DeviceCopy {
     static var accounts: String { (["No subscription."] + all.map(\.accountSentence)).joined(separator: " ") }
 
     /// Onboarding's permissions page.
-    static var bluetoothPermission: String { "Bluetooth — to find and connect to your \(list(all.map(\.noun)))." }
+    static var bluetoothPermission: String { String(localized: "Bluetooth — to find and connect to your \(list(all.map(\.noun))).") }
 
     /// `DeviceChoiceView`'s footer, also on onboarding's "Your wearable" page.
-    static let oneAtATime = "OpenCircuit uses one device at a time. Switching keeps each device's history on this "
-        + "phone, and only the device in use is searched for and connected."
+    static let oneAtATime = String(localized: "OpenCircuit uses one device at a time. Switching keeps each device's history on this phone, and only the device in use is searched for and connected.")
 
     /// The not-affiliated and not-a-medical-device text, shared by onboarding's last page and
     /// Profile ▸ About so they can't drift apart. Names match the README's (#225).
@@ -271,26 +249,22 @@ enum DeviceCopy {
     /// any maker. Onboarding's last page shows the two halves as separate panels.
     static var notAffiliated: String {
         let marks = all.flatMap(\.trademarks).map { "\"\($0)\"" }
-        let markVerb = marks.count == 1 ? "is a trademark of its respective owner"
-                                        : "are trademarks of their respective owners"
-        return "OpenCircuit is an independent, local-first app compatible with \(list(all.map(\.compatibilityPhrase), "and")). "
-            + "It is not affiliated with, authorized, or endorsed by \(list(all.flatMap(\.makers))); "
-            + "\(list(marks, "and")) \(markVerb)."
+        let markVerb = marks.count == 1 ? String(localized: "is a trademark of its respective owner")
+                                        : String(localized: "are trademarks of their respective owners")
+        return String(localized: "OpenCircuit is an independent, local-first app compatible with \(list(all.map(\.compatibilityPhrase), "and")). It is not affiliated with, authorized, or endorsed by \(list(all.flatMap(\.makers))); \(list(marks, "and")) \(markVerb).")
     }
 
     /// The disclaimer's second half.
-    static let notMedical = "OpenCircuit is not a medical device. Its readings are estimates for personal insight, "
-        + "not diagnosis. Talk to a clinician about any health concern."
+    static let notMedical = String(localized: "OpenCircuit is not a medical device. Its readings are estimates for personal insight, not diagnosis. Talk to a clinician about any health concern.")
 
     /// Onboarding's welcome line: what is read, from which devices, and where it goes.
     static var welcomeLead: String {
-        "Reads heart rate, HRV, SpO₂, sleep and skin temperature from your \(list(all.map(\.noun))) over "
-            + "Bluetooth, and writes them to Apple Health on this iPhone."
+        String(localized: "Reads heart rate, HRV, SpO₂, sleep and skin temperature from your \(list(all.map(\.noun))) over Bluetooth, and writes them to Apple Health on this iPhone.")
     }
 
     /// Onboarding's permissions page: what Bluetooth is for.
     static var bluetoothPurpose: String {
-        "Finds and connects to your \(list(all.map(\.noun))). Without it, nothing can sync."
+        String(localized: "Finds and connects to your \(list(all.map(\.noun))). Without it, nothing can sync.")
     }
 }
 
@@ -300,7 +274,7 @@ enum DeviceCopy {
 enum ProfileDeviceCopy {
     /// Apple Health, connected.
     static func healthWriting(_ device: ActiveDeviceChoice) -> String {
-        "OpenCircuit is writing your \(device.noun)'s metrics into Apple Health."
+        String(localized: "OpenCircuit is writing your \(device.noun)'s metrics into Apple Health.")
     }
 
     /// Apple Health, not connected yet.
@@ -308,24 +282,20 @@ enum ProfileDeviceCopy {
 
     /// Sleep Focus: the Focus-off run syncs the chosen device (`SleepFocusSyncFilter`).
     static func sleepFocusNote(_ device: ActiveDeviceChoice) -> String {
-        "Add OpenCircuit to your Sleep Focus once, and turning that Focus off will trigger a \(device.noun) "
-            + "history sync alongside the existing automatic syncs."
+        String(localized: "Add OpenCircuit to your Sleep Focus once, and turning that Focus off will trigger a \(device.noun) history sync alongside the existing automatic syncs.")
     }
 
     /// Reminders' footer.
     static func remindersFooter(_ device: ActiveDeviceChoice) -> String {
-        let shared = "Quiet hours and backoff use the same settings as health alerts above."
+        let shared = String(localized: "Quiet hours and backoff use the same settings as health alerts above.")
         return device.remindersPauseNote.map { $0 + " " + shared } ?? shared
     }
 
     /// Data export: the export reads every device's stored rows (no device predicate in
     /// `LocalStore.samplesDescriptor`, `stepSamplesDescriptor` or `sleepSummaries`).
-    static let exportNote = "Export all stored wearable data (HR, SpO₂, sleep, steps) as CSV or JSON "
-        + "for your own analysis. Data stays on your device unless you share it."
+    static let exportNote = "Export all stored wearable data (HR, SpO₂, sleep, steps) as CSV or JSON for your own analysis. Data stays on your device unless you share it."
 
     /// The medical disclaimer under Health alerts (`UserProfileSettingsView.medicalDisclaimer`). Both
     /// devices' syncs run the alert pass (decision 37).
-    static let alertsDisclaimer = "Note: OpenCircuit is not a medical device. These reminders are based on your "
-        + "wearable's sensor data only and are not a diagnosis. If you feel unwell, consult a "
-        + "qualified medical professional."
+    static let alertsDisclaimer = String(localized: "Note: OpenCircuit is not a medical device. These reminders are based on your wearable's sensor data only and are not a diagnosis. If you feel unwell, consult a qualified medical professional.")
 }

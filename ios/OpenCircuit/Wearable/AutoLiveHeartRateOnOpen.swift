@@ -23,10 +23,10 @@ extension ActiveDeviceChoice {
 }
 
 enum AutoLiveHeartRateOnOpenCopy {
-    static let label = "Live heart rate when the app opens"
+    static let label = String(localized: "Live heart rate when the app opens")
     /// Each device's own Measure length (decision 81g, N3).
     static func footnote(for choice: ActiveDeviceChoice) -> String {
-        "Measures for \(Int(choice.liveHeartRateMeasureDuration)) seconds each time you open the app."
+        String(localized: "Measures for \(String(Int(choice.liveHeartRateMeasureDuration))) seconds each time you open the app.")
     }
 }
 

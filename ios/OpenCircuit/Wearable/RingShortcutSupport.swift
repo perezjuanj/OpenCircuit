@@ -85,8 +85,8 @@ struct ShortcutRingAlarmStore {
     /// still holds what Shortcuts set. nil when neither applies.
     func note(alarm: RingAlarm, oneShot: Date?) -> String? {
         var parts: [String] = []
-        if alarm.isEnabled, oneShot != nil { parts.append("Once") }
-        if record?.matches(alarm, oneShot: oneShot) == true { parts.append("Set by Shortcuts") }
+        if alarm.isEnabled, oneShot != nil { parts.append(String(localized: "Once")) }
+        if record?.matches(alarm, oneShot: oneShot) == true { parts.append(String(localized: "Set by Shortcuts")) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }

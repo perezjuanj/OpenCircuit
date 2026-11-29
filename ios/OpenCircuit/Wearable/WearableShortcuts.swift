@@ -223,12 +223,12 @@ struct WearableShortcuts {
     private func vibrateStrap(times: Int, device: ActiveDeviceChoice) async -> WearableShortcutResult {
         let name = device.displayName
         guard env.savedStrapID() != nil else { return Self.noStrap(name) }
-        if let why = keyProblem() { return .init(dialog: Self.sentence(why, name) + " It didn't vibrate.", outcome: "unreachable: \(why.label)") }
+        if let why = keyProblem() { return .init(dialog: Self.sentence(why, name) + String(localized: " It didn't vibrate."), outcome: "unreachable: \(why.label)") }
         let session: HelioSession
         switch await reachStrap() {
         case .ready(let ready): session = ready
         case .unreachable(let why):
-            return .init(dialog: Self.sentence(why, name) + " It didn't vibrate.", outcome: "unreachable: \(why.label)")
+            return .init(dialog: Self.sentence(why, name) + String(localized: " It didn't vibrate."), outcome: "unreachable: \(why.label)")
         }
         guard session.capabilities.contains(.vibration) else {
             return .init(dialog: "Your \(name) didn't report on this connection that it can buzz, so OpenCircuit sent nothing.",
@@ -304,12 +304,10 @@ struct WearableShortcuts {
     private func ringAlarmRefusal(_ name: String) -> WearableShortcutResult? {
         guard env.ringSaved() else { return Self.noDevice(name, outcome: "no saved ring") }
         guard let generation = env.ringGeneration(), generation != .unknown else {
-            return .init(dialog: "OpenCircuit doesn't know your \(name)'s model yet. Open the app with the ring "
-                         + "connected once, then try again.", outcome: "ring model unknown")
+            return .init(dialog: "OpenCircuit doesn't know your \(name)'s model yet. Open the app with the ring connected once, then try again.", outcome: "ring model unknown")
         }
         guard RingVibration.isSupported(generation) else {
-            return .init(dialog: "Your \(name) (\(generation.rawValue)) doesn't have a motor OpenCircuit can drive, so "
-                         + "it can't have a wake-up alarm. Only the RingConn Gen 3 has one.", outcome: "ring has no motor")
+            return .init(dialog: "Your \(name) (\(generation.rawValue)) doesn't have a motor OpenCircuit can drive, so it can't have a wake-up alarm. Only the RingConn Gen 3 has one.", outcome: "ring has no motor")
         }
         return nil
     }
@@ -339,12 +337,9 @@ struct WearableShortcuts {
                                                                oneShot: stored.oneShot)
         helioLog.notice("shortcuts: ring wake-up alarm \(when, privacy: .private) set")
         let backup = stored.alarm.backupNotification
-            ? "The backup notification is on."
-            : "The backup notification is off, so nothing else goes off if the buzz is missed. Turn it on in "
-                + "OpenCircuit: Profile ▸ Device Info ▸ Vibration & alarm."
-        return .init(dialog: "Set OpenCircuit's wake-up alarm for your \(name): \(when). The app buzzes the ring; nothing "
-                     + "is stored on the ring, so the buzz can be up to 15 minutes late, or missed if the ring isn't "
-                     + "connected then. " + backup, outcome: "set")
+            ? String(localized: "The backup notification is on.")
+            : String(localized: "The backup notification is off, so nothing else goes off if the buzz is missed. Turn it on in OpenCircuit: Profile ▸ Device Info ▸ Vibration & alarm.")
+        return .init(dialog: "Set OpenCircuit's wake-up alarm for your \(name): \(when). The app buzzes the ring; nothing is stored on the ring, so the buzz can be up to 15 minutes late, or missed if the ring isn't connected then. " + backup, outcome: "set")
     }
 
     /// Turns the ring's wake-up alarm off only while it still holds what Shortcuts last set (52c's rule).
@@ -352,8 +347,7 @@ struct WearableShortcuts {
         if let refusal = ringAlarmRefusal(name) { return refusal }
         let store = env.ringShortcutStore
         guard let record = store.record else {
-            return .init(dialog: "There's no wake-up alarm from Shortcuts for your \(name). An alarm you set in the app "
-                         + "is never touched.", outcome: "nothing to clear")
+            return .init(dialog: "There's no wake-up alarm from Shortcuts for your \(name). An alarm you set in the app is never touched.", outcome: "nothing to clear")
         }
         let controller = env.ringAlarm()
         let alarm = controller.alarm
@@ -362,8 +356,7 @@ struct WearableShortcuts {
             return .init(dialog: "The wake-up alarm Shortcuts set for your \(name) is already off.", outcome: "already off")
         }
         guard record.matches(alarm, oneShot: controller.oneShotOccurrence) else {
-            return .init(dialog: "The wake-up alarm for your \(name) was changed in OpenCircuit since Shortcuts set it, "
-                         + "so it was left as it is.", outcome: "changed in the app; left alone")
+            return .init(dialog: "The wake-up alarm for your \(name) was changed in OpenCircuit since Shortcuts set it, so it was left as it is.", outcome: "changed in the app; left alone")
         }
         controller.turnOff()
         return .init(dialog: "Turned off the wake-up alarm Shortcuts set for your \(name).", outcome: "cleared")
@@ -474,15 +467,15 @@ struct WearableShortcuts {
             if let outcome = env.applier.outcome(for: request.id) { return .done(outcome) }
             if env.store.pending?.id != request.id { return .superseded }
             guard session.isLinkConnected else {
-                return .kept(why: "The connection to your \(name) dropped before it confirmed.", label: "link dropped")
+                return .kept(why: String(localized: "The connection to your \(name) dropped before it confirmed."), label: "link dropped")
             }
             if !env.applier.isWriting(request.id) {
                 switch env.applier.applyPending(on: session) {
                 case .clockNotSet:
-                    return .kept(why: "Your \(name) didn't confirm its clock on this connection, so its alarms can't be changed now.",
+                    return .kept(why: String(localized: "Your \(name) didn't confirm its clock on this connection, so its alarms can't be changed now."),
                                  label: "clock not set")
                 case .alarmsUnavailable:
-                    return .kept(why: "Your \(name)'s alarms couldn't be read on this connection.", label: "alarms unavailable")
+                    return .kept(why: String(localized: "Your \(name)'s alarms couldn't be read on this connection."), label: "alarms unavailable")
                 case .finished, .nothingPending:
                     continue   // the outcome (or the newer request) is checked at the top
                 case .writing, .reading, .busy:
@@ -490,10 +483,10 @@ struct WearableShortcuts {
                 }
             }
             if env.isCancelled() {
-                return .kept(why: "iOS ended the action before your \(name) confirmed.", label: "cancelled")
+                return .kept(why: String(localized: "iOS ended the action before your \(name) confirmed."), label: "cancelled")
             }
             if env.now() >= deadline {
-                return .kept(why: "Your \(name) didn't confirm in time.", label: "write timed out")
+                return .kept(why: String(localized: "Your \(name) didn't confirm in time."), label: "write timed out")
             }
             await env.pause()
         }
@@ -577,16 +570,16 @@ struct WearableShortcuts {
 
     static func sentence(_ why: Unreachable, _ name: String) -> String {
         switch why {
-        case .timedOut: return "Couldn't reach your \(name) within \(Int(reachTimeout)) seconds; it may be out of range."
-        case .notConnecting: return "Couldn't start a connection to your \(name)."
-        case .busy: return "Your \(name) looks busy with another phone or app."
-        case .keyNeeded: return "Your \(name) needs its key saved in OpenCircuit."
-        case .keyRejected: return "Your \(name) rejected its key. Replace it in OpenCircuit."
-        case .unsupported: return "Your \(name) doesn't offer what OpenCircuit needs over Bluetooth."
-        case .cancelled: return "iOS ended the action before your \(name) answered."
-        case .syncing: return "Your \(name) stayed busy syncing for \(Int(reachTimeout)) seconds; try again in a minute."
+        case .timedOut: return String(localized: "Couldn't reach your \(name) within \(String(Int(reachTimeout))) seconds; it may be out of range.")
+        case .notConnecting: return String(localized: "Couldn't start a connection to your \(name).")
+        case .busy: return String(localized: "Your \(name) looks busy with another phone or app.")
+        case .keyNeeded: return String(localized: "Your \(name) needs its key saved in OpenCircuit.")
+        case .keyRejected: return String(localized: "Your \(name) rejected its key. Replace it in OpenCircuit.")
+        case .unsupported: return String(localized: "Your \(name) doesn't offer what OpenCircuit needs over Bluetooth.")
+        case .cancelled: return String(localized: "iOS ended the action before your \(name) answered.")
+        case .syncing: return String(localized: "Your \(name) stayed busy syncing for \(String(Int(reachTimeout))) seconds; try again in a minute.")
         case .modelUnknown:
-            return "Your \(name) hasn't said which model it is yet. Open OpenCircuit with the ring connected once, then try again."
+            return String(localized: "Your \(name) hasn't said which model it is yet. Open OpenCircuit with the ring connected once, then try again.")
         }
     }
 
@@ -615,8 +608,8 @@ struct WearableShortcuts {
     }
 
     static func cancelled(_ name: String, ran: Int, of times: Int) -> WearableShortcutResult {
-        .init(dialog: ran == 0 ? "iOS ended the action before your \(name) vibrated."
-                               : "Vibrated your \(name) \(ran) of \(times) times; iOS ended the action before the rest.",
+        .init(dialog: ran == 0 ? String(localized: "iOS ended the action before your \(name) vibrated.")
+                               : String(localized: "Vibrated your \(name) \(String(ran)) of \(String(times)) times; iOS ended the action before the rest."),
               outcome: "cancelled after \(ran) of \(times)")
     }
 
@@ -632,15 +625,15 @@ struct WearableShortcuts {
     }
 
     static func vibrated(_ name: String, _ times: Int) -> WearableShortcutResult {
-        .init(dialog: times == 1 ? "Vibrated your \(name)." : "Vibrated your \(name) \(times) times.", outcome: "vibrated \(times)")
+        .init(dialog: times == 1 ? String(localized: "Vibrated your \(name).") : String(localized: "Vibrated your \(name) \(String(times)) times."), outcome: "vibrated \(times)")
     }
 
     static func ringBlocked(_ block: RingAlarmBlock?, name: String) -> String {
         switch block {
-        case .ringOnCharger: return "Your \(name) is in its charging case, so it didn't vibrate."
-        case .ringUnsupported: return "Your \(name) doesn't have a motor OpenCircuit can drive."
-        case .linkNotReady: return "Your \(name) isn't connected right now, so it didn't vibrate."
-        case .ringBusy, .none: return "Your \(name) is busy syncing, so it didn't vibrate. Try again in a minute."
+        case .ringOnCharger: return String(localized: "Your \(name) is in its charging case, so it didn't vibrate.")
+        case .ringUnsupported: return String(localized: "Your \(name) doesn't have a motor OpenCircuit can drive.")
+        case .linkNotReady: return String(localized: "Your \(name) isn't connected right now, so it didn't vibrate.")
+        case .ringBusy, .none: return String(localized: "Your \(name) is busy syncing, so it didn't vibrate. Try again in a minute.")
         }
     }
 
