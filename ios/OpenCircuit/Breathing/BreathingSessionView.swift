@@ -175,7 +175,7 @@ struct BreathingSessionView: View {
         if hasDevice {
             OCCard {
                 OCSectionHeader(String(localized: "Heart rate"), systemImage: "heart.fill", tint: Theme.hr)
-                LiveVitalReadout(value: hrState.latestFrame, unit: String(localized: "bpm"), tint: Theme.hr,
+                LiveVitalReadout(value: hrState.latestFrame, unit: .beatsPerMinute, tint: Theme.hr,
                                  pulses: false, sessionRange: LiveSessionRange(), compact: true)
             }
         } else {

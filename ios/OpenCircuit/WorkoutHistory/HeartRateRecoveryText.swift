@@ -23,8 +23,9 @@ enum HeartRateRecoveryText {
 
     /// The summary's line: "Heart rate recovery: 1 min -N bpm, 2 min -M bpm".
     static func headline(_ outcome: HeartRateRecovery.Outcome) -> String {
-        let values = values(outcome)
-        return String(localized: "Heart rate recovery: ") + (values == "Not measured" ? String(localized: "not measured") : values)
+        // Decided on the outcome, not on the (localized) words of `values` (#397).
+        let neither = outcome.oneMinute.drop == nil && outcome.twoMinutes.drop == nil
+        return String(localized: "Heart rate recovery: ") + (neither ? String(localized: "not measured") : values(outcome))
     }
 
     /// A drop is how far heart rate fell from the peak: "-N bpm". One that rose says "+N bpm".

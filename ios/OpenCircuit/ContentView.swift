@@ -668,12 +668,12 @@ struct ContentView: View {
             // Measure card in the metric detail, one tap away.
             LiveMeasureStrip(title: isHR ? String(localized: "Live heart rate") : String(localized: "Live SpO₂"),
                              value: (isHR ? session.liveHR : session.liveSpO2).flatMap { $0 > 0 ? $0 : nil },
-                             unit: isHR ? String(localized: "bpm") : "%", tint: isHR ? Theme.hr : Theme.spo2,
+                             unit: isHR ? .beatsPerMinute : .percent, tint: isHR ? Theme.hr : Theme.spo2,
                              pulses: isHR, sessionRange: liveRange, buffer: liveBuffer)
             .modifier(OpensMeasureDetail { path.append(.metric((isHR ? MeasuredVital.heartRate : .spo2).detailMetric)) })
         } else if let strapLive, strapLive.measuring {
             // The strap's measurement on the same card (decision 30); heart rate only, no SpO₂.
-            LiveMeasureStrip(title: String(localized: "Live heart rate"), value: strapLive.liveHR, unit: String(localized: "bpm"), tint: Theme.hr,
+            LiveMeasureStrip(title: String(localized: "Live heart rate"), value: strapLive.liveHR, unit: .beatsPerMinute, tint: Theme.hr,
                              pulses: true, sessionRange: liveRange, buffer: liveBuffer)
             .modifier(OpensMeasureDetail { path.append(.metric(MeasuredVital.heartRate.detailMetric)) })
         }

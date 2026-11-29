@@ -79,12 +79,20 @@ struct HelioConnectionCard: View {
                     .buttonStyle(.bordered)
                     .disabled(session?.syncing == true)
             }
-            if let text = session?.syncStatus, session?.lastSyncAt != nil, text != "Synced", text != "Up to date" {
+            if let text = Self.extraStatusLine(status: session?.syncStatus, routine: session?.syncStatusIsRoutine == true,
+                                               lastSyncAt: session?.lastSyncAt) {
                 Text(text).font(.caption2).foregroundStyle(.secondary)
             }
         default:
             EmptyView()
         }
+    }
+
+    /// The second status line under "Synced <time>": only a status that says more than the routine
+    /// "Synced" / "Up to date". Decided on the session's state, never on the (localized) words (#397).
+    static func extraStatusLine(status: String?, routine: Bool, lastSyncAt: Date?) -> String? {
+        guard let status, lastSyncAt != nil, !routine else { return nil }
+        return status
     }
 
     /// Keyless heart rate only (decision 7, Tier 0): what the strap pushes without a key, shown as a

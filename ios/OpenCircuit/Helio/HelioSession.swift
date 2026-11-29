@@ -329,7 +329,10 @@ final class HelioSession: WearableSession {
     /// Standard heart-rate notifications arrived without auth (Tier 0) on this connection.
     private(set) var tierZeroHeartRateSeen = false
     private(set) var steps: Int?
-    private(set) var syncStatus: String?
+    private(set) var syncStatus: String? { didSet { syncStatusIsRoutine = false } }
+    /// The status is a plain "Synced"/"Up to date" (#397: the card decides on this, not on the words,
+    /// which a translation changes). Any other status assignment clears it.
+    private(set) var syncStatusIsRoutine = false
     private(set) var lastSyncAt: Date?
     private(set) var lastSyncResult: HelioSyncResult?
     private(set) var services: ZeppServicesList?
@@ -1342,6 +1345,7 @@ final class HelioSession: WearableSession {
         if !interrupted { lastSyncAt = now }
         if phase == .syncing { phase = .ready }
         syncStatus = Self.status(for: result)
+        syncStatusIsRoutine = Self.isRoutine(result)
         helioLog.notice("helio: sync finished: \(result.roundsStored, privacy: .public) stored, \(result.roundsFailed, privacy: .public) failed, \(result.typesEmpty, privacy: .public) empty, \(result.nights.count, privacy: .public) night(s)\(interrupted ? ", interrupted" : "", privacy: .public)")
         if isLinkConnected, services?.contains(ZeppEndpoint.battery) == true {
             send(ZeppEndpoint.battery, ZeppBatteryStatus.request)
@@ -1369,6 +1373,9 @@ final class HelioSession: WearableSession {
         if settings.allDaySpO2 == false { out.append(String(localized: "All-day SpO₂ is off, so automatic SpO₂ readings will be empty.")) }
         return out
     }
+
+    /// A finished sync with nothing to report beyond "Synced" / "Up to date".
+    static func isRoutine(_ result: HelioSyncResult) -> Bool { !result.interrupted && result.roundsFailed == 0 }
 
     static func status(for result: HelioSyncResult) -> String {
         if result.interrupted { return String(localized: "Sync interrupted: what arrived is saved, the rest stays on the strap") }

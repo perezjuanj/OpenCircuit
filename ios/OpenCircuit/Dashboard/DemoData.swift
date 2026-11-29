@@ -433,7 +433,7 @@ private struct DemoLiveCard: View {
 
     var body: some View {
         ScrollView {
-            LiveMeasureStrip(title: "Live heart rate", value: Int(buffer.latest), unit: "bpm", tint: Theme.hr,
+            LiveMeasureStrip(title: "Live heart rate", value: Int(buffer.latest), unit: .beatsPerMinute, tint: Theme.hr,
                              pulses: true,
                              sessionRange: buffer.points.reduce(into: LiveSessionRange()) { $0.include($1.value) },
                              buffer: buffer)

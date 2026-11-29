@@ -108,7 +108,7 @@ struct VitalMeasureCard: View {
                                 tint: vital == .heartRate ? Theme.hr : Theme.spo2)
                 readingRow(state)
                 if state.streaming {
-                    LiveVitalReadout(value: state.latestFrame, unit: vital == .heartRate ? String(localized: "bpm") : "%",
+                    LiveVitalReadout(value: state.latestFrame, unit: vital == .heartRate ? .beatsPerMinute : .percent,
                                      tint: vital == .heartRate ? Theme.hr : Theme.spo2,
                                      pulses: vital == .heartRate, sessionRange: source.range)
                     LiveVitalsChart(buffer: source.buffer,
