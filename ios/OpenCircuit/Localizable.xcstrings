@@ -412,7 +412,20 @@
       }
     },
     " It didn't vibrate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Es gab keine Vibration."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " No vibró."
+          }
+        }
+      }
     },
     " It put a headache morning above an ordinary one %@ of the time, where a coin toss is 50%%." : {
       "localizations" : {
@@ -432,10 +445,22 @@
     },
     " It vibrated %@ of %@ times first." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Zuvor gab es %1$@ von %2$@ Vibrationen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : " It vibrated %1$@ of %2$@ times first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Antes vibró %1$@ de %2$@ veces."
           }
         }
       }
@@ -890,7 +915,20 @@
       }
     },
     ", %@ steps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", %@ Schritte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", %@ pasos"
+          }
+        }
+      }
     },
     ", %@ to %@ so far" : {
       "localizations" : {
@@ -2463,7 +2501,20 @@
       }
     },
     "%@ steps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Schritte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pasos"
+          }
+        }
+      }
     },
     "%@ still too recent — the day after them isn't over yet." : {
       "localizations" : {
@@ -2746,7 +2797,21 @@
       }
     },
     "%@, every day" : {
-      "comment" : "Wake alarm: time, then how often"
+      "comment" : "Wake alarm: time, then how often",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, jeden Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, todos los días"
+          }
+        }
+      }
     },
     "%@, no data" : {
       "localizations" : {
@@ -2788,10 +2853,38 @@
       }
     },
     "%@, on weekdays" : {
-      "comment" : "Wake alarm: time, then how often"
+      "comment" : "Wake alarm: time, then how often",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, an Wochentagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, entre semana"
+          }
+        }
+      }
     },
     "%@, on weekends" : {
-      "comment" : "Wake alarm: time, then how often"
+      "comment" : "Wake alarm: time, then how often",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, am Wochenende"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, los fines de semana"
+          }
+        }
+      }
     },
     "%@, once" : {
       "comment" : "Wake alarm: time, then how often",
@@ -3928,7 +4021,20 @@
       }
     },
     "%lld steps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Schritte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pasos"
+          }
+        }
+      }
     },
     "%lld times buzzed" : {
       "comment" : "Ring alarm result; English one: 'once', other: '%lld times'",
@@ -4236,7 +4342,20 @@
       }
     },
     "+%@ steps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ Schritte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@ pasos"
+          }
+        }
+      }
     },
     "~%@ left" : {
       "localizations" : {
@@ -4647,7 +4766,20 @@
       }
     },
     "A different %@ is connected now, so the request was dropped. Run it again to set it on this one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt ist ein anderes Gerät (%@) verbunden, daher wurde die Anfrage verworfen. Führe sie erneut aus, um sie auf diesem Gerät einzurichten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora hay otro %@ conectado, así que se descartó la solicitud. Vuelve a ejecutarla para configurarla en este."
+          }
+        }
+      }
     },
     "A few more nights of overnight wear before anything is scored." : {
       "localizations" : {
@@ -4730,7 +4862,20 @@
       }
     },
     "A newer wake alarm request replaced this one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neuere Weckalarm-Anfrage hat diese ersetzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una solicitud más reciente de alarma para despertar reemplazó a esta."
+          }
+        }
+      }
     },
     "a relative index on your own scale (0–100) — not a probability" : {
       "localizations" : {
@@ -5238,10 +5383,36 @@
       }
     },
     "Add Clear Wake Alarm on Wearable." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge „Weckalarm auf Wearable löschen“ hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega Borrar alarma para despertar del dispositivo."
+          }
+        }
+      }
     },
     "Add Get All Alarms from the Clock app, then Repeat with Each." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge „Alle Wecker abrufen“ aus der Uhr-App hinzu, dann „Mit jedem wiederholen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega Obtener todas las alarmas de la app Reloj y luego Repetir con cada uno."
+          }
+        }
+      }
     },
     "Add Nap" : {
       "localizations" : {
@@ -5308,7 +5479,20 @@
       }
     },
     "Add Set Wake Alarm on Wearable. Set Time to the matched alarm's time, and Repeat to Once." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge „Weckalarm auf Wearable stellen“ hinzu. Setze „Uhrzeit“ auf die Uhrzeit des gefundenen Weckers und „Wiederholen“ auf „Einmal“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega Fijar alarma para despertar en dispositivo. Pon Hora en la hora de la alarma encontrada y Repetir en Una vez."
+          }
+        }
+      }
     },
     "Add the key" : {
       "localizations" : {
@@ -5634,7 +5818,20 @@
       }
     },
     "Alarms" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarmas"
+          }
+        }
+      }
     },
     "Alarms aren't available on this connection." : {
       "localizations" : {
@@ -6457,7 +6654,20 @@
       }
     },
     "Apple: Set up a personal automation" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple: Persönliche Automation einrichten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple: Configurar una automatización personal"
+          }
+        }
+      }
     },
     "are trademarks of their respective owners" : {
       "localizations" : {
@@ -7125,7 +7335,20 @@
       }
     },
     "Backup alert" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersatzalarm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerta de respaldo"
+          }
+        }
+      }
     },
     "Based on %lld-day average from %@." : {
       "localizations" : {
@@ -7262,7 +7485,20 @@
       }
     },
     "Bedtime" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafenszeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de dormir"
+          }
+        }
+      }
     },
     "Bedtime can’t be earlier than %@." : {
       "localizations" : {
@@ -7393,7 +7629,20 @@
       }
     },
     "Bike Ride" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radfahrt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseo en bici"
+          }
+        }
+      }
     },
     "blood oxygen" : {
       "localizations" : {
@@ -8150,10 +8399,36 @@
       }
     },
     "Cancel" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
     },
     "Cancelled the wake alarm that was waiting to be set on your %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weckalarm, der noch auf deinem %@ eingerichtet werden sollte, wurde abgebrochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se canceló la alarma para despertar que estaba pendiente de configurarse en tu %@."
+          }
+        }
+      }
     },
     "Capture duration" : {
       "localizations" : {
@@ -8466,7 +8741,20 @@
       }
     },
     "Choose Alarm, then When Alarm is Stopped, and Run Immediately." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle „Wecker“, dann „Wenn Wecker gestoppt wird“ und „Sofort ausführen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Alarma, luego Cuando se detiene la alarma, y Ejecutar inmediatamente."
+          }
+        }
+      }
     },
     "Choose folder…" : {
       "localizations" : {
@@ -8485,7 +8773,20 @@
       }
     },
     "Choose Message and pick the sender, for example a family member." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle „Nachricht“ und den Absender, zum Beispiel ein Familienmitglied."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Mensaje y selecciona el remitente, por ejemplo, un familiar."
+          }
+        }
+      }
     },
     "Choose OpenCircuit, leave “Sync when this Focus ends” on, then tap Add." : {
       "localizations" : {
@@ -8504,10 +8805,36 @@
       }
     },
     "Choose Run Immediately, then tap Next." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle „Sofort ausführen“ und tippe dann auf „Weiter“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Ejecutar inmediatamente y luego toca Siguiente."
+          }
+        }
+      }
     },
     "Choose Sleep, then Bedtime Begins (or Wind Down), and Run Immediately." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle „Schlaf“, dann „Schlafenszeit beginnt“ (oder „Ruhephase“) und „Sofort ausführen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige Sueño, luego Comienza la hora de dormir (o Relajación), y Ejecutar inmediatamente."
+          }
+        }
+      }
     },
     "clear" : {
       "localizations" : {
@@ -8542,10 +8869,36 @@
       }
     },
     "Clear Wake Alarm on Wearable" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm auf Wearable löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar alarma para despertar del dispositivo"
+          }
+        }
+      }
     },
     "Clock" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reloj"
+          }
+        }
+      }
     },
     "Close" : {
       "localizations" : {
@@ -9016,10 +9369,22 @@
     },
     "Couldn't reach your %@ within %@ seconds; it may be out of range." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %1$@ war innerhalb von %2$@ Sekunden nicht erreichbar, möglicherweise außer Reichweite."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Couldn't reach your %1$@ within %2$@ seconds; it may be out of range."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo contactar a tu %1$@ en %2$@ segundos; puede que esté fuera de alcance."
           }
         }
       }
@@ -9124,7 +9489,20 @@
       }
     },
     "Couldn't start a connection to your %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es konnte keine Verbindung zu deinem %@ gestartet werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar una conexión con tu %@."
+          }
+        }
+      }
     },
     "Couldn't write diagnostics: %@" : {
 
@@ -9616,7 +9994,20 @@
       }
     },
     "Day" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día"
+          }
+        }
+      }
     },
     "day streak" : {
       "localizations" : {
@@ -10035,7 +10426,20 @@
       }
     },
     "Device Info" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräteinfo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información del dispositivo"
+          }
+        }
+      }
     },
     "DEVICE INFO" : {
       "localizations" : {
@@ -10198,7 +10602,20 @@
       }
     },
     "Dismiss" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        }
+      }
     },
     "Distance" : {
       "localizations" : {
@@ -10409,7 +10826,20 @@
       }
     },
     "Done" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
     },
     "Done — %@" : {
       "localizations" : {
@@ -10869,7 +11299,20 @@
       }
     },
     "Email" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo electrónico"
+          }
+        }
+      }
     },
     "Enabled" : {
       "localizations" : {
@@ -11258,7 +11701,20 @@
       }
     },
     "Every %@ min" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %@ min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada %@ min"
+          }
+        }
+      }
     },
     "Every day" : {
       "localizations" : {
@@ -11277,7 +11733,20 @@
       }
     },
     "Every Day" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los días"
+          }
+        }
+      }
     },
     "Every day. Tap days to limit it to some of them." : {
       "localizations" : {
@@ -11328,7 +11797,20 @@
       }
     },
     "Example automation" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiel-Automation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatización de ejemplo"
+          }
+        }
+      }
     },
     "Excellent" : {
       "localizations" : {
@@ -11526,7 +12008,20 @@
       }
     },
     "Export Format" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportformat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de exportación"
+          }
+        }
+      }
     },
     "Export health data" : {
       "localizations" : {
@@ -11561,33 +12056,96 @@
       }
     },
     "Export Scope" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportumfang"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcance de la exportación"
+          }
+        }
+      }
     },
     "Export Wearable Data" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wearable-Daten exportieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar datos del dispositivo"
+          }
+        }
+      }
     },
     "Exported %@ as %@, saved to %@ and marked as exported." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ als %2$@ exportiert, in %3$@ gespeichert und als exportiert markiert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Exported %1$@ as %2$@, saved to %3$@ and marked as exported."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo %2$@ contiene %1$@; se guardó en %3$@ y las noches se marcaron como exportadas."
           }
         }
       }
     },
     "Exported %@ as %@. They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ als %2$@ exportiert. Sie bleiben als noch nicht exportiert markiert — wähle in OpenCircuit einen Exportordner, wenn sie markiert werden sollen, sobald die Datei gespeichert ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Exported %1$@ as %2$@. They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo %2$@ contiene %1$@. Las noches siguen marcadas como aún no exportadas — elige una carpeta de exportación en OpenCircuit si quieres que se marquen una vez guardado el archivo."
+          }
         }
       }
     },
     "Exported %@. It contains no sleep sessions for that range." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ exportiert. Die Datei enthält keine Schlafphasen für diesen Zeitraum."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se exportó %@. No contiene sesiones de sueño en ese rango."
+          }
+        }
+      }
     },
     "Exports are written into this folder. If it ever becomes unavailable, OpenCircuit falls back to the share sheet instead of failing." : {
       "localizations" : {
@@ -11638,7 +12196,20 @@
       }
     },
     "Exports your stored wearable data as a CSV or JSON file. Nothing leaves your device unless the shortcut you build sends it somewhere. “New sleep sessions” marks nights as exported only when OpenCircuit saves the file into an export folder you picked in the app — it cannot tell whether a later Shortcuts action succeeded." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportiert die gespeicherten Daten deines Wearables als CSV- oder JSON-Datei. Nichts verlässt dein Gerät, außer der Kurzbefehl, den du erstellst, sendet es irgendwohin. „Neue Schlafsitzungen“ markiert Nächte nur dann als exportiert, wenn OpenCircuit die Datei in einem Exportordner speichert, den du in der App gewählt hast — es kann nicht erkennen, ob eine spätere Aktion in Kurzbefehle erfolgreich war."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta los datos guardados de tu dispositivo como archivo CSV o JSON. Nada sale de tu dispositivo a menos que el atajo que crees lo envíe a algún lugar. “Nuevas sesiones de sueño” marca las noches como exportadas solo cuando OpenCircuit guarda el archivo en una carpeta de exportación que elegiste en la app — no puede saber si una acción posterior de Atajos tuvo éxito."
+          }
+        }
+      }
     },
     "Faded blocks are time you entered when editing this night, not something the device measured." : {
       "localizations" : {
@@ -12767,7 +13338,20 @@
       }
     },
     "Headache Severity" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stärke der Kopfschmerzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensidad del dolor de cabeza"
+          }
+        }
+      }
     },
     "Headache signals" : {
       "localizations" : {
@@ -13205,7 +13789,20 @@
       }
     },
     "Helio Strap: the wake alarm is stored on the strap, which vibrates by itself at that time, even with your phone away." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helio Strap: Der Weckalarm wird auf dem Armband gespeichert, das zu dieser Zeit von selbst vibriert, auch wenn dein Handy nicht in der Nähe ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helio Strap: la alarma para despertar se guarda en la banda, que vibra sola a esa hora, incluso sin tu teléfono cerca."
+          }
+        }
+      }
     },
     "High" : {
       "localizations" : {
@@ -13304,7 +13901,20 @@
       }
     },
     "Hike" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wanderung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senderismo"
+          }
+        }
+      }
     },
     "Hiking" : {
       "localizations" : {
@@ -13627,7 +14237,20 @@
       }
     },
     "How many buzzes in a row, 1 to 5." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie viele Vibrationen hintereinander, 1 bis 5."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuántas vibraciones seguidas, de 1 a 5."
+          }
+        }
+      }
     },
     "How often the strap measures your heart rate. Heart rate, resting heart rate and HRV history come from these readings. More frequent readings use more battery; Smart lets the strap decide." : {
       "localizations" : {
@@ -14260,31 +14883,148 @@
       }
     },
     "Indoor Cycling" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Radfahren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo en interiores"
+          }
+        }
+      }
     },
     "Indoor Ride" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radfahrt drinnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici en interiores"
+          }
+        }
+      }
     },
     "Indoor Rowing" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Rudern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remo en interiores"
+          }
+        }
+      }
     },
     "Indoor Run" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lauf drinnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera en interiores"
+          }
+        }
+      }
     },
     "Indoor Running" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr en interiores"
+          }
+        }
+      }
     },
     "Indoor Walk" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaziergang drinnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata en interiores"
+          }
+        }
+      }
     },
     "Indoor Walking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Gehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar en interiores"
+          }
+        }
+      }
     },
     "Inside the repeat, add Filter Alarms by Label, matching the name of your iPhone alarm." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge in der Wiederholung „Wecker filtern“ nach „Etikett“ hinzu, passend zum Namen deines iPhone-Weckers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro de la repetición, agrega Filtrar alarmas por Etiqueta, que coincida con el nombre de tu alarma del iPhone."
+          }
+        }
+      }
     },
     "Interrupted workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterbrochenes Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento interrumpido"
+          }
+        }
+      }
     },
     "Interrupted Workout" : {
       "localizations" : {
@@ -14319,13 +15059,52 @@
       }
     },
     "iOS ended the action before your %@ answered." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS hat die Aktion beendet, bevor dein %@ geantwortet hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS terminó la acción antes de que tu %@ respondiera."
+          }
+        }
+      }
     },
     "iOS ended the action before your %@ confirmed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS hat die Aktion beendet, bevor dein %@ bestätigt hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS terminó la acción antes de que tu %@ confirmara."
+          }
+        }
+      }
     },
     "iOS ended the action before your %@ vibrated." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS hat die Aktion beendet, bevor dein %@ vibriert hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS terminó la acción antes de que tu %@ vibrara."
+          }
+        }
+      }
     },
     "iOS is limiting background activity. Turn on Settings ▸ General ▸ Background App Refresh so the ring can sync while the app is closed." : {
       "localizations" : {
@@ -15521,7 +16300,20 @@
       }
     },
     "Log a headache for %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzen für %@ erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar un dolor de cabeza para %@"
+          }
+        }
+      }
     },
     "Log at least 2 periods to see cycle predictions." : {
       "localizations" : {
@@ -15652,7 +16444,20 @@
       }
     },
     "Log Yesterday’s Headache" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzen von gestern erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar el dolor de cabeza de ayer"
+          }
+        }
+      }
     },
     "Logged a %@ at %@." : {
       "localizations" : {
@@ -15678,10 +16483,22 @@
     },
     "Logged a %@ for %@. Open OpenCircuit if you'd like to correct the time." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst: %1$@ für %2$@. Öffne OpenCircuit, wenn du die Uhrzeit korrigieren möchtest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Logged a %1$@ for %2$@. Open OpenCircuit if you'd like to correct the time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado: %1$@, con fecha %2$@. Abre OpenCircuit si quieres corregir la hora."
           }
         }
       }
@@ -15946,10 +16763,36 @@
       }
     },
     "Makes the wearable you use with OpenCircuit vibrate. Use it in an automation, for example when you get a message from someone." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lässt das Wearable vibrieren, das du mit OpenCircuit verwendest. Nutze es in einer Automation, zum Beispiel, wenn du eine Nachricht von jemandem bekommst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace vibrar el dispositivo que usas con OpenCircuit. Úsalo en una automatización, por ejemplo, cuando recibas un mensaje de alguien."
+          }
+        }
+      }
     },
     "Makes your wearable vibrate, 1 to 5 times in a row." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lässt dein Wearable 1- bis 5-mal hintereinander vibrieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace vibrar tu dispositivo de 1 a 5 veces seguidas."
+          }
+        }
+      }
     },
     "Male" : {
       "localizations" : {
@@ -17283,7 +18126,20 @@
       }
     },
     "New sleep sessions" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Schlafsitzungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevas sesiones de sueño"
+          }
+        }
+      }
     },
     "Next alarm %@." : {
       "localizations" : {
@@ -17961,7 +18817,20 @@
       }
     },
     "No new sleep sessions since the last export. Choose “Recent days” if you want a file every time." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit dem letzten Export gibt es keine neuen Schlafsitzungen. Wähle „Letzte Tage“, wenn du jedes Mal eine Datei möchtest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nuevas sesiones de sueño desde la última exportación. Elige “Días recientes” si quieres un archivo cada vez."
+          }
+        }
+      }
     },
     "No night yet" : {
       "localizations" : {
@@ -19129,16 +19998,41 @@
     },
     "Not set: %@ passed before your %@ could be reached." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht eingerichtet: %1$@ ist verstrichen, bevor dein %2$@ erreicht werden konnte."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Not set: %1$@ passed before your %2$@ could be reached."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se configuró: %1$@ pasó antes de que se pudiera contactar a tu %2$@."
+          }
         }
       }
     },
     "Not set: your %@ already has 10 alarms. Delete one on its Alarms screen in OpenCircuit, then run this again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht eingerichtet: Dein %@ hat bereits 10 Alarme. Lösche einen im Bildschirm „Alarme“ in OpenCircuit und führe das dann erneut aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se configuró: tu %@ ya tiene 10 alarmas. Elimina una en su pantalla Alarmas en OpenCircuit y vuelve a ejecutar esto."
+          }
+        }
+      }
     },
     "Not supported" : {
       "localizations" : {
@@ -19944,10 +20838,36 @@
       }
     },
     "Open Shortcuts and tap Automation, then New Automation." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Kurzbefehle und tippe auf „Automation“, dann auf „Neue Automation“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Atajos y toca Automatización, luego Nueva automatización."
+          }
+        }
+      }
     },
     "Open Shortcuts, tap Automation, then New Automation." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Kurzbefehle, tippe auf „Automation“ und dann auf „Neue Automation“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Atajos, toca Automatización y luego Nueva automatización."
+          }
+        }
+      }
     },
     "Open the app" : {
       "localizations" : {
@@ -20030,7 +20950,20 @@
       }
     },
     "OpenCircuit adds three actions to the Shortcuts app. Build them into a personal automation and your wearable reacts without you opening OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit fügt der App Kurzbefehle drei Aktionen hinzu. Baue sie in eine persönliche Automation ein, und dein Wearable reagiert, ohne dass du OpenCircuit öffnest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit agrega tres acciones a la app Atajos. Inclúyelas en una automatización personal y tu dispositivo reaccionará sin que abras OpenCircuit."
+          }
+        }
+      }
     },
     "OpenCircuit can no longer write to Apple Health. Re-enable it in Settings ▸ Health ▸ Data Access & Devices." : {
       "localizations" : {
@@ -20087,16 +21020,68 @@
       }
     },
     "OpenCircuit couldn’t assemble the export file." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit konnte die Exportdatei nicht erstellen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit no pudo generar el archivo de exportación."
+          }
+        }
+      }
     },
     "OpenCircuit couldn’t open your data just now — if your iPhone restarted recently, unlock it and try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit konnte deine Daten gerade nicht öffnen — wenn dein iPhone vor Kurzem neu gestartet wurde, entsperre es und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit no pudo abrir tus datos en este momento — si tu iPhone se reinició hace poco, desbloquéalo e inténtalo de nuevo."
+          }
+        }
+      }
     },
     "OpenCircuit couldn’t open your log just now — if your iPhone restarted recently, unlock it and try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit konnte dein Protokoll gerade nicht öffnen — wenn dein iPhone vor Kurzem neu gestartet wurde, entsperre es und versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit no pudo abrir tu registro en este momento — si tu iPhone se reinició hace poco, desbloquéalo e inténtalo de nuevo."
+          }
+        }
+      }
     },
     "OpenCircuit doesn't know your %@'s model yet. Open the app with the ring connected once, then try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit kennt das Modell deines %@ noch nicht. Öffne die App einmal, während der Ring verbunden ist, und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit aún no sabe el modelo de tu %@. Abre la app una vez con el anillo conectado y vuelve a intentarlo."
+          }
+        }
+      }
     },
     "OpenCircuit hasn't synced your device in a while. Open the app to refresh, and check Settings ▸ General ▸ Background App Refresh." : {
       "localizations" : {
@@ -20441,7 +21426,20 @@
       }
     },
     "Opens OpenCircuit and starts recording a workout of the type you choose with your ring or strap. If the wearable is still connecting or syncing, the workout starts as soon as it's ready. If a workout is already recording, it opens that one instead." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet OpenCircuit und startet die Aufzeichnung eines Trainings der gewählten Art mit deinem Ring oder Armband. Wenn das Wearable noch verbindet oder synchronisiert, beginnt das Training, sobald es bereit ist. Wenn bereits ein Training aufgezeichnet wird, wird stattdessen dieses geöffnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre OpenCircuit y empieza a registrar un entrenamiento del tipo que elijas con tu anillo o banda. Si el dispositivo aún se está conectando o sincronizando, el entrenamiento empieza en cuanto esté listo. Si ya se está registrando un entrenamiento, abre ese en su lugar."
+          }
+        }
+      }
     },
     "Opens OpenCircuit's page in the iOS Settings app" : {
       "localizations" : {
@@ -20572,7 +21570,20 @@
       }
     },
     "Optional. Leave this empty to log the headache without rating it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Lass das Feld leer, um die Kopfschmerzen ohne Bewertung zu erfassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Déjalo vacío para registrar el dolor de cabeza sin calificarlo."
+          }
+        }
+      }
     },
     "Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next %@." : {
       "localizations" : {
@@ -20626,22 +21637,100 @@
       }
     },
     "Outdoor Cycling" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radfahren im Freien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo al aire libre"
+          }
+        }
+      }
     },
     "Outdoor Ride" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radfahrt im Freien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bici al aire libre"
+          }
+        }
+      }
     },
     "Outdoor Run" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lauf im Freien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera al aire libre"
+          }
+        }
+      }
     },
     "Outdoor Running" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufen im Freien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr al aire libre"
+          }
+        }
+      }
     },
     "Outdoor Walk" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spaziergang im Freien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata al aire libre"
+          }
+        }
+      }
     },
     "Outdoor Walking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehen im Freien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminar al aire libre"
+          }
+        }
+      }
     },
     "outside the days around your period" : {
       "localizations" : {
@@ -20736,7 +21825,20 @@
       }
     },
     "overnight" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "über Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "durante la noche"
+          }
+        }
+      }
     },
     "Overnight average" : {
       "localizations" : {
@@ -21820,7 +22922,20 @@
       }
     },
     "Profile" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil"
+          }
+        }
+      }
     },
     "Profile, Apple Health, goals, alerts, reminders, units, export" : {
       "localizations" : {
@@ -22235,7 +23350,20 @@
       }
     },
     "Recent days" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días recientes"
+          }
+        }
+      }
     },
     "Recent naps" : {
       "localizations" : {
@@ -22398,10 +23526,36 @@
       }
     },
     "Records a headache for yesterday in your OpenCircuit headache log. You can correct the time in the app." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst Kopfschmerzen von gestern in deinem Kopfschmerz-Protokoll in OpenCircuit. Du kannst die Uhrzeit in der App korrigieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un dolor de cabeza de ayer en tu registro de dolores de cabeza de OpenCircuit. Puedes corregir la hora en la app."
+          }
+        }
+      }
     },
     "Records a headache starting now in your OpenCircuit headache log." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst Kopfschmerzen, die jetzt beginnen, in deinem Kopfschmerz-Protokoll in OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un dolor de cabeza que empieza ahora en tu registro de dolores de cabeza de OpenCircuit."
+          }
+        }
+      }
     },
     "Recovered %@ epochs%@ from %@ frames." : {
       "localizations" : {
@@ -22675,10 +23829,36 @@
       }
     },
     "Removed the wake alarm OpenCircuit set on your %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weckalarm, den OpenCircuit auf deinem %@ eingerichtet hat, wurde entfernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se eliminó la alarma para despertar que OpenCircuit configuró en tu %@."
+          }
+        }
+      }
     },
     "Removes the wake alarm that Set Wake Alarm on Wearable set, if it is still as it was set. Alarms you made yourself are never touched." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt den Weckalarm, den „Weckalarm auf Wearable stellen“ eingerichtet hat, sofern er noch unverändert ist. Alarme, die du selbst erstellt hast, werden nie angetastet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina la alarma para despertar que configuró Fijar alarma para despertar en dispositivo, si sigue tal como se configuró. Las alarmas que creaste tú nunca se tocan."
+          }
+        }
+      }
     },
     "Repair from a diagnostics file" : {
       "localizations" : {
@@ -22697,7 +23877,20 @@
       }
     },
     "Repeat" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir"
+          }
+        }
+      }
     },
     "Repeat buzz" : {
       "localizations" : {
@@ -23155,7 +24348,20 @@
       }
     },
     "Ring and strap differ" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring und Armband unterscheiden sich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anillo y banda son diferentes"
+          }
+        }
+      }
     },
     "Ring battery low" : {
       "localizations" : {
@@ -23404,7 +24610,20 @@
       }
     },
     "RingConn Gen 3: the wake alarm is driven by the app. It can fire up to 15 minutes late or be missed if the ring isn't connected. A backup notification also fires if the buzz is missed, unless you turned off Backup alert (Profile ▸ Device Info ▸ Vibration & alarm). Keep the ring connected overnight." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn Gen 3: Der Weckalarm wird von der App gesteuert. Er kann bis zu 15 Minuten zu spät auslösen oder ausbleiben, wenn der Ring nicht verbunden ist. Bleibt die Vibration aus, kommt zusätzlich eine Ersatzmitteilung, außer du hast „Ersatzalarm“ ausgeschaltet (Profil ▸ Geräteinfo ▸ Vibration und Alarm). Lass den Ring über Nacht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn Gen 3: la alarma para despertar la controla la app. Puede sonar hasta 15 minutos tarde o no sonar si el anillo no está conectado. También se envía una notificación de respaldo si no se produce la vibración, a menos que hayas desactivado Alerta de respaldo (Perfil ▸ Información del dispositivo ▸ Vibración y alarma). Mantén el anillo conectado durante la noche."
+          }
+        }
+      }
     },
     "RingConn ring" : {
       "localizations" : {
@@ -23503,7 +24722,20 @@
       }
     },
     "Run" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr"
+          }
+        }
+      }
     },
     "Running" : {
       "localizations" : {
@@ -23816,10 +25048,36 @@
       }
     },
     "Saved. %@ The alarm will be removed the next time it connects." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichert. %@ Der Alarm wird bei der nächsten Verbindung entfernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. %@ La alarma se eliminará la próxima vez que se conecte."
+          }
+        }
+      }
     },
     "Saved. %@ The alarm will be set the next time it connects." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichert. %@ Der Alarm wird bei der nächsten Verbindung eingerichtet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. %@ La alarma se configurará la próxima vez que se conecte."
+          }
+        }
+      }
     },
     "Saves your metrics to Apple Health. You choose exactly which types to share." : {
       "localizations" : {
@@ -24130,16 +25388,41 @@
     },
     "Set a wake alarm on your %@ for %@. It goes off on the strap itself, even with your phone away." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm auf deinem %1$@ für %2$@ eingerichtet. Er wird direkt am Armband ausgelöst, auch wenn dein Handy nicht in der Nähe ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Set a wake alarm on your %1$@ for %2$@. It goes off on the strap itself, even with your phone away."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se configuró una alarma para despertar en tu %1$@ para las %2$@. Suena en la propia banda, incluso sin tu teléfono cerca."
+          }
         }
       }
     },
     "Set by Shortcuts" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Kurzbefehle eingerichtet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurada por Atajos"
+          }
+        }
+      }
     },
     "Set from this phone" : {
       "localizations" : {
@@ -24175,10 +25458,22 @@
     },
     "Set OpenCircuit's wake-up alarm for your %@: %@. The app buzzes the ring; nothing is stored on the ring, so the buzz can be up to 15 minutes late, or missed if the ring isn't connected then. " : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weckalarm von OpenCircuit für deinen %1$@ ist eingerichtet: %2$@. Die App lässt den Ring vibrieren; auf dem Ring wird nichts gespeichert, daher kann die Vibration bis zu 15 Minuten zu spät kommen oder ausbleiben, wenn der Ring dann nicht verbunden ist. "
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Set OpenCircuit's wake-up alarm for your %1$@: %2$@. The app buzzes the ring; nothing is stored on the ring, so the buzz can be up to 15 minutes late, or missed if the ring isn't connected then. "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se configuró la alarma para despertar de OpenCircuit para tu %1$@: %2$@. La app hace vibrar el anillo; no se guarda nada en el anillo, así que la vibración puede llegar hasta 15 minutos tarde, o no producirse si el anillo no está conectado en ese momento. "
           }
         }
       }
@@ -24296,7 +25591,20 @@
       }
     },
     "Set Wake Alarm on Wearable" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm auf Wearable stellen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar alarma para despertar en dispositivo"
+          }
+        }
+      }
     },
     "Set your height in Profile for a distance estimate from your steps." : {
       "localizations" : {
@@ -24315,10 +25623,36 @@
       }
     },
     "Sets a wake alarm for the wearable you use with OpenCircuit. On the Helio Strap it is stored on the strap, which vibrates by itself at that time, even with your phone away; OpenCircuit uses one alarm slot and never changes alarms you made yourself. On a RingConn Gen 3, OpenCircuit's own wake-up alarm buzzes the ring at that time. Only the time of day is used." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt einen Weckalarm für das Wearable, das du mit OpenCircuit verwendest. Beim Helio Strap wird er auf dem Armband gespeichert, das zu dieser Zeit von selbst vibriert, auch wenn dein Handy nicht in der Nähe ist; OpenCircuit nutzt einen Alarmplatz und ändert nie Alarme, die du selbst erstellt hast. Bei einem RingConn Gen 3 lässt der eigene Weckalarm von OpenCircuit den Ring zu dieser Zeit vibrieren. Nur die Uhrzeit wird verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura una alarma para despertar en el dispositivo que usas con OpenCircuit. En la Helio Strap se guarda en la banda, que vibra sola a esa hora, incluso sin tu teléfono cerca; OpenCircuit usa un espacio de alarma y nunca cambia las alarmas que creaste tú. En un RingConn Gen 3, la propia alarma para despertar de OpenCircuit hace vibrar el anillo a esa hora. Solo se usa la hora del día."
+          }
+        }
+      }
     },
     "Sets a wake alarm on your wearable for a time of day. Choose Once, Every Day, Weekdays or Weekends. If a Once alarm's time has already passed today, it fires at that time tomorrow instead. Repeating alarms never expire." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellt einen Weckalarm auf deinem Wearable für eine Uhrzeit. Wähle „Einmal“, „Jeden Tag“, „Wochentags“ oder „Wochenende“. Ist die Uhrzeit eines einmaligen Alarms heute schon vorbei, wird er stattdessen morgen zu dieser Zeit ausgelöst. Wiederholte Alarme laufen nie ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura una alarma para despertar en tu dispositivo a una hora del día. Elige Una vez, Todos los días, Entre semana o Fines de semana. Si la hora de una alarma de Una vez ya pasó hoy, suena a esa hora mañana. Las alarmas que se repiten nunca caducan."
+          }
+        }
+      }
     },
     "SETTINGS" : {
       "localizations" : {
@@ -25178,7 +26512,20 @@
       }
     },
     "Sleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño"
+          }
+        }
+      }
     },
     "SLEEP" : {
       "localizations" : {
@@ -25999,7 +27346,20 @@
       }
     },
     "Spin" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spinning"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spinning"
+          }
+        }
+      }
     },
     "Splits" : {
       "localizations" : {
@@ -26146,7 +27506,20 @@
       }
     },
     "Start" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar"
+          }
+        }
+      }
     },
     "Start a ${workoutType} workout" : {
 
@@ -26216,7 +27589,20 @@
       }
     },
     "Start Workout" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar entrenamiento"
+          }
+        }
+      }
     },
     "Started" : {
       "localizations" : {
@@ -26413,7 +27799,20 @@
       }
     },
     "steps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pasos"
+          }
+        }
+      }
     },
     "Steps" : {
       "localizations" : {
@@ -27021,7 +28420,20 @@
       }
     },
     "Strength Training" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krafttraining"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento de fuerza"
+          }
+        }
+      }
     },
     "stress" : {
       "comment" : "Tile name VoiceOver reads inside 'Show %@' / 'Hide %@'",
@@ -27834,7 +29246,20 @@
       }
     },
     "Tap Done." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf „Fertig“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca OK."
+          }
+        }
+      }
     },
     "Tap Focus, then Sleep, then Add Filter." : {
       "localizations" : {
@@ -27853,7 +29278,20 @@
       }
     },
     "Tap New Blank Automation, add the action Vibrate Wearable, and set Times." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf „Neue leere Automation“, füge die Aktion „Wearable vibrieren lassen“ hinzu und lege „Anzahl“ fest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca Nueva automatización en blanco, agrega la acción Hacer vibrar dispositivo y configura Veces."
+          }
+        }
+      }
     },
     "Tap to add or remove days. Clear them all for every day." : {
       "localizations" : {
@@ -28127,7 +29565,20 @@
       }
     },
     "That time isn't valid." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Uhrzeit ist ungültig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa hora no es válida."
+          }
+        }
+      }
     },
     "That window is too short for a night." : {
       "localizations" : {
@@ -28338,10 +29789,36 @@
       }
     },
     "The backup notification is off, so nothing else goes off if the buzz is missed. Turn it on in OpenCircuit: Profile ▸ Device Info ▸ Vibration & alarm." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ersatzmitteilung ist aus, daher wird nichts anderes ausgelöst, wenn die Vibration ausbleibt. Schalte sie in OpenCircuit ein: Profil ▸ Geräteinfo ▸ Vibration und Alarm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notificación de respaldo está desactivada, así que no sonará nada más si no se produce la vibración. Actívala en OpenCircuit: Perfil ▸ Información del dispositivo ▸ Vibración y alarma."
+          }
+        }
+      }
     },
     "The backup notification is on." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ersatzmitteilung ist an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notificación de respaldo está activada."
+          }
+        }
+      }
     },
     "The BMR figure and the Resting number on the card are that formula alone. When Apple Health gets resting energy from this app, it is nudged by your measured resting heart rate compared with your own recent average: about 1%% per bpm, never more than 20%% either way. With fewer than %@ earlier days of resting heart rate, there is no nudge." : {
       "localizations" : {
@@ -28376,10 +29853,36 @@
       }
     },
     "The connection to your %@ dropped before it confirmed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung zu deinem %@ ist vor der Bestätigung abgebrochen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se perdió la conexión con tu %@ antes de que confirmara."
+          }
+        }
+      }
     },
     "The connection to your %@ dropped mid-buzz. OpenCircuit sends the stop as soon as it reconnects." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung zu deinem %@ ist während der Vibration abgebrochen. OpenCircuit sendet den Stopp, sobald die Verbindung wieder besteht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se perdió la conexión con tu %@ durante la vibración. OpenCircuit enviará la orden de detener en cuanto se vuelva a conectar."
+          }
+        }
+      }
     },
     "The days nothing happens are exactly what tells us whether the signals mean anything. Leaving this on helps." : {
       "localizations" : {
@@ -28574,7 +30077,20 @@
       }
     },
     "The kind of workout to record." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Art des Trainings, das aufgezeichnet wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tipo de entrenamiento que se registrará."
+          }
+        }
+      }
     },
     "the last %@ days" : {
       "localizations" : {
@@ -29553,7 +31069,20 @@
       }
     },
     "The time to wake up. Only its hour and minute are used." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Weckzeit. Nur Stunde und Minute werden verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora para despertar. Solo se usan la hora y los minutos."
+          }
+        }
+      }
     },
     "The typed distance is in Apple Health, but the estimate couldn't be removed, so Health shows both for this workout." : {
       "localizations" : {
@@ -29572,13 +31101,52 @@
       }
     },
     "The wake alarm OpenCircuit set on your %@ was changed or removed since, so it was left as it is." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weckalarm, den OpenCircuit auf deinem %@ eingerichtet hat, wurde seitdem geändert oder entfernt und blieb daher unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alarma para despertar que OpenCircuit configuró en tu %@ se cambió o eliminó desde entonces, así que se dejó como está."
+          }
+        }
+      }
     },
     "The wake-up alarm for your %@ was changed in OpenCircuit since Shortcuts set it, so it was left as it is." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weckalarm für deinen %@ wurde in OpenCircuit geändert, nachdem Kurzbefehle ihn eingerichtet hat, und blieb daher unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alarma para despertar de tu %@ se cambió en OpenCircuit después de que Atajos la configurara, así que se dejó como está."
+          }
+        }
+      }
     },
     "The wake-up alarm Shortcuts set for your %@ is already off." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der von Kurzbefehle eingerichtete Weckalarm für deinen %@ ist bereits aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alarma para despertar que configuró Atajos para tu %@ ya está desactivada."
+          }
+        }
+      }
     },
     "The workout was deleted, but Apple Health also removed %@ saved with it, and they couldn't be saved back. They are still in OpenCircuit." : {
       "localizations" : {
@@ -29613,7 +31181,20 @@
       }
     },
     "There’s no recorded night to export yet." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt noch keine aufgezeichnete Nacht zum Exportieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay ninguna noche registrada para exportar."
+          }
+        }
+      }
     },
     "There's no usual range or trend here. Amazfit doesn't publish the formula, so this app can't check the number or say what's normal for you. It shows what the strap reports." : {
       "localizations" : {
@@ -29632,13 +31213,52 @@
       }
     },
     "There's no wake alarm from Shortcuts on your %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deinem %@ gibt es keinen Weckalarm von Kurzbefehle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna alarma para despertar de Atajos en tu %@."
+          }
+        }
+      }
     },
     "There's no wake alarm from Shortcuts on your %@. Alarms you made yourself are never touched." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf deinem %@ gibt es keinen Weckalarm von Kurzbefehle. Alarme, die du selbst erstellt hast, werden nie angetastet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna alarma para despertar de Atajos en tu %@. Las alarmas que creaste tú nunca se tocan."
+          }
+        }
+      }
     },
     "There's no wake-up alarm from Shortcuts for your %@. An alarm you set in the app is never touched." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für deinen %@ gibt es keinen Weckalarm von Kurzbefehle. Ein Alarm, den du in der App eingerichtet hast, wird nie angetastet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna alarma para despertar de Atajos para tu %@. Una alarma que configuraste en la app nunca se toca."
+          }
+        }
+      }
     },
     "These are estimates, not a medical device. If age, weight, height or sex still show as default, set them in Profile." : {
       "localizations" : {
@@ -30207,7 +31827,20 @@
       }
     },
     "Times" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veces"
+          }
+        }
+      }
     },
     "To" : {
 
@@ -30555,10 +32188,36 @@
       }
     },
     "Treadmill Run" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laufbandlauf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera en caminadora"
+          }
+        }
+      }
     },
     "Treadmill Walk" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehen auf dem Laufband"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata en caminadora"
+          }
+        }
+      }
     },
     "Trends" : {
       "localizations" : {
@@ -30897,7 +32556,20 @@
       }
     },
     "Turned off the wake-up alarm Shortcuts set for your %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der von Kurzbefehle eingerichtete Weckalarm für deinen %@ wurde ausgeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desactivó la alarma para despertar que Atajos configuró para tu %@."
+          }
+        }
+      }
     },
     "Turning detection itself on or off isn't here yet: which strap setting does that hasn't been identified." : {
       "localizations" : {
@@ -31128,10 +32800,22 @@
     },
     "Updated the headache you logged at %@ to %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kopfschmerzen, die du am %1$@ erfasst hast, wurden auf %2$@ geändert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Updated the headache you logged at %1$@ to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se actualizó el dolor de cabeza que registraste el %1$@ a %2$@."
           }
         }
       }
@@ -31507,7 +33191,20 @@
 
     },
     "Vibrate Wearable" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wearable vibrieren lassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer vibrar dispositivo"
+          }
+        }
+      }
     },
     "Vibrate your wearable or set its wake alarm from an automation." : {
       "localizations" : {
@@ -31527,26 +33224,63 @@
     },
     "Vibrated your %@ %@ of %@ times; iOS ended the action before the rest." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %1$@ hat %2$@ von %3$@ Mal vibriert; iOS hat die Aktion vor dem Rest beendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Vibrated your %1$@ %2$@ of %3$@ times; iOS ended the action before the rest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %1$@ vibró %2$@ de %3$@ veces; iOS terminó la acción antes del resto."
           }
         }
       }
     },
     "Vibrated your %@ %@ times." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %1$@ hat %2$@-mal vibriert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Vibrated your %1$@ %2$@ times."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %1$@ vibró %2$@ veces."
+          }
         }
       }
     },
     "Vibrated your %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat vibriert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ vibró."
+          }
+        }
+      }
     },
     "Vibrating…" : {
       "localizations" : {
@@ -31581,7 +33315,20 @@
       }
     },
     "Vibration & alarm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration und Alarm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración y alarma"
+          }
+        }
+      }
     },
     "Vibration & alarm sets a silent wake-up buzz on the ring's motor. " : {
       "localizations" : {
@@ -32128,10 +33875,36 @@
       }
     },
     "wearable" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wearable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dispositivo"
+          }
+        }
+      }
     },
     "Wearable" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wearable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo"
+          }
+        }
+      }
     },
     "Wed" : {
       "localizations" : {
@@ -32198,7 +33971,20 @@
       }
     },
     "Weekdays" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochentags"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre semana"
+          }
+        }
+      }
     },
     "Weekend sleep" : {
       "localizations" : {
@@ -32233,7 +34019,20 @@
       }
     },
     "Weekends" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenende"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fines de semana"
+          }
+        }
+      }
     },
     "weight" : {
 
@@ -32271,7 +34070,20 @@
       }
     },
     "Weights" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanteltraining"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesas"
+          }
+        }
+      }
     },
     "What it won't do" : {
       "localizations" : {
@@ -32354,7 +34166,20 @@
       }
     },
     "When" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wann"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuándo"
+          }
+        }
+      }
     },
     "When your iPhone counts new steps, Apple Health can wake OpenCircuit about once an hour to sync the strap, so your data reaches Apple Health without opening the app. Turning this on asks to read your iPhone's step count." : {
       "localizations" : {
@@ -32709,7 +34534,20 @@
       }
     },
     "Workout Type" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de entrenamiento"
+          }
+        }
+      }
     },
     "Workouts" : {
       "localizations" : {
@@ -33098,7 +34936,20 @@
       }
     },
     "You'd already logged a headache at %@ — updated that one instead of adding a second." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hattest am %@ bereits Kopfschmerzen erfasst — dieser Eintrag wurde aktualisiert, statt einen zweiten hinzuzufügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya habías registrado un dolor de cabeza el %@ — se actualizó ese en lugar de agregar otro."
+          }
+        }
+      }
     },
     "You're using the %@ now." : {
       "localizations" : {
@@ -33134,110 +34985,417 @@
     },
     "Your %@ (%@) doesn't have a motor OpenCircuit can drive, so it can't have a wake-up alarm. Only the RingConn Gen 3 has one." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %1$@ (%2$@) hat keinen Motor, den OpenCircuit ansteuern kann, daher ist kein Weckalarm möglich. Nur der RingConn Gen 3 hat einen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Your %1$@ (%2$@) doesn't have a motor OpenCircuit can drive, so it can't have a wake-up alarm. Only the RingConn Gen 3 has one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %1$@ (%2$@) no tiene un motor que OpenCircuit pueda controlar, así que no puede tener alarma para despertar. Solo el RingConn Gen 3 lo tiene."
           }
         }
       }
     },
     "Your %@ already has a wake alarm for %@. Nothing changed." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %1$@ hat bereits einen Weckalarm für %2$@. Es wurde nichts geändert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Your %1$@ already has a wake alarm for %2$@. Nothing changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %1$@ ya tiene una alarma para despertar a las %2$@. No se cambió nada."
           }
         }
       }
     },
     "Your %@ already has its own alarm for %@, so OpenCircuit removed the one it had set. Only yours will go off." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %1$@ hat bereits einen eigenen Alarm für %2$@, daher hat OpenCircuit seinen eigenen entfernt. Nur deiner wird ausgelöst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Your %1$@ already has its own alarm for %2$@, so OpenCircuit removed the one it had set. Only yours will go off."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %1$@ ya tiene su propia alarma para las %2$@, así que OpenCircuit eliminó la que había configurado. Solo sonará la tuya."
+          }
         }
       }
     },
     "Your %@ can't be made to vibrate from OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ kann von OpenCircuit nicht zum Vibrieren gebracht werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede hacer vibrar tu %@ desde OpenCircuit."
+          }
+        }
+      }
     },
     "Your %@ didn't accept the alarm. OpenCircuit kept the request and will try again the next time it connects." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat den Alarm nicht angenommen. OpenCircuit hat die Anfrage behalten und versucht es bei der nächsten Verbindung erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no aceptó la alarma. OpenCircuit guardó la solicitud y lo volverá a intentar la próxima vez que se conecte."
+          }
+        }
+      }
     },
     "Your %@ didn't confirm in time." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat nicht rechtzeitig bestätigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no confirmó a tiempo."
+          }
+        }
+      }
     },
     "Your %@ didn't confirm its clock on this connection, so its alarms can't be changed now." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat seine Uhrzeit bei dieser Verbindung nicht bestätigt, daher können seine Alarme gerade nicht geändert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no confirmó su reloj en esta conexión, así que ahora no se pueden cambiar sus alarmas."
+          }
+        }
+      }
     },
     "Your %@ didn't confirm removing the alarm. OpenCircuit kept the request and will try again the next time it connects." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat das Entfernen des Alarms nicht bestätigt. OpenCircuit hat die Anfrage behalten und versucht es bei der nächsten Verbindung erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no confirmó que eliminó la alarma. OpenCircuit guardó la solicitud y lo volverá a intentar la próxima vez que se conecte."
+          }
+        }
+      }
     },
     "Your %@ didn't confirm the alarm. Check the strap's alarms in OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat den Alarm nicht bestätigt. Prüfe die Alarme des Armbands in OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no confirmó la alarma. Revisa las alarmas de la banda en OpenCircuit."
+          }
+        }
+      }
     },
     "Your %@ didn't report on this connection that it can buzz, so OpenCircuit sent nothing." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat bei dieser Verbindung nicht gemeldet, dass Vibration möglich ist, daher hat OpenCircuit nichts gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no indicó en esta conexión que puede vibrar, así que OpenCircuit no envió nada."
+          }
+        }
+      }
     },
     "Your %@ doesn't have a motor OpenCircuit can drive." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat keinen Motor, den OpenCircuit ansteuern kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no tiene un motor que OpenCircuit pueda controlar."
+          }
+        }
+      }
     },
     "Your %@ doesn't offer what OpenCircuit needs over Bluetooth." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ bietet nicht, was OpenCircuit über Bluetooth braucht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no ofrece lo que OpenCircuit necesita por Bluetooth."
+          }
+        }
+      }
     },
     "Your %@ doesn't store alarms on itself, so there's nothing to clear." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ speichert selbst keine Alarme, daher gibt es nichts zu löschen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ no guarda alarmas en sí mismo, así que no hay nada que borrar."
+          }
+        }
+      }
     },
     "Your %@ doesn't store alarms on itself." : {
 
     },
     "Your %@ hasn't said which model it is yet. Open OpenCircuit with the ring connected once, then try again." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat sein Modell noch nicht gemeldet. Öffne OpenCircuit einmal, während der Ring verbunden ist, und versuche es dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ aún no indicó qué modelo es. Abre OpenCircuit una vez con el anillo conectado y vuelve a intentarlo."
+          }
+        }
+      }
     },
     "Your %@ is busy syncing, so it didn't vibrate. Try again in a minute." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ synchronisiert gerade, daher gab es keine Vibration. Versuche es in einer Minute erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ está ocupado sincronizando, así que no vibró. Vuelve a intentarlo en un minuto."
+          }
+        }
+      }
     },
     "Your %@ is in its charging case, so it didn't vibrate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ liegt in seiner Ladehülle, daher gab es keine Vibration."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ está en su estuche de carga, así que no vibró."
+          }
+        }
+      }
     },
     "Your %@ isn't connected right now, so it didn't vibrate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ ist gerade nicht verbunden, daher gab es keine Vibration."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay conexión con tu %@ en este momento, así que no vibró."
+          }
+        }
+      }
     },
     "Your %@ looks busy with another phone or app." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ scheint mit einem anderen Handy oder einer anderen App beschäftigt zu sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que tu %@ está en uso con otro teléfono o app."
+          }
+        }
+      }
     },
     "Your %@ needs its key saved in OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für dein %@ muss der Schlüssel in OpenCircuit gespeichert sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ necesita que su clave esté guardada en OpenCircuit."
+          }
+        }
+      }
     },
     "Your %@ rejected its key. Replace it in OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat seinen Schlüssel abgelehnt. Ersetze ihn in OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ rechazó su clave. Reemplázala en OpenCircuit."
+          }
+        }
+      }
     },
     "Your %@ stayed busy syncing for %@ seconds; try again in a minute." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %1$@ war %2$@ Sekunden lang mit Synchronisieren beschäftigt; versuche es in einer Minute erneut."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Your %1$@ stayed busy syncing for %2$@ seconds; try again in a minute."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %1$@ siguió ocupado sincronizando durante %2$@ segundos; vuelve a intentarlo en un minuto."
+          }
         }
       }
     },
     "Your %@ took the alarm, but OpenCircuit couldn't confirm it when it read the alarms back, so it won't add it again. Check the strap's alarms in OpenCircuit." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat den Alarm übernommen, aber OpenCircuit konnte ihn beim erneuten Auslesen der Alarme nicht bestätigen und fügt ihn daher nicht noch einmal hinzu. Prüfe die Alarme des Armbands in OpenCircuit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ recibió la alarma, pero OpenCircuit no pudo confirmarla al volver a leer las alarmas, así que no la agregará de nuevo. Revisa las alarmas de la banda en OpenCircuit."
+          }
+        }
+      }
     },
     "Your %@'s alarms couldn't be read on this connection." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Alarme deines %@ konnten bei dieser Verbindung nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer las alarmas de tu %@ en esta conexión."
+          }
+        }
+      }
     },
     "Your %@'s wake-up alarm is already set for %@. Nothing changed." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weckalarm deines %1$@ ist bereits auf %2$@ gestellt. Es wurde nichts geändert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Your %1$@'s wake-up alarm is already set for %2$@. Nothing changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alarma para despertar de tu %1$@ ya está configurada para las %2$@. No se cambió nada."
           }
         }
       }

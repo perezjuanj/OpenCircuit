@@ -4,11 +4,27 @@
     "Clear the wake alarm on my wearable with ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lösche den Weckalarm auf meinem Wearable mit ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
             "values" : [
               "Clear the wake alarm on my wearable with ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Borra la alarma para despertar de mi dispositivo con ${applicationName}"
             ]
           }
         }
@@ -17,6 +33,17 @@
     "Export my ${applicationName} data" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Exportiere meine ${applicationName}-Daten",
+              "Exportiere meine Wearable-Daten mit ${applicationName}",
+              "Exportiere Gesundheitsdaten aus ${applicationName}",
+              "Exportiere meine Ringdaten mit ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -27,12 +54,34 @@
               "Export my ring data with ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Exporta mis datos de ${applicationName}",
+              "Exporta los datos de mi dispositivo con ${applicationName}",
+              "Exporta datos de salud de ${applicationName}",
+              "Exporta los datos de mi anillo con ${applicationName}"
+            ]
+          }
         }
       }
     },
     "Log a headache in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Erfasse Kopfschmerzen in ${applicationName}",
+              "Erfasse Kopfschmerzen mit ${applicationName}",
+              "Notiere Kopfschmerzen in ${applicationName}",
+              "Ich habe Kopfschmerzen, ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -43,12 +92,33 @@
               "I have a headache, ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registra un dolor de cabeza en ${applicationName}",
+              "Registra un dolor de cabeza con ${applicationName}",
+              "Anota un dolor de cabeza en ${applicationName}",
+              "Tengo dolor de cabeza, ${applicationName}"
+            ]
+          }
         }
       }
     },
     "Log yesterday’s headache in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Erfasse die Kopfschmerzen von gestern in ${applicationName}",
+              "Erfasse Kopfschmerzen für gestern in ${applicationName}",
+              "Ich hatte gestern Kopfschmerzen, ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -58,17 +128,43 @@
               "I had a headache yesterday, ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registra el dolor de cabeza de ayer en ${applicationName}",
+              "Registra un dolor de cabeza de ayer en ${applicationName}",
+              "Ayer tuve dolor de cabeza, ${applicationName}"
+            ]
+          }
         }
       }
     },
     "Set a wake alarm on my wearable with ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Stelle einen Weckalarm auf meinem Wearable mit ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
             "values" : [
               "Set a wake alarm on my wearable with ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Pon una alarma para despertar en mi dispositivo con ${applicationName}"
             ]
           }
         }
@@ -77,6 +173,17 @@
     "Start a ${workoutType} workout in ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Starte das Training ${workoutType} in ${applicationName}",
+              "Starte ${workoutType} in ${applicationName}",
+              "Starte ein Training in ${applicationName}",
+              "Starte ein Training mit ${applicationName}"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
@@ -87,18 +194,47 @@
               "Start a workout with ${applicationName}"
             ]
           }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Inicia un entrenamiento de ${workoutType} en ${applicationName}",
+              "Inicia ${workoutType} en ${applicationName}",
+              "Inicia un entrenamiento en ${applicationName}",
+              "Inicia un entrenamiento con ${applicationName}"
+            ]
+          }
         }
       }
     },
     "Vibrate my wearable with ${applicationName}" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Lass mein Wearable mit ${applicationName} vibrieren",
+              "Lass mein Wearable mit ${applicationName} summen"
+            ]
+          }
+        },
         "en" : {
           "stringSet" : {
             "state" : "new",
             "values" : [
               "Vibrate my wearable with ${applicationName}",
               "Buzz my wearable with ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Haz vibrar mi dispositivo con ${applicationName}",
+              "Haz que mi dispositivo vibre con ${applicationName}"
             ]
           }
         }
