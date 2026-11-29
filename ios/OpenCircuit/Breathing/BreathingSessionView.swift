@@ -66,7 +66,7 @@ struct BreathingSessionView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(stage == .running ? "End" : "Done") { close() }
+                    Button(stage == .running ? String(localized: "End") : String(localized: "Done")) { close() }
                 }
             }
         }
@@ -83,7 +83,7 @@ struct BreathingSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
                 OCCard {
-                    OCSectionHeader("Pattern")
+                    OCSectionHeader(String(localized: "Pattern"))
                     ForEach(BreathingPattern.all) { p in
                         Button { patternID = p.id } label: {
                             HStack {
@@ -105,15 +105,15 @@ struct BreathingSessionView: View {
                     }
                 }
                 OCCard {
-                    OCSectionHeader("Length")
+                    OCSectionHeader(String(localized: "Length"))
                     Picker("Length", selection: $lengthSeconds) {
                         ForEach(BreathingLength.allCases) { Text($0.title).tag($0.rawValue) }
                     }
                     .pickerStyle(.segmented)
                 }
                 Text(hasDevice
-                     ? "Your heart rate shows while you breathe, and the lowest reading is noted at the end."
-                     : "Heart rate shows here when your wearable is connected. The exercise works without it.")
+                     ? String(localized: "Your heart rate shows while you breathe, and the lowest reading is noted at the end.")
+                     : String(localized: "Heart rate shows here when your wearable is connected. The exercise works without it."))
                     .font(.footnote).foregroundStyle(.secondary)
                 Button(action: start) {
                     Text("Start").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
@@ -175,7 +175,7 @@ struct BreathingSessionView: View {
         if hasDevice {
             OCCard {
                 OCSectionHeader("Heart rate", systemImage: "heart.fill", tint: Theme.hr)
-                LiveVitalReadout(value: hrState.latestFrame, unit: "bpm", tint: Theme.hr,
+                LiveVitalReadout(value: hrState.latestFrame, unit: String(localized: "bpm"), tint: Theme.hr,
                                  pulses: false, sessionRange: LiveSessionRange(), compact: true)
             }
         } else {
@@ -196,9 +196,9 @@ struct BreathingSessionView: View {
                 OCCard {
                     OCSectionHeader("Heart rate", systemImage: "heart.fill", tint: Theme.hr)
                     if summary.hasReadings {
-                        statRow("Start", summary.start)
-                        statRow("End", summary.end)
-                        statRow("Lowest", summary.lowest)
+                        statRow(String(localized: "Start"), summary.start)
+                        statRow(String(localized: "End"), summary.end)
+                        statRow(String(localized: "Lowest"), summary.lowest)
                     } else {
                         Text("No heart rate").font(.body).foregroundStyle(.secondary)
                     }
@@ -216,7 +216,7 @@ struct BreathingSessionView: View {
         HStack {
             Text(title)
             Spacer()
-            Text(value.map { "\($0) bpm" } ?? "—").monospacedDigit().fontWeight(.semibold)
+            Text(value.map { String(localized: "\(String($0)) bpm") } ?? "—").monospacedDigit().fontWeight(.semibold)
         }
     }
 

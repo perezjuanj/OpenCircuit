@@ -6,13 +6,13 @@ import OpenCircuitKit
 // changed). The record supplies the time, duration, energy and heart rate; the person picks the sport.
 
 enum StrapDetectedWorkoutCopy {
-    static let sectionTitle = "DETECTED BY STRAP"
-    static let sectionNote = "Review within two days. The strap supplies the time, heart rate, and calories; confirm the activity type before saving."
-    static let reviewNote = "The strap recorded this workout on its own, so check the activity type before saving. No GPS route is available for it."
+    static let sectionTitle = String(localized: "DETECTED BY STRAP")
+    static let sectionNote = String(localized: "Review within two days. The strap supplies the time, heart rate, and calories; confirm the activity type before saving.")
+    static let reviewNote = String(localized: "The strap recorded this workout on its own, so check the activity type before saving. No GPS route is available for it.")
 
     /// "Possible Workout" for the strap's auto-detected activity (it names no sport), else the sport.
     static func title(_ item: StrapDetectedWorkout) -> String {
-        item.suggestedSport == .other ? "Possible Workout" : item.suggestedSport.displayName
+        item.suggestedSport == .other ? String(localized: "Possible Workout") : item.suggestedSport.displayName
     }
 
     /// The row's start time, duration and average heart rate (91d), the ring's date rule.
@@ -21,7 +21,7 @@ enum StrapDetectedWorkoutCopy {
         df.dateStyle = calendar.isDate(item.start, inSameDayAs: now) ? .none : .medium
         df.timeStyle = .short
         var parts = [df.string(from: item.start), duration(item.duration)]
-        if let bpm = item.averageHeartRate { parts.append("avg \(bpm) bpm") }
+        if let bpm = item.averageHeartRate { parts.append(String(localized: "avg \(String(bpm)) bpm")) }
         return parts.joined(separator: " · ")
     }
 
@@ -29,7 +29,7 @@ enum StrapDetectedWorkoutCopy {
     static func duration(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        return h > 0 ? String(format: "%dh %02dm", h, m) : String(format: "%dm %02ds", m, s)
+        return h > 0 ? OnScreenFormat.string(format: "%dh %02dm", h, m) : OnScreenFormat.string(format: "%dm %02ds", m, s)
     }
 }
 
@@ -94,10 +94,10 @@ struct StrapDetectedWorkoutReview: View {
                 }
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                    statCell("Duration", StrapDetectedWorkoutCopy.duration(item.duration))
-                    statCell("Calories", item.kilocalories.map { "\($0) kcal" } ?? "--")
-                    statCell("Avg HR", item.averageHeartRate.map { "\($0) bpm" } ?? "--")
-                    statCell("Max HR", item.maximumHeartRate.map { "\($0) bpm" } ?? "--")
+                    statCell(String(localized: "Duration"), StrapDetectedWorkoutCopy.duration(item.duration))
+                    statCell(String(localized: "Calories"), item.kilocalories.map { String(localized: "\(String($0)) kcal") } ?? "--")
+                    statCell(String(localized: "Avg HR"), item.averageHeartRate.map { String(localized: "\(String($0)) bpm") } ?? "--")
+                    statCell(String(localized: "Max HR"), item.maximumHeartRate.map { String(localized: "\(String($0)) bpm") } ?? "--")
                 }
 
                 VStack(alignment: .leading, spacing: 10) {

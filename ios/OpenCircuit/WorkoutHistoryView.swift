@@ -178,16 +178,16 @@ struct WorkoutHistoryReader {
 enum WorkoutActivityDisplay {
     static func name(_ type: HKWorkoutActivityType) -> String {
         switch type {
-        case .walking:                      return "Walking"
-        case .running:                      return "Running"
-        case .cycling:                      return "Cycling"
-        case .rowing:                       return "Rowing"
-        case .hiking:                       return "Hiking"
-        case .traditionalStrengthTraining:  return "Strength"
-        case .yoga:                         return "Yoga"
-        case .tennis:                       return "Tennis"
-        case .pickleball:                   return "Pickleball"
-        default:                            return "Workout"
+        case .walking:                      return String(localized: "Walking")
+        case .running:                      return String(localized: "Running")
+        case .cycling:                      return String(localized: "Cycling")
+        case .rowing:                       return String(localized: "Rowing")
+        case .hiking:                       return String(localized: "Hiking")
+        case .traditionalStrengthTraining:  return String(localized: "Strength")
+        case .yoga:                         return String(localized: "Yoga")
+        case .tennis:                       return String(localized: "Tennis")
+        case .pickleball:                   return String(localized: "Pickleball")
+        default:                            return String(localized: "Workout")
         }
     }
 
@@ -324,7 +324,7 @@ struct WorkoutHistoryRow: View {
     private func durationText(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        if h > 0 { return String(format: "%dh %02dm", h, m) }
-        return String(format: "%dm %02ds", m, s)
+        if h > 0 { return OnScreenFormat.string(format: "%dh %02dm", h, m) }
+        return OnScreenFormat.string(format: "%dm %02ds", m, s)
     }
 }

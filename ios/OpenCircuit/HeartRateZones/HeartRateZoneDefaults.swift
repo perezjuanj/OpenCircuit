@@ -113,6 +113,6 @@ enum HeartRateZoneSummary {
     static func profileRowValue(age: Int, defaults: UserDefaults = .standard) -> String {
         let settings = HeartRateZoneDefaults.settings(defaults)
         let maxHR = settings.maxHR(age: age)
-        return "Max \(maxHR) bpm" + (settings.usesManualMaxHR ? "" : " (auto)")
+        return String(localized: "Max \(String(maxHR)) bpm") + (settings.usesManualMaxHR ? "" : String(localized: " (auto)"))
     }
 }

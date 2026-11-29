@@ -10,27 +10,27 @@ enum HeartRateRecoveryText {
     /// "1 min -N bpm, 2 min -M bpm", with "not measured" in place of a missing value; "Not measured"
     /// when neither was.
     static func values(_ outcome: HeartRateRecovery.Outcome) -> String {
-        if outcome.oneMinute.drop == nil, outcome.twoMinutes.drop == nil { return "Not measured" }
-        return "1 min \(oneMinuteValue(outcome.oneMinute)), 2 min \(value(outcome.twoMinutes))"
+        if outcome.oneMinute.drop == nil, outcome.twoMinutes.drop == nil { return String(localized: "Not measured") }
+        return String(localized: "1 min \(oneMinuteValue(outcome.oneMinute)), 2 min \(value(outcome.twoMinutes))")
     }
 
     /// The 1-minute value. One that did not fall (the heart rate rose, or held) says so in words: it is
     /// not a recovery value and is not saved to Apple Health as Cardio Recovery (85b, 85e).
     private static func oneMinuteValue(_ value: HeartRateRecovery.Value) -> String {
-        if let drop = value.drop, drop <= 0 { return "heart rate rose" }
+        if let drop = value.drop, drop <= 0 { return String(localized: "heart rate rose") }
         return Self.value(value)
     }
 
     /// The summary's line: "Heart rate recovery: 1 min -N bpm, 2 min -M bpm".
     static func headline(_ outcome: HeartRateRecovery.Outcome) -> String {
         let values = values(outcome)
-        return "Heart rate recovery: " + (values == "Not measured" ? "not measured" : values)
+        return String(localized: "Heart rate recovery: ") + (values == "Not measured" ? String(localized: "not measured") : values)
     }
 
     /// A drop is how far heart rate fell from the peak: "-N bpm". One that rose says "+N bpm".
     private static func value(_ value: HeartRateRecovery.Value) -> String {
-        guard let drop = value.drop else { return "not measured" }
-        return drop > 0 ? "-\(drop) bpm" : drop == 0 ? "0 bpm" : "+\(-drop) bpm"
+        guard let drop = value.drop else { return String(localized: "not measured") }
+        return drop > 0 ? String(localized: "-\(String(drop)) bpm") : drop == 0 ? String(localized: "0 bpm") : String(localized: "+\(String(-drop)) bpm")
     }
 
     /// Why each missing value is missing, in words; empty when both were measured. `closedBy` (the
@@ -40,26 +40,25 @@ enum HeartRateRecoveryText {
         case .notMeasured(.noWorkoutHeartRate):
             return ["Not measured: no heart rate was recorded during the workout."]
         case .notMeasured(.peakBelowZoneFour(let peak, let bound)):
-            return ["Not measured: heart rate peaked at \(peak) bpm, below zone 4 (from \(bound) bpm). "
-                    + "Recovery is measured after workouts that reach zone 4."]
+            return ["Not measured: heart rate peaked at \(peak) bpm, below zone 4 (from \(bound) bpm). Recovery is measured after workouts that reach zone 4."]
         default:
             break
         }
         var reasons: [String] = []
         if let drop = outcome.oneMinute.drop, drop <= 0 {
-            reasons.append("1 min: heart rate rose, so it isn't saved to Apple Health as Cardio Recovery.")
+            reasons.append(String(localized: "1 min: heart rate rose, so it isn't saved to Apple Health as Cardio Recovery."))
         }
-        if case .notMeasured(.noReadingNearMark) = outcome.oneMinute { reasons.append(missing("1 min", "1 minute", closedBy)) }
-        if case .notMeasured(.noReadingNearMark) = outcome.twoMinutes { reasons.append(missing("2 min", "2 minutes", closedBy)) }
+        if case .notMeasured(.noReadingNearMark) = outcome.oneMinute { reasons.append(missing(String(localized: "1 min"), String(localized: "1 minute"), closedBy)) }
+        if case .notMeasured(.noReadingNearMark) = outcome.twoMinutes { reasons.append(missing(String(localized: "2 min"), String(localized: "2 minutes"), closedBy)) }
         return reasons
     }
 
     private static func missing(_ label: String, _ mark: String, _ closedBy: RecoveryWindowClose?) -> String {
-        let base = "\(label) not measured: no heart-rate reading within 10 seconds of \(mark) after End"
+        let base = String(localized: "\(label) not measured: no heart-rate reading within 10 seconds of \(mark) after End")
         switch closedBy {
-        case .skipped: return base + " (recording was skipped)."
-        case .linkLost: return base + " (the strap disconnected)."
-        case .newWorkout: return base + " (a new workout started)."
+        case .skipped: return base + String(localized: " (recording was skipped).")
+        case .linkLost: return base + String(localized: " (the strap disconnected).")
+        case .newWorkout: return base + String(localized: " (a new workout started).")
         case .complete, nil: return base + "."
         }
     }

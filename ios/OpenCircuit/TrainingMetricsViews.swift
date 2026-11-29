@@ -43,11 +43,11 @@ struct WorkoutTrainingMetricsSection: View {
     private var loadRow: some View {
         let load = TrainingLoad.workoutLoad(zones: summary.zoneBreakdown,
                                             hrSampleCount: summary.hrSampleCount)
-        metricRow(title: "Training load",
+        metricRow(title: String(localized: "Training load"),
                   value: load.map { "\(Int($0.rounded()))" } ?? "--",
                   caption: load == nil
-                      ? "No heart rate was recorded, so this workout has no training load."
-                      : "Minutes in each heart-rate zone times the zone number (1 to 5). Minutes without a heart-rate reading add nothing.")
+                      ? String(localized: "No heart rate was recorded, so this workout has no training load.")
+                      : String(localized: "Minutes in each heart-rate zone times the zone number (1 to 5). Minutes without a heart-rate reading add nothing."))
     }
 
     @ViewBuilder
@@ -55,47 +55,43 @@ struct WorkoutTrainingMetricsSection: View {
         switch outcome {
         case .estimate(let e):
             VStack(alignment: .leading, spacing: 4) {
-                metricRow(title: "VO₂ max (estimate)",
-                          value: "\(Int(e.vo2Max.rounded())) mL/kg/min",
+                metricRow(title: String(localized: "VO₂ max (estimate)"),
+                          value: String(localized: "\(String(Int(e.vo2Max.rounded()))) mL/kg/min"),
                           caption: Self.estimateCaption(e, unit: distanceUnit))
                 Text(healthLine)
                     .font(.caption2).foregroundStyle(.secondary)
             }
         case .skipped(let reason):
-            metricRow(title: "VO₂ max (estimate)", value: "--",
-                      caption: "No VO₂ max estimate: " + reason.explanation)
+            metricRow(title: String(localized: "VO₂ max (estimate)"), value: "--",
+                      caption: String(localized: "No VO₂ max estimate: ") + reason.explanation)
         }
     }
 
     private var healthLine: String {
         switch vo2HealthStatus {
-        case nil: return "Saving the estimate to Apple Health…"
-        case .saved?: return "Saved to Apple Health as a submaximal estimate."
-        case .sharingOff?: return "Not saved to Apple Health: VO₂ max sharing is off for OpenCircuit in the Health app."
-        case .healthNotConnected?: return "Not saved to Apple Health: Apple Health isn't connected."
-        case .failed?: return "Not saved to Apple Health."
+        case nil: return String(localized: "Saving the estimate to Apple Health…")
+        case .saved?: return String(localized: "Saved to Apple Health as a submaximal estimate.")
+        case .sharingOff?: return String(localized: "Not saved to Apple Health: VO₂ max sharing is off for OpenCircuit in the Health app.")
+        case .healthNotConnected?: return String(localized: "Not saved to Apple Health: Apple Health isn't connected.")
+        case .failed?: return String(localized: "Not saved to Apple Health.")
         }
     }
 
     static func estimateCaption(_ e: VO2MaxEstimate.Estimate, unit: DistanceUnit) -> String {
         if e.speedSource == .treadmillSteps { return indoorCaption(e, unit: unit) }
-        let maxSource = e.maxHRSource == .observed ? "the highest in this run" : "age formula"
+        let maxSource = e.maxHRSource == .observed ? String(localized: "the highest in this run") : String(localized: "age formula")
         let grade = e.gradeFromElevation
-            ? String(format: "%.0f%% grade from GPS elevation", e.grade * 100)
-            : "assumed flat (GPS elevation not reliable)"
-        return "Estimated from a steady 5-minute stretch at \(pace(e.speed, unit: unit)) and "
-            + "\(Int(e.heartRate.rounded())) bpm, \(grade); resting heart rate "
-            + "\(Int(e.restingHR.rounded())), maximum \(Int(e.maxHR.rounded())) (\(maxSource))."
+            ? OnScreenFormat.string(format: String(localized: "%.0f%% grade from GPS elevation"), e.grade * 100)
+            : String(localized: "assumed flat (GPS elevation not reliable)")
+        return String(localized: "Estimated from a steady 5-minute stretch at \(pace(e.speed, unit: unit)) and \(String(Int(e.heartRate.rounded()))) bpm, \(grade); resting heart rate \(String(Int(e.restingHR.rounded()))), maximum \(String(Int(e.maxHR.rounded()))) (\(maxSource)).")
     }
 
     /// The indoor run's (decision 84g): the speed is the steps times the stride the typed distance gave,
     /// and the grade is the typed incline.
     static func indoorCaption(_ e: VO2MaxEstimate.Estimate, unit: DistanceUnit) -> String {
-        let maxSource = e.maxHRSource == .observed ? "the highest in this run" : "age formula"
-        let grade = e.grade > 0 ? String(format: "%g%% incline as you typed it", e.grade * 100) : "no incline (treated as flat)"
-        return "Estimated from a steady 5-minute stretch at \(pace(e.speed, unit: unit)) (your steps times the "
-            + "stride the treadmill distance gave) and \(Int(e.heartRate.rounded())) bpm, \(grade); resting heart rate "
-            + "\(Int(e.restingHR.rounded())), maximum \(Int(e.maxHR.rounded())) (\(maxSource))."
+        let maxSource = e.maxHRSource == .observed ? String(localized: "the highest in this run") : String(localized: "age formula")
+        let grade = e.grade > 0 ? OnScreenFormat.string(format: String(localized: "%g%% incline as you typed it"), e.grade * 100) : String(localized: "no incline (treated as flat)")
+        return String(localized: "Estimated from a steady 5-minute stretch at \(pace(e.speed, unit: unit)) (your steps times the stride the treadmill distance gave) and \(String(Int(e.heartRate.rounded()))) bpm, \(grade); resting heart rate \(String(Int(e.restingHR.rounded()))), maximum \(String(Int(e.maxHR.rounded()))) (\(maxSource)).")
     }
 
     /// m/min → "5:00 /km" (or "/mi").
@@ -103,7 +99,7 @@ struct WorkoutTrainingMetricsSection: View {
         guard metersPerMinute > 0 else { return "--" }
         let metersPerUnit = unit == .metric ? 1_000.0 : 1_609.344
         let seconds = Int((metersPerUnit / metersPerMinute * 60).rounded())
-        return String(format: "%d:%02d /%@", seconds / 60, seconds % 60, unit.symbol)
+        return OnScreenFormat.string(format: "%d:%02d /%@", seconds / 60, seconds % 60, unit.symbol)
     }
 
     @ViewBuilder
@@ -219,18 +215,18 @@ struct WeeklyTrainingLoadLine: View {
     }
 
     static func text(_ trend: TrainingLoad.WeeklyTrend) -> String {
-        var line = "Training load, last 7 days: \(Int(trend.thisWeek.rounded()))"
+        var line = String(localized: "Training load, last 7 days: \(String(Int(trend.thisWeek.rounded())))")
         if let average = trend.previousWeeklyAverage {
-            line += " · 4-week average \(Int(average.rounded()))"
+            line += String(localized: " · 4-week average \(String(Int(average.rounded())))")
             if let change = trend.change {
-                line += String(format: " (%+.0f%%)", change * 100)
+                line += OnScreenFormat.string(format: " (%+.0f%%)", change * 100)
             }
         } else {
-            line += " · no earlier workouts to compare"
+            line += String(localized: " · no earlier workouts to compare")
         }
         if trend.unscoredThisWeek > 0 {
             let n = trend.unscoredThisWeek
-            line += " · \(n) workout\(n == 1 ? "" : "s") without heart rate not counted"
+            line += String(localized: " · \(n) workouts without heart rate not counted")
         }
         return line
     }

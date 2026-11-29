@@ -121,10 +121,10 @@ struct StrapWorkoutView: View {
     }
 
     private var startBlockedReason: String? {
-        guard let session else { return "Connect the strap to start a workout." }
-        if session.syncing { return "Waiting for the strap's sync to finish…" }
-        if !session.ready { return "Connect the strap to start a workout." }
-        if !session.canStreamHeartRate { return "Workouts need the strap's live heart rate, which needs its key." }
+        guard let session else { return String(localized: "Connect the strap to start a workout.") }
+        if session.syncing { return String(localized: "Waiting for the strap's sync to finish…") }
+        if !session.ready { return String(localized: "Connect the strap to start a workout.") }
+        if !session.canStreamHeartRate { return String(localized: "Workouts need the strap's live heart rate, which needs its key.") }
         return nil
     }
 
@@ -176,7 +176,7 @@ struct StrapWorkoutView: View {
                     Spacer()
                     VStack(spacing: 4) {
                         HStack(alignment: .firstTextBaseline, spacing: 2) {
-                            Text(String(format: "%.2f", distanceUnit.convert(fromMeters: recorder.location.distanceMeters ?? 0)))
+                            Text(OnScreenFormat.string(format: "%.2f", distanceUnit.convert(fromMeters: recorder.location.distanceMeters ?? 0)))
                                 .font(.title2.weight(.semibold)).monospacedDigit()
                             Text(distanceUnit.symbol).font(.caption).foregroundStyle(.secondary)
                         }
@@ -239,9 +239,9 @@ struct StrapWorkoutView: View {
 
             if recorder.linkDown {
                 notice("antenna.radiowaves.left.and.right.slash",
-                       "The strap is disconnected. The workout keeps running, and heart rate resumes when it reconnects.")
+                       String(localized: "The strap is disconnected. The workout keeps running, and heart rate resumes when it reconnects."))
             } else if recorder.isPaused {
-                notice("pause.circle", "Paused. Time, heart rate and distance aren't counted until you resume.")
+                notice("pause.circle", String(localized: "Paused. Time, heart rate and distance aren't counted until you resume."))
             }
             if recorder.workoutModeStatus == .unavailable {
                 // 89c: one quiet line, nothing alarming: live heart rate still flows.
@@ -253,7 +253,7 @@ struct StrapWorkoutView: View {
             }
             if recorder.location.keepAliveUnavailable {
                 notice("exclamationmark.triangle.fill",
-                       "Location is off, so tracking will pause when the screen locks. Keep the app open, or enable location for OpenCircuit in Settings.")
+                       String(localized: "Location is off, so tracking will pause when the screen locks. Keep the app open, or enable location for OpenCircuit in Settings."))
             }
 
             // Pause asks first, End needs a hold and then asks (#283): one mis-tap must not do either.
@@ -261,13 +261,13 @@ struct StrapWorkoutView: View {
                 Button {
                     if recorder.isPaused { recorder.resume() } else { confirmPause = true }
                 } label: {
-                    Label(recorder.isPaused ? "Resume" : "Pause",
+                    Label(recorder.isPaused ? String(localized: "Resume") : String(localized: "Pause"),
                           systemImage: recorder.isPaused ? "play.fill" : "pause.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
-                HoldToEndButton(title: "End") { confirmEnd = true }
+                HoldToEndButton(title: String(localized: "End")) { confirmEnd = true }
             }
             .padding()
             .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
@@ -308,20 +308,20 @@ struct StrapWorkoutView: View {
                 .padding(.top)
 
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                    statCell("Duration", Self.duration(result.activeSeconds))
-                    statCell("Avg HR", summary.avgHR.map { "\($0) bpm" } ?? "--")
-                    statCell("Max HR", summary.maxHR.map { "\($0) bpm" } ?? "--")
-                    statCell("Active Cal (est.)", summary.estimatedActiveKcal.map { "\(Int($0.rounded())) kcal" } ?? "--")
-                    statCell("HR Readings", "\(summary.hrSampleCount)")
+                    statCell(String(localized: "Duration"), Self.duration(result.activeSeconds))
+                    statCell(String(localized: "Avg HR"), summary.avgHR.map { String(localized: "\(String($0)) bpm") } ?? "--")
+                    statCell(String(localized: "Max HR"), summary.maxHR.map { String(localized: "\(String($0)) bpm") } ?? "--")
+                    statCell(String(localized: "Active Cal (est.)"), summary.estimatedActiveKcal.map { String(localized: "\(String(Int($0.rounded()))) kcal") } ?? "--")
+                    statCell(String(localized: "HR Readings"), "\(summary.hrSampleCount)")
                     if let distance = summary.distanceMeters {
-                        statCell("Distance", UnitsFormatter.distance(distance, unit: distanceUnit, fractionDigits: 2))
+                        statCell(String(localized: "Distance"), UnitsFormatter.distance(distance, unit: distanceUnit, fractionDigits: 2))
                     }
                     // The strap's workout mode (#359, 89e), when its frames carried them.
                     if let swings = recorder.strapSwings {
-                        statCell("Swings", "\(swings)")
+                        statCell(String(localized: "Swings"), "\(swings)")
                     }
                     if let kcal = recorder.strapKilocalories {
-                        statCell("Strap estimate", "\(kcal) kcal")
+                        statCell(String(localized: "Strap estimate"), String(localized: "\(String(kcal)) kcal"))
                     }
                 }
                 .padding(.horizontal)
@@ -367,11 +367,11 @@ struct StrapWorkoutView: View {
                     }
                     if !result.pauses.isEmpty {
                         noteRow("pause.circle", .secondary,
-                                "Paused \(result.pauses.count) time\(result.pauses.count == 1 ? "" : "s") for \(Self.duration(result.pauses.reduce(0) { $0 + $1.duration })) in total; that time isn't counted.")
+                                String(localized: "Paused \(String(localized: "\(result.pauses.count) times paused")) for \(Self.duration(result.pauses.reduce(0) { $0 + $1.duration })) in total; that time isn't counted."))
                     }
                     if result.gapSeconds >= 1 {
                         noteRow("antenna.radiowaves.left.and.right.slash", .orange,
-                                "No heart rate for \(Self.duration(result.gapSeconds)) while the strap was disconnected. That time has no readings and no zone time.")
+                                String(localized: "No heart rate for \(Self.duration(result.gapSeconds)) while the strap was disconnected. That time has no readings and no zone time."))
                     }
                     if recorder.showsLowHeartRateNote {
                         // Decision 88: informational, display only.
@@ -379,28 +379,28 @@ struct StrapWorkoutView: View {
                     }
                     if summary.estimatedActiveKcal != nil {
                         noteRow("info.circle", .secondary, summary.hrSampleCount > 0
-                                ? "Active calories are an ESTIMATE (from your heart rate, active time, age and body mass; not strap sensor data)."
-                                : "Active calories are an ESTIMATE (from GPS distance x body mass; no heart rate was recorded).")
+                                ? String(localized: "Active calories are an ESTIMATE (from your heart rate, active time, age and body mass; not strap sensor data).")
+                                : String(localized: "Active calories are an ESTIMATE (from GPS distance x body mass; no heart rate was recorded)."))
                     }
                     if summary.hrSampleCount > 0 {
                         // Diagnostic (on-demand HRV needs beat-to-beat intervals; whether the Helio
                         // sends them is unknown, ZEPP_PROTOCOL.md §7.1).
                         noteRow("waveform.path.ecg", .secondary, recorder.rrIntervalCount > 0
-                                ? "The strap sent beat-to-beat (RR) intervals during this workout (\(recorder.rrIntervalCount))."
-                                : "The strap sent no beat-to-beat (RR) intervals during this workout, only heart rate.")
+                                ? String(localized: "The strap sent beat-to-beat (RR) intervals during this workout (\(String(recorder.rrIntervalCount))).")
+                                : String(localized: "The strap sent no beat-to-beat (RR) intervals during this workout, only heart rate."))
                     }
                     if summary.hasRoute {
-                        noteRow("location.fill", .blue, saved ? "GPS route captured and saved to Apple Health." : "GPS route captured.")
+                        noteRow("location.fill", .blue, saved ? String(localized: "GPS route captured and saved to Apple Health.") : String(localized: "GPS route captured."))
                     } else if summary.sport.isOutdoor {
-                        noteRow("location.slash", .secondary, "No GPS route — location access is off for OpenCircuit.")
+                        noteRow("location.slash", .secondary, String(localized: "No GPS route — location access is off for OpenCircuit."))
                     }
                     if recorder.workoutSavePending {
                         // 84j: an indoor run or walk waits for its distance prompt (the note is in its section).
-                        noteRow("clock", .secondary, "Not in Apple Health yet: waiting for the treadmill distance.")
+                        noteRow("clock", .secondary, String(localized: "Not in Apple Health yet: waiting for the treadmill distance."))
                     } else if saved {
-                        noteRow("checkmark.circle", .green, "Workout saved to Apple Health.")
+                        noteRow("checkmark.circle", .green, String(localized: "Workout saved to Apple Health."))
                     } else {
-                        noteRow("exclamationmark.triangle", .orange, "Apple Health didn't accept this workout, so it isn't in Health.")
+                        noteRow("exclamationmark.triangle", .orange, String(localized: "Apple Health didn't accept this workout, so it isn't in Health."))
                     }
                 }
                 .padding(.horizontal)
@@ -423,7 +423,7 @@ struct StrapWorkoutView: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let remaining = mark.timeIntervalSince(context.date)
                     HStack(alignment: .firstTextBaseline) {
-                        Text(remaining > 0 ? Self.clock(remaining.rounded(.up)) : "Last reading…")
+                        Text(remaining > 0 ? Self.clock(remaining.rounded(.up)) : String(localized: "Last reading…"))
                             .font(.title2.weight(.bold)).monospacedDigit()
                         Spacer()
                         if let hr = recorder.currentHR, !recorder.currentHRIsStale {
@@ -460,15 +460,15 @@ struct StrapWorkoutView: View {
         guard let status else { return nil }
         var notes: [String] = []
         switch status.readings {
-        case .failed?: notes.append("The heart rate after End didn't reach Apple Health.")
-        case .notConnected?: notes.append("The heart rate after End isn't in Apple Health: Health isn't connected.")
+        case .failed?: notes.append(String(localized: "The heart rate after End didn't reach Apple Health."))
+        case .notConnected?: notes.append(String(localized: "The heart rate after End isn't in Apple Health: Health isn't connected."))
         default: break
         }
         switch status.cardioRecovery {
-        case .saved?: notes.append("1-minute recovery saved to Apple Health as Cardio Recovery.")
-        case .sharingOff?: notes.append("Cardio Recovery isn't saved: it's turned off for OpenCircuit in Apple Health.")
-        case .notConnected?: notes.append("Cardio Recovery isn't saved: Apple Health hasn't allowed it yet. OpenCircuit asks the next time it opens.")
-        case .failed?: notes.append("Apple Health didn't accept the Cardio Recovery value.")
+        case .saved?: notes.append(String(localized: "1-minute recovery saved to Apple Health as Cardio Recovery."))
+        case .sharingOff?: notes.append(String(localized: "Cardio Recovery isn't saved: it's turned off for OpenCircuit in Apple Health."))
+        case .notConnected?: notes.append(String(localized: "Cardio Recovery isn't saved: Apple Health hasn't allowed it yet. OpenCircuit asks the next time it opens."))
+        case .failed?: notes.append(String(localized: "Apple Health didn't accept the Cardio Recovery value."))
         case nil: break
         }
         return notes.isEmpty ? nil : notes.joined(separator: " ")
@@ -496,13 +496,13 @@ struct StrapWorkoutView: View {
     static func clock(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
+        return h > 0 ? OnScreenFormat.string(format: "%d:%02d:%02d", h, m, s) : OnScreenFormat.string(format: "%02d:%02d", m, s)
     }
 
     static func duration(_ seconds: TimeInterval) -> String {
         let t = Int(seconds)
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
-        return h > 0 ? String(format: "%dh %02dm", h, m) : String(format: "%dm %02ds", m, s)
+        return h > 0 ? OnScreenFormat.string(format: "%dh %02dm", h, m) : OnScreenFormat.string(format: "%dm %02ds", m, s)
     }
 }
 
@@ -606,10 +606,7 @@ struct StrapWorkoutHooks: ViewModifier {
     static func message(_ recovered: RecoveredStrapWorkout) -> String {
         let start = recovered.ledger.start.formatted(date: .abbreviated, time: .shortened)
         let readings = recovered.samples.count
-        return "OpenCircuit closed during a strap workout on \(start). It can be saved as "
-            + "\(recovered.sport.displayName), \(StrapWorkoutView.duration(recovered.activeSeconds)) long, "
-            + "with \(readings) heart-rate reading\(readings == 1 ? "" : "s"). It ends at the last reading the "
-            + "app received, so it may be short. The GPS route isn't kept."
+        return String(localized: "OpenCircuit closed during a strap workout on \(start). It can be saved as \(recovered.sport.displayName), \(StrapWorkoutView.duration(recovered.activeSeconds)) long, with \(String(localized: "\(readings) heart-rate readings")). It ends at the last reading the app received, so it may be short. The GPS route isn't kept.")
             // 89n: Discard can't take back what the strap saved in its own workout mode.
             + (recovered.workoutMode?.ranWithWorkoutMode == true ? " " + StrapWorkoutCopy.strapMayKeepRecord : "")
     }
@@ -618,40 +615,38 @@ struct StrapWorkoutHooks: ViewModifier {
 /// The strap workout screen's copy that depends on the strap's workout mode (#359, decision 89).
 enum StrapWorkoutCopy {
     /// 89n, verbatim: a discard can't remove what the strap saved (its end always saves, 89j).
-    static let strapMayKeepRecord = "The strap may still keep a record of this workout in Zepp."
+    static let strapMayKeepRecord = String(localized: "The strap may still keep a record of this workout in Zepp.")
 
     /// 90c, verbatim: the wrist control for tennis and pickleball.
-    static let wristLabel = "Strap on"
-    static let leftWrist = "Left wrist"
-    static let rightWrist = "Right wrist"
+    static let wristLabel = String(localized: "Strap on")
+    static let leftWrist = String(localized: "Left wrist")
+    static let rightWrist = String(localized: "Right wrist")
 
     /// 89c, verbatim: the one quiet line of a fallback.
-    static let workoutModeUnavailable = "Strap workout mode unavailable for this sport; recording continues."
+    static let workoutModeUnavailable = String(localized: "Strap workout mode unavailable for this sport; recording continues.")
 
     /// 89e: the strap's own kcal, live and on the summary's line.
-    static func strapEstimate(_ kcal: Int) -> String { "Strap estimate · \(kcal) kcal" }
+    static func strapEstimate(_ kcal: Int) -> String { String(localized: "Strap estimate · \(String(kcal)) kcal") }
 
-    static let strapEstimateNote = "The strap estimate is the strap's own calorie count from its workout mode. "
-        + "Apple Health gets OpenCircuit's estimate above, not this one."
+    static let strapEstimateNote = String(localized: "The strap estimate is the strap's own calorie count from its workout mode. Apple Health gets OpenCircuit's estimate above, not this one.")
 
     /// Before Start: what the workout does for the sport picked.
     static func idleInfo(_ sport: WorkoutSportType) -> String {
-        let common = "OpenCircuit records this workout on your phone: heart rate from the strap once a second, and your phone's location outdoors."
-        let gap = "If the strap disconnects, the workout keeps running and the gap is shown; nothing is filled in."
+        let common = String(localized: "OpenCircuit records this workout on your phone: heart rate from the strap once a second, and your phone's location outdoors.")
+        let gap = String(localized: "If the strap disconnects, the workout keeps running and the gap is shown; nothing is filled in.")
         guard ZeppWorkoutSport.forSport(sport) != nil else {
-            return "\(common) The strap keeps no workout record of its own. \(gap)"
+            return String(localized: "\(common) The strap keeps no workout record of its own. \(gap)")
         }
-        return "\(common) It also starts the strap's own workout mode, which reads better during hard effort; "
-            + "the strap then saves its own record of the workout, which the Zepp app shows. \(gap)"
+        return String(localized: "\(common) It also starts the strap's own workout mode, which reads better during hard effort; the strap then saves its own record of the workout, which the Zepp app shows. \(gap)")
     }
 
     /// The summary's first note: whose totals these are, and what the strap kept.
     static func totalsNote(hasRoute: Bool, workoutMode: StrapWorkoutModeStatus) -> String {
-        let totals = "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate\(hasRoute ? " and your phone's location" : "")."
+        let totals = String(localized: "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate\(hasRoute ? " and your phone's location" : "").")
         switch workoutMode {
-        case .none: return totals + " The strap made no record of this workout."
+        case .none: return totals + String(localized: " The strap made no record of this workout.")
         // 89o (d), verbatim.
-        case .running: return totals + " The strap also recorded this workout in its workout mode."
+        case .running: return totals + String(localized: " The strap also recorded this workout in its workout mode.")
         case .starting, .unavailable: return totals
         }
     }

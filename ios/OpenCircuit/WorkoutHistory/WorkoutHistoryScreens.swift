@@ -30,7 +30,7 @@ struct WorkoutHistoryListView: View {
     @State private var pendingDelete: WorkoutHistoryReader.Item?
     @State private var deleting = false
     @State private var failure: String?
-    @State private var failureTitle = "Workout not fully deleted"
+    @State private var failureTitle = String(localized: "Workout not fully deleted")
 
     var body: some View {
         List {
@@ -135,7 +135,7 @@ struct WorkoutDetailView: View {
     @State private var confirming = false
     @State private var deleting = false
     @State private var failure: String?
-    @State private var failureTitle = "Workout not fully deleted"
+    @State private var failureTitle = String(localized: "Workout not fully deleted")
     @State private var deleted = false
 
     /// The user's zones as set now: the bars re-derive from the stored readings (decision 83f). Loaded

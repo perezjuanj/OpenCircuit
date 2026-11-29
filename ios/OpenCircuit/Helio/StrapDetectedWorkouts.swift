@@ -133,7 +133,7 @@ final class StrapDetectedWorkouts {
     @ObservationIgnored private var announcing: Set<Date> = []
 
     /// The ring's error copy for a failed "Add to Apple Health" (`WorkoutSessionManager.importDetectedWorkout`).
-    static let saveFailedCopy = "Apple Health did not accept the detected workout. It was not removed, so you can try again."
+    static let saveFailedCopy = String(localized: "Apple Health did not accept the detected workout. It was not removed, so you can try again.")
 
     init(defaults: UserDefaults = .standard,
          writer: (any StrapWorkoutHealthWriting)? = nil,
@@ -306,12 +306,12 @@ final class StrapDetectedWorkouts {
     nonisolated static func notificationCopy(duration: TimeInterval, start: Date, now: Date = Date(),
                                              calendar: Calendar = .current) -> (title: String, body: String) {
         let minutes = max(Int(duration / 60), 1)
-        let durationText = minutes >= 90 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes) minutes"
+        let durationText = minutes >= 90 ? String(localized: "\(String(minutes / 60))h \(String(minutes % 60))m") : String(localized: "\(String(minutes)) minutes")
         let time = calendar.isDate(start, inSameDayAs: now)
             ? start.formatted(date: .omitted, time: .shortened)
             : start.formatted(date: .abbreviated, time: .shortened)
-        return ("Workout recorded by your strap",
-                "Your strap recorded about \(durationText) starting at \(time). Open Workouts to review it.")
+        return (String(localized: "Workout recorded by your strap"),
+                String(localized: "Your strap recorded about \(durationText) starting at \(time). Open Workouts to review it."))
     }
 
     /// The ring's authorization handling (`RingSession.postAutomaticWorkoutNotification`): asked lazily,
