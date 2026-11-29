@@ -1175,7 +1175,7 @@ enum HeadacheMonitorCopy {
                 lines.append(String(localized: "\(String(m.labelledDays)) of your logged headaches landed on a morning this check could use. It needs at least \(String(tuning.minPositivesForWorking)) before it can conclude anything either way, and usually a good deal more."))
             } else if m.scoredDays < tuning.minScoredDaysForWorking {
                 title = String(localized: "Not enough scored days yet to tell whether this is meaningful for you.")
-                lines.append(String(localized: "\(String(m.scoredDays)) days scored of the \(String(tuning.minScoredDaysForWorking)) this check needs, with \(count(m.labelledDays, "headache", "headaches")) among them."))
+                lines.append(String(localized: "\(String(m.scoredDays)) days scored of the \(String(tuning.minScoredDaysForWorking)) this check needs, with \(PluralCopy.headaches(m.labelledDays)) among them."))
             } else {
                 title = String(localized: "Measured, and still too close to call.")
                 lines.append(contentsOf: [comparisonLine(m, window: window),
@@ -1215,7 +1215,7 @@ enum HeadacheMonitorCopy {
     /// its own is unreadable: 27 % sounds poor next to nothing and is excellent next to 13 %.
     static func comparisonLine(_ m: Metrics, window: String) -> String? {
         guard let precision = m.precision, let base = m.baseRate, m.flaggedDays > 0 else { return nil }
-        return String(localized: "It flagged \(count(m.flaggedDays, "morning", "mornings")) in \(window). \(String(m.truePositives)) of those were followed by a headache within a day — \(pct(precision)). Across all \(count(m.scoredDays, "day", "days")) it scored, \(pct(base)) were.")
+        return String(localized: "It flagged \(PluralCopy.mornings(m.flaggedDays)) in \(window). \(String(m.truePositives)) of those were followed by a headache within a day — \(pct(precision)). Across all \(PluralCopy.days(m.scoredDays)) it scored, \(pct(base)) were.")
     }
 
     /// The AUC and its 95 % interval, stated as the thing they literally measure.
@@ -1251,7 +1251,7 @@ enum HeadacheMonitorCopy {
     static func usableLine(_ report: HeadacheMonitorReport, _ m: Metrics) -> String {
         let window = windowPhrase(report)
         guard report.loggedHeadaches > 0 else { return String(localized: "No headaches logged in \(window).") }
-        return String(localized: "You logged \(count(report.loggedHeadaches, "headache", "headaches")) in \(window). \(String(m.labelledDays)) landed on a morning this check could use.")
+        return String(localized: "You logged \(PluralCopy.headaches(report.loggedHeadaches)) in \(window). \(String(m.labelledDays)) landed on a morning this check could use.")
     }
 
     /// Every reason a day or a label was left out, itemised, non-zero terms only.
@@ -1273,21 +1273,21 @@ enum HeadacheMonitorCopy {
         var out: [String] = []
         // Never scored — outside what the check can see, rather than something it rejected.
         if report.labelsWithNoScore > 0 {
-            out.append(String(localized: "\(count(report.labelsWithNoScore, "headache", "headaches")) fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced."))
+            out.append(String(localized: "\(PluralCopy.headaches(report.labelsWithNoScore)) fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced."))
         }
         // Scored, then set aside for a stated reason. Each says "scored" out loud so the reader can
         // tell this group from the one above it.
         if m.excludedInProgress > 0 {
-            out.append(String(localized: "\(count(m.excludedInProgress, "morning was", "mornings were")) scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started."))
+            out.append(String(localized: "\(PluralCopy.morningsWere(m.excludedInProgress)) scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started."))
         }
         if m.excludedRestaged > 0 {
-            out.append(String(localized: "\(count(m.excludedRestaged, "morning", "mornings")) had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept."))
+            out.append(String(localized: "\(PluralCopy.mornings(m.excludedRestaged)) had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept."))
         }
         if m.excludedUnresolved > 0 {
-            out.append(String(localized: "\(count(m.excludedUnresolved, "scored morning is", "scored mornings are")) still too recent — the day after them isn't over yet."))
+            out.append(String(localized: "\(PluralCopy.scoredMorningsAre(m.excludedUnresolved)) still too recent — the day after them isn't over yet."))
         }
         if report.rowsWithUnknownBand > 0 {
-            out.append(String(localized: "\(count(report.rowsWithUnknownBand, "score was", "scores were")) written by a newer version of OpenCircuit and can't be read by this one."))
+            out.append(String(localized: "\(PluralCopy.scoresWere(report.rowsWithUnknownBand)) written by a newer version of OpenCircuit and can't be read by this one."))
         }
         return out
     }
@@ -1297,7 +1297,7 @@ enum HeadacheMonitorCopy {
     /// How many times the check has been run, and when it last was.
     static func lookLine(_ report: HeadacheMonitorReport) -> String? {
         guard report.lookCount > 0 else { return nil }
-        let times = report.lookCount == 1 ? "once" : String(localized: "\(String(report.lookCount)) times")
+        let times = report.lookCount == 1 ? String(localized: "once") : String(localized: "\(String(report.lookCount)) times")
         guard let at = report.lastDecisionAt else { return String(localized: "Checked \(times).") }
         return String(localized: "Checked \(times), most recently on \(at.formatted(.dateTime.day().month(.wide))).")
     }
@@ -1339,10 +1339,6 @@ enum HeadacheMonitorCopy {
     /// `featureRow`) — two spacings of the same unit on one screen reads as two different units.
     static func pct(_ fraction: Double) -> String {
         "\(Int((fraction * 100).rounded()))%"
-    }
-
-    static func count(_ n: Int, _ singular: String, _ plural: String) -> String {
-        "\(n) \(n == 1 ? singular : plural)"
     }
 
     /// The evaluation window in words. Kept in step with the Kit's own value rather than hardcoded,

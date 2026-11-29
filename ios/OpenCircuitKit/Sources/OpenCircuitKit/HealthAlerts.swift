@@ -916,10 +916,10 @@ public enum HeadacheSignsNotifications {
         default:
             let (first, second) = (topSignals[0], topSignals[1])
             subject = timeframe(first) == timeframe(second)
-                ? sentenceCased(plainName(first)) + " and " + plainName(second)
+                ? sentenceCased(plainName(first)) + String(localized: " and ", bundle: .module) + plainName(second)
                     + drifted + " " + timeframe(first)
                 : sentenceCased(plainName(first)) + " " + timeframe(first)
-                    + " and " + plainName(second) + " " + timeframe(second) + drifted
+                    + String(localized: " and ", bundle: .module) + plainName(second) + " " + timeframe(second) + drifted
         }
         // The TITLE has to follow the signals too, for the same reason the body does. When the only
         // named driver is the daytime let-down term (a D−2 → D−1 comparison), "last night" asserts a

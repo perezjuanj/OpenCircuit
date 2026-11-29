@@ -232,9 +232,10 @@ struct HelioSetupView: View {
     }
 
     private var keyHint: String {
-        if normalized != nil { return "Looks like a key." }
+        if normalized != nil { return String(localized: "Looks like a key.") }
         let digits = keyText.filter { $0.isHexDigit && $0.isASCII }.count
-        return keyText.isEmpty ? "Paste the key from the guide." : "Not a key yet: \(digits) of 32 hex characters."
+        return keyText.isEmpty ? String(localized: "Paste the key from the guide.")
+                               : String(localized: "Not a key yet: \(String(digits)) of 32 hex characters.")
     }
 
     private func saveAndConnect() {

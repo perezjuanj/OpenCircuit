@@ -75,6 +75,9 @@
     " %@ were too old to store (the app keeps ~30 hours of raw epochs) and could not be recovered." : {
 
     },
+    " and " : {
+
+    },
     " and an estimated calorie total" : {
 
     },
@@ -142,6 +145,9 @@
 
     },
     " Nothing was saved." : {
+
+    },
+    " Only %@ has one." : {
 
     },
     " overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days." : {
@@ -1085,6 +1091,52 @@
     "%lld bpm" : {
 
     },
+    "%lld days" : {
+      "comment" : "Headache signals: a count inside a sentence",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld headaches" : {
+      "comment" : "Headache signals: a count inside a sentence",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld headache"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld headaches"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld heart-rate or step readings" : {
       "comment" : "Workout deletion: readings Apple Health removed",
       "localizations" : {
@@ -1202,6 +1254,52 @@
         }
       }
     },
+    "%lld mornings" : {
+      "comment" : "Headache signals: a count inside a sentence",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld morning"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mornings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld mornings were" : {
+      "comment" : "Headache signals: starts a sentence that continues 'scored while a headache was already under way'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld morning was"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mornings were"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld nights available in Apple Health." : {
 
     },
@@ -1247,6 +1345,52 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld restless periods"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld scored mornings are" : {
+      "comment" : "Headache signals: starts a sentence that continues 'still too recent'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scored morning is"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scored mornings are"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld scores were" : {
+      "comment" : "Headache signals: starts a sentence that continues 'written by a newer version of OpenCircuit'",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld score was"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld scores were"
                 }
               }
             }
@@ -1725,6 +1869,9 @@
     "Again" : {
 
     },
+    "age" : {
+
+    },
     "Age" : {
 
     },
@@ -1819,6 +1966,9 @@
 
     },
     "An OpenCircuit estimate from last night's sleep score, your sleeping HRV against your usual, and your vitals against your own range when Vitals Status has a verdict for that same night. Overnight HRV informs two of these inputs: sleeping HRV and Vitals Status. Not your device app's own score, and not medical advice." : {
+
+    },
+    "an unknown ring" : {
 
     },
     "and" : {
@@ -2461,6 +2611,9 @@
     "Couldn't read Apple Health history on this build." : {
 
     },
+    "Couldn't read that file: %@" : {
+
+    },
     "Couldn't read the strap's alarms." : {
 
     },
@@ -2474,6 +2627,9 @@
 
     },
     "Couldn't start a connection to your %@." : {
+
+    },
+    "Couldn't write diagnostics: %@" : {
 
     },
     "Couldn't write the export file: %@" : {
@@ -3104,6 +3260,16 @@
     "Format" : {
 
     },
+    "Found %@ frames but none decoded (%@ rejected). Nothing imported." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Found %1$@ frames but none decoded (%2$@ rejected). Nothing imported."
+          }
+        }
+      }
+    },
     "Found %lld nights of sleep in Apple Health from the last %lld days." : {
       "localizations" : {
         "en" : {
@@ -3322,6 +3488,9 @@
 
     },
     "Heavy" : {
+
+    },
+    "height" : {
 
     },
     "Height" : {
@@ -3903,6 +4072,9 @@
     "Looking for the strap…" : {
 
     },
+    "Looks like a key." : {
+
+    },
     "Low" : {
 
     },
@@ -4055,7 +4227,13 @@
     "migraine" : {
 
     },
+    "mild" : {
+
+    },
     "Mild" : {
+
+    },
+    "mild headache" : {
 
     },
     "Mile %@" : {
@@ -4094,7 +4272,13 @@
     "Model" : {
 
     },
+    "moderate" : {
+
+    },
     "Moderate" : {
+
+    },
+    "moderate headache" : {
 
     },
     "Mon" : {
@@ -4183,6 +4367,9 @@
     "Need tonight %@" : {
 
     },
+    "Needed" : {
+
+    },
     "Needs %@ min of heart rate · %@ min so far" : {
       "localizations" : {
         "en" : {
@@ -4257,6 +4444,9 @@
 
     },
     "night to %@" : {
+
+    },
+    "No %@ is set up in OpenCircuit yet. Set it up in the app first." : {
 
     },
     "no %@ last night" : {
@@ -4370,6 +4560,9 @@
     "No qualifying overnight Apple Health sleep history was found in the last 30 days, or OpenCircuit does not have Health read permission yet." : {
 
     },
+    "No raw history frames in that file — it was exported with frame capture off, so there is nothing to recover." : {
+
+    },
     "no reading last night" : {
 
     },
@@ -4473,6 +4666,9 @@
 
     },
     "Normal" : {
+
+    },
+    "Not a key yet: %@ of 32 hex characters." : {
 
     },
     "Not a medical device" : {
@@ -4737,6 +4933,9 @@
 
     },
     "On-device estimates, not medical advice. Sources and methods" : {
+
+    },
+    "once" : {
 
     },
     "Once" : {
@@ -5058,6 +5257,9 @@
     "Past the time to be in bed for your wake time. Sooner is better." : {
 
     },
+    "Paste the key from the guide." : {
+
+    },
     "Paste the key: 32 characters, 0–9 and a–f" : {
 
     },
@@ -5346,6 +5548,9 @@
 
     },
     "Refresh" : {
+
+    },
+    "Rejected by the strap" : {
 
     },
     "Relax reminder" : {
@@ -5758,10 +5963,19 @@
     "Several overnight vitals moved away from your usual. Alcohol, a late meal or a hot room can do this too (estimate)." : {
 
     },
+    "severe" : {
+
+    },
     "Severe" : {
 
     },
+    "severe headache" : {
+
+    },
     "Severity" : {
+
+    },
+    "sex" : {
 
     },
     "Sex" : {
@@ -6502,6 +6716,9 @@
     "That didn't work." : {
 
     },
+    "That file is too large to be a diagnostics export (%@ MB). Pick the .txt this app produced." : {
+
+    },
     "That file looks like it came from %@, but this ring is %@. Importing it would mix another ring's history into this one." : {
       "localizations" : {
         "en" : {
@@ -7148,6 +7365,9 @@
     "Unknown (0x%02x)" : {
 
     },
+    "Unlock your iPhone once after restarting, then try again." : {
+
+    },
     "Unspecified" : {
 
     },
@@ -7432,6 +7652,9 @@
     "Weekends" : {
 
     },
+    "weight" : {
+
+    },
     "Weight" : {
 
     },
@@ -7685,6 +7908,9 @@
 
     },
     "Your %@ doesn't store alarms on itself, so there's nothing to clear." : {
+
+    },
+    "Your %@ doesn't store alarms on itself." : {
 
     },
     "Your %@ hasn't said which model it is yet. Open OpenCircuit with the ring connected once, then try again." : {
