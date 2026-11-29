@@ -444,10 +444,10 @@ struct HeadacheCardView: View {
     private var monthCountLine: String {
         let count = monthEntries.count
         switch count {
-        case 0:                     return "No headaches logged this month"
-        case 1:                     return "1 headache logged this month"
-        case Self.monthFetchLimit:  return "\(Self.monthFetchLimit)+ headaches logged this month"
-        default:                    return "\(count) headaches logged this month"
+        case 0:                     return String(localized: "No headaches logged this month")
+        case 1:                     return String(localized: "1 headache logged this month")
+        case Self.monthFetchLimit:  return String(localized: "\(String(Self.monthFetchLimit))+ headaches logged this month")
+        default:                    return String(localized: "\(String(count)) headaches logged this month")
         }
     }
 }
@@ -507,7 +507,7 @@ struct HeadacheImportControl: View {
                     }
                 } else {
                     Text(oneTimePrompt
-                         ? "Already log headaches in Apple Health? Bring them across so they're all in one place."
+                         ? String(localized: "Already log headaches in Apple Health? Bring them across so they're all in one place.")
                          : "Bring headaches you logged in Apple Health into this log.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -519,7 +519,7 @@ struct HeadacheImportControl: View {
                         if running {
                             ProgressView().controlSize(.small)
                         } else {
-                            Text(outcome == nil ? "Import from Apple Health" : "Check again")
+                            Text(outcome == nil ? String(localized: "Import from Apple Health") : String(localized: "Check again"))
                         }
                     }
                     .buttonStyle(.borderless)
@@ -539,10 +539,10 @@ struct HeadacheImportControl: View {
 
     private func resultLine(_ outcome: Outcome) -> String {
         switch outcome {
-        case .imported(1):          return "Imported 1 headache from Apple Health."
-        case .imported(let count):  return "Imported \(count) headaches from Apple Health."
-        case .nothingNew:           return "Nothing new to import from Apple Health."
-        case .nothingFound:         return "Found no headaches in Apple Health."
+        case .imported(1):          return String(localized: "Imported 1 headache from Apple Health.")
+        case .imported(let count):  return String(localized: "Imported \(String(count)) headaches from Apple Health.")
+        case .nothingNew:           return String(localized: "Nothing new to import from Apple Health.")
+        case .nothingFound:         return String(localized: "Found no headaches in Apple Health.")
         }
     }
 

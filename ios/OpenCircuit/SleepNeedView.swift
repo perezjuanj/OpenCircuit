@@ -16,47 +16,42 @@ struct SleepNeedView: View {
         NavigationStack {
             List {
                 Section {
-                    row("Sleep goal", SleepNeedText.duration(result.goalMin),
-                        "Your goal for the day tonight's sleep ends on, weekday or weekend. Change it in Profile.")
-                    row("Sleep debt", result.hasEnoughNights ? SleepNeedText.debtValue(result) : "none yet",
+                    row(String(localized: "Sleep goal"), SleepNeedText.duration(result.goalMin),
+                        String(localized: "Your goal for the day tonight's sleep ends on, weekday or weekend. Change it in Profile."))
+                    row(String(localized: "Sleep debt"), result.hasEnoughNights ? SleepNeedText.debtValue(result) : String(localized: "none yet"),
                         result.hasEnoughNights
-                            ? "Worked out over your last \(result.nightsUsed) recorded nights. A night with no recording is left out, not counted as no sleep."
-                            : "Debt needs at least 3 recorded nights; you have \(result.knownNights). Until then it adds nothing.")
-                    row("Recent naps", result.napMin > 0 ? "−\(SleepNeedText.duration(result.napMin))" : "none",
-                        "Naps since you last woke, in the past 18 hours, taken off tonight's need.")
-                    row("Need tonight", SleepNeedText.duration(result.needMin), needNote)
+                            ? String(localized: "Worked out over your last \(String(result.nightsUsed)) recorded nights. A night with no recording is left out, not counted as no sleep.")
+                            : String(localized: "Debt needs at least 3 recorded nights; you have \(String(result.knownNights)). Until then it adds nothing."))
+                    row(String(localized: "Recent naps"), result.napMin > 0 ? "−\(SleepNeedText.duration(result.napMin))" : "none",
+                        String(localized: "Naps since you last woke, in the past 18 hours, taken off tonight's need."))
+                    row(String(localized: "Need tonight"), SleepNeedText.duration(result.needMin), needNote)
                 } header: {
                     Text("Tonight")
                 }
 
                 Section {
-                    row("Wake time", result.nextWake.map(SleepNeedText.clock) ?? "not set",
+                    row(String(localized: "Wake time"), result.nextWake.map(SleepNeedText.clock) ?? String(localized: "not set"),
                         result.nextWake == nil
-                            ? "No sleep schedule is set in OpenCircuit, so there is no bedtime to suggest. Turn on a sleep schedule in Profile to get one."
-                            : "From the sleep schedule you set in OpenCircuit (Profile).")
-                    row("Time to fall asleep", SleepNeedText.duration(result.latencyMin),
+                            ? String(localized: "No sleep schedule is set in OpenCircuit, so there is no bedtime to suggest. Turn on a sleep schedule in Profile to get one.")
+                            : String(localized: "From the sleep schedule you set in OpenCircuit (Profile)."))
+                    row(String(localized: "Time to fall asleep"), SleepNeedText.duration(result.latencyMin),
                         result.latencyIsDefault
-                            ? "Assumed until 3 nights record when you fell asleep."
-                            : "The median of your recent nights, between 0 and 60 minutes.")
+                            ? String(localized: "Assumed until 3 nights record when you fell asleep.")
+                            : String(localized: "The median of your recent nights, between 0 and 60 minutes."))
                     if result.nextWake != nil {
-                        row("In bed by", bedtime.map(SleepNeedText.clock) ?? "now",
+                        row(String(localized: "In bed by"), bedtime.map(SleepNeedText.clock) ?? "now",
                             bedtime == nil
-                                ? "Past the time to be in bed for your wake time. Sooner is better."
-                                : "Wake time, minus need, minus time to fall asleep.")
+                                ? String(localized: "Past the time to be in bed for your wake time. Sooner is better.")
+                                : String(localized: "Wake time, minus need, minus time to fall asleep."))
                     }
                 } header: {
                     Text("Bedtime")
                 }
 
                 Section {
-                    Text("Each night's debt is 55% of what is left after your goal plus the debt carried in, minus "
-                         + "the sleep you got (naps that day included). Debt under 10 minutes counts as none, and "
-                         + "extra sleep never builds a credit. Need is held between 1 hour under and 2 hours over "
-                         + "your goal.")
+                    Text("Each night's debt is 55% of what is left after your goal plus the debt carried in, minus the sleep you got (naps that day included). Debt under 10 minutes counts as none, and extra sleep never builds a credit. Need is held between 1 hour under and 2 hours over your goal.")
                         .font(.footnote)
-                    Text("The 55% carry, the 14-night window, the 10-minute floor, the 18-hour window for recent "
-                         + "naps, the limits on need and the 15-minute default for falling asleep are OpenCircuit estimates, not published figures. "
-                         + "This is an estimate to plan around, not medical advice.")
+                    Text("The 55% carry, the 14-night window, the 10-minute floor, the 18-hour window for recent naps, the limits on need and the 15-minute default for falling asleep are OpenCircuit estimates, not published figures. This is an estimate to plan around, not medical advice.")
                         .font(.footnote).foregroundStyle(.secondary)
                 } header: {
                     Text("How it is worked out")
@@ -76,8 +71,7 @@ struct SleepNeedView: View {
                 } header: {
                     Text("Sources")
                 } footer: {
-                    Text("Research shows that restricted sleep accumulates and takes several nights to repay. "
-                         + "The goal itself follows the published adult sleep-duration advice.")
+                    Text("Research shows that restricted sleep accumulates and takes several nights to repay. The goal itself follows the published adult sleep-duration advice.")
                 }
             }
             .navigationTitle("How sleep need is worked out")
@@ -90,12 +84,12 @@ struct SleepNeedView: View {
 
     private var needNote: String {
         if result.needMin < result.unclampedNeedMin {
-            return "Goal plus debt less naps is \(SleepNeedText.duration(result.unclampedNeedMin)); held to 2 hours over your goal."
+            return String(localized: "Goal plus debt less naps is \(SleepNeedText.duration(result.unclampedNeedMin)); held to 2 hours over your goal.")
         }
         if result.needMin > result.unclampedNeedMin {
-            return "Goal plus debt less naps is \(SleepNeedText.duration(max(result.unclampedNeedMin, 0))); held to 1 hour under your goal."
+            return String(localized: "Goal plus debt less naps is \(SleepNeedText.duration(max(result.unclampedNeedMin, 0))); held to 1 hour under your goal.")
         }
-        return "Goal, plus debt, less naps."
+        return String(localized: "Goal, plus debt, less naps.")
     }
 
     private func row(_ title: String, _ value: String, _ note: String) -> some View {

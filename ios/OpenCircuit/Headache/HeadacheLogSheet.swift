@@ -211,7 +211,7 @@ struct HeadacheLogSheet: View {
                     }
                 }
             }
-            .navigationTitle(editing == nil ? "Log Headache" : "Edit Headache")
+            .navigationTitle(editing == nil ? String(localized: "Log Headache") : String(localized: "Edit Headache"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -252,11 +252,11 @@ struct HeadacheLogSheet: View {
         // A headache that hasn't happened yet isn't a label, it's a guess — and the whole point of
         // this log is that every row is something the user actually experienced.
         if onsetDate > Date() {
-            saveError = "That time hasn’t happened yet."
+            saveError = String(localized: "That time hasn’t happened yet.")
             return
         }
         if let end, end < onsetDate {
-            saveError = "The end time is before the start."
+            saveError = String(localized: "The end time is before the start.")
             return
         }
         do {
@@ -316,10 +316,10 @@ extension HeadacheLogSheet {
 
         var label: String {
             switch self {
-            case .unspecified: return "Unspecified"
-            case .mild:        return "Mild"
-            case .moderate:    return "Moderate"
-            case .severe:      return "Severe"
+            case .unspecified: return String(localized: "Unspecified")
+            case .mild:        return String(localized: "Mild")
+            case .moderate:    return String(localized: "Moderate")
+            case .severe:      return String(localized: "Severe")
             }
         }
 

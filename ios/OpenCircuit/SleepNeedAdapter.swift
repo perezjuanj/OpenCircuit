@@ -67,7 +67,7 @@ enum SleepNeedText {
     static func duration(_ minutes: Int) -> String {
         let m = max(0, minutes)
         if m < 60 { return "\(m) m" }
-        return m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60) m"
+        return m % 60 == 0 ? "\(m / 60) h" : String(localized: "\(String(m / 60)) h \(String(m % 60)) m")
     }
 
     static func clock(_ date: Date) -> String {
@@ -81,7 +81,7 @@ enum SleepNeedText {
     }
 
     static func debt(_ result: SleepNeed.Result) -> String {
-        result.hasEnoughNights ? debtValue(result) : "not enough nights yet"
+        result.hasEnoughNights ? debtValue(result) : String(localized: "not enough nights yet")
     }
 
     /// The debt figure once there are enough nights; zero reads "none" everywhere (line and sheet).
@@ -92,8 +92,8 @@ enum SleepNeedText {
     /// "Need tonight 8 h 10 m · debt 45 m · in bed by 22:40".
     static func line(_ result: SleepNeed.Result, now: Date) -> String {
         var parts = ["Need tonight \(duration(result.needMin))",
-                     result.hasEnoughNights ? "debt \(debt(result))" : "debt: not enough nights yet"]
-        if let bed = upcomingBedtime(result, now: now) { parts.append("in bed by \(clock(bed))") }
+                     result.hasEnoughNights ? String(localized: "debt \(debt(result))") : String(localized: "debt: not enough nights yet")]
+        if let bed = upcomingBedtime(result, now: now) { parts.append(String(localized: "in bed by \(clock(bed))")) }
         return parts.joined(separator: " · ")
     }
 }

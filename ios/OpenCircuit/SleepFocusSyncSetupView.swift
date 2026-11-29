@@ -17,10 +17,7 @@ struct SleepFocusSyncSetupView: View {
                     Image(systemName: "moon.zzz.fill")
                         .foregroundStyle(.indigo)
                 }
-                Text("After this one-time setup, turning off Sleep Focus starts a short history "
-                     + "sync from your device and saves it to Apple Health. Your other automatic syncs continue "
-                     + "to work as before. iOS doesn't always run it when Focus ends on a schedule; then the next "
-                     + "automatic sync picks the night up.")
+                Text("After this one-time setup, turning off Sleep Focus starts a short history sync from your device and saves it to Apple Health. Your other automatic syncs continue to work as before. iOS doesn't always run it when Focus ends on a schedule; then the next automatic sync picks the night up.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -28,18 +25,18 @@ struct SleepFocusSyncSetupView: View {
             Section("Set Up Once") {
                 setupStep(
                     number: 1,
-                    title: "Open iOS Settings",
-                    detail: "Use the button below, then return to the main Settings screen."
+                    title: String(localized: "Open iOS Settings"),
+                    detail: String(localized: "Use the button below, then return to the main Settings screen.")
                 )
                 setupStep(
                     number: 2,
-                    title: "Open your Sleep Focus",
-                    detail: "Tap Focus, then Sleep, then Add Filter."
+                    title: String(localized: "Open your Sleep Focus"),
+                    detail: String(localized: "Tap Focus, then Sleep, then Add Filter.")
                 )
                 setupStep(
                     number: 3,
-                    title: "Add OpenCircuit",
-                    detail: "Choose OpenCircuit, leave “Sync when this Focus ends” on, then tap Add."
+                    title: String(localized: "Add OpenCircuit"),
+                    detail: String(localized: "Choose OpenCircuit, leave “Sync when this Focus ends” on, then tap Add.")
                 )
             }
 
@@ -52,8 +49,7 @@ struct SleepFocusSyncSetupView: View {
                 }
                 .accessibilityHint("Opens OpenCircuit's page in the iOS Settings app")
 
-                Text("iOS does not allow apps to open the Focus page directly. Settings opens to "
-                     + "OpenCircuit; go back to the main Settings screen, then follow steps 2 and 3.")
+                Text("iOS does not allow apps to open the Focus page directly. Settings opens to OpenCircuit; go back to the main Settings screen, then follow steps 2 and 3.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -20,16 +20,16 @@ import FoundationModels
 
 /// The recap's words. Tests pin the privacy and not-medical-advice phrases.
 enum SleepRecapCopy {
-    static let title = "Night summary"
-    static let prompt = "How this night compares with your recent ones, in a few sentences."
-    static let button = "Summarize"
-    static let buttonLabel = "Summarize this night"
-    static let writing = "Writing a summary…"
-    static let footnote = "Written on this iPhone by Apple Intelligence from the numbers on this card. Nothing is sent off your phone. Not medical advice."
-    static let failed = "A summary couldn’t be written for this night."
-    static let retry = "Try again"
-    static let needsHistory = "A summary needs a few more nights from this device to compare with."
-    static let accessibilityHint = "Writes a short summary of this night on your iPhone"
+    static let title = String(localized: "Night summary")
+    static let prompt = String(localized: "How this night compares with your recent ones, in a few sentences.")
+    static let button = String(localized: "Summarize")
+    static let buttonLabel = String(localized: "Summarize this night")
+    static let writing = String(localized: "Writing a summary…")
+    static let footnote = String(localized: "Written on this iPhone by Apple Intelligence from the numbers on this card. Nothing is sent off your phone. Not medical advice.")
+    static let failed = String(localized: "A summary couldn’t be written for this night.")
+    static let retry = String(localized: "Try again")
+    static let needsHistory = String(localized: "A summary needs a few more nights from this device to compare with.")
+    static let accessibilityHint = String(localized: "Writes a short summary of this night on your iPhone")
 }
 
 /// The card's displayed night and stored history, as the Kit's plain values.
@@ -157,7 +157,8 @@ struct SleepRecapRow: View {
         )
         .padding(.top, 4)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: phase)
-        #if DEBUG
+        // DemoData exists only in simulator Debug builds (#397: the device-SDK string export needs this).
+        #if DEBUG && targetEnvironment(simulator)
         .task {
             guard DemoData.isRequested, phase == .idle else { return }
             // `-OCDemoSleepRecapState idle|writing|done|failed`: pin a state for screenshots (the

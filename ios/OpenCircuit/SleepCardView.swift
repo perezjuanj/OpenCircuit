@@ -397,11 +397,11 @@ struct SleepCardView: View {
     /// can't store it, so it says exactly that (review-224b N-3, decision 25).
     static func unsavedNightCopy(_ outcome: SleepPersistOutcome?) -> String {
         if outcome == .ownedByOtherDeviceNoRow {
-            return "The ring’s latest night began while the Helio Strap was your chosen device, so it’s the strap’s night. The ring’s reading of it isn’t saved or sent to Apple Health, and no strap night is stored for it."
+            return String(localized: "The ring’s latest night began while the Helio Strap was your chosen device, so it’s the strap’s night. The ring’s reading of it isn’t saved or sent to Apple Health, and no strap night is stored for it.")
         }
         return outcome?.isRecoverableByRetry == true
-            ? "This night hasn’t been saved yet, so it isn’t in Apple Health and won’t survive a restart. Sync again near the ring — the epochs are still on it."
-            : "This night couldn’t be saved. It isn’t in Apple Health and won’t survive a restart. Send a diagnostics export from Device Info if it keeps happening."
+            ? String(localized: "This night hasn’t been saved yet, so it isn’t in Apple Health and won’t survive a restart. Sync again near the ring — the epochs are still on it.")
+            : String(localized: "This night couldn’t be saved. It isn’t in Apple Health and won’t survive a restart. Send a diagnostics export from Device Info if it keeps happening.")
     }
 
     /// The recency note to show above the stage details, if any: the unsaved-night warning, the
@@ -851,7 +851,7 @@ struct SleepCardView: View {
     private func captureHint(_ night: Night) -> some View {
         if let onset = night.inBedStart, isLikelyTruncated(night) {
             hintRow(systemImage: "bolt.badge.clock", tint: .orange,
-                    "Synced only from \(onset.formatted(date: .omitted, time: .shortened)) — the rest of the night didn’t transfer off the ring. Make sure the official RingConn app isn’t connected (only one app can pull the ring), then open OpenCircuit in the morning to sync the full night.")
+                    String(localized: "Synced only from \(onset.formatted(date: .omitted, time: .shortened)) — the rest of the night didn’t transfer off the ring. Make sure the official RingConn app isn’t connected (only one app can pull the ring), then open OpenCircuit in the morning to sync the full night."))
         }
     }
 
@@ -1095,14 +1095,14 @@ struct SleepCardView: View {
     @ViewBuilder
     private func perStageHR() -> some View {
         let stages: [(name: String, bpm: Int)] = [
-            ("Deep", latest?.hrDeep ?? 0), ("Light", latest?.hrLight ?? 0),
-            ("REM", latest?.hrRem ?? 0), ("Awake", latest?.hrAwake ?? 0),
+            (String(localized: "Deep"), latest?.hrDeep ?? 0), (String(localized: "Light"), latest?.hrLight ?? 0),
+            (String(localized: "REM"), latest?.hrRem ?? 0), (String(localized: "Awake"), latest?.hrAwake ?? 0),
         ].filter { $0.1 > 0 }
         if !stages.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Avg HR by stage").font(.caption2).foregroundStyle(.secondary)
                 HStack(spacing: 16) {
-                    ForEach(stages, id: \.name) { stage in stat(stage.name, "\(stage.bpm)", "bpm") }
+                    ForEach(stages, id: \.name) { stage in stat(stage.name, "\(stage.bpm)", String(localized: "bpm")) }
                 }
             }
             .padding(.top, 2)
@@ -1146,12 +1146,12 @@ struct SleepCardView: View {
                         .foregroundStyle(.orange)
                 }
                 HStack(spacing: 16) {
-                    stat("Avg", String(format: "%.0f", s.osaAvgSpO2), "%")
-                    stat("Min", String(format: "%.0f", s.osaMinSpO2), "%")
+                    stat(String(localized: "Avg"), OnScreenFormat.string(format: "%.0f", s.osaAvgSpO2), "%")
+                    stat(String(localized: "Min"), OnScreenFormat.string(format: "%.0f", s.osaMinSpO2), "%")
                     if s.osaTimeBelow90Sec >= 30 {
-                        stat("<90%", "\(Int((s.osaTimeBelow90Sec / 60).rounded()))", "min")
+                        stat("<90%", "\(Int((s.osaTimeBelow90Sec / 60).rounded()))", String(localized: "min"))
                     }
-                    stat("ODI", String(format: "%.1f", s.osaODI), "/h")
+                    stat(String(localized: "ODI"), OnScreenFormat.string(format: "%.1f", s.osaODI), "/h")
                 }
                 Text("Estimate from the ring's overnight PPG — not a medical diagnosis. See a clinician for sleep-apnea evaluation.")
                     .font(.system(size: 9)).foregroundStyle(.tertiary)
@@ -1229,9 +1229,9 @@ struct SleepCardView: View {
     static func noSkinTempNote(nightOwner: DeviceOwnershipLog.Family) -> String {
         switch nightOwner {
         case .zeppOS:
-            return "No skin temperature for this night — the strap recorded too few usable readings while worn during this sleep to compare."
+            return String(localized: "No skin temperature for this night — the strap recorded too few usable readings while worn during this sleep to compare.")
         case .ringConn:
-            return "No skin temperature for this night — it's only recorded while the ring stays connected, and there weren't enough readings to compare."
+            return String(localized: "No skin temperature for this night — it's only recorded while the ring stays connected, and there weren't enough readings to compare.")
         }
     }
 
@@ -1311,8 +1311,7 @@ struct SleepCardView: View {
         let abnormal = offsets.filter { SkinTempBaseline.deviationBand(offset: $0) != .normal }.count
         // Reuse the unit-aware delta formatter (signed, °C/°F per the user's setting) so a °F user
         // doesn't hear a raw Celsius magnitude.
-        return "Tonight \(skinTempDeltaString(tonight)) from baseline; "
-            + "\(abnormal) of \(offsets.count) nights outside the normal band"
+        return String(localized: "Tonight \(skinTempDeltaString(tonight)) from baseline; \(String(abnormal)) of \(String(offsets.count)) nights outside the normal band")
     }
 
     // MARK: Body-movement chart (#70)
@@ -1367,13 +1366,14 @@ struct SleepCardView: View {
     private func movementSummary(_ levels: [Int]) -> String {
         let still = levels.filter { $0 == 0 }.count
         let moving = levels.count - still
-        guard moving > 0 else { return "Still all night" }
+        guard moving > 0 else { return String(localized: "Still all night") }
         var runs = 0, inRun = false
         for l in levels {
             if l >= 1 { if !inRun { runs += 1; inRun = true } } else { inRun = false }
         }
-        let lead = still >= moving ? "Mostly still" : "Restless"
-        return "\(lead) · \(runs) restless period\(runs == 1 ? "" : "s")"
+        let lead = still >= moving ? String(localized: "Mostly still") : String(localized: "Restless")
+        let periods = String(localized: "\(runs) restless periods")
+        return String(localized: "\(lead) · \(periods)")
     }
 
     /// Bar-height fraction per movement level (the non-colour cue): still low, active full.
@@ -1469,7 +1469,7 @@ struct SleepCardView: View {
     }
 
     private func napTimeLabel(_ nap: StoredNap) -> String {
-        "\(nap.effectiveStart.formatted(date: .omitted, time: .shortened))–\(nap.effectiveEnd.formatted(date: .omitted, time: .shortened)) · \(nap.durationMin)m"
+        String(localized: "\(nap.effectiveStart.formatted(date: .omitted, time: .shortened))–\(nap.effectiveEnd.formatted(date: .omitted, time: .shortened)) · \(String(nap.durationMin))m")
     }
 
     // MARK: Subjective rating (#70)
@@ -1556,9 +1556,9 @@ struct SleepCardView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Overnight average").font(.caption2).foregroundStyle(.secondary)
             HStack(spacing: 20) {
-                if let hr = avg.hr { stat("HR", "\(hr)", "bpm") }
-                if let hrv = avg.hrv { stat("HRV", "\(hrv)", "ms") }
-                if let spo2 = avg.spo2 { stat("SpO₂", "\(spo2)", "%") }
+                if let hr = avg.hr { stat(String(localized: "HR"), "\(hr)", String(localized: "bpm")) }
+                if let hrv = avg.hrv { stat(String(localized: "HRV"), "\(hrv)", String(localized: "ms")) }
+                if let spo2 = avg.spo2 { stat(String(localized: "SpO₂"), "\(spo2)", "%") }
             }
         }
         .padding(.top, 2)
@@ -1706,13 +1706,11 @@ struct SleepCardView: View {
     /// sleep permission is off what Health holds would be exactly the unearned claim this whole
     /// change removes. The line states provenance only.
     private static func assertedStagesLine(_ a: (light: Int, deep: Int, rem: Int, awake: Int)) -> String? {
-        let parts = [("Light", a.light), ("Deep", a.deep), ("REM", a.rem), ("Awake", a.awake)]
+        let parts = [(String(localized: "Light"), a.light), (String(localized: "Deep"), a.deep), (String(localized: "REM"), a.rem), (String(localized: "Awake"), a.awake)]
             .filter { $0.1 > 0 }
             .map { "\(StageDuration.label(minutes: $0.1)) \($0.0)" }
         guard !parts.isEmpty else { return nil }
-        return "Hatched: \(parts.joined(separator: " · ")) — your own account of time the ring "
-            + "recorded nothing across. Still counted in the totals above, marked so it reads as "
-            + "yours rather than as a measurement."
+        return String(localized: "Hatched: \(parts.joined(separator: " · ")) — your own account of time the ring recorded nothing across. Still counted in the totals above, marked so it reads as yours rather than as a measurement.")
     }
 
     /// The actual-sleep clock window + sleep latency, shown as a caption under the stage legend.
@@ -1756,7 +1754,7 @@ struct SleepCardView: View {
     /// omit the range in that case rather than presenting two values that cannot reconcile.
     private func inBedText(_ night: Night) -> String {
         let minutes = night.summary.minutes.inBed
-        var text = "\(minutes / 60)h \(minutes % 60)m in bed"
+        var text = String(localized: "\(String(minutes / 60))h \(String(minutes % 60))m in bed")
         if let start = night.inBedStart, let end = night.inBedEnd, end > start,
            night.summary.inBed > 0,
            SleepWindowCaption.isContiguous(span: end.timeIntervalSince(start),
@@ -1812,7 +1810,7 @@ struct SleepCardView: View {
     // MARK: Night label
 
     private static let nightDate: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "MMM d"; return f
+        OnScreenFormat.dateFormatter(template: "MMMd")   // en_US: "MMM d" (#397)
     }()
     /// "last night" when the sleep ended today, "yesterday" when it ended yesterday, else the date —
     /// so a days-old persisted night isn't mistaken for this morning's. Falls back to the date when
@@ -1825,7 +1823,7 @@ struct SleepCardView: View {
                                       to: cal.startOfDay(for: Date())).day ?? 0
         switch days {
         case ..<0: return nightDate.string(from: when)   // future (shouldn't happen) — show date
-        case 0: return "last night"
+        case 0: return String(localized: "last night")
         case 1: return "yesterday"
         default: return nightDate.string(from: when)
         }

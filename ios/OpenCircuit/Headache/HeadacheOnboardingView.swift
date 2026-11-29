@@ -32,46 +32,30 @@ struct HeadacheOnboardingView: View {
                         .font(.title3.weight(.semibold))
 
                     point(icon: "square.and.pencil",
-                          title: "Log every headache — even mild ones",
-                          body: "Your logged headaches are the only thing any of this can ever be "
-                              + "checked against. One you don't log can't be filled in later, the "
-                              + "way your device's data can.")
+                          title: String(localized: "Log every headache — even mild ones"),
+                          body: String(localized: "Your logged headaches are the only thing any of this can ever be checked against. One you don't log can't be filled in later, the way your device's data can."))
 
                     point(icon: "bolt.fill",
-                          title: "Make it quick",
-                          body: "Say \"Hey Siri, log a headache in OpenCircuit\", or add the Control "
-                              + "Centre button. If you only remember the next morning, the card will "
-                              + "ask you — that counts just as much.")
+                          title: String(localized: "Make it quick"),
+                          body: String(localized: "Say \"Hey Siri, log a headache in OpenCircuit\", or add the Control Centre button. If you only remember the next morning, the card will ask you — that counts just as much."))
 
                     point(icon: "heart.text.square",
-                          title: "Already track them in Apple Health?",
-                          body: "Import them from the card. Those count from day one.")
+                          title: String(localized: "Already track them in Apple Health?"),
+                          body: String(localized: "Import them from the card. Those count from day one."))
 
                     point(icon: "moon.stars",
-                          title: "What you'll see",
-                          body: "After about a week, whether last night looked unusual for you — how "
-                              + "far your sleep, heart rate, HRV and skin temperature drifted from "
-                              + "your own normal. After about three weeks it can also tell you, at "
-                              + "most once in a morning, when a night stood out. You can switch "
-                              + "those mornings off in Settings whenever you like.")
+                          title: String(localized: "What you'll see"),
+                          body: String(localized: "After about a week, whether last night looked unusual for you — how far your sleep, heart rate, HRV and skin temperature drifted from your own normal. After about three weeks it can also tell you, at most once in a morning, when a night stood out. You can switch those mornings off in Settings whenever you like."))
 
                     point(icon: "exclamationmark.triangle",
-                          title: "What it won't do",
-                          body: "It never tells you a headache is coming — it only ever reports what "
-                              + "it measured. \"Unusual\" cuts both ways: a genuinely great night "
-                              + "looks unusual too, and so does a hangover, a late night, or a hard "
-                              + "workout. Whether any of it relates to your headaches is exactly "
-                              + "what your logging is there to find out, and for some people the "
-                              + "answer will be no.")
+                          title: String(localized: "What it won't do"),
+                          body: String(localized: "It never tells you a headache is coming — it only ever reports what it measured. \"Unusual\" cuts both ways: a genuinely great night looks unusual too, and so does a hangover, a late night, or a hard workout. Whether any of it relates to your headaches is exactly what your logging is there to find out, and for some people the answer will be no."))
 
                     point(icon: "person.2",
-                          title: "Don't get headaches? Still useful",
-                          body: "The days nothing happens are exactly what tells us whether the "
-                              + "signals mean anything. Leaving this on helps.")
+                          title: String(localized: "Don't get headaches? Still useful"),
+                          body: String(localized: "The days nothing happens are exactly what tells us whether the signals mean anything. Leaving this on helps."))
 
-                    Text("OpenCircuit is not a medical device. A headache log is your own record, "
-                         + "not a diagnosis. If you feel unwell, consult a qualified medical "
-                         + "professional.")
+                    Text("OpenCircuit is not a medical device. A headache log is your own record, not a diagnosis. If you feel unwell, consult a qualified medical professional.")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                         .padding(.top, 4)
