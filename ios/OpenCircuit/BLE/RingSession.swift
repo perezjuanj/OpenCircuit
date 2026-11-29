@@ -3921,10 +3921,7 @@ final class RingSession: NSObject {
                 ringLog.notice("sync: ch=\(step.label, privacy: .public) quiet without 0x50 after +\(gained) new records — reopening (round \(round))")
             }
         }
-        let sportSummary = automaticWorkoutDetectionEnabled
-            ? String(localized: " · sport \(String(drainCountsByLabel["sport"] ?? 0)) samples")
-            : ""
-        lastDrainSummary = String(localized: "sleep \(String(drainCountsByLabel["sleep"] ?? 0)) · all-day \(String(drainCountsByLabel["all-day"] ?? 0)) epochs\(sportSummary)")
+        lastDrainSummary = Self.drainSummary(drainCountsByLabel, includesSport: automaticWorkoutDetectionEnabled)
         finalizeSync()
         if inBackground { await deliverBackgroundResults(trigger: wakeTrigger) }
         endDrainAssertion()
@@ -5696,5 +5693,15 @@ extension RingSession: CBPeripheralDelegate {
         }
         calibrationContinuation = nil
         scheduleDeviceStatusRefresh(reason: "calibration-stop")
+    }
+}
+
+extension RingSession {
+    /// The drain's one-line summary. Machine text (#397, 99d): it goes into the raw capture log and the
+    /// sync-outcome detail that the diagnostics bundle and the activity-log export print verbatim, so it
+    /// is plain English and never goes through the catalog.
+    nonisolated static func drainSummary(_ countsByLabel: [String: Int], includesSport: Bool) -> String {
+        let sport = includesSport ? " · sport \(countsByLabel["sport"] ?? 0) samples" : ""
+        return "sleep \(countsByLabel["sleep"] ?? 0) · all-day \(countsByLabel["all-day"] ?? 0) epochs\(sport)"
     }
 }

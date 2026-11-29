@@ -173,24 +173,8 @@ struct ActivityLogView: View {
     }
 
     private func prepareShare() {
-        let df = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm")
-
-        var lines: [String] = ["=== OpenCircuit activity log (\(period.rawValue)) ===",
-                               "Exported: \(df.string(from: Date()))", ""]
-
-        lines.append("--- Sync activity (\(filteredRecords.count)) ---")
-        for r in filteredRecords.reversed() {
-            let icon = r.success ? "✓" : "✗"
-            let detail = r.detail.map { " — \($0)" } ?? ""
-            lines.append("\(icon) [\(df.string(from: r.date))] \(kindLabel(r.kind))\(detail)")
-        }
-
-        lines.append("")
-        lines.append("--- Metric diagnostics (\(filteredMetricRecords.count)) ---")
-        for r in filteredMetricRecords.reversed() {
-            lines.append("[\(df.string(from: r.date))] \(r.source): \(r.detail)")
-        }
-
+        let lines = ActivityLogExport.lines(periodLabel: period.rawValue, records: filteredRecords,
+                                            metricRecords: filteredMetricRecords, now: Date())
         let fileName = "opencircuit-log-\(period.rawValue)-\(Int(Date().timeIntervalSince1970)).txt"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
         guard (try? lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)) != nil else { return }
@@ -256,6 +240,41 @@ struct ActivityLogView: View {
         case .denied: return String(localized: "Off")
         case .restricted: return String(localized: "Restricted")
         @unknown default: return String(localized: "Unknown")
+        }
+    }
+}
+
+/// The activity log's share file. Machine text (#397, 99d): English, POSIX dates, and the record kind's
+/// machine label, never the on-screen (localized) one, so a tester's file reads the same on any phone.
+enum ActivityLogExport {
+    static func lines(periodLabel: String, records: [TaskRecord], metricRecords: [MetricRecord], now: Date,
+                      timeZone: TimeZone? = nil) -> [String] {
+        let df = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
+        var lines: [String] = ["=== OpenCircuit activity log (\(periodLabel)) ===",
+                               "Exported: \(df.string(from: now))", ""]
+        lines.append("--- Sync activity (\(records.count)) ---")
+        for r in records.reversed() {
+            let icon = r.success ? "✓" : "✗"
+            let detail = r.detail.map { " — \($0)" } ?? ""
+            lines.append("\(icon) [\(df.string(from: r.date))] \(machineLabel(r.kind))\(detail)")
+        }
+        lines.append("")
+        lines.append("--- Metric diagnostics (\(metricRecords.count)) ---")
+        for r in metricRecords.reversed() {
+            lines.append("[\(df.string(from: r.date))] \(r.source): \(r.detail)")
+        }
+        return lines
+    }
+
+    /// The kind as the export has always named it (the on-screen label is localized separately).
+    static func machineLabel(_ kind: TaskRecord.Kind) -> String {
+        switch kind {
+        case .appRefresh: return "App refresh"
+        case .processing: return "Processing"
+        case .foreground: return "Foreground sync"
+        case .cbWake: return "Bluetooth wake"
+        case .sleepFocus: return "Sleep Focus sync"
+        case .backgroundSync: return "Background sync"
         }
     }
 }
