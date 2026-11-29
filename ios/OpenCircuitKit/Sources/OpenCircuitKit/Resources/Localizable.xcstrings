@@ -1,0 +1,324 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    " %@ in your usual range." : {},
+    " (estimate). A measurement, not a forecast." : {},
+    " Both reach Apple Health; your part is marked there as entered by you." : {},
+    " It all reaches Apple Health, marked there as entered by you." : {},
+    " based on last night's sleep alone" : {},
+    " based on last night's sleep and vitals alone" : {},
+    " bpm" : {},
+    " drifted furthest from your usual range" : {},
+    " last night" : {},
+    "%@ awake" : {},
+    "%@ bpm" : {},
+    "%@ days old" : {},
+    "%@ is when the %@ started recording again, not when you settled — it recorded nothing for %@ before that. If you were already in bed, tap Edit to correct it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is when the %2$@ started recording again, not when you settled — it recorded nothing for %3$@ before that. If you were already in bed, tap Edit to correct it."
+          }
+        }
+      }
+    },
+    "%@ min" : {},
+    "%@ min of this night's %@ min in-bed window holds no ring data" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ min of this night's %2$@ min in-bed window holds no ring data"
+          }
+        }
+      }
+    },
+    "%@ of %@ goal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ goal"
+          }
+        }
+      }
+    },
+    "%@%% deep + REM" : {},
+    "%@%% efficiency" : {},
+    "%@+ bpm" : {},
+    "%@, and %@, so an easier day may help." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, and %2$@, so an easier day may help."
+          }
+        }
+      }
+    },
+    "%@, and %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, and %2$@."
+          }
+        }
+      }
+    },
+    "%@, but %@ %@ in your usual range." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, but %2$@ %3$@ in your usual range."
+          }
+        }
+      }
+    },
+    "%@, but %@, so take today gently." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, but %2$@, so take today gently."
+          }
+        }
+      }
+    },
+    "%@, but %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, but %2$@."
+          }
+        }
+      }
+    },
+    "%@, so an easier day may help." : {},
+    "%@, though %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, though %2$@."
+          }
+        }
+      }
+    },
+    "%@, with %@ in your usual range." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, with %2$@ in your usual range."
+          }
+        }
+      }
+    },
+    "%@h %@m" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@h %2$@m"
+          }
+        }
+      }
+    },
+    "%@m to fall asleep" : {},
+    "%@–%@ bpm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@–%2$@ bpm"
+          }
+        }
+      }
+    },
+    "%lld hours" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    ", so take today gently." : {},
+    ". Alcohol, a late meal or a hot room can do this too (estimate)." : {},
+    "Active Energy" : {},
+    "All out" : {},
+    "Asleep between %@ and %@ · nothing was recorded across part of that %@ window" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Asleep between %1$@ and %2$@ · nothing was recorded across part of that %3$@ window"
+          }
+        }
+      }
+    },
+    "Close" : {},
+    "Distance (est.)" : {},
+    "Efficiency" : {},
+    "Exercise Time (est.)" : {},
+    "Far" : {},
+    "HRV" : {},
+    "HRV and resting heart rate" : {},
+    "HRV is above your usual" : {},
+    "HRV is below your usual" : {},
+    "HRV −" : {},
+    "Heart Rate" : {},
+    "Heart rate" : {},
+    "Heart rate stayed below Zone 1 for most of this workout. If you worked harder than that, the strap may not have held a good reading: fast, repeated arm movement (racket sports, boxing) can make its live heart rate read low. This workout ran without the strap's workout mode, which reads better during hard effort. A snug fit helps." : {},
+    "High" : {},
+    "Hiking" : {},
+    "Indoor Cycling" : {},
+    "Indoor Rowing" : {},
+    "Indoor Running" : {},
+    "Indoor Walking" : {},
+    "Last night has no sleep score, so there's no recovery today" : {},
+    "Last night was unusual for you" : {},
+    "Last night's sleep hasn't synced yet, so there's no recovery score" : {},
+    "Light" : {},
+    "Medium" : {},
+    "Moderate" : {},
+    "Nearby" : {},
+    "No resting heart rate yet, so these zones use % of max heart rate." : {},
+    "Normal" : {},
+    "Nothing was recorded between %@ and %@ — %@ with no data — so %@ may be where the data ends, not when you woke. If you slept longer, tap Edit to correct it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nothing was recorded between %1$@ and %2$@ — %3$@ with no data — so %4$@ may be where the data ends, not when you woke. If you slept longer, tap Edit to correct it."
+          }
+        }
+      }
+    },
+    "One sustained buzz — RingConn's workout-start signal." : {},
+    "Other" : {},
+    "Outdoor Cycling" : {},
+    "Outdoor Running" : {},
+    "Outdoor Walking" : {},
+    "PAI" : {},
+    "Pickleball" : {},
+    "Possible illness signs" : {},
+    "Recovery is excellent at %@" : {},
+    "Recovery is good at %@" : {},
+    "Recovery needs improvement at %@" : {},
+    "Relaxed" : {},
+    "Respiratory Rate" : {},
+    "Resting HR" : {},
+    "Right here" : {},
+    "Searching…" : {},
+    "Several of your overnight signals" : {},
+    "Short, short, long — the pattern RingConn uses for reminders." : {},
+    "Single long buzz" : {},
+    "Skin Temp" : {},
+    "Sleep" : {},
+    "Sleep stages" : {},
+    "SpO₂" : {},
+    "Steps" : {},
+    "Strength" : {},
+    "Stress" : {},
+    "Temperature" : {},
+    "Tennis" : {},
+    "The custom zones are not valid, so these zones use % of max heart rate." : {},
+    "There's no data from your device yet, so connect and sync it to see today's summary." : {},
+    "Time asleep" : {},
+    "Time awake" : {},
+    "Triple pulse" : {},
+    "Very close" : {},
+    "Very still night — duration may read a little high. The %@ can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep." : {},
+    "Vs your usual: " : {},
+    "Weighted average of the factors above. Missing factors are left out and the rest re-weighted." : {},
+    "Working out today's recovery." : {},
+    "Yoga" : {},
+    "Your newest data is %@, so sync your device to bring today's summary up to date." : {},
+    "Your recent signals stood out" : {},
+    "Zone %@" : {},
+    "are" : {},
+    "breathing +" : {},
+    "brpm" : {},
+    "cycle phase" : {},
+    "daytime heart rate" : {},
+    "enter the treadmill's distance above, so your steps can be turned into a speed." : {},
+    "heart rate variability" : {},
+    "is" : {},
+    "it is only estimated for indoor runs." : {},
+    "it is only estimated for outdoor runs." : {},
+    "km" : {},
+    "last night" : {},
+    "last night's sleep was short" : {},
+    "mi" : {},
+    "more than two weeks old" : {},
+    "no steps were counted during this run." : {},
+    "over a day old" : {},
+    "over the past two days" : {},
+    "resting heart rate" : {},
+    "resting heart rate is above your usual" : {},
+    "resting heart rate is below your usual" : {},
+    "set your age in Profile so a maximum heart rate can be estimated." : {},
+    "several overnight vitals moved" : {},
+    "skin temp +" : {},
+    "skin temperature" : {},
+    "skin temperature and resting heart rate are both above your usual" : {},
+    "skin temperature is above your usual" : {},
+    "sleep duration" : {},
+    "sleep efficiency" : {},
+    "sleeping HR +" : {},
+    "the result fell outside a plausible range, so it was discarded." : {},
+    "the run had no steady 5-minute stretch (even pace, heart rate and GPS, level or uphill)." : {},
+    "the run was shorter than 10 minutes." : {},
+    "the steady stretch was too easy (under half your heart-rate reserve) to extrapolate from." : {},
+    "there isn't enough heart-rate history yet for a resting heart rate (3 days needed)." : {},
+    "there was no GPS route for this run." : {},
+    "time awake in bed" : {},
+    "too few heart-rate readings during the run." : {},
+    "°C" : {},
+    "°F" : {},
+    "≈ %@ ft" : {},
+    "≈ 20+ ft" : {}
+  },
+  "version" : "1.0"
+}

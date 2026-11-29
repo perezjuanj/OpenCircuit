@@ -1,0 +1,58 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    " · " : {
+
+    },
+    "%@ unavailable. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ unavailable. %2$@"
+          }
+        }
+      }
+    },
+    "As of %@" : {
+
+    },
+    "On-device estimate, not medical advice" : {
+
+    },
+    "On-device estimates · not medical advice" : {
+
+    },
+    "On-device estimates, not medical advice. Opens Today" : {
+
+    },
+    "Open the app" : {
+
+    },
+    "Open to update" : {
+
+    },
+    "Opens how these numbers are worked out" : {
+
+    },
+    "Recovery" : {
+
+    },
+    "Sleep score" : {
+
+    },
+    "Sleep, Recovery and Strain from the Today card. On-device estimates, not medical advice." : {
+
+    },
+    "Strain" : {
+
+    },
+    "Today's %@ from the Today card. An on-device estimate, not medical advice." : {
+
+    },
+    "Today's scores" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,66 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "--" : {
+
+    },
+    "%@ GPS" : {
+
+    },
+    "%@ km" : {
+
+    },
+    "%@ mi" : {
+
+    },
+    "%lld" : {
+
+    },
+    "avg %@" : {
+
+    },
+    "AVG PACE" : {
+
+    },
+    "cal" : {
+
+    },
+    "HEART RATE" : {
+
+    },
+    "Heart rate zone %@" : {
+
+    },
+    "km" : {
+
+    },
+    "Log a Headache" : {
+
+    },
+    "Log Headache" : {
+
+    },
+    "mi" : {
+
+    },
+    "PACE (GPS)" : {
+
+    },
+    "Paused" : {
+
+    },
+    "Records a headache in OpenCircuit, starting now." : {
+
+    },
+    "TIME" : {
+
+    },
+    "Workout" : {
+
+    },
+    "Zone %@" : {
+
+    }
+  },
+  "version" : "1.0"
+}
