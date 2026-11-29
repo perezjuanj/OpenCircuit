@@ -176,7 +176,14 @@ LINE_DENY = re.compile(r'Logger|\blog\.|logger\.|\bprint\(|breadcrumb|Breadcrumb
                        r'\.error\(|\.warning\(|\.fault\(|\.trace\(|Log\.|DisplayRepresentation|'
                        r'TypeDisplayRepresentation|caseDisplayRepresentations')
 POS_ONLY = None
-FUNC_DENY = re.compile(r'(?i)machine|drainSummary|breadcrumb|^log|Log$|diagnostic|trace|debug|csv|export(Name|Line|Row|Header|Text|File)|summaryLine|stamp|instructions|prompt|identifier|^key|Key$|logLine|detailLine')
+# Names of declarations whose body is machine text. Case-sensitive and anchored on camelCase word
+# boundaries (#397 step 2): `dialog` is not a `Log`, `keyText`/`keyHint` are not a `Key`.
+FUNC_DENY = re.compile(r'^(machine|drainSummary|breadcrumb|log|trace|debug|csv|diagnostics?|stamp|instructions|'
+                       r'prompt|identifier)(?![a-z])'
+                       r'|(Machine|Breadcrumb|Trace|Debug|CSV|Csv|Stamp|Instructions|Prompt|Identifier)(?![a-z])'
+                       r'|(Log|LogLine|LogLines|Key|SummaryLine|DetailLine)$'
+                       r'|^key$|export(Name|Line|Row|Header|Text|File)(?![a-z])'
+                       r'|Diagnostics?(Report|Bundle|Text|Section|Line|Lines)$')
 KEYLIKE = re.compile(r'^[A-Za-z0-9_.\-/:+]+$')
 UNITS = {'bpm', 'min', 'kcal', 'ms', 'km', 'mi', 'h', 'm', 's', 'hr', 'cal', 'steps', 'sec', 'hrs',
          'mins', 'kg', 'lb', 'lbs', 'cm', 'ft', 'in', 'brpm', 'mmHg', 'rpm', 'yr', 'yrs', 'd', 'w', 'mo',
@@ -239,10 +246,15 @@ def debug_ranges(src):
 def encloses(src, start, pos):
     """True when the declaration ending at `start` has a body still open at `pos`."""
     depth = 0
+    opened = False
     for k in re.finditer(r'[{}]', strip_strings(src[start:pos])):
         depth += 1 if k.group(0) == '{' else -1
         if depth < 0:
             return False
+        if depth > 0:
+            opened = True
+        elif opened:
+            return False   # the declaration's own body closed before `pos`: a later sibling's block is not inside it
     return depth > 0
 
 
@@ -335,8 +347,14 @@ def bare_sites(src, kit=False):
             continue
         if ctx.startswith('pos:') and ctx[4:] not in POS_CALLEES:
             continue
+        # IntentDialog(...) takes a LocalizedStringResource, so its literals (a ternary's too) are keys.
+        if callee(src, s) == 'IntentDialog':
+            continue
         if ctx.startswith('label:'):
             lab = ctx[6:]
+            # App Intents take these as LocalizedStringResource: already catalog keys.
+            if lab in ('shortTitle', 'description', 'title') and callee(src, s) in ('AppShortcut', 'Parameter'):
+                continue
             if LABEL_DENY.match(lab) or not LABEL_OK.match(lab):
                 continue
         ln = line_of(src, s)
