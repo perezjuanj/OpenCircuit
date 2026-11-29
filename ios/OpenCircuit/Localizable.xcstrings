@@ -415,7 +415,20 @@
 
     },
     " It put a headache morning above an ordinary one %@ of the time, where a coin toss is 50%%." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Es hat einen Morgen mit Kopfschmerzen in %@ der Fälle über einen gewöhnlichen gestellt, wo ein Münzwurf 50%% erreicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Situó una mañana con dolor de cabeza por encima de una normal el %@ de las veces, cuando lanzar una moneda da el 50%%."
+          }
+        }
+      }
     },
     " It vibrated %@ of %@ times first." : {
       "localizations" : {
@@ -1241,7 +1254,20 @@
       }
     },
     "“Unspecified” is a real answer — leave it there if you'd rather not rate it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Nicht angegeben“ ist eine echte Antwort – lass es so, wenn du es lieber nicht bewerten möchtest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Sin especificar” es una respuesta válida: déjalo así si prefieres no calificarlo."
+          }
+        }
+      }
     },
     "/" : {
 
@@ -1377,7 +1403,20 @@
       }
     },
     "%@ — last night's sleep stages were recalculated after it was saved, so everything else here is a fresh reading that no longer reproduces it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – die Schlafphasen der letzten Nacht wurden nach dem Speichern neu berechnet, daher ist alles andere hier eine neue Messung, die ihn nicht mehr reproduziert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — las fases de sueño de anoche se recalcularon después de guardarlo, así que todo lo demás aquí es una lectura nueva que ya no lo reproduce."
+          }
+        }
+      }
     },
     "%@ — tap to turn them on in Health." : {
       "localizations" : {
@@ -1618,7 +1657,20 @@
       }
     },
     "%@ against your baseline" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gegenüber deinem Basiswert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ respecto a tu valor de referencia"
+          }
+        }
+      }
     },
     "%@ below your usual range of %@ to %@ %@, %@ versus your average" : {
       "localizations" : {
@@ -1682,10 +1734,22 @@
     },
     "%@ days scored of the %@ this check needs, with %@ among them." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Tage bewertet von den %2$@, die diese Prüfung braucht, darunter %3$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ days scored of the %2$@ this check needs, with %3$@ among them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ días puntuados de los %2$@ que necesita esta comprobación, con %3$@ entre ellos."
           }
         }
       }
@@ -1707,10 +1771,36 @@
       }
     },
     "%@ fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fielen auf einen Tag, den OpenCircuit nicht bewertet hatte – aus der Zeit, bevor du dies eingeschaltet hast, aus Health importiert oder in einer Nacht, in der dein Wearable nicht getragen wurde oder nicht synchronisiert hatte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cayeron en un día que OpenCircuit no había puntuado: antes de que activaras esta función, importados de Salud o en una noche en que no usaste tu dispositivo o no se había sincronizado."
+          }
+        }
+      }
     },
     "%@ from your usual bedtime, earlier or later" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Abweichung von deiner üblichen Schlafenszeit, früher oder später"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de diferencia con tu hora de dormir habitual, antes o después"
+          }
+        }
+      }
     },
     "%@ h" : {
 
@@ -1770,10 +1860,36 @@
       }
     },
     "%@ had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %@ wurden die Schlafphasen nach dem Speichern des Werts neu berechnet, daher beschreibt der Wert nicht mehr die Nacht, die behalten wurde."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tuvieron sus fases de sueño recalculadas después de guardar la puntuación, así que la puntuación ya no describe la noche que se conservó."
+          }
+        }
+      }
     },
     "%@ headaches logged this month" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Kopfschmerzen diesen Monat erfasst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dolores de cabeza registrados este mes"
+          }
+        }
+      }
     },
     "%@ It also starts the strap's own workout mode, which reads better during hard effort; the strap then saves its own record of the workout, which the Zepp app shows. %@" : {
       "localizations" : {
@@ -2054,10 +2170,22 @@
     },
     "%@ of your logged headaches landed on a morning this check could use. It needs at least %@ before it can conclude anything either way, and usually a good deal more." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ deiner erfassten Kopfschmerzen fielen auf einen Morgen, den diese Prüfung verwenden konnte. Sie braucht mindestens %2$@, bevor sie in die eine oder andere Richtung etwas folgern kann, und meist deutlich mehr."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ of your logged headaches landed on a morning this check could use. It needs at least %2$@ before it can conclude anything either way, and usually a good deal more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de tus dolores de cabeza registrados cayeron en una mañana que esta comprobación podía usar. Necesita al menos %2$@ antes de poder concluir algo en cualquier sentido, y normalmente bastantes más."
           }
         }
       }
@@ -2255,7 +2383,20 @@
       }
     },
     "%@ scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bewertet, als bereits Kopfschmerzen bestanden. Sie können in keine Richtung zählen – wir haben nichts vorhergesagt, was schon begonnen hatte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ puntuadas cuando ya había un dolor de cabeza en curso. No pueden contar en ningún sentido: no predijimos algo que ya había empezado."
+          }
+        }
+      }
     },
     "%@ seconds" : {
       "localizations" : {
@@ -2325,7 +2466,20 @@
 
     },
     "%@ still too recent — the day after them isn't over yet." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ noch zu neu – der Tag danach ist noch nicht vorbei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ todavía demasiado recientes: el día siguiente aún no ha terminado."
+          }
+        }
+      }
     },
     "%@ The strap keeps no workout record of its own. %@" : {
       "localizations" : {
@@ -2458,7 +2612,20 @@
       }
     },
     "%@ written by a newer version of OpenCircuit and can't be read by this one." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ von einer neueren Version von OpenCircuit geschrieben und können von dieser nicht gelesen werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ escritas por una versión más reciente de OpenCircuit y esta no puede leerlas."
+          }
+        }
+      }
     },
     "%@–%@" : {
       "localizations" : {
@@ -2660,10 +2827,36 @@
       }
     },
     "%@; everything else here is a fresh reproduction and no longer matches it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; alles andere hier ist eine neue Reproduktion und stimmt nicht mehr damit überein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; todo lo demás aquí es una reproducción nueva y ya no coincide con él."
+          }
+        }
+      }
     },
     "%@; it can no longer be reproduced from what is stored today, so the rest of this section describes today's data instead of that score." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; er lässt sich aus den heute gespeicherten Daten nicht mehr reproduzieren, daher beschreibt der Rest dieses Abschnitts die heutigen Daten statt dieses Werts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@; ya no se puede reproducir con lo que hay guardado hoy, así que el resto de esta sección describe los datos de hoy en lugar de esa puntuación."
+          }
+        }
+      }
     },
     "%@. %@" : {
       "localizations" : {
@@ -2702,7 +2895,20 @@
       }
     },
     "%@+ headaches logged this month" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+ Kopfschmerzen diesen Monat erfasst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+ dolores de cabeza registrados este mes"
+          }
+        }
+      }
     },
     "%@average %@" : {
       "localizations" : {
@@ -3199,6 +3405,24 @@
     },
     "%lld logged periods" : {
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld erfasste Periode"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld erfasste Perioden"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3212,6 +3436,30 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld logged periods"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld periodos registrados"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld periodo registrado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld periodos registrados"
                 }
               }
             }
@@ -3931,7 +4179,20 @@
 
     },
     "%lld%% of last night's index came from this." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% des Index der letzten Nacht stammten hiervon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El %lld%% del índice de anoche vino de esto."
+          }
+        }
+      }
     },
     "%lld×" : {
 
@@ -4010,7 +4271,20 @@
       }
     },
     "~%@-day avg cycle" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø-Zyklus ~%@ Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo promedio de ~%@ días"
+          }
+        }
+      }
     },
     "0 bpm" : {
       "localizations" : {
@@ -4029,7 +4303,20 @@
       }
     },
     "1 headache logged this month" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Kopfschmerz diesen Monat erfasst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dolor de cabeza registrado este mes"
+          }
+        }
+      }
     },
     "1 min" : {
       "localizations" : {
@@ -4363,7 +4650,20 @@
 
     },
     "A few more nights of overnight wear before anything is scored." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch ein paar Nächte mit nächtlichem Tragen, bevor etwas bewertet wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unas cuantas noches más usándolo durante la noche antes de que se puntúe algo."
+          }
+        }
+      }
     },
     "A heart rate below Zone 1 is not counted in any zone." : {
       "localizations" : {
@@ -4433,7 +4733,20 @@
 
     },
     "a relative index on your own scale (0–100) — not a probability" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ein relativer Index auf deiner eigenen Skala (0–100) – keine Wahrscheinlichkeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un índice relativo en tu propia escala (0–100), no una probabilidad"
+          }
+        }
+      }
     },
     "A ring you’ve paired before reconnects automatically once it’s back in range." : {
       "localizations" : {
@@ -5062,7 +5375,20 @@
       }
     },
     "Add your own" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenes hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar uno propio"
+          }
+        }
+      }
     },
     "added" : {
       "localizations" : {
@@ -5129,7 +5455,20 @@
       }
     },
     "Adds a day at a time until you end it, for up to %@ days." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt Tag für Tag hinzu, bis du sie beendest, für bis zu %@ Tage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega un día a la vez hasta que lo termines, hasta %@ días."
+          }
+        }
+      }
     },
     "Adds a headache log to the dashboard, and an \"overnight signals\" view showing whether last night looked unusual for you. You record when a headache started, when it eased off and how bad it was, and OpenCircuit mirrors each entry into Apple Health; headaches already in Apple Health can be imported. It never predicts headaches." : {
       "localizations" : {
@@ -5538,7 +5877,20 @@
       }
     },
     "Already log headaches in Apple Health? Bring them across so they're all in one place." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst du Kopfschmerzen schon in Health? Übernimm sie, damit alles an einem Ort ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya registras dolores de cabeza en Salud? Tráelos para tenerlos todos en un solo lugar."
+          }
+        }
+      }
     },
     "Already syncing" : {
       "localizations" : {
@@ -5573,7 +5925,20 @@
       }
     },
     "Also removes it from Apple Health, if it was written there." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernt ihn auch aus Health, falls er dort gespeichert wurde."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También lo elimina de Salud, si se escribió allí."
+          }
+        }
+      }
     },
     "Also write HRV as Heart Rate Variability" : {
       "localizations" : {
@@ -5948,10 +6313,36 @@
       }
     },
     "Apple Health doesn't tell apps when a read is blocked, so this can also mean OpenCircuit isn't allowed to read headaches yet — check its permissions in the Health app." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health teilt Apps nicht mit, wenn ein Lesezugriff blockiert ist. Das kann also auch bedeuten, dass OpenCircuit Kopfschmerzen noch nicht lesen darf – prüfe die Berechtigungen in der Health-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud no avisa a las apps cuando se bloquea una lectura, así que esto también puede significar que OpenCircuit aún no tiene permiso para leer dolores de cabeza: revisa sus permisos en la app Salud."
+          }
+        }
+      }
     },
     "Apple Health gets one entry per day, from the start through the end date." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health erhält einen Eintrag pro Tag, vom Beginn bis zum Enddatum."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud recibe una entrada por día, desde el inicio hasta la fecha de fin."
+          }
+        }
+      }
     },
     "Apple Health history can now help Vitals Status baseline-building for skin temperature, overnight HRV and overnight SpO₂." : {
       "localizations" : {
@@ -6209,10 +6600,36 @@
       }
     },
     "at least %@ from your usual night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mindestens %@ Abweichung von deiner üblichen Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al menos %@ de diferencia con tu noche habitual"
+          }
+        }
+      }
     },
     "at least %@ from your usual time awake in bed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mindestens %@ Abweichung von deiner üblichen Wachzeit im Bett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al menos %@ de diferencia con tu tiempo habitual despierto en la cama"
+          }
+        }
+      }
     },
     "At most once in a morning, when the night stood out from your normal. It tells you what was measured — never that a headache is coming." : {
       "localizations" : {
@@ -6699,10 +7116,22 @@
     },
     "Based on %lld-day average from %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basierend auf dem %1$lld-Tage-Durchschnitt seit %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Based on %1$lld-day average from %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basado en el promedio de %1$lld días desde %2$@."
           }
         }
       }
@@ -7210,7 +7639,20 @@
       }
     },
     "Box 4-4-4-4" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Box 4-4-4-4"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caja 4-4-4-4"
+          }
+        }
+      }
     },
     "bpm" : {
       "localizations" : {
@@ -7261,10 +7703,36 @@
       }
     },
     "Breathe in" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einatmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhala"
+          }
+        }
+      }
     },
     "Breathe out" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausatmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exhala"
+          }
+        }
+      }
     },
     "Breathing" : {
       "localizations" : {
@@ -7283,10 +7751,36 @@
       }
     },
     "Breathing exercise" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atemübung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejercicio de respiración"
+          }
+        }
+      }
     },
     "Bring headaches you logged in Apple Health into this log." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernimmt Kopfschmerzen, die du in Health erfasst hast, in dieses Protokoll."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trae a este registro los dolores de cabeza que registraste en Salud."
+          }
+        }
+      }
     },
     "Browse earlier nights and their sleep stages" : {
       "localizations" : {
@@ -7825,7 +8319,20 @@
       }
     },
     "Check again" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a revisar"
+          }
+        }
+      }
     },
     "Check historical baseline data" : {
       "localizations" : {
@@ -7845,10 +8352,22 @@
     },
     "Checked %@, most recently on %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ geprüft, zuletzt am %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Checked %1$@, most recently on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisado %1$@, la última vez el %2$@."
           }
         }
       }
@@ -8067,7 +8586,20 @@
 
     },
     "Coherent 5.5" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kohärent 5,5"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coherente 5.5"
+          }
+        }
+      }
     },
     "Collapsed" : {
       "localizations" : {
@@ -8623,7 +9155,20 @@
       }
     },
     "Counted at %lld%% — reduced because your device may have cut this night short, or by the cap that stops any one signal dominating." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit %lld%% gezählt – verringert, weil dein Wearable diese Nacht vielleicht verkürzt hat, oder durch die Obergrenze, die verhindert, dass ein einzelnes Signal dominiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contado al %lld%%: reducido porque tu dispositivo pudo haber acortado esta noche, o por el límite que impide que una sola señal domine."
+          }
+        }
+      }
     },
     "csv" : {
       "localizations" : {
@@ -8690,10 +9235,36 @@
       }
     },
     "Cycle" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo"
+          }
+        }
+      }
     },
     "Cycle Calendar" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zykluskalender"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendario del ciclo"
+          }
+        }
+      }
     },
     "CYCLE CALENDAR" : {
       "localizations" : {
@@ -8712,16 +9283,68 @@
       }
     },
     "Cycle phase" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklusphase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase del ciclo"
+          }
+        }
+      }
     },
     "CYCLE PREDICTION" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZYKLUSPROGNOSE"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PREDICCIÓN DEL CICLO"
+          }
+        }
+      }
     },
     "Cycle predictions" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklusprognosen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predicciones del ciclo"
+          }
+        }
+      }
     },
     "Cycle predictions are statistical estimates only. OpenCircuit is not a medical device. Do not use these estimates for contraception or medical decisions. If you have concerns about your menstrual health, consult a qualified healthcare professional." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklusprognosen sind nur statistische Schätzungen. OpenCircuit ist kein Medizinprodukt. Verwende diese Schätzungen nicht zur Verhütung oder für medizinische Entscheidungen. Wenn du Bedenken wegen deiner menstruellen Gesundheit hast, wende dich an eine qualifizierte medizinische Fachkraft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las predicciones del ciclo son solo estimaciones estadísticas. OpenCircuit no es un dispositivo médico. No uses estas estimaciones como método anticonceptivo ni para tomar decisiones médicas. Si tienes dudas sobre tu salud menstrual, consulta a un profesional de la salud calificado."
+          }
+        }
+      }
     },
     "Cycle Tracking" : {
       "localizations" : {
@@ -8740,7 +9363,20 @@
       }
     },
     "cycle tracking is off, or too few periods are logged to know" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklus-Tracking ist aus, oder es sind zu wenige Perioden erfasst, um es zu wissen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el seguimiento del ciclo está desactivado, o hay muy pocos periodos registrados para saberlo"
+          }
+        }
+      }
     },
     "Cycling" : {
       "localizations" : {
@@ -9034,7 +9670,20 @@
       }
     },
     "Daytime heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz tagsüber"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca diurna"
+          }
+        }
+      }
     },
     "debt %@" : {
       "localizations" : {
@@ -9149,13 +9798,52 @@
       }
     },
     "Delete" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar"
+          }
+        }
+      }
     },
     "Delete Entry" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintrag löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar entrada"
+          }
+        }
+      }
     },
     "Delete period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode löschen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar periodo"
+          }
+        }
+      }
     },
     "Delete this alarm from the strap?" : {
       "localizations" : {
@@ -9385,7 +10073,20 @@
       }
     },
     "Did you have a headache yesterday?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hattest du gestern Kopfschmerzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tuviste dolor de cabeza ayer?"
+          }
+        }
+      }
     },
     "Different ring?" : {
       "localizations" : {
@@ -9631,10 +10332,36 @@
       }
     },
     "doesn't apply to last night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gilt nicht für letzte Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no aplica a anoche"
+          }
+        }
+      }
     },
     "doesn't apply to those days" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gilt nicht für diese Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no aplica a esos días"
+          }
+        }
+      }
     },
     "Don't get headaches? Still useful" : {
       "localizations" : {
@@ -9854,7 +10581,20 @@
       }
     },
     "Edit Headache" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzen bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar dolor de cabeza"
+          }
+        }
+      }
     },
     "Edit Nap" : {
       "localizations" : {
@@ -9889,10 +10629,36 @@
       }
     },
     "Edit period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar periodo"
+          }
+        }
+      }
     },
     "Edit Period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar periodo"
+          }
+        }
+      }
     },
     "Edit Sleep" : {
       "localizations" : {
@@ -9927,7 +10693,20 @@
       }
     },
     "Edit this entry" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Eintrag bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar esta entrada"
+          }
+        }
+      }
     },
     "Edit Today" : {
       "localizations" : {
@@ -10208,7 +10987,20 @@
       }
     },
     "End today" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar hoy"
+          }
+        }
+      }
     },
     "Ended" : {
       "localizations" : {
@@ -10297,7 +11089,20 @@
       }
     },
     "estimate only" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nur eine Schätzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo una estimación"
+          }
+        }
+      }
     },
     "Estimated from a steady 5-minute stretch at %@ (your steps times the stride the treadmill distance gave) and %@ bpm, %@; resting heart rate %@, maximum %@ (%@)." : {
       "localizations" : {
@@ -10871,7 +11676,20 @@
       }
     },
     "fell %.1f× your usual day-to-day spread, from the day before yesterday to yesterday" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fiel um das %.1f-Fache deiner üblichen Schwankung von Tag zu Tag, von vorgestern auf gestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bajó %.1f× tu variación habitual de un día a otro, de anteayer a ayer"
+          }
+        }
+      }
     },
     "Fell asleep" : {
       "localizations" : {
@@ -10922,10 +11740,36 @@
       }
     },
     "Fertile" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fruchtbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fértil"
+          }
+        }
+      }
     },
     "Fertile window" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fruchtbares Fenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana fértil"
+          }
+        }
+      }
     },
     "Few HR readings captured (%@). Live heart rate is best-effort — the ring may have missed updates." : {
       "localizations" : {
@@ -11056,13 +11900,52 @@
       }
     },
     "Flow" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blutung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flujo"
+          }
+        }
+      }
     },
     "Flow level" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blutungsstärke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel de flujo"
+          }
+        }
+      }
     },
     "Follow a guided pattern and watch your heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folge einem geführten Muster und beobachte deine Herzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue un patrón guiado y observa tu frecuencia cardiaca"
+          }
+        }
+      }
     },
     "For indoor workouts (strength, yoga), keep recording heart rate while your phone is locked. Uses location to stay active, so the blue location indicator shows and battery use is higher — no location is stored. Outdoor workouts always keep tracking via GPS." : {
       "localizations" : {
@@ -11177,7 +12060,20 @@
       }
     },
     "Found no headaches in Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Kopfschmerzen in Health gefunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron dolores de cabeza en Salud."
+          }
+        }
+      }
     },
     "Frames captured" : {
       "localizations" : {
@@ -11228,7 +12124,20 @@
       }
     },
     "Friday" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freitag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viernes"
+          }
+        }
+      }
     },
     "From" : {
       "localizations" : {
@@ -11263,7 +12172,20 @@
       }
     },
     "From Apple Health" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Health"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Salud"
+          }
+        }
+      }
     },
     "From last night's sleep" : {
       "localizations" : {
@@ -11816,7 +12738,20 @@
       }
     },
     "Headache log. %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzprotokoll. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro de dolores de cabeza. %@"
+          }
+        }
+      }
     },
     "Headache Severity" : {
 
@@ -12062,10 +12997,36 @@
       }
     },
     "Heart rate shows here when your wearable is connected." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz erscheint hier, wenn dein Wearable verbunden ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca aparece aquí cuando tu dispositivo está conectado."
+          }
+        }
+      }
     },
     "Heart rate shows here when your wearable is connected. The exercise works without it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz erscheint hier, wenn dein Wearable verbunden ist. Die Übung funktioniert auch ohne."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca aparece aquí cuando tu dispositivo está conectado. El ejercicio funciona sin ella."
+          }
+        }
+      }
     },
     "Heart rate variability (HRV)" : {
       "localizations" : {
@@ -12151,7 +13112,20 @@
       }
     },
     "Heavy" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stark"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abundante"
+          }
+        }
+      }
     },
     "height" : {
 
@@ -12742,7 +13716,20 @@
       }
     },
     "How unusual last night was for you — in either direction, not how bad it was. Not a prediction." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie ungewöhnlich die letzte Nacht für dich war – in beide Richtungen, nicht wie schlecht sie war. Keine Vorhersage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué tan inusual fue anoche para ti, en cualquier dirección, no qué tan mala fue. No es una predicción."
+          }
+        }
+      }
     },
     "HR" : {
 
@@ -12908,7 +13895,20 @@
       }
     },
     "Import from Apple Health" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus Health importieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar de Salud"
+          }
+        }
+      }
     },
     "Import them from the card. Those count from day one." : {
       "localizations" : {
@@ -12927,10 +13927,36 @@
       }
     },
     "Imported %@ headaches from Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Kopfschmerzeinträge aus Health importiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se importaron %@ dolores de cabeza de Salud."
+          }
+        }
+      }
     },
     "Imported 1 headache from Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Kopfschmerzeintrag aus Health importiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se importó 1 dolor de cabeza de Salud."
+          }
+        }
+      }
     },
     "in" : {
 
@@ -12984,25 +14010,116 @@
       }
     },
     "In for 4, hold for 7, out for 8" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 ein, 7 halten, 8 aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhala 4, sostén 7, exhala 8"
+          }
+        }
+      }
     },
     "In for 5.5, out for 5.5, about 5.5 breaths a minute" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5,5 ein, 5,5 aus, etwa 5,5 Atemzüge pro Minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhala 5.5, exhala 5.5, unas 5.5 respiraciones por minuto"
+          }
+        }
+      }
     },
     "in line with your usual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im Rahmen deines Üblichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "acorde a lo habitual"
+          }
+        }
+      }
     },
     "in line with your usual night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im Rahmen deiner üblichen Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "acorde a tu noche habitual"
+          }
+        }
+      }
     },
     "in line with your usual time awake in bed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im Rahmen deiner üblichen Wachzeit im Bett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "acorde a tu tiempo habitual despierto en la cama"
+          }
+        }
+      }
     },
     "In progress" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso"
+          }
+        }
+      }
     },
     "in the days around your period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in den Tagen um deine Periode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en los días cercanos a tu periodo"
+          }
+        }
+      }
     },
     "In use" : {
       "localizations" : {
@@ -13021,7 +14138,20 @@
       }
     },
     "In, hold, out, hold, four seconds each" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein, halten, aus, halten, je vier Sekunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhala, sostén, exhala, sostén, cuatro segundos cada uno"
+          }
+        }
+      }
     },
     "Incline % (optional, 0-15)" : {
       "localizations" : {
@@ -13088,7 +14218,20 @@
       }
     },
     "Index %lld out of 100, a relative index on your own scale, not a probability" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Index %lld von 100, ein relativer Index auf deiner eigenen Skala, keine Wahrscheinlichkeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Índice %lld de 100, un índice relativo en tu propia escala, no una probabilidad"
+          }
+        }
+      }
     },
     "Indoor Cycling" : {
 
@@ -13223,20 +14366,58 @@
       }
     },
     "Is this working for you?" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert das für dich?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Te está funcionando?"
+          }
+        }
+      }
     },
     "It flagged %@ in %@. %@ of those were followed by a headache within a day — %@. Across all %@ it scored, %@ were." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es hat %1$@ in %2$@ markiert. Auf %3$@ davon folgten innerhalb eines Tages Kopfschmerzen – %4$@. Über alle %5$@, die es bewertet hat, waren es %6$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "It flagged %1$@ in %2$@. %3$@ of those were followed by a headache within a day — %4$@. Across all %5$@ it scored, %6$@ were."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcó %1$@ en %2$@. %3$@ de ellas fueron seguidas de un dolor de cabeza en menos de un día: %4$@. De todos los %5$@ que puntuó, lo fueron el %6$@."
+          }
         }
       }
     },
     "It has ended" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist vorbei"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya terminó"
+          }
+        }
+      }
     },
     "It never tells you a headache is coming — it only ever reports what it measured. \"Unusual\" cuts both ways: a genuinely great night looks unusual too, and so does a hangover, a late night, or a hard workout. Whether any of it relates to your headaches is exactly what your logging is there to find out, and for some people the answer will be no." : {
       "localizations" : {
@@ -13728,10 +14909,36 @@
       }
     },
     "Last night was unusual for you" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht war für dich ungewöhnlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche fue inusual para ti"
+          }
+        }
+      }
     },
     "Last night wasn't assessed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht wurde nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche no se evaluó."
+          }
+        }
+      }
     },
     "Last oxygen burst" : {
       "localizations" : {
@@ -13750,7 +14957,20 @@
       }
     },
     "Last reading %@. Last night wasn't assessed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Messung %@. Letzte Nacht wurde nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última lectura %@. Anoche no se evaluó."
+          }
+        }
+      }
     },
     "Last reading…" : {
       "localizations" : {
@@ -14051,7 +15271,20 @@
       }
     },
     "Level %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stufe %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel %@"
+          }
+        }
+      }
     },
     "Light" : {
       "localizations" : {
@@ -14246,16 +15479,55 @@
       }
     },
     "Log a Headache" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzen erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar dolor de cabeza"
+          }
+        }
+      }
     },
     "Log a headache for %@" : {
 
     },
     "Log at least 2 periods to see cycle predictions." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasse mindestens 2 Perioden, um Zyklusprognosen zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra al menos 2 periodos para ver las predicciones del ciclo."
+          }
+        }
+      }
     },
     "Log end date" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enddatum erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar fecha de fin"
+          }
+        }
+      }
     },
     "Log every headache — even mild ones" : {
       "localizations" : {
@@ -14274,16 +15546,68 @@
       }
     },
     "Log every headache you get — including the mild ones, and the ones that pass in an hour. This log is the only record of what actually happened to you, and it's what would let this feature ever tell you anything. A headache you don't log can't be filled in later." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasse alle Kopfschmerzen, die du bekommst – auch die leichten und die, die nach einer Stunde vorbei sind. Dieses Protokoll ist die einzige Aufzeichnung dessen, was dir tatsächlich passiert ist, und nur damit könnte dir diese Funktion je etwas sagen. Kopfschmerzen, die du nicht erfasst, lassen sich später nicht nachtragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra cada dolor de cabeza que tengas, incluidos los leves y los que pasan en una hora. Este registro es la única constancia de lo que realmente te pasó, y es lo que permitiría que esta función llegue a decirte algo. Un dolor de cabeza que no registras no se puede completar después."
+          }
+        }
+      }
     },
     "Log Headache" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopfschmerzen erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar dolor de cabeza"
+          }
+        }
+      }
     },
     "Log It" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar"
+          }
+        }
+      }
     },
     "Log Period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar periodo"
+          }
+        }
+      }
     },
     "Log periods, view predictions, fertile window (estimates only)" : {
       "localizations" : {
@@ -14337,10 +15661,36 @@
       }
     },
     "Logged period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasste Periode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodo registrado"
+          }
+        }
+      }
     },
     "LOGGED PERIODS" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ERFASSTE PERIODEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PERIODOS REGISTRADOS"
+          }
+        }
+      }
     },
     "Looking for nearby rings…" : {
       "localizations" : {
@@ -14458,7 +15808,20 @@
       }
     },
     "Lowest" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefster Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mínima"
+          }
+        }
+      }
     },
     "m asleep" : {
       "localizations" : {
@@ -14847,10 +16210,36 @@
       }
     },
     "Measured last night." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht gemessen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido anoche."
+          }
+        }
+      }
     },
     "Measured, and still too close to call." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemessen, aber noch zu knapp für eine Aussage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido, y todavía demasiado parejo para decidir."
+          }
+        }
+      }
     },
     "Measurement" : {
       "localizations" : {
@@ -14981,7 +16370,20 @@
       }
     },
     "Medium" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado"
+          }
+        }
+      }
     },
     "Method" : {
       "localizations" : {
@@ -15038,7 +16440,20 @@
 
     },
     "Mild" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leve"
+          }
+        }
+      }
     },
     "mild headache" : {
 
@@ -15239,13 +16654,39 @@
 
     },
     "Moderate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado"
+          }
+        }
+      }
     },
     "moderate headache" : {
 
     },
     "Mon" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lun"
+          }
+        }
+      }
     },
     "Monday" : {
       "localizations" : {
@@ -15302,23 +16743,87 @@
       }
     },
     "Morning alerts are off." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgendliche Hinweise sind aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alertas matutinas están desactivadas."
+          }
+        }
+      }
     },
     "Morning alerts are off. You can turn them back on below." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgendliche Hinweise sind aus. Du kannst sie unten wieder einschalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alertas matutinas están desactivadas. Puedes volver a activarlas abajo."
+          }
+        }
+      }
     },
     "Morning alerts are on because you turned them back on." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgendliche Hinweise sind an, weil du sie wieder eingeschaltet hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alertas matutinas están activadas porque las volviste a activar."
+          }
+        }
+      }
     },
     "Morning alerts are on." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgendliche Hinweise sind an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alertas matutinas están activadas."
+          }
+        }
+      }
     },
     "Morning alerts haven't started yet. They begin once %@ nights have been scored inside the last %@ days — that is the point at which an unusual night can be told apart from an ordinary one at all." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgendliche Hinweise haben noch nicht begonnen. Sie starten, sobald %1$@ Nächte innerhalb der letzten %2$@ Tage bewertet wurden – erst ab dann lässt sich eine ungewöhnliche Nacht überhaupt von einer gewöhnlichen unterscheiden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Morning alerts haven't started yet. They begin once %1$@ nights have been scored inside the last %2$@ days — that is the point at which an unusual night can be told apart from an ordinary one at all."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alertas matutinas aún no han comenzado. Empiezan cuando se hayan puntuado %1$@ noches dentro de los últimos %2$@ días: ese es el punto a partir del cual se puede distinguir siquiera una noche inusual de una normal."
           }
         }
       }
@@ -15787,7 +17292,20 @@
       }
     },
     "Next month" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Monat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes siguiente"
+          }
+        }
+      }
     },
     "Next night" : {
       "localizations" : {
@@ -15822,7 +17340,20 @@
       }
     },
     "Next period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Periode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo periodo"
+          }
+        }
+      }
     },
     "Night" : {
       "localizations" : {
@@ -16004,7 +17535,20 @@
       }
     },
     "No data from your device for over 24 hours" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit über 24 Stunden keine Daten von deinem Wearable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin datos de tu dispositivo desde hace más de 24 horas"
+          }
+        }
+      }
     },
     "No data in the last 2 weeks" : {
       "localizations" : {
@@ -16087,16 +17631,68 @@
       }
     },
     "no daytime heart rate readings yesterday or the day before" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keine Herzfrequenz-Messungen tagsüber gestern oder vorgestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin lecturas de frecuencia cardiaca diurna ayer ni anteayer"
+          }
+        }
+      }
     },
     "no daytime readings yesterday or the day before" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keine Messungen tagsüber gestern oder vorgestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin lecturas diurnas ayer ni anteayer"
+          }
+        }
+      }
     },
     "no end logged" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Ende erfasst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin fin registrado"
+          }
+        }
+      }
     },
     "no fall from the day before yesterday" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Abfall seit vorgestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin descenso desde anteayer"
+          }
+        }
+      }
     },
     "No GPS route — location access is off for OpenCircuit." : {
       "localizations" : {
@@ -16115,10 +17711,36 @@
       }
     },
     "No headaches logged in %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Kopfschmerzen erfasst in %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay dolores de cabeza registrados en %@."
+          }
+        }
+      }
     },
     "No headaches logged this month" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Monat keine Kopfschmerzen erfasst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay dolores de cabeza registrados este mes"
+          }
+        }
+      }
     },
     "No heart rate" : {
       "localizations" : {
@@ -16383,7 +18005,20 @@
 
     },
     "no reading last night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "letzte Nacht keine Messung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin lectura anoche"
+          }
+        }
+      }
     },
     "No reading on the most recent day — this is the latest one there is." : {
       "localizations" : {
@@ -16546,10 +18181,36 @@
       }
     },
     "No score" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin puntuación"
+          }
+        }
+      }
     },
     "No score for that morning." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Wert für diesen Morgen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay puntuación para esa mañana."
+          }
+        }
+      }
     },
     "No skin temperature for this night — it's only recorded while the ring stays connected, and there weren't enough readings to compare." : {
       "localizations" : {
@@ -16955,10 +18616,36 @@
       }
     },
     "Not assessed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht bewertet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No evaluado"
+          }
+        }
+      }
     },
     "Not assessed yet." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no evaluado."
+          }
+        }
+      }
     },
     "Not connected" : {
       "localizations" : {
@@ -16977,7 +18664,20 @@
       }
     },
     "not enough days yet to know your usual daytime heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht genug Tage, um deine übliche Herzfrequenz tagsüber zu kennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no hay suficientes días para conocer tu frecuencia cardiaca diurna habitual"
+          }
+        }
+      }
     },
     "not enough nights yet" : {
       "localizations" : {
@@ -16996,25 +18696,116 @@
       }
     },
     "not enough nights yet to know your normal" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht genug Nächte, um deinen Normalwert zu kennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no hay suficientes noches para conocer lo normal para ti"
+          }
+        }
+      }
     },
     "not enough nights yet to know your usual %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht genug Nächte, um deinen üblichen Wert für %@ zu kennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no hay suficientes noches para conocer tu %@ habitual"
+          }
+        }
+      }
     },
     "Not enough nights yet to know your usual %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht genug Nächte, um deinen üblichen Wert für %@ zu kennen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficientes noches para conocer tu %@ habitual."
+          }
+        }
+      }
     },
     "not enough nights yet to know your usual bedtime" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht genug Nächte, um deine übliche Schlafenszeit zu kennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no hay suficientes noches para conocer tu hora de dormir habitual"
+          }
+        }
+      }
     },
     "Not enough of your headaches have landed on a scored morning to tell yet." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch sind nicht genug deiner Kopfschmerzen auf einen bewerteten Morgen gefallen, um es zu sagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay suficientes dolores de cabeza que hayan caído en una mañana puntuada para saberlo."
+          }
+        }
+      }
     },
     "Not enough scored days yet to tell whether this is meaningful for you." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht genug bewertete Tage, um zu sagen, ob das für dich aussagekräftig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficientes días puntuados para saber si esto es significativo para ti."
+          }
+        }
+      }
     },
     "Not enough was measured last night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht wurde nicht genug gemessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche no se midió lo suficiente"
+          }
+        }
+      }
     },
     "Not in Apple Health yet: waiting for the treadmill distance." : {
       "localizations" : {
@@ -17033,7 +18824,20 @@
       }
     },
     "not measured" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht gemessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no medido"
+          }
+        }
+      }
     },
     "Not measured" : {
       "localizations" : {
@@ -17391,13 +19195,52 @@
       }
     },
     "Notes" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas"
+          }
+        }
+      }
     },
     "Nothing is logged for %@. You can add it now and set the time yourself." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %@ ist nichts erfasst. Du kannst es jetzt hinzufügen und die Uhrzeit selbst festlegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada registrado para %@. Puedes agregarlo ahora y fijar la hora tú."
+          }
+        }
+      }
     },
     "Nothing is scored until then." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis dahin wird nichts bewertet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puntúa nada hasta entonces."
+          }
+        }
+      }
     },
     "Nothing leaves this device unless you share or save the file yourself, and your wearable's Bluetooth address and your phone's name are never included." : {
       "localizations" : {
@@ -17416,7 +19259,20 @@
       }
     },
     "Nothing logged yet" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts erfasst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada registrado"
+          }
+        }
+      }
     },
     "Nothing new — every night up to %@ has already been exported." : {
       "localizations" : {
@@ -17435,16 +19291,68 @@
       }
     },
     "Nothing new to import from Apple Health." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts Neues aus Health zu importieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada nuevo para importar de Salud."
+          }
+        }
+      }
     },
     "Nothing to Log" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zu erfassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que registrar"
+          }
+        }
+      }
     },
     "Nothing unusual for you last night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht nichts Ungewöhnliches für dich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada inusual para ti anoche"
+          }
+        }
+      }
     },
     "Nothing was left out." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts wurde ausgelassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se dejó nada fuera."
+          }
+        }
+      }
     },
     "notification" : {
       "localizations" : {
@@ -17591,7 +19499,20 @@
       }
     },
     "of 21" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von 21"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de 21"
+          }
+        }
+      }
     },
     "of 100" : {
       "localizations" : {
@@ -17786,7 +19707,20 @@
       }
     },
     "On the mornings this flagged, a headache followed more often than usual." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An den Morgen, die dies markiert hat, folgten häufiger als sonst Kopfschmerzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En las mañanas que esto marcó, siguió un dolor de cabeza con más frecuencia de lo habitual."
+          }
+        }
+      }
     },
     "On the strap" : {
       "localizations" : {
@@ -17805,7 +19739,20 @@
       }
     },
     "on your usual schedule" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in deinem üblichen Rhythmus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en tu horario habitual"
+          }
+        }
+      }
     },
     "On-device estimate, not medical advice" : {
 
@@ -18160,7 +20107,20 @@
       }
     },
     "OpenCircuit is not a medical device. This log is your own record — nothing here diagnoses or explains a headache." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit ist kein Medizinprodukt. Dieses Protokoll ist deine eigene Aufzeichnung – nichts hier diagnostiziert oder erklärt Kopfschmerzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit no es un dispositivo médico. Este registro es tu propia constancia: nada aquí diagnostica ni explica un dolor de cabeza."
+          }
+        }
+      }
     },
     "OpenCircuit is writing your ring's metrics into Apple Health." : {
       "localizations" : {
@@ -18518,7 +20478,20 @@
       }
     },
     "Optional notes" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionale Notizen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas opcionales"
+          }
+        }
+      }
     },
     "Optional. Leave this empty to log the headache without rating it." : {
 
@@ -18593,7 +20566,20 @@
 
     },
     "outside the days around your period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "außerhalb der Tage um deine Periode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fuera de los días cercanos a tu periodo"
+          }
+        }
+      }
     },
     "Outside your usual range." : {
       "localizations" : {
@@ -18613,23 +20599,60 @@
     },
     "Over %@, the mornings this flagged were followed by a headache about as often as any other morning — %@ against %@ — so OpenCircuit stopped sending the alert." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über %1$@ folgten auf die Morgen, die dies markiert hat, etwa genauso oft Kopfschmerzen wie auf jeden anderen Morgen – %2$@ gegenüber %3$@ –, daher hat OpenCircuit den Hinweis nicht mehr gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Over %1$@, the mornings this flagged were followed by a headache about as often as any other morning — %2$@ against %3$@ — so OpenCircuit stopped sending the alert."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %1$@, las mañanas que esto marcó fueron seguidas de un dolor de cabeza con más o menos la misma frecuencia que cualquier otra mañana (%2$@ frente a %3$@), así que OpenCircuit dejó de enviar la alerta."
+          }
         }
       }
     },
     "Over %@, the mornings this flagged were followed by a headache no more often than any other morning, so OpenCircuit stopped sending the alert." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über %@ folgten auf die Morgen, die dies markiert hat, nicht häufiger Kopfschmerzen als auf jeden anderen Morgen, daher hat OpenCircuit den Hinweis nicht mehr gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %@, las mañanas que esto marcó no fueron seguidas de un dolor de cabeza con más frecuencia que cualquier otra mañana, así que OpenCircuit dejó de enviar la alerta."
+          }
+        }
+      }
     },
     "Over %@, this did no better than chance at telling your headache mornings apart from your ordinary ones, so OpenCircuit stopped sending the alert.%@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über %1$@ war dies nicht besser als der Zufall darin, deine Kopfschmerzmorgen von gewöhnlichen zu unterscheiden, daher hat OpenCircuit den Hinweis nicht mehr gesendet.%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Over %1$@, this did no better than chance at telling your headache mornings apart from your ordinary ones, so OpenCircuit stopped sending the alert.%2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %1$@, esto no fue mejor que el azar para distinguir tus mañanas con dolor de cabeza de las normales, así que OpenCircuit dejó de enviar la alerta.%2$@"
           }
         }
       }
@@ -18734,7 +20757,20 @@
       }
     },
     "Overnight signals" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächtliche Signale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Señales nocturnas"
+          }
+        }
+      }
     },
     "Overnight SpO₂" : {
       "localizations" : {
@@ -18817,10 +20853,36 @@
       }
     },
     "Ovulation est." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eisprung geschätzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovulación est."
+          }
+        }
+      }
     },
     "Ovulation estimate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eisprung-Schätzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación de ovulación"
+          }
+        }
+      }
     },
     "PAI" : {
       "localizations" : {
@@ -18935,7 +20997,20 @@
       }
     },
     "pain" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schmerzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dolor"
+          }
+        }
+      }
     },
     "Pair the strap in the Zepp app first. The key only exists after pairing." : {
       "localizations" : {
@@ -19219,7 +21294,20 @@
       }
     },
     "percentage points" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prozentpunkte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "puntos porcentuales"
+          }
+        }
+      }
     },
     "Period" : {
       "localizations" : {
@@ -19382,7 +21470,20 @@
       }
     },
     "Possible triggers" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mögliche Auslöser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posibles desencadenantes"
+          }
+        }
+      }
     },
     "Possible Walk" : {
       "localizations" : {
@@ -19465,10 +21566,36 @@
       }
     },
     "Predicted" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prognose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previsto"
+          }
+        }
+      }
     },
     "Predicted period" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prognostizierte Periode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodo previsto"
+          }
+        }
+      }
     },
     "Preparing export…" : {
       "localizations" : {
@@ -19535,7 +21662,20 @@
       }
     },
     "Previous month" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Monat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes anterior"
+          }
+        }
+      }
     },
     "Previous night" : {
       "localizations" : {
@@ -19638,10 +21778,22 @@
     },
     "Put two of your mornings side by side — one that was followed by a headache, one that wasn't. This scored the headache morning higher %@ of the time, and your data narrows that to somewhere between %@ and %@. A coin toss would be 50%%." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stell zwei deiner Morgen nebeneinander – einen, auf den Kopfschmerzen folgten, und einen ohne. Dies hat den Kopfschmerzmorgen in %1$@ der Fälle höher bewertet, und deine Daten grenzen das auf irgendwo zwischen %2$@ und %3$@ ein. Ein Münzwurf läge bei 50%%."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Put two of your mornings side by side — one that was followed by a headache, one that wasn't. This scored the headache morning higher %1$@ of the time, and your data narrows that to somewhere between %2$@ and %3$@. A coin toss would be 50%%."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon dos de tus mañanas lado a lado: una seguida de un dolor de cabeza y otra que no. Esto puntuó más alto la mañana con dolor de cabeza el %1$@ de las veces, y tus datos lo acotan a algún punto entre %2$@ y %3$@. Lanzar una moneda daría el 50%%."
           }
         }
       }
@@ -20104,7 +22256,20 @@
       }
     },
     "Recorded for today: index %@. That saved number is the official one" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für heute gespeichert: Index %@. Dieser gespeicherte Wert ist der offizielle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado para hoy: índice %@. Ese número guardado es el oficial"
+          }
+        }
+      }
     },
     "Recorded with" : {
       "localizations" : {
@@ -20416,7 +22581,20 @@
       }
     },
     "Remove symptom %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symptom %@ entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar síntoma %@"
+          }
+        }
+      }
     },
     "Removed the wake alarm OpenCircuit set on your %@." : {
 
@@ -21726,7 +23904,20 @@
       }
     },
     "Scored after this had already started, so it isn't evidence either way." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewertet, nachdem dies schon begonnen hatte, daher kein Beleg in die eine oder andere Richtung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuado después de que esto ya había empezado, así que no es evidencia en ningún sentido."
+          }
+        }
+      }
     },
     "Search Again" : {
       "localizations" : {
@@ -22119,7 +24310,20 @@
 
     },
     "Severe" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stark"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenso"
+          }
+        }
+      }
     },
     "severe headache" : {
 
@@ -22400,7 +24604,20 @@
       }
     },
     "Shows your logged headaches" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt deine erfassten Kopfschmerzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra tus dolores de cabeza registrados"
+          }
+        }
+      }
     },
     "Sign in and get the key" : {
       "localizations" : {
@@ -22755,7 +24972,20 @@
       }
     },
     "Skin-temp data shows a rise near the predicted ovulation window (soft signal only — not a confirmation)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Hauttemperaturdaten zeigen einen Anstieg nahe dem prognostizierten Eisprungfenster (nur ein schwaches Signal – keine Bestätigung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de temperatura de la piel muestran un aumento cerca de la ventana de ovulación prevista (solo una señal débil, no una confirmación)."
+          }
+        }
+      }
     },
     "Skin-temp, fever & illness alerts" : {
       "localizations" : {
@@ -22953,7 +25183,20 @@
       }
     },
     "Sleep efficiency" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafeffizienz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eficiencia del sueño"
+          }
+        }
+      }
     },
     "Sleep end" : {
       "localizations" : {
@@ -23831,7 +26074,20 @@
 
     },
     "Start date" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startdatum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de inicio"
+          }
+        }
+      }
     },
     "Start Logging" : {
       "localizations" : {
@@ -24195,10 +26451,22 @@
     },
     "Still learning — %@ of %@ nights scored." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernt noch – %1$@ von %2$@ Nächten bewertet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Still learning — %1$@ of %2$@ nights scored."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía aprendiendo: %1$@ de %2$@ noches puntuadas."
           }
         }
       }
@@ -24300,10 +26568,36 @@
       }
     },
     "Stopped adding days after %@ days. Use the End button, or Edit to set a different last day." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %@ Tagen wurden keine Tage mehr hinzugefügt. Nutze die Taste „Beenden“ oder „Bearbeiten“, um einen anderen letzten Tag festzulegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se dejaron de agregar días después de %@ días. Usa el botón Terminar, o Editar para fijar otro último día."
+          }
+        }
+      }
     },
     "Stops asking about %@. Nothing is recorded." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nicht mehr nach %@. Es wird nichts erfasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja de preguntar por %@. No se registra nada."
+          }
+        }
+      }
     },
     "Stops automatically reconnecting and drops the current link. The ring stays in your list, so you can reconnect with one tap from “Connect a Different Ring.”" : {
       "localizations" : {
@@ -24370,7 +26664,20 @@
       }
     },
     "STRAIN" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BELASTUNG"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ESFUERZO"
+          }
+        }
+      }
     },
     "Strain and training load" : {
       "localizations" : {
@@ -24896,10 +27203,36 @@
       }
     },
     "Switched off once — and back on because you asked for it." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einmal ausgeschaltet – und wieder eingeschaltet, weil du es so wolltest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se desactivó una vez, y se volvió a activar porque lo pediste."
+          }
+        }
+      }
     },
     "Symptoms" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symptome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Síntomas"
+          }
+        }
+      }
     },
     "Sync activity (%lld)" : {
       "localizations" : {
@@ -25566,10 +27899,36 @@
       }
     },
     "That is %lld%% of the signal weight a complete night would carry." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind %lld%% des Signalgewichts, das eine vollständige Nacht hätte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es el %lld%% del peso de señal que tendría una noche completa."
+          }
+        }
+      }
     },
     "That is a measured difference, not a forecast. Most of the mornings it flags are still followed by nothing at all." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist ein gemessener Unterschied, keine Vorhersage. Auf die meisten Morgen, die es markiert, folgt trotzdem überhaupt nichts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es una diferencia medida, no un pronóstico. La mayoría de las mañanas que marca siguen sin ir seguidas de nada."
+          }
+        }
+      }
     },
     "That isn't a 32-character key." : {
       "localizations" : {
@@ -25588,14 +27947,39 @@
       }
     },
     "That morning: index %lld" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Morgen: Index %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa mañana: índice %lld"
+          }
+        }
+      }
     },
     "That morning: index %lld · %@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An diesem Morgen: Index %1$lld · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "That morning: index %1$lld · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa mañana: índice %1$lld · %2$@"
           }
         }
       }
@@ -25617,7 +28001,20 @@
       }
     },
     "That night's sleep stages were recalculated after the score was saved, so this day is left out of any accuracy check." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schlafphasen dieser Nacht wurden nach dem Speichern des Werts neu berechnet, daher bleibt dieser Tag bei jeder Genauigkeitsprüfung außen vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fases de sueño de esa noche se recalcularon después de guardar la puntuación, así que este día queda fuera de cualquier comprobación de precisión."
+          }
+        }
+      }
     },
     "That saved folder is no longer reachable, so the export was prepared for sharing instead." : {
       "localizations" : {
@@ -25987,7 +28384,20 @@
       }
     },
     "The end time is before the start." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Endzeit liegt vor dem Beginn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora de fin es anterior al inicio."
+          }
+        }
+      }
     },
     "The first sync brings in only what the strap still holds, often about a week. History then builds up day by day." : {
       "localizations" : {
@@ -26121,7 +28531,20 @@
       }
     },
     "the last year" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dem letzten Jahr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el último año"
+          }
+        }
+      }
     },
     "The link is fine — these readings are the last ones the ring saved. Taking it off and putting it back on usually restarts recording." : {
       "localizations" : {
@@ -26188,7 +28611,20 @@
       }
     },
     "The percentage beside each signal below is the weight it was designed to carry. Only measured signals count, so a missing one raises every other signal's real share." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Prozentsatz neben jedem Signal unten ist das Gewicht, das es tragen soll. Nur gemessene Signale zählen, daher erhöht ein fehlendes den tatsächlichen Anteil aller anderen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El porcentaje junto a cada señal de abajo es el peso que se diseñó para tener. Solo cuentan las señales medidas, así que si falta una, aumenta la participación real de todas las demás."
+          }
+        }
+      }
     },
     "The phone reconnects whenever the strap is in range." : {
       "localizations" : {
@@ -27159,10 +29595,36 @@
       }
     },
     "These numbers come from your own log and only from days OpenCircuit was able to score. They describe whether flagged mornings have actually been different for you — never whether a headache is coming." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Zahlen stammen aus deinem eigenen Protokoll und nur von Tagen, die OpenCircuit bewerten konnte. Sie beschreiben, ob markierte Morgen für dich tatsächlich anders waren – nie, ob Kopfschmerzen bevorstehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos números vienen de tu propio registro y solo de los días que OpenCircuit pudo puntuar. Describen si las mañanas marcadas realmente han sido diferentes para ti, nunca si viene un dolor de cabeza."
+          }
+        }
+      }
     },
     "These signals are a statistical estimate computed on your device from your own 7–60 night baseline. They measure how unusual a night was for you, in either direction — not how bad it was, so an unusually restful night scores like a rough one. A hangover, a late night out and a hard training day look exactly the same to a wearable. OpenCircuit is not a medical device, this is not a diagnosis, and it does not predict headaches. If your headaches are new, worsening or severe, consult a qualified healthcare professional." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Signale sind eine statistische Schätzung, die auf deinem Gerät aus deinem eigenen Basiswert von 7–60 Nächten berechnet wird. Sie messen, wie ungewöhnlich eine Nacht für dich war, in beide Richtungen – nicht, wie schlecht sie war, daher wird eine ungewöhnlich erholsame Nacht wie eine schlechte bewertet. Ein Kater, ein langer Abend und ein harter Trainingstag sehen für ein Wearable genau gleich aus. OpenCircuit ist kein Medizinprodukt, dies ist keine Diagnose, und es sagt keine Kopfschmerzen vorher. Wenn deine Kopfschmerzen neu sind, sich verschlimmern oder stark sind, wende dich an eine qualifizierte medizinische Fachkraft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas señales son una estimación estadística calculada en tu dispositivo a partir de tu propio valor de referencia de 7 a 60 noches. Miden qué tan inusual fue una noche para ti, en cualquier dirección, no qué tan mala fue, así que una noche inusualmente reparadora puntúa igual que una mala. Una resaca, una salida nocturna y un día de entrenamiento intenso se ven exactamente igual para un dispositivo usable. OpenCircuit no es un dispositivo médico, esto no es un diagnóstico y no predice dolores de cabeza. Si tus dolores de cabeza son nuevos, empeoran o son intensos, consulta a un profesional de la salud calificado."
+          }
+        }
+      }
     },
     "This check only reads Apple Health. It doesn't copy anything into OpenCircuit." : {
       "localizations" : {
@@ -27197,7 +29659,20 @@
       }
     },
     "This is the ordinary place to be, not a fault. For most people a year does not contain enough headaches to settle the question in either direction." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist der normale Stand, kein Fehler. Bei den meisten Menschen enthält ein Jahr nicht genug Kopfschmerzen, um die Frage in die eine oder andere Richtung zu klären."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es el punto habitual en el que estar, no una falla. Para la mayoría de las personas, un año no tiene suficientes dolores de cabeza para resolver la cuestión en ningún sentido."
+          }
+        }
+      }
     },
     "This night couldn’t be saved. It isn’t in Apple Health and won’t survive a restart. Send a diagnostics export from Device Info if it keeps happening." : {
       "localizations" : {
@@ -27488,10 +29963,36 @@
       }
     },
     "Time asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafdauer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo dormido"
+          }
+        }
+      }
     },
     "Time awake in bed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachzeit im Bett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo despierto en la cama"
+          }
+        }
+      }
     },
     "Time before “Fell asleep” counts as awake in bed. Changing the sleep window updates the estimate without changing your ring's original recording." : {
       "localizations" : {
@@ -27746,7 +30247,20 @@
       }
     },
     "Today's signals" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signale von heute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Señales de hoy"
+          }
+        }
+      }
     },
     "Today's timeline" : {
       "localizations" : {
@@ -27819,10 +30333,36 @@
       }
     },
     "too little of the night was measured" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zu wenig von der Nacht gemessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se midió muy poco de la noche"
+          }
+        }
+      }
     },
     "too little of those two days was measured" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zu wenig von diesen zwei Tagen gemessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se midió muy poco de esos dos días"
+          }
+        }
+      }
     },
     "Touch and hold to end the workout, or use the activate action." : {
       "localizations" : {
@@ -27991,10 +30531,36 @@
       }
     },
     "Tue" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar"
+          }
+        }
+      }
     },
     "Tuesday" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dienstag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Martes"
+          }
+        }
+      }
     },
     "Turn Bluetooth on in Control Center or Settings, then tap Scan & Connect." : {
       "localizations" : {
@@ -28029,7 +30595,20 @@
       }
     },
     "Turn Morning Alerts Back On" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgendliche Hinweise wieder einschalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactivar alertas matutinas"
+          }
+        }
+      }
     },
     "Turn Off Light" : {
       "localizations" : {
@@ -28208,10 +30787,36 @@
       }
     },
     "turned off in Settings" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in den Einstellungen ausgeschaltet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "desactivado en Configuración"
+          }
+        }
+      }
     },
     "Turned off in Settings: %@." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Einstellungen ausgeschaltet: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado en Configuración: %@."
+          }
+        }
+      }
     },
     "Turned off the wake-up alarm Shortcuts set for your %@." : {
 
@@ -28265,10 +30870,36 @@
       }
     },
     "Typical" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typisch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitual"
+          }
+        }
+      }
     },
     "Typical for you" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typisch für dich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitual para ti"
+          }
+        }
+      }
     },
     "Units" : {
       "localizations" : {
@@ -28322,13 +30953,52 @@
 
     },
     "Unspecified" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht angegeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin especificar"
+          }
+        }
+      }
     },
     "Unusual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungewöhnlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inusual"
+          }
+        }
+      }
     },
     "Unusual for you" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungewöhnlich für dich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inusual para ti"
+          }
+        }
+      }
     },
     "Up to %lld days per file. A longer range is exported one year at a time, ending on the End date." : {
       "localizations" : {
@@ -28692,10 +31362,36 @@
       }
     },
     "Very unusual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr ungewöhnlich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy inusual"
+          }
+        }
+      }
     },
     "Very unusual for you" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr ungewöhnlich für dich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy inusual para ti"
+          }
+        }
+      }
     },
     "vibrate" : {
       "localizations" : {
@@ -29258,7 +31954,20 @@
       }
     },
     "We'll look again in about a month, and switch them off again if they still aren't tracking anything for you." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir prüfen in etwa einem Monat erneut und schalten sie wieder aus, wenn sie für dich weiterhin nichts erfassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volveremos a revisar en aproximadamente un mes y las desactivaremos de nuevo si siguen sin reflejar nada para ti."
+          }
+        }
+      }
     },
     "Wear reminder" : {
       "localizations" : {
@@ -29347,10 +32056,36 @@
 
     },
     "Wed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mié"
+          }
+        }
+      }
     },
     "Wednesday" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittwoch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miércoles"
+          }
+        }
+      }
     },
     "Weekday sleep" : {
       "localizations" : {
@@ -29592,7 +32327,20 @@
       }
     },
     "With fewer than %@ scored nights there is no usual to compare a night against, so nothing here has been measured yet. Wearing your device overnight is all it needs." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit weniger als %@ bewerteten Nächten gibt es kein Übliches, mit dem sich eine Nacht vergleichen ließe, daher wurde hier noch nichts gemessen. Du musst nur dein Wearable nachts tragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con menos de %@ noches puntuadas no hay un valor habitual con el cual comparar una noche, así que aún no se ha medido nada aquí. Solo necesitas usar tu dispositivo durante la noche."
+          }
+        }
+      }
     },
     "With the RingConn ring, sleep is found from long still periods in the ring's motion readings, and stages (awake, light, deep, REM) are estimated from heart rate, HRV and movement in each 2.5-minute period, the approach consumer rings and wristbands use. The Helio Strap reports its own sleep and stages. Stages are approximate, not a sleep-lab result. Daytime still periods of 15 minutes or more count as naps." : {
       "localizations" : {
@@ -29611,10 +32359,36 @@
       }
     },
     "Within your usual range — it added nothing to last night's index." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im üblichen Bereich – es hat nichts zum Index der letzten Nacht beigetragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro de tu rango habitual: no sumó nada al índice de anoche."
+          }
+        }
+      }
     },
     "Without an end date this period keeps adding a day at a time — to Apple Health too — for up to %@ days, then stops. You can end it any time." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Enddatum fügt diese Periode Tag für Tag hinzu – auch in Health – für bis zu %@ Tage und hört dann auf. Du kannst sie jederzeit beenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin fecha de fin, este periodo sigue agregando un día a la vez (también en Salud) hasta %@ días, y luego se detiene. Puedes terminarlo cuando quieras."
+          }
+        }
+      }
     },
     "Without the key the strap shares only live heart rate, and only if its Heart Rate Broadcast setting is on in the Zepp app." : {
       "localizations" : {
@@ -30225,10 +32999,22 @@
     },
     "You logged %@ in %@. %@ landed on a morning this check could use." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %1$@ in %2$@ erfasst. %3$@ fielen auf einen Morgen, den diese Prüfung verwenden konnte."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "You logged %1$@ in %2$@. %3$@ landed on a morning this check could use."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ en %2$@. %3$@ cayeron en una mañana que esta comprobación podía usar."
           }
         }
       }
@@ -30475,10 +33261,36 @@
       }
     },
     "Your headache log is untouched. Every entry is still here, and last night's signals are still measured and shown above — only the notification stopped." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kopfschmerzprotokoll ist unverändert. Jeder Eintrag ist noch da, und die Signale der letzten Nacht werden weiterhin gemessen und oben angezeigt – nur die Mitteilung wurde gestoppt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu registro de dolores de cabeza está intacto. Todas las entradas siguen aquí, y las señales de anoche se siguen midiendo y mostrando arriba: solo se detuvo la notificación."
+          }
+        }
+      }
     },
     "Your heart rate shows while you breathe, and the lowest reading is noted at the end." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Herzfrequenz wird beim Atmen angezeigt, und der niedrigste Wert wird am Ende festgehalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca aparece mientras respiras, y la lectura más baja se anota al final."
+          }
+        }
+      }
     },
     "Your heart rate stayed above your %@ bpm threshold for over 10 minutes while you were inactive." : {
       "localizations" : {
@@ -30625,13 +33437,52 @@
       }
     },
     "Your own hunches about the day. OpenCircuit doesn't check them against anything." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eigenen Vermutungen zum Tag. OpenCircuit gleicht sie mit nichts ab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus propias corazonadas sobre el día. OpenCircuit no las contrasta con nada."
+          }
+        }
+      }
     },
     "Your resting heart rate and skin temperature both look raised, which on its own can produce these signals." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Ruheherzfrequenz und Hauttemperatur wirken beide erhöht, was allein schon diese Signale erzeugen kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca en reposo y tu temperatura de la piel parecen elevadas, lo que por sí solo puede producir estas señales."
+          }
+        }
+      }
     },
     "Your resting heart rate and skin temperature both look raised. That pattern on its own can produce these signals — see the vitals card." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Ruheherzfrequenz und Hauttemperatur wirken beide erhöht. Dieses Muster allein kann diese Signale erzeugen – sieh dir die Vitalwerte-Karte an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca en reposo y tu temperatura de la piel parecen elevadas. Ese patrón por sí solo puede producir estas señales: consulta la tarjeta de signos vitales."
+          }
+        }
+      }
     },
     "Your ring alarm's phone backup" : {
       "localizations" : {
