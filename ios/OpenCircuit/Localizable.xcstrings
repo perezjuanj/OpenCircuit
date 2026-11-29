@@ -1778,7 +1778,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · hasta ahora"
+            "value" : "%@ · por ahora"
           }
         }
       }
@@ -8241,7 +8241,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HINTERGRUNDAKTIVITÄT"
+            "value" : "HINTERGRUND-AKTIVITÄT"
           }
         },
         "es" : {
@@ -22292,7 +22292,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Aktualisieren öffnen"
+            "value" : "Öffnen für Update"
           }
         },
         "es" : {
@@ -28154,7 +28154,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SYNCHRONISIERUNG MIT FOKUS „SCHLAFEN“"
+            "value" : "SYNC MIT FOKUS „SCHLAFEN“"
           }
         },
         "es" : {

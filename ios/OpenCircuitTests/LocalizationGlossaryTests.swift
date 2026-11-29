@@ -19,7 +19,11 @@ final class LocalizationGlossaryTests: XCTestCase {
 
     /// Values where the English word is used in a sense the glossary term does not cover. Each entry is
     /// `catalog-relative key | language | English term`, with why.
-    static let allowlist: [String: String] = [:]
+    static let allowlist: [String: String] = [
+        // An uppercase card header: "SYNCHRONISIERUNG" is wider than the screen at the largest
+        // accessibility size and would truncate mid-word, so German uses its common short form "Sync".
+        "SLEEP FOCUS SYNC | de | sync": "AX5 header; short form",
+    ]
 
     static func terms() throws -> [Term] {
         let url = CatalogSource.ios.deletingLastPathComponent().appendingPathComponent("docs/l10n-glossary.md")

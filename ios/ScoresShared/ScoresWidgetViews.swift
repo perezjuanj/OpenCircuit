@@ -190,7 +190,9 @@ private struct ScoresWidgetColumn: View {
             Text(dial.label)
                 .font(.system(size: 9, weight: .semibold)).tracking(0.4)
                 .foregroundStyle(.secondary)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                // A longer language's label ("BELASTUNG") tightens before it would truncate;
+                // English fits at full size, so it is unchanged (#397 step 2).
+                .lineLimit(1).minimumScaleFactor(0.7).allowsTightening(true)
             Text(dial.status)
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
