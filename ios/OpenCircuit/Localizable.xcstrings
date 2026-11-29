@@ -6508,7 +6508,20 @@
       }
     },
     "As of %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al %@"
+          }
+        }
+      }
     },
     "asleep" : {
       "localizations" : {
@@ -13045,7 +13058,20 @@
       }
     },
     "Heart rate zone %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzzone %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona de frecuencia cardiaca %@"
+          }
+        }
+      }
     },
     "Heart Rate Zones" : {
       "localizations" : {
@@ -19755,13 +19781,52 @@
       }
     },
     "On-device estimate, not medical advice" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung auf dem Gerät, kein medizinischer Rat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimación en el dispositivo, no es consejo médico"
+          }
+        }
+      }
     },
     "On-device estimates · not medical advice" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzungen auf dem Gerät · kein medizinischer Rat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimaciones en el dispositivo · no es consejo médico"
+          }
+        }
+      }
     },
     "On-device estimates, not medical advice. Opens Today" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzungen auf dem Gerät, kein medizinischer Rat. Öffnet Heute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimaciones en el dispositivo, no es consejo médico. Abre Hoy"
+          }
+        }
+      }
     },
     "On-device estimates, not medical advice. Sources and methods" : {
       "localizations" : {
@@ -19917,7 +19982,20 @@
       }
     },
     "Open to update" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Aktualisieren öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre para actualizar"
+          }
+        }
+      }
     },
     "Open your Sleep Focus" : {
       "localizations" : {

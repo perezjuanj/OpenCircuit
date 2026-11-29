@@ -5,10 +5,22 @@
       "comment" : "Bundle display name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit Werte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "OpenCircuit Scores"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuaciones OpenCircuit"
           }
         }
       }
@@ -17,9 +29,21 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ScoresWidget"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "ScoresWidget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "ScoresWidget"
           }
         }
