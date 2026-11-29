@@ -4,11 +4,13 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
-  # Localization (#397, decision 99): English is the development language and, for now, the only
-  # one shipped. Every target that shows text bundles its own Localizable.xcstrings (plus
+  # Localization (#397, decisions 99 and 100): English is the development language; Spanish (es) and
+  # German (de) ship too. Every target that shows text bundles its own Localizable.xcstrings (plus
   # InfoPlist.xcstrings for permission/display strings; the app also has AppShortcuts.xcstrings).
-  # See docs/LOCALIZATION.md.
+  # XcodeGen has no knownRegions option (it derives them from .lproj folders, and catalogs have none),
+  # so postGenCommand adds en, es and de to the generated project. See docs/LOCALIZATION.md.
   developmentLanguage: en
+  postGenCommand: python3 scripts/known_regions.py
 
 # Project-wide version/build — SINGLE SOURCE OF TRUTH, inherited by BOTH the app and the
 # WorkoutWidget extension. Bump CURRENT_PROJECT_VERSION here for every TestFlight upload

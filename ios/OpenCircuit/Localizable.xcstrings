@@ -350,10 +350,36 @@
 
     },
     "% of heart rate reserve" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzreserve (%)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserva de frecuencia cardiaca (%)"
+          }
+        }
+      }
     },
     "% of max heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale Herzfrequenz (%)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca máxima (%)"
+          }
+        }
+      }
     },
     "%.0f%% grade from GPS elevation" : {
 
@@ -2572,7 +2598,20 @@
 
     },
     "Context, not a measurement: its weight is added on top of the eight measured signals rather than taken from them, it never counts toward the minimum number of measured signals, and no single signal may supply more than 35% of a night's score." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontext, keine Messung: Sein Gewicht kommt zu den acht gemessenen Signalen hinzu, statt von ihnen abgezogen zu werden, es zählt nie zur Mindestzahl gemessener Signale, und kein einzelnes Signal darf zum Wert einer Nacht mehr beisteuern als 35%."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contexto, no una medición: su peso se suma por encima de las ocho señales medidas en lugar de tomarse de ellas, nunca cuenta para el número mínimo de señales medidas, y ninguna señal individual puede aportar a la puntuación de una noche más del 35%."
+          }
+        }
+      }
     },
     "Continue" : {
 
@@ -2907,7 +2946,20 @@
 
     },
     "Each night's debt is 55% of what is left after your goal plus the debt carried in, minus the sleep you got (naps that day included). Debt under 10 minutes counts as none, and extra sleep never builds a credit. Need is held between 1 hour under and 2 hours over your goal." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Defizit jeder Nacht ist ein Anteil von 55 %, gerechnet von dem, was von deinem Ziel plus dem übertragenen Defizit nach Abzug deines Schlafs (Nickerchen an dem Tag inklusive) übrig bleibt. Ein Defizit unter 10 Minuten zählt als keins, und zusätzlicher Schlaf baut nie ein Guthaben auf. Der Bedarf bleibt zwischen 1 Stunde unter und 2 Stunden über deinem Ziel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La deuda de cada noche es una parte, el 55 %, de lo que queda de tu objetivo más la deuda arrastrada tras restar el sueño que tuviste (incluidas las siestas de ese día). Una deuda de menos de 10 minutos cuenta como nula, y dormir de más nunca genera crédito. La necesidad se mantiene entre 1 hora menos y 2 horas más que tu objetivo."
+          }
+        }
+      }
     },
     "Each night's sleeping skin temperature is compared with your average of the previous 30 nights; within 1 °C counts as usual. Vitals status compares each vital with your own recent range. Fever signs need both a skin-temperature rise of at least 1 °C and a resting heart rate at least 8 bpm above your 7-day average." : {
 
@@ -3064,7 +3116,20 @@
 
     },
     "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve (maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the Tanaka formula (208 − 0.7 × age) or your highest recorded heart rate, whichever is higher." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die geschätzte maximale Herzfrequenz ist 220 minus dein Alter, außer du gibst unter „Herzfrequenzzonen“ deine eigene ein. Die Zonen beginnen bei diesen Anteilen dieses Maximums oder, wenn du sie wählst, deiner Herzfrequenzreserve (Maximum minus Ruhewert, die Karvonen-Methode): 50, 60, 70, 80 und 90 %. VO₂max-Schätzungen nutzen die Tanaka-Formel (208 − 0,7 × Alter) oder deine höchste aufgezeichnete Herzfrequenz, je nachdem, welcher Wert höher ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca máxima estimada es 220 menos tu edad, salvo que introduzcas la tuya en Zonas de frecuencia cardiaca. Las zonas comienzan en estos porcentajes de ese máximo, o de tu reserva de frecuencia cardiaca (máximo menos reposo, el método de Karvonen) si la eliges: 50, 60, 70, 80 y 90 %. Las estimaciones de VO₂ máx. usan la fórmula de Tanaka (208 − 0.7 × edad) o tu frecuencia cardiaca más alta registrada, la que sea mayor."
+          }
+        }
+      }
     },
     "Estimates stress through the day from extra heart-rate readings, which use more battery. The relax reminder needs it on." : {
 
@@ -3698,10 +3763,36 @@
 
     },
     "Incline % (optional, 0-15)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steigung % (optional, 0–15)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclinación % (opcional, 0-15)"
+          }
+        }
+      }
     },
     "Incline must be between 0 and 15 %." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaubte Steigung: 0 bis 15 %."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La inclinación debe estar entre 0 y 15 %."
+          }
+        }
+      }
     },
     "Independent app" : {
 
@@ -4912,7 +5003,20 @@
 
     },
     "On ring nights, the overnight lowest SpO₂, time below 90 % and ODI are EXPERIMENTAL estimates; only the average SpO₂ is validated (±1 %) against the RingConn app." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ring-Nächten sind diese Werte EXPERIMENTELLE Schätzungen: niedrigster nächtlicher SpO₂-Wert, ODI und Zeit unter 90 %; nur der durchschnittliche SpO₂-Wert ist gegen die RingConn-App validiert (±1 %)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En las noches con anillo, estos valores son estimaciones EXPERIMENTALES: el SpO₂ mínimo nocturno, el ODI y el tiempo por debajo del 90 %; solo el SpO₂ promedio está validado frente a la app de RingConn (±1 %)."
+          }
+        }
+      }
     },
     "On the mornings this flagged, a headache followed more often than usual." : {
 
@@ -6300,7 +6404,20 @@
 
     },
     "SpO2 %" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO2 %"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO2 %"
+          }
+        }
+      }
     },
     "SpO2: %lld%%" : {
 
@@ -6785,7 +6902,20 @@
 
     },
     "The 55% carry, the 14-night window, the 10-minute floor, the 18-hour window for recent naps, the limits on need and the 15-minute default for falling asleep are OpenCircuit estimates, not published figures. This is an estimate to plan around, not medical advice." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Übertrag von 55 %, das 14-Nächte-Fenster, die Untergrenze von 10 Minuten, das 18-Stunden-Fenster für letzte Nickerchen, die Grenzen für den Bedarf und die standardmäßigen 15 Minuten zum Einschlafen sind Schätzungen von OpenCircuit, keine veröffentlichten Werte. Das ist eine Schätzung zur Planung, keine medizinische Beratung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El arrastre del 55 %, la ventana de 14 noches, el mínimo de 10 minutos, la ventana de 18 horas para siestas recientes, los límites de la necesidad y los 15 minutos predeterminados para dormirte son estimaciones de OpenCircuit, no cifras publicadas. Esta es una estimación para planificar, no un consejo médico."
+          }
+        }
+      }
     },
     "The activity type is suggested from your step rate, so check it before saving. No GPS route is available for a workout recognized after it ended." : {
 
@@ -7330,7 +7460,20 @@
 
     },
     "Turn this on before bed and wear the ring overnight — it records a dense blood-oxygen reading. Open the app in the morning to sync, and the results appear on the Sleep card. Charge the ring above ~30% first so it lasts the night. This is an experimental wellness estimate, not a medical diagnosis, and it can't tell you whether you have sleep apnea." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte das vor dem Schlafen ein und trage den Ring über Nacht – er zeichnet einen dichten Blutsauerstoff-Messwert auf. Öffne die App am Morgen zum Synchronisieren, dann erscheinen die Ergebnisse auf der Schlaf-Karte. Lade den Ring vorher, damit er die Nacht durchhält: auf über ~30 %. Das ist eine experimentelle Wellness-Schätzung, keine medizinische Diagnose, und sie kann dir nicht sagen, ob du Schlafapnoe hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa esto antes de dormir y usa el anillo toda la noche: registra una lectura densa de oxígeno en la sangre. Abre la app en la mañana para sincronizar, y los resultados aparecen en la tarjeta de Sueño. Primero carga el anillo para que dure toda la noche: a más de aprox. 30 %. Es una estimación experimental de bienestar, no un diagnóstico médico, y no puede decirte si tienes apnea del sueño."
+          }
+        }
+      }
     },
     "turned off in Settings" : {
 
@@ -8046,7 +8189,20 @@
 
     },
     "Your RingConn ring has reached 100% — disconnect the charger (estimated)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein RingConn Ring ist bei 100 %. Trenne das Ladegerät (geschätzt)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu anillo RingConn llegó al 100 %: desconecta el cargador (estimado)."
+          }
+        }
+      }
     },
     "Your shortcut starts this workout as soon as the ring is ready. Close this to cancel." : {
 
@@ -8132,7 +8288,20 @@
 
     },
     "Zones start at 50, 60, 70, 80 and 90 % of your maximum." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zonen beginnen bei diesen Anteilen deines Maximums: 50, 60, 70, 80 und 90 %."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las zonas comienzan en estos porcentajes de tu máximo: 50, 60, 70, 80 y 90 %."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
