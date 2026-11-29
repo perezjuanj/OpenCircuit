@@ -164,7 +164,7 @@ struct WearableShortcuts {
         case .ready(let ready): session = ready
         case .noMotor:
             var dialog = String(localized: "Your \(name) doesn't have a motor OpenCircuit can drive.")
-            if case .someModels(let only) = device.onDemandVibration { dialog += " Only \(only) has one." }
+            if case .someModels(let only) = device.onDemandVibration { dialog += String(localized: " Only \(only) has one.") }
             return .init(dialog: dialog, outcome: "ring has no motor")
         case .unreachable(let why):
             return .init(dialog: Self.sentence(why, name) + String(localized: " It didn't vibrate."), outcome: "unreachable: \(why.label)")
@@ -600,7 +600,7 @@ struct WearableShortcuts {
             }
             return nil
         case .refuse:
-            let result = WearableShortcutResult(dialog: "Unlock your iPhone once after restarting, then try again.",
+            let result = WearableShortcutResult(dialog: String(localized: "Unlock your iPhone once after restarting, then try again."),
                                                 outcome: "before first unlock")
             Self.log(action, result)
             return result
@@ -616,11 +616,11 @@ struct WearableShortcuts {
     static func noStrap(_ name: String) -> WearableShortcutResult { noDevice(name, outcome: "no saved strap") }
 
     static func noDevice(_ name: String, outcome: String) -> WearableShortcutResult {
-        .init(dialog: "No \(name) is set up in OpenCircuit yet. Set it up in the app first.", outcome: outcome)
+        .init(dialog: String(localized: "No \(name) is set up in OpenCircuit yet. Set it up in the app first."), outcome: outcome)
     }
 
     static func storesNoAlarms(_ name: String, alternative: String?) -> WearableShortcutResult {
-        .init(dialog: (["Your \(name) doesn't store alarms on itself."] + [alternative].compactMap { $0 }).joined(separator: " "),
+        .init(dialog: ([String(localized: "Your \(name) doesn't store alarms on itself.")] + [alternative].compactMap { $0 }).joined(separator: " "),
               outcome: "device stores no alarms")
     }
 

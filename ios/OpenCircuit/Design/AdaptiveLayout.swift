@@ -212,3 +212,45 @@ extension View {
         }
     }
 }
+
+/// A card's icon, uppercase title and trailing accessory on one row, as the Profile cards always drew
+/// them. When the title's longest word can't sit beside the icon (a long Spanish or German word such as
+/// "EINSTELLUNGEN" at an accessibility text size, which would truncate mid-word), the title moves
+/// under the icon row instead (#397 step 2, decision 100f). An English title fits on the row, so it lays
+/// out as before.
+struct CardTitleRow<Icon: View, Trailing: View>: View {
+    let title: String
+    @ViewBuilder var icon: Icon
+    @ViewBuilder var trailing: Trailing
+
+    private var label: some View {
+        Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+    }
+
+    /// The widest unbreakable piece of the title: the row needs at least this much beside the icon.
+    private var longestWord: String {
+        title.components(separatedBy: " ").max { $0.count < $1.count } ?? title
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                icon
+                ZStack(alignment: .leading) {
+                    Text(longestWord).font(.caption.weight(.semibold)).hidden()
+                    label.fixedSize(horizontal: false, vertical: true)
+                        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                }
+                trailing
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    icon
+                    Spacer()
+                    trailing
+                }
+                label.fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

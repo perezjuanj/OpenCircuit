@@ -5,10 +5,22 @@
       "comment" : "Bundle display name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit Training"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "OpenCircuit Workout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento OpenCircuit"
           }
         }
       }
@@ -17,9 +29,21 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WorkoutWidget"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "WorkoutWidget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "WorkoutWidget"
           }
         }

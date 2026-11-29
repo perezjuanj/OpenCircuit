@@ -858,10 +858,9 @@ struct ContentView: View {
                 VStack(spacing: Theme.sectionSpacing) {
                     DetailLink { UserProfileSettingsView() } label: {
                         card {
-                            HStack(spacing: 8) {
+                            CardTitleRow(title: String(localized: "SETTINGS")) {
                                 Image(systemName: "gearshape.fill").foregroundStyle(Theme.accent)
-                                Text("SETTINGS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                                Spacer()
+                            } trailing: {
                                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                             }
                             Text("Profile, Apple Health, goals, alerts, reminders, units, export")
@@ -877,10 +876,9 @@ struct ContentView: View {
                     }
                     DetailLink { ActivityLogView(session: session) } label: {
                         card {
-                            HStack(spacing: 8) {
+                            CardTitleRow(title: String(localized: "BACKGROUND ACTIVITY")) {
                                 Image(systemName: "clock.arrow.circlepath").foregroundStyle(.teal)
-                                Text("BACKGROUND ACTIVITY").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                                Spacer()
+                            } trailing: {
                                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                             }
                             Text("Sync history and Apple Health activity")
@@ -891,10 +889,9 @@ struct ContentView: View {
                     // Where every health number comes from (App Review 1.4.1), one tap from Profile.
                     DetailLink { HealthSourcesView() } label: {
                         card {
-                            HStack(spacing: 8) {
+                            CardTitleRow(title: String(localized: "SOURCES & METHODS")) {
                                 Image(systemName: "book.closed.fill").foregroundStyle(Theme.accent)
-                                Text("SOURCES & METHODS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                                Spacer()
+                            } trailing: {
                                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                             }
                             Text("How each health number is worked out, with links to the published research")
@@ -2795,11 +2792,9 @@ struct ContentView: View {
             DeviceInfoView(session: session)
         } label: {
             card {
-                HStack(spacing: 8) {
+                CardTitleRow(title: String(localized: "DEVICE INFO")) {
                     Image(systemName: "cpu").foregroundStyle(.teal)
-                    Text("DEVICE INFO")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    Spacer()
+                } trailing: {
                     if let v = session?.firmwareInfo.version, !v.isEmpty {
                         Text(v).font(.caption).foregroundStyle(.secondary)
                     }

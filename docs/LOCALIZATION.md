@@ -1,8 +1,9 @@
 # Localization
 
-OpenCircuit is ready for translation and ships **English only** (#397, step 1; decision 99).
-Translations (Spanish, German) are step 2, a separate PR. This file is how to add a string, how to
-add a language, and how to refresh the catalogs from the command line.
+OpenCircuit ships in **English, Spanish (`es`) and German (`de`)** (#397; decisions 99 and 100). The
+Spanish and German values are machine-generated and await a native speaker's review; every one
+follows `docs/l10n-glossary.md` (terms, `tú`/`du`, Apple's own names). This file is how to add a
+string, how to add a language, and how to refresh the catalogs from the command line.
 
 ## The catalogs
 
@@ -69,12 +70,22 @@ It runs `xcodegen generate`, then `xcodebuild -exportLocalizations -project Open
 **writes the extracted keys back into each `.xcstrings` in the source tree** (in Xcode's own format;
 Xcode leaves a catalog untouched when nothing in it changed). Then `scripts/l10n_plurals.py` adds the
 English plural variants (it writes only when a variant changed), and a second export puts anything it
-wrote back into Xcode's format. On an unchanged tree the refresh is a zero diff, so a refresh's diff is
-exactly the keys that changed. Delete any `stale` entry a removal left behind
+wrote back into Xcode's format. `scripts/xcstrings_format.swift` then writes every catalog
+in Xcode's own format and key order, so a script's edit never reorders a file. On an unchanged tree
+the refresh is a zero diff, so a refresh's diff is exactly the keys that changed. Delete any `stale` entry a removal left behind
 (`LocalizationCatalogTests` fails on them) and commit the catalogs. A plain `xcodebuild build` does not
 update the catalogs.
 
 ## Adding a language
+
+A new key needs its `es` and `de` values before merge (`LocalizationCompletenessTests`), with the
+same format specifiers as the English (`LocalizationFormatSpecifierTests`; positional `%1$@` when the
+order changes) and the glossary's terms (`LocalizationGlossaryTests`). Edit the values in Xcode or by
+script, then run `swift scripts/xcstrings_format.swift <catalog>`. In a no-argument string a literal
+percent stays a single `%` and is never followed by a letter (`LiteralPercentTranslationTests`).
+
+XcodeGen has no `knownRegions` option, so `project.yml` runs `scripts/known_regions.py` as its
+`postGenCommand`; add the language there.
 
 1. Refresh the catalogs (above).
 2. Export the language: `xcodebuild -exportLocalizations … -exportLanguage es` gives `es.xcloc`.
@@ -92,6 +103,9 @@ update the catalogs.
   more than `ios/scripts/i18n_audit_baseline.json` allows; machine-text files are allowlisted with a
   reason. `--list` prints every remaining site, `--self-test` proves a planted literal is caught. Lower
   the baseline (`--update-baseline`) only after moving copy into the catalog.
+- `LocalizationCompletenessTests`, `LocalizationFormatSpecifierTests`, `LocalizationGlossaryTests`,
+  `LocalizationBundleResolutionTests` (es/de compiled into the app, the Kit bundle, both widgets and
+  the Info.plist strings) and `LiteralPercentTranslationTests` (#397 step 2).
 - `LocalizationCatalogTests` (catalogs parse, source `en`, nothing stale, English for every key, each
   target bundles its catalogs), `LocaleFormattingTests` (on-screen output: en_US unchanged, de_DE and
   es_ES local), `MachineTextPOSIXTests` (machine output POSIX under a German Buddhist locale), and the

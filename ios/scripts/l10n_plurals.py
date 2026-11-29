@@ -32,6 +32,12 @@ PLURALS = {
         '%lld hours': ('%lld hour', '%lld hours'),
         '%lld sleep sessions': ('%lld sleep session', '%lld sleep sessions'),
         '%lld times buzzed': ('once', '%lld times'),
+        '%lld headaches': ('%lld headache', '%lld headaches'),
+        '%lld mornings': ('%lld morning', '%lld mornings'),
+        '%lld days': ('%lld day', '%lld days'),
+        '%lld mornings were': ('%lld morning was', '%lld mornings were'),
+        '%lld scored mornings are': ('%lld scored morning is', '%lld scored mornings are'),
+        '%lld scores were': ('%lld score was', '%lld scores were'),
     },
     'OpenCircuitKit/Sources/OpenCircuitKit/Resources/Localizable.xcstrings': {
         '%lld minutes': ('%lld minute', '%lld minutes'),
@@ -54,9 +60,11 @@ def main():
             if key not in cat['strings']:
                 raise SystemExit(f'{rel}: key {key!r} is not in the catalog (refresh it first)')
             entry = cat['strings'][key]
-            want = {'en': {'variations': {'plural': {'one': unit(one), 'other': unit(other)}}}}
-            if entry.get('localizations') != want:
-                entry['localizations'] = want
+            # Only the English variants are this script's; the es/de ones (#397 step 2) are left alone.
+            want = {'variations': {'plural': {'one': unit(one), 'other': unit(other)}}}
+            locs = entry.setdefault('localizations', {})
+            if locs.get('en') != want:
+                locs['en'] = want
                 changed += 1
         if changed:
             # Written only when a variant changed; the refresh's final export puts the file back

@@ -36,7 +36,8 @@ struct ProfileDefaultsStatus: Equatable {
 
     /// The BMR inputs that are defaults, in the order the Profile screen lists them.
     var defaultBMRInputs: [String] {
-        [(age, "age"), (weight, "weight"), (height, "height"), (sex, "sex")].filter(\.0).map(\.1)
+        [(age, String(localized: "age")), (weight, String(localized: "weight")), (height, String(localized: "height")),
+         (sex, String(localized: "sex"))].filter(\.0).map(\.1)
     }
 }
 
@@ -60,7 +61,7 @@ enum CaloriesReferenceLine {
         switch items.count {
         case 0: return ""
         case 1: return items[0]
-        default: return items.dropLast().joined(separator: ", ") + " and " + items[items.count - 1]
+        default: return items.dropLast().joined(separator: ", ") + String(localized: " and ") + items[items.count - 1]
         }
     }
 }

@@ -338,15 +338,15 @@ struct DeviceInfoView: View {
             // the main actor. A real export (1500-frame cap) is well under 1 MB (#188 review).
             if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
                size > Self.maxRepairFileBytes {
-                diagnosticsError = "That file is too large to be a diagnostics export (\(size / 1_000_000) MB). Pick the .txt this app produced."
+                diagnosticsError = String(localized: "That file is too large to be a diagnostics export (\(String(size / 1_000_000)) MB). Pick the .txt this app produced.")
                 return
             }
             let text = try String(contentsOf: url, encoding: .utf8)
             let parsed = DiagnosticsFrameImport.records(fromDiagnosticsText: text)
             guard !parsed.isEmpty else {
                 repairResult = parsed.pagesSeen == 0
-                    ? "No raw history frames in that file — it was exported with frame capture off, so there is nothing to recover."
-                    : "Found \(parsed.pagesSeen) frames but none decoded (\(parsed.pagesRejected) rejected). Nothing imported."
+                    ? String(localized: "No raw history frames in that file — it was exported with frame capture off, so there is nothing to recover.")
+                    : String(localized: "Found \(String(parsed.pagesSeen)) frames but none decoded (\(String(parsed.pagesRejected)) rejected). Nothing imported.")
                 return
             }
             // RING IDENTITY. The archive is per-ring; merging another ring's (or another person's)
@@ -360,7 +360,7 @@ struct DeviceInfoView: View {
             }
             applyRepair(parsed, session: session)
         } catch {
-            diagnosticsError = "Couldn't read that file: \(error.localizedDescription)"
+            diagnosticsError = String(localized: "Couldn't read that file: \(error.localizedDescription)")
         }
     }
 
@@ -391,7 +391,7 @@ struct DeviceInfoView: View {
 
     private func describe(_ r: DiagnosticsFrameImport.SourceRing) -> String {
         let parts = [r.model, r.firmware, r.macSuffix.map { "…\($0)" }].compactMap { $0 }
-        return parts.isEmpty ? "an unknown ring" : parts.joined(separator: " · ")
+        return parts.isEmpty ? String(localized: "an unknown ring") : parts.joined(separator: " · ")
     }
 
     /// Build the diagnostics bundle, write it to a temp file, and present the share sheet.
@@ -407,7 +407,7 @@ struct DeviceInfoView: View {
             diagnosticsURL = url
             showDiagnosticShare = true
         } catch {
-            diagnosticsError = "Couldn't write diagnostics: \(error.localizedDescription)"
+            diagnosticsError = String(localized: "Couldn't write diagnostics: \(error.localizedDescription)")
         }
     }
 

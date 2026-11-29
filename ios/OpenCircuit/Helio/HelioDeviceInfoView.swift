@@ -173,7 +173,7 @@ struct HelioDeviceInfoView: View {
             try report.write(to: url, atomically: true, encoding: .utf8)
             diagnosticsURL = url
         } catch {
-            diagnosticsError = "Couldn't write diagnostics: \(error.localizedDescription)"
+            diagnosticsError = String(localized: "Couldn't write diagnostics: \(error.localizedDescription)")
         }
     }
 
@@ -191,8 +191,8 @@ struct HelioDeviceInfoView: View {
     }
 
     private var keyText: String {
-        if keyRejected { return "Rejected by the strap" }
-        return hasKey ? "Saved" : "Needed"
+        if keyRejected { return String(localized: "Rejected by the strap") }
+        return hasKey ? String(localized: "Saved") : String(localized: "Needed")
     }
 
     private func controls(_ session: HelioSession) -> [String] {

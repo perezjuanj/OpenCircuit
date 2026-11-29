@@ -441,6 +441,7 @@ final class HelioConnection: NSObject {
         let observability = ObservabilityStore()
         let kind: TaskRecord.Kind = UIApplication.shared.applicationState == .active ? .foreground : .backgroundSync
         observability.recordSyncOutcome(kind: kind, success: !result.interrupted && result.roundsFailed == 0,
+                                        // i18n: machine (the activity log line)
                                         detail: "helio: \(result.roundsStored) round(s) stored, \(result.roundsFailed) failed, \(result.nights.count) night(s)")
         guard let store else { return }
         // Decision 78f: a Sleep Focus end iOS didn't report is noticed here, before the flush decides.

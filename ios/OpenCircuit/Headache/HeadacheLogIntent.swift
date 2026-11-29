@@ -194,9 +194,19 @@ enum HeadacheSeverityChoice: String, AppEnum {
     /// headache…"). The capitalised forms are the picker labels above.
     var spokenAdjective: String {
         switch self {
-        case .mild:     return "mild"
-        case .moderate: return "moderate"
-        case .severe:   return "severe"
+        case .mild:     return String(localized: "mild")
+        case .moderate: return String(localized: "moderate")
+        case .severe:   return String(localized: "severe")
+        }
+    }
+
+    /// The whole rated noun phrase ("severe headache"), one catalog entry per severity, because
+    /// another language inflects the adjective with the noun ("leichte Kopfschmerzen" vs "leicht").
+    var spokenHeadache: String {
+        switch self {
+        case .mild:     return String(localized: "mild headache")
+        case .moderate: return String(localized: "moderate headache")
+        case .severe:   return String(localized: "severe headache")
         }
     }
 }
@@ -242,7 +252,7 @@ private func quickLogDialog(_ outcome: HeadacheQuickLog.Outcome,
                             severity: HeadacheSeverityChoice?,
                             placeholderTime: Bool) -> IntentDialog {
     let when = outcome.onset.formatted(date: .abbreviated, time: .shortened)
-    let rated = severity.map { "\($0.spokenAdjective) headache" } ?? "headache"
+    let rated = severity?.spokenHeadache ?? String(localized: "headache")
     switch outcome {
     case .created:
         return IntentDialog(placeholderTime

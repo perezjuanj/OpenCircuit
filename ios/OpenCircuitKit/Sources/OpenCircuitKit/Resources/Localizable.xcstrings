@@ -2,55 +2,278 @@
   "sourceLanguage" : "en",
   "strings" : {
     " (estimate). A measurement, not a forecast." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (Schätzung). Eine Messung, keine Vorhersage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (estimación). Una medición, no un pronóstico."
+          }
+        }
+      }
     },
     " %@ in your usual range." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " %@ im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " %@ en tu rango habitual."
+          }
+        }
+      }
+    },
+    " and " : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " und "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " y "
+          }
+        }
+      }
     },
     " based on last night's sleep alone" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " – nur anhand des Schlafs der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " basada solo en el sueño de anoche"
+          }
+        }
+      }
     },
     " based on last night's sleep and vitals alone" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " – nur anhand von Schlaf und Vitalwerten der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " basada solo en el sueño y los signos vitales de anoche"
+          }
+        }
+      }
     },
     " Both reach Apple Health; your part is marked there as entered by you." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Beides gelangt zu Health; dein Teil ist dort als von dir eingegeben markiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Ambas llegan a Salud; tu parte está marcada allí como ingresada por ti."
+          }
+        }
+      }
     },
     " bpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        }
+      }
     },
     " drifted furthest from your usual range" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " wich am stärksten von deinem üblichen Bereich ab"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " fue lo que más se alejó de tu rango habitual"
+          }
+        }
+      }
     },
     " It all reaches Apple Health, marked there as entered by you." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Alles gelangt zu Health und ist dort als von dir eingegeben markiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Todo llega a Salud, marcado allí como ingresado por ti."
+          }
+        }
+      }
     },
     " last night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " letzte Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " anoche"
+          }
+        }
+      }
     },
     ", so take today gently." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", also lass es heute ruhig angehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", así que tómate el día con calma."
+          }
+        }
+      }
     },
     ". Alcohol, a late meal or a hot room can do this too (estimate)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ". Alkohol, ein spätes Essen oder ein warmer Raum können das auch bewirken (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ". El alcohol, una cena tardía o una habitación calurosa también pueden causarlo (estimación)."
+          }
+        }
+      }
     },
     "%@ awake" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wach"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ despierto"
+          }
+        }
+      }
     },
     "%@ bpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm"
+          }
+        }
+      }
     },
     "%@ days old" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Tage alt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ días de antigüedad"
+          }
+        }
+      }
     },
     "%@ h" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        }
+      }
     },
     "%@ h %@ m" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ h %2$@ m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ h %2$@ m"
           }
         }
@@ -58,9 +281,21 @@
     },
     "%@ h %@ min" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ h %2$@ min"
           }
         }
@@ -68,45 +303,119 @@
     },
     "%@ is when the ring started recording again, not when you settled — it recorded nothing for %@ before that. If you were already in bed, tap Edit to correct it." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist der Zeitpunkt, an dem der Ring wieder aufzuzeichnen begann, nicht, wann du zur Ruhe kamst – davor hat er %2$@ lang nichts aufgezeichnet. Wenn du schon im Bett warst, tippe auf „Bearbeiten“, um es zu korrigieren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ is when the ring started recording again, not when you settled — it recorded nothing for %2$@ before that. If you were already in bed, tap Edit to correct it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es cuando el anillo volvió a registrar, no cuando te acomodaste: no registró nada durante %2$@ antes de eso. Si ya estabas en la cama, toca Editar para corregirlo."
           }
         }
       }
     },
     "%@ is when the strap started recording again, not when you settled — it recorded nothing for %@ before that. If you were already in bed, tap Edit to correct it." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist der Zeitpunkt, an dem das Armband wieder aufzuzeichnen begann, nicht, wann du zur Ruhe kamst – davor hat es %2$@ lang nichts aufgezeichnet. Wenn du schon im Bett warst, tippe auf „Bearbeiten“, um es zu korrigieren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ is when the strap started recording again, not when you settled — it recorded nothing for %2$@ before that. If you were already in bed, tap Edit to correct it."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ es cuando la banda volvió a registrar, no cuando te acomodaste: no registró nada durante %2$@ antes de eso. Si ya estabas en la cama, toca Editar para corregirlo."
+          }
         }
       }
     },
     "%@ m" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ m"
+          }
+        }
+      }
     },
     "%@ min" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        }
+      }
     },
     "%@ of %@ goal" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@ Ziel"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ of %2$@ goal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de una meta de %2$@"
           }
         }
       }
     },
     "%@–%@ bpm" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@ bpm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@–%2$@ bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@–%2$@ bpm"
           }
         }
@@ -114,102 +423,281 @@
     },
     "%@, and %@, so an easier day may help." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, und %2$@, daher kann ein leichterer Tag helfen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, and %2$@, so an easier day may help."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, y %2$@, así que un día más tranquilo podría ayudar."
           }
         }
       }
     },
     "%@, and %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, und %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, and %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, y %2$@."
           }
         }
       }
     },
     "%@, but %@ %@ in your usual range." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aber %2$@ %3$@ im üblichen Bereich."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, but %2$@ %3$@ in your usual range."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, pero %2$@ %3$@ en tu rango habitual."
           }
         }
       }
     },
     "%@, but %@, so take today gently." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aber %2$@, also lass es heute ruhig angehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, but %2$@, so take today gently."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, pero %2$@, así que tómate el día con calma."
           }
         }
       }
     },
     "%@, but %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aber %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, but %2$@."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, pero %2$@."
+          }
         }
       }
     },
     "%@, so an easier day may help." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, daher kann ein leichterer Tag helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, así que un día más tranquilo podría ayudar."
+          }
+        }
+      }
     },
     "%@, though %@." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aber %2$@."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, though %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, aunque %2$@."
           }
         }
       }
     },
     "%@, with %@ in your usual range." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, mit %2$@ im üblichen Bereich."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, with %2$@ in your usual range."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, con %2$@ en tu rango habitual."
+          }
         }
       }
     },
     "%@%% deep + REM" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% Tief + REM"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% profundo + REM"
+          }
+        }
+      }
     },
     "%@%% efficiency" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% Effizienz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% de eficiencia"
+          }
+        }
+      }
     },
     "%@+ bpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+ bpm"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+ bpm"
+          }
+        }
+      }
     },
     "%@h %@m" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@h %2$@m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@h %2$@m"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@h %2$@m"
           }
         }
       }
     },
     "%@m to fall asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@m zum Einschlafen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@m para dormirte"
+          }
+        }
+      }
     },
     "%lld hours" : {
       "comment" : "Duration",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Stunde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Stunden"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -227,12 +715,54 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld horas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hora"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld horas"
+                }
+              }
+            }
+          }
         }
       }
     },
     "%lld minutes" : {
       "comment" : "Duration",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Minuten"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -250,399 +780,1993 @@
               }
             }
           }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutos"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minuto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutos"
+                }
+              }
+            }
+          }
         }
       }
     },
     "°C" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        }
+      }
     },
     "°F" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
+        }
+      }
     },
     "≈ %@ ft" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ ft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ ft"
+          }
+        }
+      }
     },
     "≈ 20+ ft" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 20+ ft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 20+ ft"
+          }
+        }
+      }
     },
     "Active Energy" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Energie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía activa"
+          }
+        }
+      }
     },
     "All out" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al máximo"
+          }
+        }
+      }
     },
     "are" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "están"
+          }
+        }
+      }
     },
     "Asleep %@–%@" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschlafen %1$@–%2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Asleep %1$@–%2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormido %1$@–%2$@"
           }
         }
       }
     },
     "Asleep between %@ and %@ · nothing was recorded across part of that %@ window" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschlafen zwischen %1$@ und %2$@ · in einem Teil dieses %3$@-Zeitraums wurde nichts aufgezeichnet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Asleep between %1$@ and %2$@ · nothing was recorded across part of that %3$@ window"
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormido entre %1$@ y %2$@ · no se registró nada durante parte de ese periodo de %3$@"
+          }
         }
       }
     },
     "bedtime" : {
-      "comment" : "A headache signal's name, lower-case, inserted into 'X drifted furthest from your usual range'"
+      "comment" : "A headache signal's name, lower-case, inserted into 'X drifted furthest from your usual range'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafenszeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la hora de dormir"
+          }
+        }
+      }
     },
     "breathing +" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atmung +"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "respiración +"
+          }
+        }
+      }
     },
     "brpm" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AZ/min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rpm"
+          }
+        }
+      }
     },
     "Close" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nah"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca"
+          }
+        }
+      }
     },
     "cycle phase" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklusphase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la fase del ciclo"
+          }
+        }
+      }
     },
     "daytime heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz am Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frecuencia cardiaca diurna"
+          }
+        }
+      }
     },
     "Distance (est.)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanz (geschätzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia (est.)"
+          }
+        }
+      }
     },
     "Efficiency" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effizienz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eficiencia"
+          }
+        }
+      }
     },
     "enter the treadmill's distance above, so your steps can be turned into a speed." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gib oben die Distanz des Laufbands ein, damit deine Schritte in eine Geschwindigkeit umgerechnet werden können."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ingresa arriba la distancia de la caminadora, para que tus pasos se puedan convertir en una velocidad."
+          }
+        }
+      }
     },
     "Exercise Time (est.)" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingszeit (geschätzt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo de ejercicio (est.)"
+          }
+        }
+      }
     },
     "Far" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weit weg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lejos"
+          }
+        }
+      }
     },
     "Heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca"
+          }
+        }
+      }
     },
     "Heart Rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca"
+          }
+        }
+      }
     },
     "Heart rate stayed below Zone 1 for most of this workout. If you worked harder than that, the strap may not have held a good reading: fast, repeated arm movement (racket sports, boxing) can make its live heart rate read low. This workout ran without the strap's workout mode, which reads better during hard effort. A snug fit helps." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz lag während des Großteils dieses Trainings unter Zone 1. Wenn du dich mehr angestrengt hast, hat das Armband womöglich keinen guten Messwert gehalten: Schnelle, wiederholte Armbewegungen (Schlägersportarten, Boxen) können seine Live-Herzfrequenz zu niedrig anzeigen lassen. Dieses Training lief ohne den Trainingsmodus des Armbands, der bei harter Belastung besser misst. Ein enger Sitz hilft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca estuvo por debajo de la zona 1 durante la mayor parte de este entrenamiento. Si te esforzaste más que eso, puede que la banda no haya mantenido una buena lectura: el movimiento rápido y repetido del brazo (deportes de raqueta, boxeo) puede hacer que su frecuencia cardiaca en vivo marque bajo. Este entrenamiento se hizo sin el modo de entrenamiento de la banda, que mide mejor durante el esfuerzo intenso. Un ajuste firme ayuda."
+          }
+        }
+      }
     },
     "heart rate variability" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenzvariabilität"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la variabilidad de la frecuencia cardiaca"
+          }
+        }
+      }
     },
     "High" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alto"
+          }
+        }
+      }
     },
     "Hiking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wandern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senderismo"
+          }
+        }
+      }
     },
     "HRV" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC"
+          }
+        }
+      }
     },
     "HRV −" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV −"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC −"
+          }
+        }
+      }
     },
     "HRV and resting heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV und Ruheherzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la VFC y la frecuencia cardiaca en reposo"
+          }
+        }
+      }
     },
     "HRV is above your usual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die HRV liegt über deinem üblichen Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la VFC está por encima de lo habitual"
+          }
+        }
+      }
     },
     "HRV is below your usual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die HRV liegt unter deinem üblichen Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la VFC está por debajo de lo habitual"
+          }
+        }
+      }
     },
     "Indoor Cycling" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Radfahren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo en interiores"
+          }
+        }
+      }
     },
     "Indoor Rowing" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Rudern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remo en interiores"
+          }
+        }
+      }
     },
     "Indoor Running" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera en interiores"
+          }
+        }
+      }
     },
     "Indoor Walking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indoor-Gehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata en interiores"
+          }
+        }
+      }
     },
     "is" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "está"
+          }
+        }
+      }
     },
     "it is only estimated for indoor runs." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "er wird nur für Indoor-Läufe geschätzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo se estima para carreras en interiores."
+          }
+        }
+      }
     },
     "it is only estimated for outdoor runs." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "er wird nur für Outdoor-Läufe geschätzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo se estima para carreras al aire libre."
+          }
+        }
+      }
     },
     "km" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        }
+      }
     },
     "last night" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "letzte Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anoche"
+          }
+        }
+      }
     },
     "Last night has no sleep score, so there's no recovery today" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht hat keinen Schlafwert, daher gibt es heute keine Erholung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche no tiene puntuación de sueño, así que hoy no hay recuperación"
+          }
+        }
+      }
     },
     "Last night was unusual for you" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht war ungewöhnlich für dich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anoche fue inusual para ti"
+          }
+        }
+      }
     },
     "Last night's sleep hasn't synced yet, so there's no recovery score" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlaf der letzten Nacht ist noch nicht synchronisiert, daher gibt es keinen Erholungswert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sueño de anoche todavía no se sincronizó, así que no hay puntuación de recuperación"
+          }
+        }
+      }
     },
     "last night's sleep was short" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der Schlaf der letzten Nacht war kurz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el sueño de anoche fue corto"
+          }
+        }
+      }
     },
     "Light" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligero"
+          }
+        }
+      }
     },
     "Medium" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medio"
+          }
+        }
+      }
     },
     "mi" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        }
+      }
     },
     "Moderate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado"
+          }
+        }
+      }
     },
     "more than two weeks old" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mehr als zwei Wochen alt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "más de dos semanas de antigüedad"
+          }
+        }
+      }
     },
     "Nearby" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Nähe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cercano"
+          }
+        }
+      }
     },
     "No resting heart rate yet, so these zones use % of max heart rate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Ruheherzfrequenz, daher nutzen diese Zonen die maximale Herzfrequenz (in %)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay frecuencia cardiaca en reposo, así que estas zonas usan la frecuencia cardiaca máxima (en %)."
+          }
+        }
+      }
     },
     "no steps were counted during this run." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "während dieses Laufs wurden keine Schritte gezählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se contaron pasos durante esta carrera."
+          }
+        }
+      }
     },
     "Normal" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
     },
     "Nothing was recorded between %@ and %@ — %@ with no data — so %@ may be where the data ends, not when you woke. If you slept longer, tap Edit to correct it." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwischen %1$@ und %2$@ wurde nichts aufgezeichnet – %3$@ ohne Daten –, daher ist %4$@ womöglich das Ende der Daten, nicht deine Aufwachzeit. Wenn du länger geschlafen hast, tippe auf „Bearbeiten“, um es zu korrigieren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Nothing was recorded between %1$@ and %2$@ — %3$@ with no data — so %4$@ may be where the data ends, not when you woke. If you slept longer, tap Edit to correct it."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se registró nada entre %1$@ y %2$@ (%3$@ sin datos), así que %4$@ puede ser donde terminan los datos, no cuando despertaste. Si dormiste más, toca Editar para corregirlo."
+          }
         }
       }
     },
     "One sustained buzz — RingConn's workout-start signal." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anhaltendes Vibrieren – das Trainingsstart-Signal von RingConn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vibración sostenida: la señal de inicio de entrenamiento de RingConn."
+          }
+        }
+      }
     },
     "Other" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro"
+          }
+        }
+      }
     },
     "Outdoor Cycling" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outdoor-Radfahren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo al aire libre"
+          }
+        }
+      }
     },
     "Outdoor Running" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outdoor-Laufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera al aire libre"
+          }
+        }
+      }
     },
     "Outdoor Walking" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outdoor-Gehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminata al aire libre"
+          }
+        }
+      }
     },
     "over a day old" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "über einen Tag alt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "más de un día de antigüedad"
+          }
+        }
+      }
     },
     "over the past two days" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in den letzten zwei Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en los últimos dos días"
+          }
+        }
+      }
     },
     "PAI" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI"
+          }
+        }
+      }
     },
     "Pickleball" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        }
+      }
     },
     "Possible illness signs" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mögliche Krankheitsanzeichen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posibles signos de enfermedad"
+          }
+        }
+      }
     },
     "Recovery is excellent at %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist ausgezeichnet (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es excelente (%@)"
+          }
+        }
+      }
     },
     "Recovery is good at %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist gut (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es buena (%@)"
+          }
+        }
+      }
     },
     "Recovery needs improvement at %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist verbesserungsbedürftig (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación necesita mejorar (%@)"
+          }
+        }
+      }
     },
     "Relaxed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entspannt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relajado"
+          }
+        }
+      }
     },
     "Respiratory Rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atemfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia respiratoria"
+          }
+        }
+      }
     },
     "resting heart rate" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruheherzfrequenz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frecuencia cardiaca en reposo"
+          }
+        }
+      }
     },
     "resting heart rate is above your usual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Ruheherzfrequenz liegt über deinem üblichen Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frecuencia cardiaca en reposo está por encima de lo habitual"
+          }
+        }
+      }
     },
     "resting heart rate is below your usual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Ruheherzfrequenz liegt unter deinem üblichen Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frecuencia cardiaca en reposo está por debajo de lo habitual"
+          }
+        }
+      }
     },
     "Resting HR" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhe-HF"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC en reposo"
+          }
+        }
+      }
     },
     "Right here" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt hier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí mismo"
+          }
+        }
+      }
     },
     "Searching…" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando…"
+          }
+        }
+      }
     },
     "set your age in Profile so a maximum heart rate can be estimated." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gib dein Alter im Profil ein, damit eine maximale Herzfrequenz geschätzt werden kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "configura tu edad en Perfil para poder estimar una frecuencia cardiaca máxima."
+          }
+        }
+      }
     },
     "Several of your overnight signals" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere deiner nächtlichen Signale"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varias de tus señales nocturnas"
+          }
+        }
+      }
     },
     "several overnight vitals moved" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mehrere nächtliche Vitalwerte haben sich verändert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "varios signos vitales nocturnos cambiaron"
+          }
+        }
+      }
     },
     "Short, short, long — the pattern RingConn uses for reminders." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurz, kurz, lang – das Muster, das RingConn für Erinnerungen nutzt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corta, corta, larga: el patrón que usa RingConn para los recordatorios."
+          }
+        }
+      }
     },
     "Single long buzz" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein langes Vibrieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vibración larga"
+          }
+        }
+      }
     },
     "Skin Temp" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemp."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temp. piel"
+          }
+        }
+      }
     },
     "skin temp +" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemp. +"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "temp. piel +"
+          }
+        }
+      }
     },
     "skin temperature" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la temperatura de la piel"
+          }
+        }
+      }
     },
     "skin temperature and resting heart rate are both above your usual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur und Ruheherzfrequenz liegen beide über deinem üblichen Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la temperatura de la piel y la frecuencia cardiaca en reposo están ambas por encima de lo habitual"
+          }
+        }
+      }
     },
     "skin temperature is above your usual" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die Hauttemperatur liegt über deinem üblichen Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la temperatura de la piel está por encima de lo habitual"
+          }
+        }
+      }
     },
     "Sleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño"
+          }
+        }
+      }
     },
     "sleep duration" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafdauer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la duración del sueño"
+          }
+        }
+      }
     },
     "sleep efficiency" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafeffizienz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la eficiencia del sueño"
+          }
+        }
+      }
     },
     "Sleep stages" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafphasen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fases del sueño"
+          }
+        }
+      }
     },
     "sleeping HR +" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlaf-HF +"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC al dormir +"
+          }
+        }
+      }
     },
     "SpO₂" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂"
+          }
+        }
+      }
     },
     "Steps" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos"
+          }
+        }
+      }
     },
     "Strength" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuerza"
+          }
+        }
+      }
     },
     "Stress" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrés"
+          }
+        }
+      }
     },
     "Temperature" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
+          }
+        }
+      }
     },
     "Tennis" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tennis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenis"
+          }
+        }
+      }
     },
     "The custom zones are not valid, so these zones use % of max heart rate." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die eigenen Zonen sind ungültig, daher nutzen diese Zonen die maximale Herzfrequenz (in %)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las zonas personalizadas no son válidas, así que estas zonas usan la frecuencia cardiaca máxima (en %)."
+          }
+        }
+      }
     },
     "the result fell outside a plausible range, so it was discarded." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "das Ergebnis lag außerhalb eines plausiblen Bereichs und wurde verworfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el resultado quedó fuera de un rango plausible, así que se descartó."
+          }
+        }
+      }
     },
     "the run had no steady 5-minute stretch (even pace, heart rate and GPS, level or uphill)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der Lauf hatte keinen gleichmäßigen 5-Minuten-Abschnitt (gleichmäßiges Tempo, Herzfrequenz und GPS, eben oder bergauf)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la carrera no tuvo un tramo estable de 5 minutos (ritmo, frecuencia cardiaca y GPS constantes, en llano o en subida)."
+          }
+        }
+      }
     },
     "the run was shorter than 10 minutes." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der Lauf war kürzer als 10 Minuten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la carrera duró menos de 10 minutos."
+          }
+        }
+      }
     },
     "the steady stretch was too easy (under half your heart-rate reserve) to extrapolate from." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "der gleichmäßige Abschnitt war zu locker (unter der Hälfte deiner Herzfrequenzreserve), um daraus hochzurechnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el tramo estable fue demasiado suave (menos de la mitad de tu reserva de frecuencia cardiaca) para extrapolar a partir de él."
+          }
+        }
+      }
     },
     "there isn't enough heart-rate history yet for a resting heart rate (3 days needed)." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es gibt noch nicht genug Herzfrequenz-Verlauf für eine Ruheherzfrequenz (3 Tage nötig)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "todavía no hay suficiente historial de frecuencia cardiaca para una frecuencia cardiaca en reposo (se necesitan 3 días)."
+          }
+        }
+      }
     },
     "there was no GPS route for this run." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "für diesen Lauf gab es keine GPS-Route."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no hubo ruta GPS para esta carrera."
+          }
+        }
+      }
     },
     "There's no data from your device yet, so connect and sync it to see today's summary." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt noch keine Daten von deinem Gerät – verbinde und synchronisiere es, um die heutige Zusammenfassung zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay datos de tu dispositivo, así que conéctalo y haz una sincronización para ver el resumen de hoy."
+          }
+        }
+      }
     },
     "Time asleep" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo dormido"
+          }
+        }
+      }
     },
     "Time awake" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo despierto"
+          }
+        }
+      }
     },
     "time awake in bed" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachzeit im Bett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el tiempo despierto en la cama"
+          }
+        }
+      }
     },
     "too few heart-rate readings during the run." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zu wenige Herzfrequenz-Messwerte während des Laufs."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "muy pocas lecturas de frecuencia cardiaca durante la carrera."
+          }
+        }
+      }
     },
     "Triple pulse" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dreifachimpuls"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulso triple"
+          }
+        }
+      }
     },
     "Very close" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr nah"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy cerca"
+          }
+        }
+      }
     },
     "Very still night — duration may read a little high. The ring can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr ruhige Nacht – die Dauer kann etwas zu hoch ausfallen. Der Ring kann bewegungsloses Wachsein (keine Bewegung, Herzfrequenz fast wie im Schlaf) nicht erkennen, daher wird ruhige Wachzeit im Bett als leichter Schlaf gezählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche muy quieta: la duración puede marcar un poco alta. El anillo no puede detectar la vigilia sin movimiento (sin moverte, con frecuencia cardiaca casi de sueño), así que el tiempo despierto en calma en la cama se cuenta como sueño ligero."
+          }
+        }
+      }
     },
     "Very still night — duration may read a little high. The strap can't sense motionless wakefulness (no movement, near-sleep heart rate), so quiet time awake in bed is counted as light sleep." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr ruhige Nacht – die Dauer kann etwas zu hoch ausfallen. Das Armband kann bewegungsloses Wachsein (keine Bewegung, Herzfrequenz fast wie im Schlaf) nicht erkennen, daher wird ruhige Wachzeit im Bett als leichter Schlaf gezählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche muy quieta: la duración puede marcar un poco alta. La banda no puede detectar la vigilia sin movimiento (sin moverte, con frecuencia cardiaca casi de sueño), así que el tiempo despierto en calma en la cama se cuenta como sueño ligero."
+          }
+        }
+      }
     },
     "Vs your usual: " : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Vergleich zu sonst: "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frente a lo habitual: "
+          }
+        }
+      }
     },
     "We kept the times you set. The ring recorded %@ of the sleep above; for the other %@ we have your account, not a measurement." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben die von dir eingestellten Zeiten übernommen. Der Ring hat %1$@ des obigen Schlafs aufgezeichnet; für die übrigen %2$@ haben wir deine Angabe, keine Messung."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "We kept the times you set. The ring recorded %1$@ of the sleep above; for the other %2$@ we have your account, not a measurement."
           }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservamos las horas que configuraste. El anillo registró %1$@ del sueño de arriba; para los otros %2$@ tenemos tu versión, no una medición."
+          }
         }
       }
     },
     "We kept the times you set. The ring wasn’t recording for any of this night, so all %@ of the sleep above is your account, not a measurement." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben die von dir eingestellten Zeiten übernommen. Der Ring hat in dieser Nacht gar nicht aufgezeichnet, daher sind alle %@ des obigen Schlafs deine Angabe, keine Messung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservamos las horas que configuraste. El anillo no registró nada de esta noche, así que los %@ de sueño de arriba son tu versión, no una medición."
+          }
+        }
+      }
     },
     "Weighted average of the factors above. Missing factors are left out and the rest re-weighted." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewichteter Durchschnitt der obigen Faktoren. Fehlende Faktoren werden weggelassen und der Rest neu gewichtet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promedio ponderado de los factores anteriores. Los factores que faltan se omiten y el resto se vuelve a ponderar."
+          }
+        }
+      }
     },
     "Working out today's recovery." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die heutige Erholung wird berechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando la recuperación de hoy."
+          }
+        }
+      }
     },
     "Yoga" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        }
+      }
     },
     "Your newest data is %@, so sync your device to bring today's summary up to date." : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine neuesten Daten sind %@ – synchronisiere dein Gerät, um die heutige Zusammenfassung zu aktualisieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos más recientes tienen %@, así que sincroniza tu dispositivo para actualizar el resumen de hoy."
+          }
+        }
+      }
     },
     "Your recent signals stood out" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzten Signale fielen auf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus señales recientes destacaron"
+          }
+        }
+      }
     },
     "Zone %@" : {
-
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

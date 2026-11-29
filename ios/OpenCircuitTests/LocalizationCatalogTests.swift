@@ -41,7 +41,11 @@ final class LocalizationCatalogTests: XCTestCase {
                 guard let localizations = entry["localizations"] as? [String: Any] else {
                     continue   // the key is its own English value
                 }
-                let en = try XCTUnwrap(localizations["en"] as? [String: Any], "\(path): \(key) has no en")
+                // A key that is its own English carries only its translations (#397 step 2).
+                guard let en = localizations["en"] as? [String: Any] else {
+                    XCTAssertFalse(key.isEmpty, path)
+                    continue
+                }
                 if let unit = en["stringUnit"] as? [String: Any] {
                     XCTAssertFalse((unit["value"] as? String ?? "").isEmpty, "\(path): \(key)")
                 } else if let set = en["stringSet"] as? [String: Any] {
