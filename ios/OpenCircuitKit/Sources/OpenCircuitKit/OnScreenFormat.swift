@@ -9,7 +9,8 @@ public enum OnScreenFormat {
     /// `String(format:locale:)` is NOT a drop-in replacement: with a real locale it groups thousands
     /// ("1,234.6") and rounds like a number formatter (3.45 → "3.4" where printf gives "3.5"), so
     /// English output would change. Here each conversion is printed exactly as before (printf, no
-    /// locale) and only a floating-point conversion's "." becomes `locale.decimalSeparator`.
+    /// locale) and only a floating-point conversion's "." becomes `locale.decimalSeparator`. Positional
+    /// specifiers (`%1$d`, `%2$+.0f`, `%3$@`) pick their argument, so a translation may reorder them.
     public static func string(format: String, locale: Locale = .current, _ args: CVarArg...) -> String {
         string(format: format, locale: locale, arguments: args)
     }
@@ -25,22 +26,33 @@ public enum OnScreenFormat {
                 i = format.index(after: i)
                 continue
             }
+            // Positional form (`%2$.0f`, what Xcode writes into the catalog and translators may reorder):
+            // the digits before `$` pick the argument, and the spec is printed without them.
             var j = format.index(after: i)
+            var position: Int?
+            var k = j
+            while k < format.endIndex, format[k].isASCII, format[k].isNumber { k = format.index(after: k) }
+            if k > j, k < format.endIndex, format[k] == "$", let n = Int(format[j..<k]), n > 0 {
+                position = n
+                j = format.index(after: k)
+            }
+            let flagsStart = j
             while j < format.endIndex, "-+ #0123456789.hlqLzjt".contains(format[j]) {
                 j = format.index(after: j)
             }
             guard j < format.endIndex else { out += format[i...]; break }
-            let spec = String(format[i...j])
+            let spec = "%" + String(format[flagsStart...j])
             let conversion = format[j]
+            let index = position.map { $0 - 1 } ?? next
             if conversion == "%" {
                 out += "%"
-            } else if next < args.count {
-                let piece = String(format: spec, args[next])
-                next += 1
+            } else if index < args.count {
+                let piece = String(format: spec, args[index])
+                if position == nil { next += 1 }
                 out += "fFeEgGaA".contains(conversion) && separator != "."
                     ? piece.replacingOccurrences(of: ".", with: separator) : piece
             } else {
-                out += spec
+                out += String(format[i...j])
             }
             i = format.index(after: j)
         }

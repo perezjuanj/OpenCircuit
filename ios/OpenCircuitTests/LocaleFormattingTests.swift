@@ -33,6 +33,24 @@ final class LocaleFormattingTests: XCTestCase {
         XCTAssertEqual(OnScreenFormat.string(format: "%@ %+.0f%@", locale: de, "HRV", 5.0, " ms"), "HRV +5 ms")
     }
 
+    /// The catalog stores these in Xcode's positional form, and a translation may reorder them (S4).
+    func testPositionalSpecifiersPickTheirArgument() {
+        // The exact catalog values (en) for the sources' "%+.0f bpm vs your ~%.0f bpm baseline.",
+        // "%dh %02dm" and "%@ %+.0f%@ vs your usual %.0f%@".
+        XCTAssertEqual(OnScreenFormat.string(format: "%1$+.0f bpm vs your ~%2$.0f bpm baseline.", locale: us, 5.0, 61.0),
+                       String(format: "%+.0f bpm vs your ~%.0f bpm baseline.", 5.0, 61.0))
+        XCTAssertEqual(OnScreenFormat.string(format: "%1$dh %2$02dm", locale: us, 1, 5), "1h 05m")
+        XCTAssertEqual(OnScreenFormat.string(format: "%1$dh %2$02dm", locale: de, 1, 5), "1h 05m")
+        XCTAssertEqual(OnScreenFormat.string(format: "%1$@ %2$+.0f%3$@ vs your usual %4$.0f%5$@", locale: us,
+                                             "Resting heart rate", 4.0, " bpm", 58.0, " bpm"),
+                       "Resting heart rate +4 bpm vs your usual 58 bpm")
+        // Reordered, as a translation might, and with German decimals.
+        XCTAssertEqual(OnScreenFormat.string(format: "%2$02d min, %1$d h", locale: de, 1, 5), "05 min, 1 h")
+        XCTAssertEqual(OnScreenFormat.string(format: "~%2$.1f, dann %1$+.1f", locale: de, 0.5, 36.25), "~36,2, dann +0,5")
+        XCTAssertEqual(OnScreenFormat.string(format: "%3$@: %1$.1f %2$@", locale: es, 3.5, "km", "Distancia"),
+                       "Distancia: 3,5 km")
+    }
+
     func testUnitsFollowTheLocale() {
         XCTAssertEqual(UnitsFormatter.temperature(36.5, unit: .celsius, locale: us), "36.5 °C")
         XCTAssertEqual(UnitsFormatter.temperature(36.5, unit: .celsius, locale: de), "36,5 °C")
