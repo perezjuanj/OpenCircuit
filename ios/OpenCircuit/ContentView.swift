@@ -1401,7 +1401,7 @@ struct ContentView: View {
         text += String(localized: " That end time is when the app last saw the workout running, so it may be short.")
         if recovered.hrSampleCount > 0 {
             let n = recovered.hrSampleCount
-            text += String(localized: " Its \(n) heart-rate readings were lost with the app, so only the time")
+            text += PluralCopy.recoveredReadingsLost(n)
             text += recovered.activeKcal != nil ? String(localized: " and an estimated calorie total") : ""
             text += String(localized: " can be saved.")
         } else {
@@ -2920,7 +2920,7 @@ struct ContentView: View {
                     + (r.passiveHours > 0 ? String(localized: ", \(String(r.passiveHours))h resting energy") : "")
                     + (r.activeKcal > 0 ? String(localized: ", \(String(Int(r.activeKcal.rounded()))) active kcal") : "")
                     + (r.exerciseMinutes > 0 ? String(localized: ", \(String(Int(r.exerciseMinutes.rounded()))) min exercise (est.)") : "")
-                    + (r.naps > 0 ? String(localized: ", \(r.naps) naps") : "")
+                    + (r.naps > 0 ? PluralCopy.naps(r.naps) : "")
             } else {
                 print("[OC] healthKit flush: nothing new to write (authorized=\(health.isShareAuthorized))\(r.recoveryHRVLogSuffix)")
             }

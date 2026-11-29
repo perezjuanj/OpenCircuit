@@ -362,7 +362,7 @@ final class RingAlarmController {
     }
 
     private static func firedMessage(scheduled: Date, lateBy: TimeInterval, bursts: Int) -> String {
-        let times = String(localized: "\(bursts) times buzzed")
+        let times = PluralCopy.timesBuzzed(bursts)
         // Report the lateness rather than implying we hit the mark — the buzz rides on whatever
         // runtime iOS handed us, and pretending otherwise would make a real delay look like a
         // ring fault the next time someone investigates one.

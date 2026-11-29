@@ -857,7 +857,7 @@ enum HeadacheSignalCopy {
                 return (String(localized: "Learning your normal"),
                         String(localized: "A few more nights of overnight wear before anything is scored."))
             }
-            return (String(localized: "Learning your normal — \(daysRemaining) more nights"),
+            return (PluralCopy.moreNightsToLearn(daysRemaining),
                     String(localized: "Nothing is scored until then."))
 
         case .interrupted(let since):

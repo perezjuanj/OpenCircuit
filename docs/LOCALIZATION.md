@@ -32,12 +32,16 @@ plural variants), so English text comes from the source literal itself. That is 
   `String(localized: "…", bundle: .module)`; a Kit lookup without `.module` would miss the Kit catalog.
   `*Copy` members stay `String`, so tests keep comparing plain strings.
 - **Interpolation**: `String(localized:)` formats an interpolated `Int` with grouping ("1,234") and a
-  `Double` as `%lf` ("3.500000"). Interpolate strings only: `\(String(n))` for a count that must read
-  as before, or a formatted number (below). The one exception is a plural.
-- **Plurals**: one key with the count interpolated as an `Int`, e.g.
-  `String(localized: "\(n) sessions ready to export.")`, and `one`/`other` variants in the catalog. Never
-  `n == 1 ? "" : "s"`. `ios/scripts/l10n_plurals.py` holds the English variants and writes them; add new
-  ones there.
+  `Double` as `%lf` ("3.500000"), where OpenCircuit has always printed "1234" and "3.5". Interpolate
+  strings only: `\(String(n))`, or a formatted number (below). There are no exceptions.
+- **Plurals**: never `n == 1 ? "" : "s"`, and never `String(localized: "\(n) things")` either (it groups
+  the count). Look the plural format up with `NSLocalizedString` (so the extractor finds the key) and fill
+  it with `CountText.format` (Kit), which formats with `locale: nil`: the stringsdict variant still picks
+  "1 thing"/"2 things", and the count reads "1234". The app's plurals are gathered in `PluralCopy`
+  (`OpenCircuit/Design/PluralCopy.swift`) and pinned at 1, 2 and 1234 by `PluralCountTests`;
+  `ios/scripts/l10n_plurals.py` holds the English `one`/`other` variants and writes them into the catalogs.
+- **Machine text inside a user-facing file**: if a literal must stay English (a log line, an export
+  label), put `// i18n: machine` on its line or the line above, so the audit leaves it alone.
 - **Numbers on screen**: `OnScreenFormat.fixed(x, digits: 1)` or `OnScreenFormat.string(format: "%.1f km", x)`
   (Kit), or FormatStyle (`x.formatted(...)`). Not `String(format:locale:)`: with a real locale it
   groups thousands and rounds like a number formatter (3.45 → "3.4"), which changes English.

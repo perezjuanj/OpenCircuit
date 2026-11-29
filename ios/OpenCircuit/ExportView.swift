@@ -196,7 +196,7 @@ struct ExportView: View {
     /// install that has never exported anything — there is no "then" yet.
     private var newSessionsSummary: String {
         if newSessionCount > 0 {
-            return String(localized: "\(newSessionCount) sessions ready to export.")
+            return PluralCopy.sessionsReadyToExport(newSessionCount)
         }
         return lastExported == nil
             ? SharedScreenCopy.exportNoSessions(ActiveDeviceChoiceStore.shared.current)

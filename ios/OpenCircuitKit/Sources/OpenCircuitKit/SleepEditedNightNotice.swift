@@ -125,8 +125,8 @@ public enum SleepEditedNightNotice {
     /// bedtime-provenance line it sits beside cannot drift apart.
     public static func duration(_ seconds: TimeInterval) -> String {
         let minutes = max(Int((seconds / 60).rounded()), 1)
-        if minutes < 60 { return String(localized: "\(minutes) minutes", bundle: .module) }
+        if minutes < 60 { return CountText.format(NSLocalizedString("%lld minutes", bundle: .module, comment: "Duration"), minutes) }
         let (h, m) = (minutes / 60, minutes % 60)
-        return m == 0 ? String(localized: "\(h) hours", bundle: .module) : String(localized: "\(String(h))h \(String(m))m", bundle: .module)
+        return m == 0 ? CountText.format(NSLocalizedString("%lld hours", bundle: .module, comment: "Duration"), h) : String(localized: "\(String(h))h \(String(m))m", bundle: .module)
     }
 }

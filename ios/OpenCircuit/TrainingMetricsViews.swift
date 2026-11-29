@@ -226,7 +226,7 @@ struct WeeklyTrainingLoadLine: View {
         }
         if trend.unscoredThisWeek > 0 {
             let n = trend.unscoredThisWeek
-            line += String(localized: " · \(n) workouts without heart rate not counted")
+            line += PluralCopy.workoutsWithoutHeartRate(n)
         }
         return line
     }

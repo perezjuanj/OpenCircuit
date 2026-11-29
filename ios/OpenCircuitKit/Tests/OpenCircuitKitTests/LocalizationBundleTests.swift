@@ -32,6 +32,11 @@ final class LocalizationBundleTests: XCTestCase {
         XCTAssertEqual(String(localized: "\(2) minutes", bundle: b), "2 minutes")
         XCTAssertEqual(String(localized: "\(1) hours", bundle: b), "1 hour")
         XCTAssertEqual(String(localized: "\(3) hours", bundle: b), "3 hours")
+        // Through the real paths, and never grouped (99a): master printed "1234".
+        XCTAssertEqual(SleepConfidence.approximateDuration(1234 * 3600), "1234 hours")
+        XCTAssertEqual(SleepConfidence.approximateDuration(60), "1 minute")
+        XCTAssertEqual(SleepEditedNightNotice.duration(1234 * 3600), "1234 hours")
+        XCTAssertEqual(CountText.format(NSLocalizedString("%lld minutes", bundle: b, comment: ""), 1234), "1234 minutes")
     }
 
     /// Every Kit lookup names `bundle: .module` (a `.main` lookup would silently miss the Kit catalog
@@ -46,8 +51,10 @@ final class LocalizationBundleTests: XCTestCase {
         var offenders: [String] = []
         for url in files {
             let text = try String(contentsOf: url, encoding: .utf8)
-            for line in text.components(separatedBy: "\n") where line.contains("String(localized:") {
+            for line in text.components(separatedBy: "\n")
+            where line.contains("String(localized:") || line.contains("NSLocalizedString(") {
                 let calls = line.components(separatedBy: "String(localized:").count - 1
+                    + line.components(separatedBy: "NSLocalizedString(").count - 1
                 let module = line.components(separatedBy: "bundle: .module").count - 1
                 if module < calls, !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
                     offenders.append("\(url.lastPathComponent): \(line.trimmingCharacters(in: .whitespaces))")

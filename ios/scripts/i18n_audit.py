@@ -176,7 +176,7 @@ LINE_DENY = re.compile(r'Logger|\blog\.|logger\.|\bprint\(|breadcrumb|Breadcrumb
                        r'\.error\(|\.warning\(|\.fault\(|\.trace\(|Log\.|DisplayRepresentation|'
                        r'TypeDisplayRepresentation|caseDisplayRepresentations')
 POS_ONLY = None
-FUNC_DENY = re.compile(r'(?i)breadcrumb|^log|Log$|diagnostic|trace|debug|csv|export(Name|Line|Row|Header|Text|File)|summaryLine|stamp|^describe$|instructions|prompt|identifier|^key|Key$|logLine|detailLine')
+FUNC_DENY = re.compile(r'(?i)machine|drainSummary|breadcrumb|^log|Log$|diagnostic|trace|debug|csv|export(Name|Line|Row|Header|Text|File)|summaryLine|stamp|^describe$|instructions|prompt|identifier|^key|Key$|logLine|detailLine')
 KEYLIKE = re.compile(r'^[A-Za-z0-9_.\-/:+]+$')
 UNITS = {'bpm', 'min', 'kcal', 'ms', 'km', 'mi', 'h', 'm', 's', 'hr', 'cal', 'steps', 'sec', 'hrs',
          'mins', 'kg', 'lb', 'lbs', 'cm', 'ft', 'in', 'brpm', 'mmHg', 'rpm', 'yr', 'yrs', 'd', 'w', 'mo',
@@ -340,6 +340,10 @@ def bare_sites(src, kit=False):
         ln = line_of(src, s)
         if LINE_DENY.search(ln):
             continue
+        # An explicit machine-text marker on the line or the line above (`// i18n: machine`).
+        ls = src.rfind('\n', 0, s)
+        if 'i18n: machine' in src[src.rfind('\n', 0, max(ls, 0)) + 1:src.find('\n', s) if src.find('\n', s) >= 0 else len(src)]:
+            continue
         base = max(0, s - 20000)
         fm = list(re.finditer(r'\b(?:func|var)\s+(\w+)', src[base:s]))
         if any(FUNC_DENY.search(f.group(1)) and encloses(src, base + f.end(), s) for f in fm):
@@ -500,7 +504,7 @@ def audit_file(rel, src):
             body = code[s:e]
             if in_debug(s) or LINE_DENY.search(line_of(code, s)):
                 continue
-            if 'locale:' in body:
+            if re.search(r'locale:(?!\s*nil\b)', body):
                 hit('format-locale-trap', lno(s), body[:80])
             else:
                 fmt = re.match(r'String\(format:\s*(?:String\(localized:\s*)?("(?:[^"\\]|\\.)*")', body)
@@ -520,10 +524,10 @@ def audit_file(rel, src):
                 hit('machine-not-posix', lno(m.start()), line_of(code, m.start()).strip()[:80])
     if machine and POSIX_ONLY.search(rel):
         for s, e in calls(code, 'String(format:'):
-            if 'locale:' in code[s:e]:
+            if re.search(r'locale:(?!\s*nil\b)', code[s:e]):
                 hit('machine-not-posix', lno(s), code[s:e][:80])
     if kit:
-        for s, e in calls(code, 'String(localized:'):
+        for s, e in list(calls(code, 'String(localized:')) + list(calls(code, 'NSLocalizedString(')):
             if 'bundle: .module' not in code[s:e]:
                 hit('kit-not-module', lno(s), code[s:e][:80])
     return counts, sites

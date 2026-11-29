@@ -367,7 +367,7 @@ struct StrapWorkoutView: View {
                     }
                     if !result.pauses.isEmpty {
                         noteRow("pause.circle", .secondary,
-                                String(localized: "Paused \(String(localized: "\(result.pauses.count) times paused")) for \(Self.duration(result.pauses.reduce(0) { $0 + $1.duration })) in total; that time isn't counted."))
+                                String(localized: "Paused \(PluralCopy.timesPaused(result.pauses.count)) for \(Self.duration(result.pauses.reduce(0) { $0 + $1.duration })) in total; that time isn't counted."))
                     }
                     if result.gapSeconds >= 1 {
                         noteRow("antenna.radiowaves.left.and.right.slash", .orange,
@@ -606,7 +606,7 @@ struct StrapWorkoutHooks: ViewModifier {
     static func message(_ recovered: RecoveredStrapWorkout) -> String {
         let start = recovered.ledger.start.formatted(date: .abbreviated, time: .shortened)
         let readings = recovered.samples.count
-        return String(localized: "OpenCircuit closed during a strap workout on \(start). It can be saved as \(recovered.sport.displayName), \(StrapWorkoutView.duration(recovered.activeSeconds)) long, with \(String(localized: "\(readings) heart-rate readings")). It ends at the last reading the app received, so it may be short. The GPS route isn't kept.")
+        return String(localized: "OpenCircuit closed during a strap workout on \(start). It can be saved as \(recovered.sport.displayName), \(StrapWorkoutView.duration(recovered.activeSeconds)) long, with \(PluralCopy.heartRateReadings(readings)). It ends at the last reading the app received, so it may be short. The GPS route isn't kept.")
             // 89n: Discard can't take back what the strap saved in its own workout mode.
             + (recovered.workoutMode?.ranWithWorkoutMode == true ? " " + StrapWorkoutCopy.strapMayKeepRecord : "")
     }

@@ -12,8 +12,8 @@ enum StageDuration {
     /// What VoiceOver speaks for the same value.
     static func spoken(minutes: Int) -> String {
         let m = max(minutes, 0)
-        func minuteText(_ n: Int) -> String { String(localized: "\(n) minutes") }
-        func hourText(_ n: Int) -> String { String(localized: "\(n) hours") }
+        func minuteText(_ n: Int) -> String { PluralCopy.minutes(n) }
+        func hourText(_ n: Int) -> String { PluralCopy.hours(n) }
         guard m >= 60 else { return minuteText(m) }
         return m % 60 == 0 ? hourText(m / 60) : String(localized: "\(hourText(m / 60)) \(minuteText(m % 60))")
     }

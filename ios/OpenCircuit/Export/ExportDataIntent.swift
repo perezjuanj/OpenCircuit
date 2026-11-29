@@ -249,7 +249,7 @@ struct ExportRingDataIntent: AppIntent {
         if payload.sessionCount == 0 {
             return IntentDialog("Exported \(name). It contains no sleep sessions for that range.")
         }
-        let sessions = String(localized: "\(payload.sessionCount) sleep sessions")
+        let sessions = PluralCopy.sleepSessions(payload.sessionCount)
         if let folder {
             return IntentDialog("Exported \(sessions) as \(name), saved to \(folder) and marked as exported.")
         }

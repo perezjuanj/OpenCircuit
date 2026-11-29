@@ -377,7 +377,7 @@ struct DeviceInfoView: View {
         if outcome.added > 0 {
             msg = String(localized: "Recovered \(String(outcome.added)) epochs\(span) from \(String(parsed.pagesSeen)) frames.")
             msg += outcome.restagedNights > 0
-                ? String(localized: " Re-staged \(outcome.restagedNights) nights.")
+                ? PluralCopy.restagedNights(outcome.restagedNights)
                 : String(localized: " Nothing to re-stage.")
         } else {
             msg = String(localized: "All \(String(parsed.records.count)) epochs in that file were already in the app.")

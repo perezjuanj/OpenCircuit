@@ -1372,7 +1372,7 @@ struct SleepCardView: View {
             if l >= 1 { if !inRun { runs += 1; inRun = true } } else { inRun = false }
         }
         let lead = still >= moving ? String(localized: "Mostly still") : String(localized: "Restless")
-        let periods = String(localized: "\(runs) restless periods")
+        let periods = PluralCopy.restlessPeriods(runs)
         return String(localized: "\(lead) · \(periods)")
     }
 
