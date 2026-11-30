@@ -30,12 +30,30 @@ final class HeadacheCopyPluralTests: XCTestCase {
         check({ PluralCopy.days($0, bundle: en) }, one: "1 day", two: "2 days", many: "1234 days")
     }
 
-    func testTheSentenceStartCountsKeepMastersEnglish() throws {
+    /// The exclusion lines are whole sentences now (#397, decision 101a); the English is what the old
+    /// count fragment plus the rest of the sentence printed.
+    func testTheExclusionSentencesKeepMastersEnglish() throws {
         let en = try english
-        check({ PluralCopy.morningsWere($0, bundle: en) }, one: "1 morning was", two: "2 mornings were", many: "1234 mornings were")
-        check({ PluralCopy.scoredMorningsAre($0, bundle: en) }, one: "1 scored morning is", two: "2 scored mornings are",
-              many: "1234 scored mornings are")
-        check({ PluralCopy.scoresWere($0, bundle: en) }, one: "1 score was", two: "2 scores were", many: "1234 scores were")
+        check({ PluralCopy.headachesFellOnUnscoredDays($0, bundle: en) },
+              one: "1 headache fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced.",
+              two: "2 headaches fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced.",
+              many: "1234 headaches fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced.")
+        check({ PluralCopy.morningsScoredDuringAHeadache($0, bundle: en) },
+              one: "1 morning was scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started.",
+              two: "2 mornings were scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started.",
+              many: "1234 mornings were scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started.")
+        check({ PluralCopy.morningsRestagedAfterScoring($0, bundle: en) },
+              one: "1 morning had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.",
+              two: "2 mornings had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.",
+              many: "1234 mornings had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.")
+        check({ PluralCopy.scoredMorningsTooRecent($0, bundle: en) },
+              one: "1 scored morning is still too recent — the day after them isn't over yet.",
+              two: "2 scored mornings are still too recent — the day after them isn't over yet.",
+              many: "1234 scored mornings are still too recent — the day after them isn't over yet.")
+        check({ PluralCopy.scoresFromANewerVersion($0, bundle: en) },
+              one: "1 score was written by a newer version of OpenCircuit and can't be read by this one.",
+              two: "2 scores were written by a newer version of OpenCircuit and can't be read by this one.",
+              many: "1234 scores were written by a newer version of OpenCircuit and can't be read by this one.")
     }
 
     /// These two read the host's own language, so they assert English only on an English host.

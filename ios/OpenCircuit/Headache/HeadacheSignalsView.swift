@@ -308,14 +308,16 @@ private struct HeadacheSignalsBody: View {
     /// Three different facts, three different sentences: the night re-staged under the score, the
     /// score can no longer be reproduced at all, or it reproduces to a different number.
     private func driftLine(_ recorded: FrozenDay, reproduced: Int?) -> String {
-        let lead = String(localized: "Recorded for today: index \(String(recorded.index)). That saved number is the official one")
+        // Whole sentences (#397, decision 101a): "it" refers back to the saved number, so the lead
+        // and its continuation are translated together.
+        let index = String(recorded.index)
         if recorded.restaged {
-            return String(localized: "\(lead) — last night's sleep stages were recalculated after it was saved, so everything else here is a fresh reading that no longer reproduces it.")
+            return String(localized: "Recorded for today: index \(index). That saved number is the official one — last night's sleep stages were recalculated after it was saved, so everything else here is a fresh reading that no longer reproduces it.")
         }
         if reproduced == nil {
-            return String(localized: "\(lead); it can no longer be reproduced from what is stored today, so the rest of this section describes today's data instead of that score.")
+            return String(localized: "Recorded for today: index \(index). That saved number is the official one; it can no longer be reproduced from what is stored today, so the rest of this section describes today's data instead of that score.")
         }
-        return String(localized: "\(lead); everything else here is a fresh reproduction and no longer matches it.")
+        return String(localized: "Recorded for today: index \(index). That saved number is the official one; everything else here is a fresh reproduction and no longer matches it.")
     }
 
     /// The scored night: the index (shown HERE and nowhere else), what we measured, and every
@@ -837,9 +839,20 @@ enum HeadacheSignalCopy {
         }
     }
 
-    /// Mid-sentence form. Only HRV needs a special case — lowercasing an initialism reads as a typo.
+    /// Mid-sentence form. Its own key per feature (#397, decision 101a): lowercasing the title form
+    /// breaks every German noun, and HRV is an initialism that lowercasing would turn into a typo.
     static func inlineName(_ feature: Feature) -> String {
-        feature == .hrvDeviation ? String(localized: "overnight HRV") : name(feature).lowercased()
+        switch feature {
+        case .sleepEfficiencyDrop:    return String(localized: "sleep efficiency", comment: "A headache signal's name, mid-sentence")
+        case .arousalLetdown:         return String(localized: "daytime heart rate", comment: "A headache signal's name, mid-sentence")
+        case .hrvDeviation:           return String(localized: "overnight HRV")
+        case .restingHRDeviation:     return String(localized: "resting heart rate")
+        case .sleepFragmentation:     return String(localized: "time awake in bed", comment: "A headache signal's name, mid-sentence")
+        case .sleepDurationDeviation: return String(localized: "time asleep", comment: "A headache signal's name, mid-sentence")
+        case .scheduleShift:          return String(localized: "bedtime", comment: "A headache signal's name, mid-sentence")
+        case .skinTempDeviation:      return String(localized: "skin temperature")
+        case .perimenstrual:          return String(localized: "cycle phase", comment: "A headache signal's name, mid-sentence")
+        }
     }
 
     // MARK: Verdict headlines
@@ -912,26 +925,25 @@ enum HeadacheSignalCopy {
                 }
                 .prefix(2))
         }
-        /// Sentence-case + full stop over clauses that each already carry their own timeframe.
-        func sentence(_ clauses: [String]) -> String? {
-            guard let first = clauses.first else { return nil }
-            let body = clauses.count > 1 ? String(localized: "\(first), and \(clauses[1])") : first
-            return "\(body.prefix(1).uppercased())\(body.dropFirst())."
-        }
+        /// "A or B" in the app's language (two names at most, so English reads "A or B" as before).
         func orList(_ named: [String]) -> String {
-            named.count > 1 ? String(localized: "\(named[0]) or \(named[1])") : (named.first ?? "")
+            named.formatted(.list(type: .or).locale(OnScreenFormat.languageLocale))
         }
 
         let unread = features([.noDataThisDay, .lowCoverage])
         if !unread.isEmpty {
             return unread.contains(.arousalLetdown)
-                ? sentence(unread.map(unreadClause))
+                ? daytimeSentence(unread, nightlyFirst: { String(localized: "No \(inlineName($0)) last night, and no daytime heart rate readings yesterday or the day before.") },
+                                  daytimeFirst: { String(localized: "No daytime heart rate readings yesterday or the day before, and no \(inlineName($0)) last night.") },
+                                  alone: String(localized: "No daytime heart rate readings yesterday or the day before."))
                 : String(localized: "No \(orList(unread.map(inlineName))) last night.")
         }
         let unlearned = features([.noBaseline])
         if !unlearned.isEmpty {
             return unlearned.contains(.arousalLetdown)
-                ? sentence(unlearned.map(unlearnedClause))
+                ? daytimeSentence(unlearned, nightlyFirst: { String(localized: "Not enough nights yet to know your usual \(inlineName($0)), and not enough days yet to know your usual daytime heart rate.") },
+                                  daytimeFirst: { String(localized: "Not enough days yet to know your usual daytime heart rate, and not enough nights yet to know your usual \(inlineName($0)).") },
+                                  alone: String(localized: "Not enough days yet to know your usual daytime heart rate."))
                 : String(localized: "Not enough nights yet to know your usual \(orList(unlearned.map(inlineName))).")
         }
         let off = features([.featureDisabled])
@@ -941,21 +953,17 @@ enum HeadacheSignalCopy {
         return nil
     }
 
-    /// "no <input> <when>" — one missing READING, with the timeframe that input is actually taken
-    /// over. Lowercase and unterminated so `missingPhrase` can join two of them.
-    private static func unreadClause(_ feature: Feature) -> String {
-        // Named in full here — unlike `absence`, this sentence stands alone with no feature name
-        // above it, so "no daytime readings" would leave the reader asking "of what?".
-        feature == .arousalLetdown
-            ? String(localized: "no daytime heart rate readings yesterday or the day before")
-            : String(localized: "no \(inlineName(feature)) last night")
-    }
-
-    /// The same, for an input that IS being read but has no baseline behind it yet.
-    private static func unlearnedClause(_ feature: Feature) -> String {
-        feature == .arousalLetdown
-            ? String(localized: "not enough days yet to know your usual daytime heart rate")
-            : String(localized: "not enough nights yet to know your usual \(inlineName(feature))")
+    /// The missing-input sentence when the DAYTIME term is one of the (at most two) named inputs. Each
+    /// clause carries the timeframe its input is actually taken over; the daytime one is named in full
+    /// (this sentence stands alone with no feature name above it, so "no daytime readings" would leave
+    /// the reader asking "of what?"). One whole sentence per order (#397, decision 101a): the clauses
+    /// used to be joined and sentence-cased in code.
+    private static func daytimeSentence(_ named: [Feature],
+                                        nightlyFirst: (Feature) -> String,
+                                        daytimeFirst: (Feature) -> String,
+                                        alone: String) -> String {
+        guard let other = named.first(where: { $0 != .arousalLetdown }) else { return alone }
+        return named.first == .arousalLetdown ? daytimeFirst(other) : nightlyFirst(other)
     }
 
     // MARK: Bands
@@ -1273,21 +1281,21 @@ enum HeadacheMonitorCopy {
         var out: [String] = []
         // Never scored — outside what the check can see, rather than something it rejected.
         if report.labelsWithNoScore > 0 {
-            out.append(String(localized: "\(PluralCopy.headaches(report.labelsWithNoScore)) fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced."))
+            out.append(PluralCopy.headachesFellOnUnscoredDays(report.labelsWithNoScore))
         }
         // Scored, then set aside for a stated reason. Each says "scored" out loud so the reader can
         // tell this group from the one above it.
         if m.excludedInProgress > 0 {
-            out.append(String(localized: "\(PluralCopy.morningsWere(m.excludedInProgress)) scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started."))
+            out.append(PluralCopy.morningsScoredDuringAHeadache(m.excludedInProgress))
         }
         if m.excludedRestaged > 0 {
-            out.append(String(localized: "\(PluralCopy.mornings(m.excludedRestaged)) had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept."))
+            out.append(PluralCopy.morningsRestagedAfterScoring(m.excludedRestaged))
         }
         if m.excludedUnresolved > 0 {
-            out.append(String(localized: "\(PluralCopy.scoredMorningsAre(m.excludedUnresolved)) still too recent — the day after them isn't over yet."))
+            out.append(PluralCopy.scoredMorningsTooRecent(m.excludedUnresolved))
         }
         if report.rowsWithUnknownBand > 0 {
-            out.append(String(localized: "\(PluralCopy.scoresWere(report.rowsWithUnknownBand)) written by a newer version of OpenCircuit and can't be read by this one."))
+            out.append(PluralCopy.scoresFromANewerVersion(report.rowsWithUnknownBand))
         }
         return out
     }
@@ -1297,9 +1305,15 @@ enum HeadacheMonitorCopy {
     /// How many times the check has been run, and when it last was.
     static func lookLine(_ report: HeadacheMonitorReport) -> String? {
         guard report.lookCount > 0 else { return nil }
-        let times = report.lookCount == 1 ? String(localized: "once") : String(localized: "\(String(report.lookCount)) times")
-        guard let at = report.lastDecisionAt else { return String(localized: "Checked \(times).") }
-        return String(localized: "Checked \(times), most recently on \(at.formatted(.dateTime.day().month(.wide))).")
+        // Whole sentences (#397, decision 101a): "once" and "N times" used to be glued into one host.
+        // N is 2 or more past the first branch, which every shipped language words as its plural.
+        let n = report.lookCount
+        guard let at = report.lastDecisionAt else {
+            return n == 1 ? String(localized: "Checked once.") : String(localized: "Checked \(String(n)) times.")
+        }
+        let date = at.formatted(.dateTime.day().month(.wide))
+        return n == 1 ? String(localized: "Checked once, most recently on \(date).")
+            : String(localized: "Checked \(String(n)) times, most recently on \(date).")
     }
 
     /// Whether the morning notification is live, and — only when we can honestly say so — why not.

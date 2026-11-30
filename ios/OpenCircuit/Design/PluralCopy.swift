@@ -58,13 +58,23 @@ enum PluralCopy {
     static func days(_ n: Int, bundle: Bundle = .main) -> String {
         CountText.format(NSLocalizedString("%lld days", bundle: bundle, comment: "Headache signals: a count inside a sentence"), n)
     }
-    static func morningsWere(_ n: Int, bundle: Bundle = .main) -> String {
-        CountText.format(NSLocalizedString("%lld mornings were", bundle: bundle, comment: "Headache signals: starts a sentence that continues 'scored while a headache was already under way'"), n)
+    // Whole sentences that start with the count (#397, decision 101a). They used to be a count
+    // fragment ("%lld mornings were") with the rest of the sentence appended, so the verb, pronoun and
+    // case could not follow the count in Spanish or German. `bundle` is `.main`, or an `.lproj` bundle
+    // in the tests that render each language.
+    static func headachesFellOnUnscoredDays(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld headaches fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced.", bundle: bundle, comment: "Headache signals: logged headaches with no score to pair with"), n)
     }
-    static func scoredMorningsAre(_ n: Int, bundle: Bundle = .main) -> String {
-        CountText.format(NSLocalizedString("%lld scored mornings are", bundle: bundle, comment: "Headache signals: starts a sentence that continues 'still too recent'"), n)
+    static func morningsScoredDuringAHeadache(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld mornings were scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started.", bundle: bundle, comment: "Headache signals: excluded mornings"), n)
     }
-    static func scoresWere(_ n: Int, bundle: Bundle = .main) -> String {
-        CountText.format(NSLocalizedString("%lld scores were", bundle: bundle, comment: "Headache signals: starts a sentence that continues 'written by a newer version of OpenCircuit'"), n)
+    static func morningsRestagedAfterScoring(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld mornings had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.", bundle: bundle, comment: "Headache signals: excluded mornings"), n)
+    }
+    static func scoredMorningsTooRecent(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld scored mornings are still too recent — the day after them isn't over yet.", bundle: bundle, comment: "Headache signals: excluded mornings"), n)
+    }
+    static func scoresFromANewerVersion(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld scores were written by a newer version of OpenCircuit and can't be read by this one.", bundle: bundle, comment: "Headache signals: excluded scores"), n)
     }
 }

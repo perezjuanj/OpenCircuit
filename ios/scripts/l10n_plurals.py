@@ -35,9 +35,23 @@ PLURALS = {
         '%lld headaches': ('%lld headache', '%lld headaches'),
         '%lld mornings': ('%lld morning', '%lld mornings'),
         '%lld days': ('%lld day', '%lld days'),
-        '%lld mornings were': ('%lld morning was', '%lld mornings were'),
-        '%lld scored mornings are': ('%lld scored morning is', '%lld scored mornings are'),
-        '%lld scores were': ('%lld score was', '%lld scores were'),
+        # Whole sentences that start with the count (#397, decision 101a). The English `one` forms are
+        # exactly what the old fragment + rest printed, pronouns included.
+        "%lld headaches fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced.":
+            ("%lld headache fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced.",
+             "%lld headaches fell on a day OpenCircuit hadn't scored — from before you turned this on, imported from Apple Health, or a night your device wasn't worn or hadn't synced."),
+        "%lld mornings were scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started.":
+            ("%lld morning was scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started.",
+             "%lld mornings were scored while a headache was already under way. Those can't count either way — we didn't predict something that had already started."),
+        '%lld mornings had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.':
+            ('%lld morning had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.',
+             '%lld mornings had their sleep stages recalculated after the score was saved, so the score no longer describes the night that was kept.'),
+        "%lld scored mornings are still too recent — the day after them isn't over yet.":
+            ("%lld scored morning is still too recent — the day after them isn't over yet.",
+             "%lld scored mornings are still too recent — the day after them isn't over yet."),
+        "%lld scores were written by a newer version of OpenCircuit and can't be read by this one.":
+            ("%lld score was written by a newer version of OpenCircuit and can't be read by this one.",
+             "%lld scores were written by a newer version of OpenCircuit and can't be read by this one."),
     },
     'OpenCircuitKit/Sources/OpenCircuitKit/Resources/Localizable.xcstrings': {
         '%lld minutes': ('%lld minute', '%lld minutes'),
