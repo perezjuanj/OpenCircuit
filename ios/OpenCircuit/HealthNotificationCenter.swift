@@ -1127,6 +1127,13 @@ struct HealthNotificationCenter {
     /// Returns the WHOLE trailing phrase including its preposition ("at 6:06 PM" / "yesterday at
     /// 6:06 PM"), not a bare clock time, so no call site can assemble "at yesterday at 6:06 PM".
     /// Empty string when there is no reading to cite.
+    /// A clock time that already ends in a full stop (Spanish "4:16 p.m.") closes the sentence on its
+    /// own, so the sentence's final "." is dropped rather than doubled (#397). English times never end in
+    /// one, so English is unchanged.
+    static func closingSentence(_ s: String) -> String {
+        s.hasSuffix("..") && !s.hasSuffix("...") ? String(s.dropLast()) : s
+    }
+
     static func whenPhrase(_ date: Date?, now: Date = Date(),
                            calendar: Calendar = .current) -> String {
         guard let date else { return "" }
@@ -1166,7 +1173,7 @@ struct HealthNotificationCenter {
             case (nil, false):      body = String(localized: "High heart rate detected \(at).")
             case (nil, true):       body = String(localized: "High heart rate detected.")
             }
-            return (String(localized: "High heart rate"), body)
+            return (String(localized: "High heart rate"), closingSentence(body))
         case .lowSpO2:
             let pct = hit.map { String(Int($0.value)) }
             let body: String

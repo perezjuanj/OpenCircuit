@@ -5356,6 +5356,78 @@
         }
       }
     },
+    "a11y.zoneRange.andUp" : {
+      "comment" : "VoiceOver, after the lower bound of the top zone: 180 beats per minute and up",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Schläge pro Minute und mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : " beats per minute and up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " latidos por minuto o más"
+          }
+        }
+      }
+    },
+    "a11y.zoneRange.bpm" : {
+      "comment" : "VoiceOver, after a zone range: 120 to 139 beats per minute",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Schläge pro Minute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : " beats per minute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " latidos por minuto"
+          }
+        }
+      }
+    },
+    "a11y.zoneRange.to" : {
+      "comment" : "VoiceOver, between the two bpm of a zone range: 120 to 139 beats per minute",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bis "
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : " to "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " a "
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "de" : {
@@ -8590,7 +8662,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um %1$@ beim Wecker für %2$@ vibriert."
+            "value" : "Beim Wecker um %2$@ %1$@ vibriert."
           }
         },
         "en" : {
@@ -8602,7 +8674,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibró a las %1$@ con la alarma de las %2$@."
+            "value" : "Con la alarma de las %2$@, vibró %1$@."
           }
         }
       }
@@ -8612,7 +8684,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um %1$@ beim Wecker für %2$@ vibriert, etwa %3$@ min zu spät – der Ring hat sich nicht früher gemeldet."
+            "value" : "Beim Wecker um %2$@ %1$@ vibriert, etwa %3$@ Min. zu spät – der Ring hat sich nicht früher gemeldet."
           }
         },
         "en" : {
@@ -8624,7 +8696,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibró a las %1$@ con la alarma de las %2$@, unos %3$@ min tarde; no se supo nada del anillo antes."
+            "value" : "Con la alarma de las %2$@, vibró %1$@, unos %3$@ min tarde; no se supo nada del anillo antes."
           }
         }
       }
@@ -25091,6 +25163,23 @@
         }
       }
     },
+    "Recovery HRV" : {
+      "comment" : "Name of Health's RMSSD heart rate variability type",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erholungs-HRV"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC de recuperación"
+          }
+        }
+      }
+    },
     "Recovery unavailable. Last night has no score." : {
       "localizations" : {
         "de" : {
@@ -30947,18 +31036,18 @@
         }
       }
     },
-    "Synced to Health: %@" : {
+    "Synced to Health: %@ Recovery HRV" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit Health synchronisiert: %@"
+            "value" : "Mit Health synchronisiert: %@ Erholungs-HRV-Werte"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizado con Salud: %@"
+            "value" : "Sincronizado con Salud: %@ valores de VFC de recuperación"
           }
         }
       }
@@ -30979,24 +31068,24 @@
         }
       }
     },
-    "Synced to Health: %@ samples, %@" : {
+    "Synced to Health: %@ samples, %@ Recovery HRV" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit Health synchronisiert: %1$@ Messwerte, %2$@"
+            "value" : "Mit Health synchronisiert: %1$@ Messwerte, %2$@ Erholungs-HRV-Werte"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Synced to Health: %1$@ samples, %2$@"
+            "value" : "Synced to Health: %1$@ samples, %2$@ Recovery HRV"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizado con Salud: %1$@ muestras, %2$@"
+            "value" : "Sincronizado con Salud: %1$@ muestras, %2$@ valores de VFC de recuperación"
           }
         }
       }
