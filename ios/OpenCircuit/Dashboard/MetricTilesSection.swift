@@ -219,7 +219,7 @@ struct StrapStressTileView: View {
             }
             // Amazfit's word for the level (ZEPP_PROTOCOL.md §6.5), the only label it gets.
             HStack(spacing: 4) {
-                Text(tile.band.map { $0.rawValue.prefix(1).uppercased() + $0.rawValue.dropFirst() } ?? " ")
+                Text(tile.band?.title ?? " ")
                     .font(.caption2.weight(.medium)).foregroundStyle(.secondary)
                 Text("·").font(.caption2).foregroundStyle(.tertiary)
                 Text(StrapStressTile.timeLabel(tile.latest.at, now: Date()))
@@ -243,8 +243,8 @@ struct StrapStressTileView: View {
 
     private var accessibilityLabel: String {
         var parts = [String(localized: "Stress, from the Helio Strap"), String(localized: "\(String(level)) out of 100")]
-        if let band = tile.band { parts.append(band.rawValue) }
-        parts.append(String(localized: "at \(StrapStressTile.timeLabel(tile.latest.at, now: Date()))"))
+        if let band = tile.band { parts.append(band.word) }
+        parts.append(StrapStressTile.spokenTime(tile.latest.at, now: Date()))
         parts.append(String(localized: "The strap's own scale, with no usual range"))
         return parts.joined(separator: ". ")
     }
@@ -299,7 +299,7 @@ struct StrapPAITileView: View {
 
     private var accessibilityLabel: String {
         [String(localized: "PAI, from the Helio Strap"), "\(score)",
-         String(localized: "at \(StrapStressTile.timeLabel(reading.latest.at, now: Date()))"),
+         StrapStressTile.spokenTime(reading.latest.at, now: Date()),
          String(localized: "Amazfit's own score, with no usual range")].joined(separator: ". ")
     }
 }

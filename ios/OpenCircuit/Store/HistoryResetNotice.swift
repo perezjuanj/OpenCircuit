@@ -52,12 +52,11 @@ struct HistoryResetNotice: Equatable {
     /// rollup backup succeeded, so it says what a reset is designed to keep rather than claiming it
     /// did. `dateText` is a seam for tests; the default is the user's locale.
     func message(dateText: (Date) -> String = { $0.formatted(date: .abbreviated, time: .shortened) }) -> String {
-        let when: String
+        // One whole message per case (#397, decision 101a): the subject and its time used to be a
+        // fragment, and German puts the verb before "OpenCircuit" after a time phrase.
         if let resetAt {
-            when = String(localized: "On \(dateText(resetAt)), OpenCircuit")
-        } else {
-            when = String(localized: "At some point before this version (the date was not recorded), OpenCircuit")
+            return String(localized: "On \(dateText(resetAt)), OpenCircuit could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there.")
         }
-        return when + String(localized: " could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there.")
+        return String(localized: "At some point before this version (the date was not recorded), OpenCircuit could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there.")
     }
 }

@@ -121,10 +121,13 @@ struct DayMetricCard: View {
 
     /// What the strap's stress is and is not. The bands are the ones ZEPP_PROTOCOL.md §6.5 (`0x13`)
     /// records for Amazfit; nothing else is labelled.
-    static let stressFootnote = String(localized: "The Helio Strap's all-day stress, 0 to 100, as the strap measures it. It is not the ring's Overnight Stress score. Amazfit's bands: ")
-        + HelioStressBand.allCases.map { "\($0.range.lowerBound)–\($0.range.upperBound) \($0.rawValue)" }
+    static let stressFootnote: String = {
+        // One whole key around the list of bands (#397, decision 101a); the items are independent
+        // "range word" pairs, joined with a comma as before.
+        let bands = HelioStressBand.allCases.map { "\($0.range.lowerBound)–\($0.range.upperBound) \($0.word)" }
             .joined(separator: ", ")
-        + String(localized: ". Stays in the app: Apple Health has no stress type.")
+        return String(localized: "The Helio Strap's all-day stress, 0 to 100, as the strap measures it. It is not the ring's Overnight Stress score. Amazfit's bands: \(bands). Stays in the app: Apple Health has no stress type.")
+    }()
 
     private var hasStrapReadings: Bool { timeline.day(metric).averages[.zeppOS] != nil }
 

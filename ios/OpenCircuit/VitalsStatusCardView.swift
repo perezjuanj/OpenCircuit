@@ -64,8 +64,10 @@ struct VitalsStatusCardView: View {
                 Text("Building your baseline")
                     .font(.subheadline.weight(.medium))
                 // Decision 29: after a switch the new device learns its own baseline, like a new user.
-                Text((LocalStore.ownershipLog().currentFamily == .zeppOS ? String(localized: "Wear the strap") : String(localized: "Wear the ring"))
-                     + String(localized: " overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days."))
+                // One whole sentence per device (#397, decision 101a).
+                Text(LocalStore.ownershipLog().currentFamily == .zeppOS
+                     ? String(localized: "Wear the strap overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days.")
+                     : String(localized: "Wear the ring overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -329,20 +331,33 @@ struct VitalsStatusCardView: View {
     }
 
     private func title(for signal: VitalsBaseline.Signal) -> String {
-        // Whole titles per direction, so a translation can agree the words (#397).
+        // Whole titles per severity and direction, so a translation can agree the adjective with the
+        // noun and place it (#397, decision 101a).
         let rise = signal.direction == .rise
-        let sev = signal.severity == .significant ? String(localized: "Significant") : String(localized: "Minor")
+        let major = signal.severity == .significant
         if signal.isTemperature {
-            return rise ? String(localized: "\(sev) skin-temperature change (rise)") : String(localized: "\(sev) skin-temperature change (drop)")
+            switch (major, rise) {
+            case (true, true):   return String(localized: "Significant skin-temperature change (rise)")
+            case (true, false):  return String(localized: "Significant skin-temperature change (drop)")
+            case (false, true):  return String(localized: "Minor skin-temperature change (rise)")
+            case (false, false): return String(localized: "Minor skin-temperature change (drop)")
+            }
         }
-        switch signal.vital {
-        case .restingHR:
-            return rise ? String(localized: "\(sev) resting heart rate (elevated)") : String(localized: "\(sev) resting heart rate (low)")
-        case .overnightSpO2:
-            return rise ? String(localized: "\(sev) overnight SpO₂ (elevated)") : String(localized: "\(sev) overnight SpO₂ (low)")
-        case .overnightHRV:
-            return rise ? String(localized: "\(sev) overnight HRV (elevated)") : String(localized: "\(sev) overnight HRV (low)")
-        case .none: return String(localized: "\(sev) deviation")
+        switch (signal.vital, major, rise) {
+        case (.restingHR, true, true):       return String(localized: "Significant resting heart rate (elevated)")
+        case (.restingHR, true, false):      return String(localized: "Significant resting heart rate (low)")
+        case (.restingHR, false, true):      return String(localized: "Minor resting heart rate (elevated)")
+        case (.restingHR, false, false):     return String(localized: "Minor resting heart rate (low)")
+        case (.overnightSpO2, true, true):   return String(localized: "Significant overnight SpO₂ (elevated)")
+        case (.overnightSpO2, true, false):  return String(localized: "Significant overnight SpO₂ (low)")
+        case (.overnightSpO2, false, true):  return String(localized: "Minor overnight SpO₂ (elevated)")
+        case (.overnightSpO2, false, false): return String(localized: "Minor overnight SpO₂ (low)")
+        case (.overnightHRV, true, true):    return String(localized: "Significant overnight HRV (elevated)")
+        case (.overnightHRV, true, false):   return String(localized: "Significant overnight HRV (low)")
+        case (.overnightHRV, false, true):   return String(localized: "Minor overnight HRV (elevated)")
+        case (.overnightHRV, false, false):  return String(localized: "Minor overnight HRV (low)")
+        case (.none, true, _):               return String(localized: "Significant deviation")
+        case (.none, false, _):              return String(localized: "Minor deviation")
         }
     }
 

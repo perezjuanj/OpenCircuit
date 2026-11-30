@@ -202,10 +202,13 @@ struct IntradaySeriesCard: View {
     private var accessibilitySummary: String {
         let parts = day.families.compactMap { family -> String? in
             guard let avg = day.averages[family] else { return nil }
-            let name = day.families.count > 1 || namesDevices ? "\(family.deviceName), " : ""
-            return String(localized: "\(name)average \(withUnit(convert(avg)))")
+            // One phrase per case (#397, decision 101a): the device name used to carry the comma.
+            let value = withUnit(convert(avg))
+            return day.families.count > 1 || namesDevices
+                ? String(localized: "\(family.deviceName), average \(value)")
+                : String(localized: "average \(value)", comment: "VoiceOver: a chart's average for the day")
         }
-        return String(localized: "\(title) through the day. ") + parts.joined(separator: ". ")
+        return String(localized: "\(title) through the day. \(parts.joined(separator: ". "))")
     }
 
     @ViewBuilder

@@ -146,22 +146,6 @@
         }
       }
     },
-    " (%@ bpm)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (%@ bpm)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (%@ bpm)"
-          }
-        }
-      }
-    },
     " (a new workout started)." : {
       "localizations" : {
         "de" : {
@@ -222,22 +206,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " (edad predeterminada)"
-          }
-        }
-      }
-    },
-    " (estimate)." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (Schätzung)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (estimación)."
           }
         }
       }
@@ -382,22 +350,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " bpm"
-          }
-        }
-      }
-    },
-    " could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " konnte die Daten, die es auf diesem iPhone speichert, nicht öffnen und musste sie neu aufbauen. Ein Neuaufbau soll deine Schlafzusammenfassungen, die täglichen Schrittsummen und deine erfassten Einträge behalten, aber die detaillierten Messwerte, die nur auf diesem iPhone gespeichert waren, wurden entfernt. Alles, was bereits in Health gespeichert wurde, ist weiterhin dort."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " no pudo abrir los datos que guarda en este teléfono y tuvo que reconstruirlos. Una reconstrucción está pensada para conservar tus resúmenes de sueño, los totales diarios de pasos y las entradas registradas, pero se eliminaron las lecturas detalladas guardadas solo en este teléfono. Todo lo que ya estaba guardado en Salud sigue ahí."
           }
         }
       }
@@ -682,22 +634,6 @@
         }
       }
     },
-    " overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " etwa eine Woche lang nachts, damit OpenCircuit deine persönlichen Bereiche für Ruhe-HF, SpO₂, HRV und Hauttemperatur lernt und dann ungewöhnliche Tage markiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " durante la noche por aprox. una semana para que OpenCircuit aprenda tus rangos personales de FC en reposo, SpO₂, VFC y temperatura de la piel, y luego marque los días inusuales."
-          }
-        }
-      }
-    },
     " Re-staged %lld nights." : {
       "comment" : "Device Info repair result; leading space joins the previous sentence",
       "localizations" : {
@@ -871,22 +807,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " Para cambiar, ve a Perfil ▸ Dispositivo."
-          }
-        }
-      }
-    },
-    " vs usual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " vs. üblich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " vs. lo habitual"
           }
         }
       }
@@ -1234,22 +1154,6 @@
         }
       }
     },
-    ", sleep score %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", Schlafwert %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", puntuación de sueño %@"
-          }
-        }
-      }
-    },
     ", smart wake (set in Zepp)" : {
       "localizations" : {
         "de" : {
@@ -1278,22 +1182,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ". Configurada con Atajos"
-          }
-        }
-      }
-    },
-    ". Stays in the app: Apple Health has no stress type." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ". Bleibt in der App: Health hat keinen Stress-Typ."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ". Se queda en la app: Salud no tiene un tipo de estrés."
           }
         }
       }
@@ -1882,28 +1770,6 @@
         }
       }
     },
-    "%@ above your usual range of %@ to %@ %@, %@ versus your average" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ über deinem üblichen Bereich von %2$@ bis %3$@ %4$@, %5$@ im Vergleich zu deinem Durchschnitt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ above your usual range of %2$@ to %3$@ %4$@, %5$@ versus your average"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ por encima de tu rango habitual de %2$@ a %3$@ %4$@, %5$@ en comparación con tu promedio"
-          }
-        }
-      }
-    },
     "%@ against your baseline" : {
       "localizations" : {
         "de" : {
@@ -1916,28 +1782,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ respecto a tu valor de referencia"
-          }
-        }
-      }
-    },
-    "%@ below your usual range of %@ to %@ %@, %@ versus your average" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ unter deinem üblichen Bereich von %2$@ bis %3$@ %4$@, %5$@ im Vergleich zu deinem Durchschnitt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ below your usual range of %2$@ to %3$@ %4$@, %5$@ versus your average"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ por debajo de tu rango habitual de %2$@ a %3$@ %4$@, %5$@ en comparación con tu promedio"
           }
         }
       }
@@ -1998,22 +1842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ días puntuados de los %2$@ que necesita esta comprobación, con %3$@ entre ellos."
-          }
-        }
-      }
-    },
-    "%@ deviation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: Abweichung"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: desviación"
           }
         }
       }
@@ -2128,6 +1956,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ dolores de cabeza registrados este mes"
+          }
+        }
+      }
+    },
+    "%@ hours %@ minutes asleep" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Stunden %@ Minuten geschlafen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ hours %2$@ minutes asleep"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ horas %@ minutos de sueño"
+          }
+        }
+      }
+    },
+    "%@ hours %@ minutes asleep, sleep score %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Stunden %@ Minuten geschlafen, Schlafwert %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ hours %2$@ minutes asleep, sleep score %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ horas %@ minutos de sueño, puntuación de sueño %@"
           }
         }
       }
@@ -2576,70 +2448,6 @@
         }
       }
     },
-    "%@ overnight HRV (elevated)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: nächtliche HRV (erhöht)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: VFC nocturna (elevada)"
-          }
-        }
-      }
-    },
-    "%@ overnight HRV (low)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: nächtliche HRV (niedrig)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: VFC nocturna (baja)"
-          }
-        }
-      }
-    },
-    "%@ overnight SpO₂ (elevated)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: nächtliche SpO₂ (erhöht)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: SpO₂ nocturno (elevado)"
-          }
-        }
-      }
-    },
-    "%@ overnight SpO₂ (low)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: nächtliche SpO₂ (niedrig)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: SpO₂ nocturno (bajo)"
-          }
-        }
-      }
-    },
     "%@ percent" : {
       "localizations" : {
         "de" : {
@@ -2656,38 +2464,6 @@
         }
       }
     },
-    "%@ resting heart rate (elevated)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: Ruheherzfrequenz (erhöht)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: frecuencia cardiaca en reposo (elevada)"
-          }
-        }
-      }
-    },
-    "%@ resting heart rate (low)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: Ruheherzfrequenz (niedrig)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: frecuencia cardiaca en reposo (baja)"
-          }
-        }
-      }
-    },
     "%@ seconds" : {
       "localizations" : {
         "de" : {
@@ -2700,38 +2476,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ segundos"
-          }
-        }
-      }
-    },
-    "%@ skin-temperature change (drop)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: Änderung der Hauttemperatur (Abfall)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: cambio de temperatura de la piel (descenso)"
-          }
-        }
-      }
-    },
-    "%@ skin-temperature change (rise)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: Änderung der Hauttemperatur (Anstieg)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: cambio de temperatura de la piel (aumento)"
           }
         }
       }
@@ -2790,18 +2534,24 @@
         }
       }
     },
-    "%@ through the day. " : {
+    "%@ through the day. %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ im Tagesverlauf. "
+            "value" : "%@ im Tagesverlauf. %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ through the day. %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ a lo largo del día. "
+            "value" : "%@ a lo largo del día. %@"
           }
         }
       }
@@ -2844,6 +2594,22 @@
         }
       }
     },
+    "%@ vs usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs. üblich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs. lo habitual"
+          }
+        }
+      }
+    },
     "%@ vs your baseline." : {
       "localizations" : {
         "de" : {
@@ -2856,28 +2622,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vs. tu valor de referencia."
-          }
-        }
-      }
-    },
-    "%@ within your usual range of %@ to %@ %@, %@ versus your average" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ innerhalb deines üblichen Bereichs von %2$@ bis %3$@ %4$@, %5$@ im Vergleich zu deinem Durchschnitt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ within your usual range of %2$@ to %3$@ %4$@, %5$@ versus your average"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ dentro de tu rango habitual de %2$@ a %3$@ %4$@, %5$@ en comparación con tu promedio"
           }
         }
       }
@@ -3010,6 +2754,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$lld segundos"
+          }
+        }
+      }
+    },
+    "%@, average %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Durchschnitt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, average %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, promedio %@"
           }
         }
       }
@@ -3209,28 +2975,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@+ dolores de cabeza registrados este mes"
-          }
-        }
-      }
-    },
-    "%@average %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@Durchschnitt %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@average %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@promedio %2$@"
           }
         }
       }
@@ -7411,6 +7155,29 @@
         }
       }
     },
+    "at %@ %@" : {
+      "comment" : "VoiceOver: when a strap reading was taken; a weekday and a time",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "am %@ um %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "at %1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el %@ a las %@"
+          }
+        }
+      }
+    },
     "at least %@ %@ from your usual" : {
       "localizations" : {
         "de" : {
@@ -7481,18 +7248,35 @@
         }
       }
     },
-    "At some point before this version (the date was not recorded), OpenCircuit" : {
+    "At some point before this version (the date was not recorded), OpenCircuit could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Irgendwann vor dieser Version (das Datum wurde nicht erfasst): OpenCircuit"
+            "value" : "Irgendwann vor dieser Version (das Datum wurde nicht erfasst) konnte OpenCircuit die Daten, die es auf diesem iPhone speichert, nicht öffnen und musste sie neu aufbauen. Ein Neuaufbau soll deine Schlafzusammenfassungen, die täglichen Schrittsummen und deine erfassten Einträge behalten, aber die detaillierten Messwerte, die nur auf diesem iPhone gespeichert waren, wurden entfernt. Alles, was bereits in Health gespeichert wurde, ist weiterhin dort."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En algún momento antes de esta versión (no se registró la fecha), OpenCircuit"
+            "value" : "En algún momento antes de esta versión (no se registró la fecha), OpenCircuit no pudo abrir los datos que guarda en este teléfono y tuvo que reconstruirlos. Una reconstrucción está pensada para conservar tus resúmenes de sueño, los totales diarios de pasos y las entradas registradas, pero se eliminaron las lecturas detalladas guardadas solo en este teléfono. Todo lo que ya estaba guardado en Salud sigue ahí."
+          }
+        }
+      }
+    },
+    "at Yesterday %@" : {
+      "comment" : "VoiceOver: when a strap reading was taken, last night",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gestern um %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ayer a las %@"
           }
         }
       }
@@ -7621,6 +7405,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Promedio"
+          }
+        }
+      }
+    },
+    "average %@" : {
+      "comment" : "VoiceOver: a chart's average for the day",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnitt %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "promedio %@"
           }
         }
       }
@@ -14716,18 +14517,72 @@
         }
       }
     },
-    "High heart rate detected" : {
+    "High heart rate detected (%@ bpm) %@." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hohe Herzfrequenz erkannt"
+            "value" : "Hohe Herzfrequenz (%@ bpm) %@ erkannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "High heart rate detected (%1$@ bpm) %2$@."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se detectó frecuencia cardiaca alta"
+            "value" : "Se detectó frecuencia cardiaca alta (%@ bpm) %@."
+          }
+        }
+      }
+    },
+    "High heart rate detected (%@ bpm)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hohe Herzfrequenz erkannt (%@ bpm)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó frecuencia cardiaca alta (%@ bpm)."
+          }
+        }
+      }
+    },
+    "High heart rate detected %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hohe Herzfrequenz %@ erkannt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó frecuencia cardiaca alta %@."
+          }
+        }
+      }
+    },
+    "High heart rate detected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hohe Herzfrequenz erkannt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó frecuencia cardiaca alta."
           }
         }
       }
@@ -17573,18 +17428,72 @@
         }
       }
     },
-    "Low blood oxygen detected" : {
+    "Low blood oxygen detected (%@%%) (estimate)." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niedriger Blutsauerstoff erkannt"
+            "value" : "Niedriger Blutsauerstoff erkannt (%@ %%) (Schätzung)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se detectó oxígeno en la sangre bajo"
+            "value" : "Se detectó oxígeno en la sangre bajo (%@%%) (estimación)."
+          }
+        }
+      }
+    },
+    "Low blood oxygen detected (%@%%) %@ (estimate)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedriger Blutsauerstoff (%@ %%) %@ erkannt (Schätzung)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Low blood oxygen detected (%1$@%%) %2$@ (estimate)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó oxígeno en la sangre bajo (%@%%) %@ (estimación)."
+          }
+        }
+      }
+    },
+    "Low blood oxygen detected (estimate)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedriger Blutsauerstoff erkannt (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó oxígeno en la sangre bajo (estimación)."
+          }
+        }
+      }
+    },
+    "Low blood oxygen detected %@ (estimate)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedriger Blutsauerstoff %@ erkannt (Schätzung)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se detectó oxígeno en la sangre bajo %@ (estimación)."
           }
         }
       }
@@ -18455,18 +18364,146 @@
         }
       }
     },
-    "Minor" : {
+    "Minor deviation" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gering"
+            "value" : "Geringe Abweichung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leve"
+            "value" : "Desviación leve"
+          }
+        }
+      }
+    },
+    "Minor overnight HRV (elevated)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Abweichung: nächtliche HRV (erhöht)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación leve: VFC nocturna (elevada)"
+          }
+        }
+      }
+    },
+    "Minor overnight HRV (low)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Abweichung: nächtliche HRV (niedrig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación leve: VFC nocturna (baja)"
+          }
+        }
+      }
+    },
+    "Minor overnight SpO₂ (elevated)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Abweichung: nächtliche SpO₂ (erhöht)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación leve: SpO₂ nocturno (elevado)"
+          }
+        }
+      }
+    },
+    "Minor overnight SpO₂ (low)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Abweichung: nächtliche SpO₂ (niedrig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación leve: SpO₂ nocturno (bajo)"
+          }
+        }
+      }
+    },
+    "Minor resting heart rate (elevated)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Abweichung: Ruheherzfrequenz (erhöht)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación leve: frecuencia cardiaca en reposo (elevada)"
+          }
+        }
+      }
+    },
+    "Minor resting heart rate (low)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Abweichung: Ruheherzfrequenz (niedrig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación leve: frecuencia cardiaca en reposo (baja)"
+          }
+        }
+      }
+    },
+    "Minor skin-temperature change (drop)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Änderung der Hauttemperatur (Abfall)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio leve de la temperatura de la piel (descenso)"
+          }
+        }
+      }
+    },
+    "Minor skin-temperature change (rise)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geringe Änderung der Hauttemperatur (Anstieg)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio leve de la temperatura de la piel (aumento)"
           }
         }
       }
@@ -21803,18 +21840,18 @@
         }
       }
     },
-    "On %@, OpenCircuit" : {
+    "On %@, OpenCircuit could not open the data it keeps on this phone and had to rebuild it. A rebuild is meant to keep your sleep summaries, daily step totals and logged entries, but the detailed readings stored only on this phone were removed. Anything already saved to Apple Health is still there." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Am %@: OpenCircuit"
+            "value" : "Am %@ konnte OpenCircuit die Daten, die es auf diesem iPhone speichert, nicht öffnen und musste sie neu aufbauen. Ein Neuaufbau soll deine Schlafzusammenfassungen, die täglichen Schrittsummen und deine erfassten Einträge behalten, aber die detaillierten Messwerte, die nur auf diesem iPhone gespeichert waren, wurden entfernt. Alles, was bereits in Health gespeichert wurde, ist weiterhin dort."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El %@, OpenCircuit"
+            "value" : "El %@, OpenCircuit no pudo abrir los datos que guarda en este teléfono y tuvo que reconstruirlos. Una reconstrucción está pensada para conservar tus resúmenes de sueño, los totales diarios de pasos y las entradas registradas, pero se eliminaron las lecturas detalladas guardadas solo en este teléfono. Todo lo que ya estaba guardado en Salud sigue ahí."
           }
         }
       }
@@ -27533,18 +27570,146 @@
         }
       }
     },
-    "Significant" : {
+    "Significant deviation" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deutlich"
+            "value" : "Deutliche Abweichung"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Significativo"
+            "value" : "Desviación significativa"
+          }
+        }
+      }
+    },
+    "Significant overnight HRV (elevated)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Abweichung: nächtliche HRV (erhöht)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación significativa: VFC nocturna (elevada)"
+          }
+        }
+      }
+    },
+    "Significant overnight HRV (low)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Abweichung: nächtliche HRV (niedrig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación significativa: VFC nocturna (baja)"
+          }
+        }
+      }
+    },
+    "Significant overnight SpO₂ (elevated)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Abweichung: nächtliche SpO₂ (erhöht)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación significativa: SpO₂ nocturno (elevado)"
+          }
+        }
+      }
+    },
+    "Significant overnight SpO₂ (low)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Abweichung: nächtliche SpO₂ (niedrig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación significativa: SpO₂ nocturno (bajo)"
+          }
+        }
+      }
+    },
+    "Significant resting heart rate (elevated)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Abweichung: Ruheherzfrequenz (erhöht)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación significativa: frecuencia cardiaca en reposo (elevada)"
+          }
+        }
+      }
+    },
+    "Significant resting heart rate (low)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Abweichung: Ruheherzfrequenz (niedrig)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desviación significativa: frecuencia cardiaca en reposo (baja)"
+          }
+        }
+      }
+    },
+    "Significant skin-temperature change (drop)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Änderung der Hauttemperatur (Abfall)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio significativo de la temperatura de la piel (descenso)"
+          }
+        }
+      }
+    },
+    "Significant skin-temperature change (rise)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutliche Änderung der Hauttemperatur (Anstieg)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio significativo de la temperatura de la piel (aumento)"
           }
         }
       }
@@ -28588,6 +28753,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sueño, fases del sueño y siestas"
+          }
+        }
+      }
+    },
+    "sleepDebt.none" : {
+      "comment" : "A sleep debt of zero, after 'debt'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keines"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "none"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ninguna"
           }
         }
       }
@@ -30000,6 +30189,198 @@
         }
       }
     },
+    "stressBand.high" : {
+      "comment" : "The strap's stress band, lower-case",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hoch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "high"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alto"
+          }
+        }
+      }
+    },
+    "stressBand.High" : {
+      "comment" : "The strap's stress band on the Stress tile",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "High"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alto"
+          }
+        }
+      }
+    },
+    "stressBand.mild" : {
+      "comment" : "The strap's stress band, lower-case",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "mild"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leve"
+          }
+        }
+      }
+    },
+    "stressBand.Mild" : {
+      "comment" : "The strap's stress band on the Stress tile",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mild"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leve"
+          }
+        }
+      }
+    },
+    "stressBand.moderate" : {
+      "comment" : "The strap's stress band, lower-case",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mittel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "moderate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moderado"
+          }
+        }
+      }
+    },
+    "stressBand.Moderate" : {
+      "comment" : "The strap's stress band on the Stress tile",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mittel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Moderate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado"
+          }
+        }
+      }
+    },
+    "stressBand.relaxed" : {
+      "comment" : "The strap's stress band, lower-case",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entspannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "relaxed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "relajado"
+          }
+        }
+      }
+    },
+    "stressBand.Relaxed" : {
+      "comment" : "The strap's stress band on the Stress tile",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entspannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Relaxed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relajado"
+          }
+        }
+      }
+    },
     "Summarize" : {
       "localizations" : {
         "de" : {
@@ -31058,18 +31439,24 @@
         }
       }
     },
-    "That's" : {
+    "That's above your usual range of %@ to %@ %@, %@ versus your average" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das ist"
+            "value" : "Das liegt über deinem üblichen Bereich von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That's above your usual range of %1$@ to %2$@ %3$@, %4$@ versus your average"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Está"
+            "value" : "Está por encima de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
           }
         }
       }
@@ -31090,6 +31477,28 @@
         }
       }
     },
+    "That's below your usual range of %@ to %@ %@, %@ versus your average" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das liegt unter deinem üblichen Bereich von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That's below your usual range of %1$@ to %2$@ %3$@, %4$@ versus your average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está por debajo de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
+          }
+        }
+      }
+    },
     "That’s over %@ hours — log it as a night, not a nap." : {
       "localizations" : {
         "de" : {
@@ -31102,6 +31511,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son más de %@ horas: regístralo como una noche, no como una siesta."
+          }
+        }
+      }
+    },
+    "That's within your usual range of %@ to %@ %@, %@ versus your average" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das liegt innerhalb deines üblichen Bereichs von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "That's within your usual range of %1$@ to %2$@ %3$@, %4$@ versus your average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está dentro de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
           }
         }
       }
@@ -31506,18 +31937,18 @@
         }
       }
     },
-    "The Helio Strap's all-day stress, 0 to 100, as the strap measures it. It is not the ring's Overnight Stress score. Amazfit's bands: " : {
+    "The Helio Strap's all-day stress, 0 to 100, as the strap measures it. It is not the ring's Overnight Stress score. Amazfit's bands: %@. Stays in the app: Apple Health has no stress type." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der ganztägige Stress des Helio Strap, 0 bis 100, wie das Armband ihn misst. Er ist nicht der Wert „Nächtlicher Stress“ des Rings. Bereiche von Amazfit: "
+            "value" : "Der ganztägige Stress des Helio Strap, 0 bis 100, wie das Armband ihn misst. Er ist nicht der Wert „Nächtlicher Stress“ des Rings. Bereiche von Amazfit: %@. Bleibt in der App: Health hat keinen Stress-Typ."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El estrés de todo el día de la Helio Strap, de 0 a 100, tal como lo mide la banda. No es la puntuación de Estrés nocturno del anillo. Rangos de Amazfit: "
+            "value" : "El estrés de todo el día de la Helio Strap, de 0 a 100, tal como lo mide la banda. No es la puntuación de Estrés nocturno del anillo. Rangos de Amazfit: %@. Se queda en la app: Salud no tiene un tipo de estrés."
           }
         }
       }
@@ -35407,34 +35838,34 @@
         }
       }
     },
-    "Wear the ring" : {
+    "Wear the ring overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trage den Ring"
+            "value" : "Trage den Ring etwa eine Woche lang nachts, damit OpenCircuit deine persönlichen Bereiche für Ruhe-HF, SpO₂, HRV und Hauttemperatur lernt und dann ungewöhnliche Tage markiert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa el anillo"
+            "value" : "Usa el anillo durante la noche por aprox. una semana para que OpenCircuit aprenda tus rangos personales de FC en reposo, SpO₂, VFC y temperatura de la piel, y luego marque los días inusuales."
           }
         }
       }
     },
-    "Wear the strap" : {
+    "Wear the strap overnight for about a week so OpenCircuit can learn your personal resting HR, SpO₂, HRV and skin-temperature ranges, then flag unusual days." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trage das Armband"
+            "value" : "Trage das Armband etwa eine Woche lang nachts, damit OpenCircuit deine persönlichen Bereiche für Ruhe-HF, SpO₂, HRV und Hauttemperatur lernt und dann ungewöhnliche Tage markiert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa la banda"
+            "value" : "Usa la banda durante la noche por aprox. una semana para que OpenCircuit aprenda tus rangos personales de FC en reposo, SpO₂, VFC y temperatura de la piel, y luego marque los días inusuales."
           }
         }
       }
@@ -36335,22 +36766,6 @@
         }
       }
     },
-    "Yesterday " : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestern "
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayer "
-          }
-        }
-      }
-    },
     "Yesterday %@" : {
       "localizations" : {
         "de" : {
@@ -36363,6 +36778,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayer %@"
+          }
+        }
+      }
+    },
+    "Yesterday %@ · %@ vs usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern %@ · %@ vs. üblich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yesterday %1$@ · %2$@ vs usual"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer %@ · %@ vs. lo habitual"
           }
         }
       }
@@ -36383,40 +36820,134 @@
         }
       }
     },
-    "Yesterday was" : {
+    "Yesterday was %@ %@, above your usual range of %@ to %@ %@, %@ versus your average" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gestern lag der Wert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayer estuvo"
-          }
-        }
-      }
-    },
-    "Yesterday was %@ %@," : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestern: %1$@ %2$@,"
+            "value" : "Gestern: %@ %@, über deinem üblichen Bereich von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Yesterday was %1$@ %2$@,"
+            "value" : "Yesterday was %1$@ %2$@, above your usual range of %3$@ to %4$@ %5$@, %6$@ versus your average"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayer: %1$@ %2$@,"
+            "value" : "Ayer: %@ %@, por encima de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
+          }
+        }
+      }
+    },
+    "Yesterday was %@ %@, below your usual range of %@ to %@ %@, %@ versus your average" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern: %@ %@, unter deinem üblichen Bereich von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yesterday was %1$@ %2$@, below your usual range of %3$@ to %4$@ %5$@, %6$@ versus your average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer: %@ %@, por debajo de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
+          }
+        }
+      }
+    },
+    "Yesterday was %@ %@, within your usual range of %@ to %@ %@, %@ versus your average" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern: %@ %@, innerhalb deines üblichen Bereichs von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yesterday was %1$@ %2$@, within your usual range of %3$@ to %4$@ %5$@, %6$@ versus your average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer: %@ %@, dentro de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
+          }
+        }
+      }
+    },
+    "Yesterday was above your usual range of %@ to %@ %@, %@ versus your average" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern lag der Wert über deinem üblichen Bereich von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yesterday was above your usual range of %1$@ to %2$@ %3$@, %4$@ versus your average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer estuvo por encima de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
+          }
+        }
+      }
+    },
+    "Yesterday was below your usual range of %@ to %@ %@, %@ versus your average" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern lag der Wert unter deinem üblichen Bereich von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yesterday was below your usual range of %1$@ to %2$@ %3$@, %4$@ versus your average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer estuvo por debajo de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
+          }
+        }
+      }
+    },
+    "Yesterday was within your usual range of %@ to %@ %@, %@ versus your average" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern lag der Wert innerhalb deines üblichen Bereichs von %@ bis %@ %@, %@ im Vergleich zu deinem Durchschnitt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Yesterday was within your usual range of %1$@ to %2$@ %3$@, %4$@ versus your average"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayer estuvo dentro de tu rango habitual de %@ a %@ %@, %@ en comparación con tu promedio"
           }
         }
       }
