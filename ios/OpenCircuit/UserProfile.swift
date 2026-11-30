@@ -148,6 +148,8 @@ struct UserProfileSettingsView: View {
     // When on, an indoor workout runs a coarse location session purely to keep the app alive while
     // the screen is locked so HR keeps recording (costs battery; shows the blue location indicator).
     @AppStorage(WorkoutSessionManager.indoorKeepAliveEnabledKey) private var indoorKeepAlive = false
+    // Pause a running workout when a call connects (WorkoutCallPauseCoordinator). On by default.
+    @AppStorage(WorkoutCallPause.enabledKey) private var pauseOnCall = true
 
     // App-side reminder settings (#84). Keys/defaults shared with ReminderDefaults.
     @AppStorage(ReminderDefaults.sedentaryEnabled)     private var sedentaryEnabled    = true
@@ -589,6 +591,9 @@ struct UserProfileSettingsView: View {
             Section("Workouts") {
                 Toggle("Keep tracking when screen is off", isOn: $indoorKeepAlive)
                 Text("For indoor workouts (strength, yoga), keep recording heart rate while your phone is locked. Uses location to stay active, so the blue location indicator shows and battery use is higher — no location is stored. Outdoor workouts always keep tracking via GPS.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Toggle("Pause during calls", isOn: $pauseOnCall)
+                Text("Pauses your workout when a call connects, incoming or outgoing, and asks whether to resume when it ends. Turn it off to keep recording through calls.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
