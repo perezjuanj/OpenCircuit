@@ -834,17 +834,23 @@ public enum HeadacheSignsNotifications {
     /// These name the OBSERVABLE, not the analytic term. "Arousal let-down" and "schedule shift" are
     /// our vocabulary, not the user's, and a notification is the worst place to teach it.
     public static func plainName(_ feature: HeadacheSignals.Feature) -> String {
+        plainName(feature, in: .module)
+    }
+
+    /// `bundle` is the Kit's own, or one of its `.lproj` bundles: the tests render the German and
+    /// Spanish notification through it whatever language the test host runs in.
+    static func plainName(_ feature: HeadacheSignals.Feature, in bundle: Bundle = .module) -> String {
         switch feature {
-        case .sleepEfficiencyDrop:    return String(localized: "sleep efficiency", bundle: .module)
-        case .arousalLetdown:         return String(localized: "daytime heart rate", bundle: .module)
-        case .hrvDeviation:           return String(localized: "heart rate variability", bundle: .module)
-        case .restingHRDeviation:     return String(localized: "resting heart rate", bundle: .module)
-        case .sleepFragmentation:     return String(localized: "time awake in bed", bundle: .module)
-        case .sleepDurationDeviation: return String(localized: "sleep duration", bundle: .module)
-        case .scheduleShift:          return String(localized: "bedtime", bundle: .module,
+        case .sleepEfficiencyDrop:    return String(localized: "sleep efficiency", bundle: bundle)
+        case .arousalLetdown:         return String(localized: "daytime heart rate", bundle: bundle)
+        case .hrvDeviation:           return String(localized: "heart rate variability", bundle: bundle)
+        case .restingHRDeviation:     return String(localized: "resting heart rate", bundle: bundle)
+        case .sleepFragmentation:     return String(localized: "time awake in bed", bundle: bundle)
+        case .sleepDurationDeviation: return String(localized: "sleep duration", bundle: bundle)
+        case .scheduleShift:          return String(localized: "bedtime", bundle: bundle,
                                                             comment: "A headache signal's name, lower-case, inserted into 'X drifted furthest from your usual range'")
-        case .skinTempDeviation:      return String(localized: "skin temperature", bundle: .module)
-        case .perimenstrual:          return String(localized: "cycle phase", bundle: .module)
+        case .skinTempDeviation:      return String(localized: "skin temperature", bundle: bundle)
+        case .perimenstrual:          return String(localized: "cycle phase", bundle: bundle)
         }
     }
 
@@ -887,8 +893,12 @@ public enum HeadacheSignsNotifications {
     static let nightlyPhrase = String(localized: "last night", bundle: .module)
 
     public static func timeframe(_ feature: HeadacheSignals.Feature) -> String {
-        feature == .arousalLetdown ? String(localized: "over the past two days", bundle: .module) : nightlyPhrase
+        isDaytime(feature) ? String(localized: "over the past two days", bundle: .module) : nightlyPhrase
     }
+
+    /// Whether `timeframe` is the daytime phrase. The copy below picks its whole sentence by this, so
+    /// the timeframe and the sentence can't disagree.
+    static func isDaytime(_ feature: HeadacheSignals.Feature) -> Bool { feature == .arousalLetdown }
 
     /// The notification copy. A MEASUREMENT, never a forecast — see the type comment.
     ///
@@ -897,42 +907,57 @@ public enum HeadacheSignsNotifications {
     /// case, which keeps the compact sentence it always had; only a mixed pair pays the extra words
     /// to spell both out. A notification body that wraps past the expanded-notification budget is its own failure.
     ///
-    /// Pinned by `HealthAlertsHeadacheTests.testCopyIsAMeasurementNeverAForecast`: no "headache",
-    /// no percentage, no probability, no "risk"/"warning"/"likely"/"predict"/"will"; and by
-    /// `testTheTimeframeFollowsTheNamedSignals` for the daytime term.
+    /// Each case is ONE whole sentence in the catalog (#397, decision 101a): German and Spanish
+    /// inflect the verb for one or two subjects and put the timeframe elsewhere, so a sentence glued
+    /// from name + verb phrase + timeframe was ungrammatical in both. Only the signal names are
+    /// inserted. Pinned by `HealthAlertsHeadacheTests.testCopyIsAMeasurementNeverAForecast`: no
+    /// "headache", no percentage, no probability, no "risk"/"warning"/"likely"/"predict"/"will"; by
+    /// `testTheTimeframeFollowsTheNamedSignals` for the daytime term; and by
+    /// `HeadacheNotificationTranslationTests` for the German and Spanish sentences.
     public static func copy(topSignals: [HeadacheSignals.Feature]) -> (title: String, body: String) {
-        let drifted = String(localized: " drifted furthest from your usual range", bundle: .module)
-        let subject: String
+        copy(topSignals: topSignals, in: .module)
+    }
+
+    static func copy(topSignals: [HeadacheSignals.Feature], in bundle: Bundle = .module) -> (title: String, body: String) {
+        // Tail kept short (was "That is what we measured — it is not a forecast."): the longest
+        // mixed-timeframe pair plus the disclaimer wrapped past the expanded-notification budget
+        // `NotificationBudget` sets (`AllNotificationsFitTests`). Same claim.
+        let body: String
         switch topSignals.count {
         case 0:
             // The frozen row carried no legible per-feature detail (an older row, or a decode
             // miss). Still true, still a measurement — just less specific. Naming a feature we
             // cannot actually evidence would be the one thing worse than being vague. Nothing
             // daytime can be named here, so the nightly phrase is the correct one.
-            subject = String(localized: "Several of your overnight signals", bundle: .module) + drifted + String(localized: " last night", bundle: .module)
+            body = String(localized: "Several of your overnight signals drifted furthest from your usual range last night (estimate). A measurement, not a forecast.", bundle: bundle, comment: "Headache-signal notification body, no signal named")
         case 1:
-            subject = sentenceCased(plainName(topSignals[0])) + drifted
-                + " " + timeframe(topSignals[0])
+            let name = sentenceCased(plainName(topSignals[0], in: bundle))
+            body = isDaytime(topSignals[0])
+                ? String(localized: "\(name) drifted furthest from your usual range over the past two days (estimate). A measurement, not a forecast.", bundle: bundle, comment: "Headache-signal notification body; %@ is one signal's name, e.g. 'Daytime heart rate'")
+                : String(localized: "\(name) drifted furthest from your usual range last night (estimate). A measurement, not a forecast.", bundle: bundle, comment: "Headache-signal notification body; %@ is one signal's name, e.g. 'Resting heart rate'")
         default:
             let (first, second) = (topSignals[0], topSignals[1])
-            subject = timeframe(first) == timeframe(second)
-                ? sentenceCased(plainName(first)) + String(localized: " and ", bundle: .module) + plainName(second)
-                    + drifted + " " + timeframe(first)
-                : sentenceCased(plainName(first)) + " " + timeframe(first)
-                    + String(localized: " and ", bundle: .module) + plainName(second) + " " + timeframe(second) + drifted
+            let a = sentenceCased(plainName(first, in: bundle)), b = plainName(second, in: bundle)
+            switch (isDaytime(first), isDaytime(second)) {
+            case (false, false):
+                body = String(localized: "\(a) and \(b) drifted furthest from your usual range last night (estimate). A measurement, not a forecast.", bundle: bundle, comment: "Headache-signal notification body; two signal names, both measured overnight")
+            case (true, true):
+                body = String(localized: "\(a) and \(b) drifted furthest from your usual range over the past two days (estimate). A measurement, not a forecast.", bundle: bundle, comment: "Headache-signal notification body; two signal names, both measured over the past two days")
+            case (false, true):
+                body = String(localized: "\(a) last night and \(b) over the past two days drifted furthest from your usual range (estimate). A measurement, not a forecast.", bundle: bundle, comment: "Headache-signal notification body; first name measured overnight, second over the past two days")
+            case (true, false):
+                body = String(localized: "\(a) over the past two days and \(b) last night drifted furthest from your usual range (estimate). A measurement, not a forecast.", bundle: bundle, comment: "Headache-signal notification body; first name measured over the past two days, second overnight")
+            }
         }
         // The TITLE has to follow the signals too, for the same reason the body does. When the only
         // named driver is the daytime let-down term (a D−2 → D−1 comparison), "last night" asserts a
         // timeframe nothing was measured over — the title would contradict the body directly beneath
         // it. Reachable, if uncommon: gate 4 requires a nightly anchor to be PRESENT, not to
         // CONTRIBUTE, so a day can score entirely on the daytime term.
-        let allDaytime = !topSignals.isEmpty && topSignals.allSatisfy { timeframe($0) != nightlyPhrase }
-        let title = allDaytime ? String(localized: "Your recent signals stood out", bundle: .module) : String(localized: "Last night was unusual for you", bundle: .module)
-        // Tail kept short (was "That is what we measured — it is not a forecast."): the longest
-        // mixed-timeframe pair plus the disclaimer wrapped past the expanded-notification budget
-        // `NotificationBudget` sets (`AllNotificationsFitTests`). Same claim.
-        return (title,
-                subject + String(localized: " (estimate). A measurement, not a forecast.", bundle: .module))
+        let allDaytime = !topSignals.isEmpty && topSignals.allSatisfy(isDaytime)
+        let title = allDaytime ? String(localized: "Your recent signals stood out", bundle: bundle)
+            : String(localized: "Last night was unusual for you", bundle: bundle)
+        return (title, body)
     }
 
     private static func sentenceCased(_ s: String) -> String {

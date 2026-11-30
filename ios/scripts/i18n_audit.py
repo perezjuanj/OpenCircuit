@@ -547,8 +547,10 @@ def audit_file(rel, src):
             if re.search(r'locale:(?!\s*nil\b)', code[s:e]):
                 hit('machine-not-posix', lno(s), code[s:e][:80])
     if kit:
+        # A test seam (`in bundle: Bundle = .module`, #397 polish) may pass its bundle on as `bundle: bundle`.
+        seam = 'bundle: Bundle = .module' in code
         for s, e in list(calls(code, 'String(localized:')) + list(calls(code, 'NSLocalizedString(')):
-            if 'bundle: .module' not in code[s:e]:
+            if 'bundle: .module' not in code[s:e] and not (seam and 'bundle: bundle' in code[s:e]):
                 hit('kit-not-module', lno(s), code[s:e][:80])
     return counts, sites
 

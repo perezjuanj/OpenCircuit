@@ -73,4 +73,11 @@ public enum OnScreenFormat {
         f.setLocalizedDateFormatFromTemplate(template)
         return f
     }
+
+    /// The language the app's copy is shown in, as a locale for joining words ("A or B" / "A oder B").
+    /// Not `.current`: that is the region's format, so an English phone set to a German region would
+    /// read "A oder B" inside an English sentence.
+    public static var languageLocale: Locale {
+        Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+    }
 }
