@@ -950,7 +950,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", %@h Ruheenergie"
+            "value" : ", %@ Std. Ruheenergie"
           }
         },
         "es" : {
@@ -1433,7 +1433,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ — %2$@h %3$@m"
+            "value" : "%1$@ — %2$@ Std. %3$@ Min."
           }
         },
         "en" : {
@@ -1873,7 +1873,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ h"
+            "value" : "%@ Std."
           }
         },
         "es" : {
@@ -1889,7 +1889,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ h %2$@ m"
+            "value" : "%1$@ Std. %2$@ Min."
           }
         },
         "en" : {
@@ -1933,7 +1933,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ h %2$@ min geschlafen – von deinem Ring synchronisiert."
+            "value" : "%1$@ Std. %2$@ Min. geschlafen – von deinem Ring synchronisiert."
           }
         },
         "en" : {
@@ -2069,7 +2069,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ m"
+            "value" : "%@ Min."
           }
         },
         "es" : {
@@ -2669,7 +2669,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@–%2$@ · %3$@m"
+            "value" : "%1$@–%2$@ · %3$@ Min."
           }
         },
         "en" : {
@@ -3000,7 +3000,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ T"
+            "value" : "%@ Tg."
           }
         },
         "es" : {
@@ -3016,7 +3016,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ T %2$@ h"
+            "value" : "%1$@ Tg. %2$@ Std."
           }
         },
         "en" : {
@@ -3038,7 +3038,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@h"
+            "value" : "%@ Std."
           }
         },
         "es" : {
@@ -3054,7 +3054,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@h %2$@m"
+            "value" : "%1$@ Std. %2$@ Min."
           }
         },
         "en" : {
@@ -3076,7 +3076,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ h %2$@ min im Bett"
+            "value" : "%1$@ Std. %2$@ Min. im Bett"
           }
         },
         "en" : {
@@ -3098,7 +3098,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@h%2$@m"
+            "value" : "%1$@ Std. %2$@ Min."
           }
         },
         "en" : {
@@ -3120,7 +3120,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@m"
+            "value" : "%@ Min."
           }
         },
         "es" : {
@@ -3202,7 +3202,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$dh %2$02dm"
+            "value" : "%1$d:%2$02d h"
           }
         },
         "en" : {
@@ -3224,7 +3224,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$dh %2$02dm %3$02ds"
+            "value" : "%1$d:%2$02d:%3$02d h"
           }
         },
         "en" : {
@@ -3246,7 +3246,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$dm %2$02ds"
+            "value" : "%1$d:%2$02d Min."
           }
         },
         "en" : {
@@ -4511,7 +4511,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldh"
+            "value" : "%lld Std."
           }
         },
         "es" : {
@@ -4527,7 +4527,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldh %2$lldm"
+            "value" : "%1$lld Std. %2$lld Min."
           }
         },
         "en" : {
@@ -33855,7 +33855,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Zeit im Bett darf %1$@ h %2$@ min nicht überschreiten."
+            "value" : "Die Zeit im Bett darf %1$@ Std. %2$@ Min. nicht überschreiten."
           }
         },
         "en" : {
