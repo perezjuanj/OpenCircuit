@@ -36,7 +36,7 @@ final class WidgetLabelFitTests: XCTestCase {
         XCTAssertGreaterThan(width("BELASTUNG"), limit, "the budget must reject the label that truncated")
         // The shipped widget's catalog and the app's (the in-app widget gallery draws with it).
         for (name, bundle) in [("ScoresWidget", try widget), ("app", Bundle.main)] {
-            for lang in ["en", "de", "es"] {
+            for lang in ["de", "es"] {
                 let b = try lproj(bundle, lang)
                 for key in keys {
                     let label = b.localizedString(forKey: key, value: "\u{1}missing", table: nil)
@@ -45,11 +45,17 @@ final class WidgetLabelFitTests: XCTestCase {
                 }
             }
         }
+        // English ships as the call site's default value (the widget has no en.lproj): the catalog's.
+        let catalog = try CatalogSource.strings("ScoresWidget/Localizable.xcstrings")
+        for key in keys {
+            let english = CatalogSource.english(try XCTUnwrap(catalog[key], key), key: key, form: "")
+            XCTAssertLessThanOrEqual(width(english), limit, "en \(key) \"\(english)\"")
+        }
     }
 
-    /// English is the Today card's own words.
+    /// English is the Today card's own words, through the real call on an English host.
     func testTheEnglishLabelsAreTheCardsWords() throws {
-        let en = try lproj(try widget, "en")
-        XCTAssertEqual(keys.map { en.localizedString(forKey: $0, value: nil, table: nil) }, ["SLEEP", "RECOVERY", "STRAIN"])
+        try XCTSkipUnless(Bundle.main.preferredLocalizations.first == "en", "English copy, asserted on an English host")
+        XCTAssertEqual(ScoresWidgetDial.Kind.allCases.map(ScoresWidgetDisplay.label), ["SLEEP", "RECOVERY", "STRAIN"])
     }
 }
