@@ -367,7 +367,8 @@ struct StrapWorkoutView: View {
                     }
                     if !result.pauses.isEmpty {
                         noteRow("pause.circle", .secondary,
-                                String(localized: "Paused \(PluralCopy.timesPaused(result.pauses.count)) for \(Self.duration(result.pauses.reduce(0) { $0 + $1.duration })) in total; that time isn't counted."))
+                                StrapWorkoutCopy.paused(result.pauses.count,
+                                                        for: Self.duration(result.pauses.reduce(0) { $0 + $1.duration })))
                     }
                     if result.gapSeconds >= 1 {
                         noteRow("antenna.radiowaves.left.and.right.slash", .orange,
@@ -606,7 +607,13 @@ struct StrapWorkoutHooks: ViewModifier {
     static func message(_ recovered: RecoveredStrapWorkout) -> String {
         let start = recovered.ledger.start.formatted(date: .abbreviated, time: .shortened)
         let readings = recovered.samples.count
-        return String(localized: "OpenCircuit closed during a strap workout on \(start). It can be saved as \(recovered.sport.displayName), \(StrapWorkoutView.duration(recovered.activeSeconds)) long, with \(PluralCopy.heartRateReadings(readings)). It ends at the last reading the app received, so it may be short. The GPS route isn't kept.")
+        let sport = recovered.sport.displayName, length = StrapWorkoutView.duration(recovered.activeSeconds)
+        // One whole sentence per count (#397, decision 101a): German needs the count's noun in the
+        // dative after "with", which a separately translated count fragment can't give. N other than
+        // 1 reads as the plural in every shipped language.
+        return (readings == 1
+            ? String(localized: "OpenCircuit closed during a strap workout on \(start). It can be saved as \(sport), \(length) long, with 1 heart-rate reading. It ends at the last reading the app received, so it may be short. The GPS route isn't kept.")
+            : String(localized: "OpenCircuit closed during a strap workout on \(start). It can be saved as \(sport), \(length) long, with \(String(readings)) heart-rate readings. It ends at the last reading the app received, so it may be short. The GPS route isn't kept."))
             // 89n: Discard can't take back what the strap saved in its own workout mode.
             + (recovered.workoutMode?.ranWithWorkoutMode == true ? " " + StrapWorkoutCopy.strapMayKeepRecord : "")
     }
@@ -628,6 +635,13 @@ enum StrapWorkoutCopy {
     /// 89e: the strap's own kcal, live and on the summary's line.
     static func strapEstimate(_ kcal: Int) -> String { String(localized: "Strap estimate · \(String(kcal)) kcal") }
 
+    /// "Paused 2 times for 1:05 in total; …". One whole sentence per count (#397, decision 101a); N
+    /// other than 1 reads as the plural in every shipped language.
+    static func paused(_ n: Int, for total: String) -> String {
+        n == 1 ? String(localized: "Paused 1 time for \(total) in total; that time isn't counted.")
+            : String(localized: "Paused \(String(n)) times for \(total) in total; that time isn't counted.")
+    }
+
     static let strapEstimateNote = String(localized: "The strap estimate is the strap's own calorie count from its workout mode. Apple Health gets OpenCircuit's estimate above, not this one.")
 
     /// Before Start: what the workout does for the sport picked.
@@ -642,7 +656,9 @@ enum StrapWorkoutCopy {
 
     /// The summary's first note: whose totals these are, and what the strap kept.
     static func totalsNote(hasRoute: Bool, workoutMode: StrapWorkoutModeStatus) -> String {
-        let totals = String(localized: "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate\(hasRoute ? " and your phone's location" : "").")
+        let totals = hasRoute
+            ? String(localized: "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate and your phone's location.")
+            : String(localized: "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate.")
         switch workoutMode {
         case .none: return totals + String(localized: " The strap made no record of this workout.")
         // 89o (d), verbatim.

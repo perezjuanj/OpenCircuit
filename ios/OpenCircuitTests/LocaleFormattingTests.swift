@@ -90,6 +90,7 @@ final class LocaleFormattingTests: XCTestCase {
         XCTAssertEqual(String(localized: "\(3) sessions ready to export."), "3 sessions ready to export.")
         XCTAssertEqual(String(localized: "\(1) times buzzed"), "once")
         XCTAssertEqual(String(localized: "\(2) times buzzed"), "2 times")
-        XCTAssertEqual(String(localized: "\(1) times paused"), "1 time")
+        // The strap's pause count is a whole sentence now (#397, decision 101a).
+        XCTAssertEqual(StrapWorkoutCopy.paused(1, for: "0:30"), "Paused 1 time for 0:30 in total; that time isn't counted.")
     }
 }

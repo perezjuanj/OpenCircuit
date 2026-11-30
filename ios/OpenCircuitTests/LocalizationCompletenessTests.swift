@@ -9,6 +9,7 @@ final class LocalizationCompletenessTests: XCTestCase {
             for t in try CatalogSource.texts(lang) {
                 let at = "\(lang) \(t.catalog): \(t.key) \(t.form)"
                 if t.form.hasPrefix("unexpected") { problems.append("\(at) (not a \(lang) CLDR category)"); continue }
+                if t.form == "flattened plural" { problems.append("\(at): English is a plural, \(lang) is one flat string"); continue }
                 guard let value = t.value, !value.trimmingCharacters(in: .whitespaces).isEmpty || t.english.trimmingCharacters(in: .whitespaces).isEmpty,
                       !value.isEmpty else {
                     problems.append("\(at): missing or empty"); continue

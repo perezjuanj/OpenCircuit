@@ -76,7 +76,11 @@ struct IndoorRunSummarySection: View {
     private var prompt: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Treadmill distance?").font(.subheadline.weight(.semibold))
-            Text("Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next \(finish.inputs.sport.displayName.lowercased()).")
+            // One whole sentence per sport (#397, decision 101a): the lowercased sport name broke German
+            // nouns and the Spanish article.
+            finish.inputs.sport == .walkingIndoor
+                ? Text("Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next indoor walking.")
+                : Text("Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next indoor running.")
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
                 TextField("Distance", text: $distanceText).keyboardType(.decimalPad).focused($focused)

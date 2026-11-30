@@ -78,11 +78,15 @@ struct ScoresWidgetDisplay: Equatable {
                                    freshness: freshness, asOf: asOf)
     }
 
-    private static func label(_ kind: ScoresWidgetDial.Kind) -> String {
+    /// The dial's label. Its own keys, not the Today card's (`TodayScoresWords`): the small widget's
+    /// column can be narrower than one of these words in German or Spanish, so a language may abbreviate
+    /// here ("BELAST.", "RECUP.") and keep the full word on the card (#414 review S2). English reads as
+    /// the card does. `WidgetLabelFitTests` holds every language's label to the width that fits.
+    static func label(_ kind: ScoresWidgetDial.Kind) -> String {
         switch kind {
-        case .sleep:    return TodayScoresWords.sleepLabel
-        case .recovery: return TodayScoresWords.recoveryLabel
-        case .strain:   return TodayScoresWords.strainLabel
+        case .sleep:    return String(localized: "widgetDial.sleep", defaultValue: "SLEEP", comment: "Widget dial label; short, the small widget's column is narrow")
+        case .recovery: return String(localized: "widgetDial.recovery", defaultValue: "RECOVERY", comment: "Widget dial label; short, the small widget's column is narrow")
+        case .strain:   return String(localized: "widgetDial.strain", defaultValue: "STRAIN", comment: "Widget dial label; short, the small widget's column is narrow")
         }
     }
 
@@ -98,7 +102,9 @@ struct ScoresWidgetDisplay: Equatable {
         let name = kind == .sleep ? String(localized: "Sleep score") : kind == .recovery ? String(localized: "Recovery") : String(localized: "Strain")
         return ScoresWidgetDial(kind: kind, label: label(kind), value: TodayScoresWords.missing, fill: nil,
                                 status: reason, tint: tint, dashed: false,
-                                spoken: String(localized: "\(name) unavailable. \(reason == neverWritten ? "Open OpenCircuit to see today's scores." : "Not updated today. Open OpenCircuit to update.")"))
+                                spoken: reason == neverWritten
+                                    ? String(localized: "\(name) unavailable. Open OpenCircuit to see today's scores.")
+                                    : String(localized: "\(name) unavailable. Not updated today. Open OpenCircuit to update."))
     }
 }
 

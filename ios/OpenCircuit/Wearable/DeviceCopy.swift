@@ -118,8 +118,10 @@ extension ActiveDeviceChoice {
         case .ringConn:
             return String(localized: "Write your ring's heart rate, HRV, SpO₂, temperature, sleep and more into Apple Health.")
         case .helioStrap:
-            let hrv = HelioHealthPolicy.writesHRV ? String(localized: ", HRV") : ""
-            return String(localized: "Write your strap's heart rate\(hrv), SpO₂, temperature, sleep and more into Apple Health.")
+            // One whole sentence per case (#397, decision 101a).
+            return HelioHealthPolicy.writesHRV
+                ? String(localized: "Write your strap's heart rate, HRV, SpO₂, temperature, sleep and more into Apple Health.")
+                : String(localized: "Write your strap's heart rate, SpO₂, temperature, sleep and more into Apple Health.")
         }
     }
 
@@ -261,9 +263,14 @@ enum DeviceCopy {
     /// any maker. Onboarding's last page shows the two halves as separate panels.
     static var notAffiliated: String {
         let marks = all.flatMap(\.trademarks).map { "\"\($0)\"" }
-        let markVerb = marks.count == 1 ? String(localized: "is a trademark of its respective owner")
-                                        : String(localized: "are trademarks of their respective owners")
-        return String(localized: "OpenCircuit is an independent, local-first app compatible with \(list(all.map(\.compatibilityPhrase), String(localized: "and", comment: "Joins the last two items of a list"))). It is not affiliated with, authorized, or endorsed by \(list(all.flatMap(\.makers))); \(list(marks, String(localized: "and", comment: "Joins the last two items of a list"))) \(markVerb).")
+        let and = String(localized: "and", comment: "Joins the last two items of a list")
+        let (devices, makers) = (list(all.map(\.compatibilityPhrase), and), list(all.flatMap(\.makers)))
+        let markList = list(marks, and)
+        // One whole sentence per number (#397, decision 101a): the verb and the possessive agree with
+        // how many marks are named, which a separately translated predicate couldn't follow.
+        return marks.count == 1
+            ? String(localized: "OpenCircuit is an independent, local-first app compatible with \(devices). It is not affiliated with, authorized, or endorsed by \(makers); \(markList) is a trademark of its respective owner.")
+            : String(localized: "OpenCircuit is an independent, local-first app compatible with \(devices). It is not affiliated with, authorized, or endorsed by \(makers); \(markList) are trademarks of their respective owners.")
     }
 
     /// The disclaimer's second half.

@@ -1,86 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    " (estimate). A measurement, not a forecast." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (Schätzung). Eine Messung, keine Vorhersage."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (estimación). Una medición, no un pronóstico."
-          }
-        }
-      }
-    },
-    " %@ in your usual range." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " %@ im üblichen Bereich."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " %@ en tu rango habitual."
-          }
-        }
-      }
-    },
-    " and " : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " und "
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " y "
-          }
-        }
-      }
-    },
-    " based on last night's sleep alone" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " – nur anhand des Schlafs der letzten Nacht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " basada solo en el sueño de anoche"
-          }
-        }
-      }
-    },
-    " based on last night's sleep and vitals alone" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " – nur anhand von Schlaf und Vitalwerten der letzten Nacht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " basada solo en el sueño y los signos vitales de anoche"
-          }
-        }
-      }
-    },
     " Both reach Apple Health; your part is marked there as entered by you." : {
       "localizations" : {
         "de" : {
@@ -113,22 +33,6 @@
         }
       }
     },
-    " drifted furthest from your usual range" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " wich am stärksten von deinem üblichen Bereich ab"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " fue lo que más se alejó de tu rango habitual"
-          }
-        }
-      }
-    },
     " It all reaches Apple Health, marked there as entered by you." : {
       "localizations" : {
         "de" : {
@@ -145,38 +49,6 @@
         }
       }
     },
-    " last night" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " letzte Nacht"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " anoche"
-          }
-        }
-      }
-    },
-    ", so take today gently." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", also lass es heute ruhig angehen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", así que tómate el día con calma."
-          }
-        }
-      }
-    },
     ". Alcohol, a late meal or a hot room can do this too (estimate)." : {
       "localizations" : {
         "de" : {
@@ -189,6 +61,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ". El alcohol, una cena tardía o una habitación calurosa también pueden causarlo (estimación)."
+          }
+        }
+      }
+    },
+    "%@ and %@ drifted furthest from your usual range last night (estimate). A measurement, not a forecast." : {
+      "comment" : "Headache-signal notification body; two signal names, both measured overnight",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ und %@ sind letzte Nacht am stärksten von deinem üblichen Bereich abgewichen (Schätzung). Eine Messung, keine Vorhersage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$@ drifted furthest from your usual range last night (estimate). A measurement, not a forecast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ y %@ fueron las señales que más se alejaron de tu rango habitual anoche (estimación). Una medición, no un pronóstico."
+          }
+        }
+      }
+    },
+    "%@ and %@ drifted furthest from your usual range over the past two days (estimate). A measurement, not a forecast." : {
+      "comment" : "Headache-signal notification body; two signal names, both measured over the past two days",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ und %@ sind in den letzten zwei Tagen am stärksten von deinem üblichen Bereich abgewichen (Schätzung). Eine Messung, keine Vorhersage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$@ drifted furthest from your usual range over the past two days (estimate). A measurement, not a forecast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ y %@ fueron las señales que más se alejaron de tu rango habitual en los últimos dos días (estimación). Una medición, no un pronóstico."
           }
         }
       }
@@ -241,12 +159,46 @@
         }
       }
     },
+    "%@ drifted furthest from your usual range last night (estimate). A measurement, not a forecast." : {
+      "comment" : "Headache-signal notification body; %@ is one signal's name, e.g. 'Resting heart rate'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist letzte Nacht am stärksten von deinem üblichen Bereich abgewichen (Schätzung). Eine Messung, keine Vorhersage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fue lo que más se alejó de tu rango habitual anoche (estimación). Una medición, no un pronóstico."
+          }
+        }
+      }
+    },
+    "%@ drifted furthest from your usual range over the past two days (estimate). A measurement, not a forecast." : {
+      "comment" : "Headache-signal notification body; %@ is one signal's name, e.g. 'Daytime heart rate'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist in den letzten zwei Tagen am stärksten von deinem üblichen Bereich abgewichen (Schätzung). Eine Messung, keine Vorhersage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fue lo que más se alejó de tu rango habitual en los últimos dos días (estimación). Una medición, no un pronóstico."
+          }
+        }
+      }
+    },
     "%@ h" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ h"
+            "value" : "%@ Std."
           }
         },
         "es" : {
@@ -262,7 +214,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ h %2$@ m"
+            "value" : "%1$@ Std. %2$@ Min."
           }
         },
         "en" : {
@@ -345,12 +297,35 @@
         }
       }
     },
+    "%@ last night and %@ over the past two days drifted furthest from your usual range (estimate). A measurement, not a forecast." : {
+      "comment" : "Headache-signal notification body; first name measured overnight, second over the past two days",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Nacht ist %@ am stärksten von deinem üblichen Bereich abgewichen, in den letzten zwei Tagen %@ (Schätzung). Eine Messung, keine Vorhersage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ last night and %2$@ over the past two days drifted furthest from your usual range (estimate). A measurement, not a forecast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ anoche y %@ en los últimos dos días fueron las señales que más se alejaron de tu rango habitual (estimación). Una medición, no un pronóstico."
+          }
+        }
+      }
+    },
     "%@ m" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ m"
+            "value" : "%@ Min."
           }
         },
         "es" : {
@@ -395,6 +370,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ de una meta de %2$@"
+          }
+        }
+      }
+    },
+    "%@ over the past two days and %@ last night drifted furthest from your usual range (estimate). A measurement, not a forecast." : {
+      "comment" : "Headache-signal notification body; first name measured over the past two days, second overnight",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den letzten zwei Tagen ist %@ am stärksten von deinem üblichen Bereich abgewichen, letzte Nacht %@ (Schätzung). Eine Messung, keine Vorhersage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ over the past two days and %2$@ last night drifted furthest from your usual range (estimate). A measurement, not a forecast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en los últimos dos días y %@ anoche fueron las señales que más se alejaron de tu rango habitual (estimación). Una medición, no un pronóstico."
           }
         }
       }
@@ -465,28 +463,6 @@
         }
       }
     },
-    "%@, but %@ %@ in your usual range." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, aber %2$@ %3$@ im üblichen Bereich."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, but %2$@ %3$@ in your usual range."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, pero %2$@ %3$@ en tu rango habitual."
-          }
-        }
-      }
-    },
     "%@, but %@, so take today gently." : {
       "localizations" : {
         "de" : {
@@ -531,6 +507,54 @@
         }
       }
     },
+    "%@, but HRV and resting heart rate are in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, aber HRV und Ruheherzfrequenz liegen im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pero la VFC y la frecuencia cardiaca en reposo están en tu rango habitual."
+          }
+        }
+      }
+    },
+    "%@, but HRV is in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, aber die HRV liegt im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pero la VFC está en tu rango habitual."
+          }
+        }
+      }
+    },
+    "%@, but resting heart rate is in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, aber die Ruheherzfrequenz liegt im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pero la frecuencia cardiaca en reposo está en tu rango habitual."
+          }
+        }
+      }
+    },
     "%@, so an easier day may help." : {
       "localizations" : {
         "de" : {
@@ -569,24 +593,50 @@
         }
       }
     },
-    "%@, with %@ in your usual range." : {
+    "%@, with HRV and resting heart rate in your usual range." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, mit %2$@ im üblichen Bereich."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, with %2$@ in your usual range."
+            "value" : "%@, mit HRV und Ruheherzfrequenz im üblichen Bereich."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, con %2$@ en tu rango habitual."
+            "value" : "%@, con la VFC y la frecuencia cardiaca en reposo en tu rango habitual."
+          }
+        }
+      }
+    },
+    "%@, with HRV in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mit der HRV im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, con la VFC en tu rango habitual."
+          }
+        }
+      }
+    },
+    "%@, with resting heart rate in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mit der Ruheherzfrequenz im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, con la frecuencia cardiaca en reposo en tu rango habitual."
           }
         }
       }
@@ -644,7 +694,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@h %2$@m"
+            "value" : "%1$@ Std. %2$@ Min."
           }
         },
         "en" : {
@@ -666,7 +716,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@m zum Einschlafen"
+            "value" : "%@ Min. zum Einschlafen"
           }
         },
         "es" : {
@@ -899,22 +949,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al máximo"
-          }
-        }
-      }
-    },
-    "are" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sind"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "están"
           }
         }
       }
@@ -1268,18 +1302,18 @@
         }
       }
     },
-    "HRV and resting heart rate" : {
+    "HRV and resting heart rate are in your usual range." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV und Ruheherzfrequenz"
+            "value" : "HRV und Ruheherzfrequenz liegen im üblichen Bereich."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la VFC y la frecuencia cardiaca en reposo"
+            "value" : "La VFC y la frecuencia cardiaca en reposo están en tu rango habitual."
           }
         }
       }
@@ -1312,6 +1346,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la VFC está por debajo de lo habitual"
+          }
+        }
+      }
+    },
+    "HRV is in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die HRV liegt im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VFC está en tu rango habitual."
           }
         }
       }
@@ -1376,22 +1426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminata en interiores"
-          }
-        }
-      }
-    },
-    "is" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ist"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "está"
           }
         }
       }
@@ -1866,6 +1900,38 @@
         }
       }
     },
+    "Recovery is excellent at %@ based on last night's sleep alone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist ausgezeichnet (%@) – nur anhand des Schlafs der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es excelente (%@), basada solo en el sueño de anoche"
+          }
+        }
+      }
+    },
+    "Recovery is excellent at %@ based on last night's sleep and vitals alone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist ausgezeichnet (%@) – nur anhand von Schlaf und Vitalwerten der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es excelente (%@), basada solo en el sueño y los signos vitales de anoche"
+          }
+        }
+      }
+    },
     "Recovery is good at %@" : {
       "localizations" : {
         "de" : {
@@ -1882,6 +1948,38 @@
         }
       }
     },
+    "Recovery is good at %@ based on last night's sleep alone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist gut (%@) – nur anhand des Schlafs der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es buena (%@), basada solo en el sueño de anoche"
+          }
+        }
+      }
+    },
+    "Recovery is good at %@ based on last night's sleep and vitals alone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist gut (%@) – nur anhand von Schlaf und Vitalwerten der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es buena (%@), basada solo en el sueño y los signos vitales de anoche"
+          }
+        }
+      }
+    },
     "Recovery needs improvement at %@" : {
       "localizations" : {
         "de" : {
@@ -1894,6 +1992,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recuperación necesita mejorar (%@)"
+          }
+        }
+      }
+    },
+    "Recovery needs improvement at %@ based on last night's sleep alone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist verbesserungsbedürftig (%@) – nur anhand des Schlafs der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación necesita mejorar (%@), basada solo en el sueño de anoche"
+          }
+        }
+      }
+    },
+    "Recovery needs improvement at %@ based on last night's sleep and vitals alone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist verbesserungsbedürftig (%@) – nur anhand von Schlaf und Vitalwerten der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación necesita mejorar (%@), basada solo en el sueño y los signos vitales de anoche"
           }
         }
       }
@@ -1978,6 +2108,22 @@
         }
       }
     },
+    "Resting heart rate is in your usual range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ruheherzfrequenz liegt im üblichen Bereich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frecuencia cardiaca en reposo está en tu rango habitual."
+          }
+        }
+      }
+    },
     "Resting HR" : {
       "localizations" : {
         "de" : {
@@ -2042,18 +2188,19 @@
         }
       }
     },
-    "Several of your overnight signals" : {
+    "Several of your overnight signals drifted furthest from your usual range last night (estimate). A measurement, not a forecast." : {
+      "comment" : "Headache-signal notification body, no signal named",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mehrere deiner nächtlichen Signale"
+            "value" : "Mehrere deiner nächtlichen Signale sind letzte Nacht am stärksten von deinem üblichen Bereich abgewichen (Schätzung). Eine Messung, keine Vorhersage."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varias de tus señales nocturnas"
+            "value" : "Varias de tus señales nocturnas fueron las que más se alejaron de tu rango habitual anoche (estimación). Una medición, no un pronóstico."
           }
         }
       }
@@ -2166,6 +2313,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la temperatura de la piel y la frecuencia cardiaca en reposo están ambas por encima de lo habitual"
+          }
+        }
+      }
+    },
+    "Skin temperature and resting heart rate are both above your usual, so take today gently." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauttemperatur und Ruheherzfrequenz liegen beide über deinem üblichen Wert, also lass es heute ruhig angehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La temperatura de la piel y la frecuencia cardiaca en reposo están ambas por encima de lo habitual, así que tómate el día con calma."
           }
         }
       }

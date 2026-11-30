@@ -405,7 +405,7 @@ struct AltDeviceRow: View {
                     .foregroundStyle(Color.white.opacity(0.75))
 
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Using the \(device.displayName)?")
+                    Text("Using the \(device.inlineName)?")
                         .font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(Color.white)
                     Text(device.cardDetail)

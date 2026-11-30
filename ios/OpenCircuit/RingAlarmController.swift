@@ -374,16 +374,30 @@ final class RingAlarmController {
     }
 
     private static func blockedMessage(_ block: RingAlarmBlock?, scheduled: Date?) -> String {
-        let subject = scheduled.map { String(localized: "the \(clock($0)) alarm") } ?? String(localized: "the buzz")
+        // One whole sentence per subject (#397, decision 101a): German declines "the alarm" after
+        // "waiting on", so the subject can't be a separately translated fragment.
+        guard let scheduled else {
+            switch block {
+            case .ringOnCharger:
+                return String(localized: "Skipped the buzz — the ring is in its charging case.")
+            case .ringUnsupported:
+                return String(localized: "Skipped the buzz — this ring has no vibration motor OpenCircuit can drive.")
+            case .linkNotReady:
+                return String(localized: "Waiting on the buzz — the ring isn't connected right now.")
+            case .ringBusy, .none:
+                return String(localized: "Waiting on the buzz — the ring is busy syncing; it'll retry shortly.")
+            }
+        }
+        let time = clock(scheduled)
         switch block {
         case .ringOnCharger:
-            return String(localized: "Skipped \(subject) — the ring is in its charging case.")
+            return String(localized: "Skipped the \(time) alarm — the ring is in its charging case.")
         case .ringUnsupported:
-            return String(localized: "Skipped \(subject) — this ring has no vibration motor OpenCircuit can drive.")
+            return String(localized: "Skipped the \(time) alarm — this ring has no vibration motor OpenCircuit can drive.")
         case .linkNotReady:
-            return String(localized: "Waiting on \(subject) — the ring isn't connected right now.")
+            return String(localized: "Waiting on the \(time) alarm — the ring isn't connected right now.")
         case .ringBusy, .none:
-            return String(localized: "Waiting on \(subject) — the ring is busy syncing; it'll retry shortly.")
+            return String(localized: "Waiting on the \(time) alarm — the ring is busy syncing; it'll retry shortly.")
         }
     }
 }

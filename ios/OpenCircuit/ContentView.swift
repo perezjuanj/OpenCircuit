@@ -1389,18 +1389,19 @@ struct ContentView: View {
     private func recoveryMessage(_ recovered: RecoveredWorkout) -> String {
         let df = DateFormatter(); df.dateStyle = .none; df.timeStyle = .short
         let minutes = Int((recovered.durationSeconds / 60).rounded())
-        var text = String(localized: "OpenCircuit closed during a workout on ")
         let dayFmt = DateFormatter(); dayFmt.dateStyle = .medium; dayFmt.timeStyle = .none
-        text += dayFmt.string(from: recovered.start)
-        text += String(localized: ", \(df.string(from: recovered.start))–\(df.string(from: recovered.end)) (\(String(minutes)) min).")
+        // Whole sentences (#397, decision 101a): the date, the span and the readings' sentence used to
+        // be glued from fragments.
+        let day = dayFmt.string(from: recovered.start)
+        let (from, to) = (df.string(from: recovered.start), df.string(from: recovered.end))
+        var text = String(localized: "OpenCircuit closed during a workout on \(day), \(from)–\(to) (\(String(minutes)) min).")
         // Honest about the ceiling: the end is the last moment we OBSERVED the session, so a
         // recovered workout can only ever be as long as, or shorter than, the real one.
         text += String(localized: " That end time is when the app last saw the workout running, so it may be short.")
         if recovered.hrSampleCount > 0 {
             let n = recovered.hrSampleCount
-            text += PluralCopy.recoveredReadingsLost(n)
-            text += recovered.activeKcal != nil ? String(localized: " and an estimated calorie total") : ""
-            text += String(localized: " can be saved.")
+            text += recovered.activeKcal != nil ? PluralCopy.recoveredReadingsLostWithCalories(n)
+                : PluralCopy.recoveredReadingsLost(n)
         } else {
             text += String(localized: " No heart-rate readings were captured before it stopped.")
         }

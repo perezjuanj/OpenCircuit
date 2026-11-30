@@ -1157,17 +1157,26 @@ struct HealthNotificationCenter {
         let at = whenPhrase(hit?.time, now: now, calendar: calendar)
         switch n {
         case .highHR:
-            let bpm = hit.map { Int($0.value) }
-            return (String(localized: "High heart rate"),
-                    String(localized: "High heart rate detected")
-                    + (bpm.map { String(localized: " (\(String($0)) bpm)") } ?? "")
-                    + (at.isEmpty ? "" : " \(at)") + ".")
+            // One whole sentence per reading and time (#397, decision 101a).
+            let bpm = hit.map { String(Int($0.value)) }
+            let body: String
+            switch (bpm, at.isEmpty) {
+            case let (bpm?, false): body = String(localized: "High heart rate detected (\(bpm) bpm) \(at).")
+            case let (bpm?, true):  body = String(localized: "High heart rate detected (\(bpm) bpm).")
+            case (nil, false):      body = String(localized: "High heart rate detected \(at).")
+            case (nil, true):       body = String(localized: "High heart rate detected.")
+            }
+            return (String(localized: "High heart rate"), body)
         case .lowSpO2:
-            let pct = hit.map { Int($0.value) }
-            return (String(localized: "Low blood oxygen"),
-                    String(localized: "Low blood oxygen detected")
-                    + (pct.map { " (\($0)%)" } ?? "")
-                    + (at.isEmpty ? "" : " \(at)") + String(localized: " (estimate)."))
+            let pct = hit.map { String(Int($0.value)) }
+            let body: String
+            switch (pct, at.isEmpty) {
+            case let (pct?, false): body = String(localized: "Low blood oxygen detected (\(pct)%) \(at) (estimate).")
+            case let (pct?, true):  body = String(localized: "Low blood oxygen detected (\(pct)%) (estimate).")
+            case (nil, false):      body = String(localized: "Low blood oxygen detected \(at) (estimate).")
+            case (nil, true):       body = String(localized: "Low blood oxygen detected (estimate).")
+            }
+            return (String(localized: "Low blood oxygen"), body)
         case .elevatedHRInactive:
             // Cite the user's CONFIGURED threshold, not the completing sample's bpm. `hit.value` here is
             // the reading that finished the 10-min run (HealthAlerts elevatedHRInactive), NOT the peak

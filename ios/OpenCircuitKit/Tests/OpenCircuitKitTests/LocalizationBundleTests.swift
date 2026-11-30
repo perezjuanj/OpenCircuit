@@ -40,7 +40,9 @@ final class LocalizationBundleTests: XCTestCase {
     }
 
     /// Every Kit lookup names `bundle: .module` (a `.main` lookup would silently miss the Kit catalog
-    /// once the app ships a second language). Read from the sources, like the audit script does.
+    /// once the app ships a second language). Read from the sources, like the audit script does. The one
+    /// exception is a test seam: a file that declares `in bundle: Bundle = .module` may pass it on as
+    /// `bundle: bundle` (the tests render German and Spanish through the Kit's `.lproj` bundles).
     func testEveryKitLookupUsesTheModuleBundle() throws {
         let sources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -51,11 +53,13 @@ final class LocalizationBundleTests: XCTestCase {
         var offenders: [String] = []
         for url in files {
             let text = try String(contentsOf: url, encoding: .utf8)
+            let seam = text.contains("bundle: Bundle = .module")
             for line in text.components(separatedBy: "\n")
             where line.contains("String(localized:") || line.contains("NSLocalizedString(") {
                 let calls = line.components(separatedBy: "String(localized:").count - 1
                     + line.components(separatedBy: "NSLocalizedString(").count - 1
                 let module = line.components(separatedBy: "bundle: .module").count - 1
+                    + (seam ? line.components(separatedBy: "bundle: bundle").count - 1 : 0)
                 if module < calls, !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
                     offenders.append("\(url.lastPathComponent): \(line.trimmingCharacters(in: .whitespaces))")
                 }

@@ -176,8 +176,11 @@ struct HeartRateZonesSettingsView: View {
             Text("Your zones")
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Maximum heart rate \(zones.maxHR) bpm"
-                     + (zones.method == .percentOfReserve ? String(localized: ", resting heart rate \(String(zones.restingHR ?? 0)) bpm") : "") + ".")
+                // One whole sentence per method (#397, decision 101a); the `+` also kept the first
+                // part out of the catalog.
+                zones.method == .percentOfReserve
+                    ? Text("Maximum heart rate \(String(zones.maxHR)) bpm, resting heart rate \(String(zones.restingHR ?? 0)) bpm.")
+                    : Text("Maximum heart rate \(String(zones.maxHR)) bpm.")
                 Text("A heart rate below Zone 1 is not counted in any zone.")
             }
         }

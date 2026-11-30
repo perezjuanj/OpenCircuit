@@ -17,6 +17,16 @@ enum ActiveDeviceChoice: String, CaseIterable, Sendable {
         }
     }
 
+    /// The name inside a sentence ("Your RingConn ring …"). English reads as `displayName`; Spanish
+    /// lowercases the common noun there ("tu anillo RingConn"), while a title keeps "Anillo RingConn"
+    /// (#414 review N2).
+    var inlineName: String {
+        switch self {
+        case .ringConn: return String(localized: "deviceInline.ringConn", defaultValue: "RingConn ring", comment: "The ring's name inside a sentence: 'Your RingConn ring…'")
+        case .helioStrap: return String(localized: "deviceInline.helioStrap", defaultValue: "Amazfit Helio Strap", comment: "The strap's name inside a sentence: 'Your Amazfit Helio Strap…'")
+        }
+    }
+
     /// The device's family in decision 28's ownership log. Exhaustive (decision 51e): a new device
     /// doesn't compile until it says which family owns its time.
     var ownershipFamily: DeviceOwnershipLog.Family {

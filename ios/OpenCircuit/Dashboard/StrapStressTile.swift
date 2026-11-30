@@ -62,6 +62,20 @@ struct StrapStressTile: Equatable {
         return "\(at.formatted(.dateTime.weekday(.abbreviated))) \(time)"
     }
 
+    /// `timeLabel` after "at", for VoiceOver: one whole phrase per case (#397, decision 101a), because
+    /// German and Spanish word "at yesterday 11 PM" and "at Mon 11 PM" with their own prepositions.
+    /// English reads exactly as before ("at Yesterday 11:00 PM").
+    static func spokenTime(_ at: Date, now: Date, calendar: Calendar = .current) -> String {
+        let time = at.formatted(date: .omitted, time: .shortened)
+        if calendar.isDate(at, inSameDayAs: now) { return String(localized: "at \(time)") }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+           calendar.isDate(at, inSameDayAs: yesterday) {
+            return String(localized: "at Yesterday \(time)", comment: "VoiceOver: when a strap reading was taken, last night")
+        }
+        let weekday = at.formatted(.dateTime.weekday(.abbreviated))
+        return String(localized: "at \(weekday) \(time)", comment: "VoiceOver: when a strap reading was taken; a weekday and a time")
+    }
+
     /// The reading the card shows at `now`, or nil once it is too old.
     func currentReading(now: Date) -> HelioReading? {
         isFresh(now: now) ? latest : nil
@@ -110,5 +124,30 @@ struct StrapStressTile: Equatable {
         descriptor.fetchLimit = 1
         guard let row = (try? context.fetch(descriptor))?.first else { return nil }
         return HelioReading(value: row.value, at: row.start)
+    }
+}
+
+/// Amazfit's four stress words in the app's language. ZeppKit keeps its English raw values (decision
+/// 99f), so the app maps them here; English reads exactly as the raw value did. Their own keys, because
+/// "High" is already the strap's workout-detection sensitivity, which Spanish words in the feminine.
+extension HelioStressBand {
+    /// Lower-case, as VoiceOver and the bands footnote say it.
+    var word: String {
+        switch self {
+        case .relaxed:  return String(localized: "stressBand.relaxed", defaultValue: "relaxed", comment: "The strap's stress band, lower-case")
+        case .mild:     return String(localized: "stressBand.mild", defaultValue: "mild", comment: "The strap's stress band, lower-case")
+        case .moderate: return String(localized: "stressBand.moderate", defaultValue: "moderate", comment: "The strap's stress band, lower-case")
+        case .high:     return String(localized: "stressBand.high", defaultValue: "high", comment: "The strap's stress band, lower-case")
+        }
+    }
+
+    /// Capitalised, as the Stress tile shows it.
+    var title: String {
+        switch self {
+        case .relaxed:  return String(localized: "stressBand.Relaxed", defaultValue: "Relaxed", comment: "The strap's stress band on the Stress tile")
+        case .mild:     return String(localized: "stressBand.Mild", defaultValue: "Mild", comment: "The strap's stress band on the Stress tile")
+        case .moderate: return String(localized: "stressBand.Moderate", defaultValue: "Moderate", comment: "The strap's stress band on the Stress tile")
+        case .high:     return String(localized: "stressBand.High", defaultValue: "High", comment: "The strap's stress band on the Stress tile")
+        }
     }
 }

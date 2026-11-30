@@ -159,10 +159,14 @@ enum HelioSettingsCopy {
     static func inactiveValue(_ value: ZeppConfigValue, for setting: ZeppSetting,
                               availability: ZeppSettingsSnapshot.Availability) -> String {
         let shown = Self.value(value, for: setting)
+        // Whole phrases per parent (#397, decision 101a): the parent's name used to be lowercased into
+        // the phrase, which breaks every German noun. The generic one is for a parent added later.
         switch availability {
-        case .needs(.heartRateMonitoring): return shown + String(localized: " (inactive: needs all-day heart rate on)")
-        case .needs(let parent): return shown + String(localized: " (inactive: needs \(label(parent).lowercasedFirst) on)")
-        case .readOnly: return shown + String(localized: " (read-only)")
+        case .needs(.heartRateMonitoring): return String(localized: "\(shown) (inactive: needs all-day heart rate on)")
+        case .needs(.stressMonitoring): return String(localized: "\(shown) (inactive: needs stress monitoring on)")
+        case .needs(.allDaySpO2): return String(localized: "\(shown) (inactive: needs all-day SpO₂ on)")
+        case .needs(let parent): return String(localized: "\(shown) (inactive: needs \(label(parent).lowercasedFirst) on)")
+        case .readOnly: return String(localized: "\(shown) (read-only)")
         default: return shown
         }
     }
@@ -171,6 +175,8 @@ enum HelioSettingsCopy {
     static func needs(_ parent: ZeppSetting) -> String {
         switch parent {
         case .heartRateMonitoring: return String(localized: "Needs all-day heart rate set to anything but Off, in Measurement.")
+        case .stressMonitoring: return String(localized: "Needs stress monitoring on. Turn it on in Measurement.")
+        case .allDaySpO2: return String(localized: "Needs all-day SpO₂ on. Turn it on in Measurement.")
         default: return String(localized: "Needs \(label(parent).lowercasedFirst) on. Turn it on in Measurement.")
         }
     }
@@ -349,7 +355,8 @@ private struct HelioSettingsList: View {
                     }
                 } footer: {
                     if model.showingCache, let cached = model.cached {
-                        Text("Last read from the strap \(cached.readAt.formatted(date: .abbreviated, time: .shortened)). " + footer)
+                        // Through the catalog: a `+` made the literal a plain String, shown untranslated (#397).
+                        Text(String(localized: "Last read from the strap \(cached.readAt.formatted(date: .abbreviated, time: .shortened)). ") + footer)
                     } else {
                         Text(footer)
                     }

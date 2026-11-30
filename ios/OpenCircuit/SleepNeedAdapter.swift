@@ -86,7 +86,7 @@ enum SleepNeedText {
 
     /// The debt figure once there are enough nights; zero reads "none" everywhere (line and sheet).
     static func debtValue(_ result: SleepNeed.Result) -> String {
-        result.debtMin > 0 ? duration(result.debtMin) : "none"
+        result.debtMin > 0 ? duration(result.debtMin) : String(localized: "sleepDebt.none", defaultValue: "none", comment: "A sleep debt of zero, after 'debt'")
     }
 
     /// "Need tonight 8 h 10 m · debt 45 m · in bed by 22:40".

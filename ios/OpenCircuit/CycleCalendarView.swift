@@ -351,7 +351,11 @@ struct CycleCalendarView: View {
                         .fill(Color.orange.opacity(0.1)))
                 }
 
-                Text("Based on \(Int(p.avgCycleLengthDays.rounded()))-day average from \(String(localized: "\(predictorEntries.count) logged periods")).")
+                // One whole sentence per count (#397, decision 101a); N other than 1 reads as the
+                // plural in every shipped language.
+                (predictorEntries.count == 1
+                    ? Text("Based on \(Int(p.avgCycleLengthDays.rounded()))-day average from 1 logged period.")
+                    : Text("Based on \(Int(p.avgCycleLengthDays.rounded()))-day average from \(predictorEntries.count) logged periods."))
                     .font(.caption2).foregroundStyle(.secondary)
             }
             .ocCardSurface()

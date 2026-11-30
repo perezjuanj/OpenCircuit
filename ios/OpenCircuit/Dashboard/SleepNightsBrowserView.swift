@@ -205,8 +205,10 @@ private struct NightDetail: View {
             }
             .monospacedDigit()
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(night.asleepMin / 60) hours \(night.asleepMin % 60) minutes asleep"
-                                + (night.sleepScore > 0 ? String(localized: ", sleep score \(String(night.sleepScore))") : ""))
+            // Whole labels through the catalog (#397, decision 101a): the `+` kept the first part out.
+            .accessibilityLabel(night.sleepScore > 0
+                ? String(localized: "\(String(night.asleepMin / 60)) hours \(String(night.asleepMin % 60)) minutes asleep, sleep score \(String(night.sleepScore))")
+                : String(localized: "\(String(night.asleepMin / 60)) hours \(String(night.asleepMin % 60)) minutes asleep"))
         }
         .ocCardSurface()
     }

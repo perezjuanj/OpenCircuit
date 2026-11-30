@@ -113,10 +113,9 @@ struct TodayTile: Identifiable {
     /// day is neither the value's day nor yesterday: no line beats one about an unnamed day.
     static func comparisonLine(valueDay: Date?, judgedDay: Date, judgedDayIsYesterday: Bool,
                                judgedValue: String, delta: String) -> String? {
-        let comparison = delta + String(localized: " vs usual")
-        if valueDay == judgedDay { return comparison }
+        if valueDay == judgedDay { return String(localized: "\(delta) vs usual") }
         guard judgedDayIsYesterday else { return nil }
-        return String(localized: "Yesterday ") + judgedValue + " · " + comparison
+        return String(localized: "Yesterday \(judgedValue) · \(delta) vs usual")
     }
 
     /// "Usual 44–50 ms", or the learning state while the baseline is thin.
@@ -138,17 +137,31 @@ struct TodayTile: Identifiable {
             parts.append(String(localized: "no data yet"))
         }
         if let trend = statedTrend, let direction = trend.direction, let d = trend.delta, let r = trend.usualRange {
-            let who = valueDate != trend.latest.date ? String(localized: "Yesterday was \(format(trend.latest.value)) \(spokenUnit),")
-                : trendIsYesterday ? String(localized: "Yesterday was") : String(localized: "That's")
-            // A whole sentence per direction, so a translation can place the verb (#397).
+            // A whole sentence per subject and direction, so a translation can place the verb (#397,
+            // decision 101a): the subject and its verb used to be a separate fragment.
             let (low, high, delta) = (format(r.lowerBound), format(r.upperBound), formatDelta(d))
-            switch direction {
-            case .above:
-                parts.append(String(localized: "\(who) above your usual range of \(low) to \(high) \(spokenUnit), \(delta) versus your average"))
-            case .within:
-                parts.append(String(localized: "\(who) within your usual range of \(low) to \(high) \(spokenUnit), \(delta) versus your average"))
-            case .below:
-                parts.append(String(localized: "\(who) below your usual range of \(low) to \(high) \(spokenUnit), \(delta) versus your average"))
+            let (value, unit) = (format(trend.latest.value), spokenUnit)
+            // Subject: 0 names yesterday's own value (the headline is another day's), 1 is yesterday's
+            // headline, 2 is today's.
+            switch (valueDate != trend.latest.date ? 0 : trendIsYesterday ? 1 : 2, direction) {
+            case (0, .above):
+                parts.append(String(localized: "Yesterday was \(value) \(unit), above your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (0, .within):
+                parts.append(String(localized: "Yesterday was \(value) \(unit), within your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (0, .below):
+                parts.append(String(localized: "Yesterday was \(value) \(unit), below your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (1, .above):
+                parts.append(String(localized: "Yesterday was above your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (1, .within):
+                parts.append(String(localized: "Yesterday was within your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (1, .below):
+                parts.append(String(localized: "Yesterday was below your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (_, .above):
+                parts.append(String(localized: "That's above your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (_, .within):
+                parts.append(String(localized: "That's within your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
+            case (_, .below):
+                parts.append(String(localized: "That's below your usual range of \(low) to \(high) \(unit), \(delta) versus your average"))
             }
         } else if let r = trend?.usualRange {
             // A usual range, but no verdict to state about the headline (steps, yesterday missing).

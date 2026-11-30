@@ -58,7 +58,7 @@ final class LocalizationBundleResolutionTests: XCTestCase {
 
     func testTheKitBundleResolvesSpanishAndGerman() throws {
         try assertResolves(try kitBundle, catalog: "OpenCircuitKit/Sources/OpenCircuitKit/Resources/Localizable.xcstrings",
-                           keys: [" last night", "Sleep"])
+                           keys: ["last night", "Sleep"])
         for (lang, want) in [("es", "2 horas"), ("de", "2 Stunden")] {
             let format = try lproj(try kitBundle, lang).localizedString(forKey: "%lld hours", value: nil, table: nil)
             XCTAssertEqual(CountText.format(format, 2), want, lang)
