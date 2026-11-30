@@ -137,7 +137,7 @@ struct WearableShortcuts {
         let result: WearableShortcutResult
         switch device.onDemandVibration {
         case .unsupported:
-            result = .init(dialog: String(localized: "Your \(device.displayName) can't be made to vibrate from OpenCircuit."),
+            result = .init(dialog: String(localized: "Your \(device.inlineName) can't be made to vibrate from OpenCircuit."),
                            outcome: "device can't vibrate")
         case .supported, .someModels:
             switch device {
@@ -156,7 +156,7 @@ struct WearableShortcuts {
     /// them. `RingSession.vibrate` keeps its own guards (busy, charging, link): a refusal for "busy"
     /// is waited out inside the same window, never forced.
     private func vibrateRing(times: Int, device: ActiveDeviceChoice) async -> WearableShortcutResult {
-        let name = device.displayName
+        let name = device.inlineName
         guard env.ringSaved() else { return Self.noDevice(name, outcome: "no saved ring") }
         let deadline = env.now().addingTimeInterval(Self.reachTimeout)
         let session: any ShortcutRingSession
@@ -221,7 +221,7 @@ struct WearableShortcuts {
     /// owed stop (`HelioFindState`, persisted) goes out first on the next connection; nothing here
     /// re-implements it.
     private func vibrateStrap(times: Int, device: ActiveDeviceChoice) async -> WearableShortcutResult {
-        let name = device.displayName
+        let name = device.inlineName
         guard env.savedStrapID() != nil else { return Self.noStrap(name) }
         if let why = keyProblem() { return .init(dialog: Self.sentence(why, name) + String(localized: " It didn't vibrate."), outcome: "unreachable: \(why.label)") }
         let session: HelioSession
@@ -260,7 +260,7 @@ struct WearableShortcuts {
     func setWakeAlarm(hour: Int, minute: Int, days: ZeppAlarmDays) async -> WearableShortcutResult {
         if let locked = lockedOut("set wake alarm") { return locked }
         let device = env.device()
-        let name = device.displayName
+        let name = device.inlineName
         let result: WearableShortcutResult
         if case .notStored(let alternative) = device.wakeAlarm {
             result = Self.storesNoAlarms(name, alternative: alternative)
@@ -282,7 +282,7 @@ struct WearableShortcuts {
     func clearWakeAlarm() async -> WearableShortcutResult {
         if let locked = lockedOut("clear wake alarm") { return locked }
         let device = env.device()
-        let name = device.displayName
+        let name = device.inlineName
         let result: WearableShortcutResult
         switch (device.wakeAlarm, device) {
         case (.notStored, _), (.storedOnDevice, .ringConn), (.appDriven, .helioStrap):
@@ -566,7 +566,7 @@ struct WearableShortcuts {
         while env.now() < until, !env.isCancelled() { await env.pause() }
     }
 
-    // MARK: Copy (device-neutral: every name is the active device's `displayName`)
+    // MARK: Copy (device-neutral: every name is the active device's `inlineName`)
 
     static func sentence(_ why: Unreachable, _ name: String) -> String {
         switch why {

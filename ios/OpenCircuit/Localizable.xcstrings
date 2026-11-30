@@ -10991,6 +10991,54 @@
         }
       }
     },
+    "deviceInline.helioStrap" : {
+      "comment" : "The strap's name inside a sentence: 'Your Amazfit Helio Strap…'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazfit Helio Strap"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Amazfit Helio Strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazfit Helio Strap"
+          }
+        }
+      }
+    },
+    "deviceInline.ringConn" : {
+      "comment" : "The ring's name inside a sentence: 'Your RingConn ring…'",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn Ring"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "RingConn ring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anillo RingConn"
+          }
+        }
+      }
+    },
     "Diagnostics" : {
       "localizations" : {
         "de" : {
@@ -19475,7 +19523,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In OpenCircuit ist noch kein %@ eingerichtet. Richte es zuerst in der App ein."
+            "value" : "In OpenCircuit ist noch kein %@ eingerichtet. Richte ihn zuerst in der App ein."
           }
         },
         "es" : {
@@ -26909,7 +26957,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configúralo en Perfil ▸ Dispositivo."
+            "value" : "Configúrala en Perfil ▸ Dispositivo."
           }
         }
       }
