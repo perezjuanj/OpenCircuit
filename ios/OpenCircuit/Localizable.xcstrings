@@ -36404,6 +36404,78 @@
         }
       }
     },
+    "widgetDial.recovery" : {
+      "comment" : "Widget dial label; short, the small widget's column is narrow",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ERHOLUNG"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "RECOVERY"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECUP."
+          }
+        }
+      }
+    },
+    "widgetDial.sleep" : {
+      "comment" : "Widget dial label; short, the small widget's column is narrow",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SCHLAF"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SLEEP"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SUEÑO"
+          }
+        }
+      }
+    },
+    "widgetDial.strain" : {
+      "comment" : "Widget dial label; short, the small widget's column is narrow",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BELAST."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "STRAIN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ESFUERZO"
+          }
+        }
+      }
+    },
     "With fewer than %@ scored nights there is no usual to compare a night against, so nothing here has been measured yet. Wearing your device overnight is all it needs." : {
       "localizations" : {
         "de" : {

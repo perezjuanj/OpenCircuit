@@ -78,11 +78,15 @@ struct ScoresWidgetDisplay: Equatable {
                                    freshness: freshness, asOf: asOf)
     }
 
-    private static func label(_ kind: ScoresWidgetDial.Kind) -> String {
+    /// The dial's label. Its own keys, not the Today card's (`TodayScoresWords`): the small widget's
+    /// column can be narrower than one of these words in German or Spanish, so a language may abbreviate
+    /// here ("BELAST.", "RECUP.") and keep the full word on the card (#414 review S2). English reads as
+    /// the card does. `WidgetLabelFitTests` holds every language's label to the width that fits.
+    static func label(_ kind: ScoresWidgetDial.Kind) -> String {
         switch kind {
-        case .sleep:    return TodayScoresWords.sleepLabel
-        case .recovery: return TodayScoresWords.recoveryLabel
-        case .strain:   return TodayScoresWords.strainLabel
+        case .sleep:    return String(localized: "widgetDial.sleep", defaultValue: "SLEEP", comment: "Widget dial label; short, the small widget's column is narrow")
+        case .recovery: return String(localized: "widgetDial.recovery", defaultValue: "RECOVERY", comment: "Widget dial label; short, the small widget's column is narrow")
+        case .strain:   return String(localized: "widgetDial.strain", defaultValue: "STRAIN", comment: "Widget dial label; short, the small widget's column is narrow")
         }
     }
 
