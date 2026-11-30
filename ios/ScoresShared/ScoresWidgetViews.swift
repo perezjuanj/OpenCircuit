@@ -98,7 +98,9 @@ struct ScoresWidgetDisplay: Equatable {
         let name = kind == .sleep ? String(localized: "Sleep score") : kind == .recovery ? String(localized: "Recovery") : String(localized: "Strain")
         return ScoresWidgetDial(kind: kind, label: label(kind), value: TodayScoresWords.missing, fill: nil,
                                 status: reason, tint: tint, dashed: false,
-                                spoken: String(localized: "\(name) unavailable. \(reason == neverWritten ? "Open OpenCircuit to see today's scores." : "Not updated today. Open OpenCircuit to update.")"))
+                                spoken: reason == neverWritten
+                                    ? String(localized: "\(name) unavailable. Open OpenCircuit to see today's scores.")
+                                    : String(localized: "\(name) unavailable. Not updated today. Open OpenCircuit to update."))
     }
 }
 

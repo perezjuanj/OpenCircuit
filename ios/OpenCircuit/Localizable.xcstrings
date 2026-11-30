@@ -2562,24 +2562,34 @@
         }
       }
     },
-    "%@ unavailable. %@" : {
+    "%@ unavailable. Not updated today. Open OpenCircuit to update." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ nicht verfügbar. %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ unavailable. %2$@"
+            "value" : "%@ nicht verfügbar. Heute nicht aktualisiert. Öffne OpenCircuit zum Aktualisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ no disponible. %2$@"
+            "value" : "%@ no disponible. No se actualizó hoy. Abre OpenCircuit para actualizar."
+          }
+        }
+      }
+    },
+    "%@ unavailable. Open OpenCircuit to see today's scores." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nicht verfügbar. Öffne OpenCircuit, um die heutigen Werte zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no disponible. Abre OpenCircuit para ver las puntuaciones de hoy."
           }
         }
       }

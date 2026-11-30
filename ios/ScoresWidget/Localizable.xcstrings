@@ -17,24 +17,34 @@
         }
       }
     },
-    "%@ unavailable. %@" : {
+    "%@ unavailable. Not updated today. Open OpenCircuit to update." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ nicht verfügbar. %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ unavailable. %2$@"
+            "value" : "%@ nicht verfügbar. Heute nicht aktualisiert. Öffne OpenCircuit zum Aktualisieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ no disponible. %2$@"
+            "value" : "%@ no disponible. No se actualizó hoy. Abre OpenCircuit para actualizar."
+          }
+        }
+      }
+    },
+    "%@ unavailable. Open OpenCircuit to see today's scores." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nicht verfügbar. Öffne OpenCircuit, um die heutigen Werte zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no disponible. Abre OpenCircuit para ver las puntuaciones de hoy."
           }
         }
       }
@@ -263,18 +273,18 @@
         }
       }
     },
-    "Today's %@ from the Today card. An on-device estimate, not medical advice." : {
+    "Today's recovery from the Today card. An on-device estimate, not medical advice." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ von heute aus der Karte „Heute“. Eine Schätzung auf dem Gerät, kein medizinischer Rat."
+            "value" : "Die Erholung von heute aus der Karte „Heute“. Eine Schätzung auf dem Gerät, kein medizinischer Rat."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ de hoy, de la tarjeta Hoy. Una estimación en el dispositivo, no es consejo médico."
+            "value" : "La recuperación de hoy, de la tarjeta Hoy. Una estimación en el dispositivo, no es consejo médico."
           }
         }
       }
@@ -291,6 +301,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puntuaciones de hoy"
+          }
+        }
+      }
+    },
+    "Today's sleep score from the Today card. An on-device estimate, not medical advice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Schlafwert von heute aus der Karte „Heute“. Eine Schätzung auf dem Gerät, kein medizinischer Rat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La puntuación de sueño de hoy, de la tarjeta Hoy. Una estimación en el dispositivo, no es consejo médico."
+          }
+        }
+      }
+    },
+    "Today's strain from the Today card. An on-device estimate, not medical advice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Belastung von heute aus der Karte „Heute“. Eine Schätzung auf dem Gerät, kein medizinischer Rat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El esfuerzo de hoy, de la tarjeta Hoy. Una estimación en el dispositivo, no es consejo médico."
           }
         }
       }

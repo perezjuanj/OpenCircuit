@@ -92,17 +92,26 @@ private enum ScoreDial {
     static func configuration(_ kind: ScoresWidgetDial.Kind) -> some WidgetConfiguration {
         let widgetKind: String
         let name: String
+        // A whole description per score (#397, decision 101a): the name used to be lowercased into
+        // one sentence, which breaks German nouns and the Spanish article.
+        let description: Text
         switch kind {
-        case .sleep:    (widgetKind, name) = (ScoresWidgetKind.sleep, String(localized: "Sleep score"))
-        case .recovery: (widgetKind, name) = (ScoresWidgetKind.recovery, String(localized: "Recovery"))
-        case .strain:   (widgetKind, name) = (ScoresWidgetKind.strain, String(localized: "Strain"))
+        case .sleep:
+            (widgetKind, name) = (ScoresWidgetKind.sleep, String(localized: "Sleep score"))
+            description = Text("Today's sleep score from the Today card. An on-device estimate, not medical advice.")
+        case .recovery:
+            (widgetKind, name) = (ScoresWidgetKind.recovery, String(localized: "Recovery"))
+            description = Text("Today's recovery from the Today card. An on-device estimate, not medical advice.")
+        case .strain:
+            (widgetKind, name) = (ScoresWidgetKind.strain, String(localized: "Strain"))
+            description = Text("Today's strain from the Today card. An on-device estimate, not medical advice.")
         }
         return StaticConfiguration(kind: widgetKind, provider: ScoresProvider()) { entry in
             ScoresWidgetCircularView(dial: entry.display.dial(kind))
                 .containerBackground(.fill.tertiary, for: .widget)
         }
         .configurationDisplayName(name)
-        .description("Today's \(name.lowercased()) from the Today card. An on-device estimate, not medical advice.")
+        .description(description)
         .supportedFamilies([.accessoryCircular])
     }
 }
