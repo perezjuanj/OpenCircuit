@@ -28,7 +28,7 @@ struct DeviceInfoView: View {
     @State private var repairResult: String?
     /// Set when the picked export's ring identity doesn't match this one — the merge waits on an
     /// explicit confirmation rather than silently polluting a per-ring archive.
-    @State private var pendingForeignImport: (DiagnosticsFrameImport.Result, String, String)?
+    @State private var pendingForeignImport: (DiagnosticsFrameImport.Result, String?, String?)?
     /// A real export with the 1500-frame cap is well under 1 MB.
     private static let maxRepairFileBytes = 8 * 1_000_000
     /// Confirmation gate for airplane mode — it turns the ring's radio off and drops the link (#96).
@@ -111,7 +111,9 @@ struct DeviceInfoView: View {
             } header: {
                 Text("Ring actions")
             } footer: {
-                Text("Find My Ring shows how close the ring is over Bluetooth and can flash its LED so you can locate it. "
+                // The first sentence through the catalog too: a `+` makes the literal a plain String
+                // that Text shows untranslated (#397).
+                Text(String(localized: "Find My Ring shows how close the ring is over Bluetooth and can flash its LED so you can locate it. ")
                      + (RingVibration.isSupported(info.generation)
                         ? String(localized: "Vibration & alarm sets a silent wake-up buzz on the ring's motor. ")
                         : "")
@@ -312,7 +314,18 @@ struct DeviceInfoView: View {
             }
         } message: {
             if let (_, from, mine) = pendingForeignImport {
-                Text("That file looks like it came from \(from), but this ring is \(mine). Importing it would mix another ring's history into this one.")
+                // One whole sentence per known/unknown ring (#397, decision 101a): "an unknown ring"
+                // takes a different case after "from" and after "is" in German.
+                switch (from, mine) {
+                case let (from?, mine?):
+                    Text("That file looks like it came from \(from), but this ring is \(mine). Importing it would mix another ring's history into this one.")
+                case let (from?, nil):
+                    Text("That file looks like it came from \(from), but this ring is an unknown ring. Importing it would mix another ring's history into this one.")
+                case let (nil, mine?):
+                    Text("That file looks like it came from an unknown ring, but this ring is \(mine). Importing it would mix another ring's history into this one.")
+                case (nil, nil):
+                    Text("That file looks like it came from an unknown ring, but this ring is an unknown ring. Importing it would mix another ring's history into this one.")
+                }
             }
         }
         .fileImporter(isPresented: $showRepairImporter,
@@ -389,9 +402,10 @@ struct DeviceInfoView: View {
         repairResult = msg
     }
 
-    private func describe(_ r: DiagnosticsFrameImport.SourceRing) -> String {
+    /// "model · firmware · …suffix", or nil when nothing about the ring is known.
+    private func describe(_ r: DiagnosticsFrameImport.SourceRing) -> String? {
         let parts = [r.model, r.firmware, r.macSuffix.map { "…\($0)" }].compactMap { $0 }
-        return parts.isEmpty ? String(localized: "an unknown ring") : parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// Build the diagnostics bundle, write it to a temp file, and present the share sheet.

@@ -178,11 +178,15 @@ struct HelioDeviceInfoView: View {
     }
 
     private var ringAlarmFooter: String {
-        let time = RingAlarmController.shared.nextFireDate()
-            .map { String(localized: " at \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
-        return ringAlarm.backupNotification
-            ? String(localized: "Your ring's wake-up alarm still sends this iPhone a notification\(time) while the strap is chosen. The ring doesn't buzz.")
-            : String(localized: "Off: your ring's wake-up alarm won't send this iPhone a notification. The alarm itself is kept.")
+        guard ringAlarm.backupNotification else {
+            return String(localized: "Off: your ring's wake-up alarm won't send this iPhone a notification. The alarm itself is kept.")
+        }
+        // One whole sentence with and without the time (#397, decision 101a).
+        guard let next = RingAlarmController.shared.nextFireDate() else {
+            return String(localized: "Your ring's wake-up alarm still sends this iPhone a notification while the strap is chosen. The ring doesn't buzz.")
+        }
+        let time = next.formatted(date: .omitted, time: .shortened)
+        return String(localized: "Your ring's wake-up alarm still sends this iPhone a notification at \(time) while the strap is chosen. The ring doesn't buzz.")
     }
 
     private var batteryText: String {

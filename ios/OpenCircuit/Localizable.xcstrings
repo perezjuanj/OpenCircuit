@@ -210,54 +210,6 @@
         }
       }
     },
-    " (inactive: needs %@ on)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (inaktiv: braucht %@ an)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (inactivo: requiere %@ activado)"
-          }
-        }
-      }
-    },
-    " (inactive: needs all-day heart rate on)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (inaktiv: braucht ganztägige Herzfrequenz an)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (inactivo: requiere frecuencia cardiaca todo el día)"
-          }
-        }
-      }
-    },
-    " (read-only)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (schreibgeschützt)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " (solo lectura)"
-          }
-        }
-      }
-    },
     " (recording was skipped)." : {
       "localizations" : {
         "de" : {
@@ -318,22 +270,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " y "
-          }
-        }
-      }
-    },
-    " at %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " um %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " a las %@"
           }
         }
       }
@@ -1138,22 +1074,6 @@
         }
       }
     },
-    ", HRV" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", HRV"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", VFC"
-          }
-        }
-      }
-    },
     ", smart wake (set in Zepp)" : {
       "localizations" : {
         "de" : {
@@ -1662,6 +1582,92 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · hoy hasta ahora"
+          }
+        }
+      }
+    },
+    "%@ (inactive: needs %@ on)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inaktiv: %@ muss an sein)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (inactive: needs %2$@ on)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inactivo: requiere activar %@)"
+          }
+        }
+      }
+    },
+    "%@ (inactive: needs all-day heart rate on)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inaktiv: ganztägige Herzfrequenz muss an sein)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inactivo: requiere activar la frecuencia cardiaca todo el día)"
+          }
+        }
+      }
+    },
+    "%@ (inactive: needs all-day SpO₂ on)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inaktiv: ganztägige SpO₂ muss an sein)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inactivo: requiere activar el SpO₂ todo el día)"
+          }
+        }
+      }
+    },
+    "%@ (inactive: needs stress monitoring on)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inaktiv: Stress-Überwachung muss an sein)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (inactivo: requiere activar el monitoreo del estrés)"
+          }
+        }
+      }
+    },
+    "%@ (read-only)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (schreibgeschützt)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (solo lectura)"
           }
         }
       }
@@ -6578,22 +6584,6 @@
         }
       }
     },
-    "an unknown ring" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ein unbekannter Ring"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "un anillo desconocido"
-          }
-        }
-      }
-    },
     "and" : {
       "comment" : "Joins the last two items of a list",
       "localizations" : {
@@ -7007,22 +6997,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple: Configurar una automatización personal"
-          }
-        }
-      }
-    },
-    "are trademarks of their respective owners" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sind Marken ihrer jeweiligen Inhaber"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "son marcas comerciales de sus respectivos propietarios"
           }
         }
       }
@@ -8158,13 +8132,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bluetooth – um dein %@ zu finden und damit zu verbinden."
+            "value" : "Bluetooth – um dein Wearable (%@) zu finden und damit zu verbinden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bluetooth: para encontrar tu %@ y conectarte a él."
+            "value" : "Bluetooth: para encontrar tu dispositivo (%@) y conectarte a él."
           }
         }
       }
@@ -13017,6 +12991,22 @@
         }
       }
     },
+    "Find My Ring shows how close the ring is over Bluetooth and can flash its LED so you can locate it. " : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Meinen Ring finden“ zeigt über Bluetooth, wie nah der Ring ist, und kann seine LED blinken lassen, damit du ihn findest. "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar mi anillo muestra qué tan cerca está el anillo por Bluetooth y puede hacer parpadear su LED para que lo encuentres. "
+          }
+        }
+      }
+    },
     "Find My Strap" : {
       "localizations" : {
         "de" : {
@@ -13054,13 +13044,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Findet dein %@ und verbindet sich damit. Ohne das kann nichts synchronisiert werden."
+            "value" : "Findet dein Wearable (%@) und verbindet sich damit. Ohne das kann nichts synchronisiert werden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encuentra tu %@ y se conecta a él. Sin esto, no se puede sincronizar nada."
+            "value" : "Encuentra tu dispositivo (%@) y se conecta a él. Sin esto, no se puede sincronizar nada."
           }
         }
       }
@@ -15915,22 +15905,6 @@
         }
       }
     },
-    "is a trademark of its respective owner" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ist eine Marke des jeweiligen Inhabers"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "es una marca comercial de su respectivo propietario"
-          }
-        }
-      }
-    },
     "Is this working for you?" : {
       "localizations" : {
         "de" : {
@@ -16557,6 +16531,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última ráfaga de oxígeno"
+          }
+        }
+      }
+    },
+    "Last read from the strap %@. " : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt vom Armband gelesen: %@. "
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última lectura de la banda: %@. "
           }
         }
       }
@@ -19166,6 +19156,22 @@
         }
       }
     },
+    "Needs all-day SpO₂ on. Turn it on in Measurement." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht ganztägige SpO₂. Schalte sie unter „Messung“ ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita el SpO₂ todo el día activado. Actívalo en Medición."
+          }
+        }
+      }
+    },
     "Needs improvement" : {
       "localizations" : {
         "de" : {
@@ -19194,6 +19200,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Necesita FC en reposo"
+          }
+        }
+      }
+    },
+    "Needs stress monitoring on. Turn it on in Measurement." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht die Stress-Überwachung. Schalte sie unter „Messung“ ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita el monitoreo del estrés activado. Actívalo en Medición."
           }
         }
       }
@@ -22386,24 +22408,46 @@
         }
       }
     },
-    "OpenCircuit is an independent, local-first app compatible with %@. It is not affiliated with, authorized, or endorsed by %@; %@ %@." : {
+    "OpenCircuit is an independent, local-first app compatible with %@. It is not affiliated with, authorized, or endorsed by %@; %@ are trademarks of their respective owners." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenCircuit ist eine unabhängige, lokal arbeitende App, kompatibel mit %1$@. Sie ist nicht mit %2$@ verbunden und wird von dort weder autorisiert noch unterstützt; %3$@ %4$@."
+            "value" : "OpenCircuit ist eine unabhängige, lokal arbeitende App, kompatibel mit %@. Sie ist nicht mit %@ verbunden und wird von dort weder autorisiert noch unterstützt; %@ sind Marken ihrer jeweiligen Inhaber."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OpenCircuit is an independent, local-first app compatible with %1$@. It is not affiliated with, authorized, or endorsed by %2$@; %3$@ %4$@."
+            "value" : "OpenCircuit is an independent, local-first app compatible with %1$@. It is not affiliated with, authorized, or endorsed by %2$@; %3$@ are trademarks of their respective owners."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenCircuit es una app independiente y local que es compatible con %1$@. No está afiliada, autorizada ni respaldada por %2$@; %3$@ %4$@."
+            "value" : "OpenCircuit es una app independiente y local que es compatible con %@. No está afiliada, autorizada ni respaldada por %@; %@ son marcas comerciales de sus respectivos propietarios."
+          }
+        }
+      }
+    },
+    "OpenCircuit is an independent, local-first app compatible with %@. It is not affiliated with, authorized, or endorsed by %@; %@ is a trademark of its respective owner." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit ist eine unabhängige, lokal arbeitende App, kompatibel mit %@. Sie ist nicht mit %@ verbunden und wird von dort weder autorisiert noch unterstützt; %@ ist eine Marke des jeweiligen Inhabers."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "OpenCircuit is an independent, local-first app compatible with %1$@. It is not affiliated with, authorized, or endorsed by %2$@; %3$@ is a trademark of its respective owner."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit es una app independiente y local que es compatible con %@. No está afiliada, autorizada ni respaldada por %@; %@ es una marca comercial de su respectivo propietario."
           }
         }
       }
@@ -24668,13 +24712,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liest Herzfrequenz, HRV, SpO₂, Schlaf und Hauttemperatur von deinem %@ über Bluetooth und schreibt sie auf diesem iPhone in Health."
+            "value" : "Liest Herzfrequenz, HRV, SpO₂, Schlaf und Hauttemperatur von deinem Wearable (%@) über Bluetooth und schreibt sie auf diesem iPhone in Health."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lee la frecuencia cardiaca, VFC, SpO₂, sueño y temperatura de la piel de tu %@ por Bluetooth, y los escribe en Salud en este iPhone."
+            "value" : "Lee la frecuencia cardiaca, VFC, SpO₂, sueño y temperatura de la piel de tu dispositivo (%@) por Bluetooth, y los escribe en Salud en este iPhone."
           }
         }
       }
@@ -28034,34 +28078,66 @@
         }
       }
     },
-    "Skipped %@ — the ring is in its charging case." : {
+    "Skipped the %@ alarm — the ring is in its charging case." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ übersprungen – der Ring liegt in seinem Ladeetui."
+            "value" : "Wecker um %@ übersprungen – der Ring liegt in seinem Ladeetui."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se omitió %@ — el anillo está en su estuche de carga."
+            "value" : "Se omitió la alarma de las %@ — el anillo está en su estuche de carga."
           }
         }
       }
     },
-    "Skipped %@ — this ring has no vibration motor OpenCircuit can drive." : {
+    "Skipped the %@ alarm — this ring has no vibration motor OpenCircuit can drive." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ übersprungen – dieser Ring hat keinen Vibrationsmotor, den OpenCircuit ansteuern kann."
+            "value" : "Wecker um %@ übersprungen – dieser Ring hat keinen Vibrationsmotor, den OpenCircuit ansteuern kann."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se omitió %@ — este anillo no tiene un motor de vibración que OpenCircuit pueda controlar."
+            "value" : "Se omitió la alarma de las %@ — este anillo no tiene un motor de vibración que OpenCircuit pueda controlar."
+          }
+        }
+      }
+    },
+    "Skipped the buzz — the ring is in its charging case." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration übersprungen – der Ring liegt in seinem Ladeetui."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la vibración — el anillo está en su estuche de carga."
+          }
+        }
+      }
+    },
+    "Skipped the buzz — this ring has no vibration motor OpenCircuit can drive." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration übersprungen – dieser Ring hat keinen Vibrationsmotor, den OpenCircuit ansteuern kann."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la vibración — este anillo no tiene un motor de vibración que OpenCircuit pueda controlar."
           }
         }
       }
@@ -31257,6 +31333,54 @@
         }
       }
     },
+    "That file looks like it came from %@, but this ring is an unknown ring. Importing it would mix another ring's history into this one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei scheint von %@ zu stammen, aber dieser Ring ist ein unbekannter Ring. Ein Import würde den Verlauf eines anderen Rings mit diesem vermischen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que ese archivo viene de %@, pero este anillo es un anillo desconocido. Importarlo mezclaría el historial de otro anillo con el de este."
+          }
+        }
+      }
+    },
+    "That file looks like it came from an unknown ring, but this ring is %@. Importing it would mix another ring's history into this one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei scheint von einem unbekannten Ring zu stammen, aber dieser Ring ist %@. Ein Import würde den Verlauf eines anderen Rings mit diesem vermischen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que ese archivo viene de un anillo desconocido, pero este anillo es %@. Importarlo mezclaría el historial de otro anillo con el de este."
+          }
+        }
+      }
+    },
+    "That file looks like it came from an unknown ring, but this ring is an unknown ring. Importing it would mix another ring's history into this one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei scheint von einem unbekannten Ring zu stammen, aber dieser Ring ist ein unbekannter Ring. Ein Import würde den Verlauf eines anderen Rings mit diesem vermischen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que ese archivo viene de un anillo desconocido, pero este anillo es un anillo desconocido. Importarlo mezclaría el historial de otro anillo con el de este."
+          }
+        }
+      }
+    },
     "That is %lld%% of the signal weight a complete night would carry." : {
       "localizations" : {
         "de" : {
@@ -31537,22 +31661,6 @@
         }
       }
     },
-    "the %@ alarm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wecker um %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "la alarma de las %@"
-          }
-        }
-      }
-    },
     "The %@ disconnects. Its history stays on this phone." : {
       "localizations" : {
         "de" : {
@@ -31725,22 +31833,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La cifra de TMB y el número de Reposo en la tarjeta son solo esa fórmula. Cuando Salud recibe energía en reposo de esta app, se ajusta según tu frecuencia cardiaca en reposo medida frente a tu propio promedio reciente: aprox. un 1 %% por bpm, nunca más del 20 %% en ningún sentido. Con menos de %@ días previos de frecuencia cardiaca en reposo, no hay ajuste."
-          }
-        }
-      }
-    },
-    "the buzz" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vibration"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "la vibración"
           }
         }
       }
@@ -35550,34 +35642,66 @@
         }
       }
     },
-    "Waiting on %@ — the ring is busy syncing; it'll retry shortly." : {
+    "Waiting on the %@ alarm — the ring is busy syncing; it'll retry shortly." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warten auf: %@ – der Ring synchronisiert gerade; es wird gleich erneut versucht."
+            "value" : "Warten auf den Wecker um %@ – der Ring synchronisiert gerade; es wird gleich erneut versucht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esperando %@ — el anillo está ocupado sincronizando; lo reintentará en breve."
+            "value" : "Esperando la alarma de las %@ — el anillo está ocupado sincronizando; lo reintentará en breve."
           }
         }
       }
     },
-    "Waiting on %@ — the ring isn't connected right now." : {
+    "Waiting on the %@ alarm — the ring isn't connected right now." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warten auf: %@ – der Ring ist gerade nicht verbunden."
+            "value" : "Warten auf den Wecker um %@ – der Ring ist gerade nicht verbunden."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esperando %@ — el anillo no está conectado en este momento."
+            "value" : "Esperando la alarma de las %@ — el anillo no está conectado en este momento."
+          }
+        }
+      }
+    },
+    "Waiting on the buzz — the ring is busy syncing; it'll retry shortly." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf die Vibration – der Ring synchronisiert gerade; es wird gleich erneut versucht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando la vibración — el anillo está ocupado sincronizando; lo reintentará en breve."
+          }
+        }
+      }
+    },
+    "Waiting on the buzz — the ring isn't connected right now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf die Vibration – der Ring ist gerade nicht verbunden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando la vibración — el anillo no está conectado en este momento."
           }
         }
       }
@@ -36670,18 +36794,34 @@
         }
       }
     },
-    "Write your strap's heart rate%@, SpO₂, temperature, sleep and more into Apple Health." : {
+    "Write your strap's heart rate, HRV, SpO₂, temperature, sleep and more into Apple Health." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schreib Herzfrequenz%@, SpO₂, Temperatur, Schlaf und mehr von deinem Armband in Health."
+            "value" : "Schreib Herzfrequenz, HRV, SpO₂, Temperatur, Schlaf und mehr von deinem Armband in Health."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribe en Salud la frecuencia cardiaca%@, el SpO₂, la temperatura, el sueño y más de tu banda."
+            "value" : "Escribe en Salud la frecuencia cardiaca, la VFC, el SpO₂, la temperatura, el sueño y más de tu banda."
+          }
+        }
+      }
+    },
+    "Write your strap's heart rate, SpO₂, temperature, sleep and more into Apple Health." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib Herzfrequenz, SpO₂, Temperatur, Schlaf und mehr von deinem Armband in Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe en Salud la frecuencia cardiaca, el SpO₂, la temperatura, el sueño y más de tu banda."
           }
         }
       }
@@ -37944,18 +38084,34 @@
         }
       }
     },
-    "Your ring's wake-up alarm still sends this iPhone a notification%@ while the strap is chosen. The ring doesn't buzz." : {
+    "Your ring's wake-up alarm still sends this iPhone a notification at %@ while the strap is chosen. The ring doesn't buzz." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Weckalarm deines Rings sendet diesem iPhone weiterhin eine Mitteilung%@, solange das Armband gewählt ist. Der Ring vibriert nicht."
+            "value" : "Der Weckalarm deines Rings sendet diesem iPhone weiterhin um %@ eine Mitteilung, solange das Armband gewählt ist. Der Ring vibriert nicht."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La alarma para despertar de tu anillo sigue enviando una notificación a este iPhone%@ mientras la banda está elegida. El anillo no vibra."
+            "value" : "La alarma para despertar de tu anillo sigue enviando una notificación a este iPhone a las %@ mientras la banda está elegida. El anillo no vibra."
+          }
+        }
+      }
+    },
+    "Your ring's wake-up alarm still sends this iPhone a notification while the strap is chosen. The ring doesn't buzz." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weckalarm deines Rings sendet diesem iPhone weiterhin eine Mitteilung, solange das Armband gewählt ist. Der Ring vibriert nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La alarma para despertar de tu anillo sigue enviando una notificación a este iPhone mientras la banda está elegida. El anillo no vibra."
           }
         }
       }
