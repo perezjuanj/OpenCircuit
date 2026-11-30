@@ -39,6 +39,7 @@ column is matched as a whole word, case-sensitively unless the row says "any cas
 | Sleep score | Puntuación de sueño | Schlafwert | puntuación de sueño | schlafwert | yes | |
 | Sleep need | Necesidad de sueño | Schlafbedarf | necesidad de sueño | schlafbedarf | yes | |
 | HRV | VFC | HRV | VFC | HRV | yes | Heart-rate variability (es: variabilidad de la frecuencia cardiaca) |
+| Recovery HRV | VFC de recuperación | Erholungs-HRV | vfc de recuperaci | erholungs-hrv | yes | Health's RMSSD HRV type |
 | resting heart rate | frecuencia cardiaca en reposo | Ruheherzfrequenz | frecuencia cardiaca en reposo | ruheherzfrequenz | yes | any case |
 | heart rate | frecuencia cardiaca | Herzfrequenz | frecuencia cardiaca | herzfrequenz | yes | any case; also "heart-rate" |
 | Heart rate recovery | Recuperación de la frecuencia cardiaca | Herzfrequenzerholung | recuperaci | erholung | no | Workout detail |

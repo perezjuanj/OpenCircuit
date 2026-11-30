@@ -722,9 +722,11 @@ struct ZoneBarRow: View {   // also the strap's zones (StrapWorkoutView, #227)
     static func accessibilityLabel(zone: HRZone, seconds: Double, rangeText: String?) -> String {
         var parts = [zone.displayName]
         if let rangeText {
-            parts.append(rangeText.replacingOccurrences(of: "–", with: " to ")
-                .replacingOccurrences(of: "+ bpm", with: " beats per minute and up")
-                .replacingOccurrences(of: " bpm", with: " beats per minute"))
+            // The spoken words come from the catalog (#397): the range text's own "–"/"bpm" are the same in
+            // every language, but what VoiceOver says for them is not.
+            parts.append(rangeText.replacingOccurrences(of: "–", with: String(localized: "a11y.zoneRange.to", defaultValue: " to ", comment: "VoiceOver, between the two bpm of a zone range: 120 to 139 beats per minute"))
+                .replacingOccurrences(of: "+ bpm", with: String(localized: "a11y.zoneRange.andUp", defaultValue: " beats per minute and up", comment: "VoiceOver, after the lower bound of the top zone: 180 beats per minute and up"))
+                .replacingOccurrences(of: " bpm", with: String(localized: "a11y.zoneRange.bpm", defaultValue: " beats per minute", comment: "VoiceOver, after a zone range: 120 to 139 beats per minute")))
         }
         let t = Int(seconds)
         parts.append(t == 0 ? String(localized: "no time") : t < 60 ? String(localized: "\(String(t)) seconds") : String(localized: "\(String(t / 60)) minutes \(String(t % 60)) seconds"))

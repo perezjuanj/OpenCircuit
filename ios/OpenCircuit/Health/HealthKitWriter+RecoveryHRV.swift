@@ -32,7 +32,7 @@ extension HealthKitWriter {
         HKQuantityTypeIdentifier(rawValue: "HKQuantityTypeIdentifierHeartRateVariabilityRMSSD")
 
     /// The name the app gives the type, as Health's own section does.
-    static let recoveryHRVName = "Recovery HRV"
+    static var recoveryHRVName: String { String(localized: "Recovery HRV", comment: "Name of Health's RMSSD heart rate variability type") }
 
     /// The RMSSD type where the OS has it, else nil (decision 59a). Only the OPTIONAL lookup: the
     /// non-optional `HKQuantityType(_:)` traps on an identifier the OS doesn't know, and an OS version
@@ -156,7 +156,10 @@ extension HealthKitWriter.FlushResult {
     /// regular-HRV switch off), never folded into `samples`: the same readings would count twice.
     var syncedToHealthLead: String {
         guard recoveryHRVSamples > 0 else { return String(localized: "Synced to Health: \(String(samples)) samples") }
-        let recovery = "\(recoveryHRVSamples) \(HealthKitWriter.recoveryHRVName)"
-        return samples > 0 ? String(localized: "Synced to Health: \(String(samples)) samples, \(recovery)") : String(localized: "Synced to Health: \(recovery)")
+        // One whole sentence per case (#397): the count and the type's name used to be glued in English.
+        let n = String(recoveryHRVSamples)
+        return samples > 0
+            ? String(localized: "Synced to Health: \(String(samples)) samples, \(n) Recovery HRV")
+            : String(localized: "Synced to Health: \(n) Recovery HRV")
     }
 }
