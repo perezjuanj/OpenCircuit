@@ -14,8 +14,13 @@ enum PluralCopy {
     static func workoutsWithoutHeartRate(_ n: Int) -> String {
         CountText.format(NSLocalizedString(" · %lld workouts without heart rate not counted", comment: "Training load trend line suffix"), n)
     }
-    static func recoveredReadingsLost(_ n: Int) -> String {
-        CountText.format(NSLocalizedString(" Its %lld heart-rate readings were lost with the app, so only the time", comment: "Interrupted ring workout; sentence continues"), n)
+    // The interrupted ring workout's readings sentence, whole (#397, decision 101a); the leading space
+    // joins it to the sentence before.
+    static func recoveredReadingsLost(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString(" Its %lld heart-rate readings were lost with the app, so only the time can be saved.", bundle: bundle, comment: "Interrupted ring workout; leading space joins the previous sentence"), n)
+    }
+    static func recoveredReadingsLostWithCalories(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString(" Its %lld heart-rate readings were lost with the app, so only the time and an estimated calorie total can be saved.", bundle: bundle, comment: "Interrupted ring workout; leading space joins the previous sentence"), n)
     }
     static func naps(_ n: Int) -> String {
         CountText.format(NSLocalizedString(", %lld naps", comment: "Health import summary suffix"), n)
@@ -23,26 +28,18 @@ enum PluralCopy {
     static func restlessPeriods(_ n: Int) -> String {
         CountText.format(NSLocalizedString("%lld restless periods", comment: "Sleep movement summary"), n)
     }
-    static func timesPaused(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld times paused", comment: "Strap workout: how many times it was paused; English one: '%lld time', other: '%lld times'"), n)
-    }
     static func moreNightsToLearn(_ n: Int) -> String {
         CountText.format(NSLocalizedString("Learning your normal — %lld more nights", comment: "Headache signals status"), n)
     }
-    static func healthReadingsRemoved(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld heart-rate or step readings", comment: "Workout deletion: readings Apple Health removed"), n)
-    }
-    static func heartRateReadings(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld heart-rate readings", comment: "Recovered strap workout"), n)
+    // Whole sentence (#397, decision 101a).
+    static func healthReadingsRemoved(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("The workout was deleted, but Apple Health also removed %lld heart-rate or step readings saved with it, and they couldn't be saved back. They are still in OpenCircuit.", bundle: bundle, comment: "Workout deletion: readings Apple Health removed"), n)
     }
     static func minutes(_ n: Int) -> String {
         CountText.format(NSLocalizedString("%lld minutes", comment: "Spoken duration"), n)
     }
     static func hours(_ n: Int) -> String {
         CountText.format(NSLocalizedString("%lld hours", comment: "Spoken duration"), n)
-    }
-    static func sleepSessions(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld sleep sessions", comment: "Export Shortcut dialog"), n)
     }
     static func timesBuzzed(_ n: Int) -> String {
         CountText.format(NSLocalizedString("%lld times buzzed", comment: "Ring alarm result; English one: 'once', other: '%lld times'"), n)

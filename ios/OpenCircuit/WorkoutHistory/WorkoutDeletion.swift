@@ -71,7 +71,7 @@ struct WorkoutDeleter {
             case .deleted:
                 return nil
             case .deletedLosingReadings(let n):
-                return String(localized: "The workout was deleted, but Apple Health also removed \(PluralCopy.healthReadingsRemoved(n)) saved with it, and they couldn't be saved back. They are still in OpenCircuit.")
+                return PluralCopy.healthReadingsRemoved(n)
             case .samplesNotDeleted:
                 return String(localized: "Apple Health did not remove this workout's calories, distance or route, so the workout was kept. Check that OpenCircuit can still write workouts in the Health app, then try again.")
             case .workoutNotDeleted:

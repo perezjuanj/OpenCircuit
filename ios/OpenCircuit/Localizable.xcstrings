@@ -354,22 +354,6 @@
         }
       }
     },
-    " and an estimated calorie total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " und eine geschätzte Kaloriensumme"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " y un total estimado de calorías"
-          }
-        }
-      }
-    },
     " at %@" : {
       "localizations" : {
         "de" : {
@@ -398,22 +382,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " bpm"
-          }
-        }
-      }
-    },
-    " can be saved." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " gespeichert werden."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " se pueden guardar."
           }
         }
       }
@@ -504,8 +472,8 @@
         }
       }
     },
-    " Its %lld heart-rate readings were lost with the app, so only the time" : {
-      "comment" : "Interrupted ring workout; sentence continues",
+    " Its %lld heart-rate readings were lost with the app, so only the time and an estimated calorie total can be saved." : {
+      "comment" : "Interrupted ring workout; leading space joins the previous sentence",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -513,13 +481,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : " Sein %lld Herzfrequenzwert ging mit der App verloren, daher können nur die Zeit"
+                  "value" : " Sein %lld Herzfrequenzwert ging mit der App verloren, daher können nur die Zeit und eine geschätzte Kaloriensumme gespeichert werden."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : " Seine %lld Herzfrequenzwerte gingen mit der App verloren, daher können nur die Zeit"
+                  "value" : " Seine %lld Herzfrequenzwerte gingen mit der App verloren, daher können nur die Zeit und eine geschätzte Kaloriensumme gespeichert werden."
                 }
               }
             }
@@ -531,13 +499,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : " Its %lld heart-rate reading was lost with the app, so only the time"
+                  "value" : " Its %lld heart-rate reading was lost with the app, so only the time and an estimated calorie total can be saved."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : " Its %lld heart-rate readings were lost with the app, so only the time"
+                  "value" : " Its %lld heart-rate readings were lost with the app, so only the time and an estimated calorie total can be saved."
                 }
               }
             }
@@ -549,19 +517,84 @@
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : " Sus %lld lecturas de frecuencia cardiaca se perdieron con la app, así que solo el tiempo"
+                  "value" : " Sus %lld lecturas de frecuencia cardiaca se perdieron con la app, así que solo se pueden guardar el tiempo y un total estimado de calorías."
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : " Su %lld lectura de frecuencia cardiaca se perdió con la app, así que solo el tiempo"
+                  "value" : " Su %lld lectura de frecuencia cardiaca se perdió con la app, así que solo se pueden guardar el tiempo y un total estimado de calorías."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : " Sus %lld lecturas de frecuencia cardiaca se perdieron con la app, así que solo el tiempo"
+                  "value" : " Sus %lld lecturas de frecuencia cardiaca se perdieron con la app, así que solo se pueden guardar el tiempo y un total estimado de calorías."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    " Its %lld heart-rate readings were lost with the app, so only the time can be saved." : {
+      "comment" : "Interrupted ring workout; leading space joins the previous sentence",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " Sein %lld Herzfrequenzwert ging mit der App verloren, daher kann nur die Zeit gespeichert werden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " Seine %lld Herzfrequenzwerte gingen mit der App verloren, daher kann nur die Zeit gespeichert werden."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " Its %lld heart-rate reading was lost with the app, so only the time can be saved."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " Its %lld heart-rate readings were lost with the app, so only the time can be saved."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " Sus %lld lecturas de frecuencia cardiaca se perdieron con la app, así que solo se puede guardar el tiempo."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " Su %lld lectura de frecuencia cardiaca se perdió con la app, así que solo se puede guardar el tiempo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : " Sus %lld lecturas de frecuencia cardiaca se perdieron con la app, así que solo se puede guardar el tiempo."
                 }
               }
             }
@@ -1056,28 +1089,6 @@
         }
       }
     },
-    ", %@–%@ (%@ min)." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", %1$@–%2$@ (%3$@ min)."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : ", %1$@–%2$@ (%3$@ min)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", %1$@–%2$@ (%3$@ min)."
-          }
-        }
-      }
-    },
     ", %@h resting energy" : {
       "localizations" : {
         "de" : {
@@ -1219,22 +1230,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", VFC"
-          }
-        }
-      }
-    },
-    ", resting heart rate %@ bpm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", Ruheherzfrequenz %@ bpm"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", frecuencia cardiaca en reposo %@ bpm"
           }
         }
       }
@@ -3773,136 +3768,6 @@
         }
       }
     },
-    "%lld heart-rate or step readings" : {
-      "comment" : "Workout deletion: readings Apple Health removed",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Herzfrequenz- oder Schrittwert"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Herzfrequenz- oder Schrittwerte"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld heart-rate or step reading"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld heart-rate or step readings"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld lecturas de frecuencia cardiaca o pasos"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld lectura de frecuencia cardiaca o pasos"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld lecturas de frecuencia cardiaca o pasos"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld heart-rate readings" : {
-      "comment" : "Recovered strap workout",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Herzfrequenzwert"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Herzfrequenzwerte"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld heart-rate reading"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld heart-rate readings"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld lecturas de frecuencia cardiaca"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld lectura de frecuencia cardiaca"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld lecturas de frecuencia cardiaca"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld hours" : {
       "comment" : "Spoken duration",
       "localizations" : {
@@ -3980,70 +3845,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld kcal"
-          }
-        }
-      }
-    },
-    "%lld logged periods" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld erfasste Periode"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld erfasste Perioden"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld logged period"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld logged periods"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld periodos registrados"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld periodo registrado"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld periodos registrados"
-                }
-              }
-            }
           }
         }
       }
@@ -4660,71 +4461,6 @@
         }
       }
     },
-    "%lld sleep sessions" : {
-      "comment" : "Export Shortcut dialog",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Schlafeinheit"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Schlafeinheiten"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sleep session"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sleep sessions"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sesiones de sueño"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sesión de sueño"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld sesiones de sueño"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld spm" : {
       "localizations" : {
         "de" : {
@@ -4809,71 +4545,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "una vez"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld veces"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld times paused" : {
-      "comment" : "Strap workout: how many times it was paused; English one: '%lld time', other: '%lld times'",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Mal"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Mal"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld time"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld times"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld veces"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld vez"
                 }
               },
               "other" : {
@@ -8290,24 +7961,40 @@
         }
       }
     },
-    "Based on %lld-day average from %@." : {
+    "Based on %lld-day average from %lld logged periods." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basierend auf dem %1$lld-Tage-Durchschnitt seit %2$@."
+            "value" : "Basierend auf dem %lld-Tage-Durchschnitt aus %lld erfassten Perioden."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Based on %1$lld-day average from %2$@."
+            "value" : "Based on %1$lld-day average from %2$lld logged periods."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basado en el promedio de %1$lld días desde %2$@."
+            "value" : "Basado en el promedio de %lld días de %lld periodos registrados."
+          }
+        }
+      }
+    },
+    "Based on %lld-day average from 1 logged period." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basierend auf dem %lld-Tage-Durchschnitt aus 1 erfassten Periode."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basado en el promedio de %lld días de 1 periodo registrado."
           }
         }
       }
@@ -11967,18 +11654,34 @@
         }
       }
     },
-    "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate%@." : {
+    "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate and your phone's location." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dauer, Kalorien und Zonen stammen von OpenCircuit, berechnet auf deinem iPhone aus der Live-Herzfrequenz des Armbands%@."
+            "value" : "Dauer, Kalorien und Zonen stammen von OpenCircuit, berechnet auf deinem iPhone aus der Live-Herzfrequenz des Armbands und dem Standort deines iPhones."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La duración, las calorías y las zonas son de OpenCircuit, calculadas en tu iPhone a partir de la frecuencia cardiaca en vivo de la banda%@."
+            "value" : "La duración, las calorías y las zonas son de OpenCircuit, calculadas en tu iPhone a partir de la frecuencia cardiaca en vivo de la banda y la ubicación de tu iPhone."
+          }
+        }
+      }
+    },
+    "Duration, calories and zones are OpenCircuit's own, worked out on your phone from the strap's live heart rate." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer, Kalorien und Zonen stammen von OpenCircuit, berechnet auf deinem iPhone aus der Live-Herzfrequenz des Armbands."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La duración, las calorías y las zonas son de OpenCircuit, calculadas en tu iPhone a partir de la frecuencia cardiaca en vivo de la banda."
           }
         }
       }
@@ -13175,46 +12878,46 @@
         }
       }
     },
-    "Exported %@ as %@, saved to %@ and marked as exported." : {
+    "Exported %@ sleep sessions as %@, saved to %@ and marked as exported." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ als %2$@ exportiert, in %3$@ gespeichert und als exportiert markiert."
+            "value" : "%@ Schlafeinheiten als %@ exportiert, in %@ gespeichert und als exportiert markiert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Exported %1$@ as %2$@, saved to %3$@ and marked as exported."
+            "value" : "Exported %1$@ sleep sessions as %2$@, saved to %3$@ and marked as exported."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo %2$@ contiene %1$@; se guardó en %3$@ y las noches se marcaron como exportadas."
+            "value" : "El archivo %2$@ contiene %1$@ sesiones de sueño; se guardó en %3$@ y las noches se marcaron como exportadas."
           }
         }
       }
     },
-    "Exported %@ as %@. They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved." : {
+    "Exported %@ sleep sessions as %@. They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ als %2$@ exportiert. Sie bleiben als noch nicht exportiert markiert — wähle in OpenCircuit einen Exportordner, wenn sie markiert werden sollen, sobald die Datei gespeichert ist."
+            "value" : "%@ Schlafeinheiten als %@ exportiert. Sie bleiben als noch nicht exportiert markiert — wähle in OpenCircuit einen Exportordner, wenn sie markiert werden sollen, sobald die Datei gespeichert ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Exported %1$@ as %2$@. They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved."
+            "value" : "Exported %1$@ sleep sessions as %2$@. They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo %2$@ contiene %1$@. Las noches siguen marcadas como aún no exportadas — elige una carpeta de exportación en OpenCircuit si quieres que se marquen una vez guardado el archivo."
+            "value" : "El archivo %2$@ contiene %1$@ sesiones de sueño. Las noches siguen marcadas como aún no exportadas — elige una carpeta de exportación en OpenCircuit si quieres que se marquen una vez guardado el archivo."
           }
         }
       }
@@ -13231,6 +12934,44 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se exportó %@. No contiene sesiones de sueño en ese rango."
+          }
+        }
+      }
+    },
+    "Exported 1 sleep session as %@, saved to %@ and marked as exported." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Schlafeinheit als %@ exportiert, in %@ gespeichert und als exportiert markiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Exported 1 sleep session as %1$@, saved to %2$@ and marked as exported."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo %@ contiene 1 sesión de sueño; se guardó en %@ y la noche se marcó como exportada."
+          }
+        }
+      }
+    },
+    "Exported 1 sleep session as %@. They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Schlafeinheit als %@ exportiert. Sie bleibt als noch nicht exportiert markiert — wähle in OpenCircuit einen Exportordner, wenn sie markiert werden soll, sobald die Datei gespeichert ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo %@ contiene 1 sesión de sueño. La noche sigue marcada como aún no exportada — elige una carpeta de exportación en OpenCircuit si quieres que se marque una vez guardado el archivo."
           }
         }
       }
@@ -18184,6 +17925,44 @@
         }
       }
     },
+    "Maximum heart rate %@ bpm, resting heart rate %@ bpm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale Herzfrequenz %@ bpm, Ruheherzfrequenz %@ bpm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Maximum heart rate %1$@ bpm, resting heart rate %2$@ bpm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca máxima %@ bpm, frecuencia cardiaca en reposo %@ bpm."
+          }
+        }
+      }
+    },
+    "Maximum heart rate %@ bpm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximale Herzfrequenz %@ bpm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frecuencia cardiaca máxima %@ bpm."
+          }
+        }
+      }
+    },
     "Maximum heart rate and heart-rate zones" : {
       "localizations" : {
         "de" : {
@@ -22424,40 +22203,68 @@
         }
       }
     },
-    "OpenCircuit closed during a strap workout on %@. It can be saved as %@, %@ long, with %@. It ends at the last reading the app received, so it may be short. The GPS route isn't kept." : {
+    "OpenCircuit closed during a strap workout on %@. It can be saved as %@, %@ long, with %@ heart-rate readings. It ends at the last reading the app received, so it may be short. The GPS route isn't kept." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenCircuit wurde während eines Armband-Trainings am %1$@ geschlossen. Es kann als %2$@ gesichert werden, %3$@ lang, mit %4$@. Es endet beim letzten Messwert, den die App empfangen hat, und kann daher zu kurz sein. Die GPS-Route wird nicht behalten."
+            "value" : "OpenCircuit wurde während eines Armband-Trainings am %@ geschlossen. Es kann als %@ gesichert werden, %@ lang, mit %@ Herzfrequenzwerten. Es endet beim letzten Messwert, den die App empfangen hat, und kann daher zu kurz sein. Die GPS-Route wird nicht behalten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "OpenCircuit closed during a strap workout on %1$@. It can be saved as %2$@, %3$@ long, with %4$@. It ends at the last reading the app received, so it may be short. The GPS route isn't kept."
+            "value" : "OpenCircuit closed during a strap workout on %1$@. It can be saved as %2$@, %3$@ long, with %4$@ heart-rate readings. It ends at the last reading the app received, so it may be short. The GPS route isn't kept."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenCircuit se cerró durante un entrenamiento con la banda el %1$@. Puede guardarse como %2$@, de %3$@ de duración, con %4$@. Termina en la última lectura que recibió la app, así que puede ser más corto. La ruta GPS no se conserva."
+            "value" : "OpenCircuit se cerró durante un entrenamiento con la banda el %@. Puede guardarse como %@, de %@ de duración, con %@ lecturas de frecuencia cardiaca. Termina en la última lectura que recibió la app, así que puede ser más corto. La ruta GPS no se conserva."
           }
         }
       }
     },
-    "OpenCircuit closed during a workout on " : {
+    "OpenCircuit closed during a strap workout on %@. It can be saved as %@, %@ long, with 1 heart-rate reading. It ends at the last reading the app received, so it may be short. The GPS route isn't kept." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenCircuit wurde während eines Trainings geschlossen, am "
+            "value" : "OpenCircuit wurde während eines Armband-Trainings am %@ geschlossen. Es kann als %@ gesichert werden, %@ lang, mit 1 Herzfrequenzwert. Es endet beim letzten Messwert, den die App empfangen hat, und kann daher zu kurz sein. Die GPS-Route wird nicht behalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "OpenCircuit closed during a strap workout on %1$@. It can be saved as %2$@, %3$@ long, with 1 heart-rate reading. It ends at the last reading the app received, so it may be short. The GPS route isn't kept."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenCircuit se cerró durante un entrenamiento el "
+            "value" : "OpenCircuit se cerró durante un entrenamiento con la banda el %@. Puede guardarse como %@, de %@ de duración, con 1 lectura de frecuencia cardiaca. Termina en la última lectura que recibió la app, así que puede ser más corto. La ruta GPS no se conserva."
+          }
+        }
+      }
+    },
+    "OpenCircuit closed during a workout on %@, %@–%@ (%@ min)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit wurde während eines Trainings am %@ geschlossen, %@–%@ (%@ min)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "OpenCircuit closed during a workout on %1$@, %2$@–%3$@ (%4$@ min)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit se cerró durante un entrenamiento el %@, %@–%@ (%@ min)."
           }
         }
       }
@@ -23028,18 +22835,34 @@
         }
       }
     },
-    "Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next %@." : {
+    "Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next indoor running." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optional. Gib ein, was das Laufband anzeigt, um die Schätzung zu ersetzen. Das kalibriert auch deine Schrittlänge für das nächste Mal (%@)."
+            "value" : "Optional. Gib ein, was das Laufband anzeigt, um die Schätzung zu ersetzen. Das kalibriert auch deine Schrittlänge für das nächste Indoor-Laufen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional. Escribe lo que muestra la caminadora para reemplazar la estimación. También calibra tu zancada para la próxima sesión de %@."
+            "value" : "Opcional. Escribe lo que muestra la caminadora para reemplazar la estimación. También calibra tu zancada para la próxima carrera en interiores."
+          }
+        }
+      }
+    },
+    "Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next indoor walking." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Gib ein, was das Laufband anzeigt, um die Schätzung zu ersetzen. Das kalibriert auch deine Schrittlänge für das nächste Indoor-Gehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Escribe lo que muestra la caminadora para reemplazar la estimación. También calibra tu zancada para la próxima caminata en interiores."
           }
         }
       }
@@ -23889,24 +23712,40 @@
         }
       }
     },
-    "Paused %@ for %@ in total; that time isn't counted." : {
+    "Paused %@ times for %@ in total; that time isn't counted." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ pausiert, insgesamt %2$@; diese Zeit wird nicht gezählt."
+            "value" : "%@-mal pausiert, insgesamt %@; diese Zeit wird nicht gezählt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Paused %1$@ for %2$@ in total; that time isn't counted."
+            "value" : "Paused %1$@ times for %2$@ in total; that time isn't counted."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa %1$@ durante %2$@ en total; ese tiempo no se cuenta."
+            "value" : "En pausa %@ veces durante %@ en total; ese tiempo no se cuenta."
+          }
+        }
+      }
+    },
+    "Paused 1 time for %@ in total; that time isn't counted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1-mal pausiert, insgesamt %@; diese Zeit wird nicht gezählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa 1 vez durante %@ en total; ese tiempo no se cuenta."
           }
         }
       }
@@ -32771,18 +32610,67 @@
         }
       }
     },
-    "The workout was deleted, but Apple Health also removed %@ saved with it, and they couldn't be saved back. They are still in OpenCircuit." : {
+    "The workout was deleted, but Apple Health also removed %lld heart-rate or step readings saved with it, and they couldn't be saved back. They are still in OpenCircuit." : {
+      "comment" : "Workout deletion: readings Apple Health removed",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Training wurde gelöscht, aber Health hat auch %@ entfernt, die damit gesichert waren, und sie konnten nicht erneut gesichert werden. Sie sind noch in OpenCircuit."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Das Training wurde gelöscht, aber Health hat auch %lld Herzfrequenz- oder Schrittwert entfernt, der damit gesichert war, und er konnte nicht erneut gesichert werden. Er ist noch in OpenCircuit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Das Training wurde gelöscht, aber Health hat auch %lld Herzfrequenz- oder Schrittwerte entfernt, die damit gesichert waren, und sie konnten nicht erneut gesichert werden. Sie sind noch in OpenCircuit."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The workout was deleted, but Apple Health also removed %lld heart-rate or step reading saved with it, and they couldn't be saved back. They are still in OpenCircuit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The workout was deleted, but Apple Health also removed %lld heart-rate or step readings saved with it, and they couldn't be saved back. They are still in OpenCircuit."
+                }
+              }
+            }
           }
         },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El entrenamiento se eliminó, pero Salud también quitó %@ guardados con él y no se pudieron volver a guardar. Siguen en OpenCircuit."
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El entrenamiento se eliminó, pero Salud también quitó %lld lecturas de frecuencia cardiaca o pasos guardadas con él y no se pudieron volver a guardar. Siguen en OpenCircuit."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El entrenamiento se eliminó, pero Salud también quitó %lld lectura de frecuencia cardiaca o pasos guardada con él y no se pudo volver a guardar. Sigue en OpenCircuit."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "El entrenamiento se eliminó, pero Salud también quitó %lld lecturas de frecuencia cardiaca o pasos guardadas con él y no se pudieron volver a guardar. Siguen en OpenCircuit."
+                }
+              }
+            }
           }
         }
       }

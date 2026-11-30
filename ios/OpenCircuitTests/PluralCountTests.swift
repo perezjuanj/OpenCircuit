@@ -18,20 +18,19 @@ final class PluralCountTests: XCTestCase {
               many: "1234 sessions ready to export.")
         check(PluralCopy.workoutsWithoutHeartRate, one: " · 1 workout without heart rate not counted",
               two: " · 2 workouts without heart rate not counted", many: " · 1234 workouts without heart rate not counted")
-        check(PluralCopy.recoveredReadingsLost, one: " Its 1 heart-rate reading was lost with the app, so only the time",
-              two: " Its 2 heart-rate readings were lost with the app, so only the time",
-              many: " Its 1234 heart-rate readings were lost with the app, so only the time")
+        check({ PluralCopy.recoveredReadingsLost($0) }, one: " Its 1 heart-rate reading was lost with the app, so only the time can be saved.",
+              two: " Its 2 heart-rate readings were lost with the app, so only the time can be saved.",
+              many: " Its 1234 heart-rate readings were lost with the app, so only the time can be saved.")
+        check({ PluralCopy.recoveredReadingsLostWithCalories($0) },
+              one: " Its 1 heart-rate reading was lost with the app, so only the time and an estimated calorie total can be saved.",
+              two: " Its 2 heart-rate readings were lost with the app, so only the time and an estimated calorie total can be saved.",
+              many: " Its 1234 heart-rate readings were lost with the app, so only the time and an estimated calorie total can be saved.")
         check(PluralCopy.naps, one: ", 1 nap", two: ", 2 naps", many: ", 1234 naps")
         check(PluralCopy.restlessPeriods, one: "1 restless period", two: "2 restless periods", many: "1234 restless periods")
-        check(PluralCopy.timesPaused, one: "1 time", two: "2 times", many: "1234 times")
         check(PluralCopy.moreNightsToLearn, one: "Learning your normal — 1 more night",
               two: "Learning your normal — 2 more nights", many: "Learning your normal — 1234 more nights")
-        check(PluralCopy.healthReadingsRemoved, one: "1 heart-rate or step reading", two: "2 heart-rate or step readings",
-              many: "1234 heart-rate or step readings")
-        check(PluralCopy.heartRateReadings, one: "1 heart-rate reading", two: "2 heart-rate readings", many: "1234 heart-rate readings")
         check(PluralCopy.minutes, one: "1 minute", two: "2 minutes", many: "1234 minutes")
         check(PluralCopy.hours, one: "1 hour", two: "2 hours", many: "1234 hours")
-        check(PluralCopy.sleepSessions, one: "1 sleep session", two: "2 sleep sessions", many: "1234 sleep sessions")
         check(PluralCopy.timesBuzzed, one: "once", two: "2 times", many: "1234 times")
     }
 
@@ -47,5 +46,7 @@ final class PluralCountTests: XCTestCase {
         XCTAssertEqual(SleepConfidence.approximateDuration(60), "1 minute")
         XCTAssertEqual(SleepEditedNightNotice.duration(1234 * 3600), "1234 hours")
         XCTAssertEqual(SleepEditedNightNotice.duration(120), "2 minutes")
+        XCTAssertEqual(StrapWorkoutCopy.paused(1, for: "1:05"), "Paused 1 time for 1:05 in total; that time isn't counted.")
+        XCTAssertEqual(StrapWorkoutCopy.paused(1234, for: "1:05"), "Paused 1234 times for 1:05 in total; that time isn't counted.")
     }
 }

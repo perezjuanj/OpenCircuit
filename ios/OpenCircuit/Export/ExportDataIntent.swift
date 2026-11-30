@@ -249,10 +249,17 @@ struct ExportRingDataIntent: AppIntent {
         if payload.sessionCount == 0 {
             return IntentDialog("Exported \(name). It contains no sleep sessions for that range.")
         }
-        let sessions = PluralCopy.sleepSessions(payload.sessionCount)
+        // One whole sentence per count (#397, decision 101a): the count fragment used to be inserted
+        // into a sentence whose pronoun and verb follow it. N other than 1 reads as the plural in every
+        // shipped language; printed as String(n), ungrouped, as before.
+        let n = payload.sessionCount
         if let folder {
-            return IntentDialog("Exported \(sessions) as \(name), saved to \(folder) and marked as exported.")
+            return n == 1
+                ? IntentDialog("Exported 1 sleep session as \(name), saved to \(folder) and marked as exported.")
+                : IntentDialog("Exported \(String(n)) sleep sessions as \(name), saved to \(folder) and marked as exported.")
         }
-        return IntentDialog("Exported \(sessions) as \(name). They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved.")
+        return n == 1
+            ? IntentDialog("Exported 1 sleep session as \(name). They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved.")
+            : IntentDialog("Exported \(String(n)) sleep sessions as \(name). They stay marked as not yet exported — choose an export folder in OpenCircuit if you want them marked once the file is saved.")
     }
 }

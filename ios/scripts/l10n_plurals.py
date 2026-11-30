@@ -12,25 +12,26 @@ import os
 IOS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PLURALS = {
     'OpenCircuit/Localizable.xcstrings': {
-        '%lld logged periods': ('%lld logged period', '%lld logged periods'),
         ' Re-staged %lld nights.': (' Re-staged %lld night.', ' Re-staged %lld nights.'),
         '%lld sessions ready to export.': ('%lld session ready to export.', '%lld sessions ready to export.'),
         ' · %lld workouts without heart rate not counted': (' · %lld workout without heart rate not counted',
                                                             ' · %lld workouts without heart rate not counted'),
-        ' Its %lld heart-rate readings were lost with the app, so only the time':
-            (' Its %lld heart-rate reading was lost with the app, so only the time',
-             ' Its %lld heart-rate readings were lost with the app, so only the time'),
+        ' Its %lld heart-rate readings were lost with the app, so only the time can be saved.':
+            (' Its %lld heart-rate reading was lost with the app, so only the time can be saved.',
+             ' Its %lld heart-rate readings were lost with the app, so only the time can be saved.'),
+        ' Its %lld heart-rate readings were lost with the app, so only the time and an estimated calorie total can be saved.':
+            (' Its %lld heart-rate reading was lost with the app, so only the time and an estimated calorie total can be saved.',
+             ' Its %lld heart-rate readings were lost with the app, so only the time and an estimated calorie total can be saved.'),
         '%lld workouts ready to review': ('%lld workout ready to review', '%lld workouts ready to review'),
         ', %lld naps': (', %lld nap', ', %lld naps'),
         '%lld restless periods': ('%lld restless period', '%lld restless periods'),
-        '%lld times paused': ('%lld time', '%lld times'),
         'Learning your normal — %lld more nights': ('Learning your normal — %lld more night',
                                                     'Learning your normal — %lld more nights'),
-        '%lld heart-rate or step readings': ('%lld heart-rate or step reading', '%lld heart-rate or step readings'),
-        '%lld heart-rate readings': ('%lld heart-rate reading', '%lld heart-rate readings'),
+        "The workout was deleted, but Apple Health also removed %lld heart-rate or step readings saved with it, and they couldn't be saved back. They are still in OpenCircuit.":
+            ("The workout was deleted, but Apple Health also removed %lld heart-rate or step reading saved with it, and they couldn't be saved back. They are still in OpenCircuit.",
+             "The workout was deleted, but Apple Health also removed %lld heart-rate or step readings saved with it, and they couldn't be saved back. They are still in OpenCircuit."),
         '%lld minutes': ('%lld minute', '%lld minutes'),
         '%lld hours': ('%lld hour', '%lld hours'),
-        '%lld sleep sessions': ('%lld sleep session', '%lld sleep sessions'),
         '%lld times buzzed': ('once', '%lld times'),
         '%lld headaches': ('%lld headache', '%lld headaches'),
         '%lld mornings': ('%lld morning', '%lld mornings'),
