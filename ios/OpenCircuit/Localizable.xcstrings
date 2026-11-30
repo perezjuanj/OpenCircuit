@@ -23875,6 +23875,22 @@
         }
       }
     },
+    "Pause during calls" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Anrufen pausieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar durante llamadas"
+          }
+        }
+      }
+    },
     "Pause this workout?" : {
       "localizations" : {
         "de" : {
@@ -23973,6 +23989,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa. El tiempo, la frecuencia cardiaca y la distancia no se cuentan hasta que reanudes."
+          }
+        }
+      }
+    },
+    "Pauses your workout when a call connects, incoming or outgoing, and asks whether to resume when it ends. Turn it off to keep recording through calls." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert dein Training, sobald ein Anruf verbunden ist, ob eingehend oder ausgehend, und fragt nach dem Anruf, ob es weitergehen soll. Schalte es aus, um während Anrufen weiter aufzuzeichnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa tu entrenamiento cuando se conecta una llamada, entrante o saliente, y te pregunta si quieres reanudarlo cuando termina. Desactívalo para seguir registrando durante las llamadas."
           }
         }
       }

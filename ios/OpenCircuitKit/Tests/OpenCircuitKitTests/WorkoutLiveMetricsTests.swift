@@ -73,6 +73,26 @@ final class WorkoutLiveMetricsTests: XCTestCase {
         _ = call.callConnected(workoutRunning: true, workoutPaused: false)
         XCTAssertFalse(call.allCallsEnded(workoutRunning: false, workoutPaused: false), "ended mid-call")
     }
+
+    func testWithTheSettingOffACallNeitherPausesNorPrompts() {
+        var call = WorkoutCallPause()
+        XCTAssertFalse(call.callConnected(workoutRunning: true, workoutPaused: false, pauseEnabled: false))
+        XCTAssertFalse(call.pausedForCall)
+        XCTAssertFalse(call.allCallsEnded(workoutRunning: true, workoutPaused: false))
+        XCTAssertFalse(call.resumePromptPending)
+    }
+
+    func testTheSettingDefaultsOnAndReadsBackOff() {
+        let suite = "WorkoutCallPauseTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertTrue(WorkoutCallPause.isEnabled(defaults), "never set means on")
+        defaults.set(false, forKey: WorkoutCallPause.enabledKey)
+        XCTAssertFalse(WorkoutCallPause.isEnabled(defaults))
+        defaults.set(true, forKey: WorkoutCallPause.enabledKey)
+        XCTAssertTrue(WorkoutCallPause.isEnabled(defaults))
+        XCTAssertEqual(WorkoutCallPause.enabledKey, "workout.pauseOnCall", "the Settings switch's @AppStorage key")
+    }
 }
 
 final class WorkoutPaceTrackerTests: XCTestCase {

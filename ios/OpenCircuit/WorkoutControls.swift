@@ -69,7 +69,8 @@ struct HoldToEndButton: View {
 
 // MARK: - Call pause
 
-/// Pauses the running workout (ring or strap, whichever is recording) when a phone call connects,
+/// Pauses the running workout (ring or strap, whichever is recording) when a phone call connects
+/// (incoming once answered, outgoing once picked up), unless "Pause during calls" is off in Settings,
 /// and ASKS when it ends — it never resumes by itself, because the person may still be away from the
 /// activity. Uses `CXCallObserver` only (call STATE, no entitlement, no call directory / reporting),
 /// so it sees calls the system reports through CallKit: cellular, FaceTime, and VoIP apps that
@@ -109,7 +110,8 @@ final class WorkoutCallPauseCoordinator: NSObject, CXCallObserverDelegate {
         let now = onCall
         defer { wasOnCall = now }
         if now && !wasOnCall {
-            if tracker.callConnected(workoutRunning: running, workoutPaused: paused) {
+            if tracker.callConnected(workoutRunning: running, workoutPaused: paused,
+                                     pauseEnabled: WorkoutCallPause.isEnabled()) {
                 ring?.pause()
                 strap.pause()
             }

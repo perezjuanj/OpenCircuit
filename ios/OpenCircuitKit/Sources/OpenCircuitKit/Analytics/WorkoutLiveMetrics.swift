@@ -70,6 +70,16 @@ public enum WorkoutPace {
 /// What a phone call does to a workout: it pauses a running one, and when the call ends it asks —
 /// it never resumes by itself, because the person may still be away from the activity.
 public struct WorkoutCallPause: Equatable, Sendable {
+    /// Settings switch "Pause during calls" (Profile → Workouts). On by default; people who keep
+    /// training through a call turn it off. Covers incoming and outgoing calls alike: a call counts
+    /// once it connects.
+    public static let enabledKey = "workout.pauseOnCall"
+
+    /// The switch's value, ON when it has never been set (`UserDefaults.bool` would say false).
+    public static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: enabledKey) == nil ? true : defaults.bool(forKey: enabledKey)
+    }
+
     /// This call-pause owns the current pause (the workout was running when the call connected).
     public private(set) var pausedForCall = false
     /// The call ended and the person has not answered the "resume?" prompt yet.
@@ -78,9 +88,11 @@ public struct WorkoutCallPause: Equatable, Sendable {
     public init() {}
 
     /// A call connected. True when the workout should be paused now. A workout the person had
-    /// already paused is left alone and never offered a resume prompt.
-    public mutating func callConnected(workoutRunning: Bool, workoutPaused: Bool) -> Bool {
-        guard workoutRunning, !workoutPaused, !pausedForCall else { return false }
+    /// already paused is left alone and never offered a resume prompt. With the setting off
+    /// (`pauseEnabled: false`) a call changes nothing, so no resume prompt follows either.
+    public mutating func callConnected(workoutRunning: Bool, workoutPaused: Bool,
+                                       pauseEnabled: Bool = true) -> Bool {
+        guard pauseEnabled, workoutRunning, !workoutPaused, !pausedForCall else { return false }
         pausedForCall = true
         resumePromptPending = false
         return true
