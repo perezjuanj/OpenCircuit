@@ -53,6 +53,11 @@ enum CatalogSource {
         return unit(en).value ?? key
     }
 
+    /// True when `lang`'s localization of the entry has plural variants.
+    static func isPlural(_ entry: [String: Any], _ lang: String) -> Bool {
+        (localization(entry, lang)?["variations"] as? [String: Any])?["plural"] != nil
+    }
+
     /// Every (catalog, key, form) text of one language; a missing translation has `value == nil`.
     static func texts(_ lang: String) throws -> [Text] {
         var out: [Text] = []
@@ -78,6 +83,11 @@ enum CatalogSource {
                         out.append(Text(catalog: path, key: key, form: "unexpected plural \(extra)", english: key,
                                         value: nil, state: nil))
                     }
+                } else if loc != nil, isPlural(entry, "en") {
+                    // An English plural whose translation is one flat string ("%lld Tage" with no
+                    // variants reads "1 Tage"): every other test would accept its single form (#414 S3).
+                    out.append(Text(catalog: path, key: key, form: "flattened plural", english: key,
+                                    value: nil, state: nil))
                 } else {
                     let u = unit(loc)
                     out.append(Text(catalog: path, key: key, form: "", english: english(entry, key: key, form: ""),

@@ -49,22 +49,22 @@ enum PluralCopy {
     }
     // Headache signals (#183), counts inside a sentence. Before #397 step 2 these were a hand-rolled
     // `n == 1 ? singular : plural` in HeadacheMonitorCopy.
-    static func headaches(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld headaches", comment: "Headache signals: a count inside a sentence"), n)
+    static func headaches(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld headaches", bundle: bundle, comment: "Headache signals: a count inside a sentence"), n)
     }
-    static func mornings(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld mornings", comment: "Headache signals: a count inside a sentence"), n)
+    static func mornings(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld mornings", bundle: bundle, comment: "Headache signals: a count inside a sentence"), n)
     }
-    static func days(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld days", comment: "Headache signals: a count inside a sentence"), n)
+    static func days(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld days", bundle: bundle, comment: "Headache signals: a count inside a sentence"), n)
     }
-    static func morningsWere(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld mornings were", comment: "Headache signals: starts a sentence that continues 'scored while a headache was already under way'"), n)
+    static func morningsWere(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld mornings were", bundle: bundle, comment: "Headache signals: starts a sentence that continues 'scored while a headache was already under way'"), n)
     }
-    static func scoredMorningsAre(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld scored mornings are", comment: "Headache signals: starts a sentence that continues 'still too recent'"), n)
+    static func scoredMorningsAre(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld scored mornings are", bundle: bundle, comment: "Headache signals: starts a sentence that continues 'still too recent'"), n)
     }
-    static func scoresWere(_ n: Int) -> String {
-        CountText.format(NSLocalizedString("%lld scores were", comment: "Headache signals: starts a sentence that continues 'written by a newer version of OpenCircuit'"), n)
+    static func scoresWere(_ n: Int, bundle: Bundle = .main) -> String {
+        CountText.format(NSLocalizedString("%lld scores were", bundle: bundle, comment: "Headache signals: starts a sentence that continues 'written by a newer version of OpenCircuit'"), n)
     }
 }
