@@ -262,6 +262,13 @@ python3 -m venv .venv-live
 > The checked-in `desktop/.venv` is Python 3.9.6 — make your own as above rather than
 > reusing it. (On Windows the activate script is `.venv-live\Scripts\activate`.)
 
+## Credits
+
+**Onboarding.** The redesigned first-run flow (welcome, your wearable, getting started,
+permissions, before you start) and the Zepp sign-in sheet that gets the Helio Strap's key were
+designed by [Afsal (@afsalrahman92)](https://github.com/afsalrahman92), who delivered them as
+SwiftUI. The strap's setup screen opens the same sheet. Thank you, Afsal.
+
 ## Support
 
 OpenCircuit is free and source-available. If it's useful to you, you can support development:
