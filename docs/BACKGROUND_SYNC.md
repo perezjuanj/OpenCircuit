@@ -131,8 +131,9 @@ RingConn's):
 - **The same floor on every other automatic pointer walker (#292, decision 102):** a bare `07 00 00`
   fetch or a live-mode enter can walk the same pointer, and a tester log showed bare `07` writes at
   background wakes through the early morning while the drains were held. So every AUTOMATIC
-  emitter asks `RingSession.holdsAutomaticPointerWalk` (`isInSleepWindow || OvernightQuiet`, the
-  pure rule is `PointerWalkGate`): the idle keepalive sends `0xD0` instead of `0x07`, the queued
+  emitter's whole decision is a pure `PointerWalkGate` function (`isInSleepWindow || OvernightQuiet`
+  plus the link's busy flags), asked through `RingPointerQuiet`, which reads the phone's time zone on
+  every call: the idle keepalive sends `0xD0` instead of `0x07`, the queued
   device-status refresh defers and stays queued, auto-measure doesn't start, the background capture
   skips its quick live read and exits, and the ring's live read on app open doesn't start. A
   Measure tap, manual Sync, a workout or breathing session, the sport-enter fetch and

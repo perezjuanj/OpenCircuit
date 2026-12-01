@@ -287,7 +287,7 @@ final class RingSession: NSObject {
     /// real hours. If the learned wake itself reads late, that's an over-count in sleep STAGING (the
     /// source) to fix there, not to mask here with a fixed clock. See `isInSleepWindow`.
     /// (#280 added a wall-clock floor for automatic DRAINS, `drainClockQuiet`, and #292 extended it to
-    /// every other automatic request that walks the history pointer, `holdsAutomaticPointerWalk`: the
+    /// every other automatic request that walks the history pointer (`pointerQuiet`'s per-emitter decisions): the
     /// learned hours are built from recorded nights, and one mis-staged night poisons them. This
     /// window and `isInSleepWindow` itself remain clock-free; its other readers (skin-temp capture,
     /// the sport-enter fetch) keep their behavior.)
@@ -1313,7 +1313,7 @@ final class RingSession: NSObject {
                     // link warm WITHOUT walking the history pointer. Otherwise 07 00 00 → a fresh
                     // 0x10/0x87 descriptor (steps/temp/battery).
                     if !self.evaluatePeriodicDrain(trigger: nil) {
-                        self.write(PointerWalkGate.keepaliveCommand(held: self.holdsAutomaticPointerWalk(.keepalive)))
+                        self.write(self.pointerQuiet.keepaliveCommand(inSleepWindow: self.isInSleepWindow))
                     }
                 }
                 try? await Task.sleep(for: .seconds(self.keepaliveInterval))
@@ -1471,8 +1471,7 @@ final class RingSession: NSObject {
         // §3) — exactly what we must avoid overnight so the night's backlog survives for one morning
         // sync. Overnight HR/SpO₂ come from the synced sleep epochs anyway, so nothing is lost. The hold
         // is the sleep window OR the clock floor (#292), so it is asked last: only when the link is idle.
-        ready && !monitoring && !livePreparing && syncTask == nil && !workoutHolding && !calibrationCapturing
-            && !holdsAutomaticPointerWalk(.autoMeasure)
+        pointerQuiet.autoMeasureMayStart(link: linkState(syncing: syncTask != nil), inSleepWindow: isInSleepWindow)
     }
 
     /// Next sleep between auto-measure cycles: the base interval while worn, exponentially backed
@@ -1663,7 +1662,7 @@ final class RingSession: NSObject {
         // `confirmed >= w.start` bound rejects a stale latch carried over from a prior night (which
         // would otherwise open the gate mid-recording on a later lie-in → the truncation we fix).
         // The arithmetic is `SleepWindowGate` (kit, unit-tested); every automatic pointer walker adds
-        // the clock floor on top of it (`drainClockQuiet` #280, `holdsAutomaticPointerWalk` #292). A
+        // the clock floor on top of it (`drainClockQuiet` #280, `pointerQuiet`'s per-emitter decisions #292). A
         // change of value is recorded as a `sleep-window:` breadcrumb with the branch that decided it.
         let now = Date()
         let resolution = SleepWindowGate.resolve(
@@ -1688,7 +1687,7 @@ final class RingSession: NSObject {
     /// `nightWindow` on a fresh background session, a learner poisoned by a mis-staged night), and an
     /// automatic drain then walks the ring's one resume pointer past the night. Not inside
     /// `isInSleepWindow` itself: the floor is added by each automatic pointer walker, drains here and
-    /// the rest through `holdsAutomaticPointerWalk` (#292), so `isInSleepWindow`'s other readers keep
+    /// the rest through `pointerQuiet`'s per-emitter decisions (#292), so `isInSleepWindow`'s other readers keep
     /// their behavior.
     private var drainClockQuiet: Bool { pointerQuiet.clockQuiet }
 
@@ -1696,9 +1695,25 @@ final class RingSession: NSObject {
     /// or a live-mode enter, which opens a sync and fetches) must hold now (#292, decision 102a):
     /// `isInSleepWindow || OvernightQuiet`, so a window that reads "awake" mid-sleep can't let one
     /// through. Automatic = not started by a tap on a control whose purpose is that measurement or
-    /// sync. A Measure tap, manual Sync, a workout or breathing session never asks.
+    /// sync. A Measure tap, manual Sync, a workout or breathing session never asks. The five 102a sites
+    /// each ask their own whole decision on `pointerQuiet` (busy flags included, 102i-3); this is the
+    /// plain yes/no for a caller that needs only that.
     func holdsAutomaticPointerWalk(_ emitter: PointerWalkGate.Emitter) -> Bool {
         pointerQuiet.holds(emitter, inSleepWindow: isInSleepWindow)
+    }
+
+    /// The link's state for `PointerWalkGate`'s per-emitter decisions. `syncing` is the flag the
+    /// caller has always used (the published `syncing`, or `syncTask != nil`).
+    private func linkState(syncing: Bool) -> PointerWalkGate.LinkState {
+        PointerWalkGate.LinkState(ready: ready, syncing: syncing, monitoring: monitoring, livePreparing: livePreparing,
+                                  workoutHolding: workoutHolding, calibrationCapturing: calibrationCapturing)
+    }
+
+    /// `RingScanner.captureForBackground`'s step once its drain was kicked (#292): keep waiting, exit
+    /// (short window, or held by the window or the floor), or start the quick live read.
+    func backgroundStepAfterDrain(allowLivePoll: Bool, startedLiveRead: Bool) -> PointerWalkGate.BackgroundStep {
+        pointerQuiet.backgroundStep(syncing: syncing, allowLivePoll: allowLivePoll, startedLiveRead: startedLiveRead,
+                                    inSleepWindow: isInSleepWindow)
     }
 
     /// Persist decoded samples to the local store (the vitals dashboard reads from it, so
@@ -3545,7 +3560,8 @@ final class RingSession: NSObject {
     /// Switch live measurement between HR (`06 01 00`) and SpO2 (`06 02 00`). The ring
     /// measures one at a time; the other metric keeps its last value. No-op until the
     /// next start if not currently monitoring.
-    func setLiveMode(_ mode: LiveMode, clearStaleValue: Bool = false) {
+    /// Private (102i-2): it writes `Command.fetch`, so it is reached only through `startMonitoring`.
+    private func setLiveMode(_ mode: LiveMode, clearStaleValue: Bool = false) {
         guard liveMode != mode else { return }
         liveMode = mode
         liveHRTrend.removeAll()   // restarting the HR window
@@ -4979,15 +4995,18 @@ final class RingSession: NSObject {
     /// queued so the next idle transition can retry.
     private func maybeRequestDeviceStatusRefresh(reason: String) {
         guard pendingDeviceStatusRefresh, postSyncStatusTask == nil else { return }
-        guard ready else { return }
-        // Held by the sleep window or the overnight clock floor (#292): the request stays queued for
-        // the next idle transition after the hold ends.
-        guard !holdsAutomaticPointerWalk(.deviceStatusRefresh) else {
-            ringLog.notice("status: defer device snapshot (\(reason, privacy: .public)) — overnight quiet, would walk the history pointer (0x07)")
+        // Not ready / busy / held by the sleep window or the overnight clock floor (#292): the request
+        // stays queued for the next idle transition. Busy is answered before the gate is asked.
+        switch pointerQuiet.statusRefresh(link: linkState(syncing: syncing), inSleepWindow: isInSleepWindow) {
+        case .request:
+            break
+        case .waitNotReady:
             return
-        }
-        guard !syncing, !monitoring, !livePreparing, !workoutHolding, !calibrationCapturing else {
+        case .deferBusy:
             ringLog.notice("status: defer device snapshot (\(reason, privacy: .public)) — busy (sync=\(self.syncing), monitor=\(self.monitoring), preparing=\(self.livePreparing), workout=\(self.workoutHolding), calibration=\(self.calibrationCapturing))")
+            return
+        case .deferHeld:
+            ringLog.notice("status: defer device snapshot (\(reason, privacy: .public)) — overnight quiet, would walk the history pointer (0x07)")
             return
         }
         pendingDeviceStatusRefresh = false

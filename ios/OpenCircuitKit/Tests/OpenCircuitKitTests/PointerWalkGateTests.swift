@@ -51,6 +51,89 @@ final class PointerWalkGateTests: XCTestCase {
         XCTAssertEqual(PointerWalkGate.keepaliveCommand(held: false), [0x07, 0x00, 0x00])
     }
 
+    // MARK: - Each emitter's whole decision (102i-3)
+
+    private let idle = PointerWalkGate.LinkState(ready: true, syncing: false, monitoring: false, livePreparing: false,
+                                                 workoutHolding: false, calibrationCapturing: false)
+
+    /// Every busy flag on its own, each a link some other owner holds.
+    private var busyLinks: [PointerWalkGate.LinkState] {
+        var out: [PointerWalkGate.LinkState] = []
+        for keyPath in [\PointerWalkGate.LinkState.syncing, \.monitoring, \.livePreparing, \.workoutHolding,
+                        \.calibrationCapturing] {
+            var l = idle
+            l[keyPath: keyPath] = true
+            out.append(l)
+        }
+        return out
+    }
+
+    func testTheKeepaliveDecisionAsksTheWindowAndTheFloor() {
+        XCTAssertEqual(PointerWalkGate.keepaliveCommand(inSleepWindow: false, clockQuiet: true), Command.statusQuery,
+                       "the floor holds what the window lets through")
+        XCTAssertEqual(PointerWalkGate.keepaliveCommand(inSleepWindow: true, clockQuiet: false), Command.statusQuery)
+        XCTAssertEqual(PointerWalkGate.keepaliveCommand(inSleepWindow: true, clockQuiet: true), Command.statusQuery)
+        XCTAssertEqual(PointerWalkGate.keepaliveCommand(inSleepWindow: false, clockQuiet: false), Command.fetch)
+    }
+
+    func testTheStatusRefreshDecision() {
+        XCTAssertEqual(PointerWalkGate.statusRefresh(link: idle, inSleepWindow: false, clockQuiet: false), .request)
+        XCTAssertEqual(PointerWalkGate.statusRefresh(link: idle, inSleepWindow: false, clockQuiet: true), .deferHeld)
+        XCTAssertEqual(PointerWalkGate.statusRefresh(link: idle, inSleepWindow: true, clockQuiet: false), .deferHeld)
+        for link in busyLinks {
+            for (w, c) in [(false, false), (false, true), (true, false)] {
+                XCTAssertEqual(PointerWalkGate.statusRefresh(link: link, inSleepWindow: w, clockQuiet: c), .deferBusy,
+                               "\(link): busy is answered before the gate")
+            }
+        }
+        var down = idle
+        down.ready = false
+        XCTAssertEqual(PointerWalkGate.statusRefresh(link: down, inSleepWindow: false, clockQuiet: false), .waitNotReady)
+        XCTAssertTrue(PointerWalkGate.StatusRefreshAction.deferHeld.askedGate)
+        XCTAssertTrue(PointerWalkGate.StatusRefreshAction.request.askedGate)
+        XCTAssertFalse(PointerWalkGate.StatusRefreshAction.deferBusy.askedGate)
+        XCTAssertFalse(PointerWalkGate.StatusRefreshAction.waitNotReady.askedGate)
+    }
+
+    func testTheAutoMeasureDecision() {
+        XCTAssertTrue(PointerWalkGate.autoMeasureMayStart(link: idle, inSleepWindow: false, clockQuiet: false))
+        XCTAssertFalse(PointerWalkGate.autoMeasureMayStart(link: idle, inSleepWindow: false, clockQuiet: true))
+        XCTAssertFalse(PointerWalkGate.autoMeasureMayStart(link: idle, inSleepWindow: true, clockQuiet: false))
+        for link in busyLinks {
+            XCTAssertFalse(PointerWalkGate.autoMeasureMayStart(link: link, inSleepWindow: false, clockQuiet: false), "\(link)")
+        }
+        var down = idle
+        down.ready = false
+        XCTAssertFalse(PointerWalkGate.autoMeasureMayStart(link: down, inSleepWindow: false, clockQuiet: false))
+    }
+
+    func testTheBackgroundStepDecision() {
+        func step(syncing: Bool = false, allowLivePoll: Bool = true, started: Bool = false,
+                  window: Bool = false, clock: Bool = false) -> PointerWalkGate.BackgroundStep {
+            PointerWalkGate.backgroundStep(syncing: syncing, allowLivePoll: allowLivePoll, startedLiveRead: started,
+                                           inSleepWindow: window, clockQuiet: clock)
+        }
+        XCTAssertEqual(step(), .startLiveRead)
+        XCTAssertEqual(step(clock: true), .exitQuiet, "the floor holds what the window lets through")
+        XCTAssertEqual(step(window: true), .exitQuiet)
+        XCTAssertEqual(step(syncing: true), .wait, "the drain is still running")
+        XCTAssertEqual(step(syncing: true, clock: true), .wait)
+        XCTAssertEqual(step(allowLivePoll: false), .exitDrained, "a short window never polls")
+        XCTAssertEqual(step(allowLivePoll: false, clock: true), .exitDrained)
+        XCTAssertEqual(step(started: true), .wait, "the live read already runs")
+        XCTAssertEqual(step(started: true, clock: true), .wait)
+        XCTAssertTrue(PointerWalkGate.BackgroundStep.exitQuiet.askedGate)
+        XCTAssertTrue(PointerWalkGate.BackgroundStep.startLiveRead.askedGate)
+        XCTAssertFalse(PointerWalkGate.BackgroundStep.wait.askedGate)
+        XCTAssertFalse(PointerWalkGate.BackgroundStep.exitDrained.askedGate)
+    }
+
+    func testTheOpenLiveReadDecision() {
+        XCTAssertFalse(PointerWalkGate.openLiveReadHeld(inSleepWindow: false, clockQuiet: false))
+        XCTAssertTrue(PointerWalkGate.openLiveReadHeld(inSleepWindow: false, clockQuiet: true))
+        XCTAssertTrue(PointerWalkGate.openLiveReadHeld(inSleepWindow: true, clockQuiet: false))
+    }
+
     // MARK: - Clock boundaries with the window reading awake
 
     func testEveningBeforeNineIsLeftToTheWindow() {

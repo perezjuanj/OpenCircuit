@@ -5,7 +5,7 @@ import OpenCircuitKit
 
 // #292, decision 102: every AUTOMATIC ring request that can walk the history pointer answers to the
 // sleep window OR the overnight clock floor. A `RingSession` needs a real `CBPeripheral`, so these
-// drive `RingPointerQuiet` (the one call each emitter makes, `holdsAutomaticPointerWalk`) with a
+// drive `RingPointerQuiet` (each emitter's site is one call into its decision there) with a
 // steered clock, and the tripwire below pins that each emitter makes it. Every fixture is synthetic:
 // rounded clock times on past October days, invented windows and walks.
 
@@ -68,7 +68,7 @@ final class RingPointerQuietTests: XCTestCase {
 
     /// The keepalive's write, as `RingSession.startKeepalive` makes it.
     private func keepaliveWrite(inSleepWindow: Bool) -> [UInt8] {
-        PointerWalkGate.keepaliveCommand(held: quiet.holds(.keepalive, inSleepWindow: inSleepWindow))
+        quiet.keepaliveCommand(inSleepWindow: inSleepWindow)
     }
 
     // MARK: - 03:00, the window reads awake
@@ -109,6 +109,137 @@ final class RingPointerQuietTests: XCTestCase {
         for emitter in PointerWalkGate.Emitter.allCases {
             XCTAssertTrue(quiet.holds(emitter, inSleepWindow: true))
         }
+    }
+
+    // MARK: - Each emitter's decision, as its site asks it (102i-3)
+
+    private let idle = PointerWalkGate.LinkState(ready: true, syncing: false, monitoring: false, livePreparing: false,
+                                                 workoutHolding: false, calibrationCapturing: false)
+
+    private func busy(_ keyPath: WritableKeyPath<PointerWalkGate.LinkState, Bool>) -> PointerWalkGate.LinkState {
+        var l = idle
+        l[keyPath: keyPath] = true
+        return l
+    }
+
+    private let busyFlags: [WritableKeyPath<PointerWalkGate.LinkState, Bool>] =
+        [\.syncing, \.monitoring, \.livePreparing, \.workoutHolding, \.calibrationCapturing]
+
+    /// The background loop's step once the drain was kicked and finished, on a long (processing) window.
+    private func backgroundStep(inSleepWindow: Bool, syncing: Bool = false, allowLivePoll: Bool = true,
+                                started: Bool = false) -> PointerWalkGate.BackgroundStep {
+        quiet.backgroundStep(syncing: syncing, allowLivePoll: allowLivePoll, startedLiveRead: started,
+                             inSleepWindow: inSleepWindow)
+    }
+
+    func testAtThreeEachSiteDecisionHoldsWhileTheWindowReadsAwake() {
+        let inWindow = poisonedWindowReadsAwake(at: clock.now)
+        XCTAssertFalse(inWindow, "precondition")
+        XCTAssertEqual(quiet.keepaliveCommand(inSleepWindow: inWindow), Command.statusQuery)
+        XCTAssertEqual(quiet.statusRefresh(link: idle, inSleepWindow: inWindow), .deferHeld, "no 07 00 00, request stays queued")
+        XCTAssertFalse(quiet.autoMeasureMayStart(link: idle, inSleepWindow: inWindow), "no live enter")
+        XCTAssertEqual(backgroundStep(inSleepWindow: inWindow), .exitQuiet, "no live read; the in-window exit fires")
+        XCTAssertTrue(quiet.openLiveReadHeld(inSleepWindow: inWindow), "no live read on app open")
+    }
+
+    func testAtNoonEachSiteDecisionIsAsOnMaster() {
+        clock.now = at("10-07 12:00")
+        XCTAssertEqual(quiet.keepaliveCommand(inSleepWindow: false), Command.fetch)
+        XCTAssertEqual(quiet.statusRefresh(link: idle, inSleepWindow: false), .request)
+        XCTAssertTrue(quiet.autoMeasureMayStart(link: idle, inSleepWindow: false))
+        XCTAssertEqual(backgroundStep(inSleepWindow: false), .startLiveRead)
+        XCTAssertFalse(quiet.openLiveReadHeld(inSleepWindow: false))
+        // And the window still holds by day, as on master.
+        XCTAssertEqual(quiet.keepaliveCommand(inSleepWindow: true), Command.statusQuery)
+        XCTAssertEqual(quiet.statusRefresh(link: idle, inSleepWindow: true), .deferHeld)
+        XCTAssertFalse(quiet.autoMeasureMayStart(link: idle, inSleepWindow: true))
+        XCTAssertEqual(backgroundStep(inSleepWindow: true), .exitQuiet)
+        XCTAssertTrue(quiet.openLiveReadHeld(inSleepWindow: true))
+    }
+
+    func testABusyLinkIsAnsweredBeforeTheGateAndNeverCountedAsHeld() {
+        for flag in busyFlags {
+            for now in ["10-07 03:00", "10-07 12:00"] {
+                clock.now = at(now)
+                XCTAssertEqual(quiet.statusRefresh(link: busy(flag), inSleepWindow: false), .deferBusy, "\(flag) \(now)")
+                XCTAssertFalse(quiet.autoMeasureMayStart(link: busy(flag), inSleepWindow: false), "\(flag) \(now)")
+            }
+        }
+        var down = idle
+        down.ready = false
+        XCTAssertEqual(quiet.statusRefresh(link: down, inSleepWindow: false), .waitNotReady)
+        XCTAssertFalse(quiet.autoMeasureMayStart(link: down, inSleepWindow: false))
+        clock.now = at("10-07 03:00")
+        XCTAssertEqual(backgroundStep(inSleepWindow: false, syncing: true), .wait, "the drain is still running")
+        XCTAssertEqual(backgroundStep(inSleepWindow: false, allowLivePoll: false), .exitDrained)
+        XCTAssertEqual(backgroundStep(inSleepWindow: false, started: true), .wait)
+        XCTAssertEqual(quiet.heldCount(.deviceStatusRefresh), 0, "a busy refresh never counts as held by the floor")
+        XCTAssertEqual(quiet.heldCount(.autoMeasure), 0)
+        XCTAssertEqual(quiet.heldCount(.backgroundLiveRead), 0)
+        XCTAssertTrue(lines(RingPointerQuiet.pointerQuietSource).isEmpty)
+    }
+
+    func testAHeldSiteDecisionRecordsItsBreadcrumb() {
+        _ = quiet.statusRefresh(link: idle, inSleepWindow: false)
+        _ = quiet.autoMeasureMayStart(link: idle, inSleepWindow: false)
+        _ = backgroundStep(inSleepWindow: false)
+        _ = quiet.openLiveReadHeld(inSleepWindow: false)
+        _ = quiet.keepaliveCommand(inSleepWindow: false)
+        XCTAssertEqual(Set(lines(RingPointerQuiet.pointerQuietSource)), Set(PointerWalkGate.Emitter.allCases.map {
+            "hold \($0.rawValue) floor=overnight"
+        }))
+    }
+
+    func testTheLieInReleasesEachSiteDecisionAfterAWalk() {
+        clock.now = at("10-07 07:30")
+        XCTAssertEqual(quiet.statusRefresh(link: idle, inSleepWindow: false), .deferHeld)
+        XCTAssertFalse(quiet.autoMeasureMayStart(link: idle, inSleepWindow: false))
+        clock.now = at("10-07 07:20")
+        XCTAssertTrue(quiet.noteLieInWalk(stepDelta: 40, isRealIncrement: true, threshold: 20))
+        clock.now = at("10-07 07:30")
+        XCTAssertEqual(quiet.keepaliveCommand(inSleepWindow: false), Command.fetch)
+        XCTAssertEqual(quiet.statusRefresh(link: idle, inSleepWindow: false), .request)
+        XCTAssertTrue(quiet.autoMeasureMayStart(link: idle, inSleepWindow: false))
+        XCTAssertEqual(backgroundStep(inSleepWindow: false), .startLiveRead)
+        XCTAssertFalse(quiet.openLiveReadHeld(inSleepWindow: false))
+    }
+
+    // MARK: - The floor follows the phone's time zone (102i-1)
+
+    func testAZoneChangeOnALiveSessionMovesTheFloorWithIt() {
+        // 20:00 UTC: the floor is open in UTC, and it is 22:00 in a UTC+2 zone (inside 21:00-07:00).
+        final class Zone { var tz = TimeZone(identifier: "UTC")! }
+        let zone = Zone()
+        let clock = clock!
+        clock.now = at("10-06 20:00")
+        let session = RingPointerQuiet(defaults: defaults, calendarProvider: {
+            var c = Calendar(identifier: .gregorian)
+            c.timeZone = zone.tz
+            return c
+        }, now: { clock.now })
+        XCTAssertFalse(session.clockQuiet, "built in UTC: 20:00, the floor is open")
+        XCTAssertEqual(session.keepaliveCommand(inSleepWindow: false), Command.fetch)
+
+        zone.tz = TimeZone(secondsFromGMT: 2 * 3600)!
+        XCTAssertTrue(session.clockQuiet, "the drain floor reads 22:00 in the new zone")
+        XCTAssertFalse(HistoryDrainCadence.shouldDrain(.automatic, inSleepWindow: false, clockQuiet: session.clockQuiet, isDue: true))
+        XCTAssertEqual(session.keepaliveCommand(inSleepWindow: false), Command.statusQuery, "and so does a 102a emitter")
+        XCTAssertFalse(session.autoMeasureMayStart(link: idle, inSleepWindow: false))
+    }
+
+    func testTheProductionDefaultReadsTheCurrentZoneOnEveryCall() {
+        let saved = NSTimeZone.default
+        defer { NSTimeZone.default = saved }
+        NSTimeZone.default = TimeZone(identifier: "UTC")!
+        let clock = clock!
+        clock.now = at("10-06 20:00")
+        let session = RingPointerQuiet(defaults: defaults, now: { clock.now })   // no calendar: production
+        XCTAssertFalse(session.clockQuiet)
+        XCTAssertFalse(session.holds(.deviceStatusRefresh, inSleepWindow: false))
+
+        NSTimeZone.default = TimeZone(secondsFromGMT: 2 * 3600)!
+        XCTAssertTrue(session.clockQuiet, "the same session, after the zone change: 22:00")
+        XCTAssertTrue(session.holds(.deviceStatusRefresh, inSleepWindow: false))
     }
 
     // MARK: - The lie-in
@@ -260,7 +391,7 @@ private final class HeldDriver: AutoLiveHeartRateDriver {
     init(quiet: RingPointerQuiet) { self.quiet = quiet }
 
     /// What `RingAutoLiveDriver` asks.
-    func automaticStartHeld() -> Bool { quiet.holds(.openLiveRead, inSleepWindow: inSleepWindow) }
+    func automaticStartHeld() -> Bool { quiet.openLiveReadHeld(inSleepWindow: inSleepWindow) }
     func startMeasure() { starts += 1; streamStarts += 1; owner = .measure }
     func stopMeasure() { owner = .none }
 }
@@ -317,7 +448,8 @@ final class RingOpenLiveReadQuietTests: XCTestCase {
         let source = PointerWalkTripwire.stripComments(
             try String(contentsOf: PointerWalkTripwire.appRoot.appendingPathComponent("Wearable/AutoLiveHeartRateOnOpen.swift"),
                        encoding: .utf8))
-        XCTAssertTrue(source.contains("func automaticStartHeld() -> Bool { session.holdsAutomaticPointerWalk(.openLiveRead) }"))
+        XCTAssertTrue(source.contains(
+            "func automaticStartHeld() -> Bool { session.pointerQuiet.openLiveReadHeld(inSleepWindow: session.isInSleepWindow) }"))
         let evaluate = try XCTUnwrap(PointerWalkTripwire.body(of: "evaluate", in: source))
         XCTAssertTrue(evaluate.contains("guard !driver.automaticStartHeld() else { return }"))
     }
@@ -331,7 +463,7 @@ final class RingOpenLiveReadQuietTests: XCTestCase {
 /// classified here. Full-line `//` comments are stripped first; the match is the call text.
 enum PointerWalkTripwire {
     enum Kind: String {
-        /// Automatic: held by `holdsAutomaticPointerWalk` (102a).
+        /// Automatic: held by the window or the floor through `RingPointerQuiet` (102a).
         case automaticGated = "automatic (gated)"
         /// Started by a tap on a control whose purpose is that measurement, or by a workout or
         /// breathing session the person started (102b).
@@ -352,11 +484,19 @@ enum PointerWalkTripwire {
         let call: String
     }
 
-    static let calls = ["Command.fetch", "keepaliveCommand(", "startMonitoring(", "startLiveMonitoring("]
+    /// `setLiveMode(` and `probeActivityChannels(` are here because each writes `Command.fetch` from a
+    /// function another file could reach (102i-2): `setLiveMode` is now private, the probe is a Debug tool.
+    static let calls = ["Command.fetch", "keepaliveCommand(", "startMonitoring(", "startLiveMonitoring(",
+                        "setLiveMode(", "probeActivityChannels("]
 
     /// file + enclosing function + call → (count, kind).
     static let classified: [Site: (Int, Kind)] = [
         Site(file: "BLE/RingSession.swift", function: "probeActivityChannels", call: "Command.fetch"): (1, .debugOnly),
+        Site(file: "BLE/RingSession.swift", function: "probeActivityChannels", call: "probeActivityChannels("): (1, .declaration),
+        Site(file: "Observability/RingDebugToolsSection.swift", function: "activityProbeRow", call: "probeActivityChannels("): (1, .debugOnly),
+        Site(file: "BLE/RingSession.swift", function: "setLiveMode", call: "setLiveMode("): (1, .declaration),
+        Site(file: "BLE/RingSession.swift", function: "startMonitoring", call: "setLiveMode("): (1, .liveEnter),
+        Site(file: "BLE/RingPointerQuiet.swift", function: "keepaliveCommand", call: "keepaliveCommand("): (2, .automaticGated),
         Site(file: "BLE/RingSession.swift", function: "startLiveMonitoring", call: "Command.fetch"): (2, .liveEnter),
         Site(file: "BLE/RingSession.swift", function: "startLiveMonitoring", call: "startLiveMonitoring("): (1, .declaration),
         Site(file: "BLE/RingSession.swift", function: "startKeepalive", call: "keepaliveCommand("): (1, .automaticGated),
@@ -381,21 +521,77 @@ enum PointerWalkTripwire {
         Site(file: "Dashboard/VitalMeasureCard.swift", function: "measureButton", call: "startMonitoring("): (1, .userInitiated),
     ]
 
-    /// For each automatic site: the file, the function, and the gate text that function must hold.
-    /// (`RingAutoLiveDriver.automaticStartHeld` shares its name with the protocol requirement, so
-    /// `RingOpenLiveReadQuietTests` pins it by its whole line instead.)
-    static let gates: [(file: String, function: String, gate: String)] = [
-        ("BLE/RingSession.swift", "startKeepalive",
-         "PointerWalkGate.keepaliveCommand(held: self.holdsAutomaticPointerWalk(.keepalive))"),
-        ("BLE/RingSession.swift", "maybeRequestDeviceStatusRefresh", "guard !holdsAutomaticPointerWalk(.deviceStatusRefresh) else"),
-        ("BLE/RingSession.swift", "idleForAutoMeasure", "&& !holdsAutomaticPointerWalk(.autoMeasure)"),
-        ("BLE/RingSession.swift", "autoMeasureOnce", "guard idleForAutoMeasure else"),
-        ("BLE/RingSession.swift", "startAutoMeasure", "self.idleForAutoMeasure"),
-        ("BLE/RingScanner.swift", "captureForBackground", "if session.holdsAutomaticPointerWalk(.backgroundLiveRead) { break }"),
-        ("Wearable/AutoLiveHeartRateOnOpen.swift", "evaluate", "guard !driver.automaticStartHeld() else { return }"),
-        ("BLE/RingSession.swift", "holdsAutomaticPointerWalk", "pointerQuiet.holds(emitter, inSleepWindow: isInSleepWindow)"),
-        ("BLE/RingSession.swift", "holdsAutomaticAsk", "session.holdsAutomaticPointerWalk(.keepalive)"),
+    /// For each automatic site: the file, the function, and the code lines (trimmed, consecutive, blank and
+    /// comment lines skipped) that function must hold, exactly. Each site is reduced to one call into a
+    /// tested decision (`RingPointerQuiet` → `PointerWalkGate`), so an exact line also rejects a bypass
+    /// appended to it. (`RingAutoLiveDriver.automaticStartHeld` shares its name with the protocol
+    /// requirement, so `RingOpenLiveReadQuietTests` pins it by its whole line instead.)
+    static let gates: [(file: String, function: String, lines: [String])] = [
+        ("BLE/RingSession.swift", "startKeepalive", [
+            "if !self.evaluatePeriodicDrain(trigger: nil) {",
+            "self.write(self.pointerQuiet.keepaliveCommand(inSleepWindow: self.isInSleepWindow))",
+            "}",
+        ]),
+        ("BLE/RingSession.swift", "maybeRequestDeviceStatusRefresh", [
+            "switch pointerQuiet.statusRefresh(link: linkState(syncing: syncing), inSleepWindow: isInSleepWindow) {",
+            "case .request:",
+            "break",
+            "case .waitNotReady:",
+            "return",
+            "case .deferBusy:",
+        ]),
+        ("BLE/RingSession.swift", "idleForAutoMeasure", [
+            "private var idleForAutoMeasure: Bool {",
+            "pointerQuiet.autoMeasureMayStart(link: linkState(syncing: syncTask != nil), inSleepWindow: isInSleepWindow)",
+            "}",
+        ]),
+        ("BLE/RingSession.swift", "autoMeasureOnce", ["guard idleForAutoMeasure else { return nil }"]),
+        ("BLE/RingSession.swift", "startAutoMeasure", ["if Self.autoMeasureEnabled, self.idleForAutoMeasure, !self.skipAutoMeasureProbe {"]),
+        ("BLE/RingSession.swift", "linkState", [
+            "PointerWalkGate.LinkState(ready: ready, syncing: syncing, monitoring: monitoring, livePreparing: livePreparing,",
+            "workoutHolding: workoutHolding, calibrationCapturing: calibrationCapturing)",
+            "}",
+        ]),
+        ("BLE/RingSession.swift", "backgroundStepAfterDrain", [
+            "pointerQuiet.backgroundStep(syncing: syncing, allowLivePoll: allowLivePoll, startedLiveRead: startedLiveRead,",
+            "inSleepWindow: isInSleepWindow)",
+            "}",
+        ]),
+        ("BLE/RingScanner.swift", "captureForBackground", [
+            "switch session.backgroundStepAfterDrain(allowLivePoll: allowLivePoll, startedLiveRead: startedLiveRead) {",
+            "case .wait:",
+            "break",
+            "case .exitDrained:",
+            "break poll",
+            "case .exitQuiet:",
+            "break poll",
+            "case .startLiveRead:",
+            "session.startMonitoring(mode: .hr, userInitiated: false, quickLiveRead: true)",
+            "startedLiveRead = true",
+            "}",
+        ]),
+        ("Wearable/AutoLiveHeartRateOnOpen.swift", "evaluate", ["guard !driver.automaticStartHeld() else { return }"]),
+        ("BLE/RingSession.swift", "holdsAutomaticPointerWalk", [
+            "pointerQuiet.holds(emitter, inSleepWindow: isInSleepWindow)",
+            "}",
+        ]),
+        // Decision 103c: `SleepBacklogDriver` asks this before every automatic backlog ask.
+        ("BLE/RingSession.swift", "holdsAutomaticAsk", [
+            "func holdsAutomaticAsk() -> Bool { session.holdsAutomaticPointerWalk(.keepalive) }",
+        ]),
     ]
+
+    /// The function's code lines: trimmed, without blank (or stripped-comment) lines.
+    static func codeLines(_ body: String) -> [String] {
+        body.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    /// Whether `lines` appear consecutively in `body`'s code lines.
+    static func holdsSequence(_ lines: [String], in body: String) -> Bool {
+        let code = codeLines(body)
+        guard code.count >= lines.count else { return false }
+        return (0...(code.count - lines.count)).contains { Array(code[$0..<($0 + lines.count)]) == lines }
+    }
 
     /// `ios/OpenCircuit`.
     static var appRoot: URL {
@@ -508,7 +704,7 @@ final class PointerWalkTripwireTests: XCTestCase {
         for (site, count) in found {
             guard let (expected, kind) = PointerWalkTripwire.classified[site] else {
                 XCTFail("unclassified pointer walker: \(site.file) \(site.function) `\(site.call)` ×\(count). Classify it in"
-                        + " PointerWalkTripwire (decision 102a): automatic ones must hold on holdsAutomaticPointerWalk.")
+                        + " PointerWalkTripwire (decision 102a): automatic ones must ask RingPointerQuiet's decision.")
                 continue
             }
             XCTAssertEqual(count, expected, "\(site.file) \(site.function) `\(site.call)` (\(kind.rawValue))")
@@ -519,12 +715,42 @@ final class PointerWalkTripwireTests: XCTestCase {
     }
 
     func testEveryAutomaticSiteAsksTheGate() throws {
-        for (file, function, gate) in PointerWalkTripwire.gates {
+        for (file, function, lines) in PointerWalkTripwire.gates {
             let source = PointerWalkTripwire.stripComments(
                 try String(contentsOf: PointerWalkTripwire.appRoot.appendingPathComponent(file), encoding: .utf8))
             let body = try XCTUnwrap(PointerWalkTripwire.body(of: function, in: source), "\(file) \(function)")
-            XCTAssertTrue(body.contains(gate), "\(file) \(function) must hold on `\(gate)`")
+            XCTAssertTrue(PointerWalkTripwire.holdsSequence(lines, in: body),
+                          "\(file) \(function) must hold, exactly: \(lines.joined(separator: " / "))")
         }
+    }
+
+    /// 102i-2: a function in `RingSession` that writes `Command.fetch` is either `private` (so only
+    /// classified code in that file can call it) or its own call text is scanned (so every caller, in
+    /// any file, is classified).
+    func testEveryFetchWriterIsPrivateOrHasItsCallersScanned() throws {
+        let file = "BLE/RingSession.swift"
+        let source = PointerWalkTripwire.stripComments(
+            try String(contentsOf: PointerWalkTripwire.appRoot.appendingPathComponent(file), encoding: .utf8))
+        let lines = source.components(separatedBy: "\n")
+        let writers = Set(PointerWalkTripwire.classified.keys.filter { $0.file == file && $0.call == "Command.fetch" }.map(\.function))
+        XCTAssertFalse(writers.isEmpty)
+        for name in writers {
+            let decl = try XCTUnwrap(lines.first { PointerWalkTripwire.declaredName($0) == name }, name)
+            let isPrivate = decl.contains("private func") || decl.contains("fileprivate func")
+            XCTAssertTrue(isPrivate || PointerWalkTripwire.calls.contains(name + "("),
+                          "\(name) writes Command.fetch and is reachable from other files: make it private or scan `\(name)(`")
+        }
+    }
+
+    func testTheExactLinePinRejectsABypassAppendedToIt() {
+        let body = """
+        private var idleForAutoMeasure: Bool {
+            pointerQuiet.autoMeasureMayStart(link: linkState(syncing: syncTask != nil), inSleepWindow: isInSleepWindow)
+                || (ready && !monitoring && syncTask == nil && !isInSleepWindow)
+        }
+        """
+        let pin = PointerWalkTripwire.gates.first { $0.function == "idleForAutoMeasure" }!.lines
+        XCTAssertFalse(PointerWalkTripwire.holdsSequence(pin, in: body))
     }
 
     /// A Measure tap, a workout, breathing, a drain or a probe never asks the floor (102b): a Measure

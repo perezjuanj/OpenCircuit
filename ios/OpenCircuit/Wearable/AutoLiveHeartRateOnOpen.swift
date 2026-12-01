@@ -149,7 +149,7 @@ struct RingAutoLiveDriver: AutoLiveHeartRateDriver {
 
     /// The start is automatic even though it passes `userInitiated: true` (decision 102a): the sleep
     /// window or the overnight clock floor holds it. A Measure tap goes straight to `startMonitoring`.
-    func automaticStartHeld() -> Bool { session.holdsAutomaticPointerWalk(.openLiveRead) }
+    func automaticStartHeld() -> Bool { session.pointerQuiet.openLiveReadHeld(inSleepWindow: session.isInSleepWindow) }
 
     func startMeasure() { session.startMonitoring(mode: .hr, userInitiated: true, quickLiveRead: true) }
     func stopMeasure() { session.stopLiveMonitoring() }
