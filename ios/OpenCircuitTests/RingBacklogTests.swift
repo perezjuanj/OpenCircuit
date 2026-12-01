@@ -14,13 +14,14 @@ private func at(_ s: String) -> Date {
     return f.date(from: "2026-\(s)")!
 }
 
-private func record(at date: Date) -> BulkRecord {
+private func epochRecord(at date: Date) -> BulkRecord {
     let c = UInt32(Int(date.timeIntervalSince1970) - Command.syncEpoch)
     var raw = [UInt8](repeating: 0, count: BulkRecord.length)
     raw[0] = UInt8(c >> 24); raw[1] = UInt8((c >> 16) & 0xff); raw[2] = UInt8((c >> 8) & 0xff); raw[3] = UInt8(c & 0xff)
     return BulkRecord(raw)!
 }
 
+@MainActor
 final class RingBacklogTests: XCTestCase {
     private let suite = "RingBacklogTests"
     private var defaults: UserDefaults!
@@ -83,7 +84,7 @@ final class RingBacklogTests: XCTestCase {
     }
 
     func testTheOrphanBreadcrumbNamesTheBankedRange() {
-        let detail = RingSession.orphanBreadcrumb(banked: [record(at: at("10-14 02:10")), record(at: at("10-14 02:12"))],
+        let detail = RingSession.orphanBreadcrumb(banked: [epochRecord(at: at("10-14 02:10")), epochRecord(at: at("10-14 02:12"))],
                                                   pages: 1, syncing: false, monitoring: false, timeZone: utc)
         XCTAssertEqual(detail, "banked=2 pages=1 syncing=false monitoring=false first=02:10 last=02:12 jump=-")
     }
@@ -94,7 +95,7 @@ final class RingBacklogTests: XCTestCase {
         RingBacklogBreadcrumbs.record("clear lag=12m reason=caught-up", into: observability, at: at("10-14 07:00"))
         observability.recordMetricEvent(
             source: "history-orphan",
-            detail: RingSession.orphanBreadcrumb(banked: [record(at: at("10-14 02:10"))], pages: 1, syncing: false,
+            detail: RingSession.orphanBreadcrumb(banked: [epochRecord(at: at("10-14 02:10"))], pages: 1, syncing: false,
                                                  monitoring: false, timeZone: utc),
             at: at("10-14 06:30"))
         let records = observability.metricRecords()
@@ -160,6 +161,19 @@ final class RingBacklogTests: XCTestCase {
         let bank = try XCTUnwrap(Self.body("bankUnattributedRecords", in: "BLE/RingSession.swift"))
         XCTAssertTrue(bank.contains("if backlogPulling { backlogPullBanked += banked }"))
         XCTAssertTrue(bank.contains("if restage, !syncing, !backlogPulling { restageFromArchive() }"))
+        let drain = try XCTUnwrap(Self.body("performHistoryDrain", in: "BLE/RingSession.swift"))
+        let on = try XCTUnwrap(drain.range(of: "backlogPulling = true"))
+        let pull = try XCTUnwrap(drain.range(of: "await backlog.pullBeforeOpen()"))
+        let off = try XCTUnwrap(drain.range(of: "backlogPulling = false"))
+        let bankAll = try XCTUnwrap(drain.range(of: "bankUnattributedRecords(restage: false)"))
+        XCTAssertLessThan(on.lowerBound, pull.lowerBound, "flagged for the whole pull, not per ask")
+        XCTAssertLessThan(pull.lowerBound, off.lowerBound)
+        XCTAssertLessThan(off.lowerBound, bankAll.lowerBound, "the drain's own bank takes whatever the last ask left")
+        XCTAssertFalse(drain[off.upperBound..<bankAll.lowerBound].contains("await"), "nothing can arrive in between")
+        let source = PointerWalkTripwire.stripComments(
+            try String(contentsOf: PointerWalkTripwire.appRoot.appendingPathComponent("BLE/RingSession.swift"), encoding: .utf8))
+        XCTAssertTrue(source.contains("let drainOpen = (self.syncing && !self.backlogPulling) || self.livePreparing"),
+                      "a pulled page never joins a drain buffer, though the pull shows as syncing")
         let ask = try XCTUnwrap(Self.body("backlogAsk", in: "BLE/RingSession.swift"))
         XCTAssertTrue(ask.contains("guard write(Command.fetch) else { return nil }"))
         XCTAssertTrue(ask.contains("bankUnattributedRecords(restage: false)"))

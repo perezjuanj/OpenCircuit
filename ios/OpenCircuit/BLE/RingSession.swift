@@ -3806,7 +3806,17 @@ final class RingSession: NSObject {
         // yielding: a fresh open has been seen to skip what the ring was still handing over.
         drainIsAllDayOnly = allDayOnly
         let backlog = SleepBacklogDriver(link: BacklogLink(session: self), automatic: request != .manual)
-        let mayOpen = request != nil && !allDayOnly ? await backlog.pullBeforeOpen() : true
+        var mayOpen = true
+        if request != nil, !allDayOnly, epochArchiveStore.backlogPending != nil {
+            // `syncing` so the Sync button and pull-to-refresh show the pull as the sync it is;
+            // `backlogPulling` for the WHOLE pull so the frame handler keeps every page on the orphan
+            // path, including one that lands between asks (never in the last drain's finished buffer).
+            // Cleared before the bank below with no suspension in between, so that bank takes them all.
+            syncing = true
+            backlogPulling = true
+            mayOpen = await backlog.pullBeforeOpen()
+            backlogPulling = false
+        }
         flushDrainedToArchive()                  // bank any pages a prior interrupted drain left uncommitted (#119)
         bankUnattributedRecords(restage: false)  // …and any orphaned pages (adopted below, so no re-stage)
         // Both banks above are durable, so the pending in-drain debounce has nothing left to save;
@@ -3975,16 +3985,8 @@ final class RingSession: NSObject {
         let countBefore = bulkRecords.count
         backlogAskPages = 0
         backlogAskSawEnd = false
-        if !inDrain {
-            backlogPulling = true
-            backlogPullBanked.removeAll()
-        }
-        defer {
-            if !inDrain {
-                backlogPulling = false
-                backlogPullBanked.removeAll()
-            }
-        }
+        backlogPullBanked.removeAll()
+        defer { backlogPullBanked.removeAll() }
         guard write(Command.fetch) else { return nil }
         var tick = 0
         var quiet = 0
@@ -5469,7 +5471,10 @@ extension RingSession: CBPeripheralDelegate {
                 // is appended to an already-finalized buffer that BOTH rescue paths skip
                 // (`flushDrainedToArchive` and `stopLiveMonitoring` guard on `!bulkFinalized`),
                 // making it unrescuable. Pre-existing, same loss class. (#188 review)
-                if self.bulkFinalized, self.syncing || self.livePreparing {
+                // A backlog pull (decision 103b) runs with `syncing` set but banks through the orphan
+                // path, so its pages never join a drain buffer.
+                let drainOpen = (self.syncing && !self.backlogPulling) || self.livePreparing
+                if self.bulkFinalized, drainOpen {
                     self.bulkRecords.removeAll()     // already committed + merged into the archive
                     self.bulkFinalized = false
                 }
@@ -5493,7 +5498,7 @@ extension RingSession: CBPeripheralDelegate {
                     ringLog.warning("← 0x4c sleep page (\(bytes.count)B): invalid page (acked, not decoded) — sessionTotal=\(self.corruptPage4CCount)")
                 }
                 if !pageRecords.isEmpty { self.backlogAskPages += 1 }   // decision 103: an ask's answer
-                if self.syncing || self.livePreparing {   // keep records during a sync OR a live-enter drain
+                if drainOpen {   // keep records during a sync OR a live-enter drain
                     self.bulkRecords += pageRecords
                     self.syncQuietTicks = 0
                     if self.syncing { self.activeDrainPageCount += 1 }
