@@ -145,6 +145,24 @@ RingConn's):
   changed, the rule that decided it, its bounds) and `pointer-quiet:` lines (one when the floor
   starts holding an emitter kind the window would have let through, one with the held count when
   it stops).
+- **A backlog the ring trickles out is pulled to the end (decision 103, stacked on #292):** on some
+  rings an `0x50` ends the sleep channel while the ring still holds the rest of the night, which it
+  then hands over one bare `07 00 00` at a time; a later fresh open has been seen to skip to the last
+  ~35 min (PROTOCOL.md §5.5). So after a sleep-channel round, while the newest delivered epoch lags
+  now by more than 20 min AND the round or the last ask added new records, `SleepBacklogDriver`
+  keeps asking with bare `07`s, within a 5-minute wall budget per sync and, in the background, only
+  while iOS leaves 15 s (`DrainContinuation.minBackgroundSecondsForReopen`). An ask that yields
+  nothing ends it. A sync that stops while the ring is still yielding persists `BacklogPending`
+  (`EpochArchiveStore.backlogPending`, UserDefaults, per ring): the next manual, automatic or Sleep
+  Focus sync pulls with bare `07`s FIRST (banked through the orphan path), and opens no channel
+  while the pull is still yielding. It clears when the lag clears, an ask yields nothing, or after
+  30 h. Every automatic ask answers to the keepalive's floor hold (`holdsAutomaticPointerWalk(.keepalive)`,
+  the same bare `07`); a manual Sync's own asks are not floored. Within 20 min of now nothing changes:
+  a ring that hands over the whole night in one pass sees no extra ask. Diagnostics: `history-drain`
+  lines end with `first=`/`last=`/`jump=` (the delivered epochs' oldest and newest times and the
+  largest gap of 6 min or more), `history-orphan` lines with the banked range, and `backlog:` lines
+  say when it kept asking (`continue`), pulled (`pull`), and set or cleared the pending state. This
+  recovers no night already lost.
 - **Non-destructive container in the background (#131):** the BGTask handler never builds the
   SwiftData container via the destructive `makeContainer()` wipe-and-recover path — it reuses the
   process-wide container or the non-destructive `makeContainerOrThrow()`, so a transient open
