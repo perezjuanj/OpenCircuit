@@ -91,7 +91,8 @@ fakes in `RingShortcutTests`.
   a "busy" refusal is waited out inside the same 15 s, never forced. Buzzes are 2 s apart.
 - **A ring that has just (re)connected often drains first** (read from the code, not a capture): with the
   app in the background (as it is when a Shortcut runs), the first descriptor frame (`0x10`/`0x87`, the
-  answer to the keepalive's first `07` fetch, sent ~0.25 s after it starts) goes through
+  answer to the keepalive's first `07` fetch, sent ~0.25 s after it starts; inside the sleep window
+  or the overnight clock floor that write is `0xD0` instead, #292) goes through
   `maybeDrainOnBackgroundWake` → `evaluatePeriodicDrain`, which starts a history drain whenever the last
   drain is older than 1 h by day (3 h in battery saver), outside the sleep window. With the app in front, `ContentView`'s
   activation sync can also start one. Overnight (the sleep window) no automatic drain runs, so a

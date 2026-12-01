@@ -1,4 +1,5 @@
-// Wall-clock floor under the overnight-quiet drain gate (#280, decision 60).
+// Wall-clock floor under the overnight-quiet gate: automatic drains (#280, decision 60) and every
+// other automatic request that walks the ring's history pointer (#292, decision 102, `PointerWalkGate`).
 //
 // WHY. An automatic history drain opens `02 .. cursor≈now ..`, which advances the ring's ONE resume
 // pointer (PROTOCOL.md §3). OpenCircuit stores no cursor of its own, so an open that lands mid-sleep
@@ -17,8 +18,11 @@
 //   - 21:00–07:00 local: always quiet.
 //   - 07:00–11:00: quiet until a real walking bout is seen at or after 07:00 today (the lie-in).
 //   - from 11:00: no opinion; the session's own window decides, as before.
-// It only ever ADDS quiet (the drain gate ORs it with the session window), so it can delay a drain,
-// never start one. A user-initiated sync never consults it.
+// It only ever ADDS quiet (each gate ORs it with the session window), so it can delay a drain or an
+// automatic fetch / live read, never start one. A user-initiated sync, a Measure tap, a workout or a
+// breathing session never consults it. #292 widened it from drains to the keepalive's `0x07`, the
+// device-status refresh, auto-measure, the background live read and the live read on app open: the
+// same window failures let those walk the pointer while the drains were held.
 
 import Foundation
 
@@ -31,7 +35,8 @@ public enum OvernightQuiet {
     /// The lie-in window ends here; past it the floor has no opinion.
     public static let lieInEndHour = 11
 
-    /// Whether an AUTOMATIC history-drain open must be held right now.
+    /// Whether an AUTOMATIC history-drain open, or any other automatic pointer walker
+    /// (`PointerWalkGate`), must be held right now.
     ///
     /// - Parameters:
     ///   - now: the instant being gated.
