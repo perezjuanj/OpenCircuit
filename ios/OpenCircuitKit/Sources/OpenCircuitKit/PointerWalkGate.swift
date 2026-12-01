@@ -49,6 +49,96 @@ public enum PointerWalkGate {
     public static func keepaliveCommand(held: Bool) -> [UInt8] {
         held ? Command.statusQuery : Command.fetch
     }
+
+    // MARK: - Each emitter's whole decision (102i-3)
+    //
+    // The app sites pass their raw state in and act on the answer, so the decision is the tested code,
+    // not text at the site. `inSleepWindow` is `RingSession.isInSleepWindow`, `clockQuiet` is the floor.
+
+    /// The keepalive's write: `0xD0` while the window or the floor holds, else `07 00 00`.
+    public static func keepaliveCommand(inSleepWindow: Bool, clockQuiet: Bool) -> [UInt8] {
+        keepaliveCommand(held: holds(inSleepWindow: inSleepWindow, clockQuiet: clockQuiet))
+    }
+
+    /// What the link is doing, as each site reads it. `syncing` is whichever sync flag the site has
+    /// always used (`syncing` for the status refresh, `syncTask != nil` for auto-measure).
+    public struct LinkState: Equatable, Sendable {
+        public var ready: Bool
+        public var syncing: Bool
+        public var monitoring: Bool
+        public var livePreparing: Bool
+        public var workoutHolding: Bool
+        public var calibrationCapturing: Bool
+
+        public init(ready: Bool, syncing: Bool, monitoring: Bool, livePreparing: Bool,
+                    workoutHolding: Bool, calibrationCapturing: Bool) {
+            self.ready = ready
+            self.syncing = syncing
+            self.monitoring = monitoring
+            self.livePreparing = livePreparing
+            self.workoutHolding = workoutHolding
+            self.calibrationCapturing = calibrationCapturing
+        }
+
+        /// Something else owns the link right now.
+        public var busy: Bool { syncing || monitoring || livePreparing || workoutHolding || calibrationCapturing }
+        /// Up, and nothing else is using it.
+        public var idle: Bool { ready && !busy }
+    }
+
+    /// `maybeRequestDeviceStatusRefresh`'s choice once a refresh is pending and none is running.
+    public enum StatusRefreshAction: Equatable, Sendable {
+        /// Write the `07 00 00` fetches.
+        case request
+        /// Link not up: wait, request stays queued.
+        case waitNotReady
+        /// Link busy: wait, request stays queued.
+        case deferBusy
+        /// The window or the floor holds it: wait, request stays queued.
+        case deferHeld
+
+        /// Whether the gate was asked (the busy and not-ready cases never reach it).
+        public var askedGate: Bool { self == .request || self == .deferHeld }
+    }
+
+    public static func statusRefresh(link: LinkState, inSleepWindow: Bool, clockQuiet: Bool) -> StatusRefreshAction {
+        guard link.ready else { return .waitNotReady }
+        guard !link.busy else { return .deferBusy }
+        return holds(inSleepWindow: inSleepWindow, clockQuiet: clockQuiet) ? .deferHeld : .request
+    }
+
+    /// `idleForAutoMeasure`: the link is idle and nothing holds the live enter.
+    public static func autoMeasureMayStart(link: LinkState, inSleepWindow: Bool, clockQuiet: Bool) -> Bool {
+        link.idle && !holds(inSleepWindow: inSleepWindow, clockQuiet: clockQuiet)
+    }
+
+    /// `RingScanner.captureForBackground`'s step once its drain has been kicked.
+    public enum BackgroundStep: Equatable, Sendable {
+        /// The drain is still running, or the live read already started: keep polling.
+        case wait
+        /// A short (app-refresh) window: the drain finished, exit so the caller can flush.
+        case exitDrained
+        /// Held by the window or the floor: the live read is skipped, nothing more will arrive; exit.
+        case exitQuiet
+        /// Start the quick live read.
+        case startLiveRead
+
+        /// Whether the gate was asked.
+        public var askedGate: Bool { self == .exitQuiet || self == .startLiveRead }
+    }
+
+    public static func backgroundStep(syncing: Bool, allowLivePoll: Bool, startedLiveRead: Bool,
+                                      inSleepWindow: Bool, clockQuiet: Bool) -> BackgroundStep {
+        guard !syncing else { return .wait }
+        guard allowLivePoll else { return .exitDrained }
+        guard !startedLiveRead else { return .wait }
+        return holds(inSleepWindow: inSleepWindow, clockQuiet: clockQuiet) ? .exitQuiet : .startLiveRead
+    }
+
+    /// The ring's automatic live read on app open: held by the window or the floor.
+    public static func openLiveReadHeld(inSleepWindow: Bool, clockQuiet: Bool) -> Bool {
+        holds(inSleepWindow: inSleepWindow, clockQuiet: clockQuiet)
+    }
 }
 
 /// The `pointer-quiet:` breadcrumb's state (102d): which emitter kinds the floor is holding now, and

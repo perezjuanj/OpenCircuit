@@ -24,17 +24,33 @@ final class RingPointerQuiet {
 
     private let defaults: UserDefaults
     private let observability: ObservabilityStore
-    private let calendar: Calendar
+    /// Resolved on EVERY read, never once per session: a connected session can outlive a time-zone
+    /// change, and the floor's 21:00–07:00 must follow the phone's zone as `.current` did on each
+    /// call before #292 (102i-1).
+    private let calendarProvider: () -> Calendar
     private let clock: () -> Date
 
-    init(defaults: UserDefaults = .standard, calendar: Calendar = .current, now: @escaping () -> Date = Date.init) {
+    /// - Parameter calendar: a FIXED calendar for tests; nil (production) reads `Calendar.current` on
+    ///   every call.
+    convenience init(defaults: UserDefaults = .standard, calendar: Calendar? = nil, now: @escaping () -> Date = Date.init) {
+        if let calendar {
+            self.init(defaults: defaults, calendarProvider: { calendar }, now: now)
+        } else {
+            self.init(defaults: defaults, calendarProvider: { Calendar.current }, now: now)
+        }
+    }
+
+    /// - Parameter calendarProvider: asked on every read (tests change the zone between reads).
+    init(defaults: UserDefaults = .standard, calendarProvider: @escaping () -> Calendar,
+         now: @escaping () -> Date = Date.init) {
         self.defaults = defaults
         self.observability = ObservabilityStore(defaults)
-        self.calendar = calendar
+        self.calendarProvider = calendarProvider
         self.clock = now
     }
 
     var now: Date { clock() }
+    private var calendar: Calendar { calendarProvider() }
 
     var lieInWalkAt: Date? {
         get {
@@ -52,8 +68,68 @@ final class RingPointerQuiet {
     /// Whether the automatic `emitter` must hold now (102a), given the session's own window read.
     /// Records a `pointer-quiet:` line when the floor starts or stops holding this emitter kind.
     func holds(_ emitter: PointerWalkGate.Emitter, inSleepWindow: Bool) -> Bool {
+        let floor = clockQuiet
+        note(emitter, inSleepWindow: inSleepWindow, clockQuiet: floor)
+        return PointerWalkGate.holds(inSleepWindow: inSleepWindow, clockQuiet: floor)
+    }
+
+    // MARK: Each emitter's whole decision (102i-3)
+    //
+    // The site passes its raw state and acts on the answer; the decision is `PointerWalkGate`'s pure
+    // function. The breadcrumb counts a request only when the gate was actually asked (a busy link
+    // never counts as held by the floor).
+
+    /// The idle keepalive's write: `0xD0` while held, else `07 00 00`.
+    func keepaliveCommand(inSleepWindow: Bool) -> [UInt8] {
+        let floor = clockQuiet
+        note(.keepalive, inSleepWindow: inSleepWindow, clockQuiet: floor)
+        return PointerWalkGate.keepaliveCommand(inSleepWindow: inSleepWindow, clockQuiet: floor)
+    }
+
+    /// `maybeRequestDeviceStatusRefresh`'s choice. The window is read only if the link is free.
+    func statusRefresh(link: PointerWalkGate.LinkState, inSleepWindow: @autoclosure () -> Bool) -> PointerWalkGate.StatusRefreshAction {
+        guard link.ready, !link.busy else {
+            return PointerWalkGate.statusRefresh(link: link, inSleepWindow: false, clockQuiet: false)
+        }
+        let window = inSleepWindow()
+        let floor = clockQuiet
+        let action = PointerWalkGate.statusRefresh(link: link, inSleepWindow: window, clockQuiet: floor)
+        if action.askedGate { note(.deviceStatusRefresh, inSleepWindow: window, clockQuiet: floor) }
+        return action
+    }
+
+    /// `idleForAutoMeasure`. The window is read only if the link is idle.
+    func autoMeasureMayStart(link: PointerWalkGate.LinkState, inSleepWindow: @autoclosure () -> Bool) -> Bool {
+        guard link.idle else { return false }
+        let window = inSleepWindow()
+        let floor = clockQuiet
+        note(.autoMeasure, inSleepWindow: window, clockQuiet: floor)
+        return PointerWalkGate.autoMeasureMayStart(link: link, inSleepWindow: window, clockQuiet: floor)
+    }
+
+    /// `RingScanner.captureForBackground`'s step after its drain was kicked.
+    func backgroundStep(syncing: Bool, allowLivePoll: Bool, startedLiveRead: Bool,
+                        inSleepWindow: @autoclosure () -> Bool) -> PointerWalkGate.BackgroundStep {
+        let before = PointerWalkGate.backgroundStep(syncing: syncing, allowLivePoll: allowLivePoll,
+                                                    startedLiveRead: startedLiveRead, inSleepWindow: false, clockQuiet: false)
+        guard before.askedGate else { return before }
+        let window = inSleepWindow()
+        let floor = clockQuiet
+        note(.backgroundLiveRead, inSleepWindow: window, clockQuiet: floor)
+        return PointerWalkGate.backgroundStep(syncing: syncing, allowLivePoll: allowLivePoll,
+                                              startedLiveRead: startedLiveRead, inSleepWindow: window, clockQuiet: floor)
+    }
+
+    /// The ring's automatic live read on app open.
+    func openLiveReadHeld(inSleepWindow: Bool) -> Bool {
+        let floor = clockQuiet
+        note(.openLiveRead, inSleepWindow: inSleepWindow, clockQuiet: floor)
+        return PointerWalkGate.openLiveReadHeld(inSleepWindow: inSleepWindow, clockQuiet: floor)
+    }
+
+    /// Folds one asked decision into the persisted holds and records its `pointer-quiet:` line, if any.
+    private func note(_ emitter: PointerWalkGate.Emitter, inSleepWindow: Bool, clockQuiet floor: Bool) {
         let t = now
-        let floor = OvernightQuiet.suppressAutomaticHistoryOpen(now: t, morningWalkAt: lieInWalkAt, calendar: calendar)
         let before = loadHolds()
         var after = before
         if let line = after.record(emitter, inSleepWindow: inSleepWindow, clockQuiet: floor,
@@ -62,7 +138,6 @@ final class RingPointerQuiet {
             ringLog.notice("pointer-quiet: \(line, privacy: .public)")
         }
         if after != before, let data = try? JSONEncoder().encode(after) { defaults.set(data, forKey: Self.holdsKey) }
-        return PointerWalkGate.holds(inSleepWindow: inSleepWindow, clockQuiet: floor)
     }
 
     /// Requests the floor's running hold of `emitter` has held (0 when none).

@@ -727,7 +727,7 @@ final class RingScanner: NSObject {
         var capture = BackgroundCapture()
         defer { endBackgroundReadRearming() }
 
-        while !Task.isCancelled && Date() < deadline {
+        poll: while !Task.isCancelled && Date() < deadline {
             if let session, session.ready {
                 // Connect cost: first tick the link is up + characteristics discovered (#119).
                 if capture.connectToReadyMS == nil {
@@ -758,30 +758,37 @@ final class RingScanner: NSObject {
                     }
                     didDrain = true
                     drainStartAt = Date()
-                } else if session.syncing == false && !allowLivePoll {
-                    // Short window (app-refresh): the drain has committed + persisted the all-day
-                    // HR/steps, so skip the opportunistic live-HR poll. That poll needs ~60 s to lock
-                    // and never does in a ~30 s window — it just idles the budget until iOS cuts the
-                    // task ("ended early"), which can skip the caller's Health flush. Break the moment
-                    // the drain finishes so `syncVitals` reaches `flushToHealth` cleanly and the run
-                    // completes with the drained vitals mirrored. The longer BGProcessing path
-                    // (allowLivePoll: true) keeps the poll — it has the budget to actually lock. (#daytime-bg-drain)
-                    break
-                } else if session.syncing == false && !startedLiveRead {
-                    // Held (the sleep window or the overnight clock floor, #292): an in-window BGTask
-                    // run (overnight-quiet, #119). The drain was gated off inside `syncHistory` and the
-                    // live read is skipped — a live read opens `syncAll` (FFFFFFFF), whose
-                    // resume-pointer effect is the 🟡 backlog-shredder risk (PROTOCOL.md §3), so an
-                    // overnight BGTask leaves the ring fully alone to log the night for one morning
-                    // sync. Nothing more will arrive: exit instead of idling out the budget. The run
-                    // still repairs the wake chain (the defer re-arms the pending connect) and the
-                    // caller flushes any pending Health backlog, so a mid-night grant is cheap, not wasted.
-                    if session.holdsAutomaticPointerWalk(.backgroundLiveRead) { break }
-                    // Backlog committed — now a quick optical HR read (syncAll → empty → fast lock),
-                    // NOT user-initiated so any prior live HR stays until a fresh one locks. The
-                    // extended background timeout gives this poll a real budget past its warm-up (#45 A).
-                    session.startMonitoring(mode: .hr, userInitiated: false, quickLiveRead: true)
-                    startedLiveRead = true
+                } else {
+                    // Once the drain was kicked, `PointerWalkGate.backgroundStep` picks the step (#292).
+                    switch session.backgroundStepAfterDrain(allowLivePoll: allowLivePoll, startedLiveRead: startedLiveRead) {
+                    case .wait:
+                        break
+                    case .exitDrained:
+                        // Short window (app-refresh): the drain has committed + persisted the all-day
+                        // HR/steps, so skip the opportunistic live-HR poll. That poll needs ~60 s to lock
+                        // and never does in a ~30 s window — it just idles the budget until iOS cuts the
+                        // task ("ended early"), which can skip the caller's Health flush. Break the moment
+                        // the drain finishes so `syncVitals` reaches `flushToHealth` cleanly and the run
+                        // completes with the drained vitals mirrored. The longer BGProcessing path
+                        // (allowLivePoll: true) keeps the poll — it has the budget to actually lock. (#daytime-bg-drain)
+                        break poll
+                    case .exitQuiet:
+                        // Held (the sleep window or the overnight clock floor, #292): an in-window BGTask
+                        // run (overnight-quiet, #119). The drain was gated off inside `syncHistory` and the
+                        // live read is skipped — a live read opens `syncAll` (FFFFFFFF), whose
+                        // resume-pointer effect is the 🟡 backlog-shredder risk (PROTOCOL.md §3), so an
+                        // overnight BGTask leaves the ring fully alone to log the night for one morning
+                        // sync. Nothing more will arrive: exit instead of idling out the budget. The run
+                        // still repairs the wake chain (the defer re-arms the pending connect) and the
+                        // caller flushes any pending Health backlog, so a mid-night grant is cheap, not wasted.
+                        break poll
+                    case .startLiveRead:
+                        // Backlog committed — now a quick optical HR read (syncAll → empty → fast lock),
+                        // NOT user-initiated so any prior live HR stays until a fresh one locks. The
+                        // extended background timeout gives this poll a real budget past its warm-up (#45 A).
+                        session.startMonitoring(mode: .hr, userInitiated: false, quickLiveRead: true)
+                        startedLiveRead = true
+                    }
                 }
                 // Snapshot the decoded history as it lands; the drain completes before the
                 // first live HR, so this captures sleep/steps even if HR never locks. Use the
