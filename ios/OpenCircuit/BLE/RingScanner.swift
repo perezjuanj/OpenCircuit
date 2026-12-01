@@ -767,22 +767,21 @@ final class RingScanner: NSObject {
                     // completes with the drained vitals mirrored. The longer BGProcessing path
                     // (allowLivePoll: true) keeps the poll — it has the budget to actually lock. (#daytime-bg-drain)
                     break
-                } else if session.syncing == false && !startedLiveRead && !session.isInSleepWindow {
+                } else if session.syncing == false && !startedLiveRead {
+                    // Held (the sleep window or the overnight clock floor, #292): an in-window BGTask
+                    // run (overnight-quiet, #119). The drain was gated off inside `syncHistory` and the
+                    // live read is skipped — a live read opens `syncAll` (FFFFFFFF), whose
+                    // resume-pointer effect is the 🟡 backlog-shredder risk (PROTOCOL.md §3), so an
+                    // overnight BGTask leaves the ring fully alone to log the night for one morning
+                    // sync. Nothing more will arrive: exit instead of idling out the budget. The run
+                    // still repairs the wake chain (the defer re-arms the pending connect) and the
+                    // caller flushes any pending Health backlog, so a mid-night grant is cheap, not wasted.
+                    if session.holdsAutomaticPointerWalk(.backgroundLiveRead) { break }
                     // Backlog committed — now a quick optical HR read (syncAll → empty → fast lock),
                     // NOT user-initiated so any prior live HR stays until a fresh one locks. The
                     // extended background timeout gives this poll a real budget past its warm-up (#45 A).
-                    // Skipped in the sleep window: a live read opens `syncAll` (FFFFFFFF), whose
-                    // resume-pointer effect is the 🟡 backlog-shredder risk (PROTOCOL.md §3) — so an
-                    // overnight BGTask leaves the ring fully alone to log the night for one morning sync.
                     session.startMonitoring(mode: .hr, userInitiated: false, quickLiveRead: true)
                     startedLiveRead = true
-                } else if session.syncing == false && !startedLiveRead && session.isInSleepWindow {
-                    // In-window BGTask run (overnight-quiet, #119): the drain was gated off inside
-                    // `syncHistory` and the live read is skipped above — nothing more will arrive.
-                    // Exit instead of idling out the budget: the run still repairs the wake chain
-                    // (the defer re-arms the pending connect) and the caller flushes any pending
-                    // Health backlog, so a mid-night grant is cheap, not wasted.
-                    break
                 }
                 // Snapshot the decoded history as it lands; the drain completes before the
                 // first live HR, so this captures sleep/steps even if HR never locks. Use the
