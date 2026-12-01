@@ -97,7 +97,7 @@ public enum SleepBacklog {
     /// `first=HH:mm last=HH:mm jump=HH:mm>HH:mm` for delivered epochs (103d): the oldest and newest,
     /// and the largest gap of at least `jumpGap` between consecutive epochs in time order (`-` when none).
     public static func span(_ epochs: [Date], timeZone: TimeZone? = nil) -> String {
-        guard !epochs.isEmpty else { return "first=- last=- jump=-" }
+        guard !epochs.isEmpty else { return "first=- last=- jump=-" }   // i18n: machine (breadcrumb)
         let f = MachineFormat.dateFormatter("HH:mm", timeZone: timeZone)
         let sorted = epochs.sorted()
         var jump: (Date, Date)?
