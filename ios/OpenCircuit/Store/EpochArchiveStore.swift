@@ -26,6 +26,8 @@ struct EpochArchiveStore {
     /// move it. See `noteCompletedEpochDrain`.
     private let archiveHeadKey: String
     private let unmovedDrainsKey: String
+    /// Decision 103b's pending backlog (`BacklogPending`), next to `lastDrainKey`.
+    private let backlogPendingKey: String
 
     /// `namespace` scopes the keys to a single ring (its CoreBluetooth identifier) so two rings'
     /// epoch archives can't collide on the UInt32 epoch counter (which would corrupt overnight
@@ -42,6 +44,7 @@ struct EpochArchiveStore {
         self.unpersistedKey = "sleep.unpersistedEpochCounters\(suffix)"
         self.archiveHeadKey = "sleep.archiveHeadAt\(suffix)"
         self.unmovedDrainsKey = "sleep.unmovedCompletedDrains\(suffix)"
+        self.backlogPendingKey = "sleep.backlogPending\(suffix)"
     }
 
     // MARK: Banked-but-unpersisted ledger (#188 follow-up)
@@ -128,6 +131,21 @@ struct EpochArchiveStore {
     /// Stamp a completed drain (foreground, background, or periodic).
     func recordDrain(at now: Date = Date()) {
         defaults.set(now.timeIntervalSince1970, forKey: lastDrainKey)
+    }
+
+    /// The ring still holds a night backlog a sync stopped pulling while it was yielding (decision
+    /// 103b). Per ring, survives relaunch; `SleepBacklogDriver` sets and clears it.
+    var backlogPending: BacklogPending? {
+        guard let data = defaults.data(forKey: backlogPendingKey) else { return nil }
+        return try? JSONDecoder().decode(BacklogPending.self, from: data)
+    }
+
+    func setBacklogPending(_ pending: BacklogPending?) {
+        if let pending, let data = try? JSONEncoder().encode(pending) {
+            defaults.set(data, forKey: backlogPendingKey)
+        } else {
+            defaults.removeObject(forKey: backlogPendingKey)
+        }
     }
 
     // MARK: Recorder-stall evidence (RecorderStall.verdict)

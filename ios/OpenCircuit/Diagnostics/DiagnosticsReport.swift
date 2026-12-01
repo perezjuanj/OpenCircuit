@@ -141,15 +141,10 @@ enum DiagnosticsReport {
         // night's burst from a re-dump of an older one by its cursor — and then nothing printed it,
         // which is the exact defect this section was created to fix. It is a burst decode rather
         // than a drain, hence the heading names both.
-        let drainSources: Set<String> = ["history-drain", "history-orphan", "archive-repair", "osa"]
-        let drainLog = observability.metricRecords()
-            .filter { drainSources.contains($0.source) }
-            .sorted { $0.date > $1.date }
-        s.append("# History drains & burst decodes (latest \(min(drainLog.count, 40)) of \(drainLog.count))")
-        if drainLog.isEmpty { s.append("  (no drain events recorded)") }
-        for r in drainLog.prefix(40) {
-            s.append("  \(t(r.date))  \(r.source)  \(r.detail)")
-        }
+        //
+        // `backlog` (decision 103d) is the sleep-backlog driver's set/clear and ask summaries: they
+        // explain a drain that kept asking past its `0x50`, or a sync that pulled before it opened.
+        s.append(contentsOf: historyDrainSection(observability.metricRecords(), format: t))
         s.append("")
 
         // 4c-2) The overnight clock floor (#292, decision 102d): when the session's sleep window changed
@@ -236,6 +231,22 @@ enum DiagnosticsReport {
             .sorted { $0.date > $1.date }
         if bgLog.isEmpty { s.append("  (no scheduling events recorded)") }
         for r in bgLog.prefix(24) {
+            s.append("  \(format(r.date))  \(r.source)  \(r.detail)")
+        }
+        return s
+    }
+
+    /// Section 4c: the history drains, orphan banks, archive repairs, OSA burst decodes and (decision
+    /// 103d) the `backlog` breadcrumbs, latest 40 first.
+    static func historyDrainSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String] {
+        let drainSources: Set<String> = ["history-drain", "history-orphan", "archive-repair", "osa",
+                                         RingBacklogBreadcrumbs.source]
+        let drainLog = records
+            .filter { drainSources.contains($0.source) }
+            .sorted { $0.date > $1.date }
+        var s = ["# History drains & burst decodes (latest \(min(drainLog.count, 40)) of \(drainLog.count))"]
+        if drainLog.isEmpty { s.append("  (no drain events recorded)") }
+        for r in drainLog.prefix(40) {
             s.append("  \(format(r.date))  \(r.source)  \(r.detail)")
         }
         return s

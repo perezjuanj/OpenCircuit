@@ -539,6 +539,22 @@ final class RingSession: NSObject {
     /// inter-page cadence so one burst banks once, short enough to survive an imminent teardown.
     private static let unattributedFlushQuiet: Duration = .seconds(3)
 
+    // MARK: Backlog asks (decision 103)
+    //
+    // A bare `07 00 00` that `SleepBacklogDriver` sends while the ring trickles a lagging night out.
+    // The frame handler counts what answers it; a pull (no drain open) banks through the orphan path
+    // above and collects what it banked here.
+    @ObservationIgnored private var backlogAskPages = 0
+    @ObservationIgnored private var backlogAskSawEnd = false
+    @ObservationIgnored private var backlogPulling = false
+    @ObservationIgnored private var backlogPullBanked: [BulkRecord] = []
+    /// The running drain is the workout-start prime (`performHistoryDrain(allDayOnly:)`).
+    @ObservationIgnored private var drainIsAllDayOnly = false
+    /// An ask that brought no page is over after this many seconds (or on a `0x50`).
+    private static let backlogAskNoPageCap = 6
+    /// Backstop for an ask whose answer keeps streaming; what arrives later counts for the next ask.
+    private static let backlogAskCeiling = 45
+
     // MARK: In-drain page durability (#188 follow-up)
     //
     // The orphan buffer above closed the "acked with NO drain open" hole. The pages acked WITH a
@@ -3652,7 +3668,7 @@ final class RingSession: NSObject {
         }
         stopLiveMonitoring(scheduleStatusRefresh: false)   // live polling would fight the drain
         syncTask = Task { [weak self] in
-            await self?.performHistoryDrain()
+            await self?.performHistoryDrain(request: request)
         }
     }
 
@@ -3773,7 +3789,10 @@ final class RingSession: NSObject {
     /// `0x03`), so the two streams union cleanly in the EpochArchive with no counter collisions —
     /// the daytime channel never overwrites a sleep epoch's motion/HRV. `finalizeSync` clears
     /// `syncing`/`syncTask` on exit.
-    private func performHistoryDrain(allDayOnly: Bool = false) async {
+    ///
+    /// - Parameter request: set for a `syncHistory` drain. Only those pull a pending backlog first
+    ///   (decision 103b), and only `.manual` asks without the overnight floor (103c).
+    private func performHistoryDrain(allDayOnly: Bool = false, request: HistoryDrainCadence.Request? = nil) async {
         // Backgrounded drain (#119): hold an assertion and remember what woke us — this drain
         // must deliver its own results (Health flush + morning notification) because the
         // foreground pipelines (ContentView's onChange(syncing) mirror) don't run suspended.
@@ -3781,6 +3800,13 @@ final class RingSession: NSObject {
         pendingDrainTrigger = nil
         let inBackground = UIApplication.shared.applicationState != .active
         if inBackground { beginDrainAssertion() }
+        // Decision 103: one driver per sync owns the sleep backlog. While one is pending it is pulled
+        // with bare `07` asks BEFORE anything else (the pages bank through the orphan path just below
+        // and are adopted into this drain), and no channel is opened while that pull is still
+        // yielding: a fresh open has been seen to skip what the ring was still handing over.
+        drainIsAllDayOnly = allDayOnly
+        let backlog = SleepBacklogDriver(link: BacklogLink(session: self), automatic: request != .manual)
+        let mayOpen = request != nil && !allDayOnly ? await backlog.pullBeforeOpen() : true
         flushDrainedToArchive()                  // bank any pages a prior interrupted drain left uncommitted (#119)
         bankUnattributedRecords(restage: false)  // …and any orphaned pages (adopted below, so no re-stage)
         // Both banks above are durable, so the pending in-drain debounce has nothing left to save;
@@ -3892,7 +3918,7 @@ final class RingSession: NSObject {
             nightWindowEnd: nightWindow?.end,
             morningCatchUpWindow: Self.morningCatchUpWindow,
             resumeHint: hint)
-        for step in plan {
+        for step in plan where mayOpen {
             if Task.isCancelled { break }
             // HALF-NIGHT SYNC (2026-09-28): a channel that goes quiet with no `0x50` after adding
             // records is reopened while each round keeps yielding NEW records (`DrainContinuation`),
@@ -3903,38 +3929,122 @@ final class RingSession: NSObject {
             // (its yield is `historicalSportSamples`, and its review data is not time-critical).
             // The workout-start prime (`allDayOnly`) gets NO continuation: its short budget exists to
             // put the ring into measuring mode, and overrunning it degrades the workout to live-poll.
+            // TRICKLED BACKLOG (decision 103a): on the sleep channel an `0x50` no longer ends it while
+            // the newest delivered epoch lags now by more than 20 min and the ring is still yielding;
+            // `SleepBacklogDriver` keeps asking with bare `07`s inside its budget. The loop itself
+            // lives there so the tests drive it.
             let continuationAllowed = !allDayOnly && step.channel != Command.syncChannelSport
-            var round = 0
-            while true {
-                let uniqueBefore = Set(bulkRecords.map(\.counter)).count
-                let countBefore = bulkRecords.count
-                await drainChannel(channel: step.channel, label: step.label, reopenRound: round,
-                                   allowContinuation: continuationAllowed)
-                // Only NIGHT records earn the restage — the all-day channel's routine daytime SpO₂
-                // shares the layout (`HistoryCommitGate.isNightRecord`). Not for the workout prime.
-                if !allDayOnly, step.channel != Command.syncChannelSleep, bulkRecords.count > countBefore {
-                    let window = nightWindow
-                    nightRecordsOnOtherChannels += bulkRecords[countBefore...].filter {
-                        $0.layout == .sleepVitals
-                            && HistoryCommitGate.isNightRecord($0.date(epoch: Command.syncEpoch), window: window)
-                    }.count
-                }
-                if Task.isCancelled || !continuationAllowed { break }
-                let gained = Set(bulkRecords.map(\.counter)).count - uniqueBefore
-                let backgrounded = UIApplication.shared.applicationState == .background
-                guard DrainContinuation.shouldReopen(
-                    exitReason: drainTraces.last?.exitReason, recordsAdded: gained, round: round,
-                    inBackground: backgrounded,
-                    backgroundSecondsRemaining: backgrounded ? UIApplication.shared.backgroundTimeRemaining : 0)
-                else { break }
-                round += 1
-                ringLog.notice("sync: ch=\(step.label, privacy: .public) quiet without 0x50 after +\(gained) new records — reopening (round \(round))")
-            }
+            await backlog.drainStep(step, continuationAllowed: continuationAllowed)
         }
+        backlog.finish()
         lastDrainSummary = Self.drainSummary(drainCountsByLabel, includesSport: automaticWorkoutDetectionEnabled)
         finalizeSync()
         if inBackground { await deliverBackgroundResults(trigger: wakeTrigger) }
         endDrainAssertion()
+    }
+
+    /// One round of a plan step for `SleepBacklogDriver`: what the per-step loop did around
+    /// `drainChannel` before the loop moved into the Kit.
+    private func drainBacklogRound(_ step: HistoryDrainPlan.Step, round: Int,
+                                   allowContinuation: Bool) async -> SleepBacklogRound {
+        if round > 0 {
+            ringLog.notice("sync: ch=\(step.label, privacy: .public) quiet without 0x50 after new records — reopening (round \(round))")
+        }
+        let countBefore = bulkRecords.count
+        await drainChannel(channel: step.channel, label: step.label, reopenRound: round,
+                           allowContinuation: allowContinuation)
+        // Only NIGHT records earn the restage — the all-day channel's routine daytime SpO₂
+        // shares the layout (`HistoryCommitGate.isNightRecord`). Not for the workout prime.
+        if !drainIsAllDayOnly, step.channel != Command.syncChannelSleep, bulkRecords.count > countBefore {
+            let window = nightWindow
+            nightRecordsOnOtherChannels += bulkRecords[countBefore...].filter {
+                $0.layout == .sleepVitals
+                    && HistoryCommitGate.isNightRecord($0.date(epoch: Command.syncEpoch), window: window)
+            }.count
+        }
+        let delivered = countBefore < bulkRecords.count ? Array(bulkRecords[countBefore...]) : []
+        return SleepBacklogRound(exitReason: drainTraces.last?.exitReason, delivered: delivered)
+    }
+
+    /// One bare `07 00 00` for `SleepBacklogDriver` (decision 103), and its answer: the pages until
+    /// they go quiet for 3 s (or a `0x50` after them), or nothing within `backlogAskNoPageCap`.
+    /// `inDrain`: a sync is open and the pages land in `bulkRecords`. Otherwise (the pending pull, run
+    /// before any open) they bank through the orphan path and this returns what was banked. nil when
+    /// the write did not go out. The driver asks #418's floor before every automatic ask.
+    private func backlogAsk(inDrain: Bool) async -> [BulkRecord]? {
+        let countBefore = bulkRecords.count
+        backlogAskPages = 0
+        backlogAskSawEnd = false
+        if !inDrain {
+            backlogPulling = true
+            backlogPullBanked.removeAll()
+        }
+        defer {
+            if !inDrain {
+                backlogPulling = false
+                backlogPullBanked.removeAll()
+            }
+        }
+        guard write(Command.fetch) else { return nil }
+        var tick = 0
+        var quiet = 0
+        var seen = 0
+        while tick < Self.backlogAskCeiling {
+            try? await Task.sleep(for: .seconds(1))
+            if Task.isCancelled { break }
+            tick += 1
+            if backlogAskPages > seen { seen = backlogAskPages; quiet = 0 } else { quiet += 1 }
+            if seen > 0 {
+                if quiet >= 3 || (backlogAskSawEnd && quiet >= 1) { break }
+            } else if backlogAskSawEnd || tick >= Self.backlogAskNoPageCap || !canWriteCommands {
+                break
+            }
+        }
+        if inDrain {
+            return countBefore < bulkRecords.count ? Array(bulkRecords[countBefore...]) : []
+        }
+        bankUnattributedRecords(restage: false)
+        return backlogPullBanked
+    }
+
+    /// Every counter this ring's phone side already holds: the archive, the adoption queue and the
+    /// orphan buffer. A pull's ask is progress only if it brings a counter outside this set.
+    private func backlogKnownCounters() -> Set<UInt32> {
+        var known = Set(epochArchiveStore.load().map(\.counter))
+        known.formUnion(pendingAdoption.map(\.counter))
+        known.formUnion(unattributedBuffer.records.map(\.counter))
+        return known
+    }
+
+    /// `SleepBacklogDriver`'s view of this session (decision 103).
+    @MainActor
+    final class BacklogLink: SleepBacklogLink {
+        private unowned let session: RingSession
+
+        init(session: RingSession) { self.session = session }
+
+        var now: Date { Date() }
+        var isCancelled: Bool { Task.isCancelled }
+        var backgroundSecondsRemaining: TimeInterval? {
+            UIApplication.shared.applicationState == .background ? UIApplication.shared.backgroundTimeRemaining : nil
+        }
+        func archivedCounters() -> Set<UInt32> { session.backlogKnownCounters() }
+        func drainCounters() -> Set<UInt32> { Set(session.bulkRecords.map(\.counter)) }
+        func drainRound(_ step: HistoryDrainPlan.Step, round: Int,
+                        allowContinuation: Bool) async -> SleepBacklogRound {
+            await session.drainBacklogRound(step, round: round, allowContinuation: allowContinuation)
+        }
+        func ask(inDrain: Bool) async -> [BulkRecord]? { await session.backlogAsk(inDrain: inDrain) }
+        /// A backlog ask is the same bare `07 00 00` the idle keepalive sends, so it answers to the
+        /// keepalive's hold (#418): held at 03:00, and in the lie-in until a walk.
+        func holdsAutomaticAsk() -> Bool { session.holdsAutomaticPointerWalk(.keepalive) }
+        func noteBacklog(_ detail: String) {
+            RingBacklogBreadcrumbs.record(detail, into: session.observability)
+        }
+        var pending: BacklogPending? {
+            get { session.epochArchiveStore.backlogPending }
+            set { session.epochArchiveStore.setBacklogPending(newValue) }
+        }
     }
 
     // MARK: Background drain delivery (#119)
@@ -4556,9 +4666,10 @@ final class RingSession: NSObject {
     /// adopts these records one line later) or that must stay cheap (`invalidate`, mid-teardown —
     /// the records are durable in the archive and the next session's `restageFromArchive` surfaces
     /// them). Banking itself is never optional.
-    private func bankUnattributedRecords(restage: Bool = true) {
+    @discardableResult
+    private func bankUnattributedRecords(restage: Bool = true) -> [BulkRecord] {
         unattributedFlushTask?.cancel(); unattributedFlushTask = nil
-        guard !unattributedBuffer.isEmpty else { return }
+        guard !unattributedBuffer.isEmpty else { return [] }
         let pages = unattributedBuffer.pages
         let banked = unattributedBuffer.drain()
         unattributedFirstRetainedAt = nil            // a fresh hold window starts with the next page
@@ -4581,11 +4692,22 @@ final class RingSession: NSObject {
         if pendingAdoption.count > Self.unattributedRecordCap {
             pendingAdoption.removeFirst(pendingAdoption.count - Self.unattributedRecordCap)
         }
-        let detail = "banked=\(banked.count) pages=\(pages) syncing=\(syncing) monitoring=\(monitoring)"
+        let detail = Self.orphanBreadcrumb(banked: banked, pages: pages, syncing: syncing, monitoring: monitoring)
         observability.recordMetricEvent(source: "history-orphan", detail: detail)
         ringLog.notice("sync: banked \(banked.count) UNATTRIBUTED 0x4c records from \(pages) pages — arrived with no drain open (#188)")
         print("[OC] sync ORPHAN banked=\(banked.count) pages=\(pages)")
-        if restage, !syncing { restageFromArchive() }
+        // A backlog pull (decision 103b) banks page by page and is followed by its own drain's commit,
+        // which stages the union once: re-staging under every ask would churn the card.
+        if backlogPulling { backlogPullBanked += banked }
+        if restage, !syncing, !backlogPulling { restageFromArchive() }
+        return banked
+    }
+
+    /// The `history-orphan` breadcrumb: counts, then the banked epochs' range (decision 103d).
+    static func orphanBreadcrumb(banked: [BulkRecord], pages: Int, syncing: Bool, monitoring: Bool,
+                                 timeZone: TimeZone? = nil) -> String {
+        "banked=\(banked.count) pages=\(pages) syncing=\(syncing) monitoring=\(monitoring) "
+            + SleepBacklog.span(banked.map { $0.date(epoch: Command.syncEpoch) }, timeZone: timeZone)
     }
 
     /// Re-stage last night from the PERSISTED archive union (not the in-memory drain slice) and refresh
@@ -4726,7 +4848,6 @@ final class RingSession: NSObject {
         trace.recordsAtEnd = bulkRecords.count
         trace.exitReason = exitReason
         drainTraces.append(trace)
-        let outcome = trace.outcome.rawValue
         // `4cBad` is the SESSION-cumulative count of acked-but-undecodable 0x4c pages (see
         // `corruptPage4CCount`). Reported here rather than as its own event so a burst of corrupt
         // pages cannot flood the observability ring buffer and evict the very evidence it explains —
@@ -4737,12 +4858,22 @@ final class RingSession: NSObject {
         // bundle surfaces drains (`DiagnosticsReport`'s "# History drains & burst decodes" section
         // reads these `history-drain` rows verbatim). `added` is a `bulkRecords` delta and is
         // STRUCTURALLY 0 on the sport channel — do not read it as "the sport drain pulled nothing".
+        let start = min(trace.recordsAtStart, bulkRecords.count)
         observability.recordMetricEvent(
             source: "history-drain",
-            detail: "trigger=\(historySyncTrigger) label=\(trace.label) outcome=\(outcome) ack=\(trace.sawSyncAck) 4c=\(trace.page4CCount) 4cBad=\(corruptPage4CCount) 47=\(trace.page47Count) 4d=\(trace.page4DCount ?? 0) sport=\(trace.sportSampleCount ?? 0) 50=\(trace.endMarkerCount) added=\(trace.recordsAdded) round=\(trace.reopenRound ?? 0) nudges=\(trace.fetchNudges ?? 0)"
+            detail: Self.drainBreadcrumb(trigger: historySyncTrigger, trace: trace, corruptPages: corruptPage4CCount,
+                                         delivered: bulkRecords[start...].map { $0.date(epoch: Command.syncEpoch) })
         )
         noteDrainForStallEvidence(trace)
         activeDrainTrace = nil
+    }
+
+    /// The `history-drain` breadcrumb. `first=`/`last=`/`jump=` are the delivered epochs' times
+    /// (decision 103d): oldest, newest, and the largest gap of 6 min or more between consecutive ones.
+    static func drainBreadcrumb(trigger: String, trace: HistoryChannelTrace, corruptPages: Int, delivered: [Date],
+                                timeZone: TimeZone? = nil) -> String {
+        "trigger=\(trigger) label=\(trace.label) outcome=\(trace.outcome.rawValue) ack=\(trace.sawSyncAck) 4c=\(trace.page4CCount) 4cBad=\(corruptPages) 47=\(trace.page47Count) 4d=\(trace.page4DCount ?? 0) sport=\(trace.sportSampleCount ?? 0) 50=\(trace.endMarkerCount) added=\(trace.recordsAdded) round=\(trace.reopenRound ?? 0) nudges=\(trace.fetchNudges ?? 0) "
+            + SleepBacklog.span(delivered, timeZone: timeZone)
     }
 
     /// Feed `RecorderStall` one drain's worth of evidence. READ-ONLY with respect to the ring:
@@ -5361,6 +5492,7 @@ extension RingSession: CBPeripheralDelegate {
                     self.corruptPage4CCount += 1
                     ringLog.warning("← 0x4c sleep page (\(bytes.count)B): invalid page (acked, not decoded) — sessionTotal=\(self.corruptPage4CCount)")
                 }
+                if !pageRecords.isEmpty { self.backlogAskPages += 1 }   // decision 103: an ask's answer
                 if self.syncing || self.livePreparing {   // keep records during a sync OR a live-enter drain
                     self.bulkRecords += pageRecords
                     self.syncQuietTicks = 0
@@ -5427,6 +5559,7 @@ extension RingSession: CBPeripheralDelegate {
                 // End-of-history cursor report (§5.5) — NO XOR trailer, so it never
                 // reaches Frame.parse. Mark done; the sync watchdog / live-enter drain finalizes.
                 self.drainDone = true
+                self.backlogAskSawEnd = true
                 if self.syncing { self.syncDone = true }
                 ringLog.notice("← 0x50 END-OF-HISTORY (records=\(self.bulkRecords.count)) raw=\(self.lastFrame ?? "", privacy: .public)")
                 self.handleEndOfHistory(data)   // finalize epoch session, gated persist (#24)
