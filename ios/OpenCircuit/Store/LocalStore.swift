@@ -2261,6 +2261,9 @@ struct LocalStore {
     /// main sleep", applied once the night's record is stored, whatever order the syncs ran in (a nap
     /// stored by a sync that ran before the record, decision 76's hold being only an optimisation).
     /// Never a manual nap, never another device's nap; overlap alone prunes as before for any device.
+    /// Decision 104m: never, for nearness, a nap a promotion over this same night created (its former
+    /// first part, `demotedNapsExemptFromNearness`): a re-delivery starting a few minutes earlier must
+    /// not delete it. Overlap prunes it as before.
     ///
     /// Decision 80b (#331 item 10): idempotent. The written spans are remembered only once the delete
     /// is saved (UserDefaults has no rollback), so a save that failed leaves the nap and schedules
@@ -2270,6 +2273,9 @@ struct LocalStore {
         guard end > start else { return }
         let naps = (try? context.fetch(FetchDescriptor<StoredNap>())) ?? []
         let log = strapProximity > 0 ? Self.ownershipLog() : DeviceOwnershipLog(entries: [])
+        // Decision 104m: the naps a promotion over THIS night created are its own former first part;
+        // nearness never prunes them, overlap still does.
+        let demoted = strapProximity > 0 ? Self.demotedNapsExemptFromNearness(night: night) : []
         var removed = 0
         var writtenSpans: [DateInterval] = []
         for nap in naps where !nap.isManuallyAdded && !nap.isManuallyEdited {
@@ -2277,7 +2283,7 @@ struct LocalStore {
             let hi = max(nap.end, nap.effectiveEnd)
             guard hi > lo else { continue }
             let overlaps = lo < end && hi > start
-            let nearStrapNight = strapProximity > 0
+            let nearStrapNight = strapProximity > 0 && !demoted.contains(nap.start)
                 && lo <= end.addingTimeInterval(strapProximity) && hi >= start.addingTimeInterval(-strapProximity)
                 && log.ownsWholly(.zeppOS, from: nap.effectiveStart, to: nap.effectiveEnd)
             guard overlaps || nearStrapNight else { continue }
@@ -3508,11 +3514,40 @@ struct LocalStore {
     /// not before `night` is written again (the promoted night is saved to Apple Health before the old
     /// span is deleted, never a hole), and without cutting the demoted nap itself while that nap has not
     /// been written (it IS the sleep being moved; its own write waits for this clean, `pendingNaps`).
+    ///
+    /// Decision 104m: in the same step, the nap is marked exempt from the promoting night's NEARNESS
+    /// prune (`demotedNapNearnessExemptKey`), for as long as that night can be re-delivered.
     func rememberDemotedNightHealthSpan(_ span: DateInterval, night: Date, napStart: Date) {
         var spans = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]] ?? []
         spans.append([span.start.timeIntervalSince1970, span.end.timeIntervalSince1970,
                       night.timeIntervalSince1970, napStart.timeIntervalSince1970])
         UserDefaults.standard.set(spans, forKey: Self.prunedNapHealthSpansKey)
+        let oldest = napStart.addingTimeInterval(-Self.demotedNapNearnessExemptLifetime).timeIntervalSince1970
+        var exempt = (UserDefaults.standard.array(forKey: Self.demotedNapNearnessExemptKey) as? [[Double]] ?? [])
+            .filter { $0.count == 2 && $0[0] >= oldest }
+        exempt.append([napStart.timeIntervalSince1970, night.timeIntervalSince1970])
+        UserDefaults.standard.set(exempt, forKey: Self.demotedNapNearnessExemptKey)
+    }
+
+    /// Decision 104m: standard-defaults key of the naps a promotion created (104a/104b), each with the
+    /// stored night key of the night promoted over it: `[napStart, night]`, seconds since 1970. Such a
+    /// nap is that night's own former first part, deliberately separated by 104a, not an auto nap lying
+    /// near a night: the promoting night and every later re-delivery of it never prune it for NEARNESS
+    /// (76l), so a re-delivery whose start jitters or grows a few minutes earlier can't delete it.
+    /// Overlap still prunes it, for every device, exactly as before.
+    static let demotedNapNearnessExemptKey = "nap.demotedNearnessExempt.v1"
+
+    /// Decision 104m: how long a demoted nap keeps its exemption: the plan's whole reach
+    /// (`HelioFetchPlan.maxLookback`, 30 days), past which no re-delivery of its night can arrive.
+    static let demotedNapNearnessExemptLifetime: TimeInterval = 30 * 86_400
+
+    /// Decision 104m: the starts of the naps a promotion over the night keyed `night` created (any
+    /// key in the same calendar day). Empty, and nothing read but the defaults, when there are none.
+    static func demotedNapsExemptFromNearness(night: Date) -> Set<Date> {
+        guard let raw = UserDefaults.standard.array(forKey: demotedNapNearnessExemptKey) as? [[Double]], !raw.isEmpty else { return [] }
+        let day = Calendar.current.startOfDay(for: night)
+        return Set(raw.filter { $0.count == 2 && Calendar.current.startOfDay(for: Date(timeIntervalSince1970: $0[1])) == day }
+            .map { Date(timeIntervalSince1970: $0[0]) })
     }
 
     /// Decision 104c: the starts of the naps whose demoted night's span is still remembered (not yet

@@ -205,6 +205,7 @@ final class StrapNightDemoteTests: XCTestCase {
             StrapNightDeclinedOverlay.clear(storedNight: key)
         }
         UserDefaults.standard.removeObject(forKey: LocalStore.prunedNapHealthSpansKey)
+        UserDefaults.standard.removeObject(forKey: LocalStore.demotedNapNearnessExemptKey)
         UserDefaults.standard.removeObject(forKey: StrapSleepRehealLedger.key(device: timeline))
     }
 
@@ -590,6 +591,142 @@ final class StrapNightDemoteTests: XCTestCase {
         UserDefaults().removePersistentDomain(forName: observabilitySuite)
     }
 
+    // MARK: 2b. Decision 104m: the later sleep's start and end jitter between syncs
+
+    /// The B-1 shape, swept: the later sleep's START and END both vary from one sync to the next (a few
+    /// minutes either side, as the strap re-stages a record), on top of its growth, before AND after the
+    /// new night's Health write, for every combination of: the first part's length, an awakening just
+    /// over the stitch gap (62 min, which jitter pulls under it) and longer ones, the later sleep's
+    /// length, its in-progress exposure delay, and two jitter orders. One record per night (the shape a
+    /// promotion needs). After every sync, besides the invariants: the first part is stored somewhere
+    /// (a night or a nap), and everything in Health has a local row.
+    func testTheFirstPartIsNeverLostWhileTheLaterSleepJittersOnATenMinuteGrid() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let orders: [(start: [Double], end: [Double])] = [
+            ([0, -5, 3, -2, 5, -4], [0, 3, -2, 2, -3, 1]),
+            ([-5, 0, -3, 4, -1, 2], [2, -3, 0, 3, -1, -2]),
+        ]
+        var combinations = 0
+        for firstMinutes in [45.0, 90] {
+            for awakeMinutes in [62.0, 75, 150] {
+                for secondMinutes in [60.0, 300] {
+                    for readableAfter in [5.0, 30] {
+                        for (index, order) in orders.enumerated() {
+                            combinations += 1
+                            try await jitterSweep(firstMinutes: firstMinutes, awakeMinutes: awakeMinutes, secondMinutes: secondMinutes,
+                                                  readableAfter: readableAfter, order: order, orderLabel: index)
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(combinations, 48)
+    }
+
+    private func jitterSweep(firstMinutes: Double, awakeMinutes: Double, secondMinutes: Double, readableAfter: Double,
+                             order: (start: [Double], end: [Double]), orderLabel: Int) async throws {
+        clearOverlays()
+        let label = "jitter: A \(Int(firstMinutes)) min, awake \(Int(awakeMinutes)) min, B \(Int(secondMinutes)) min, "
+            + "readable +\(Int(readableAfter)) min, order \(orderLabel)"
+        let store = try makeStore()
+        let health = FakeHealth()
+        let first = asleepStages(from: -0.5, minutes: firstMinutes)
+        let firstSpan = Self.span(first)
+        let secondStart = first.last!.1 + awakeMinutes / 60
+        let second = asleepStages(from: secondStart, minutes: secondMinutes)
+        let lag = 5.0 / 60
+        var t = -0.5 + 10.0 / 60
+        var index = 0
+        var firstStored = false
+        while t <= second.last!.1 + 4 {
+            var records: [Stages] = []
+            if t >= secondStart + readableAfter / 60 {
+                // The record as re-staged this time: its start and its end moved by a few minutes.
+                let startShift = order.start[index % order.start.count] / 60
+                let endShift = order.end[index % order.end.count] / 60
+                index += 1
+                let end = min(t - lag, second.last!.1 + endShift)
+                var jittered = second
+                jittered[0] = (second[0].0 + startShift, second[0].1, second[0].2)
+                jittered[1] = (second[1].0, second.last!.1 + endShift, second[1].2)
+                if let read = truncated(jittered, at: end) { records = [read] }
+            } else if let readA = truncated(first, at: t - lag) {
+                records = [readA]
+            }
+            _ = try await syncAndFlush(records, at: hour(t), store: store, health: health)
+            let at = "\(label) at \(String(format: "%.2f", t))"
+            try assertInvariants(store, health, at)
+            let stored = try nightWindows(store) + napWindows(store)
+            if stored.contains(where: { $0.start < firstSpan.end && firstSpan.start < $0.end }) {
+                firstStored = true
+            } else if firstStored {
+                XCTFail("\(at): the first part is stored nowhere")
+            }
+            t += 10.0 / 60
+        }
+        try await flush([], at: hour(second.last!.1 + 8), store: store, health: health)
+        try assertInvariants(store, health, "\(label) end")
+        XCTAssertTrue(firstStored, label)
+        let asleepInFirst = health.samples.filter { $0.owner != .otherSource && $0.stage != .inBed && $0.stage != .awake
+            && $0.start < firstSpan.end && firstSpan.start < $0.end }
+        XCTAssertFalse(asleepInFirst.isEmpty, "\(label): Health still holds the first part's sleep")
+        if secondMinutes > firstMinutes {
+            XCTAssertEqual(try napWindows(store), [firstSpan], "\(label): the first part is a nap")
+            let night = try nightWindows(store)
+            XCTAssertEqual(night.count, 1, label)
+            XCTAssertLessThanOrEqual(abs(night.first?.start.timeIntervalSince(hour(secondStart)) ?? .infinity), 5 * 60,
+                                     "\(label): the later sleep is the night")
+            XCTAssertEqual(store.napsAwaitingDemotionClean(), [], "\(label): cleaned")
+        } else {
+            XCTAssertEqual(try nightWindows(store), [firstSpan], "\(label): 58b stands")
+            XCTAssertEqual(try napRows(store).count, 0, label)
+        }
+        UserDefaults().removePersistentDomain(forName: observabilitySuite)
+    }
+
+    /// The reviewer's R2 probe, ported with all its parameters: the first part 23:00-00:30 written at
+    /// 01:00; the later sleep 01:32-07:00 (62 min after it, sleep to sleep) promoted at 07:30; at 07:45,
+    /// inside the new night's hold, the strap re-delivers it as 01:27-07:30 (5 min earlier, and grown),
+    /// which the merge accepts and whose save runs 76l's prune 57 min from the nap; then syncs at 08:30,
+    /// 10:30 and 11:00 and a flush at 14:00. Decision 104m: the nap survives, and Health keeps the first
+    /// part's sleep.
+    func testAJitteredReDeliveryOfThePromotedNightKeepsTheNap() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)       // ends 00:30
+        let b: Stages = [(0.5 + 62.0 / 60, 4, light), (4, 7, deep)]                         // 01:32-07:00
+        let r = try await syncAndFlush([b], at: hour(7.5), store: store, health: health)
+        XCTAssertEqual(r.sleepRound?.demoted, 1, "promoted")
+        XCTAssertEqual(try napWindows(store), [Self.span(sleepA)], "the first part is a nap")
+        let jittered: Stages = [(0.5 + 57.0 / 60, 4, light), (4, 7.5, deep)]                // 01:27-07:30 (start jitter + growth)
+        _ = try await syncAndFlush([jittered], at: hour(7.75), store: store, health: health)
+        XCTAssertEqual(try nightWindows(store), [DateInterval(start: hour(0.5 + 57.0 / 60), end: hour(7.5))], "the jittered copy WAS stored (non-vacuous)")
+        XCTAssertEqual(try napWindows(store), [Self.span(sleepA)], "the nap survives the jittered re-delivery")
+        for t in [8.5, 10.5, 11] { _ = try await syncAndFlush([jittered], at: hour(t), store: store, health: health) }
+        try await flush([], at: hour(14), store: store, health: health)
+        let asleepInA = health.samples.filter { $0.start < hour(0.5) && $0.end > hour(-1) && $0.stage != .inBed && $0.stage != .awake }
+        XCTAssertFalse(asleepInA.isEmpty, "Health still holds the first part's sleep (as a nap or the old night)")
+        XCTAssertEqual(try napWindows(store), [Self.span(sleepA)], "the first part is stored as the nap")
+        XCTAssertTrue(health.samples.contains { if case .nap(hour(-1), _) = $0.owner { return true }; return false }, "and written as one")
+        try assertInvariants(store, health, "R2")
+    }
+
+    /// Decision 104m keeps overlap as it was: a re-delivery of the promoted night that now OVERLAPS the
+    /// demoted nap prunes it, exactly as any night prunes an auto nap it overlaps.
+    func testAnOverlappingReDeliveryStillPrunesTheDemotedNap() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)
+        _ = try await syncAndFlush([sleepB], at: hour(8 + 5.0 / 60), store: store, health: health)
+        XCTAssertEqual(try napWindows(store), [Self.span(sleepA)], "promoted, the night still in its hold")
+        let overlapping: Stages = [(0, 4, light), (4, 8, deep)]                              // 00:00-08:00, over the nap's end
+        _ = try sync([overlapping], at: hour(8.25), store: store)
+        XCTAssertEqual(try nightWindows(store), [Self.span(overlapping)], "stored over the promoted night")
+        XCTAssertEqual(try napRows(store).count, 0, "overlap still prunes it")
+    }
+
     // MARK: 3. What must not change
 
     /// A thinner, equal, shorter, re-staged or jittered re-delivery of the written night, and a later
@@ -739,42 +876,144 @@ final class StrapNightDemoteTests: XCTestCase {
 
     // MARK: 4. The Health delete, adversarially
 
-    /// The demoted span's clean spares: another nap touching the span (written or not), another
-    /// source's sleep inside it, the other device's night beside it, an edited night next to it, and the
-    /// new night. It deletes only the old night's own samples.
-    func testTheDemotedSpansCleanSparesEverythingButTheOldNight() async throws {
+    /// The first part written, then promoted with its clean FAILING (a locked phone): the old span stays
+    /// remembered and the nap held, so a neighbour can be put beside the span before the retry. The
+    /// write id of the old night's samples.
+    private func promotedWithHeldClean(_ store: LocalStore, _ health: FakeHealth) async throws -> Int {
+        _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)
+        let oldWrite = health.writes
+        health.failDeletes = true
+        _ = try await syncAndFlush([sleepB], at: hour(8.5), store: store, health: health)
+        XCTAssertEqual(store.napsAwaitingDemotionClean(), [hour(-1)], "held for the retry")
+        return oldWrite
+    }
+
+    /// The retry: a flush that still fails (anything the neighbour has to write is written), then one
+    /// that succeeds. Afterwards the old night's samples are gone (the delete ran) and the nap is written.
+    private func retryTheClean(_ store: LocalStore, _ health: FakeHealth, oldWrite: Int, _ label: String,
+                               file: StaticString = #filePath, line: UInt = #line) async throws {
+        try await flush([], at: hour(8.75), store: store, health: health)
+        health.failDeletes = false
+        try await flush([], at: hour(9), store: store, health: health)
+        XCTAssertFalse(health.samples.contains { $0.owner == .night(key, write: oldWrite) }, "\(label): the old night's samples are deleted",
+                       file: file, line: line)
+        XCTAssertTrue(health.samples.contains { if case .nap(hour(-1), _) = $0.owner { return true }; return false },
+                      "\(label): the nap is written", file: file, line: line)
+        XCTAssertEqual(store.napsAwaitingDemotionClean(), [], label, file: file, line: line)
+    }
+
+    private func count(_ owner: FakeHealth.Owner, in health: FakeHealth) -> Int { health.samples.filter { $0.owner == owner }.count }
+
+    /// Decision 104o (S-2), each fence of the demoted span's clean pinned by its own assertion. In
+    /// production, 104b's nap pre-check already refuses a promotion when any stored or edited night lies
+    /// within 60 min of the first part, so no delete is ever scheduled beside one; these neighbours are
+    /// put there AFTER the promotion (a night another device stored late, an edit), which is when only
+    /// the fences stand. Each touches the span (the delete's predicate is not strict at its edges).
+    ///
+    /// Fence 1, a stored night's recorded window: the ring's night, written by OpenCircuit (so this app
+    /// could delete it), ending exactly where the span starts.
+    func testTheCleanSparesAStoredNightTouchingTheSpan() async throws {
         ownership.install(DeviceOwnershipLog(entries: [.init(family: .ringConn, since: .distantPast),
-                                                       .init(family: .zeppOS, since: hour(-3))]))
+                                                       .init(family: .zeppOS, since: hour(-1))]))
         let store = try makeStore()
         let health = FakeHealth()
-        // The ring's night the evening before, ending as the strap was chosen; touching nothing of A.
-        let ringNight = [SleepSegment(start: hour(-6), end: hour(-3), stage: .asleepCore)]
+        let oldWrite = try await promotedWithHeldClean(store, health)
+        let ringNight = [SleepSegment(start: hour(-4), end: hour(-1), stage: .asleepCore)]
         var extras = LocalStore.SleepNightExtras()
         extras.hypnogram = ringNight
-        _ = try store.saveSleepSummary(SleepStaging.summary(ringNight), night: Calendar.current.startOfDay(for: hour(-6)),
-                                       inBedStart: hour(-6), inBedEnd: hour(-3), sleepOnset: hour(-6), sleepWake: hour(-3),
-                                       extras: extras)
-        _ = health.add(ringNight) { _ in .otherSource }
-        _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)
-        // Another source's sleep inside the written span, and an extra OpenCircuit sample of the old
-        // night touching its end (what an inclusive-end stage leaves).
-        health.addOtherSource(DateInterval(start: hour(-0.5), end: hour(0)))
-        // A manual nap right after the first part, touching it.
+        let ringKey = Calendar.current.startOfDay(for: hour(-4))
+        _ = try store.saveSleepSummary(SleepStaging.summary(ringNight), night: ringKey, inBedStart: hour(-4), inBedEnd: hour(-1),
+                                       sleepOnset: hour(-4), sleepWake: hour(-1), extras: extras)
+        let ringWrite = health.add(ringNight) { .night(ringKey, write: $0) }.count
+        XCTAssertEqual(ringWrite, 1)
+        let owner = health.samples.last!.owner
+        try await retryTheClean(store, health, oldWrite: oldWrite, "stored night")
+        XCTAssertEqual(count(owner, in: health), 1, "the stored night's samples are spared")
+    }
+
+    /// Fence 2, a stored night's mirror span: the evening before's night, whose Health write (its mirror
+    /// record's span) reaches past its row to the span's start.
+    func testTheCleanSparesANightsWrittenSpanTouchingTheSpan() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        let oldWrite = try await promotedWithHeldClean(store, health)
+        let prev = [SleepSegment(start: hour(-7), end: hour(-5), stage: .asleepCore)]
+        var extras = LocalStore.SleepNightExtras()
+        extras.hypnogram = prev
+        let prevKey = Calendar.current.startOfDay(for: hour(-7))
+        _ = try store.saveSleepSummary(SleepStaging.summary(prev), night: prevKey, inBedStart: hour(-7), inBedEnd: hour(-5),
+                                       sleepOnset: hour(-7), sleepWake: hour(-5), extras: extras, device: timeline)
+        store.setMirroredNight(night: prevKey, signature: "earlier", spanStart: hour(-7), spanEnd: hour(-1))
+        _ = health.add([SleepSegment(start: hour(-3), end: hour(-1), stage: .asleepCore)]) { .night(prevKey, write: $0) }
+        let owner = health.samples.last!.owner
+        try await retryTheClean(store, health, oldWrite: oldWrite, "mirror span")
+        XCTAssertEqual(count(owner, in: health), 1, "what the earlier night wrote is spared")
+    }
+
+    /// Fence 3, an edited night's window: the promoted night edited back to the first part's end, its
+    /// edited picture's samples there.
+    func testTheCleanSparesAnEditedWindowTouchingTheSpan() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        let oldWrite = try await promotedWithHeldClean(store, health)
+        let row = try XCTUnwrap(try nightRows(store).first)
+        row.isManuallyEdited = true
+        row.editedInBedStart = hour(0.5)
+        row.editedInBedEnd = hour(8)
+        try store.context.save()
+        _ = health.add([SleepSegment(start: hour(0.5), end: hour(2.5), stage: .asleepCore)]) { .night(self.key, write: $0) }
+        let owner = health.samples.last!.owner
+        try await retryTheClean(store, health, oldWrite: oldWrite, "edited window")
+        XCTAssertEqual(count(owner, in: health), 1, "the edited night's samples are spared")
+    }
+
+    /// Fence 4, another nap's written span: a strap nap that wrote from the span's end and has since
+    /// shrunk to start later (its window no longer touches the span; what it wrote does).
+    func testTheCleanSparesAnotherNapsWrittenSpanTouchingTheSpan() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        let oldWrite = try await promotedWithHeldClean(store, health)
+        try store.saveNap(start: hour(0.75), end: hour(1.25), asleepMin: 30, isLongNap: false, family: .zeppOS)
+        let nap = try XCTUnwrap(try napRows(store).first { $0.start == hour(0.75) })
+        nap.healthWritten = true
+        nap.healthWrittenStart = hour(0.5)
+        nap.healthWrittenEnd = hour(1.25)
+        try store.context.save()
+        _ = health.add([SleepSegment(start: hour(0.5), end: hour(1.25), stage: .asleepCore)]) { .nap(hour(0.75), write: $0) }
+        let owner = health.samples.last!.owner
+        try await retryTheClean(store, health, oldWrite: oldWrite, "nap written span")
+        XCTAssertEqual(count(owner, in: health), 1, "the other nap's write is spared")
+    }
+
+    /// Fence 5, another nap's window: a nap the person added right after the first part, touching it,
+    /// written by the ordinary nap flush.
+    func testTheCleanSparesAManualNapTouchingTheSpan() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        let oldWrite = try await promotedWithHeldClean(store, health)
         try store.saveNap(start: hour(0.5), end: hour(1), asleepMin: 30, isLongNap: false, family: .zeppOS)
         let manual = try XCTUnwrap(try napRows(store).first { $0.start == hour(0.5) })
         manual.isManuallyAdded = true
         try store.context.save()
-        try await flush([], at: hour(1.25), store: store, health: health)
-
-        _ = try await syncAndFlush([sleepB], at: hour(8.5), store: store, health: health)
-        let others = health.samples.filter { $0.owner == .otherSource }
-        XCTAssertEqual(others.count, 2, "another source's sleep is never deleted")
+        try await retryTheClean(store, health, oldWrite: oldWrite, "manual nap")
         XCTAssertEqual(health.samples.filter { if case .nap(hour(0.5), _) = $0.owner { return true }; return false }.count, 1,
                        "the manual nap's write is spared")
-        XCTAssertEqual(try napWindows(store), [Self.span(sleepA), DateInterval(start: hour(0.5), end: hour(1))])
-        let night = health.samples.filter { if case .night = $0.owner { return true }; return false }
-        XCTAssertEqual(night.map(\.start).min(), hour(2.5), "only the new night")
-        try assertInvariants(store, health, "adversarial")
+    }
+
+    /// Not a fence of ours: another source's sleep inside the span is never deleted (HealthKit deletes
+    /// only this app's samples); the fake holds to that rule.
+    func testTheCleanNeverDeletesAnotherSourcesSleep() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        let oldWrite = try await promotedWithHeldClean(store, health)
+        health.addOtherSource(DateInterval(start: hour(-0.5), end: hour(0)))
+        try await retryTheClean(store, health, oldWrite: oldWrite, "another source")
+        XCTAssertEqual(health.samples.filter { $0.owner == .otherSource }.count, 1)
     }
 
     /// A clean that fails keeps the span (and the nap's write waits); the retry recomputes the pieces
@@ -920,6 +1159,59 @@ final class StrapNightDemoteTests: XCTestCase {
         XCTAssertEqual(StrapSleepRehealLedger.load(device: timeline).pending, [:])
         try await flush([], at: hour(12), store: store, health: health)
         try assertInvariants(store, health, "detected")
+    }
+
+    // MARK: 104n / 104o: the evidence of record, and the demoting line's redaction shape
+
+    /// Decision 104n: the evidence of record for a demotion is the unbudgeted `sleep-demote`
+    /// breadcrumb. Syncs at 01:00, 02:00, 03:00, 04:00, 05:00, 06:00, 07:00 and 08:30, the promotion at
+    /// 05:00: the sleep-round line's 12 h budget (4 lines, 72c) is spent by 04:00, so the demoting
+    /// sync's line is dropped, and `sleep-demote` still reaches the diagnostics export and the
+    /// activity-log export.
+    func testADemotionLeavesSleepDemoteInBothExportsWhenTheRoundLineIsBudgetedOut() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        let suite = observabilitySuite + ".crumbs"
+        let defaults = UserDefaults(suiteName: suite)!
+        var now = hour(1)
+        let crumbs = HelioBreadcrumbs(observability: observability, defaults: defaults, clock: { now })
+        var demotedAt: [Double] = []
+        for t in [1.0, 2, 3, 4, 5, 6, 7, 8.5] {
+            now = hour(t)
+            let records: [Stages] = t < 2.5 ? [sleepA] : (t < 8 ? [truncated(sleepB, at: t - 5.0 / 60)!] : [sleepB])
+            let r = try await syncAndFlush(records, at: hour(t), store: store, health: health)
+            if let summary = r.sleepRound {
+                if summary.demoted > 0 { demotedAt.append(t) }
+                crumbs.strapSleepRound(summary)
+            }
+        }
+        XCTAssertEqual(demotedAt, [5], "the promotion at 05:00")
+        let lines = observability.metricRecords().filter { $0.source == HelioBreadcrumbs.source }.map(\.detail)
+        XCTAssertEqual(lines.filter { $0.hasPrefix("sleep round:") }.count, 4, "the line's budget")
+        XCTAssertFalse(lines.contains { $0.contains("demoted=") }, "the demoting line was budgeted out (non-vacuous)")
+        let bundle = DiagnosticsReport.buildForStrap(firmware: nil, hardware: nil, observability: observability, now: hour(9))
+        XCTAssertTrue(bundle.contains("sleep-demote  DEMOTED night=09-20 written=23:00–00:30 incoming=02:30–04:55"), bundle)
+        let log = ActivityLogExport.machineLines(periodLabel: "all", records: [], metricRecords: observability.metricRecords(), now: hour(9))
+        XCTAssertTrue(log.contains { $0.contains("sleep-demote") && $0.contains("DEMOTED night=09-20") }, "\(log)")
+        UserDefaults().removePersistentDomain(forName: suite)
+    }
+
+    /// Decision 104o (S-1): the redaction guard of `DeviceOwnershipAppTests` (no clock time; every
+    /// number blanked leaves fixed wording), applied to a line that DOES carry `demoted=`.
+    func testADemotingSleepRoundLineHoldsNoClockTimeAndNoSampleValue() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)
+        let morning = try await syncAndFlush([sleepB], at: hour(8.5), store: store, health: health)
+        let line = try XCTUnwrap(morning.sleepRound?.text)
+        XCTAssertEqual(morning.sleepRound?.demoted, 1, "a demoting line (non-vacuous)")
+        XCTAssertNil(line.range(of: #"\d{1,2}:\d{2}"#, options: .regularExpression), "no clock time: \(line)")
+        let skeleton = line.replacingOccurrences(of: #"\d+"#, with: "N", options: .regularExpression)
+        XCTAssertEqual(skeleton, "sleep round: records=N staged=N nights=N (joined N) outcomes: inserted=N updated=N keptFuller=N "
+            + "ownedByOther=N keyCollision=N manualEdit=N keptOutNb=N demoted=N other=N; naps: stored=N unsettled=N tooShort=N; "
+            + "endsAfterNewestNight=N; activity sleep min outside sessions (N h)=N")
     }
 
     // MARK: 104g: the diagnostics reach the exports
