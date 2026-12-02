@@ -272,17 +272,22 @@ enum DiagnosticsReport {
     /// at most 48, `HelioBreadcrumbBudget`).
     static let strapLinkLimit = 100
 
+    /// Decision 104g (#278): the strap's night-promotion and re-derivation breadcrumbs, printed in the
+    /// strap's section with their source (night keys and `HH:mm` spans only, no health value).
+    static let strapSleepRuleSources: Set<String> = ["sleep-demote", "sleep-reheal"]
+
     /// Section 4d (#233): the Helio Strap's link and wake breadcrumbs (`HelioBreadcrumbs.source`),
-    /// latest first. nil when there are none.
+    /// latest first, with decision 104g's `sleep-demote` / `sleep-reheal` lines. nil when there are none.
     static func strapLinkSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String]? {
-        let rows = records.filter { $0.source == HelioBreadcrumbs.source }.sorted { $0.date > $1.date }
+        let rows = records.filter { $0.source == HelioBreadcrumbs.source || strapSleepRuleSources.contains($0.source) }
+            .sorted { $0.date > $1.date }
         guard !rows.isEmpty else { return nil }
         var s = ["# Strap link and wakes (latest \(min(rows.count, strapLinkLimit)) of \(rows.count))",
                  "  link up/down, restoration relaunches, messages the strap sent on its own (endpoint,"
                  + " opcode and length only), and why each strap sync ran. A message's time is when it"
                  + " arrived: the strap may have sent it earlier (ZEPP_PROTOCOL.md §16.2, queuing unknown)"]
         for r in rows.prefix(strapLinkLimit) {
-            s.append("  \(format(r.date))  \(r.detail)")
+            s.append("  \(format(r.date))  " + (strapSleepRuleSources.contains(r.source) ? "\(r.source)  " : "") + r.detail)
         }
         return s
     }

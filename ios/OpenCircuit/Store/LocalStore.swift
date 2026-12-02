@@ -589,6 +589,15 @@ enum MirroredNightOverlay {
         return try? JSONDecoder().decode(MirroredNightRecord.self, from: data)
     }
 
+    /// Decision 104c (#278): the night keyed `night` (a STORED key) no longer stands for what Health
+    /// holds: its record is removed, under the current zone's key and the stored key's exact instant
+    /// (where `hasRecord` looks). Only for a strap night demoted to a nap, after the span it wrote was
+    /// remembered for the clean (`rememberDemotedNightHealthSpan`).
+    static func clear(storedNight night: Date) {
+        UserDefaults.standard.removeObject(forKey: key(night))
+        UserDefaults.standard.removeObject(forKey: "sleep.mirror.night.\(night.timeIntervalSince1970)")
+    }
+
     /// One-shot night-key migration hook — see `moveNightScopedDefault`. Without it every migrated
     /// night would look "never mirrored", and the next flush would delete-and-replace it in Apple
     /// Health for no reason.
@@ -3490,6 +3499,31 @@ struct LocalStore {
         UserDefaults.standard.set(spans, forKey: Self.prunedNapHealthSpansKey)
     }
 
+    /// Decision 104c (#278): remember the span a DEMOTED strap night wrote (`span`, its mirror record's)
+    /// for the same clean as a pruned nap's, with the stored night key `night` the promoted night is
+    /// filed under and the start of the nap the demoted sleep became (`napStart`). The entry is
+    /// `[start, end, night, napStart]`, seconds since 1970, beside the pruned naps' `[start, end]`.
+    ///
+    /// The two extra fields change only WHEN and AROUND WHAT it is cleaned (`prunedNapHealthCleanWork`):
+    /// not before `night` is written again (the promoted night is saved to Apple Health before the old
+    /// span is deleted, never a hole), and without cutting the demoted nap itself while that nap has not
+    /// been written (it IS the sleep being moved; its own write waits for this clean, `pendingNaps`).
+    func rememberDemotedNightHealthSpan(_ span: DateInterval, night: Date, napStart: Date) {
+        var spans = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]] ?? []
+        spans.append([span.start.timeIntervalSince1970, span.end.timeIntervalSince1970,
+                      night.timeIntervalSince1970, napStart.timeIntervalSince1970])
+        UserDefaults.standard.set(spans, forKey: Self.prunedNapHealthSpansKey)
+    }
+
+    /// Decision 104c: the starts of the naps whose demoted night's span is still remembered (not yet
+    /// cleaned). Their Health write waits for that clean (`pendingNaps`), so the old night's samples
+    /// are gone before the nap's are written over the same time. Empty, and nothing fetched, when no
+    /// demotion is remembered (every ring-only install).
+    func napsAwaitingDemotionClean() -> Set<Date> {
+        let raw = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]] ?? []
+        return Set(raw.filter { $0.count == 4 }.map { Date(timeIntervalSince1970: $0[3]) })
+    }
+
     /// #327 S1/S2: the remembered spans of pruned strap naps, each with the pieces the nap flush may
     /// clean for it now: the span minus, one second clear on each side, every stored night near it (its
     /// recorded and edited window and what its mirror record covers) and every stored nap (its window
@@ -3498,15 +3532,27 @@ struct LocalStore {
     /// stays remembered until `forgetPrunedNapHealthSpan` (its clean succeeded); one that ended more
     /// than `prunedNapHealthSpanLifetime` before `now` is dropped here. Empty, and nothing fetched,
     /// when no span is remembered.
+    ///
+    /// Decision 104c: a demoted night's span (`rememberDemotedNightHealthSpan`) has the same cuts, all of
+    /// them, but two differences: it waits (no work, kept) until the night key it names has a mirror
+    /// record again, or is edited (the edit reconcile owns it then), so the promoted night is written
+    /// first; and the nap the demoted sleep became is no cut while it has not been written, because its
+    /// window is exactly what the old night wrote. Once that nap is written it is cut like any other.
     func prunedNapHealthCleanWork(now: Date) -> [(span: DateInterval, pieces: [DateInterval])] {
         guard let raw = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]], !raw.isEmpty else { return [] }
         let oldest = now.addingTimeInterval(-Self.prunedNapHealthSpanLifetime).timeIntervalSince1970
-        let kept = raw.filter { $0.count == 2 && $0[1] > $0[0] && $0[1] >= oldest }
+        let kept = raw.filter { ($0.count == 2 || $0.count == 4) && $0[1] > $0[0] && $0[1] >= oldest }
         if kept.count != raw.count {
             if kept.isEmpty { UserDefaults.standard.removeObject(forKey: Self.prunedNapHealthSpansKey) }
             else { UserDefaults.standard.set(kept, forKey: Self.prunedNapHealthSpansKey) }
         }
-        return kept.map { pair in
+        return kept.compactMap { pair in
+            let demotedNapStart = pair.count == 4 ? Date(timeIntervalSince1970: pair[3]) : nil
+            if pair.count == 4 {
+                let night = Date(timeIntervalSince1970: pair[2])
+                guard MirroredNightOverlay.hasRecord(storedNight: night)
+                        || (try? sleepSummary(night: night))?.isManuallyEdited == true else { return nil }
+            }
             let span = DateInterval(start: Date(timeIntervalSince1970: pair[0]), end: Date(timeIntervalSince1970: pair[1]))
             let lo = Calendar.current.date(byAdding: .day, value: -2, to: span.start) ?? span.start
             let hi = Calendar.current.date(byAdding: .day, value: 2, to: span.end) ?? span.end
@@ -3519,6 +3565,8 @@ struct LocalStore {
             let napLo = span.start.addingTimeInterval(-86_400), napHi = span.end.addingTimeInterval(86_400)
             let naps = (try? context.fetch(FetchDescriptor<StoredNap>(predicate: #Predicate { $0.start > napLo && $0.start < napHi }))) ?? []
             for nap in naps {
+                if let demotedNapStart, nap.start == demotedNapStart, !nap.healthWritten,
+                   !nap.isManuallyAdded, !nap.isManuallyEdited { continue }
                 let napStart = min(nap.start, nap.effectiveStart), napEnd = max(nap.end, nap.effectiveEnd)
                 if napEnd > napStart { cuts.append(DateInterval(start: napStart, end: napEnd)) }
                 if let written = Self.napMirroredSpan(nap) { cuts.append(written) }
@@ -3530,7 +3578,7 @@ struct LocalStore {
     /// #327 S2: forget a pruned nap's span once its clean succeeded (every piece deleted).
     func forgetPrunedNapHealthSpan(_ span: DateInterval) {
         let raw = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]] ?? []
-        let left = raw.filter { !($0.count == 2 && $0[0] == span.start.timeIntervalSince1970 && $0[1] == span.end.timeIntervalSince1970) }
+        let left = raw.filter { !($0.count >= 2 && $0[0] == span.start.timeIntervalSince1970 && $0[1] == span.end.timeIntervalSince1970) }
         if left.isEmpty { UserDefaults.standard.removeObject(forKey: Self.prunedNapHealthSpansKey) }
         else { UserDefaults.standard.set(left, forKey: Self.prunedNapHealthSpansKey) }
     }
@@ -3721,8 +3769,12 @@ struct LocalStore {
         // owned the nap's start (`HealthKitWriter.nightDevice`): the Helio Strap for a strap nap.
         let log = Self.ownershipLog()
         guard !log.isEmpty else { return naps }
+        // Decision 104c: a strap nap a demoted night became waits until that night's old span is
+        // cleaned, so its samples never land beside the old night's over the same time.
+        let awaiting = napsAwaitingDemotionClean()
         return naps.filter { nap in
-            nap.isManuallyAdded || nap.isManuallyEdited
+            if !awaiting.isEmpty, awaiting.contains(nap.start), !nap.isManuallyAdded, !nap.isManuallyEdited { return false }
+            return nap.isManuallyAdded || nap.isManuallyEdited
                 || log.owns(.ringConn, at: DeviceOwnershipLog.midpoint(nap.effectiveStart, nap.effectiveEnd))
                 || log.ownsWholly(.zeppOS, from: nap.effectiveStart, to: nap.effectiveEnd)
         }
