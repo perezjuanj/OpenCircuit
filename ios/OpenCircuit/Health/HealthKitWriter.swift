@@ -273,6 +273,15 @@ final class HealthKitWriter {
     /// dedupe stays best-effort and fail-closed either way, and `OwnWorkoutWindows` remains the
     /// guarantee for OUR OWN workouts (decision 91h), which needs no read at all.
     ///
+    /// One premise in that chain is itself a deduction, not documentation: that the probe counts
+    /// the READ half separately from a share half already granted for the same type. Build 50's
+    /// device behaved that way (its read sheet appeared over a granted workout share), and
+    /// `HealthKitShareTypesTests.testUpgradeRePromptFiresOnceForAnInstallAuthorizedUnderTheOldSets`
+    /// pins the gate on that premise — but if iOS actually tracked per TYPE, the probe would answer
+    /// `.unnecessary` for upgraders and the reconcile would stay quiet: no loop risk, no sheet, and
+    /// the dedupe silently inert for existing installs (fresh installs still get the read). That
+    /// "no sheet at all on upgrade" tell is in the owner's checklist too.
+    ///
     /// `HKSeriesType` — the GPS workout route — stays OUT of the read set: the strap inbox reads
     /// `HKWorkout`s alone, and the one route query in the app (`WorkoutDeletion`) collects a
     /// deleted workout's OWN routes by association + our source, which the share grant already

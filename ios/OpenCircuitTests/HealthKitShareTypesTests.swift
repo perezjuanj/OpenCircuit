@@ -114,10 +114,17 @@ final class HealthKitShareTypesTests: XCTestCase {
     ///   • `ContentView.reconcileNewlyAuthorizableShareTypes` requests iff the probe says
     ///     `.shouldRequest`, and Apple defines that probe as prompting "if the same collections of
     ///     types are passed to requestAuthorization" (HKHealthStore.h) — i.e. it reports
-    ///     `.shouldRequest` while some requested type has never been asked, `.unnecessary` once
-    ///     every one has. That documented semantics is MODELED here; whether the device agrees is
-    ///     the owner's on-device checklist (fresh install + upgrade, relaunch twice, no third
-    ///     sheet).
+    ///     `.shouldRequest` while something requested has never been asked, `.unnecessary` once
+    ///     everything has.
+    ///
+    /// The model tracks asked-ness per (half, type) PAIR, not per type: a type answered for SHARE
+    /// has not thereby been asked for READ. That is a deduction from build 50's own device — the
+    /// READ sheet appeared for a type whose SHARE was already granted — and it is the load-bearing
+    /// premise here, because the workout type itself stays in the share half throughout. If the OS
+    /// actually tracked per TYPE, the probe would answer `.unnecessary` for upgraders and the
+    /// reconcile would never fire: no loop, but also no sheet and no read grant (the dedupe would
+    /// stay inert for existing installs — the benign failure). Which of the two the device does is
+    /// the owner's upgrade checklist; this pins the shape the code is built for.
     func testUpgradeRePromptFiresOnceForAnInstallAuthorizedUnderTheOldSets() {
         let writer = HealthKitWriter()
         let share = Set(writer.allTypes.map { $0 as HKObjectType })
@@ -129,30 +136,32 @@ final class HealthKitShareTypesTests: XCTestCase {
                        [HKObjectType.workoutType()],
                        "this upgrade must add exactly one read type — anything more widens the sheet")
 
-        // Apple's documented probe semantics over the current sets, given which types the
-        // install's past sheets have already asked about.
-        func shouldRequest(asked: Set<HKObjectType>) -> Bool {
-            !share.isSubset(of: asked) || !writer.authorizationReadTypes.isSubset(of: asked)
+        // Apple's documented probe semantics over the current sets, given which (half, type)
+        // pairs the install's past sheets have covered.
+        struct Ask: Hashable { let read: Bool; let type: HKObjectType }
+        func answering(share: Set<HKObjectType>, read: Set<HKObjectType>) -> Set<Ask> {
+            Set(share.map { Ask(read: false, type: $0) }).union(read.map { Ask(read: true, type: $0) })
         }
+        let currentRequest = answering(share: share, read: writer.authorizationReadTypes)
+        func shouldRequest(asked: Set<Ask>) -> Bool { !currentRequest.isSubset(of: asked) }
 
-        // An install that answered the OLD sheet: every old type asked, workout read never asked.
-        var asked = share.union(oldRead)
+        // An install that answered the OLD sheet: every old pair asked, the workout READ pair not.
+        var asked = answering(share: share, read: oldRead)
         var requests = 0
         for _ in 1...3 {   // three launches after the upgrade
             // ContentView.reconcileNewlyAuthorizableShareTypes: request iff the probe says so.
             if shouldRequest(asked: asked) {
                 requests += 1
                 // One request covers both halves; answering it (allow OR decline) marks every
-                // named type asked. READ grants stay invisible afterwards, but "asked" is what
+                // named pair asked. READ grants stay invisible afterwards, but "asked" is what
                 // the probe keys on.
-                asked.formUnion(share)
-                asked.formUnion(writer.authorizationReadTypes)
+                asked.formUnion(currentRequest)
             }
         }
         XCTAssertEqual(requests, 1, "one sheet on the first launch after the upgrade, then quiet")
 
         // A fresh install that answered the CURRENT sheet is never reconciled.
-        XCTAssertFalse(shouldRequest(asked: share.union(writer.authorizationReadTypes)),
+        XCTAssertFalse(shouldRequest(asked: currentRequest),
                        "an install with nothing unasked must never see the reconcile fire")
     }
 
