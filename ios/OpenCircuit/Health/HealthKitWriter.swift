@@ -232,29 +232,51 @@ final class HealthKitWriter {
     ///     The fix does not depend on the mechanism: with one request, no type ever carries two
     ///     disagreeing `toShare` memberships in the first place.
     ///
-    /// WHY WORKOUTS ARE NOT IN THIS SET, even though the Activity tab reads workouts back.
-    /// Apple, on `HKHealthStore.authorizationStatus(for:)`: "If your app is given share permission
-    /// but not read permission, you see only the data that your app has written to the store. Data
-    /// from other sources remains hidden." `WorkoutHistoryReader.recentWorkouts` queries with
-    /// `HKQuery.predicateForObjects(from: .default())` — OUR OWN source only, deliberately and
-    /// permanently (see that file's header) — so the workout SHARE grant this app has held since
-    /// #75 already covers it. Build 50's read request bought nothing; it only cost the write grant.
-    /// Asking for workout READ is also not free: it would put a fresh HealthKit sheet in front of
-    /// EVERY existing install on upgrade, and it is the exact operation of thread/765556 above.
-    /// If a card ever needs OTHER apps' workouts, that is when to add the read — and it is added
-    /// HERE, to this one set, never in a request of its own.
+    /// WHY WORKOUTS ARE NOW IN THIS SET (owner decision, 2026-12). The strap keeps its own record
+    /// of a workout ANOTHER app ran with the strap as its heart-rate source (Bevel is the case in
+    /// hand), and the strap's detected-workout inbox must never offer that record back — saving it
+    /// would duplicate the other app's workout, heart rate and energy in Health.
+    /// `StrapDetectedWorkouts.healthHistory` has queried ALL sources for exactly this dedupe since
+    /// #423, but Apple, on `HKHealthStore.authorizationStatus(for:)`: "If your app is given share
+    /// permission but not read permission, you see only the data that your app has written to the
+    /// store. Data from other sources remains hidden." Without read authorization the other-source
+    /// half of that read was therefore permanently empty and the dedupe inert. Naming
+    /// `HKObjectType.workoutType()` here is the whole of turning it on, and it is added exactly as
+    /// the paragraph this one replaces said it must be: to this one set, in the one request —
+    /// never in a request of its own.
     ///
-    /// ONE THING ALREADY WANTS IT, and deliberately does without: the strap's detected-workout inbox
-    /// dedupes a record against other apps' workouts so it never offers a workout another app
-    /// recorded with the strap as its heart-rate source (`StrapDetectedWorkouts.healthHistory`). Its
-    /// query is already unscoped, so adding `HKObjectType.workoutType()` to this set is the whole of
-    /// turning that half on — but it needs the owner's call first, because of the upgrade re-prompt
-    /// and thread/765556 above. Until then that dedupe is best-effort and the inbox's guarantee for
-    /// OUR OWN workouts stays `OwnWorkoutWindows` (decision 91h), which needs no read at all.
+    /// THE BUILD-50 LOOP CAME FROM TWO REQUESTS, NOT FROM READING WORKOUTS. What broke build 50
+    /// was the workout type SPLIT ACROSS two requests that disagreed about its `toShare`
+    /// membership (the history above). This build names workouts in BOTH halves of the SAME single
+    /// request: no second request exists, so no type carries two disagreeing memberships — the
+    /// shape that made the wipe reachable stays gone, and `HealthKitAuthorizationSurfaceTests`
+    /// still pins it.
     ///
-    /// `HKSeriesType` — the GPS workout route — is excluded for that reason and one more: nothing
-    /// reads a route back at all. `WorkoutSessionManager` inserts routes
-    /// (`HKWorkoutRouteBuilder.insertRouteData`) and no query in this app names the type.
+    /// ⚠️ SHARE+READ OF THE WORKOUT TYPE IN ONE REQUEST IS UNVERIFIED ON DEVICE until the owner
+    /// runs the upgrade test. It is NOT the operation of thread/765556 (there a SECOND request
+    /// added the read) — but with the wipe mechanism undocumented (above), device behaviour here
+    /// is asserted by nobody. What failure would look like, so a tester can spot it: after
+    /// answering the one-time Workouts READ prompt, Health ▸ Sharing ▸ Apps ▸ OpenCircuit shows
+    /// the Workouts WRITE row gone or off (share back to `.notDetermined`), or the Workouts sheet
+    /// returns on the next cold launch and keeps returning — the #129 reconcile re-asking every
+    /// launch is the build-50 loop's exact look. If either appears, reverting the one
+    /// `HKWorkoutType` exclusion in this property is the whole rollback.
+    ///
+    /// EXISTING INSTALLS ARE RE-PROMPTED EXACTLY ONCE, through this same single request. The #129
+    /// upgrade reconcile (`ContentView.reconcileNewlyAuthorizableShareTypes`) probes
+    /// `statusForAuthorizationRequest` over these same two sets BY NAME, and an install that
+    /// answered under the old sets has never been asked for workout READ, so the probe reports
+    /// `.shouldRequest` and the reconcile runs `requestAuthorization()` once; iOS shows only the
+    /// new Workouts read row. Either answer leaves every requested type asked, the probe flips to
+    /// `.unnecessary`, and nothing fires again. A decline just keeps reads own-source-only (the
+    /// pre-this-build behaviour): READ status is hidden by design, so the inbox's other-source
+    /// dedupe stays best-effort and fail-closed either way, and `OwnWorkoutWindows` remains the
+    /// guarantee for OUR OWN workouts (decision 91h), which needs no read at all.
+    ///
+    /// `HKSeriesType` — the GPS workout route — stays OUT of the read set: the strap inbox reads
+    /// `HKWorkout`s alone, and the one route query in the app (`WorkoutDeletion`) collects a
+    /// deleted workout's OWN routes by association + our source, which the share grant already
+    /// covers. Nothing reads another source's route.
     ///
     /// BOTH `requestAuthorization()` AND `authorizationPromptAvailable()` MUST PASS THIS SET. Apple
     /// documents `getRequestStatusForAuthorizationToShareTypes:readTypes:` as reporting whether the
@@ -263,21 +285,22 @@ final class HealthKitWriter {
     /// set answers a different question than the request it guards — and the #129 upgrade re-prompt
     /// is built entirely on that probe, so a drift there is what silently strands a new type.
     ///
-    /// Aligning the probe to this set prompts NOBODY new, and that follows from the derivation, not
-    /// from optimism: this set is `allTypes` minus the two workout types, so it can only be stale for
-    /// a user whose SHARE half is stale too — and that user's probe already reported `.shouldRequest`
-    /// off the share half alone. The derivation has held since `97a7803`, and the one `allTypes`
-    /// growth since (`.headache`, `7deb02f`) went out through this same single request.
+    /// Because the probe passes this set by name, a type added here is visible to the #129
+    /// reconcile the moment it ships — that visibility is what carries this build's one-time
+    /// re-prompt to existing installs (above). The read half had been `allTypes` minus the two
+    /// workout types since `97a7803`; this build narrows the exclusion to the route series alone,
+    /// the first deliberate read-half growth since the probe was aligned.
     var authorizationReadTypes: Set<HKObjectType> {
         // Read sleepAnalysis so the iOS Sleep-schedule window (HealthKitSleepSchedule) works the
         // moment the HealthKit entitlement is enabled — no further auth change needed.
         var read: Set<HKObjectType> = [HKCategoryType(.sleepAnalysis)]
         for type in allTypes {
-            // Workouts and the GPS route series stay WRITE-ONLY, and NOT for safety — both are plain
-            // `HKSampleType`s (HealthKit/HKObjectType.h) and both are readable. They are excluded
-            // because share permission already covers reading back our OWN samples, which is all
-            // this app ever reads. See the note above for Apple's wording and the cost of asking.
-            if type is HKWorkoutType || type is HKSeriesType { continue }
+            // The GPS route series stays WRITE-ONLY — not for safety (it is a plain, readable
+            // `HKSampleType`) but because every route the app touches is its own:
+            // `WorkoutDeletion` reads them by association + our source, which the share grant
+            // covers. `HKWorkoutType` is deliberately NOT excluded — the strap-inbox decision
+            // above names it in both halves of the one request.
+            if type is HKSeriesType { continue }
             read.insert(type)
         }
         return read
@@ -1242,7 +1265,7 @@ final class HealthKitWriter {
     /// never anything about whether the user gets headaches.
     ///
     /// Read authorization needs no separate change: `requestAuthorization()` already builds its
-    /// `read` set from `allTypes` (minus the write-only workout + route types), so `.headache`
+    /// `read` set from `allTypes` (minus the write-only route series type), so `.headache`
     /// joining `allTypes` puts it in BOTH halves of the request, and Info.plist already carries
     /// NSHealthShareUsageDescription for the existing reads. Users who already authorized are
     /// re-prompted because a newly-added shareable type flips `authorizationPromptAvailable()` back

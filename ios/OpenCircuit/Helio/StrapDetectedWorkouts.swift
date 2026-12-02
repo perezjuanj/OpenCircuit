@@ -351,13 +351,14 @@ final class StrapDetectedWorkouts {
     /// and offering that back duplicates that app's workout. Ours are told apart by bundle id rather
     /// than `HKSource.default()`, which throws in an unsigned host.
     ///
-    /// ⚠️ THE OTHER-SOURCE HALF IS BEST-EFFORT, AND DELIBERATELY SO. Workout READ is not in
-    /// `HealthKitWriter.authorizationReadTypes` (see the long note there: build 50's second request
-    /// cost every tester the workout WRITE grant, and asking from the one request would put a fresh
-    /// Health sheet in front of every existing install). Without that grant HealthKit returns only
-    /// this app's own samples, so `otherSources` comes back EMPTY and cannot be told apart from "no
-    /// other app recorded anything" — exactly the reason decision 91h made `OwnWorkoutWindows`, not a
-    /// Health read, the guarantee for OUR OWN workouts. Nothing here weakens that: `own` is still
+    /// ⚠️ THE OTHER-SOURCE HALF IS STILL BEST-EFFORT. Workout READ is now in
+    /// `HealthKitWriter.authorizationReadTypes` — the read half of the app's ONE request; the long
+    /// note there carries the build-50 history, the owner's decision and the one-time upgrade
+    /// re-prompt — so once the person allows it, HealthKit returns every app's workouts here. But
+    /// READ status is hidden by design: a declined read returns only this app's own samples,
+    /// indistinguishable from "no other app recorded anything", so `otherSources` can never be
+    /// load-bearing — exactly the reason decision 91h made `OwnWorkoutWindows`, not a Health read,
+    /// the guarantee for OUR OWN workouts. Nothing here weakens that: `own` is still
     /// only a cache, and the other-source list can only ever REMOVE an offer, never create one.
     static func healthHistory(_ span: DateInterval) async -> StrapWorkoutHistoryRead? {
         guard HKHealthStore.isHealthDataAvailable(), UIApplication.shared.isProtectedDataAvailable else { return nil }

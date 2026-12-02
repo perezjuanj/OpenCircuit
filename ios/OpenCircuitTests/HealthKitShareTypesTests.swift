@@ -21,33 +21,28 @@ final class HealthKitShareTypesTests: XCTestCase {
 
     // MARK: One authorization request (the build-50 workout permission loop)
 
-    /// Workouts are WRITTEN, and read back from our OWN source only — which means the share grant
-    /// is sufficient and workout READ must NOT be requested.
+    /// Workouts are WRITTEN and — since the strap-inbox decision (2026-12) — READ, both named by
+    /// the ONE request. The read has exactly one consumer: `StrapDetectedWorkouts.healthHistory`
+    /// dedupes the strap's own record of a workout ANOTHER app ran with the strap as its heart-rate
+    /// source (Bevel), so the inbox never offers that workout back. Share permission alone hides
+    /// other sources — Apple, on `HKHealthStore.authorizationStatus(for:)`: "If your app is given
+    /// share permission but not read permission, you see only the data that your app has written to
+    /// the store." — which is what kept that dedupe inert until now.
     ///
-    /// Apple, on `HKHealthStore.authorizationStatus(for:)`: "If your app is given share permission
-    /// but not read permission, you see only the data that your app has written to the store. Data
-    /// from other sources remains hidden." `WorkoutHistoryReader.recentWorkouts` queries with
-    /// `HKQuery.predicateForObjects(from: .default())`, so that is exactly the data it wants.
-    ///
-    /// Build 50 asked for workout READ anyway, in a SECOND request (`toShare: []`), while this one
-    /// kept the same type in `toShare` only. The two disagreed about that type, and on device the
-    /// user could never settle: grant Workouts + Workout Routes WRITE at launch → open the Activity
-    /// tab → the write grant is gone → next launch asks for write again, forever. The read bought
-    /// nothing and cost the grant.
-    ///
-    /// Requesting it from the ONE request instead would still not be free: it would put a fresh
-    /// HealthKit sheet in front of every existing install on upgrade, and adding workout READ after
-    /// write was granted is the operation an Apple DTS engineer called "a HealthKit bug … I don't
-    /// see anything you can do from the app side" (forums.developer.apple.com/forums/thread/765556).
-    func testWorkoutTypeIsSharedButNotRead() {
+    /// Build 50's lesson is UNCHANGED and still pinned by the Kit's
+    /// `HealthKitAuthorizationSurfaceTests`: the loop came from TWO requests disagreeing about the
+    /// workout type's `toShare` membership, not from reading workouts. One request naming the type
+    /// in both halves is a different operation — and an UNVERIFIED one on device until the owner's
+    /// upgrade test; the failure tells (the Workouts WRITE grant reverting to not-determined, or
+    /// the sheet returning on every launch) are in `HealthKitWriter.authorizationReadTypes`.
+    func testWorkoutTypeIsSharedAndReadByTheOneRequest() {
         let writer = HealthKitWriter()
         XCTAssertTrue(writer.allTypes.contains(HKWorkoutType.workoutType()),
                       "workouts are written — the share half must keep naming the type")
-        XCTAssertFalse(writer.authorizationReadTypes.contains(HKObjectType.workoutType()),
-                       "share permission already covers reading back our OWN workouts; asking for "
-                       + "workout READ re-prompts every existing install for nothing. Add it only "
-                       + "if a card must show OTHER apps' workouts — and add it HERE, never in a "
-                       + "second request.")
+        XCTAssertTrue(writer.authorizationReadTypes.contains(HKObjectType.workoutType()),
+                      "the strap inbox dedupes against OTHER apps' workouts, which share permission "
+                      + "alone cannot see. The read lives in the one request's read half — if it "
+                      + "ever has to go, remove it HERE, never by adding a second request.")
     }
 
     /// VO₂ max (#232) is shared through its OWN lazy request (`VO2MaxHealthWriter`), so it must
@@ -81,27 +76,84 @@ final class HealthKitShareTypesTests: XCTestCase {
                        "correlation types must never enter either half of the auth request")
     }
 
-    /// The read set is exactly the share set minus the two write-only workout types.
+    /// The read set is exactly the share set minus the write-only GPS route series.
     ///
-    /// Neither is excluded for SAFETY — `HKWorkoutType` and `HKSeriesType` are both plain
-    /// `HKSampleType`s and both are readable. They are excluded because nothing needs the access:
-    /// the workout card reads our own source (covered by share permission, see above) and no query
-    /// in the app names a route at all — `WorkoutSessionManager` only inserts them via
-    /// `HKWorkoutRouteBuilder`.
+    /// The route is not excluded for SAFETY — `HKSeriesType` is a plain, readable `HKSampleType` —
+    /// but because every route the app touches is its own: `WorkoutDeletion` collects a deleted
+    /// workout's routes by association + our source, which the share grant covers, and nothing else
+    /// queries the type. `HKWorkoutType` left this exclusion when the strap inbox's other-source
+    /// dedupe got its read (`testWorkoutTypeIsSharedAndReadByTheOneRequest`).
     ///
     /// Pinned as an EQUALITY so a type added to `allTypes` cannot silently land in one half and not
     /// the other, and so a type added to the read half alone has to be argued for here.
-    func testAuthorizationReadSetIsTheShareSetMinusTheWriteOnlyWorkoutTypes() {
+    func testAuthorizationReadSetIsTheShareSetMinusTheWriteOnlyRouteSeries() {
         let writer = HealthKitWriter()
         var expected = Set<HKObjectType>()
-        for type in writer.allTypes where !(type is HKSeriesType) && !(type is HKWorkoutType) {
+        for type in writer.allTypes where !(type is HKSeriesType) {
             expected.insert(type)
         }
         XCTAssertEqual(writer.authorizationReadTypes, expected)
         XCTAssertFalse(writer.authorizationReadTypes.contains(HKSeriesType.workoutRoute()),
-                       "routes are write-only — we insert them, we never read them back")
+                       "routes are write-only — inserted by the builder, read back only via our own "
+                       + "source under the share grant (WorkoutDeletion)")
         XCTAssertTrue(writer.allTypes.contains(HKSeriesType.workoutRoute()),
                       "…but they ARE written, so the share half must keep naming the type")
+    }
+
+    /// The upgrade path for the workout-read addition: an install that authorized under the
+    /// PREVIOUS sets (workout read absent) is re-prompted by the #129 reconcile exactly once —
+    /// not on every launch — and a fresh install, or one that already answered the current sheet,
+    /// is never reconciled at all.
+    ///
+    /// `HKHealthStore` is not mockable and the simulator reports every type `.notDetermined`
+    /// (see the Kit's `HealthKitAuthorizationSurfaceTests` header), so no runtime test can watch
+    /// the real sheet. What CAN be pinned is the decision chain the reconcile is built from,
+    /// over the REAL production sets:
+    ///   • the old→new request delta is EXACTLY `HKObjectType.workoutType()` in the read half, so
+    ///     the one-time sheet carries one new row and nobody is asked for anything else;
+    ///   • `ContentView.reconcileNewlyAuthorizableShareTypes` requests iff the probe says
+    ///     `.shouldRequest`, and Apple defines that probe as prompting "if the same collections of
+    ///     types are passed to requestAuthorization" (HKHealthStore.h) — i.e. it reports
+    ///     `.shouldRequest` while some requested type has never been asked, `.unnecessary` once
+    ///     every one has. That documented semantics is MODELED here; whether the device agrees is
+    ///     the owner's on-device checklist (fresh install + upgrade, relaunch twice, no third
+    ///     sheet).
+    func testUpgradeRePromptFiresOnceForAnInstallAuthorizedUnderTheOldSets() {
+        let writer = HealthKitWriter()
+        let share = Set(writer.allTypes.map { $0 as HKObjectType })
+
+        // The previous build's halves: share unchanged, read = today's read minus the workout type.
+        var oldRead = writer.authorizationReadTypes
+        oldRead.remove(HKObjectType.workoutType())
+        XCTAssertEqual(writer.authorizationReadTypes.subtracting(oldRead),
+                       [HKObjectType.workoutType()],
+                       "this upgrade must add exactly one read type — anything more widens the sheet")
+
+        // Apple's documented probe semantics over the current sets, given which types the
+        // install's past sheets have already asked about.
+        func shouldRequest(asked: Set<HKObjectType>) -> Bool {
+            !share.isSubset(of: asked) || !writer.authorizationReadTypes.isSubset(of: asked)
+        }
+
+        // An install that answered the OLD sheet: every old type asked, workout read never asked.
+        var asked = share.union(oldRead)
+        var requests = 0
+        for _ in 1...3 {   // three launches after the upgrade
+            // ContentView.reconcileNewlyAuthorizableShareTypes: request iff the probe says so.
+            if shouldRequest(asked: asked) {
+                requests += 1
+                // One request covers both halves; answering it (allow OR decline) marks every
+                // named type asked. READ grants stay invisible afterwards, but "asked" is what
+                // the probe keys on.
+                asked.formUnion(share)
+                asked.formUnion(writer.authorizationReadTypes)
+            }
+        }
+        XCTAssertEqual(requests, 1, "one sheet on the first launch after the upgrade, then quiet")
+
+        // A fresh install that answered the CURRENT sheet is never reconciled.
+        XCTAssertFalse(shouldRequest(asked: share.union(writer.authorizationReadTypes)),
+                       "an install with nothing unasked must never see the reconcile fire")
     }
 
     /// Apple Exercise Time is an Apple-COMPUTED Activity-ring metric and is NOT third-party
