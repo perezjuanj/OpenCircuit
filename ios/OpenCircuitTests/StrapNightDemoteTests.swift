@@ -340,6 +340,22 @@ final class StrapNightDemoteTests: XCTestCase {
         observability.metricRecords().filter { $0.source == source }.map(\.detail)
     }
 
+    /// The raw `[napStart, night]` pairs `demote()` has marked exempt from the nearness prune.
+    private func exemptMarks() -> [[Double]] {
+        UserDefaults.standard.array(forKey: LocalStore.demotedNapNearnessExemptKey) as? [[Double]] ?? []
+    }
+
+    /// A strap night saved directly (not through a sync), for a second, independent store whose
+    /// defaults carry a planted exemption mark for a DIFFERENT night key.
+    private func saveStrapNight(_ store: LocalStore, from start: Date, to end: Date) throws -> String {
+        let segs = [SleepSegment(start: start, end: hour(4), stage: .asleepCore), SleepSegment(start: hour(4), end: end, stage: .asleepDeep)]
+        var extras = LocalStore.SleepNightExtras()
+        extras.hypnogram = segs
+        let o = try store.saveSleepSummary(SleepStaging.summary(segs), night: key, inBedStart: start, inBedEnd: end,
+                                           sleepOnset: start, sleepWake: end, extras: extras, device: timeline)
+        return "\(o)"
+    }
+
     private var key: Date { Calendar.current.startOfDay(for: hour(0)) }
 
     private static func span(_ stages: Stages) -> DateInterval { DateInterval(start: hour(stages.first!.0), end: hour(stages.last!.1)) }
@@ -1212,6 +1228,43 @@ final class StrapNightDemoteTests: XCTestCase {
         XCTAssertEqual(skeleton, "sleep round: records=N staged=N nights=N (joined N) outcomes: inserted=N updated=N keptFuller=N "
             + "ownedByOther=N keyCollision=N manualEdit=N keptOutNb=N demoted=N other=N; naps: stored=N unsettled=N tooShort=N; "
             + "endsAfterNewestNight=N; activity sleep min outside sessions (N h)=N")
+    }
+
+    // MARK: 104m: the nearness exemption is scoped to the demoted nap, not every nap of that night
+
+    /// Decision 104m (round 2, R2-B1): the exemption that keeps a promotion-created nap out of its own
+    /// night's nearness prune (`strapProximity > 0 && !demoted.contains(nap.start)`) must not leak to
+    /// every OTHER auto nap of a night that happens to have a demoted nap. Two ordinary strap auto naps
+    /// are placed within 60 min of the promoted night (one between the two parts, one right after it) next
+    /// to the demoted nap itself; only the demoted nap must survive the night's next save, and the only
+    /// exemption mark written must be the demoted nap's own. A second check: a mark planted for a
+    /// DIFFERENT night key (same clock time, different day) must exempt nothing, because the mark is keyed
+    /// by the promoted night's day, not by the nap's start time alone.
+    func testTheNearnessExemptionIsScopedToOnlyTheDemotedNapNotEveryAutoNapOfThatNight() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let store = try makeStore()
+        let health = FakeHealth()
+        _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)
+        let b: Stages = [(0.5 + 62.0 / 60, 4, light), (4, 7, deep)]
+        let r = try await syncAndFlush([b], at: hour(7.5), store: store, health: health)
+        XCTAssertEqual(r.sleepRound?.demoted, 1)
+        try store.saveNap(start: hour(0.75), end: hour(1.1), asleepMin: 21, isLongNap: false, family: .zeppOS)
+        try store.saveNap(start: hour(7.5), end: hour(8), asleepMin: 30, isLongNap: false, family: .zeppOS)
+        XCTAssertEqual(try napRows(store).count, 3, "both ordinary naps stored (non-vacuous)")
+        let grown: Stages = [(0.5 + 62.0 / 60, 4, light), (4, 7 + 10.0 / 60, deep)]
+        _ = try await syncAndFlush([grown], at: hour(8.25), store: store, health: health)
+        XCTAssertEqual(try nightWindows(store), [Self.span(grown)], "accepted")
+        XCTAssertEqual(try napWindows(store), [Self.span(sleepA)], "only the demoted nap survives")
+        XCTAssertEqual(exemptMarks().map { $0[0] }, [hour(-1).timeIntervalSince1970], "one mark, the demoted nap's own")
+        // An ordinary nap stored AT the same place as a marked start for ANOTHER night key is not exempt:
+        // the mark is keyed by the promoted night's day.
+        clearOverlays()
+        let other = try makeStore()
+        UserDefaults.standard.set([[hour(-1).timeIntervalSince1970, key.addingTimeInterval(-86_400).timeIntervalSince1970]],
+                                  forKey: LocalStore.demotedNapNearnessExemptKey)
+        try other.saveNap(start: hour(-1), end: hour(0.5), asleepMin: 90, isLongNap: false, family: .zeppOS)
+        _ = try saveStrapNight(other, from: hour(1), to: hour(7.5))
+        XCTAssertEqual(try napRows(other).count, 0, "a mark for another night exempts nothing here")
     }
 
     // MARK: 104g: the diagnostics reach the exports
