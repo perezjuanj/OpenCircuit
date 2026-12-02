@@ -511,6 +511,9 @@ enum PointerWalkTripwire {
         Site(file: "BLE/RingSession.swift", function: "drainChannel", call: "Command.fetch"): (2, .insideGatedDrain),
         Site(file: "BLE/RingSession.swift", function: "captureProbeChannel", call: "Command.fetch"): (1, .debugOnly),
         Site(file: "BLE/RingSession.swift", function: "maybeRequestDeviceStatusRefresh", call: "Command.fetch"): (3, .automaticGated),
+        // Decision 103c: the sleep-backlog ask. `SleepBacklogDriver` asks `BacklogLink.holdsAutomaticAsk`
+        // before every automatic one (a manual Sync's own asks are not floored, as on master).
+        Site(file: "BLE/RingSession.swift", function: "backlogAsk", call: "Command.fetch"): (1, .automaticGated),
         Site(file: "BLE/RingScanner.swift", function: "captureForBackground", call: "startMonitoring("): (1, .automaticGated),
         Site(file: "Wearable/AutoLiveHeartRateOnOpen.swift", function: "startMeasure", call: "startMonitoring("): (1, .automaticGated),
         Site(file: "Breathing/BreathingSessionView.swift", function: "startHeartRate", call: "startMonitoring("): (1, .userInitiated),
@@ -571,6 +574,10 @@ enum PointerWalkTripwire {
         ("BLE/RingSession.swift", "holdsAutomaticPointerWalk", [
             "pointerQuiet.holds(emitter, inSleepWindow: isInSleepWindow)",
             "}",
+        ]),
+        // Decision 103c: `SleepBacklogDriver` asks this before every automatic backlog ask.
+        ("BLE/RingSession.swift", "holdsAutomaticAsk", [
+            "func holdsAutomaticAsk() -> Bool { session.holdsAutomaticPointerWalk(.keepalive) }",
         ]),
     ]
 

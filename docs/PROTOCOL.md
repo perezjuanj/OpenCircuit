@@ -939,6 +939,16 @@ is undecoded 🔴.
 > for a fetch or only releases a chunk per open is 🔴 unknown — the traces' `nudges` / `round`
 > fields will say which on the next affected bundle.
 
+> **An `0x50` is not "the ring is empty" either 🟡 (decision 103, a tester's diagnostics export,
+> build 109, Gen 3 FR05.013).** A morning manual sync drained the sleep channel part of the way and
+> ended on `0x50`; afterwards every idle-keepalive `07 00 00` banked one orphan `0x4c` page holding
+> the NEXT sequential epoch(s), so the ring still held the rest of the night. A fresh background open
+> about an hour later delivered two head epochs and then only the last ~35 min: the epochs between
+> were never delivered. A manual open earlier that morning had continued sequentially. Why one open
+> jumps and another doesn't is 🔴 unknown. The app now keeps asking with bare `07`s past an `0x50`
+> while the newest delivered epoch lags now by more than 20 min and each ask still yields, and pulls
+> a backlog it couldn't finish with `07`s before it opens again (`SleepBacklog`, `docs/BACKGROUND_SYNC.md`).
+
 #### 5.5.1 `0x50` entries = the ring's event log 🟢 layout / 🟡 meaning
 **Layout 🟢:** `50 00 <hidden>` then a whole number of 6-byte entries `[type][value][cursor:4 BE]`,
 cursor in `syncEpoch` seconds, no trailer. Measured: all 69 distinct `0x50` frames (65 multi-entry,
