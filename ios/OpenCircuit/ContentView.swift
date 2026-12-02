@@ -388,6 +388,12 @@ struct ContentView: View {
                 if healthAuthorized { observability.markHealthEverAuthorized() }
                 refreshHealthShareState()   // partial-grant (#132) + persisted write failures (#135)
                 refreshObservability()
+                // One-time repair: the strap's `ff` "no reading" step minutes used to be stored
+                // and mirrored as 255 real steps (see StrapStepSentinelRepair). Runs BEFORE the
+                // flush below, so a sentinel row still pending its mirror is removed rather than
+                // written to Apple Health; its Health deletes keep retrying here until they land.
+                await StrapStepSentinelRepair(store: LocalStore(modelContext),
+                                              health: StrapStepSentinelHealthStore()).run()
                 if healthAuthorized {
                     // #129: an already-authorized user who UPGRADED to a build that ADDED a writable
                     // type (e.g. skin temp's switch to `.bodyTemperature`) is never re-prompted — every

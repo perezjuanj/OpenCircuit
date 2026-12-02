@@ -119,7 +119,7 @@ public struct ZeppActivityMinute: Equatable {
     public let kind: UInt8
     /// 0–255.
     public let intensity: UInt8
-    /// Steps in this minute.
+    /// Raw steps byte; see `stepCount` (`ff` = no reading, §6.5).
     public let steps: UInt8
     /// Raw HR byte; see `heartRate`.
     public let rawHeartRate: UInt8
@@ -131,6 +131,19 @@ public struct ZeppActivityMinute: Equatable {
 
     /// bpm, or nil for `00`/`ff` (no reading, §9 #5).
     public var heartRate: Int? { ZeppHeartRateReading.bpm(rawHeartRate) }
+
+    /// Steps in this minute, or nil for `ff` — the strap's "no reading" sentinel, written in minutes
+    /// it has no step count for (on the charger / off the wrist), the same convention as the HR
+    /// byte's `ff` (🟢 a tester's export, 2026-12: runs of consecutive `ff` step minutes with no HR
+    /// while the strap charged; excluding them matched the vendor app's daily total exactly).
+    /// Counting the sentinel as 255 real steps is the bug this accessor exists to prevent: every
+    /// reader that sums or stores activity steps must use it, never the raw byte. A real minute
+    /// therefore tops out at 254.
+    public var stepCount: Int? { steps == Self.stepsNoReading ? nil : Int(steps) }
+
+    /// The steps byte's "no reading" sentinel, mirroring `ZeppHeartRateReading.bpm`'s `ff` rule
+    /// (`00` stays a real "no steps this minute", unlike HR's `00`).
+    public static let stepsNoReading: UInt8 = 0xFF
 
     public static let kindNotWorn: UInt8 = 0x73
     public static let kindCharging: UInt8 = 0x76

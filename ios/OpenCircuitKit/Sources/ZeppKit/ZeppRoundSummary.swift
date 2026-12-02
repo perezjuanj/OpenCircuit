@@ -27,7 +27,7 @@ public enum ZeppRoundSummary {
         switch batch {
         case .activity(let minutes):
             let hr = minutes.compactMap(\.heartRate)
-            let steps = minutes.reduce(0) { $0 + Int($1.steps) }
+            let steps = minutes.reduce(0) { $0 + ($1.stepCount ?? 0) }
             let notWorn = minutes.filter { $0.kind == ZeppActivityMinute.kindNotWorn }.count
             return "HR \(range(hr)) bpm over \(hr.count) min, \(steps) steps, \(notWorn) min not worn"
         case .manualHeartRate(let r), .restingHeartRate(let r), .maxHeartRate(let r):
