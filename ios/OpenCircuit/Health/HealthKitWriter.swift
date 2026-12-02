@@ -244,6 +244,14 @@ final class HealthKitWriter {
     /// If a card ever needs OTHER apps' workouts, that is when to add the read — and it is added
     /// HERE, to this one set, never in a request of its own.
     ///
+    /// ONE THING ALREADY WANTS IT, and deliberately does without: the strap's detected-workout inbox
+    /// dedupes a record against other apps' workouts so it never offers a workout another app
+    /// recorded with the strap as its heart-rate source (`StrapDetectedWorkouts.healthHistory`). Its
+    /// query is already unscoped, so adding `HKObjectType.workoutType()` to this set is the whole of
+    /// turning that half on — but it needs the owner's call first, because of the upgrade re-prompt
+    /// and thread/765556 above. Until then that dedupe is best-effort and the inbox's guarantee for
+    /// OUR OWN workouts stays `OwnWorkoutWindows` (decision 91h), which needs no read at all.
+    ///
     /// `HKSeriesType` — the GPS workout route — is excluded for that reason and one more: nothing
     /// reads a route back at all. `WorkoutSessionManager` inserts routes
     /// (`HKWorkoutRouteBuilder.insertRouteData`) and no query in this app names the type.

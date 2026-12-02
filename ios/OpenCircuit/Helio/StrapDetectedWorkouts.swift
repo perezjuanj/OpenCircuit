@@ -11,6 +11,14 @@
 // local `OwnWorkoutWindows` list, not Apple Health. The Health read is fail-closed: a read that failed
 // (or a locked phone) keeps the previous cache and announces nothing; an empty read is not a failure.
 //
+// TWO DUPLICATE SHAPES the owner hit on his own phone, both fixed by `HelioStrapWorkoutKeep.covering`:
+//   • (A) CONTINUATION. The strap opens its own record SECONDS after an OpenCircuit workout ends, with
+//     the heart rate running straight on. A pure overlap test misses that gap, so the record was
+//     offered and saving it duplicated the workout. Covered now by `adjoinGap` (two minutes).
+//   • (B) ANOTHER APP. When a workout is recorded in another app with the strap as its heart-rate
+//     source, the strap keeps a record of that too. Covered now by the other-source half of the
+//     Health read (`state.otherSourceHistory`), which is best-effort — see `healthHistory`.
+//
 // UserDefaults, not SwiftData, like the ring's inbox (`RingSession`'s `workout.automaticDetection.*`
 // keys): no model and no schema version. A record's heart rate is stored compactly (5 bytes a reading).
 
@@ -83,6 +91,19 @@ struct StrapDetectedWorkout: Codable, Equatable, Identifiable {
     }
 }
 
+/// What one Apple Health workout read found, split by who recorded it.
+///
+/// Two lists and not one, because they carry DIFFERENT guarantees. `own` is a convenience cache of
+/// workouts this app wrote, and `OwnWorkoutWindows` already guarantees those independently of any
+/// Health read (decision 91h) — losing it costs nothing. `otherSources` is the only thing that knows
+/// about another app's workout, and it is best-effort: it is empty whenever workout READ access is
+/// not granted, which cannot be told apart from "no other app recorded anything". Keeping them apart
+/// keeps that difference legible at every use.
+struct StrapWorkoutHistoryRead: Equatable {
+    var own: [DateInterval] = []
+    var otherSources: [DateInterval] = []
+}
+
 /// Everything the inbox persists, in one value under one key.
 struct StrapWorkoutInboxState: Codable, Equatable {
     struct Window: Codable, Equatable {
@@ -100,10 +121,34 @@ struct StrapWorkoutInboxState: Codable, Equatable {
     var saved: [Window] = []
     /// The app's own workouts as Apple Health last listed them (`reconcile`).
     var history: [Window] = []
+    /// The workouts OTHER apps have in Apple Health, as `reconcile` last listed them: the strap keeps
+    /// its own record of a workout another app ran with it as the heart-rate source, and offering that
+    /// back duplicates the other app's workout. Best-effort (see `StrapDetectedWorkouts.healthHistory`).
+    var otherSourceHistory: [Window] = []
     /// Starts already announced (91e).
     var announced: [Date] = []
     /// The walk's cursor per strap timeline (91c).
     var cursors: [String: Date] = [:]
+
+    init() {}
+
+    /// Hand-written so a key MISSING from the stored JSON decodes to its default instead of throwing.
+    ///
+    /// Swift's synthesized `init(from:)` does NOT fall back to a property's default value, and the
+    /// loader is `try? decode(...) ?? StrapWorkoutInboxState()`: with the synthesized init, the first
+    /// launch after a field is added would throw on every existing install and silently reset the
+    /// WHOLE inbox — pending records, discards, saves, cursors and the announced set. Adding
+    /// `otherSourceHistory` is exactly that change, so every field is read leniently from here on.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        pending = try c.decodeIfPresent([StrapDetectedWorkout].self, forKey: .pending) ?? []
+        discarded = try c.decodeIfPresent([Window].self, forKey: .discarded) ?? []
+        saved = try c.decodeIfPresent([Window].self, forKey: .saved) ?? []
+        history = try c.decodeIfPresent([Window].self, forKey: .history) ?? []
+        otherSourceHistory = try c.decodeIfPresent([Window].self, forKey: .otherSourceHistory) ?? []
+        announced = try c.decodeIfPresent([Date].self, forKey: .announced) ?? []
+        cursors = try c.decodeIfPresent([String: Date].self, forKey: .cursors) ?? [:]
+    }
 }
 
 @MainActor
@@ -122,7 +167,7 @@ final class StrapDetectedWorkouts {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let writer: any StrapWorkoutHealthWriting
     /// nil = the read failed or Health can't be read now (91h): never taken as "no workouts".
-    @ObservationIgnored private let historyWindows: @MainActor (DateInterval) async -> [DateInterval]?
+    @ObservationIgnored private let historyWindows: @MainActor (DateInterval) async -> StrapWorkoutHistoryRead?
     @ObservationIgnored private let ownWindows: OwnWorkoutWindows
     @ObservationIgnored private let notify: @MainActor (StrapDetectedWorkout) async -> Bool
     @ObservationIgnored private let zones: @MainActor () async -> HeartRateZones
@@ -137,7 +182,7 @@ final class StrapDetectedWorkouts {
 
     init(defaults: UserDefaults = .standard,
          writer: (any StrapWorkoutHealthWriting)? = nil,
-         historyWindows: @escaping @MainActor (DateInterval) async -> [DateInterval]? = StrapDetectedWorkouts.healthHistory,
+         historyWindows: @escaping @MainActor (DateInterval) async -> StrapWorkoutHistoryRead? = StrapDetectedWorkouts.healthHistory,
          notify: @escaping @MainActor (StrapDetectedWorkout) async -> Bool = StrapDetectedWorkouts.postNotification,
          zones: @escaping @MainActor () async -> HeartRateZones = { await HeartRateZoneDefaults.currentZones() },
          isStrapChosen: @escaping @MainActor () -> Bool = { ActiveDeviceChoiceStore.shared.isHelio },
@@ -173,6 +218,7 @@ final class StrapDetectedWorkouts {
         let verdict = HelioStrapWorkoutKeep.verdict(
             window: record.summary.window, owned: owned,
             history: (state.history + state.saved).map(\.interval) + ownWindows.windows,
+            otherSourceHistory: state.otherSourceHistory.map(\.interval),
             deleted: WorkoutTombstones(defaults).entries.map { DateInterval(start: $0.start, end: max($0.start, $0.end)) },
             discarded: state.discarded.map(\.interval), now: now)
         switch verdict {
@@ -197,21 +243,33 @@ final class StrapDetectedWorkouts {
 
     // MARK: After a walk (91c, 91e)
 
-    /// Re-reads the app's workouts from Apple Health, drops the pending records they, the app's own
-    /// windows or a deletion now cover, then announces each newly kept record once. A read that failed
-    /// (nil) keeps the previous cache and announces nothing (91h): that pass can't tell what is ours.
+    /// Re-reads Apple Health's workouts, drops the pending records they, the app's own windows or a
+    /// deletion now cover, then announces each newly kept record once. A read that failed (nil) keeps
+    /// the previous cache and announces nothing (91h): that pass can't tell what is ours.
+    ///
+    /// The drop runs through the SAME `HelioStrapWorkoutKeep.covering` rule as `judge`, so a record
+    /// already sitting in the inbox when the covering workout appears (or when this fix ships) leaves
+    /// on the next reconcile, exactly as a freshly delivered one would be refused.
     func reconcile() async {
         let now = clock()
         let span = DateInterval(start: now.addingTimeInterval(-HelioStrapWorkoutKeep.retention - 86_400), end: now)
-        let history = await historyWindows(span)
-        if let history {
-            state.history = history.map { StrapWorkoutInboxState.Window(start: $0.start, end: $0.end) }
+        let read = await historyWindows(span)
+        if let read {
+            state.history = read.own.map { StrapWorkoutInboxState.Window(start: $0.start, end: $0.end) }
+            state.otherSourceHistory = read.otherSources.map { StrapWorkoutInboxState.Window(start: $0.start, end: $0.end) }
         }
         let deleted = WorkoutTombstones(defaults).entries.map { DateInterval(start: $0.start, end: max($0.start, $0.end)) }
-        let covered = (state.history + state.saved).map(\.interval) + ownWindows.windows + deleted
-        state.pending.removeAll { item in covered.contains { HelioStrapWorkoutKeep.overlaps($0, item.window) } }
+        let history = (state.history + state.saved).map(\.interval) + ownWindows.windows
+        let otherSources = state.otherSourceHistory.map(\.interval)
+        // `discarded` is passed for parity with `judge` only: a discarded record is already out of
+        // `pending`, and `judge` refuses anything overlapping one, so it can never match here.
+        let discarded = state.discarded.map(\.interval)
+        state.pending.removeAll { item in
+            HelioStrapWorkoutKeep.covering(item.window, history: history, otherSourceHistory: otherSources,
+                                           deleted: deleted, discarded: discarded) != nil
+        }
         persist(now: now)
-        guard history != nil else { return }
+        guard read != nil else { return }
         await announce(now: now)
     }
 
@@ -276,27 +334,47 @@ final class StrapDetectedWorkouts {
         state.discarded.removeAll { $0.end < bookkeepingCutoff }
         state.saved.removeAll { $0.end < bookkeepingCutoff }
         state.history.removeAll { $0.end < bookkeepingCutoff }
+        state.otherSourceHistory.removeAll { $0.end < bookkeepingCutoff }
         state.announced.removeAll { $0 < bookkeepingCutoff.addingTimeInterval(-HelioStrapWorkoutKeep.retention) }
         if let data = try? JSONEncoder().encode(state) { defaults.set(data, forKey: Self.key) }
     }
 
     // MARK: Production collaborators
 
-    /// The windows of the app's own workouts in Apple Health that overlap `span`. nil when Health can't
-    /// be read now (locked phone, no Health) or the query failed (91h); an empty list is a real answer.
-    /// Its own query, not `WorkoutHistoryReader.workouts`, which returns `[]` on any error.
-    static func healthHistory(_ span: DateInterval) async -> [DateInterval]? {
+    /// The windows of the workouts in Apple Health that overlap `span`, split into OURS and other
+    /// apps'. nil when Health can't be read now (locked phone, no Health) or the query failed (91h);
+    /// an empty list is a real answer. Its own query, not `WorkoutHistoryReader.workouts`, which
+    /// returns `[]` on any error.
+    ///
+    /// NOT scoped to `predicateForObjects(from: .default())` the way `WorkoutHistoryReader` is: the
+    /// strap also keeps its own record of a workout ANOTHER app ran with it as the heart-rate source,
+    /// and offering that back duplicates that app's workout. Ours are told apart by bundle id rather
+    /// than `HKSource.default()`, which throws in an unsigned host.
+    ///
+    /// ⚠️ THE OTHER-SOURCE HALF IS BEST-EFFORT, AND DELIBERATELY SO. Workout READ is not in
+    /// `HealthKitWriter.authorizationReadTypes` (see the long note there: build 50's second request
+    /// cost every tester the workout WRITE grant, and asking from the one request would put a fresh
+    /// Health sheet in front of every existing install). Without that grant HealthKit returns only
+    /// this app's own samples, so `otherSources` comes back EMPTY and cannot be told apart from "no
+    /// other app recorded anything" — exactly the reason decision 91h made `OwnWorkoutWindows`, not a
+    /// Health read, the guarantee for OUR OWN workouts. Nothing here weakens that: `own` is still
+    /// only a cache, and the other-source list can only ever REMOVE an offer, never create one.
+    static func healthHistory(_ span: DateInterval) async -> StrapWorkoutHistoryRead? {
         guard HKHealthStore.isHealthDataAvailable(), UIApplication.shared.isProtectedDataAvailable else { return nil }
-        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
-            HKQuery.predicateForObjects(from: .default()),
-            HKQuery.predicateForSamples(withStart: span.start, end: span.end, options: []),
-        ])
+        let predicate = HKQuery.predicateForSamples(withStart: span.start, end: span.end, options: [])
+        let ourBundleID = Bundle.main.bundleIdentifier
         let store = HKHealthStore()
-        return await withCheckedContinuation { (cont: CheckedContinuation<[DateInterval]?, Never>) in
+        return await withCheckedContinuation { (cont: CheckedContinuation<StrapWorkoutHistoryRead?, Never>) in
             let query = HKSampleQuery(sampleType: HKWorkoutType.workoutType(), predicate: predicate,
                                       limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, error in
                 guard error == nil else { return cont.resume(returning: nil) }
-                cont.resume(returning: (samples ?? []).map { DateInterval(start: $0.startDate, end: max($0.startDate, $0.endDate)) })
+                var read = StrapWorkoutHistoryRead()
+                for sample in samples ?? [] {
+                    let window = DateInterval(start: sample.startDate, end: max(sample.startDate, sample.endDate))
+                    if sample.sourceRevision.source.bundleIdentifier == ourBundleID { read.own.append(window) }
+                    else { read.otherSources.append(window) }
+                }
+                cont.resume(returning: read)
             }
             store.execute(query)
         }

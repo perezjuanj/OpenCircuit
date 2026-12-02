@@ -161,7 +161,7 @@ final class StrapDetectedWorkoutsTests: XCTestCase {
     }
 
     private func makeInbox() -> StrapDetectedWorkouts {
-        StrapDetectedWorkouts(defaults: defaults, writer: health, historyWindows: { _ in [] },
+        StrapDetectedWorkouts(defaults: defaults, writer: health, historyWindows: { _ in StrapWorkoutHistoryRead() },
                               notify: { [unowned self] item in self.notified.append(item.start); return true },
                               zones: { HeartRateZones(percentOfMax: 185) },
                               isStrapChosen: { [unowned self] in self.strapChosen },
@@ -538,7 +538,7 @@ final class StrapDetectedWorkoutsTests: XCTestCase {
             let builder = CreditBuilder()
             let inbox = StrapDetectedWorkouts(defaults: freshDefaults(),
                                               writer: StrapWorkoutHealthWriter(isHealthDataAvailable: { true }, makeBuilder: { _, _ in builder }),
-                                              historyWindows: { _ in [] }, notify: { _ in true },
+                                              historyWindows: { _ in StrapWorkoutHistoryRead() }, notify: { _ in true },
                                               zones: { HeartRateZones(percentOfMax: 185) }, isStrapChosen: { true }, clock: { end })
             let item = StrapDetectedWorkout(try Record.parsed(start: end.addingTimeInterval(-1500), minutes: 25, kcal: 180),
                                             timeline: strapTimeline)
@@ -589,7 +589,7 @@ final class StrapDetectedWorkoutsTests: XCTestCase {
 
     func testAReconcileDropsARecordTheHistoryNowCovers() async throws {
         let inbox = StrapDetectedWorkouts(defaults: defaults, writer: health,
-                                          historyWindows: { _ in [DateInterval(start: at(-3 * 3600 + 60), duration: 600)] },
+                                          historyWindows: { _ in StrapWorkoutHistoryRead(own: [DateInterval(start: at(-3 * 3600 + 60), duration: 600)]) },
                                           notify: { [unowned self] item in self.notified.append(item.start); return true },
                                           zones: { HeartRateZones(percentOfMax: 185) }, isStrapChosen: { true },
                                           clock: { [unowned self] in self.now })

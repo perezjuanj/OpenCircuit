@@ -292,12 +292,17 @@ final class StrapOwnWorkoutDedupTests: XCTestCase {
         super.tearDown()
     }
 
+    /// `read` returns OUR OWN workouts as Apple Health would list them (nil = failed / locked read).
     private func makeInbox(read: (@MainActor (DateInterval) async -> [DateInterval]?)? = nil) -> StrapDetectedWorkouts {
-        StrapDetectedWorkouts(defaults: defaults, writer: health,
-                              historyWindows: read ?? { [unowned self] _ in self.healthHistory },
-                              notify: { [unowned self] item in self.notified.append(item.start); return true },
-                              zones: { HeartRateZones(percentOfMax: 185) }, isStrapChosen: { true },
-                              clock: { [unowned self] in self.now })
+        let own = read ?? { [unowned self] _ in self.healthHistory }
+        return StrapDetectedWorkouts(defaults: defaults, writer: health,
+                                     historyWindows: { span in
+                                         let windows = await own(span)
+                                         return windows.map { StrapWorkoutHistoryRead(own: $0) }
+                                     },
+                                     notify: { [unowned self] item in self.notified.append(item.start); return true },
+                                     zones: { HeartRateZones(percentOfMax: 185) }, isStrapChosen: { true },
+                                     clock: { [unowned self] in self.now })
     }
     private func makeStore() throws -> LocalStore {
         let container = try ModelContainer(
