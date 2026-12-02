@@ -323,6 +323,8 @@ final class HelioStoreSink: HelioHistorySink {
     private var lateMainOfferedWindows: Set<DateInterval> = []
     private var lateMainKeptOutWindows: Set<DateInterval> = []
     private var neitherShapeWindows: Set<DateInterval> = []
+    /// Decision 104g: the sleeps this sync promoted over a shorter written night (104a), by window.
+    private var promotedWindows: Set<DateInterval> = []
     private var latestStress: HelioReading?
     private var latestPAI: HelioReading?
 
@@ -331,17 +333,22 @@ final class HelioStoreSink: HelioHistorySink {
     /// Where the store's own sleep breadcrumbs go (`sleep-extend`, decision 58b).
     private let observability: ObservabilityStore
 
+    /// Decision 104e (ii): whether this sync runs on one of the background wakes that already exist
+    /// (`HelioConnection`: the app isn't active). false in tests unless a test says otherwise.
+    private let isBackgroundSync: @MainActor () -> Bool
+
     /// Where the strap's own workout records go (#226, decision 91c).
     private let workouts: StrapDetectedWorkouts
     /// This sync's walk cursor (91c): moved only over records judged for good.
     private var workoutCursor: HelioWorkoutWalkCursor?
 
     init(store: LocalStore, breadcrumbs: HelioBreadcrumbs? = nil, observability: ObservabilityStore = ObservabilityStore(),
-         workouts: StrapDetectedWorkouts? = nil) {
+         workouts: StrapDetectedWorkouts? = nil, isBackgroundSync: @escaping @MainActor () -> Bool = { false }) {
         self.store = store
         self.breadcrumbs = breadcrumbs
         self.observability = observability
         self.workouts = workouts ?? .shared
+        self.isBackgroundSync = isBackgroundSync
     }
 
     // MARK: The strap's own workout records (#226, decision 91)
@@ -392,6 +399,12 @@ final class HelioStoreSink: HelioHistorySink {
         // from it. On a phone the two are the same instant; under an injected clock they are not.
         store.applyHelioStressBackfillIfNeeded(device: timeline, now: now)
         store.applyHelioPAIBackfillIfNeeded(device: timeline, now: now)
+        // Decision 104e: the bounded re-derivation of a stranded night, a rewind of the sleep-session
+        // watermark recorded in its ledger, at most once per night key. Nothing for a ring-only install.
+        for heal in store.applyHelioSleepRehealIfNeeded(device: timeline, now: now, notBefore: notBefore(timeline: timeline, now: now),
+                                                         background: isBackgroundSync()) {
+            recordReheal(night: heal.night, trigger: heal.trigger)
+        }
         return store.helioFetchCursors(device: timeline)
     }
 
@@ -426,6 +439,7 @@ final class HelioStoreSink: HelioHistorySink {
         lateMainOfferedWindows = []
         lateMainKeptOutWindows = []
         neitherShapeWindows = []
+        promotedWindows = []
         latestStress = nil
         latestPAI = nil
     }
@@ -644,19 +658,38 @@ final class HelioStoreSink: HelioHistorySink {
             // no extension and is kept out: a night an earlier build split as "earlier part = strap
             // nap, later part = the night in Health" stays split, nothing counted twice (71h, a known
             // gap; this build's own stitch never makes that split).
+            //
+            // Decision 104a (#278): one exception to "the written night stands", judged where it was
+            // kept out. A sleep the stitch left APART from the written night (disjoint from its span),
+            // of the same key, ending in its wake window, longer asleep, both wholly the strap's,
+            // becomes the night, and the written sleep becomes an ordinary nap (104b) whose old night
+            // write is cleaned from Apple Health once the new night is written (104c). Only when that
+            // nap would be stored: otherwise it is kept out exactly as before.
             var extending: DateInterval?
+            var promotion: StrapNightPromotion?
             if let written = store.writtenNightSpan(for: filled) {
                 if !Self.sameSpan(written, withLeadIn.window), Self.sameSpan(written, filled.window) {
                     night = filled
                 }
                 if !Self.sameSpan(written, night.window) {
-                    guard LocalStore.strapNightExtends(night.window, written: written) else {
+                    if LocalStore.strapNightExtends(night.window, written: written) {
+                        extending = written
+                    } else if let promoted = store.helioPromotion(of: filled, written: written,
+                                                                  sleeps: nights.map(\.window) + blockNaps,
+                                                                  family: family, device: timeline, now: now) {
+                        night = promoted.night
+                        promotion = promoted
+                    } else {
                         if keptApartLogged.insert(staged.window).inserted {
                             helioLog.notice("helio: sleep \(Self.clockSpan(night.window, in: night.recordedTimeZone), privacy: .public) would change a night already in Apple Health (\(Self.clockSpan(written, in: night.recordedTimeZone), privacy: .public)) without extending it; the written night stands")
                         }
+                        // Decision 104e (i): a kept-out sleep longer than its key's stored night is
+                        // re-derived once, from the strap's records, on the next sync.
+                        if let stranded = store.helioStrandedNightKey(keptOut: filled, written: written, family: family) {
+                            store.noteStrandedNight(stranded, device: timeline)
+                        }
                         continue
                     }
-                    extending = written
                 }
             }
             let before = (try? store.sleepSummaryOverlapping(start: night.window.start, end: night.window.end))
@@ -666,7 +699,8 @@ final class HelioStoreSink: HelioHistorySink {
             // that copy (the same sleep, more time in bed). While the night is NOT in Apple Health, the
             // incoming copy with the same sleep window and a later lead-in start replaces it, so the
             // lead-in stops at the nap (77c). A written night is left as 77f leaves it: no rewrite path.
-            let replacing = extending == nil && store.helioReplacesStoredCopy(with: night, sleep: filled)
+            // Decision 104a: a promotion replaces the written night's row, whatever the merge would keep.
+            let replacing = promotion != nil || (extending == nil && store.helioReplacesStoredCopy(with: night, sleep: filled))
             let outcome = try store.saveHelioNight(night, device: timeline, replacingStoredCopy: replacing)
             // Keyed by the stitched sleep's own window (what `storeNaps` looks up), never the lead-in's.
             nightOutcomes[staged.window] = outcome
@@ -676,6 +710,10 @@ final class HelioStoreSink: HelioHistorySink {
             // every full sleep round re-delivers the last night or two, so that one would flood.
             if let written = extending, outcome == .inserted || outcome == .updated, before != night.window {
                 recordExtension(night, written: written)
+            }
+            if let promotion, outcome == .inserted || outcome == .updated {
+                demote(promotion)
+                promotedWindows.insert(staged.window)
             }
             // Decision 50a (#253): the merge kept the stored night over this re-delivery, so without
             // this nothing offers the night to Health again: its first store can land inside the
@@ -897,6 +935,41 @@ final class HelioStoreSink: HelioHistorySink {
         return "\(f.string(from: window.start))–\(f.string(from: window.end))"
     }
 
+    /// Decision 104b/104c: after the promoted night's row replaced the written one, the written sleep is
+    /// stored as an ordinary nap (`saveHelioNap`), and only once that nap is stored does Health's record
+    /// for the key stop standing for the old night: its span is remembered for the pruned-nap clean
+    /// (which waits for the promoted night's own write, never a hole), then the record is cleared, so
+    /// the promoted night is written by the ordinary mirror and the nap by the ordinary nap flush. A
+    /// nap that wasn't stored leaves the record as it was (the old night stays in Health), and the
+    /// breadcrumb says the reconcile wasn't scheduled.
+    private func demote(_ promotion: StrapNightPromotion) {
+        var scheduled = false
+        do {
+            try store.saveHelioNap(promotion.nap)
+            if store.napStored(at: promotion.nap.window.start) {
+                store.rememberDemotedNightHealthSpan(promotion.written, night: promotion.storedNight, napStart: promotion.nap.window.start)
+                MirroredNightOverlay.clear(storedNight: promotion.storedNight)
+                scheduled = true
+                napsStoredWindows.insert(promotion.nap.window)
+            }
+        } catch {
+            helioLog.error("helio: storing a demoted night as a nap failed: \(error.localizedDescription, privacy: .public)")
+        }
+        let zone = promotion.night.recordedTimeZone
+        helioLog.notice("helio: sleep \(Self.clockSpan(promotion.night.window, in: zone), privacy: .public) is the night; the shorter night in Apple Health (\(Self.clockSpan(promotion.written, in: zone), privacy: .public)) \(scheduled ? "is now a nap" : "could not be stored as a nap and stands", privacy: .public)")
+        let day = MachineFormat.dateFormatter("MM-dd")   // the key is a start of day in the current zone, as stored
+        observability.recordMetricEvent(
+            source: "sleep-demote",
+            detail: "DEMOTED night=\(day.string(from: promotion.storedNight)) written=\(Self.clockSpan(promotion.written, in: zone)) "
+                + "incoming=\(Self.clockSpan(promotion.night.window, in: zone)) healthReconcile=\(scheduled ? "scheduled" : "not-scheduled")")
+    }
+
+    /// Decision 104g: the `sleep-reheal` breadcrumb for one re-derivation (104e): its trigger and night key.
+    private func recordReheal(night: Date, trigger: LocalStore.StrapRehealTrigger) {
+        let day = MachineFormat.dateFormatter("MM-dd")
+        observability.recordMetricEvent(source: "sleep-reheal", detail: "REDERIVE trigger=\(trigger.rawValue) night=\(day.string(from: night))")
+    }
+
     /// Decision 58b (#274): the `sleep-extend` breadcrumb for a night stored over a shorter one already
     /// in Apple Health: its key and both spans (`HH:mm` in the recorded zone). No health value.
     private func recordExtension(_ night: HelioSleepSelection.Night, written: DateInterval) {
@@ -946,6 +1019,7 @@ final class HelioStoreSink: HelioHistorySink {
         summary.activityBlocksAlone = join.aloneBlocks
         for outcome in nightOutcomes.values { summary.outcomes[outcome, default: 0] += 1 }
         summary.keptOut58b = keptApartLogged.count
+        summary.demoted = promotedWindows.count
         summary.napsStored = napsStoredWindows.count
         summary.napsUnsettled = napsUnsettledWindows.count
         summary.napsTooShort = napsTooShortWindows.count

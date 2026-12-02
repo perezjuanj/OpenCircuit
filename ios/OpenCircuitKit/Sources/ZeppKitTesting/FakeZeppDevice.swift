@@ -30,6 +30,13 @@ public final class FakeZeppDevice {
     public var configReply: [UInt8] = hex("04 01 08 03 00 02 01 10 ff 13 0b 00")
     /// Fetch data per type: the start reply's first-record time bytes (8) and the data.
     public var fetchData: [ZeppFetchType: (start: [UInt8], data: [UInt8])] = [:]
+    /// When set, a type's fetch is answered with what this returns for the decoded *since* (Unix
+    /// seconds) instead of `fetchData`, so a test can model a strap that serves records at or after the
+    /// *since* only. nil from it: `fetchData` as before.
+    public var fetchDataSince: ((ZeppFetchType, Int64) -> (start: [UInt8], data: [UInt8])?)?
+    /// Every fetch *since* the phone asked for, by type, decoded (Unix seconds), in order.
+    public private(set) var fetchSinces: [(type: ZeppFetchType, since: Int64)] = []
+    private var currentFetchEntry: (start: [UInt8], data: [UInt8])?
     /// Data packet size (counter byte included).
     public var dataPacketLength = 20
     public var includeCRC = true
@@ -426,7 +433,11 @@ public final class FakeZeppDevice {
             if refuseTypes.contains(type) { return [control([0x10, 0x01, 0x04])] }
             currentFetch = type
             let emptyStart = emptyStartAllZero ? [UInt8](repeating: 0, count: 8) : Array(c[2..<10])
-            let entry = fetchData[type] ?? (start: emptyStart, data: [])
+            let since = Self.decodeSince(Array(c[2..<10]))
+            if let since { fetchSinces.append((type, since)) }
+            let served = since.flatMap { since in fetchDataSince.flatMap { $0(type, since) } }
+            currentFetchEntry = served
+            let entry = served ?? fetchData[type] ?? (start: emptyStart, data: [])
             // Activity announces 8-byte records, every other type bytes (§6.2).
             let length = announcedLengths[type].map(Int.init) ?? (type == .activity ? entry.data.count / 8 : entry.data.count)
             let trailer: [UInt8] = startReplyTrailingZero ? [0x00] : []
@@ -437,7 +448,7 @@ public final class FakeZeppDevice {
                 return dataPackets(workout.data, corrupt: corruptWorkoutRounds.contains(workout.round))
             }
             guard let type = currentFetch else { return [] }
-            let data = fetchData[type]?.data ?? []
+            let data = currentFetchEntry?.data ?? fetchData[type]?.data ?? []
             var out = [Notification]()
             var counter: UInt8 = 0
             var index = 0
@@ -460,6 +471,7 @@ public final class FakeZeppDevice {
             fetchAcks.append(c[1])
             let acked = currentFetch
             currentFetch = nil
+            currentFetchEntry = nil
             currentWorkout = nil
             if let acked, unansweredAckTypes.contains(acked) { return [] }
             return [control([0x10, 0x03, 0x01])]

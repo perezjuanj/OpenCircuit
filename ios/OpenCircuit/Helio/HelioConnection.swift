@@ -383,7 +383,7 @@ final class HelioConnection: NSObject {
         let made = SessionReference()
         let session = HelioSession(
             transport: self, identityID: peripheral.identifier.uuidString, model: .helioStrap,
-            key: keyStore.load(), keyStore: keyStore, sink: store.map { HelioStoreSink(store: $0, breadcrumbs: breadcrumbs) },
+            key: keyStore.load(), keyStore: keyStore, sink: store.map { HelioStoreSink(store: $0, breadcrumbs: breadcrumbs, isBackgroundSync: { !HelioConnection.appIsActive }) },
             findState: findState,
             onSyncFinished: { [breadcrumbs] result, timeline in
                 // Decision 72: one counts-only line for a sync that fetched a sleep-session round.
