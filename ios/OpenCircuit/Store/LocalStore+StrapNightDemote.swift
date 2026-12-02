@@ -140,7 +140,8 @@ extension LocalStore {
                                        background: Bool) -> [(night: Date, trigger: StrapRehealTrigger)] {
         let log = Self.ownershipLog()
         guard !log.isEmpty else { return [] }
-        var ledger = StrapSleepRehealLedger.load(device: device)
+        let stored = StrapSleepRehealLedger.load(device: device)
+        var ledger = stored
         if ledger.firstRun == nil { ledger.firstRun = now }
         ledger.prune(now: now)
         var due: [Date: StrapRehealTrigger] = [:]
@@ -157,7 +158,7 @@ extension LocalStore {
             }
         }
         guard !due.isEmpty else {
-            ledger.save(device: device)
+            if ledger != stored { ledger.save(device: device) }
             return []
         }
         let cursors = helioFetchCursors(device: device)

@@ -1125,7 +1125,7 @@ final class StrapActivityNapTests: XCTestCase {
         summary.records = 2
         summary.napsStored = 1
         let before = "sleep round: records=2 staged=0 nights=0 (joined 0) outcomes: inserted=0 updated=0 keptFuller=0 "
-            + "ownedByOther=0 keyCollision=0 manualEdit=0 keptOut58b=0 demoted=0 other=0; naps: stored=1 unsettled=0 tooShort=0; "
+            + "ownedByOther=0 keyCollision=0 manualEdit=0 keptOut58b=0 other=0; naps: stored=1 unsettled=0 tooShort=0; "
             + "endsAfterNewestNight=0; activity sleep min outside sessions (24 h)=0"
         XCTAssertEqual(summary.text, before)
         summary.napsFromBlocks = 1

@@ -48,7 +48,10 @@ struct StrapSleepRoundSummary: Equatable {
         let named: Set<SleepPersistOutcome> = [.inserted, .updated, .keptFullerStoredNight, .ownedByOtherDevice,
                                                .refusedNightKeyCollision, .keptManualEdit]
         let other = outcomes.filter { !named.contains($0.key) }.values.reduce(0, +)
-        return "sleep round: records=\(records) staged=\(staged) nights=\(nights) (joined \(joinedSessions)) outcomes: inserted=\(n(.inserted)) updated=\(n(.updated)) keptFuller=\(n(.keptFullerStoredNight)) ownedByOther=\(n(.ownedByOtherDevice)) keyCollision=\(n(.refusedNightKeyCollision)) manualEdit=\(n(.keptManualEdit)) keptOut58b=\(keptOut58b) demoted=\(demoted) other=\(other); naps: stored=\(napsStored) unsettled=\(napsUnsettled) tooShort=\(napsTooShort)"
+        return "sleep round: records=\(records) staged=\(staged) nights=\(nights) (joined \(joinedSessions)) outcomes: inserted=\(n(.inserted)) updated=\(n(.updated)) keptFuller=\(n(.keptFullerStoredNight)) ownedByOther=\(n(.ownedByOtherDevice)) keyCollision=\(n(.refusedNightKeyCollision)) manualEdit=\(n(.keptManualEdit)) keptOut58b=\(keptOut58b)"
+            // Decision 104g: only when non-zero, like 76f's and 97g's, so every line without one is the
+            // line shipped before.
+            + (demoted > 0 ? " demoted=\(demoted)" : "") + " other=\(other); naps: stored=\(napsStored) unsettled=\(napsUnsettled) tooShort=\(napsTooShort)"
             // Decision 76f: each only when non-zero, so every line without one is the line shipped before.
             + (napsFromBlocks > 0 ? " napsFromBlocks=\(napsFromBlocks)" : "")
             + (mainOnlyBlocks > 0 ? " mainOnlyBlocks=\(mainOnlyBlocks)" : "") + "; "

@@ -1417,7 +1417,7 @@ extension DeviceOwnershipAppTests {
         let store = try makeStore()
         let lines = await sleepRoundLines(spans: [(-1, 3), (5, 7)], now: localHour(10), store: store)
         XCTAssertEqual(lines, ["sleep round: records=2 staged=2 nights=1 (joined 2) outcomes: inserted=1 updated=0 keptFuller=0 "
-            + "ownedByOther=0 keyCollision=0 manualEdit=0 keptOut58b=0 demoted=0 other=0; naps: stored=0 unsettled=0 tooShort=0; "
+            + "ownedByOther=0 keyCollision=0 manualEdit=0 keptOut58b=0 other=0; naps: stored=0 unsettled=0 tooShort=0; "
             + "endsAfterNewestNight=0; activity sleep min outside sessions (24 h)=0"])
     }
 
@@ -1425,7 +1425,7 @@ extension DeviceOwnershipAppTests {
         let store = try makeStore()
         let lines = await sleepRoundLines(spans: [(-1, 3)], sleepMinutes: (from: 5, count: 90), now: localHour(10), store: store)
         XCTAssertEqual(lines, ["sleep round: records=1 staged=1 nights=1 (joined 0) outcomes: inserted=1 updated=0 keptFuller=0 "
-            + "ownedByOther=0 keyCollision=0 manualEdit=0 keptOut58b=0 demoted=0 other=0; naps: stored=0 unsettled=0 tooShort=0; "
+            + "ownedByOther=0 keyCollision=0 manualEdit=0 keptOut58b=0 other=0; naps: stored=0 unsettled=0 tooShort=0; "
             + "endsAfterNewestNight=0; activity sleep min outside sessions (24 h)=90"])
     }
 
