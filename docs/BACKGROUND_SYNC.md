@@ -127,9 +127,25 @@ RingConn's):
   drains are held 21:00–07:00 always, and 07:00–11:00 until a walking bout is seen at or after 07:00
   that day. The Sleep Focus-off run (`forceHistoryDrain`) still skips the learned window but answers
   to this floor too (`RingSession.syncHistoryAfterSleepFocus`); before #280 it drained as manual.
-  Manual sync is never held. The floor gates drains only: `isInSleepWindow`'s other readers
-  (auto-measure, the keepalive's `0x07` fetch, device snapshots, the background live read) are
-  unchanged.
+  Manual sync is never held.
+- **The same floor on every other automatic pointer walker (#292, decision 102):** a bare `07 00 00`
+  fetch or a live-mode enter can walk the same pointer, and a tester log showed bare `07` writes at
+  background wakes through the early morning while the drains were held. So every AUTOMATIC
+  emitter's whole decision is a pure `PointerWalkGate` function (`isInSleepWindow || OvernightQuiet`
+  plus the link's busy flags), asked through `RingPointerQuiet`, which reads the phone's time zone on
+  every call: the idle keepalive sends `0xD0` instead of `0x07`, the queued
+  device-status refresh defers and stays queued, auto-measure doesn't start, the background capture
+  skips its quick live read and exits, and the ring's live read on app open doesn't start. A
+  Measure tap, manual Sync, a workout or breathing session, the sport-enter fetch and
+  `isInSleepWindow` itself (skin-temp capture, the keepalive cadence) are untouched. Cost: no
+  automatic ring HR/SpO2 reads 21:00–07:00 or in the lie-in before a walk; overnight steps,
+  battery and skin temperature come only from descriptors the ring sends unprompted or in answer
+  to `0xD0`. `PointerWalkTripwireTests` lists every app site that writes `Command.fetch` or calls
+  `startMonitoring(` with its classification, so a new one fails until it is classified. The
+  activity log and the diagnostics bundle carry `sleep-window:` lines (when the window's value
+  changed, the rule that decided it, its bounds) and `pointer-quiet:` lines (one when the floor
+  starts holding an emitter kind the window would have let through, one with the held count when
+  it stops).
 - **Non-destructive container in the background (#131):** the BGTask handler never builds the
   SwiftData container via the destructive `makeContainer()` wipe-and-recover path — it reuses the
   process-wide container or the non-destructive `makeContainerOrThrow()`, so a transient open

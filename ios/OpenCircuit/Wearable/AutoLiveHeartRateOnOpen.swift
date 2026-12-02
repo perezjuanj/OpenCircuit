@@ -66,12 +66,18 @@ protocol AutoLiveHeartRateDriver {
     /// Counts the Measure streams the device's session has started, so a stream the person starts right
     /// after stopping ours is told apart from ours even when the owner never visibly changed (81g, N2).
     var streamStarts: Int { get }
+    /// Whether the device holds this AUTOMATIC start right now, though everything else says start. The
+    /// ring holds it overnight (#292, decision 102a): its live enter can walk the history pointer.
+    /// Asked only at the moment of a start, so a hold is counted once per re-ask, not per render.
+    func automaticStartHeld() -> Bool
     func startMeasure()
     /// Stops the Measure stream. Called only while a Measure (never a workout) owns it.
     func stopMeasure()
 }
 
 extension AutoLiveHeartRateDriver {
+    func automaticStartHeld() -> Bool { false }
+
     var facts: AutoLiveHeartRateFacts {
         AutoLiveHeartRateFacts(sessionReady: sessionReady, syncing: syncing, syncStillToDecide: syncStillToDecide,
                                owner: owner, streamStarts: streamStarts)
@@ -140,6 +146,10 @@ struct RingAutoLiveDriver: AutoLiveHeartRateDriver {
     }
 
     var streamStarts: Int { session.liveMonitoringStarts }
+
+    /// The start is automatic even though it passes `userInitiated: true` (decision 102a): the sleep
+    /// window or the overnight clock floor holds it. A Measure tap goes straight to `startMonitoring`.
+    func automaticStartHeld() -> Bool { session.pointerQuiet.openLiveReadHeld(inSleepWindow: session.isInSleepWindow) }
 
     func startMeasure() { session.startMonitoring(mode: .hr, userInitiated: true, quickLiveRead: true) }
     func stopMeasure() { session.stopLiveMonitoring() }
@@ -229,6 +239,9 @@ final class AutoLiveHeartRateCoordinator {
             syncStillToDecide: driver.syncStillToDecide, owner: driver.owner,
             alreadyAutoStarted: autoStarted, stoppedByPerson: stoppedByPerson))
         guard decision == .startNow else { return }
+        // Held overnight (#292): nothing is started or spent, so a later re-ask in this activation can
+        // still start once the hold ends.
+        guard !driver.automaticStartHeld() else { return }
         autoStarted = true
         autoStartedAt = now
         driver.startMeasure()

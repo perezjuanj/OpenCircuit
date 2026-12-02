@@ -216,6 +216,11 @@ official-app sync can still win the one-time backlog.)
 > NO `syncAll` live reads (it keeps only the `07 00 00` fetch heartbeat, which doesn't touch the
 > history pointer, so skin temp + the wear gate still stream) — and does ONE big drain after the window
 > ends, mirroring the official app's morning sync. See `RingSession.isInSleepWindow`.
+> **Superseded in part:** the bare `07 00 00` fetch was later found to walk the pointer too
+> (`HistoryDrainCadence.swift` header, 2026-06-24), so inside the window the keepalive sends `0xD0`
+> instead. Since #280/#292 (decisions 60 and 102) every automatic drain, `07` fetch and live-read
+> enter is also held by the wall-clock floor (`OvernightQuiet`: 21:00–07:00, and 07:00–11:00 until a
+> walk), because the window itself can read "awake" mid-sleep. See `PointerWalkGate`.
 
 **The fix in OpenCircuit:** (1) history/overnight opens use `Command.syncUpToNow()`
 (cursor = `floor(now) − epoch`), exactly the app's history behaviour — this part is solid (the

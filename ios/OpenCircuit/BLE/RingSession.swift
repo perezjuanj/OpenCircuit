@@ -286,9 +286,11 @@ final class RingSession: NSObject {
     /// OSA 0x48 — was never drained). Fully adaptive, no wall-clock cap: the gate tracks the user's
     /// real hours. If the learned wake itself reads late, that's an over-count in sleep STAGING (the
     /// source) to fix there, not to mask here with a fixed clock. See `isInSleepWindow`.
-    /// (#280 later added a wall-clock floor for automatic DRAINS only, `drainClockQuiet`: the learned
-    /// hours are built from recorded nights, and one mis-staged night poisons them. This window and
-    /// every other reader of `isInSleepWindow` remain clock-free.)
+    /// (#280 added a wall-clock floor for automatic DRAINS, `drainClockQuiet`, and #292 extended it to
+    /// every other automatic request that walks the history pointer (`pointerQuiet`'s per-emitter decisions): the
+    /// learned hours are built from recorded nights, and one mis-staged night poisons them. This
+    /// window and `isInSleepWindow` itself remain clock-free; its other readers (skin-temp capture,
+    /// the sport-enter fetch) keep their behavior.)
     private static let drainWakeMarginTrim = SleepWindowGate.drainWakeMarginTrim   // 5400, matches habitualInterval wakeMargin
     /// Wake-ACCELERATOR latch for the drain gate: stamped with the time we saw a genuine MORNING walking
     /// bout (a real same-day step increment past this night's learned wake) so overnight-quiet can end at
@@ -329,20 +331,15 @@ final class RingSession: NSObject {
     /// drain to here — strictly later than the pre-fix gate (which opened AT the learned wake), so never
     /// worse than today. Not a detection threshold; a safety cap on how long quiet may hold.
     private static let maxQuietPastLearnedWake = SleepWindowGate.maxQuietPastLearnedWake   // 6 h
-    /// The lie-in walk for the drain gate's CLOCK floor (`OvernightQuiet`, #280): when a real walking
-    /// bout (the same step-delta test as `morningWakeConfirmedAt`) was last seen between 07:00 and 11:00.
-    /// Kept apart from `morningWakeConfirmedAt` on purpose: that latch never stamps under an explicit
-    /// schedule, stamps once per night and only past the LEARNED wake (so on a poisoned learner a
-    /// pre-dawn bathroom bout uses it up), and lives in this session only. This one is clock-scoped,
-    /// read only as "at or after 07:00 today", and persisted, so a reconnect (a new session) keeps it.
-    private var lieInWalkAt: Date? {
-        get {
-            let t = UserDefaults.standard.double(forKey: Self.lieInWalkAtKey)
-            return t > 0 ? Date(timeIntervalSince1970: t) : nil
-        }
-        set { UserDefaults.standard.set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.lieInWalkAtKey) }
-    }
-    private static let lieInWalkAtKey = "drainGate.lieInWalkAt"
+    /// The CLOCK floor (`OvernightQuiet`, #280 decision 60, #292 decision 102) and its lie-in walk:
+    /// when a real walking bout (the same step-delta test as `morningWakeConfirmedAt`) was last seen
+    /// between 07:00 and 11:00. Kept apart from `morningWakeConfirmedAt` on purpose: that latch never
+    /// stamps under an explicit schedule, stamps once per night and only past the LEARNED wake (so on a
+    /// poisoned learner a pre-dawn bathroom bout uses it up), and lives in this session only. The walk
+    /// is clock-scoped, read only as "at or after 07:00 today", and persisted, so a reconnect (a new
+    /// session) keeps it. `RingPointerQuiet` also answers `PointerWalkGate` for every automatic
+    /// pointer walker and records the `sleep-window:` / `pointer-quiet:` breadcrumbs.
+    @ObservationIgnored let pointerQuiet = RingPointerQuiet()
 
     private static let drainEmptyNoPagesCap = 12   // seconds: cut a zero-page, no-end-signal channel here instead of the drainTickCap backstop — safely above first-page latency
 
@@ -1296,12 +1293,11 @@ final class RingSession: NSObject {
                     // Connected+idle: either drain the ring's 0x4c history on a cadence
                     // (`evaluatePeriodicDrain` — shared with the background BLE-wake path,
                     // #119), or just keep the link warm.
+                    // Held (sleep window or the overnight clock floor, #292): D0 00 00 → 0x50 keeps the
+                    // link warm WITHOUT walking the history pointer. Otherwise 07 00 00 → a fresh
+                    // 0x10/0x87 descriptor (steps/temp/battery).
                     if !self.evaluatePeriodicDrain(trigger: nil) {
-                        if self.isInSleepWindow {
-                            self.write(Command.statusQuery)  // D0 00 00 → 0x50: keep warm WITHOUT walking the history pointer
-                        } else {
-                            self.write(Command.fetch)        // 07 00 00 → fresh 0x10/0x87 descriptor (steps/temp/battery)
-                        }
+                        self.write(self.pointerQuiet.keepaliveCommand(inSleepWindow: self.isInSleepWindow))
                     }
                 }
                 try? await Task.sleep(for: .seconds(self.keepaliveInterval))
@@ -1454,11 +1450,12 @@ final class RingSession: NSObject {
     /// measurement, a sync, the live-enter drain, or a workout (which owns the link and must not be
     /// torn down by an auto-measure firing mid-session).
     private var idleForAutoMeasure: Bool {
-        // `!isInSleepWindow`: an auto-measure enters live mode, which opens a sync and can advance the
+        // Held overnight: an auto-measure enters live mode, which opens a sync and can advance the
         // ring's resume pointer (syncAll's pointer effect is the 🟡 backlog-shredder risk, PROTOCOL.md
         // §3) — exactly what we must avoid overnight so the night's backlog survives for one morning
-        // sync. Overnight HR/SpO₂ come from the synced sleep epochs anyway, so nothing is lost.
-        ready && !monitoring && !livePreparing && syncTask == nil && !workoutHolding && !calibrationCapturing && !isInSleepWindow
+        // sync. Overnight HR/SpO₂ come from the synced sleep epochs anyway, so nothing is lost. The hold
+        // is the sleep window OR the clock floor (#292), so it is asked last: only when the link is idle.
+        pointerQuiet.autoMeasureMayStart(link: linkState(syncing: syncTask != nil), inSleepWindow: isInSleepWindow)
     }
 
     /// Next sleep between auto-measure cycles: the base interval while worn, exponentially backed
@@ -1648,10 +1645,11 @@ final class RingSession: NSObject {
         // morning still drains. Before the earliest wake it's unambiguously still night. The
         // `confirmed >= w.start` bound rejects a stale latch carried over from a prior night (which
         // would otherwise open the gate mid-recording on a later lie-in → the truncation we fix).
-        // The arithmetic is `SleepWindowGate` (kit, unit-tested); the drain gate adds the clock
-        // floor on top of it (`drainClockQuiet`, #280).
+        // The arithmetic is `SleepWindowGate` (kit, unit-tested); every automatic pointer walker adds
+        // the clock floor on top of it (`drainClockQuiet` #280, `pointerQuiet`'s per-emitter decisions #292). A
+        // change of value is recorded as a `sleep-window:` breadcrumb with the branch that decided it.
         let now = Date()
-        return SleepWindowGate.isInSleepWindow(
+        let resolution = SleepWindowGate.resolve(
             now: now,
             nightWindow: nightWindow,
             isExplicit: nightWindowIsExplicit,
@@ -1664,16 +1662,42 @@ final class RingSession: NSObject {
                     wakeMinutes: d.integer(forKey: SleepScheduleDefaults.wakeMinutes),
                     nightEndingNear: now)
             })
+        pointerQuiet.noteSleepWindow(resolution)
+        return resolution.isInWindow
     }
 
     /// The wall-clock floor under the AUTOMATIC drain gate (#280, decision 60): 21:00–07:00 always,
-    /// 07:00–11:00 until `lieInWalkAt`. `isInSleepWindow` can read "awake" mid-sleep (nil
+    /// 07:00–11:00 until the lie-in walk. `isInSleepWindow` can read "awake" mid-sleep (nil
     /// `nightWindow` on a fresh background session, a learner poisoned by a mis-staged night), and an
-    /// automatic drain then walks the ring's one resume pointer past the night. Applied ONLY where an
-    /// automatic drain is gated — not inside `isInSleepWindow`, whose other readers (auto-measure, the
-    /// keepalive's fetch, device snapshots) are user-visible and keep their behavior.
-    private var drainClockQuiet: Bool {
-        OvernightQuiet.suppressAutomaticHistoryOpen(now: Date(), morningWalkAt: lieInWalkAt)
+    /// automatic drain then walks the ring's one resume pointer past the night. Not inside
+    /// `isInSleepWindow` itself: the floor is added by each automatic pointer walker, drains here and
+    /// the rest through `pointerQuiet`'s per-emitter decisions (#292), so `isInSleepWindow`'s other readers keep
+    /// their behavior.
+    private var drainClockQuiet: Bool { pointerQuiet.clockQuiet }
+
+    /// Whether an AUTOMATIC request that can walk the ring's resume pointer (a bare `07 00 00` fetch,
+    /// or a live-mode enter, which opens a sync and fetches) must hold now (#292, decision 102a):
+    /// `isInSleepWindow || OvernightQuiet`, so a window that reads "awake" mid-sleep can't let one
+    /// through. Automatic = not started by a tap on a control whose purpose is that measurement or
+    /// sync. A Measure tap, manual Sync, a workout or breathing session never asks. The five 102a sites
+    /// each ask their own whole decision on `pointerQuiet` (busy flags included, 102i-3); this is the
+    /// plain yes/no for a caller that needs only that.
+    func holdsAutomaticPointerWalk(_ emitter: PointerWalkGate.Emitter) -> Bool {
+        pointerQuiet.holds(emitter, inSleepWindow: isInSleepWindow)
+    }
+
+    /// The link's state for `PointerWalkGate`'s per-emitter decisions. `syncing` is the flag the
+    /// caller has always used (the published `syncing`, or `syncTask != nil`).
+    private func linkState(syncing: Bool) -> PointerWalkGate.LinkState {
+        PointerWalkGate.LinkState(ready: ready, syncing: syncing, monitoring: monitoring, livePreparing: livePreparing,
+                                  workoutHolding: workoutHolding, calibrationCapturing: calibrationCapturing)
+    }
+
+    /// `RingScanner.captureForBackground`'s step once its drain was kicked (#292): keep waiting, exit
+    /// (short window, or held by the window or the floor), or start the quick live read.
+    func backgroundStepAfterDrain(allowLivePoll: Bool, startedLiveRead: Bool) -> PointerWalkGate.BackgroundStep {
+        pointerQuiet.backgroundStep(syncing: syncing, allowLivePoll: allowLivePoll, startedLiveRead: startedLiveRead,
+                                    inSleepWindow: isInSleepWindow)
     }
 
     /// Persist decoded samples to the local store (the vitals dashboard reads from it, so
@@ -3520,7 +3544,8 @@ final class RingSession: NSObject {
     /// Switch live measurement between HR (`06 01 00`) and SpO2 (`06 02 00`). The ring
     /// measures one at a time; the other metric keeps its last value. No-op until the
     /// next start if not currently monitoring.
-    func setLiveMode(_ mode: LiveMode, clearStaleValue: Bool = false) {
+    /// Private (102i-2): it writes `Command.fetch`, so it is reached only through `startMonitoring`.
+    private func setLiveMode(_ mode: LiveMode, clearStaleValue: Bool = false) {
         guard liveMode != mode else { return }
         liveMode = mode
         liveHRTrend.removeAll()   // restarting the HR window
@@ -4837,13 +4862,18 @@ final class RingSession: NSObject {
     /// queued so the next idle transition can retry.
     private func maybeRequestDeviceStatusRefresh(reason: String) {
         guard pendingDeviceStatusRefresh, postSyncStatusTask == nil else { return }
-        guard ready else { return }
-        guard !isInSleepWindow else {
-            ringLog.notice("status: defer device snapshot (\(reason, privacy: .public)) — inside sleep window, would walk the history pointer (0x07)")
+        // Not ready / busy / held by the sleep window or the overnight clock floor (#292): the request
+        // stays queued for the next idle transition. Busy is answered before the gate is asked.
+        switch pointerQuiet.statusRefresh(link: linkState(syncing: syncing), inSleepWindow: isInSleepWindow) {
+        case .request:
+            break
+        case .waitNotReady:
             return
-        }
-        guard !syncing, !monitoring, !livePreparing, !workoutHolding, !calibrationCapturing else {
+        case .deferBusy:
             ringLog.notice("status: defer device snapshot (\(reason, privacy: .public)) — busy (sync=\(self.syncing), monitor=\(self.monitoring), preparing=\(self.livePreparing), workout=\(self.workoutHolding), calibration=\(self.calibrationCapturing))")
+            return
+        case .deferHeld:
+            ringLog.notice("status: defer device snapshot (\(reason, privacy: .public)) — overnight quiet, would walk the history pointer (0x07)")
             return
         }
         pendingDeviceStatusRefresh = false
@@ -5151,12 +5181,9 @@ extension RingSession: CBPeripheralDelegate {
                     }
                     // The clock floor's lie-in walk (#280): the same real-bout test, but stamped by the
                     // clock alone (07:00–11:00), whatever the window is or whether the latch above fired.
-                    let now = Date()
-                    if !update.isReset, !dayChanged, previousRaw != nil,
-                       update.deltaToAdd >= Self.morningWakeStepThreshold,
-                       OvernightQuiet.isLieIn(now),
-                       !OvernightQuiet.hasMorningWalk(self.lieInWalkAt, now: now) {
-                        self.lieInWalkAt = now
+                    if self.pointerQuiet.noteLieInWalk(stepDelta: update.deltaToAdd,
+                                                       isRealIncrement: !update.isReset && !dayChanged && previousRaw != nil,
+                                                       threshold: Self.morningWakeStepThreshold) {
                         ringLog.notice("drain-gate: lie-in walk observed (\(update.deltaToAdd) steps) → clock floor released")
                     }
                 }

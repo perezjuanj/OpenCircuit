@@ -152,6 +152,13 @@ enum DiagnosticsReport {
         }
         s.append("")
 
+        // 4c-2) The overnight clock floor (#292, decision 102d): when the session's sleep window changed
+        // its mind (and which rule decided it), and when the floor held an automatic ring request the
+        // window alone would have let walk the history pointer. Its own section and budget, like the
+        // drains above, so the question "did anything walk the pointer overnight?" has one place.
+        s.append(contentsOf: pointerQuietSection(observability.metricRecords(), format: t))
+        s.append("")
+
         // 4d) The Helio Strap's link and wake breadcrumbs (#233), in their own section with their own
         // budget like the drains above. Absent when there are none, so a ring-only bundle is unchanged.
         if let strap = strapLinkSection(observability.metricRecords(), format: t) {
@@ -230,6 +237,22 @@ enum DiagnosticsReport {
         if bgLog.isEmpty { s.append("  (no scheduling events recorded)") }
         for r in bgLog.prefix(24) {
             s.append("  \(format(r.date))  \(r.source)  \(r.detail)")
+        }
+        return s
+    }
+
+    /// How many `sleep-window:` / `pointer-quiet:` breadcrumbs the export prints.
+    static let pointerQuietLimit = 40
+
+    /// Section 4c-2 (#292): the `sleep-window:` and `pointer-quiet:` breadcrumbs, latest first. Times,
+    /// rule names and counts only.
+    static func pointerQuietSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String] {
+        let sources: Set<String> = [RingPointerQuiet.sleepWindowSource, RingPointerQuiet.pointerQuietSource]
+        let rows = records.filter { sources.contains($0.source) }.sorted { $0.date > $1.date }
+        var s = ["# Sleep window and overnight pointer holds (latest \(min(rows.count, pointerQuietLimit)) of \(rows.count))"]
+        if rows.isEmpty { s.append("  (none recorded)") }
+        for r in rows.prefix(pointerQuietLimit) {
+            s.append("  \(format(r.date))  \(r.source): \(r.detail)")
         }
         return s
     }
