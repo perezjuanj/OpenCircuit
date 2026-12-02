@@ -158,8 +158,11 @@ RingConn's):
   Focus sync pulls with bare `07`s FIRST (banked through the orphan path), and opens no channel
   while the pull is still yielding. It clears when the lag clears, an ask yields nothing, or after
   30 h. Every automatic ask answers to the keepalive's floor hold (`holdsAutomaticPointerWalk(.keepalive)`,
-  the same bare `07`); a manual Sync's own asks are not floored. Within 20 min of now nothing changes:
-  a ring that hands over the whole night in one pass sees no extra ask. Diagnostics: `history-drain`
+  the same bare `07`); a manual Sync's own asks are not floored. A whole-night pass whose newest
+  sleep-channel epoch is within 20 min of now sees no extra ask; one that lags (ring taken off at
+  wake, or the wearer active for over 20 min, so the newest epochs went to the all-day channel) costs
+  at most one empty `07`, which ends it. A cancel during the backlog pull ends that sync at once (the
+  pages it brought are already banked) and leaves the backlog pending. Diagnostics: `history-drain`
   lines end with `first=`/`last=`/`jump=` (the delivered epochs' oldest and newest times and the
   largest gap of 6 min or more), `history-orphan` lines with the banked range, and `backlog:` lines
   say when it kept asking (`continue`), pulled (`pull`), and set or cleared the pending state. This

@@ -3832,6 +3832,17 @@ final class RingSession: NSObject {
             backlogPulling = true
             mayOpen = await backlog.pullBeforeOpen()
             backlogPulling = false
+            // A cancel during the pull (`invalidate()` on a link drop or session swap, a live read or
+            // calibration taking the ring) must end this drain here, as a master drain cancelled at
+            // the same point does. The pull is the drain's first suspension point, so carrying on
+            // would re-run the prelude, set `syncing` again and let `finalizeSync` commit on a
+            // torn-down session. Every page the pull brought is already banked through the orphan
+            // path, so nothing is lost; the pending backlog stays set for the next sync.
+            if Task.isCancelled {
+                syncing = false
+                if inBackground { endDrainAssertion() }
+                return
+            }
         }
         flushDrainedToArchive()                  // bank any pages a prior interrupted drain left uncommitted (#119)
         bankUnattributedRecords(restage: false)  // …and any orphaned pages (adopted below, so no re-stage)
