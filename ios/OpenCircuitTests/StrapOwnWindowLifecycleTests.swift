@@ -294,7 +294,7 @@ final class StrapOwnWindowLifecycleTests: XCTestCase {
 
     private func makeInbox() -> StrapDetectedWorkouts {
         StrapDetectedWorkouts(defaults: defaults, writer: health,
-                              historyWindows: { [unowned self] _ in self.healthHistory },
+                              historyWindows: { [unowned self] _ in self.healthHistory.map { StrapWorkoutHistoryRead(own: $0) } },
                               notify: { [unowned self] item in self.notified.append(item.start); return true },
                               zones: { HeartRateZones(percentOfMax: 185) }, isStrapChosen: { true },
                               clock: { [unowned self] in self.now })

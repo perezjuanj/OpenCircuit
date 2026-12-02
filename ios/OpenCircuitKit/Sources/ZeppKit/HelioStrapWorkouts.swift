@@ -57,8 +57,25 @@ public enum HelioStrapWorkoutKeep {
     /// The inbox's review window (`AutomaticWorkoutInbox.retention`, two days).
     public static let retention: TimeInterval = AutomaticWorkoutInbox.retention
 
+    /// How close to a workout already accounted for a record may start (or end) and still be the
+    /// SAME stretch of exercise rather than a new one.
+    ///
+    /// WHY THIS IS NOT ZERO (read off the owner's own phone, prefs `workout.ownWindows.v1` +
+    /// `strapWorkouts.detected.v1`): an OpenCircuit indoor walk's own window closed, and the strap
+    /// opened its OWN record 1.5 s after our end — it then ran 48 min, and its first readings
+    /// continue the workout's last minute (129 bpm). `overlaps` is false across a 1.5 s gap, so the
+    /// inbox kept the record, announced it, and saving it would have written that same activity,
+    /// heart rate and energy to Apple Health a second time. The strap does the same thing around a
+    /// workout another app records with it as the heart-rate source.
+    ///
+    /// Two minutes is far more than the sub-second-to-seconds handover that produces the gap, and
+    /// far less than the 10 min (`minimumDuration`) a record must last to be offered at all, so it
+    /// cannot swallow a genuine second workout: back-to-back sessions would have to be under two
+    /// minutes apart AND both at least ten minutes long.
+    public static let adjoinGap: TimeInterval = 2 * 60
+
     public enum Reason: String, Equatable, Sendable {
-        case tooShort, tooOld, notOwned, inHistory, deleted, discarded
+        case tooShort, tooOld, notOwned, inHistory, inHealth, deleted, discarded
     }
 
     public enum Verdict: Equatable, Sendable {
@@ -73,24 +90,57 @@ public enum HelioStrapWorkoutKeep {
     /// - Parameters:
     ///   - window: the record's `[start, start + duration)`.
     ///   - owned: the strap owns ALL of the window (decision 28; `DeviceOwnershipLog.ownsWholly`).
-    ///   - history: the windows of the workouts already in the app's history.
+    ///   - history: the windows of the workouts already in the app's OWN history (our Apple Health
+    ///     workouts, records saved from the inbox, and `OwnWorkoutWindows`).
+    ///   - otherSourceHistory: the windows of workouts OTHER apps recorded in Apple Health (shape B:
+    ///     the strap keeps its own record of a workout another app ran with it as the heart-rate
+    ///     source). Best-effort — see `StrapDetectedWorkouts.healthHistory`.
     ///   - deleted: the windows of the workouts the person deleted (`WorkoutTombstones`).
     ///   - discarded: the windows of the records the person discarded.
     public static func verdict(window: DateInterval, owned: Bool, history: [DateInterval],
+                               otherSourceHistory: [DateInterval] = [],
                                deleted: [DateInterval], discarded: [DateInterval], now: Date) -> Verdict {
         guard window.end <= now.addingTimeInterval(-settle) else { return .notYet }
         guard window.end >= now.addingTimeInterval(-retention) else { return .drop(.tooOld) }
         guard window.duration >= minimumDuration else { return .drop(.tooShort) }
         guard owned else { return .drop(.notOwned) }
-        if history.contains(where: { overlaps($0, window) }) { return .drop(.inHistory) }
-        if deleted.contains(where: { overlaps($0, window) }) { return .drop(.deleted) }
-        if discarded.contains(where: { overlaps($0, window) }) { return .drop(.discarded) }
+        if let reason = covering(window, history: history, otherSourceHistory: otherSourceHistory,
+                                 deleted: deleted, discarded: discarded) {
+            return .drop(reason)
+        }
         return .keep
+    }
+
+    /// Why `window` is already accounted for, or nil when nothing covers it. THE one rule: `verdict`
+    /// and the inbox's post-walk reconcile both go through here, so neither can drift from the other
+    /// (they used to share only `overlaps`, and the reconcile is what removes a record the inbox is
+    /// already holding).
+    ///
+    /// The app's own workouts and Apple Health's adjoin within `adjoinGap`; a deletion or a discard
+    /// has to OVERLAP. A tombstone and a discard are the person's decision about one specific
+    /// stretch, identified by its own window — widening those would throw away a neighbouring
+    /// record they never saw, which is the opposite of what either gesture asked for.
+    public static func covering(_ window: DateInterval, history: [DateInterval],
+                                otherSourceHistory: [DateInterval],
+                                deleted: [DateInterval], discarded: [DateInterval]) -> Reason? {
+        if history.contains(where: { adjoinsOrOverlaps($0, window) }) { return .inHistory }
+        if otherSourceHistory.contains(where: { adjoinsOrOverlaps($0, window) }) { return .inHealth }
+        if deleted.contains(where: { overlaps($0, window) }) { return .deleted }
+        if discarded.contains(where: { overlaps($0, window) }) { return .discarded }
+        return nil
     }
 
     /// Whether two windows share time; touching ends count, as `WorkoutTombstones.suppresses` does.
     public static func overlaps(_ a: DateInterval, _ b: DateInterval) -> Bool {
         a.start <= b.end && b.start <= a.end
+    }
+
+    /// Whether two windows share time OR sit within `gap` of each other, in either order. Separate
+    /// from `overlaps`, whose exact touching semantics `WorkoutTombstones` shares.
+    /// `gap: 0` is `overlaps` — which is the bug this exists to fix, so never default it to zero.
+    public static func adjoinsOrOverlaps(_ a: DateInterval, _ b: DateInterval,
+                                        gap: TimeInterval = adjoinGap) -> Bool {
+        a.start <= b.end.addingTimeInterval(gap) && b.start <= a.end.addingTimeInterval(gap)
     }
 }
 

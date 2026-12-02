@@ -12,8 +12,10 @@ final class StrapWorkoutKeepTests: XCTestCase {
     private var window: DateInterval { DateInterval(start: now.addingTimeInterval(-3600 - 1500), duration: 1500) }
 
     private func verdict(_ window: DateInterval, owned: Bool = true, history: [DateInterval] = [],
+                         otherSourceHistory: [DateInterval] = [],
                          deleted: [DateInterval] = [], discarded: [DateInterval] = [], now: Date? = nil) -> HelioStrapWorkoutKeep.Verdict {
-        HelioStrapWorkoutKeep.verdict(window: window, owned: owned, history: history, deleted: deleted,
+        HelioStrapWorkoutKeep.verdict(window: window, owned: owned, history: history,
+                                      otherSourceHistory: otherSourceHistory, deleted: deleted,
                                       discarded: discarded, now: now ?? self.now)
     }
 
@@ -52,13 +54,112 @@ final class StrapWorkoutKeepTests: XCTestCase {
         let inside = DateInterval(start: window.start.addingTimeInterval(600), duration: 60)
         let touching = DateInterval(start: window.end, duration: 600)
         let apart = DateInterval(start: window.end.addingTimeInterval(1), duration: 600)
+        let wellApart = DateInterval(start: window.end.addingTimeInterval(20 * 60), duration: 600)
         XCTAssertEqual(verdict(window, history: [inside]), .drop(.inHistory))
         XCTAssertEqual(verdict(window, history: [touching]), .drop(.inHistory), "touching ends count, as the tombstones' do")
-        XCTAssertEqual(verdict(window, history: [apart]), .keep)
+        XCTAssertEqual(verdict(window, history: [apart]), .drop(.inHistory),
+                       "a second apart is the continuation shape: it used to be kept, and saving it duplicated the workout")
+        XCTAssertEqual(verdict(window, history: [wellApart]), .keep)
         XCTAssertEqual(verdict(window, deleted: [inside]), .drop(.deleted))
         XCTAssertEqual(verdict(window, deleted: [apart]), .keep)
         XCTAssertEqual(verdict(window, discarded: [window]), .drop(.discarded))
         XCTAssertEqual(verdict(window, discarded: [apart]), .keep)
+    }
+
+    // MARK: Adjoining a workout already accounted for (the duplicate the owner hit)
+
+    /// SHAPE A, the owner's own phone: OpenCircuit's indoor walk ended, and 1.5 s later the strap
+    /// opened its own 48-minute record with the heart rate running straight on. `overlaps` is false
+    /// across that gap, so the record was kept, announced, and saving it would have duplicated the
+    /// workout in Apple Health. The mutant to watch: `adjoinGap` = 0 makes this `.keep`.
+    func testTheStrapsOwnRecordStartingSecondsAfterOurWorkoutEndedIsDropped() {
+        let ourWalk = DateInterval(start: now.addingTimeInterval(-4 * 3600), duration: 50 * 60 + 54.5)
+        let continuation = DateInterval(start: ourWalk.end.addingTimeInterval(1.5), duration: 48 * 60)
+        XCTAssertFalse(HelioStrapWorkoutKeep.overlaps(ourWalk, continuation), "1.5 s apart: no overlap at all")
+        XCTAssertEqual(verdict(continuation, history: [ourWalk]), .drop(.inHistory))
+    }
+
+    func testTheAdjoinGapOnBothSidesOfTheBoundary() {
+        let gap = HelioStrapWorkoutKeep.adjoinGap
+        let ours = DateInterval(start: now.addingTimeInterval(-4 * 3600), duration: 1500)
+        // Starting after our end.
+        XCTAssertEqual(verdict(DateInterval(start: ours.end.addingTimeInterval(gap), duration: 1500), history: [ours]),
+                       .drop(.inHistory), "exactly the gap after our end is still the same workout")
+        XCTAssertEqual(verdict(DateInterval(start: ours.end.addingTimeInterval(gap + 1), duration: 1500), history: [ours]),
+                       .keep, "a second past the gap is a new workout")
+        // Ending before our start (the strap's record opened first).
+        XCTAssertEqual(verdict(DateInterval(start: ours.start.addingTimeInterval(-1500 - 30), duration: 1500), history: [ours]),
+                       .drop(.inHistory), "ending 30 s before our start")
+        XCTAssertEqual(verdict(DateInterval(start: ours.start.addingTimeInterval(-1500 - gap), duration: 1500), history: [ours]),
+                       .drop(.inHistory), "ending exactly the gap before our start")
+        XCTAssertEqual(verdict(DateInterval(start: ours.start.addingTimeInterval(-1500 - gap - 1), duration: 1500), history: [ours]),
+                       .keep)
+    }
+
+    /// The gap can't swallow a genuine second workout: a record 20 minutes after ours is kept.
+    func testAGenuineSeparateWorkoutAfterOursIsStillKept() {
+        let ours = DateInterval(start: now.addingTimeInterval(-5 * 3600), duration: 1500)
+        let later = DateInterval(start: ours.end.addingTimeInterval(20 * 60), duration: 1500)
+        XCTAssertEqual(verdict(later, history: [ours]), .keep)
+    }
+
+    /// SHAPE B: a workout another app recorded in Apple Health with the strap as its heart-rate
+    /// source. The strap keeps its own record of it, and saving that duplicates the other app's
+    /// workout. Dropped on overlap AND within the gap. Mutant: other-source windows ignored.
+    func testARecordCoveredByAnotherAppsWorkoutInHealthIsDropped() {
+        let theirs = DateInterval(start: window.start.addingTimeInterval(120), duration: 1200)
+        XCTAssertEqual(verdict(window, otherSourceHistory: [theirs]), .drop(.inHealth))
+        let adjoining = DateInterval(start: window.end.addingTimeInterval(90), duration: 1200)
+        XCTAssertEqual(verdict(window, otherSourceHistory: [adjoining]), .drop(.inHealth),
+                       "within the gap counts here too")
+        let apart = DateInterval(start: window.end.addingTimeInterval(20 * 60), duration: 1200)
+        XCTAssertEqual(verdict(window, otherSourceHistory: [apart]), .keep)
+        XCTAssertEqual(verdict(window, otherSourceHistory: []), .keep, "nothing to dedupe against")
+    }
+
+    /// A deletion and a discard are the person's decision about ONE stretch, so they keep the exact
+    /// `overlaps` test that `WorkoutTombstones.suppresses` uses — the gap must not widen them.
+    func testADeletionOrDiscardIsNotWidenedByTheAdjoinGap() {
+        let justBefore = DateInterval(start: window.start.addingTimeInterval(-600 - 1), duration: 600)
+        XCTAssertFalse(HelioStrapWorkoutKeep.overlaps(justBefore, window))
+        XCTAssertEqual(verdict(window, deleted: [justBefore]), .keep, "a deleted neighbour is not this record")
+        XCTAssertEqual(verdict(window, discarded: [justBefore]), .keep)
+        XCTAssertEqual(verdict(window, history: [justBefore]), .drop(.inHistory), "…but our own workout is")
+    }
+
+    /// `adjoinsOrOverlaps` is a widening of `overlaps`, not a replacement: at `gap: 0` the two agree
+    /// on every ordering, including touching ends.
+    func testAdjoinsOrOverlapsAtZeroGapIsExactlyOverlaps() {
+        let a = DateInterval(start: now.addingTimeInterval(-3000), duration: 600)
+        let cases = [a,
+                     DateInterval(start: a.end, duration: 600),                              // touching
+                     DateInterval(start: a.end.addingTimeInterval(1), duration: 600),         // a second apart
+                     DateInterval(start: a.start.addingTimeInterval(-600), duration: 600),     // touching, before
+                     DateInterval(start: a.start.addingTimeInterval(-601), duration: 600),
+                     DateInterval(start: a.start.addingTimeInterval(60), duration: 60)]        // inside
+        for b in cases {
+            XCTAssertEqual(HelioStrapWorkoutKeep.adjoinsOrOverlaps(a, b, gap: 0), HelioStrapWorkoutKeep.overlaps(a, b))
+            XCTAssertEqual(HelioStrapWorkoutKeep.adjoinsOrOverlaps(b, a, gap: 0), HelioStrapWorkoutKeep.overlaps(b, a))
+            XCTAssertEqual(HelioStrapWorkoutKeep.adjoinsOrOverlaps(a, b), HelioStrapWorkoutKeep.adjoinsOrOverlaps(b, a),
+                           "symmetric at the real gap too")
+        }
+        XCTAssertGreaterThan(HelioStrapWorkoutKeep.adjoinGap, 0, "the whole point: the gap is not zero")
+        XCTAssertLessThan(HelioStrapWorkoutKeep.adjoinGap, HelioStrapWorkoutKeep.minimumDuration,
+                          "shorter than the shortest record that can be offered, so two real workouts can't merge")
+    }
+
+    /// `covering` is the one rule `verdict` and the inbox's reconcile share; it names which list hit.
+    func testCoveringNamesTheListThatCoveredTheWindow() {
+        let touching = DateInterval(start: window.end.addingTimeInterval(1.5), duration: 600)
+        XCTAssertNil(HelioStrapWorkoutKeep.covering(window, history: [], otherSourceHistory: [], deleted: [], discarded: []))
+        XCTAssertEqual(HelioStrapWorkoutKeep.covering(window, history: [touching], otherSourceHistory: [],
+                                                      deleted: [], discarded: []), .inHistory)
+        XCTAssertEqual(HelioStrapWorkoutKeep.covering(window, history: [], otherSourceHistory: [touching],
+                                                      deleted: [], discarded: []), .inHealth)
+        XCTAssertEqual(HelioStrapWorkoutKeep.covering(window, history: [], otherSourceHistory: [],
+                                                      deleted: [window], discarded: []), .deleted)
+        XCTAssertEqual(HelioStrapWorkoutKeep.covering(window, history: [], otherSourceHistory: [],
+                                                      deleted: [], discarded: [window]), .discarded)
     }
 
     // MARK: Ownership (decision 28) through the real log

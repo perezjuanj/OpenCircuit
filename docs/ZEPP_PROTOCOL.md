@@ -2910,13 +2910,23 @@ Worked example O (constructed): a block starting at 1790000000000 ms with three 
   messages (`10 01` … `10 02`), never by a counter reset. 🟢
 - A workout started in workout mode (§18.9) that is still running: unseen. 🔴 Don't import a record
   whose end is in the future or within a few minutes of now.
+- **The strap's record of a phone-started workout does NOT line up with the phone's window.** 🟢
+  (owner's phone, read from prefs `workout.ownWindows.v1` + `strapWorkouts.detected.v1`.) After an
+  OpenCircuit indoor walk ended, the strap opened a record of its OWN **1.5 s after** the phone's
+  end, which then ran 48 min with the heart rate continuing from the workout's last minute. So a
+  de-duplication that only tests for an overlap with the phone's window misses it. Allow a small
+  adjoining gap on both sides (`HelioStrapWorkoutKeep.adjoinGap`, 2 min).
+- **The strap also keeps a record of a workout ANOTHER app recorded** with it as the heart-rate
+  source (owner's phone, another iOS workout app). 🟢 De-duplicate against every source's workouts
+  in Apple Health, not just the importing app's own.
 
 ### 22.6 Capture checklist (open questions)
 
 - 🔴 Whether `03 01` on workout records ever frees strap storage, and how many records the strap keeps.
 - 🔴 The meaning of `2.13`, `7.4`, `11.x`, `21.x`, and the detail types `04`/`05`.
-- 🔴 A record for a workout OpenCircuit started in workout mode (§18.9): expected with the real sport
-  and `2.13` = 1, like the phone-started ones above. Confirm before relying on it for de-duplication.
+- ✅ A record for a workout OpenCircuit started in workout mode (§18.9): **confirmed to exist**, but
+  as its own record starting shortly AFTER the phone's end rather than one covering the phone's
+  window — see §22.5. Whether it also carries the real sport and `2.13` = 1 is still 🔴.
 
 ## Changelog
 
@@ -2984,3 +2994,7 @@ Worked example O (constructed): a block starting at 1790000000000 ms with three 
   capture of a Zepp sync: fetch walk, protobuf summary fields (start, duration, kcal, HR avg/max/min checked
   against the Zepp app), TLV detail with 1 Hz heart rate, integrity rules; worked examples N and O. §6.5's
   `0x05`/`0x06` row now points to §22.
+- 2026-12-02: §22.5, two de-duplication facts from the owner's phone (prefs, not a capture): the strap's
+  record of a phone-started workout begins ~1.5 s AFTER the phone's end rather than covering it, and the
+  strap also keeps its own record of a workout another app recorded with it as the heart-rate source.
+  §22.6's third open question is answered in part.
