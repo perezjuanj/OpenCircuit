@@ -1705,9 +1705,13 @@ struct ContentView: View {
     /// removed — the second, `toShare: []` request in `WorkoutHistoryReader` — is what could undo
     /// the grant afterwards; with it gone, the answer sticks.
     ///
-    /// NOBODY ELSE IS RE-PROMPTED. The read half was NOT widened (workouts are read from our own
-    /// source, which share permission already covers — Apple, `authorizationStatus(for:)`), so a
-    /// healthy existing install sees no sheet on this upgrade at all.
+    /// THIS IS ALSO HOW A READ-HALF ADDITION REACHES EXISTING INSTALLS. Workout READ joined
+    /// `authorizationReadTypes` (the strap inbox's dedupe against OTHER apps' workouts — the long
+    /// note there has the build-50 history and the owner's decision), and the probe passes the read
+    /// set by name, so an install that authorized under the old sets reports `.shouldRequest`
+    /// exactly once: this reconcile runs the one request, iOS shows just the new Workouts read row,
+    /// and the answer — either answer — flips the probe to `.unnecessary` for good. No other type
+    /// changed, so that one row is the whole sheet.
     ///
     /// ⚠️ UNVERIFIED ON DEVICE. That this fires once and then goes quiet is a code trace plus the
     /// `.notDetermined` deduction, not an observation — `HKHealthStore` is not mockable and the

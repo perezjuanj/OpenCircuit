@@ -12,7 +12,7 @@ import HealthKit
 // decision 26 holds. Strap only: ring-only users never construct this or touch HealthKit for it.
 //
 // Permission: reading step count is ALREADY in the app's one HealthKit authorization request
-// (`HealthKitWriter.authorizationReadTypes` is `allTypes`, and the app writes steps). So this never
+// (step count is in `HealthKitWriter.authorizationReadTypes`, since the app writes steps). So this never
 // makes a request of its own: a second request naming a type the app shares, with a different
 // `toShare`, is the build-50 permission-loop defect (`HealthKitAuthorizationSurfaceTests`). The
 // toggle on the strap's device screen, an explicit action, runs that one request (it completes

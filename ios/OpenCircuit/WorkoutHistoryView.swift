@@ -114,16 +114,17 @@ struct WorkoutHistoryReader {
         }
     }
 
-    // READ AUTHORIZATION — NOT REQUESTED, AND NOT NEEDED.
+    // READ AUTHORIZATION — NOT NEEDED HERE, AND NOT USED.
     //
     // Apple, on `HKHealthStore.authorizationStatus(for:)`: "If your app is given share permission
     // but not read permission, you see only the data that your app has written to the store. Data
     // from other sources remains hidden." This query is `predicateForObjects(from: .default())` —
     // our own source only, by design (see the SCOPE note in the file header) — so the workout SHARE
-    // grant the app has held since #75 is already sufficient. Read authorization would widen this
-    // to OTHER apps' workouts, which this card deliberately does not show.
+    // grant the app has held since #75 is already sufficient, and this card must keep working for a
+    // user who DECLINED the workout read row: a declined read still returns own-source results,
+    // which is exactly what this queries.
     //
-    // Build 50 asked for it anyway, in its own `requestAuthorization(toShare: [], read:
+    // Build 50 asked for workout read anyway, in its own `requestAuthorization(toShare: [], read:
     // [HKObjectType.workoutType()])`, while `HealthKitWriter`'s request kept naming that same
     // workout type in `toShare` only. On device that left the user in a permission loop with no
     // settled state: grant Workouts + Workout Routes WRITE at launch → open this tab → the read
@@ -131,11 +132,13 @@ struct WorkoutHistoryReader {
     // nothing and cost the grant. The full evidence, and what is and is not established about the
     // HealthKit mechanism, is on `HealthKitWriter.authorizationReadTypes`.
     //
-    // ⚠️ DO NOT ADD A REQUEST HERE. A HealthKit read without authorization does not error — it
-    // returns an empty result — so if this card is ever empty on a device that has OpenCircuit
-    // workouts, the cause is the SHARE grant (Health ▸ Data Access ▸ OpenCircuit ▸ Workouts), or
-    // the write path, never a missing read. If a future card must show other apps' workouts, add
-    // `HKWorkoutType` to `HealthKitWriter.authorizationReadTypes` — the app's one read set.
+    // The app DOES read other sources' workouts now — the strap inbox's dedupe
+    // (`StrapDetectedWorkouts.healthHistory`) — and that read is authorized the only allowed way:
+    // `HKWorkoutType` in `HealthKitWriter.authorizationReadTypes`, the read half of the ONE
+    // request. ⚠️ DO NOT ADD A REQUEST HERE, whatever this card needs next. A HealthKit read
+    // without authorization does not error — it returns an empty result — so if this card is ever
+    // empty on a device that has OpenCircuit workouts, the cause is the SHARE grant
+    // (Health ▸ Data Access ▸ OpenCircuit ▸ Workouts), or the write path, never a missing read.
 
     /// The most recent workouts OpenCircuit itself wrote, newest first. Returns `[]` on any failure
     /// (unavailable / denied / query error) — an empty list is honest here, and the card says
