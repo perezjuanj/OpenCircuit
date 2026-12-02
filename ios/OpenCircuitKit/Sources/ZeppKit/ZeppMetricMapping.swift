@@ -18,10 +18,12 @@ public enum ZeppMetricMapping {
                     out.append(QuantitySample(kind: .heartRate, start: m.time, value: Double(bpm)))
                 }
                 // A real per-minute count (not the ring's quarter-hour bucket): one sample per
-                // minute that has steps, spanning that minute.
-                if m.steps > 0 {
+                // minute that has steps, spanning that minute. `stepCount`, never the raw byte:
+                // `ff` is the strap's "no reading" (charger / off wrist) and must not become
+                // 255 real steps.
+                if let steps = m.stepCount, steps > 0 {
                     out.append(QuantitySample(kind: .steps, start: m.time,
-                                              end: m.time.addingTimeInterval(60), value: Double(m.steps)))
+                                              end: m.time.addingTimeInterval(60), value: Double(steps)))
                 }
             }
             return out
