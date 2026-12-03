@@ -432,6 +432,7 @@ MACHINE = {
     KIT + 'Diagnostics/': 'diagnostics bundle',
     KIT + 'Analytics/TodayBrief.swift': 'on-device model instructions and facts (stay English, 99d)',
     KIT + 'Analytics/SleepRecap.swift': 'on-device model instructions and facts (stay English, 99d)',
+    KIT + 'Analytics/WeeklyRead.swift': 'on-device model instructions and facts (stay English, 99d; #427)',
     KIT + 'SyncDevice.swift': 'device identity keys',
     KIT + 'Wearable.swift': 'brand names',
     KIT + 'MachineFormat.swift': 'the machine formatter itself',
