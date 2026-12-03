@@ -91,6 +91,7 @@ extension DashboardSection {
     var editTitle: String {
         switch self {
         case .metrics:      return String(localized: "Your Numbers")
+        case .weeklyRead:   return String(localized: "Your week")
         case .vitalsStatus: return String(localized: "Vitals Status")
         case .calories:     return String(localized: "Calories")
         case .goals:        return String(localized: "Daily Goals")

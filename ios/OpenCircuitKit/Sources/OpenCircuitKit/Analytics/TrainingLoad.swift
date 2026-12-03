@@ -136,4 +136,41 @@ public enum TrainingLoad {
         return WeeklyTrend(thisWeek: thisWeek, unscoredThisWeek: unscored,
                            previousWeeklyAverage: average, change: change, direction: direction)
     }
+
+    // MARK: - Calendar-week comparison (#427, decision 106b)
+
+    /// One calendar week's load against the calendar week before it, for "Your week". Unlike
+    /// `weeklyTrend` (rolling last 7 days against a 4-week average, untouched) both windows are whole
+    /// calendar weeks, passed in by the caller from the locale's first weekday.
+    public struct CalendarWeekLoad: Equatable, Sendable {
+        /// Sum of scored loads ending in `week`.
+        public let thisWeek: Double
+        /// Workouts ending in `week` that carried no heart rate (not counted).
+        public let unscoredThisWeek: Int
+        /// Sum of scored loads ending in `previousWeek`.
+        public let previousWeek: Double
+        /// Scored workouts ending in `previousWeek`. 0 = no comparison: a week with no scored workout
+        /// has no load to be a multiple of.
+        public let scoredPreviousWeek: Int
+        /// thisWeek ÷ previousWeek; nil when the previous week has no load above 0.
+        public var ratio: Double? { previousWeek > 0 ? thisWeek / previousWeek : nil }
+    }
+
+    /// Loads summed over two calendar weeks. Each window is half-open, `[start, end)`, so a workout
+    /// ending exactly at the boundary midnight belongs to the week that starts there.
+    public static func calendarWeekLoad(_ loads: [DatedLoad], week: DateInterval,
+                                        previousWeek: DateInterval) -> CalendarWeekLoad {
+        func inside(_ d: Date, _ w: DateInterval) -> Bool { d >= w.start && d < w.end }
+        var this = 0.0, unscored = 0, previous = 0.0, scoredPrevious = 0
+        for item in loads {
+            if inside(item.end, week) {
+                if let load = item.load { this += load } else { unscored += 1 }
+            } else if inside(item.end, previousWeek), let load = item.load {
+                previous += load
+                scoredPrevious += 1
+            }
+        }
+        return CalendarWeekLoad(thisWeek: this, unscoredThisWeek: unscored, previousWeek: previous,
+                                scoredPreviousWeek: scoredPrevious)
+    }
 }

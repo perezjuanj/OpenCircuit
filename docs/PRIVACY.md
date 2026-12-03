@@ -60,6 +60,12 @@ Apple's **on-device** language model to put your numbers into words:
   sentence is kept on your device so it shows straight away next time.
 - **Sleep:** **Summarize this night** on the Sleep card writes a short recap of that night
   when you tap it. It is not stored.
+- **Your week:** the card at the top of Trends (and on Today on the first day of your
+  week) compares your last full week with the one before. Every number, comparison and
+  suggestion for next week is worked out by the app from your stored data; the model only
+  rewords them, and the app's own sentences show whenever it doesn't. The last accepted
+  wording is kept on your device, next to the numbers it was written from, so it shows
+  straight away until those numbers change.
 
 The model runs **on your iPhone**: nothing is sent to OpenCircuit, Apple, or anyone else.
 The app never uses Apple's server-side (Private Cloud Compute) model. With Apple

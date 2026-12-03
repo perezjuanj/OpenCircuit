@@ -1238,7 +1238,9 @@ struct ContentView: View {
     /// The sections actually rendered right now — `sectionOrder` minus any feature-gated card that's
     /// switched off (the women's-health cycle calendar and the headache log, both opt-in) and any card
     /// hidden in Edit Today.
-    private var visibleSections: [DashboardSection] { todayLayout.shownSections(gates: todayGates) }
+    private var visibleSections: [DashboardSection] {
+        WeeklyReadToday.sections(todayLayout.shownSections(gates: todayGates))
+    }
 
     /// Apply a long-press-drag reorder and persist the result. The merge rule is
     /// `DashboardSectionOrder.reordered`, so what is written back is pinned by a test.
@@ -1263,6 +1265,7 @@ struct ContentView: View {
                                                onPAI: { showPAIInfo = true },
                                                bodyAge: bodyAge,
                                                onBodyAge: { path.append(.bodyAge) })
+        case .weeklyRead:   WeeklyReadCard(reloadToken: Int(trends.newestSampleAt?.timeIntervalSince1970 ?? 0))
         case .vitalsStatus: vitalsStatusCard
         case .calories:     caloriesCard
         case .goals:        card { GoalsCardView() }

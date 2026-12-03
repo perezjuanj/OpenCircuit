@@ -12,7 +12,10 @@ import Foundation
 /// `dashboard.sectionOrder`, so keep these stable across releases; `allCases` order is the default
 /// (first-run) layout. Today's scores card is pinned above these and is not one of them.
 enum DashboardSection: String, CaseIterable, Identifiable, Hashable {
-    case metrics, vitalsStatus, calories, goals, cycle, headache, sync
+    // `weeklyRead` (#427, decisions 106e/106g) is first by default, straight under the pinned scores
+    // card and its synthesis line, and drawn only on the locale's first weekday (`WeeklyReadToday`).
+    // A saved custom order that predates it gets it appended at the end, by the rule in `decode`.
+    case weeklyRead, metrics, vitalsStatus, calories, goals, cycle, headache, sync
     var id: String { rawValue }
 }
 
@@ -29,11 +32,14 @@ enum DashboardSectionOrder {
                 result.append(s); seen.insert(s)
             }
         }
+        // No live id saved (first run, Reset, or an unreadable value): the canonical order as it is.
+        let savedAny = !result.isEmpty
         for s in DashboardSection.allCases where !seen.contains(s) {
             // The metric tiles (#216) are new since some saved orders: put them first, straight under
             // the pinned scores card where Readiness used to sit, rather than at the bottom of an
-            // existing layout.
-            if s == .metrics {
+            // existing layout. Only for a saved order (106g): with none, `allCases` already puts
+            // "Your week" first and the tiles right after it.
+            if s == .metrics && savedAny {
                 result.insert(s, at: 0)
             } else {
                 result.append(s)

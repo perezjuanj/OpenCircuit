@@ -339,13 +339,13 @@ struct TrendsData {
     /// design here, and for the two honesty caveats the UI surfaces).
     ///
     /// SLEEP ATTRIBUTION — the one place this deliberately differs from `DailyPoint`:
-    /// `DailyPoint.sleepMinutes` is keyed on the night's BEDTIME day (`StoredSleepSummary.night`),
-    /// which is what the Sleep Duration chart wants. The Sleep RING is a different question — the
+    /// `DailyPoint.sleepMinutes` is keyed on `StoredSleepSummary.night`, which `SleepNightKey` sets
+    /// to the day the night ENDS on (its wake day), and that is what the Sleep Duration chart plots. The Sleep RING is a different question — the
     /// Goals card credits "last night" to the day you WOKE UP on (`MissedNight.endedToday`) — so
     /// `GoalHistory.sleepCreditByDay` re-keys each night onto `MissedNight.nightWakeReference`'s day
     /// and folds in that day's non-overlapping naps, exactly as `GoalsCardView` does for today.
-    /// Using the chart's bedtime keying here would put a night's ring one day to the LEFT of the
-    /// ring the user actually saw that morning.
+    /// Keying a night on any other day would move its ring away from the one the user actually
+    /// saw that morning.
     nonisolated private static func computeGoalDays(_ i: Inputs,
                                                     points: [TrendsEngine.DailyPoint]) -> [GoalHistory.Day] {
         let cal = Calendar.current
