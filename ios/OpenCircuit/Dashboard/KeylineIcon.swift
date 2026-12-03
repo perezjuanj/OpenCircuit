@@ -15,6 +15,7 @@ enum KeylineIcon: String, CaseIterable {
     case circleAlert = "circle-alert"
     case circleCheck = "circle-check"
     case circle, bluetooth, info, check, lock
+    case battery, plug
 
     /// The asset-catalog name (the `Keyline` folder provides a namespace).
     var assetName: String { "Keyline/\(rawValue)" }
