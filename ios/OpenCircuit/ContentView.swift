@@ -99,6 +99,8 @@ struct ContentView: View {
     @AppStorage(TodayLayout.Keys.hiddenTiles) private var hiddenTilesRaw = ""
     /// The Edit Today sheet.
     @State private var showEditToday = false
+    /// The device pill's popover: the full connection card (see `TodayDevicePill.swift`).
+    @State private var showDeviceDetails = false
     // Release builds hide the ring RE surfaces until unlocked from the Profile footer (DeveloperTools).
     @AppStorage(DeveloperTools.unlockedKey) private var developerToolsUnlocked = false
     /// First-run onboarding gate (#103): false until the user finishes/skips the welcome flow, then
@@ -606,12 +608,113 @@ struct ContentView: View {
         }
     }
 
-    /// Today's trailing Edit button (decision 94): opens the Edit Today sheet.
+    /// Today's trailing items: the device pill (link + battery; a tap opens the full connection card)
+    /// and the Edit button (decision 94), which opens the Edit Today sheet.
+    @ToolbarContentBuilder
     private var editTodayButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { showDeviceDetails = true } label: { TodayDevicePill(summary: deviceSummary) }
+                .popover(isPresented: $showDeviceDetails, arrowEdge: .top) {
+                    ViewThatFits(in: .vertical) {
+                        deviceDetailsBody
+                        ScrollView { deviceDetailsBody }
+                    }
+                    .frame(width: 340)
+                    .presentationCompactAdaptation(.popover)
+                }
+                #if DEBUG
+                .task {   // screenshot hook: `-OCDemoDevicePopover YES` opens the popover
+                    guard UserDefaults.standard.bool(forKey: "OCDemoDevicePopover") else { return }
+                    try? await Task.sleep(for: .seconds(3))
+                    showDeviceDetails = true
+                }
+                #endif
+        }
+        // Its own glass capsule, not one shared with Edit.
+        if #available(iOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button("Edit") { showEditToday = true }
                 .accessibilityHint("Show, hide and reorder Today's cards and tiles")
         }
+    }
+
+    /// The active device's full connection card, as the pill's popover shows it.
+    private var deviceDetailsBody: some View {
+        Group {
+            if ringActive {
+                connectionCard
+            } else {
+                HelioConnectionCard(connection: helio, onSetUp: {
+                    // Close the popover first: a sheet raised while it is still dismissing is dropped.
+                    showDeviceDetails = false
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(450))
+                        showHelioSetup = true
+                    }
+                })
+            }
+        }
+        .padding(12)
+    }
+
+    // MARK: Today device pill
+
+    /// The full connection card stays on the Today list only while it has something to act on or
+    /// read (`TodayDeviceCard`); otherwise the pill in the top bar stands in for it.
+    private var deviceCardInline: Bool {
+        #if DEBUG
+        if Self.demoPill != nil { return false }
+        #endif
+        if ringActive {
+            var stalled = false
+            if case .stalled = recorderStallVerdict { stalled = true }
+            return TodayDeviceCard.ringInline(scanner.state, reconnectStalled: scanner.reconnectStalled,
+                                              notStreaming: session?.notStreaming == true,
+                                              measureFailed: session?.userMeasureFailed == true,
+                                              recorderStalled: stalled)
+        }
+        return TodayDeviceCard.strapInline(strapStatusKind,
+                                           hasRecordingWarnings: !(helioSession?.recordingWarnings.isEmpty ?? true))
+    }
+
+    /// The strap's status kind for the pill. The key flags only split the not-connected states
+    /// (not set up / key needed / rejected / disconnected), which are all a down link here, so the
+    /// Keychain isn't queried on every render (the card reads it itself).
+    private var strapStatusKind: HelioStatus.Kind {
+        HelioStatus.from(connection: helio.state, phase: helioSession?.phase, hasKey: true, keyRejected: false,
+                         hasSavedStrap: HelioConnection.hasSavedStrap, endedBusy: helio.endedBusy).kind
+    }
+
+    #if DEBUG
+    /// Screenshot hook: `-OCDemoDevicePill up|low|charging|syncing` pins the pill to a connected state.
+    private static let demoPill = UserDefaults.standard.string(forKey: "OCDemoDevicePill")
+    #endif
+
+    private var deviceSummary: TodayDeviceSummary {
+        #if DEBUG
+        if let demo = Self.demoPill {
+            return TodayDeviceSummary(device: deviceChoice.current, link: .up,
+                                      battery: demo == "low" ? 14 : demo == "charging" ? 63 : 76,
+                                      charging: demo == "charging", busy: demo == "syncing")
+        }
+        #endif
+        if ringActive {
+            let link = TodayDeviceCard.ringLink(scanner.state, reconnectStalled: scanner.reconnectStalled)
+            return TodayDeviceSummary(device: deviceChoice.current, link: link,
+                                      battery: link == .up ? session?.batteryPercent : nil,
+                                      charging: session?.charging == true,
+                                      batteryStale: session?.batteryStale == true,
+                                      busy: link == .working || session?.syncing == true,
+                                      needsAttention: deviceCardInline)
+        }
+        let link = TodayDeviceCard.strapLink(strapStatusKind)
+        return TodayDeviceSummary(device: deviceChoice.current, link: link,
+                                  battery: link == .up ? helioSession?.batteryPercent : nil,
+                                  charging: helioSession?.charging == true,
+                                  busy: link == .working || helioSession?.syncing == true,
+                                  needsAttention: deviceCardInline)
     }
 
     /// The Today list itself (the reorderable cards), shared by the compact stack and the wide
@@ -622,10 +725,14 @@ struct ContentView: View {
                 // The date, then Sleep · Recovery · Strain with the day's sentence (decision 93), first.
                 TodayDateRow()
                 todayScoresCard
-                if ringActive {
-                    connectionCard
-                } else {
-                    HelioConnectionCard(connection: helio, onSetUp: { showHelioSetup = true })
+                // The connection card only while it needs the user; otherwise the top bar's device
+                // pill stands in for it, and a tap there opens this same card.
+                if deviceCardInline {
+                    if ringActive {
+                        connectionCard
+                    } else {
+                        HelioConnectionCard(connection: helio, onSetUp: { showHelioSetup = true })
+                    }
                 }
                 // First-run Health authorization banner (#143) — right under the connection card.
                 if !healthAuthorized, HealthKitWriter.isAvailable {
