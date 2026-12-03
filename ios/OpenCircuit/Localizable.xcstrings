@@ -2963,6 +2963,22 @@
         }
       }
     },
+    "%@%%" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %%"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %%"
+          }
+        }
+      }
+    },
     "%@%% efficiency" : {
       "localizations" : {
         "de" : {
@@ -7920,6 +7936,40 @@
         }
       }
     },
+    "battery %@ percent" : {
+      "comment" : "VoiceOver, battery level of the device",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akku %@ Prozent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "batería al %@ por ciento"
+          }
+        }
+      }
+    },
+    "battery %@ percent, charging" : {
+      "comment" : "VoiceOver, battery level while charging",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akku %@ Prozent, lädt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "batería al %@ por ciento, cargando"
+          }
+        }
+      }
+    },
     "Battery %lld percent" : {
       "localizations" : {
         "de" : {
@@ -7932,6 +7982,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batería al %lld por ciento"
+          }
+        }
+      }
+    },
+    "battery level out of date" : {
+      "comment" : "VoiceOver, the last battery reading is old",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkustand nicht aktuell"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nivel de batería desactualizado"
+          }
+        }
+      }
+    },
+    "battery level unknown" : {
+      "comment" : "VoiceOver, no battery reading",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkustand unbekannt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nivel de batería desconocido"
           }
         }
       }
@@ -9689,6 +9773,23 @@
         }
       }
     },
+    "connected" : {
+      "comment" : "VoiceOver, device state: 'Helio Strap, connected, battery 76 percent'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conectado"
+          }
+        }
+      }
+    },
     "Connected" : {
       "localizations" : {
         "de" : {
@@ -9701,6 +9802,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conectado"
+          }
+        }
+      }
+    },
+    "connected and syncing" : {
+      "comment" : "VoiceOver, device state while a sync runs",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbunden, synchronisiert gerade"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conectado y sincronizando"
           }
         }
       }
@@ -11000,6 +11118,7 @@
       }
     },
     "Device" : {
+      "comment" : "Title of the sheet that opens from the Today device chip",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11480,6 +11599,7 @@
       }
     },
     "Done" : {
+      "comment" : "Closes the Device sheet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -16777,6 +16897,23 @@
         }
       }
     },
+    "Last synced %@" : {
+      "comment" : "Device sheet: 'Last synced 6 seconds ago'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt synchronisiert: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última sincronización: %@"
+          }
+        }
+      }
+    },
     "Last used" : {
       "localizations" : {
         "de" : {
@@ -17464,6 +17601,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PERIODOS REGISTRADOS"
+          }
+        }
+      }
+    },
+    "looking for it" : {
+      "comment" : "VoiceOver, device state while scanning or connecting",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wird gesucht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "buscándolo"
           }
         }
       }
@@ -20886,6 +21040,23 @@
         }
       }
     },
+    "not connected" : {
+      "comment" : "VoiceOver, device state",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht verbunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no conectado"
+          }
+        }
+      }
+    },
     "Not connected" : {
       "localizations" : {
         "de" : {
@@ -21438,6 +21609,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin sincronizar últimamente"
+          }
+        }
+      }
+    },
+    "Not synced yet" : {
+      "comment" : "Device sheet, no sync has finished",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht synchronisiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin sincronizar"
           }
         }
       }
@@ -22850,6 +23038,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El historial propio de OpenCircuit vive en este teléfono y se borra si eliminas la app. Lo que ya se escribió en Salud permanece allí."
+          }
+        }
+      }
+    },
+    "Opens device status." : {
+      "comment" : "VoiceOver hint on the Today device chip",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet den Gerätestatus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el estado del dispositivo."
           }
         }
       }
@@ -31032,6 +31237,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizado"
+          }
+        }
+      }
+    },
+    "synced %@" : {
+      "comment" : "VoiceOver, when the device last synced: 'synced 6 seconds ago'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "synchronisiert %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sincronizado %@"
           }
         }
       }
