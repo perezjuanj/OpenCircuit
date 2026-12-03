@@ -30,7 +30,7 @@ struct HealthCitation: Hashable {
 
 enum HealthSourceTopic: String, CaseIterable, Identifiable, Hashable {
     case heartRate, restingHR, hrv, sleep, sleepScore, sleepNeed, readiness, strain, calories, activity, vo2Max,
-         heartRateRecovery, skinTemperature, illness, cycle, headache, pai
+         heartRateRecovery, skinTemperature, illness, cycle, headache, pai, bodyAge
 
     var id: String { rawValue }
 }
@@ -234,6 +234,21 @@ enum HealthSources {
                 HealthCitation(
                     "Nes BM et al. (2017). Personalized Activity Intelligence (PAI) for prevention of cardiovascular disease and promotion of physical activity. American Journal of Medicine 130(3):328–336.",
                     doi: "10.1016/j.amjmed.2016.09.031"),
+            ]),
+        // BodyAge.swift (OpenCircuitKit), BodyAge/BodyAgeLoader.swift. Decision 105a; DOIs Crossref-checked.
+        HealthSource(
+            topic: .bodyAge, title: BodyAgeCopy.sourcesTitle,
+            method: BodyAgeCopy.sourcesMethod,
+            citations: [
+                HealthCitation(
+                    "Nes BM, Janszky I, Vatten LJ, Nilsen TIL, Aspenes ST, Wisløff U (2011). Estimating V̇O2peak from a nonexercise prediction model: the HUNT Study, Norway. Medicine & Science in Sports & Exercise 43(11):2024–2030.",
+                    doi: "10.1249/MSS.0b013e31821d3f6f"),
+                HealthCitation(
+                    "Nauman J, Aspenes ST, Nilsen TIL, Vatten LJ, Wisløff U (2012). A prospective population study of resting heart rate and peak oxygen uptake (the HUNT Study, Norway). PLoS ONE 7(9):e45021.",
+                    doi: "10.1371/journal.pone.0045021"),
+                HealthCitation(
+                    "Peterman JE et al. (2020). Accuracy of nonexercise prediction equations for assessing longitudinal changes to cardiorespiratory fitness in apparently healthy adults: BALL ST Cohort. Journal of the American Heart Association 9(11):e015117.",
+                    doi: "10.1161/JAHA.119.015117"),
             ]),
     ]
 

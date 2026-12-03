@@ -241,6 +241,12 @@ public enum BodyAge {
         public let rawEstimate: Double
         public let rhr: Double
         public let pa: Double
+
+        public init(rawEstimate: Double, rhr: Double, pa: Double) {
+            self.rawEstimate = rawEstimate
+            self.rhr = rhr
+            self.pa = pa
+        }
     }
 
     public enum Outcome: Equatable, Sendable {
@@ -330,6 +336,13 @@ public enum BodyAge {
         public let value: Double
         /// What it is compared with: sleep need, —, step goal, the age norm, 3.75.
         public let reference: Double?
+
+        public init(habit: Habit, verdict: Verdict, value: Double, reference: Double?) {
+            self.habit = habit
+            self.verdict = verdict
+            self.value = value
+            self.reference = reference
+        }
     }
 
     public static let habitNights = 14

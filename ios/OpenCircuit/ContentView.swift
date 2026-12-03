@@ -129,6 +129,8 @@ struct ContentView: View {
     /// The Helio Strap's newest stored PAI, for its Your Numbers tile (decisions 45, 49). nil when there
     /// is no strap PAI reading in the last 48 h (always, ring-only).
     @State private var strapPAI: StrapPAIReading?
+    /// Body age (#426): loaded with the trends, on the same triggers.
+    @State private var bodyAge: BodyAgeSummary?
     /// The PAI tile's explanation sheet (decision 49).
     @State private var showPAIInfo = false
     /// Rolling buffer of recent live readings feeding the liveline live chart during an on-demand
@@ -1004,10 +1006,14 @@ struct ContentView: View {
         // for the same reasons — `0x0d` arrives about daily, so reading it from the store is what keeps
         // the number on the tile after a sync that brought no record, and after a relaunch.
         async let loadedPAI = StrapPAIReading.loadAsync(container: container)
+        // Body age (#426, decision 105d): reads the same store off the main actor and back-fills its own
+        // history file. Awaited last, so the tiles never wait for it.
+        async let loadedBodyAge = BodyAgeLoader.load(container: container)
         trends = await loadedTrends
         strapStress = await loadedStress
         strapPAI = await loadedPAI
         trendsHaveLoaded = true
+        bodyAge = await loadedBodyAge
     }
 
     /// Append one live reading (already in display units) to the liveline buffer, stamped now.
@@ -1067,7 +1073,8 @@ struct ContentView: View {
     private var todayTileAvailability: TodayTileAvailability {
         let now = Date()
         return TodayTileAvailability(stress: strapStress?.isFresh(now: now) == true,
-                                     pai: MetricTilesSection.paiTile(strapPAI, now: now) != nil)
+                                     pai: MetricTilesSection.paiTile(strapPAI, now: now) != nil,
+                                     bodyAge: bodyAge?.tileAvailable == true)
     }
 
     /// Done in the Edit sheet: write the keys back, only when something changed (Cancel hands back the
@@ -1146,7 +1153,9 @@ struct ContentView: View {
                                                strapStress: strapStress,
                                                onStress: { path.append(.strapStress) },
                                                strapPAI: strapPAI,
-                                               onPAI: { showPAIInfo = true })
+                                               onPAI: { showPAIInfo = true },
+                                               bodyAge: bodyAge,
+                                               onBodyAge: { path.append(.bodyAge) })
         case .vitalsStatus: vitalsStatusCard
         case .calories:     caloriesCard
         case .goals:        card { GoalsCardView() }
@@ -1183,6 +1192,12 @@ struct ContentView: View {
             StrainDetailView(reading: trends.todayStrain, onHeartRate: { path.append(.metric(.restingHR)) })
         case .sources:
             HealthSourcesView()
+        case .bodyAge:
+            if let bodyAge {
+                BodyAgeDetailView(summary: bodyAge)
+            } else {
+                ProgressView()
+            }
         }
     }
 
@@ -3072,6 +3087,8 @@ enum Route: Hashable {
     case strain
     /// How the scores are worked out, from the scores widget's disclaimer (#398).
     case sources
+    /// Body age and what moves it, from its Your Numbers tile (#426).
+    case bodyAge
 
     /// Where the strap's Stress tile and its card reading go: today's stress chart (#239, steer 3).
     static let strapStress = Route.dayMetric(.stress)

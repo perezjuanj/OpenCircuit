@@ -1776,6 +1776,38 @@
         }
       }
     },
+    "%@ a day, goal %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pro Tag, Ziel %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ al día, meta %2$@"
+          }
+        }
+      }
+    },
+    "%@ a night, need %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pro Nacht, Bedarf %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ por noche, necesitas %2$@"
+          }
+        }
+      }
+    },
     "%@ against your baseline" : {
       "localizations" : {
         "de" : {
@@ -2182,6 +2214,22 @@
         }
       }
     },
+    "%@ ms, norm %@ ms (OpenCircuit estimate)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ms, Norm %2$@ ms (Schätzung von OpenCircuit)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ms, norma %2$@ ms (estimación de OpenCircuit)"
+          }
+        }
+      }
+    },
     "%@ not measured: no heart-rate reading within 10 seconds of %@ after End" : {
       "localizations" : {
         "de" : {
@@ -2320,6 +2368,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ de 4 objetivos cumplidos hasta ahora"
+          }
+        }
+      }
+    },
+    "%@ of 7 active days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ von 7 aktiven Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de 7 días activos"
+          }
+        }
+      }
+    },
+    "%@ of 7 days with activity data so far." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher %@ von 7 Tagen mit Aktivitätsdaten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta ahora, %@ de 7 días con datos de actividad."
+          }
+        }
+      }
+    },
+    "%@ of 14 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ von 14 Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de 14 días"
+          }
+        }
+      }
+    },
+    "%@ of 14 days with a resting heart rate so far." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher %@ von 14 Tagen mit Ruheherzfrequenz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta ahora, %@ de 14 días con frecuencia cardiaca en reposo."
+          }
+        }
+      }
+    },
+    "%@ of 15, comparison 3.75" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ von 15, Vergleich 3,75"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de 15, comparación 3,75"
           }
         }
       }
@@ -2915,6 +3043,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, hoy hasta ahora"
+          }
+        }
+      }
+    },
+    "%@: %@. %@. %@ %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. %3$@. %4$@ %5$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@. %3$@. %4$@ %5$@"
           }
         }
       }
@@ -4398,6 +4542,136 @@
         }
       }
     },
+    "%lld years older than your age" : {
+      "comment" : "Body age vs the real age",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Jahr älter als dein Alter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Jahre älter als dein Alter"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year older than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years older than your age"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld años más que tu edad"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld año más que tu edad"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld años más que tu edad"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld years younger than your age" : {
+      "comment" : "Body age vs the real age",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Jahr jünger als dein Alter"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Jahre jünger als dein Alter"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year younger than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years younger than your age"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld años menos que tu edad"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld año menos que tu edad"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld años menos que tu edad"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld–%lld so far" : {
       "localizations" : {
         "de" : {
@@ -5276,6 +5550,22 @@
         }
       }
     },
+    "A short walk on more days can help." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kurzer Spaziergang an mehr Tagen kann helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una caminata corta en más días puede ayudar."
+          }
+        }
+      }
+    },
     "A summary couldn’t be written for this night." : {
       "localizations" : {
         "de" : {
@@ -5696,6 +5986,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Historial de actividad"
+          }
+        }
+      }
+    },
+    "Activity index" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitätsindex"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Índice de actividad"
           }
         }
       }
@@ -8017,6 +8323,22 @@
         }
       }
     },
+    "Bedtime consistency" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelmäßige Schlafenszeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regularidad de la hora de dormir"
+          }
+        }
+      }
+    },
     "Bedtime reminder" : {
       "localizations" : {
         "de" : {
@@ -8125,6 +8447,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mejor racha"
+          }
+        }
+      }
+    },
+    "Better" : {
+      "comment" : "Body age habit verdict",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor"
           }
         }
       }
@@ -8349,6 +8688,151 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La TMB es la energía que tu cuerpo usa en reposo. Se calcula con la fórmula de Mifflin-St Jeor, usando tu estatura, edad y sexo de Perfil, y tu peso de Perfil o, si es más reciente, tu última masa corporal en Salud."
+          }
+        }
+      }
+    },
+    "body age" : {
+      "comment" : "Tile name VoiceOver reads inside 'Show %@' / 'Hide %@'",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperalter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "edad corporal"
+          }
+        }
+      }
+    },
+    "Body age" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperalter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad corporal"
+          }
+        }
+      }
+    },
+    "Body age (estimate)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperalter (Schätzung)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad corporal (estimación)"
+          }
+        }
+      }
+    },
+    "Body age %@, %@, estimate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperalter %@, %@, Schätzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad corporal %@, %@, estimación"
+          }
+        }
+      }
+    },
+    "Body age %@, %@, estimate, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperalter %@, %@, Schätzung, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad corporal %@, %@, estimación, %@"
+          }
+        }
+      }
+    },
+    "Body age compares your estimated fitness with an average person of your age and sex. It uses a published model from a large Norwegian study (HUNT) that estimates fitness from age, sex, resting heart rate and a weekly activity index, without an exercise test. Your resting heart rate is the median of the last 7 days. The activity index multiplies how often you exercised in the last 7 days, how hard (your heart-rate zones) and for how long. Body age is the age at which an average person has your estimated fitness. Waist size is part of the model, but it is the same for you and the comparison, so it cancels out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Körperalter vergleicht deine geschätzte Fitness mit einer durchschnittlichen Person deines Alters und Geschlechts. Es nutzt ein veröffentlichtes Modell aus einer großen norwegischen Studie (HUNT), das die Fitness ohne Belastungstest aus Alter, Geschlecht, Ruheherzfrequenz und einem wöchentlichen Aktivitätsindex schätzt. Deine Ruheherzfrequenz ist der Median der letzten 7 Tage. Der Aktivitätsindex multipliziert, wie oft du in den letzten 7 Tagen trainiert hast, wie intensiv (deine Herzfrequenzzonen) und wie lange. Das Körperalter ist das Alter, in dem eine durchschnittliche Person deine geschätzte Fitness hat. Der Taillenumfang ist Teil des Modells, aber für dich und den Vergleich gleich, deshalb hebt er sich auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La edad corporal compara tu condición física estimada con la de una persona promedio de tu edad y sexo. Usa un modelo publicado de un gran estudio noruego (HUNT) que estima la condición física a partir de la edad, el sexo, la frecuencia cardiaca en reposo y un índice semanal de actividad, sin prueba de esfuerzo. Tu frecuencia cardiaca en reposo es la mediana de los últimos 7 días. El índice de actividad multiplica con qué frecuencia hiciste ejercicio en los últimos 7 días, con qué intensidad (tus zonas de frecuencia cardiaca) y durante cuánto tiempo. La edad corporal es la edad en la que una persona promedio tiene tu condición física estimada. La cintura forma parte del modelo, pero es la misma para ti y para la comparación, así que se cancela."
+          }
+        }
+      }
+    },
+    "Body age is the age at which an average person of your sex has the fitness (VO₂ max) the HUNT non-exercise model estimates for you from your age, resting heart rate (median of the last 7 days) and a weekly activity index (how often, how hard and how long you exercised in the last 7 days, from your exercise minutes, heart-rate zones and recorded workouts). The model's waist term cancels out. The reference resting heart rate is the HUNT 3 fitness study mean; the reference activity (2–3 times a week, breathless and sweaty, 30–60 minutes) is OpenCircuit's own assumption. The number moves 12 percent of the way to each day's estimate. Estimates like this get the direction of a change right only about half the time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Körperalter ist das Alter, in dem eine durchschnittliche Person deines Geschlechts die Fitness (VO₂max) hat, die das HUNT-Modell ohne Belastungstest für dich schätzt: aus deinem Alter, deiner Ruheherzfrequenz (Median der letzten 7 Tage) und einem wöchentlichen Aktivitätsindex (wie oft, wie intensiv und wie lange du in den letzten 7 Tagen trainiert hast, aus deinen Trainingsminuten, Herzfrequenzzonen und aufgezeichneten Trainings). Der Taillenterm des Modells hebt sich auf. Die Referenz-Ruheherzfrequenz ist der Mittelwert der HUNT-3-Fitnessstudie; die Referenzaktivität (2–3 Mal pro Woche, außer Atem und verschwitzt, 30–60 Minuten) ist eine eigene Annahme von OpenCircuit. Die Zahl bewegt sich jeden Tag um 12 Prozent in Richtung der Schätzung des Tages. Schätzungen wie diese treffen die Richtung einer Veränderung nur etwa in der Hälfte der Fälle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La edad corporal es la edad en la que una persona promedio de tu sexo tiene la condición física (VO₂ máx.) que el modelo HUNT sin prueba de esfuerzo estima para ti a partir de tu edad, tu frecuencia cardiaca en reposo (mediana de los últimos 7 días) y un índice semanal de actividad (con qué frecuencia, intensidad y duración hiciste ejercicio en los últimos 7 días, según tus minutos de ejercicio, zonas de frecuencia cardiaca y entrenamientos registrados). El término de cintura del modelo se cancela. La frecuencia cardiaca en reposo de referencia es la media del estudio de condición física HUNT 3; la actividad de referencia (2–3 veces por semana, sin aliento y sudando, 30–60 minutos) es una suposición propia de OpenCircuit. El número avanza un 12 por ciento hacia la estimación de cada día. Estimaciones como esta aciertan la dirección de un cambio solo aprox. la mitad de las veces."
+          }
+        }
+      }
+    },
+    "Body age needs at least 14 days with a resting heart rate in the last 30, and activity data on each of the last 7 days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Körperalter braucht mindestens 14 Tage mit Ruheherzfrequenz in den letzten 30 und Aktivitätsdaten an jedem der letzten 7 Tage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La edad corporal necesita al menos 14 días con frecuencia cardiaca en reposo en los últimos 30 y datos de actividad en cada uno de los últimos 7 días."
+          }
+        }
+      }
+    },
+    "Body age, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperalter, %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edad corporal, %@"
           }
         }
       }
@@ -11591,6 +12075,22 @@
         }
       }
     },
+    "Each day the number moves 12 percent of the way towards that day's estimate, and it stays between 20 and 80 and within 15 years of your age." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Tag bewegt sich die Zahl um 12 Prozent in Richtung der Schätzung dieses Tages. Sie bleibt zwischen 20 und 80 und innerhalb von 15 Jahren um dein Alter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada día el número avanza un 12 por ciento hacia la estimación de ese día, y se mantiene entre 20 y 80 y a no más de 15 años de tu edad."
+          }
+        }
+      }
+    },
     "Each export carries the raw timestamped measurements your wearable delivered — heart rate, HRV, SpO₂, respiratory rate, skin temperature, step deltas — plus one row per sleep session: bedtime and wake times, the per-epoch sleep stages, the overnight SpO₂ (apnea) figures, and a coverage measurement showing how much of the night this app currently holds. Every section is labelled measured, derived or diagnostic, and the file records the app build, the model and firmware of the last ring connected (if any), and which timezone its timestamps are in." : {
       "localizations" : {
         "de" : {
@@ -12211,6 +12711,23 @@
         }
       }
     },
+    "estimate" : {
+      "comment" : "Body age tile tag: the number is an estimate",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimación"
+          }
+        }
+      }
+    },
     "Estimate from the ring's overnight PPG — not a medical diagnosis. See a clinician for sleep-apnea evaluation." : {
       "localizations" : {
         "de" : {
@@ -12331,6 +12848,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La frecuencia cardiaca máxima estimada es 220 menos tu edad, salvo que introduzcas la tuya en Zonas de frecuencia cardiaca. Las zonas comienzan en estos porcentajes de ese máximo, o de tu reserva de frecuencia cardiaca (máximo menos reposo, el método de Karvonen) si la eliges: 50, 60, 70, 80 y 90 %. Las estimaciones de VO₂ máx. usan la fórmula de Tanaka (208 − 0.7 × edad) o tu frecuencia cardiaca más alta registrada, la que sea mayor."
+          }
+        }
+      }
+    },
+    "Estimates like this get the direction of a change right only about half the time, so it moves slowly on purpose." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzungen wie diese treffen die Richtung einer Veränderung nur etwa in der Hälfte der Fälle, deshalb ändert sich der Wert absichtlich langsam."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimaciones como esta aciertan la dirección de un cambio solo aprox. la mitad de las veces, por eso cambia despacio a propósito."
           }
         }
       }
@@ -13885,6 +14418,22 @@
         }
       }
     },
+    "Going to bed within the same hour each night can help." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Abend in derselben Stunde ins Bett zu gehen, kann helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acostarte dentro de la misma hora cada noche puede ayudar."
+          }
+        }
+      }
+    },
     "Good" : {
       "localizations" : {
         "de" : {
@@ -14819,6 +15368,22 @@
         }
       }
     },
+    "History starts when OpenCircuit first had enough data." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Verlauf beginnt, sobald OpenCircuit zum ersten Mal genug Daten hatte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El historial empieza cuando OpenCircuit tuvo datos suficientes por primera vez."
+          }
+        }
+      }
+    },
     "History stays on this phone either way." : {
       "localizations" : {
         "de" : {
@@ -15071,6 +15636,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cómo funciona"
+          }
+        }
+      }
+    },
+    "How it's calculated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So wird es berechnet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calcula"
           }
         }
       }
@@ -16265,6 +16846,22 @@
         }
       }
     },
+    "Keep it up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter so."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue así."
+          }
+        }
+      }
+    },
     "Keep moving" : {
       "localizations" : {
         "de" : {
@@ -16501,6 +17098,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Canales conocidos vaciados; sondeando canales desconocidos…"
+          }
+        }
+      }
+    },
+    "Last 90 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 90 Tage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 90 días"
           }
         }
       }
@@ -20134,6 +20747,38 @@
         }
       }
     },
+    "No new data in 7 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seit 7 Tagen keine neuen Daten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin datos nuevos en 7 días"
+          }
+        }
+      }
+    },
+    "No new data in the last 7 days. Wear your device and sync to update it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine neuen Daten in den letzten 7 Tagen. Trage dein Gerät und synchronisiere es, um den Wert zu aktualisieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay datos nuevos en los últimos 7 días. Usa tu dispositivo y haz una sincronización para actualizarlo."
+          }
+        }
+      }
+    },
     "No new sleep sessions since the last export. Choose “Recent days” if you want a file every time." : {
       "localizations" : {
         "de" : {
@@ -20902,6 +21547,22 @@
         }
       }
     },
+    "Not enough data yet for the habit rows." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht genug Daten für die Gewohnheiten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay datos suficientes para los hábitos."
+          }
+        }
+      }
+    },
     "not enough days yet to know your usual daytime heart rate" : {
       "localizations" : {
         "de" : {
@@ -21160,6 +21821,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No medida: no se registró frecuencia cardiaca durante el entrenamiento."
+          }
+        }
+      }
+    },
+    "Not medical advice. Body age is an estimate of fitness, not a measure of your health." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine medizinische Beratung. Das Körperalter ist eine Schätzung der Fitness, kein Maß für deine Gesundheit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es un consejo médico. La edad corporal es una estimación de la condición física, no una medida de tu salud."
           }
         }
       }
@@ -22232,6 +22909,22 @@
         }
       }
     },
+    "Open Profile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Perfil"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "de" : {
@@ -22850,6 +23543,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El historial propio de OpenCircuit vive en este teléfono y se borra si eliminas la app. Lo que ya se escribió en Salud permanece allí."
+          }
+        }
+      }
+    },
+    "Opens body age and what moves it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet das Körperalter und was es beeinflusst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la edad corporal y qué la influye"
           }
         }
       }
@@ -25298,6 +26007,22 @@
         }
       }
     },
+    "Regular sleep and exercise tend to help HRV over time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelmäßiger Schlaf und Bewegung helfen der HRV meist mit der Zeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dormir y hacer ejercicio con regularidad suele ayudar a la VFC con el tiempo."
+          }
+        }
+      }
+    },
     "Rejected by the strap" : {
       "localizations" : {
         "de" : {
@@ -26399,6 +27124,22 @@
         }
       }
     },
+    "Same as your age" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleich wie dein Alter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual que tu edad"
+          }
+        }
+      }
+    },
     "Sat" : {
       "localizations" : {
         "de" : {
@@ -26997,6 +27738,22 @@
         }
       }
     },
+    "Sessions of 30 minutes or more that leave you breathless, a few times a week, raise the index most." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einheiten von 30 Minuten oder mehr, die dich außer Atem bringen, einige Male pro Woche, heben den Index am meisten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones de 30 minutos o más que te dejen sin aliento, unas cuantas veces por semana, son lo que más sube el índice."
+          }
+        }
+      }
+    },
     "Set a wake alarm on the wearable at ${time}" : {
       "localizations" : {
         "de" : {
@@ -27031,6 +27788,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se configuró una alarma para despertar en tu %1$@ para las %2$@. Suena en la propia banda, incluso sin tu teléfono cerca."
+          }
+        }
+      }
+    },
+    "Set age and sex" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter und Geschlecht angeben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica edad y sexo"
           }
         }
       }
@@ -27229,6 +28002,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fijar alarma para despertar en dispositivo"
+          }
+        }
+      }
+    },
+    "Set your age and sex in Profile to see your body age." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib im Profil dein Alter und Geschlecht an, um dein Körperalter zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica tu edad y sexo en Perfil para ver tu edad corporal."
           }
         }
       }
@@ -29288,6 +30077,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SpO₂"
+          }
+        }
+      }
+    },
+    "Spread %@ min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streuung %@ min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variación %@ min"
           }
         }
       }
@@ -31968,6 +32773,22 @@
         }
       }
     },
+    "The average person is assumed to exercise 2–3 times a week, hard enough to be breathless and sweaty, for 30–60 minutes. This reference is OpenCircuit's own assumption, not a published figure. The average resting heart rate (57.8 bpm for men, 61.3 bpm for women) comes from the same study." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die durchschnittliche Person wird angenommen, dass sie 2–3 Mal pro Woche 30–60 Minuten so intensiv trainiert, dass sie außer Atem kommt und schwitzt. Diese Referenz ist eine eigene Annahme von OpenCircuit, kein veröffentlichter Wert. Die durchschnittliche Ruheherzfrequenz (57,8 bpm für Männer, 61,3 bpm für Frauen) stammt aus derselben Studie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se supone que la persona promedio hace ejercicio 2–3 veces por semana, con intensidad suficiente para quedarse sin aliento y sudar, durante 30–60 minutos. Esta referencia es una suposición propia de OpenCircuit, no una cifra publicada. La frecuencia cardiaca en reposo promedio (57,8 bpm para hombres, 61,3 bpm para mujeres) proviene del mismo estudio."
+          }
+        }
+      }
+    },
     "The backup notification is off, so nothing else goes off if the buzz is missed. Turn it on in OpenCircuit: Profile ▸ Device Info ▸ Vibration & alarm." : {
       "localizations" : {
         "de" : {
@@ -33505,6 +34326,22 @@
         }
       }
     },
+    "These habits are shown for context. They don't change the number." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Gewohnheiten dienen nur der Einordnung. Sie ändern die Zahl nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos hábitos se muestran como contexto. No cambian el número."
+          }
+        }
+      }
+    },
     "These numbers come from your own log and only from days OpenCircuit was able to score. They describe whether flagged mornings have actually been different for you — never whether a headache is coming." : {
       "localizations" : {
         "de" : {
@@ -34523,6 +35360,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reintentar"
+          }
+        }
+      }
+    },
+    "Try going to bed a little earlier." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche, etwas früher ins Bett zu gehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenta acostarte un poco antes."
           }
         }
       }
@@ -36445,6 +37298,22 @@
         }
       }
     },
+    "What moves it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was es beeinflusst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué la influye"
+          }
+        }
+      }
+    },
     "What to export" : {
       "localizations" : {
         "de" : {
@@ -37029,6 +37898,23 @@
         }
       }
     },
+    "Worse" : {
+      "comment" : "Body age habit verdict",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlechter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peor"
+          }
+        }
+      }
+    },
     "Write your ring's heart rate, HRV, SpO₂, temperature, sleep and more into Apple Health." : {
       "localizations" : {
         "de" : {
@@ -37359,6 +38245,38 @@
         }
       }
     },
+    "You are a little under your step goal on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du liegst im Schnitt etwas unter deinem Schrittziel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En promedio estás un poco por debajo de tu meta de pasos."
+          }
+        }
+      }
+    },
+    "You are well under your step goal on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du liegst im Schnitt deutlich unter deinem Schrittziel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En promedio estás bastante por debajo de tu meta de pasos."
+          }
+        }
+      }
+    },
     "You can change either one later in iOS Settings." : {
       "localizations" : {
         "de" : {
@@ -37445,6 +38363,70 @@
         }
       }
     },
+    "You exercise about as much as the average person in the comparison, or a little less." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du trainierst etwa so viel wie die durchschnittliche Person im Vergleich oder etwas weniger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haces más o menos tanto ejercicio como la persona promedio de la comparación, o un poco menos."
+          }
+        }
+      }
+    },
+    "You exercise less than the average person in the comparison." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du trainierst weniger als die durchschnittliche Person im Vergleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haces menos ejercicio que la persona promedio de la comparación."
+          }
+        }
+      }
+    },
+    "You exercise more than the average person in the comparison." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du trainierst mehr als die durchschnittliche Person im Vergleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haces más ejercicio que la persona promedio de la comparación."
+          }
+        }
+      }
+    },
+    "You go to sleep at about the same time each night." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du schläfst jede Nacht etwa zur gleichen Zeit ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te duermes más o menos a la misma hora cada noche."
+          }
+        }
+      }
+    },
     "You logged %@ in %@. %@ landed on a morning this check could use." : {
       "localizations" : {
         "de" : {
@@ -37463,6 +38445,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registraste %1$@ en %2$@. %3$@ cayeron en una mañana que esta comprobación podía usar."
+          }
+        }
+      }
+    },
+    "You reach your step goal on average." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du erreichst im Schnitt dein Schrittziel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En promedio alcanzas tu meta de pasos."
+          }
+        }
+      }
+    },
+    "You sleep a little less than you need." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du schläfst etwas weniger, als du brauchst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duermes un poco menos de lo que necesitas."
+          }
+        }
+      }
+    },
+    "You sleep as long as you need, or longer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du schläfst so lange, wie du brauchst, oder länger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duermes lo que necesitas o más."
+          }
+        }
+      }
+    },
+    "You sleep well under what you need." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du schläfst deutlich weniger, als du brauchst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duermes bastante menos de lo que necesitas."
           }
         }
       }
@@ -37977,6 +39023,22 @@
         }
       }
     },
+    "Your age: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Alter: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu edad: %@"
+          }
+        }
+      }
+    },
     "Your device.\nYour data.\nYour iPhone." : {
       "localizations" : {
         "de" : {
@@ -38085,6 +39147,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu frecuencia cardiaca se mantuvo por encima de tu umbral de %@ bpm durante más de 10 minutos mientras estabas inactivo."
+          }
+        }
+      }
+    },
+    "Your HRV is above the norm for your age." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine HRV liegt über der Norm für dein Alter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu VFC está por encima de la norma para tu edad."
+          }
+        }
+      }
+    },
+    "Your HRV is below the norm for your age." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine HRV liegt unter der Norm für dein Alter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu VFC está por debajo de la norma para tu edad."
+          }
+        }
+      }
+    },
+    "Your HRV is close to the norm for your age." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine HRV liegt nahe der Norm für dein Alter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu VFC está cerca de la norma para tu edad."
           }
         }
       }
@@ -38529,6 +39639,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu banda registró aprox. %1$@ desde las %2$@. Abre Entrenamientos para revisarlo."
+          }
+        }
+      }
+    },
+    "Your time of falling asleep varies a lot." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Einschlafzeit schwankt stark."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu hora de dormirte varía mucho."
+          }
+        }
+      }
+    },
+    "Your time of falling asleep varies by an hour or so." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Einschlafzeit schwankt um etwa eine Stunde."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu hora de dormirte varía alrededor de una hora."
           }
         }
       }
