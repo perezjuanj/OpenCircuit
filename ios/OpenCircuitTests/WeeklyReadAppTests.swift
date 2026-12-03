@@ -139,11 +139,21 @@ final class WeeklyReadAppTests: XCTestCase {
         XCTAssertEqual(layout.stored.hiddenSections, "weeklyRead")
     }
 
-    func testTheCardJoinsTheDefaultOrderAfterEveryExistingSection() {
-        XCTAssertEqual(DashboardSection.allCases.last, .weeklyRead)
-        XCTAssertEqual(DashboardSection.allCases.first, .metrics)
+    func testTheCardIsFirstInTheDefaultOrderAndLastInAnOlderSavedOrder() {
+        XCTAssertEqual(Array(DashboardSection.allCases.prefix(2)), [.weeklyRead, .metrics])
+        XCTAssertEqual(DashboardSectionOrder.decode("metrics,vitalsStatus,calories,goals,cycle,headache,sync").last,
+                       .weeklyRead, "a saved order that predates it gets it appended, as any new section")
         XCTAssertEqual(DashboardSection.weeklyRead.editTitle, WeeklyReadCopy.title)
         if english { XCTAssertEqual(DashboardSection.weeklyRead.editTitle, "Your week") }
+    }
+
+    // MARK: Byline (106d)
+
+    func testTheBylineShowsOnlyWhileModelTextIsOnScreen() {
+        XCTAssertFalse(WeeklyReadCopy.showsByline(read: nil, plan: nil), "template only: no byline")
+        XCTAssertTrue(WeeklyReadCopy.showsByline(read: "model read", plan: nil))
+        XCTAssertTrue(WeeklyReadCopy.showsByline(read: nil, plan: "model plan"))
+        XCTAssertTrue(WeeklyReadCopy.showsByline(read: "model read", plan: "model plan"))
     }
 
     // MARK: Copy

@@ -433,4 +433,157 @@ final class WeeklyReadTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Review round (106g)
+
+    /// Stored nights are keyed by the day they END on (`SleepNightKey`); the goal is that day's,
+    /// as SleepNeed (92a) and the Goals card use it. Weekdays 7 h, weekends 8 h.
+    private let unequalGoals = GoalHistory.Goals(workdaySteps: 8_000, weekendSteps: 8_000,
+                                                 workdaySleepMin: 420, weekendSleepMin: 480)
+
+    private func nightsSummary(_ thisWeek: [Int]) throws -> WeeklyRead.Summary {
+        var days: [WeeklyRead.Day] = []
+        for i in 0..<7 {
+            days.append(.init(date: thisDay(i), asleepMin: thisWeek[i]))
+            days.append(.init(date: prevDay(i), asleepMin: 500))
+        }
+        return try XCTUnwrap(WeeklyRead.summarize(.init(days: days, goals: unequalGoals, now: now, calendar: cal)))
+    }
+
+    func testNightsUnderNeedUseTheGoalOfTheDayTheNightEnded() throws {
+        // Keys Mon..Sun (June 2..8): two weekday nights under 7 h; the Friday-key night (Thu→Fri,
+        // 7 h 10 m) meets the weekday goal; the weekend-key nights (8 h 10 m) meet 8 h.
+        let s = try nightsSummary([400, 400, 430, 430, 430, 490, 490])
+        XCTAssertEqual(s.comparison(.nightsUnderNeed)?.thisWeek, 2)
+        XCTAssertFalse(s.plan.contains { if case .earlierBedtime = $0 { return true }; return false },
+                       "two short nights fire no bedtime line")
+    }
+
+    func testAThursdayNightMeetsTheWeekdayGoalAndASaturdayNightIsShortOfTheWeekendGoal() throws {
+        // Fri key 7 h 05 m (Thu→Fri: weekday goal, met); Sun key 7 h 30 m (Sat→Sun: weekend goal, 30 min short).
+        let one = try nightsSummary([500, 500, 500, 500, 425, 500, 450])
+        XCTAssertEqual(one.comparison(.nightsUnderNeed)?.thisWeek, 1)
+        // With two more nights 30 minutes short (Mon key vs 7 h, Sat key vs 8 h): 3 nights, 30 minutes earlier.
+        let three = try nightsSummary([390, 500, 500, 500, 425, 450, 450])
+        XCTAssertEqual(three.comparison(.nightsUnderNeed)?.thisWeek, 3)
+        XCTAssertEqual(three.plan, [.earlierBedtime(minutes: 30)])
+    }
+
+    func testSundayFirstWeeksAtBothEdgesOfTheWeek() throws {
+        let c = calendar(firstWeekday: sunday, zone: "America/New_York")
+        let a = try XCTUnwrap(WeeklyRead.weeks(now: date(2025, 6, 8, 0, 1, c), calendar: c))
+        XCTAssertEqual(a.this.start, date(2025, 6, 1, 0, 0, c))
+        XCTAssertEqual(a.this.end, date(2025, 6, 8, 0, 0, c))
+        let b = try XCTUnwrap(WeeklyRead.weeks(now: date(2025, 6, 14, 23, 59, c), calendar: c))
+        XCTAssertEqual(b.this.start, date(2025, 6, 1, 0, 0, c))
+        XCTAssertTrue(WeeklyRead.isFirstWeekday(date(2025, 6, 8, 0, 1, c), calendar: c))
+        XCTAssertFalse(WeeklyRead.isFirstWeekday(date(2025, 6, 14, 23, 59, c), calendar: c))
+    }
+
+    func testAWeekWhoseFirstDayIsTheUSClockChangeHasSevenDays() throws {
+        let c = calendar(firstWeekday: sunday, zone: "America/New_York")
+        let w = try XCTUnwrap(WeeklyRead.weeks(now: date(2025, 3, 19, 12, 0, c), calendar: c))
+        XCTAssertEqual(WeeklyRead.days(in: w.this, calendar: c).count, 7)
+        XCTAssertEqual(w.this.duration, 167 * 3600)
+        XCTAssertEqual(WeeklyRead.days(in: w.previous, calendar: c).count, 7)
+    }
+
+    func testAZoneWhereMidnightDoesNotExistStillHasSevenDayWeeks() throws {
+        // America/Santiago: 2025-09-07 00:00 does not exist (clocks jump to 01:00).
+        let c = calendar(firstWeekday: monday, zone: "America/Santiago")
+        let w = try XCTUnwrap(WeeklyRead.weeks(now: date(2025, 9, 10, 12, 0, c), calendar: c))
+        XCTAssertEqual(WeeklyRead.days(in: w.this, calendar: c).count, 7)
+        let w2 = try XCTUnwrap(WeeklyRead.weeks(now: date(2025, 9, 17, 12, 0, c), calendar: c))
+        XCTAssertEqual(WeeklyRead.days(in: w2.this, calendar: c).count, 7)
+        XCTAssertEqual(WeeklyRead.days(in: w2.previous, calendar: c).count, 7)
+    }
+
+    private func stepFacts(this: Int, previous: Int) throws -> SleepRecap.Facts {
+        var days: [WeeklyRead.Day] = []
+        for i in 0..<7 {
+            days.append(.init(date: thisDay(i), asleepMin: 450, steps: this))
+            days.append(.init(date: prevDay(i), asleepMin: 450, steps: previous))
+        }
+        let s = try XCTUnwrap(WeeklyRead.summarize(.init(days: days, goals: .init(workdaySteps: 8_000, weekendSteps: 8_000,
+                                                                                    workdaySleepMin: 420, weekendSleepMin: 420),
+                                                         now: now, calendar: cal)))
+        return WeeklyRead.readFacts(s)
+    }
+
+    private let en = Locale(identifier: "en_US"), de = Locale(identifier: "de_DE")
+
+    func testGroupedThousandsAreOneNumberInTheVet() throws {
+        let f = try stepFacts(this: 4_000, previous: 9_100)
+        let truth = "Your steps averaged 4,000 a day, down from 9,100 the week before."
+        XCTAssertEqual(WeeklyRead.vetRead(truth, facts: f, locale: en), .success(truth))
+        XCTAssertEqual(WeeklyRead.vetRead("Your steps averaged 9,000 a day, down from 4,100 the week before.", facts: f, locale: en),
+                       .failure(.inventedNumber("9000")), "swapped groups")
+        let f2 = try stepFacts(this: 12_300, previous: 9_000)
+        let truth2 = "Your steps rose to 12,300 a day, up from 9,000 the week before."
+        XCTAssertEqual(WeeklyRead.vetRead(truth2, facts: f2, locale: en), .success(truth2))
+        XCTAssertEqual(WeeklyRead.vetRead("Your steps rose to about 12,000 a day, up from 9,000 the week before.", facts: f2, locale: en),
+                       .failure(.inventedNumber("12000")), "rounded")
+        XCTAssertEqual(WeeklyRead.vetRead("Your steps averaged 300 a day, up from 9 the week before.", facts: f2, locale: en),
+                       .failure(.inventedNumber("300")), "a group on its own")
+    }
+
+    func testGermanGroupedThousandsAreOneNumberToo() throws {
+        let f = try stepFacts(this: 4_000, previous: 9_100)
+        let truth = "Your steps averaged 4.000 a day, down from 9.100 the week before."
+        XCTAssertEqual(WeeklyRead.vetRead(truth, facts: f, locale: de), .success(truth))
+        XCTAssertEqual(WeeklyRead.vetRead("Your steps averaged 9.000 a day, down from 4.100 the week before.", facts: f, locale: de),
+                       .failure(.inventedNumber("9000")))
+    }
+
+    func testJoiningLeavesDecimalsAndListsAlone() {
+        let seps = WeeklyRead.groupingSeparators(de)
+        XCTAssertEqual(WeeklyRead.joiningDigitGroups("7.5 and 80, 100 and 1.2345", seps), "7.5 and 80, 100 and 1.2345")
+        XCTAssertEqual(WeeklyRead.joiningDigitGroups("12,300 and 1.234.567 and 9\u{202F}100", seps), "12300 and 1234567 and 9100")
+    }
+
+    func testTheWatchPairNeedsBothRestingHRUpAndHRVDown() throws {
+        let rhrOnly = try summary(steadyDays(this: { d, _ in d.restingHR = (d.restingHR ?? 0) + 5 }))
+        XCTAssertEqual(rhrOnly.comparison(.restingHR)?.direction, .up)
+        XCTAssertEqual(rhrOnly.comparison(.hrv)?.direction, .same)
+        XCTAssertFalse(rhrOnly.watchPair)
+        let hrvOnly = try summary(steadyDays(this: { d, _ in d.hrv = (d.hrv ?? 0) - 10 }))
+        XCTAssertEqual(hrvOnly.comparison(.hrv)?.direction, .down)
+        XCTAssertEqual(hrvOnly.comparison(.restingHR)?.direction, .same)
+        XCTAssertFalse(hrvOnly.watchPair)
+        let both = try summary(steadyDays(this: { d, _ in
+            d.restingHR = (d.restingHR ?? 0) + 5
+            d.hrv = (d.hrv ?? 0) - 10
+        }))
+        XCTAssertTrue(both.watchPair)
+    }
+
+    func testTheBiggestChangeIsTheLargestBandMove() throws {
+        // Both move past the band: steps by far more than their floor (|z| ≈ 1.35), resting HR by
+        // 2.4 bpm against its 2 bpm floor (|z| = 1.2).
+        let s = try summary(steadyDays(this: { d, _ in d.steps = 6_000; d.restingHR = 58.4 },
+                                       prev: { d, _ in d.steps = 9_000; d.restingHR = 56 }))
+        let steps = try XCTUnwrap(s.comparison(.steps)?.z), rhr = try XCTUnwrap(s.comparison(.restingHR)?.z)
+        XCTAssertGreaterThanOrEqual(abs(rhr), 1)
+        XCTAssertGreaterThan(abs(steps), abs(rhr) + 0.1)
+        XCTAssertFalse(s.watchPair)
+        XCTAssertEqual(s.biggestChange, .steps)
+    }
+
+    func testTheReadRejectsAdviceAndPraiseTheSharedListsMiss() throws {
+        let f = try readFacts()
+        for reply in ["Your steps averaged 4,000 a day, down from 9,100, so you could go to bed earlier and walk a bit more.",
+                      "Your steps averaged 4,000 a day, down from 9,100, and more walking could help next week.",
+                      "Your steps averaged 4,000 a day, down from 9,100, so a daily walk would be a good idea."] {
+            guard case .failure(.unrequestedAdvice) = WeeklyRead.vetRead(reply, facts: f) else {
+                return XCTFail("advice passed: \(reply)")
+            }
+        }
+        XCTAssertEqual(WeeklyRead.vetRead("Great job! Your steps averaged 4,000 a day, down from 9,100 the week before.", facts: f),
+                       .failure(.claimsFeeling("great")))
+        XCTAssertEqual(WeeklyRead.vetRead("It was a tough week, with steps averaging 4,000 a day, down from 9,100.", facts: f),
+                       .failure(.claimsFeeling("tough")))
+        // Whole words only: "roughly" is not "rough".
+        let fine = "Your steps averaged 4,000 a day, roughly half of the 9,100 the week before."
+        XCTAssertEqual(WeeklyRead.vetRead(fine, facts: f), .success(fine))
+    }
 }

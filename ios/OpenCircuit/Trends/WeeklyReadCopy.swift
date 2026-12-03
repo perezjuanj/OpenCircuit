@@ -12,6 +12,13 @@ enum WeeklyReadCopy {
     static let writing = String(localized: "Writing with Apple Intelligence…")
     /// Same words as the Today brief's byline (one catalog key).
     static var byline: String { TodayBriefCopy.byline }
+
+    /// 106d: the byline shows only while model text is on screen. `read` / `plan` are the model
+    /// texts shown (nil = that part shows the template). The card asks once for the read panel
+    /// (`plan: nil`) and, when the read panel has none, once for the plan.
+    static func showsByline(read: String?, plan: String?) -> Bool {
+        read != nil || plan != nil
+    }
     static let footnote = String(localized: "Compared with the week before. Not medical advice.")
     static let loading = String(localized: "Comparing your last two weeks…")
 

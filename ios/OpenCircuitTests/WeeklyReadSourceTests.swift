@@ -33,4 +33,17 @@ final class WeeklyReadSourceTests: XCTestCase {
         XCTAssertTrue(writer.contains("SystemLanguageModel.default"))
         XCTAssertTrue(writer.contains("temperature: 0.3"))
     }
+
+    /// 106d "a fresh session per attempt": the shared writer creates its `LanguageModelSession` INSIDE
+    /// the attempt loop, so a rejected reply never sits in the retry's context.
+    func testEachAttemptGetsAFreshSession() throws {
+        let writer = try code("SleepRecapRow.swift")
+        let loop = try XCTUnwrap(writer.range(of: "for _ in 0..<attempts {"), "the attempt loop")
+        let session = try XCTUnwrap(writer.range(of: "LanguageModelSession(model:"), "the session")
+        XCTAssertGreaterThan(session.lowerBound, loop.upperBound, "the session must be created inside the loop")
+        XCTAssertEqual(writer.components(separatedBy: "LanguageModelSession(").count - 1, 1, "one creation site")
+        // Inside the loop's own body: no closing brace at the loop's indentation in between.
+        let between = writer[loop.upperBound..<session.lowerBound]
+        XCTAssertFalse(between.contains("\n        }\n"), "the session is created after the loop body ended")
+    }
 }

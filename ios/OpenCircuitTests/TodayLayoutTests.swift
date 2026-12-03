@@ -249,7 +249,7 @@ final class TodayLayoutTests: XCTestCase {
         // A non-default order is still written in full, canonical ids in place.
         l.reset()
         l.moveSections(from: [0], to: 2, gates: allOn)
-        XCTAssertEqual(l.stored.sectionOrder, "vitalsStatus,metrics,calories,goals,cycle,headache,sync,weeklyRead")
+        XCTAssertEqual(l.stored.sectionOrder, "vitalsStatus,metrics,calories,goals,cycle,headache,sync")
         XCTAssertEqual(l.stored.tileOrder, "", "tiles untouched: no tile override")
         XCTAssertEqual(TodayLayout(stored: l.stored), l)
     }
@@ -272,8 +272,8 @@ final class TodayLayoutTests: XCTestCase {
         var l = TodayLayout.standard   // metrics, vitalsStatus, calories, goals, cycle, headache, sync
         // Cycle and Headache off: the sheet lists metrics, vitalsStatus, calories, goals, sync.
         l.moveSections(from: [4], to: 0, gates: allOff)
-        XCTAssertEqual(l.sections, [.sync, .metrics, .vitalsStatus, .calories, .cycle, .headache, .goals, .weeklyRead])
-        XCTAssertEqual(l.stored.sectionOrder, "sync,metrics,vitalsStatus,calories,cycle,headache,goals,weeklyRead")
+        XCTAssertEqual(l.sections, [.sync, .metrics, .vitalsStatus, .calories, .cycle, .headache, .goals])
+        XCTAssertEqual(l.stored.sectionOrder, "sync,metrics,vitalsStatus,calories,cycle,headache,goals")
     }
 
     /// The in-list long-press reorder moves among the SHOWN sections and writes dashboard.sectionOrder
@@ -281,10 +281,10 @@ final class TodayLayoutTests: XCTestCase {
     func testTheInListReorderMovesShownCardsAndKeepsHiddenOnes() {
         let l = layout(hidden: "calories")
         let shown = l.shownSections(gates: allOff)
-        XCTAssertEqual(shown, [.metrics, .vitalsStatus, .goals, .sync, .weeklyRead])
+        XCTAssertEqual(shown, [.metrics, .vitalsStatus, .goals, .sync])
         let written = DashboardSectionOrder.encode(
             DashboardSectionOrder.reordered(full: l.sections, visible: shown, from: [2], to: 0))
-        XCTAssertEqual(written, "goals,metrics,calories,vitalsStatus,cycle,headache,sync,weeklyRead")
+        XCTAssertEqual(written, "goals,metrics,calories,vitalsStatus,cycle,headache,sync")
         XCTAssertEqual(TodayLayout.Keys.sectionOrder, "dashboard.sectionOrder")
     }
 
@@ -328,7 +328,7 @@ final class TodayLayoutTests: XCTestCase {
     func testRowNamesAndSpokenNames() {
         XCTAssertEqual(DashboardSection.allCases.map(\.editTitle),
                        ["Your Numbers", "Vitals Status", "Calories", "Daily Goals", "Cycle", "Headache log",
-                        "History & Sleep", "Your week"])
+                        "History & Sleep"])
         XCTAssertEqual(TodayTileID.respiratoryRate.spokenTitle, "respiratory rate")
         for t in TodayTileID.allCases { XCTAssertFalse(t.title.isEmpty) }
     }

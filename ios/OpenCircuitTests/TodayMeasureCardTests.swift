@@ -22,7 +22,7 @@ final class DashboardSectionOrderTests: XCTestCase {
         let order = DashboardSectionOrder.decode(saved)
 
         XCTAssertFalse(order.contains { $0.rawValue == "vitals" })
-        XCTAssertEqual(order, [.sync, .goals, .metrics, .vitalsStatus, .calories, .cycle, .headache, .weeklyRead])
+        XCTAssertEqual(order, [.sync, .goals, .metrics, .vitalsStatus, .calories, .cycle, .headache])
         XCTAssertEqual(Set(order), Set(DashboardSection.allCases), "every live section still loads")
     }
 
@@ -46,7 +46,7 @@ final class DashboardSectionOrderTests: XCTestCase {
     /// `vitals` never comes back after a reorder: the saved order is re-encoded from live sections
     /// only, so the retired id is gone from the store the first time the user drags a card.
     func testVitalsNeverComesBackAfterAReorder() {
-        let saved = "readiness,vitals,metrics,vitalsStatus,calories,goals,cycle,headache,weeklyRead,sync"
+        let saved = "readiness,vitals,metrics,vitalsStatus,calories,goals,cycle,headache,sync"
         let full = DashboardSectionOrder.decode(saved)
         // Drag the Sync card (last) to the top, as a long-press-drag does.
         let moved = DashboardSectionOrder.reordered(full: full, visible: full,

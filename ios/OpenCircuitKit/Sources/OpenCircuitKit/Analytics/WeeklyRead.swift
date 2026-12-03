@@ -69,10 +69,11 @@ public enum WeeklyRead {
     public struct Day: Equatable, Sendable {
         /// Start of the day.
         public var date: Date
-        /// The night that STARTS on this day (the Sleep trend's night key): its asleep minutes.
+        /// The night that ENDS on this day: stored nights are keyed by their wake day (`SleepNightKey`),
+        /// so "a week" holds the nights that ended Mon..Sun (or the locale's week). Its asleep minutes.
         public var asleepMin: Int?
         public var sleepScore: Int?
-        /// That night's in-bed start as minutes after local midnight (0 ..< 1440).
+        /// That night's in-bed start (usually the evening before `date`) as minutes after local midnight (0 ..< 1440).
         public var bedtimeMinutes: Int?
         public var steps: Int?
         public var exerciseMin: Double?
@@ -303,15 +304,15 @@ public enum WeeklyRead {
                                   direction: abs(d) <= sameSpreadMin ? .same : (d > 0 ? .up : .down)))
         }
 
-        // Nights under need: a night shorter than the sleep goal of the day it ends on (SleepNeed's
-        // goal rule, decision 92a). The debt carry is a forecast for tonight, not a past night's need.
+        // Nights under need: a night shorter than the sleep goal of the day it ends on, which is the
+        // day it is keyed by (SleepNeed's goal rule, decision 92a, and the Goals card; 106g). The debt
+        // carry is a forecast for tonight, not a past night's need.
         func underNeed(_ days: [Day]) -> (count: Int, of: Int, shortfalls: [Int]) {
             var count = 0, of = 0, shortfalls: [Int] = []
             for d in days {
                 guard let asleep = d.asleepMin, asleep > 0 else { continue }
                 of += 1
-                let wakeDay = cal.date(byAdding: .day, value: 1, to: d.date) ?? d.date
-                let need = input.goals.sleepGoalMinutes(on: wakeDay, calendar: cal)
+                let need = input.goals.sleepGoalMinutes(on: d.date, calendar: cal)
                 if asleep < need { count += 1; shortfalls.append(need - asleep) }
             }
             return (count, of, shortfalls)
@@ -634,14 +635,26 @@ public enum WeeklyRead {
         "keep doing", "keep up",
     ]
 
+    /// Advice the review found passing in a READ (106g): checked, like `adviceStems`, only when no rule
+    /// line is in the facts. On top of the shared lists, never instead of them.
+    public static let readAdviceStems: [String] = [
+        "go to bed", "bed earlier", "would help", "could help", "a good idea", "you could", "you should",
+    ]
+
+    /// Praise or a judgement of the week, which no number shows (106g). Prefix stems, plus whole
+    /// words for the ones that start ordinary words ("greater", "roughly", "toughen").
+    public static let praiseStems: [String] = ["well done", "awesome", "impressive", "congrat"]
+    public static let praiseWords: Set<String> = ["great", "tough", "rough"]
+
     /// Diet, supplement and healing wording, on top of `SleepRecap.bannedStems` (106c: no medical or
     /// diet advice). "healing" came from the live run ("a gentler day or two might support your
     /// healing"); the stem is the whole word, as "heal" would catch "health".
     public static let dietStems: [String] = ["diet", "caffein", "alcohol", "nutrition", "fasting", "healing"]
 
     /// The read, trimmed, if it may be shown.
-    public static func vetRead(_ reply: String, facts: SleepRecap.Facts) -> Result<String, SleepRecap.Rejection> {
-        let vetted = vetCommon(reply, facts: facts, maxLength: readMaxLength)
+    public static func vetRead(_ reply: String, facts: SleepRecap.Facts,
+                               locale: Locale = .current) -> Result<String, SleepRecap.Rejection> {
+        let vetted = vetCommon(reply, facts: facts, maxLength: readMaxLength, locale: locale, isRead: true)
         guard case .success(let text) = vetted else { return vetted }
         if sentenceCount(text) > maxReadSentences { return .failure(.tooLong) }
         return .success(text)
@@ -649,11 +662,12 @@ public enum WeeklyRead {
 
     /// One reworded plan line, if it may be shown: a single line (a second line is an added
     /// suggestion), one sentence, the rule's key phrases kept.
-    public static func vetPlan(_ reply: String, facts: SleepRecap.Facts) -> Result<String, SleepRecap.Rejection> {
+    public static func vetPlan(_ reply: String, facts: SleepRecap.Facts,
+                               locale: Locale = .current) -> Result<String, SleepRecap.Rejection> {
         let lines = planLines(reply)
         guard let line = lines.first else { return .failure(.empty) }
         guard lines.count == 1, sentenceCount(line) == 1 else { return .failure(.tooLong) }
-        return vetCommon(line, facts: facts, maxLength: planLineMaxLength)
+        return vetCommon(line, facts: facts, maxLength: planLineMaxLength, locale: locale, isRead: false)
     }
 
     /// The reply's lines without list markers ("- ", "• ", "1. ").
@@ -670,18 +684,26 @@ public enum WeeklyRead {
     }
 
     /// `SleepRecap.vet` + `vetBrief`'s colon, greeting, feeling, coverage and advice rules.
-    static func vetCommon(_ reply: String, facts: SleepRecap.Facts, maxLength: Int) -> Result<String, SleepRecap.Rejection> {
+    static func vetCommon(_ reply: String, facts: SleepRecap.Facts, maxLength: Int, locale: Locale = .current,
+                          isRead: Bool = false) -> Result<String, SleepRecap.Rejection> {
         let text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
         guard text.count <= maxLength else { return text.isEmpty ? .failure(.empty) : .failure(.tooLong) }
         let factsLower = (facts.lines + facts.optionalLines).joined(separator: " ").lowercased()
+        // Grouped thousands are one number (106g): "9,100" split into 9 and 100 let a reply swap
+        // 9,000 and 4,100 or round 12,300 to 12,000 and still find every token in the facts. Both the
+        // facts and the reply are joined before the number check, so only the whole number counts.
+        let separators = groupingSeparators(locale)
+        let joinedFacts = SleepRecap.Facts(lines: facts.lines.map { joiningDigitGroups($0, separators) },
+                                           optionalLines: facts.optionalLines.map { joiningDigitGroups($0, separators) },
+                                           required: facts.required, header: facts.header, request: facts.request)
         // A number word the facts spell out themselves (the plan's "a day or two") is the fact's own
         // word, not an invented count: it is blanked for `SleepRecap.vet`'s number check only.
         let spelled = Set(factsLower.split(whereSeparator: { !$0.isLetter }).map(String.init))
             .intersection(SleepRecap.numberWords.keys)
-        let checked = spelled.isEmpty ? text : text.split(separator: " ", omittingEmptySubsequences: false)
+        let checked = joiningDigitGroups(spelled.isEmpty ? text : text.split(separator: " ", omittingEmptySubsequences: false)
             .map { w in spelled.contains(w.lowercased().filter(\.isLetter)) ? "x" : String(w) }
-            .joined(separator: " ")
-        if case .failure(let why) = SleepRecap.vet(checked, facts: facts, maxLength: maxLength) {
+            .joined(separator: " "), separators)
+        if case .failure(let why) = SleepRecap.vet(checked, facts: joinedFacts, maxLength: maxLength) {
             return .failure(why)
         }
         let lower = text.lowercased()
@@ -697,11 +719,41 @@ public enum WeeklyRead {
             return .failure(.missing(group.first ?? ""))
         }
         if !facts.lines.contains(where: isPlanLine) {
-            for stem in adviceStems where SleepRecap.wordStarts(stem, in: lower) {
+            for stem in adviceStems + readAdviceStems where SleepRecap.wordStarts(stem, in: lower) {
                 return .failure(.unrequestedAdvice(stem))
             }
         }
+        if isRead {
+            for stem in praiseStems where SleepRecap.wordStarts(stem, in: lower) { return .failure(.claimsFeeling(stem)) }
+            let words = Set(lower.split(whereSeparator: { !$0.isLetter }).map(String.init))
+            if let w = praiseWords.sorted().first(where: words.contains) { return .failure(.claimsFeeling(w)) }
+        }
         return .success(text)
+    }
+
+    /// The facts' own separator (","; they are en_US_POSIX machine text), the locale's, and the two
+    /// no-break spaces some locales group with.
+    static func groupingSeparators(_ locale: Locale) -> Set<Character> {
+        var out: Set<Character> = [",", "\u{00A0}", "\u{202F}"]
+        if let g = locale.groupingSeparator, g.count == 1, let c = g.first { out.insert(c) }
+        return out
+    }
+
+    /// Drops a grouping separator that sits between a digit and exactly three digits not followed by
+    /// another digit, so "9,100" (en) and "9.100" (de, es) read as 9100. "7.5" and "80, 100" are untouched.
+    static func joiningDigitGroups(_ s: String, _ separators: Set<Character>) -> String {
+        let c = Array(s)
+        var out = ""
+        for i in c.indices {
+            if separators.contains(c[i]), i > 0, c[i - 1].isASCII, c[i - 1].isNumber, i + 3 < c.count {
+                let next = c[(i + 1)...(i + 3)]
+                let three = next.allSatisfy { $0.isASCII && $0.isNumber }
+                let after = i + 4 < c.count ? c[i + 4] : nil
+                if three, !(after.map { $0.isASCII && $0.isNumber } ?? false) { continue }
+            }
+            out.append(c[i])
+        }
+        return out
     }
 
     static func greetingOpener(_ lower: String) -> Bool {

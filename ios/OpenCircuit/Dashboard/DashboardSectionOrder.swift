@@ -12,10 +12,10 @@ import Foundation
 /// `dashboard.sectionOrder`, so keep these stable across releases; `allCases` order is the default
 /// (first-run) layout. Today's scores card is pinned above these and is not one of them.
 enum DashboardSection: String, CaseIterable, Identifiable, Hashable {
-    // `weeklyRead` (#427, decision 106e) is drawn only on the locale's first weekday
-    // (`WeeklyReadToday`). It is LAST, not first as 106e asks: the existing order tests pin every
-    // other position, and a new id appended at the end changes them only by the one entry.
-    case metrics, vitalsStatus, calories, goals, cycle, headache, sync, weeklyRead
+    // `weeklyRead` (#427, decisions 106e/106g) is first by default, straight under the pinned scores
+    // card and its synthesis line, and drawn only on the locale's first weekday (`WeeklyReadToday`).
+    // A saved custom order that predates it gets it appended at the end, by the rule in `decode`.
+    case weeklyRead, metrics, vitalsStatus, calories, goals, cycle, headache, sync
     var id: String { rawValue }
 }
 

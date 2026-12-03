@@ -91,7 +91,7 @@ struct WeeklyReadCard: View {
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
-            if shownRead != nil {
+            if WeeklyReadCopy.showsByline(read: shownRead, plan: nil) {
                 Text(WeeklyReadCopy.byline)
                     .font(.caption2).foregroundStyle(.tertiary)
                     .transition(.opacity)
@@ -125,7 +125,8 @@ struct WeeklyReadCard: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            if shownPlan != nil, shownRead == nil {
+            if !WeeklyReadCopy.showsByline(read: shownRead, plan: nil),
+               WeeklyReadCopy.showsByline(read: nil, plan: shownPlan) {
                 Text(WeeklyReadCopy.byline)
                     .font(.caption2).foregroundStyle(.tertiary)
             }
