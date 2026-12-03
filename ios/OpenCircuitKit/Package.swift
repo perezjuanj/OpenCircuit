@@ -40,7 +40,18 @@ let package = Package(
         // Zepp OS (Amazfit Helio Strap) protocol core, #215. Built ONLY from docs/ZEPP_PROTOCOL.md
         // plus public standards; the B-163 maths is ported from public-domain tiny-ECDH-c. Pure
         // Swift + CommonCrypto (Security for the CSPRNG): no CoreBluetooth, no app code.
-        .target(name: "ZeppKit", dependencies: ["OpenCircuitKit"]),
+        //
+        // Debug builds compile this one target optimized. Unoptimized, a B-163 scalar multiplication
+        // takes about 20 ms and one auth handshake runs six of them across the phone and the simulated
+        // strap (about 120 ms). Every test that syncs through FakeZeppDevice pays that per sync, and the
+        // 10-minute-grid sweeps in OpenCircuitTests run thousands of syncs. Optimized, a handshake is
+        // about 3 ms. Release builds are unchanged (they are optimized already), preconditions and
+        // overflow checks still trap under -O, and the target has no assert() that -O would drop.
+        .target(
+            name: "ZeppKit",
+            dependencies: ["OpenCircuitKit"],
+            swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]
+        ),
         // A simulated strap written from the spec (FakeZeppDevice), for tests only. Public ZeppKit
         // API only, so the app's test target can compile the same file (ios/project.yml).
         .target(name: "ZeppKitTesting", dependencies: ["ZeppKit"]),
