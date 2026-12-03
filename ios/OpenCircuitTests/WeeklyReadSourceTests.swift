@@ -43,7 +43,26 @@ final class WeeklyReadSourceTests: XCTestCase {
         XCTAssertGreaterThan(session.lowerBound, loop.upperBound, "the session must be created inside the loop")
         XCTAssertEqual(writer.components(separatedBy: "LanguageModelSession(").count - 1, 1, "one creation site")
         // Inside the loop's own body: no closing brace at the loop's indentation in between.
+        guard session.lowerBound > loop.upperBound else { return }
         let between = writer[loop.upperBound..<session.lowerBound]
         XCTAssertFalse(between.contains("\n        }\n"), "the session is created after the loop body ended")
+    }
+
+    /// 106d/106g: the byline is drawn only under model text, and only through the pure
+    /// `WeeklyReadCopy.showsByline` rule: under the model read, and under a model plan only when the read
+    /// above it is not model text (one byline per card). Every `Text(WeeklyReadCopy.byline)` in the card
+    /// sits directly under one of these two guards, so the view can't bypass the tested rule.
+    func testTheBylineIsDrawnOnlyBehindTheShowsBylineRule() throws {
+        let lines = try code("Trends/WeeklyReadCard.swift")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        let sites = lines.indices.filter { lines[$0].contains("Text(WeeklyReadCopy.byline)") }
+        XCTAssertEqual(sites.count, 2, "one byline under the read, one under a model plan")
+        let readGuard = "if WeeklyReadCopy.showsByline(read: shownRead, plan: nil) {"
+        let planGuard = ["if !WeeklyReadCopy.showsByline(read: shownRead, plan: nil),",
+                         "WeeklyReadCopy.showsByline(read: nil, plan: shownPlan) {"]
+        guard sites.count == 2, sites[0] >= 1, sites[1] >= 2 else { return }
+        XCTAssertEqual(lines[sites[0] - 1], readGuard, "the read's byline is guarded by the rule")
+        XCTAssertEqual(Array(lines[(sites[1] - 2)..<sites[1]]), planGuard, "the plan's byline is guarded by the rule")
     }
 }
