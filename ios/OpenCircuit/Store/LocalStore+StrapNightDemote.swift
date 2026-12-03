@@ -21,6 +21,10 @@ import ZeppKit
 // (a bounded, ledgered rewind of the sleep-session watermark) so a night stranded before this build, or
 // one 104a could not judge yet, is judged again with no user action.
 //
+// 104p (Juan's call on 104l): once 104a's rule holds, the later sleep is the night whether or not the
+// written sleep can be a nap. One that can't (104b's test fails) is dropped: stored nowhere, and its
+// Apple Health span reconciled out through the same clean, after the new night's write.
+//
 // No model change (104d): rows move between two existing tables (`StoredSleepSummary` → `StoredNap`),
 // and the new state (the demoted span and the re-derivation ledger) is in the standard defaults.
 
@@ -30,8 +34,8 @@ struct StrapNightPromotion {
     /// written span's end (77c: it never covers the nap the written sleep becomes).
     var night: HelioSleepSelection.Night
     /// The written sleep as the nap it becomes: the stored hypnogram without its lead-in or awake fill,
-    /// over its sleep window.
-    var nap: HelioSleepSelection.Night
+    /// over its sleep window. nil when it can't be a nap (104b's test fails): decision 104p drops it.
+    var nap: HelioSleepSelection.Night?
     /// The stored night key both carry (the stored row's), and the span Apple Health holds for it.
     var storedNight: Date
     var written: DateInterval
@@ -48,11 +52,12 @@ extension LocalStore {
     /// - the pure rule holds (`HelioSleepSelection.promotion`: disjoint, same key, ends in the wake
     ///   window, longer asleep), and the phone's calendar files `incoming` under that row's key too, so
     ///   the save replaces that row rather than storing a second night beside it;
-    /// - the written sleep would be stored as an ordinary nap (104b): 20 min or longer, settled, more
-    ///   than 60 min from every main sleep the store keeps once `incoming` replaces it (the night's
-    ///   SLEEP window, the one 76l's prune measures, 77j), wholly the strap's, and overlapping no other
-    ///   nap. A demotion that would leave the written sleep stored nowhere is not made: Health would
-    ///   lose it.
+    ///
+    /// The written sleep becomes `nap` only when it would be stored as an ordinary nap (104b): 20 min or
+    /// longer, settled, more than 60 min from every main sleep the store keeps once `incoming` replaces
+    /// it (the night's SLEEP window, the one 76l's prune measures, 77j), wholly the strap's, and
+    /// overlapping no other nap. Otherwise `nap` is nil and the promotion still stands (decision 104p):
+    /// the written sleep is dropped rather than left as the night in place of a longer real one.
     ///
     /// `sleeps` clamp the promoted night's lead-in as in `storeNights` (77c, 77j); the written span is
     /// added to them, so the lead-in stops where the nap ends.
@@ -74,15 +79,19 @@ extension LocalStore {
 
         let rowWindow = DateInterval(start: row.inBedStart, end: row.inBedEnd)
         let napSegments = HelioSleepSelection.withoutAwakeFill(HelioSleepSelection.withoutLeadIn(stored))
-        guard let napStart = napSegments.map(\.start).min(), let napEnd = napSegments.map(\.end).max(), napEnd > napStart else { return nil }
-        let nap = HelioSleepSelection.Night(segments: napSegments, window: DateInterval(start: napStart, end: napEnd),
-                                            strapScore: nil, recordedTimeZone: incoming.recordedTimeZone)
-        let incomingSleep = HelioSleepSelection.windowWithoutLeadIn(incoming.segments, window: incoming.window)
-        let mains = storedNightWindows(from: nap.window.start, to: incoming.window.end)
-            .filter { !($0.start < rowWindow.end && rowWindow.start < $0.end) } + [incomingSleep]
-        guard HelioSleepSelection.naps(from: [nap], mainSleeps: mains, now: now).naps == [nap],
-              log.ownsWholly(family, from: nap.window.start, to: nap.window.end),
-              !otherNapOverlaps(nap.window) else { return nil }
+        var nap: HelioSleepSelection.Night?
+        if let napStart = napSegments.map(\.start).min(), let napEnd = napSegments.map(\.end).max(), napEnd > napStart {
+            let candidate = HelioSleepSelection.Night(segments: napSegments, window: DateInterval(start: napStart, end: napEnd),
+                                                      strapScore: nil, recordedTimeZone: incoming.recordedTimeZone)
+            let incomingSleep = HelioSleepSelection.windowWithoutLeadIn(incoming.segments, window: incoming.window)
+            let mains = storedNightWindows(from: candidate.window.start, to: incoming.window.end)
+                .filter { !($0.start < rowWindow.end && rowWindow.start < $0.end) } + [incomingSleep]
+            if HelioSleepSelection.naps(from: [candidate], mainSleeps: mains, now: now).naps == [candidate],
+               log.ownsWholly(family, from: candidate.window.start, to: candidate.window.end),
+               !otherNapOverlaps(candidate.window) {
+                nap = candidate
+            }
+        }
 
         var night = helioWithLeadIn(incoming, sleeps: sleeps + [written], device: device)
         if night.window.start < written.end { night = incoming }
