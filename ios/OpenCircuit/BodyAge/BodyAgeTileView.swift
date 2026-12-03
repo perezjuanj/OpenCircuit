@@ -31,23 +31,42 @@ struct BodyAgeTileView: View {
     let summary: BodyAgeSummary
 
     @ScaledMetric(relativeTo: .title) private var valueSize: CGFloat = 30
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var titleRow: some View {
+        HStack(spacing: 5) {
+            KeylineGlyph(.activity, size: 14, relativeTo: .caption)
+                .foregroundStyle(Theme.accent)
+            Text(BodyAgeCopy.title.uppercased())
+                .font(.caption2.weight(.semibold)).tracking(0.6)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var tag: some View {
+        Text(BodyAgeCopy.estimateTag)
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
+            .lineLimit(1)
+    }
 
     private var model: BodyAgeTileModel { BodyAgeTileModel(summary) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
-                KeylineGlyph(.activity, size: 14, relativeTo: .caption)
-                    .foregroundStyle(Theme.accent)
-                Text(BodyAgeCopy.title.uppercased())
-                    .font(.caption2.weight(.semibold)).tracking(0.6)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 2)
-                Text(BodyAgeCopy.estimateTag)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
+            // At the accessibility sizes the tag goes under the title, so neither is cut short.
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    titleRow
+                    tag
+                }
+            } else {
+                HStack(spacing: 5) {
+                    titleRow
+                    Spacer(minLength: 2)
+                    tag
+                }
             }
             Text(model.valueText ?? "—")
                 .font(.system(size: valueSize, weight: .semibold, design: .rounded))

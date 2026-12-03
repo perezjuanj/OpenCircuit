@@ -19,6 +19,9 @@ struct MetricChartCard: View {
     /// When true, the y-axis is not forced through zero — better for tightly-clustered vitals
     /// (HR, SpO₂, temp) where a 0-based axis would flatten the signal.
     var clampsToData: Bool = true
+    /// Days between x-axis labels: 1 labels every day with its weekday (the two-week charts); more
+    /// labels every that many days with the date, for a long range such as Body age's 90 days (#426).
+    var labelEveryDays: Int = 1
 
     /// Day under the user's finger while scrubbing (nil when not touching). Drives the marker + pill.
     @State private var selectedDate: Date?
@@ -154,9 +157,16 @@ struct MetricChartCard: View {
         // its dots and the curve's overshoot flat along the top.
         .chartPlotStyle { plot in plot.clipShape(PlotClip()) }
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day)) { _ in
-                AxisValueLabel(format: .dateTime.weekday(.narrow))
-                    .font(.caption2)
+            if labelEveryDays > 1 {
+                AxisMarks(values: .stride(by: .day, count: labelEveryDays)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                        .font(.caption2)
+                }
+            } else {
+                AxisMarks(values: .stride(by: .day)) { _ in
+                    AxisValueLabel(format: .dateTime.weekday(.narrow))
+                        .font(.caption2)
+                }
             }
         }
         .chartYAxis {

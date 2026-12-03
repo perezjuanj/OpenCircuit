@@ -35,8 +35,11 @@ struct BodyAgeDetailView: View {
             if chart.count >= 2 {
                 Section {
                     MetricChartCard(title: BodyAgeCopy.chartTitle, unit: "", color: Theme.accent,
-                                    data: chart.map { ($0.date, $0.shown) })
-                    Text(BodyAgeCopy.historyStarts).font(.footnote).foregroundStyle(.secondary)
+                                    data: chart.map { ($0.date, $0.shown) }, labelEveryDays: 21)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } footer: {
+                    Text(BodyAgeCopy.historyStarts)
                 }
             }
             if summary.profileSet {
