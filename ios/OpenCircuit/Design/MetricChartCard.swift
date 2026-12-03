@@ -29,6 +29,14 @@ struct MetricChartCard: View {
     /// none overlap or truncate (#426). Every other chart keeps its axes exactly as before.
     private var roomyLongRange: Bool { labelEveryDays > 1 && dynamicTypeSize.isAccessibilitySize }
 
+    /// Three whole-number y labels (bottom, middle, top of the data's range) for `roomyLongRange`.
+    private var roomyYTicks: [Double] {
+        guard let lo = data.map(\.1).min(), let hi = data.map(\.1).max() else { return [] }
+        let bottom = lo.rounded(.up), top = hi.rounded(.down)
+        guard top > bottom else { return [lo.rounded()] }
+        return Array(Set([bottom, ((bottom + top) / 2).rounded(), top])).sorted()
+    }
+
     /// Day under the user's finger while scrubbing (nil when not touching). Drives the marker + pill.
     @State private var selectedDate: Date?
 
@@ -182,7 +190,7 @@ struct MetricChartCard: View {
         }
         .chartYAxis {
             if roomyLongRange {
-                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                AxisMarks(position: .leading, values: roomyYTicks) { _ in
                     AxisGridLine().foregroundStyle(.secondary.opacity(0.12))
                     AxisValueLabel().font(.caption2)
                 }
