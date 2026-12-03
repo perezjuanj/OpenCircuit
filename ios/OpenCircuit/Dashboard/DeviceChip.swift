@@ -11,7 +11,13 @@ struct DeviceChip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dim = false
 
-    private var state: DeviceChipState { DeviceChipState.make(inputs) }
+    private var state: DeviceChipState {
+        var inputs = inputs
+#if DEBUG && targetEnvironment(simulator)
+        inputs = DeviceChipDemo.apply(inputs)   // screenshot harness (decision 108); inert without -OCDemoDeviceChip
+#endif
+        return DeviceChipState.make(inputs)
+    }
 
     private var tint: Color {
         switch state.tint {
@@ -101,10 +107,15 @@ extension DeviceAttention.Ring {
     /// Reads the properties the ring card reads. `recorderStalled` is evaluated only when asked.
     @MainActor
     init(scanner: RingScanner, session: RingSession?, recorderStalled: @autoclosure () -> Bool) {
-        self.init(scannerState: scanner.state, btAvailability: scanner.btAvailability,
-                  discoveredCount: scanner.discovered.count, hasSavedRing: scanner.hasSavedRing,
-                  notStreaming: session?.notStreaming == true, userMeasureFailed: session?.userMeasureFailed == true,
-                  recorderStalled: session != nil && recorderStalled())
+        var healthy = false
+#if DEBUG && targetEnvironment(simulator)
+        healthy = DeviceChipDemo.hidesCard   // screenshot harness: a healthy device
+#endif
+        self.init(scannerState: healthy ? .connected("Demo") : scanner.state, btAvailability: scanner.btAvailability,
+                  discoveredCount: healthy ? 0 : scanner.discovered.count, hasSavedRing: scanner.hasSavedRing,
+                  notStreaming: !healthy && session?.notStreaming == true,
+                  userMeasureFailed: !healthy && session?.userMeasureFailed == true,
+                  recorderStalled: !healthy && session != nil && recorderStalled())
     }
 }
 
@@ -120,6 +131,11 @@ extension HelioStatus {
 extension DeviceAttention.Strap {
     @MainActor
     init(connection: HelioConnection, status: HelioStatus) {
-        self.init(kind: status.kind, hasRecordingWarnings: connection.session?.recordingWarnings.isEmpty == false)
+        var healthy = false
+#if DEBUG && targetEnvironment(simulator)
+        healthy = DeviceChipDemo.hidesCard   // screenshot harness: a healthy device
+#endif
+        self.init(kind: healthy ? .ready : status.kind,
+                  hasRecordingWarnings: !healthy && connection.session?.recordingWarnings.isEmpty == false)
     }
 }

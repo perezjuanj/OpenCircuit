@@ -234,6 +234,12 @@ struct ContentView: View {
         .tint(Theme.accent)
 #if DEBUG && targetEnvironment(simulator)
         .modifier(DemoScreenModifier())   // screenshot harness (#216); inert without -OCDemoData
+        .task {
+            // `-OCDemoDeviceSheet YES` (decision 108): open the Device sheet a moment after launch.
+            guard DeviceChipDemo.opensSheet else { return }
+            try? await Task.sleep(for: .seconds(3))
+            showDeviceSheet = true
+        }
         .onAppear {
             // `-OCDemoTab today|sleep|activity|trends|profile`: open on that tab, so a screenshot
             // matrix (iPhone Duo poses) needs no UI automation. Simulator + DEBUG only.

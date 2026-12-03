@@ -558,4 +558,41 @@ private struct DemoTodayScoresStates: View {
         ]
     }
 }
+
+/// `-OCDemoDeviceChip connected | charging | low | stale | disconnected | scanning | syncing | attention`
+/// (decision 108): Today's device chip drawn in a SYNTHETIC state for this launch only, so each look can
+/// be screenshotted without a wearable. Every state but `attention` also hides the in-list card (the
+/// attention rule is told the device is healthy). `-OCDemoDeviceSheet YES` opens the Device sheet a
+/// moment after launch. Nothing is written and no device or sync code runs.
+enum DeviceChipDemo {
+    static var state: String? {
+        guard DemoData.isRequested else { return nil }
+        return UserDefaults.standard.string(forKey: "OCDemoDeviceChip")
+    }
+    static var opensSheet: Bool { DemoData.isRequested && UserDefaults.standard.bool(forKey: "OCDemoDeviceSheet") }
+
+    static func apply(_ i: DeviceChipInputs) -> DeviceChipInputs {
+        guard let state else { return i }
+        var o = i
+        o.link = .connected
+        o.batteryPercent = 76
+        o.batteryStale = false
+        o.charging = false
+        o.syncing = false
+        o.lastSyncedRelative = "6 seconds ago"
+        switch state {
+        case "charging": o.batteryPercent = 54; o.charging = true
+        case "low": o.batteryPercent = 15
+        case "stale": o.batteryPercent = 40; o.batteryStale = true
+        case "syncing": o.syncing = true
+        case "disconnected", "attention": o.link = .notConnected
+        case "scanning": o.link = .searching
+        default: break
+        }
+        return o
+    }
+
+    /// True when the attention rule should be told the device is healthy.
+    static var hidesCard: Bool { state.map { $0 != "attention" } ?? false }
+}
 #endif
