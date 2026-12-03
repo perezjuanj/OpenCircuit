@@ -39,6 +39,10 @@ struct MetricTilesSection: View {
     var strapPAI: StrapPAIReading?
     /// Explains what PAI is (a sheet: there is nothing to chart).
     var onPAI: () -> Void = {}
+    /// Body age (#426, decision 105e): a tile only while `tileAvailable`.
+    var bodyAge: BodyAgeSummary?
+    /// Opens the Body age detail.
+    var onBodyAge: () -> Void = {}
 
     /// The PAI reading the grid shows a tile for at `now`, or nil for no tile. Freshness is checked
     /// here, at render, so a reading that ages past 48 h while the app stays open drops the tile. A
@@ -88,6 +92,12 @@ struct MetricTilesSection: View {
         case .pai:
             if let strapPAI = Self.paiTile(strapPAI, now: Date()) {
                 Button(action: onPAI) { StrapPAITileView(reading: strapPAI) }
+                    .buttonStyle(.plain)
+                    .disabled(isLoading)
+            }
+        case .bodyAge:
+            if let bodyAge, bodyAge.tileAvailable {
+                Button(action: onBodyAge) { BodyAgeTileView(summary: bodyAge) }
                     .buttonStyle(.plain)
                     .disabled(isLoading)
             }
