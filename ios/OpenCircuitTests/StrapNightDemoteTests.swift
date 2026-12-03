@@ -654,11 +654,6 @@ final class StrapNightDemoteTests: XCTestCase {
     /// length, its in-progress exposure delay, and two jitter orders. One record per night (the shape a
     /// promotion needs). After every sync, besides the invariants: the first part is stored somewhere
     /// (a night or a nap), and everything in Health has a local row.
-    ///
-    /// Decision 104p: where the jitter pulls the gap to 60 min or less on the sync that promotes, the
-    /// first part is no nap there and is dropped (its `sleep-demote` breadcrumb says so); that is the
-    /// one case it may be stored nowhere. Once it IS a nap, no jitter may lose it (104m), and at least
-    /// one 62-min combination still reaches that shape.
     func testTheFirstPartIsNeverLostWhileTheLaterSleepJittersOnATenMinuteGrid() async throws {
         ownership.install(.strapOwnsAllTime)
         let orders: [(start: [Double], end: [Double])] = [
@@ -666,29 +661,24 @@ final class StrapNightDemoteTests: XCTestCase {
             ([-5, 0, -3, 4, -1, 2], [2, -3, 0, 3, -1, -2]),
         ]
         var combinations = 0
-        var nappedJustOverTheGap = 0
         for firstMinutes in [45.0, 90] {
             for awakeMinutes in [62.0, 75, 150] {
                 for secondMinutes in [60.0, 300] {
                     for readableAfter in [5.0, 30] {
                         for (index, order) in orders.enumerated() {
                             combinations += 1
-                            let napped = try await jitterSweep(firstMinutes: firstMinutes, awakeMinutes: awakeMinutes,
-                                                               secondMinutes: secondMinutes, readableAfter: readableAfter,
-                                                               order: order, orderLabel: index)
-                            if napped && awakeMinutes == 62 { nappedJustOverTheGap += 1 }
+                            try await jitterSweep(firstMinutes: firstMinutes, awakeMinutes: awakeMinutes, secondMinutes: secondMinutes,
+                                                  readableAfter: readableAfter, order: order, orderLabel: index)
                         }
                     }
                 }
             }
         }
         XCTAssertEqual(combinations, 48)
-        XCTAssertGreaterThan(nappedJustOverTheGap, 0, "104m's shape is still reached")
     }
 
-    /// Whether the first part ended as a nap.
     private func jitterSweep(firstMinutes: Double, awakeMinutes: Double, secondMinutes: Double, readableAfter: Double,
-                             order: (start: [Double], end: [Double]), orderLabel: Int) async throws -> Bool {
+                             order: (start: [Double], end: [Double]), orderLabel: Int) async throws {
         clearOverlays()
         let label = "jitter: A \(Int(firstMinutes)) min, awake \(Int(awakeMinutes)) min, B \(Int(secondMinutes)) min, "
             + "readable +\(Int(readableAfter)) min, order \(orderLabel)"
@@ -719,11 +709,11 @@ final class StrapNightDemoteTests: XCTestCase {
             }
             _ = try await syncAndFlush(records, at: hour(t), store: store, health: health)
             let at = "\(label) at \(String(format: "%.2f", t))"
-            try assertInvariants(store, health, at, exceptDropped: true)
+            try assertInvariants(store, health, at)
             let stored = try nightWindows(store) + napWindows(store)
             if stored.contains(where: { $0.start < firstSpan.end && firstSpan.start < $0.end }) {
                 firstStored = true
-            } else if firstStored && !dropped() {
+            } else if firstStored {
                 XCTFail("\(at): the first part is stored nowhere")
             }
             t += 10.0 / 60
@@ -733,19 +723,6 @@ final class StrapNightDemoteTests: XCTestCase {
         XCTAssertTrue(firstStored, label)
         let asleepInFirst = health.samples.filter { $0.owner != .otherSource && $0.stage != .inBed && $0.stage != .awake
             && $0.start < firstSpan.end && firstSpan.start < $0.end }
-        defer { UserDefaults().removePersistentDomain(forName: observabilitySuite) }
-        if dropped() {
-            // Decision 104p: promoted over a first part the jitter put within 60 min, so it was no nap.
-            XCTAssertGreaterThan(secondMinutes, firstMinutes, label)
-            XCTAssertEqual(try napRows(store).count, 0, "\(label): dropped, no nap")
-            let night = try nightWindows(store)
-            XCTAssertEqual(night.count, 1, label)
-            XCTAssertLessThanOrEqual(abs(night.first?.start.timeIntervalSince(hour(secondStart)) ?? .infinity), 5 * 60,
-                                     "\(label): the later sleep is the night")
-            XCTAssertTrue(asleepInFirst.isEmpty, "\(label): the dropped part is gone from Health")
-            XCTAssertEqual(droppedSpans(), [], "\(label): cleaned")
-            return false
-        }
         XCTAssertFalse(asleepInFirst.isEmpty, "\(label): Health still holds the first part's sleep")
         if secondMinutes > firstMinutes {
             XCTAssertEqual(try napWindows(store), [firstSpan], "\(label): the first part is a nap")
@@ -754,16 +731,12 @@ final class StrapNightDemoteTests: XCTestCase {
             XCTAssertLessThanOrEqual(abs(night.first?.start.timeIntervalSince(hour(secondStart)) ?? .infinity), 5 * 60,
                                      "\(label): the later sleep is the night")
             XCTAssertEqual(store.napsAwaitingDemotionClean(), [], "\(label): cleaned")
-            return true
         } else {
             XCTAssertEqual(try nightWindows(store), [firstSpan], "\(label): 58b stands")
             XCTAssertEqual(try napRows(store).count, 0, label)
-            return false
         }
+        UserDefaults().removePersistentDomain(forName: observabilitySuite)
     }
-
-    /// Whether a promotion dropped the first part (decision 104p's breadcrumb).
-    private func dropped() -> Bool { breadcrumbs("sleep-demote").contains { $0.hasSuffix(" kind=dropped") } }
 
     /// The reviewer's R2 probe, ported with all its parameters: the first part 23:00-00:30 written at
     /// 01:00; the later sleep 01:32-07:00 (62 min after it, sleep to sleep) promoted at 07:30; at 07:45,
@@ -944,8 +917,9 @@ final class StrapNightDemoteTests: XCTestCase {
             XCTAssertEqual(try napWindows(store), [Self.span(sleepA)], "\(awakeMinutes): never pruned")
             try assertPromoted(store, health, first: sleepA, second: second, "\(awakeMinutes)")
         }
-        // At 60 minutes or less the first part would be the night's own (no nap, 76l): no nap. Decision
-        // 104p: the later sleep is the night all the same, and the first part is dropped.
+        // At 60 minutes or less the first part would be the night's own (no nap, 76l). Decision 104p: the
+        // later sleep is the night all the same; 104r: at exactly 60 min the gap is inside the jitter
+        // band, so the first part is kept as the nap rather than dropped.
         clearOverlays()
         let store = try makeStore()
         let health = FakeHealth()
@@ -953,7 +927,7 @@ final class StrapNightDemoteTests: XCTestCase {
         _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)
         _ = try await syncAndFlush([close], at: hour(7), store: store, health: health)
         XCTAssertEqual(try nightWindows(store), [Self.span(close)])
-        XCTAssertEqual(try napRows(store).count, 0)
+        XCTAssertEqual(try napWindows(store), [Self.span(sleepA)])
     }
 
     // MARK: 4. The Health delete, adversarially
@@ -1425,16 +1399,30 @@ final class StrapNightDemoteTests: XCTestCase {
         XCTAssertTrue(breadcrumbs("sleep-demote").first?.hasSuffix("kind=dropped") == true, "\(breadcrumbs("sleep-demote"))")
     }
 
-    /// Decision 104p leaves the nap branch alone: at the very edges of 104b's test (20 min long; 61 min
-    /// from the later sleep) the first part still qualifies and is demoted to a nap exactly as before,
-    /// its breadcrumb's wording unchanged (no `kind=`). One minute shorter, or one minute closer, drops it.
-    func testAFirstPartThatJustQualifiesAsANapIsStillDemotedAndOneMinuteLessIsDropped() async throws {
+    /// Decision 104p leaves the nap branch alone, and 104r keeps a nap wherever the incoming record's
+    /// own jitter could have made the gap look too close. At the edges: a 20-min first part, and gaps
+    /// of 61 min, exactly `napGap` and `napGap` - 9 min, are naps exactly as before (the breadcrumb's
+    /// wording unchanged, no `kind=`, the nearness mark set); a 19-min first part and a gap of `napGap`
+    /// - 10 min (`strapNightExtensionMinimum`) are dropped. A too-short first part is dropped at every
+    /// gap: its own length is no jitter of the incoming record.
+    func testAtTheBandEdgesTheFirstPartIsKeptOrDroppedByItsGapAndATooShortOneAlwaysDrops() async throws {
         let twenty: Stages = [(-10.0 / 60, 10.0 / 60, light)]          // 20 min
         let nineteen: Stages = [(-10.0 / 60, 9.0 / 60, light)]         // 19 min
-        let farLater = asleepStages(from: 0.5 + 61.0 / 60, minutes: 330)  // 61 min after sleepA
-        let nearLater = asleepStages(from: 0.5 + 60.0 / 60, minutes: 330) // 60 min after sleepA
-        let cases: [(String, Stages, Stages, Bool)] = [("20 min", twenty, sleepB, true), ("61 min away", sleepA, farLater, true),
-                                                       ("19 min", nineteen, sleepB, false), ("60 min away", sleepA, nearLater, false)]
+        let short: Stages = [(-10.0 / 60, 5.0 / 60, light)]            // 15 min
+        let gap = HelioSleepSelection.napGap / 60, jitter = LocalStore.strapNightExtensionMinimum / 60
+        XCTAssertEqual(gap, 60)
+        XCTAssertEqual(jitter, 10)
+        func later(after first: Stages, minutes: Double) -> Stages { asleepStages(from: first.last!.1 + minutes / 60, minutes: 330) }
+        var cases: [(String, Stages, Stages, Bool)] = [
+            ("20 min", twenty, sleepB, true), ("19 min", nineteen, sleepB, false),
+            ("61 min away", sleepA, later(after: sleepA, minutes: gap + 1), true),
+            ("napGap away", sleepA, later(after: sleepA, minutes: gap), true),
+            ("napGap - 9 min away", sleepA, later(after: sleepA, minutes: gap - jitter + 1), true),
+            ("napGap - 10 min away", sleepA, later(after: sleepA, minutes: gap - jitter), false),
+        ]
+        for minutes in [gap - jitter, gap - jitter + 1, gap, gap + 1, 145] {
+            cases.append(("too short, \(Int(minutes)) min away", short, later(after: short, minutes: minutes), false))
+        }
         for (label, first, second, nap) in cases {
             clearOverlays()
             UserDefaults().removePersistentDomain(forName: observabilitySuite)
@@ -1455,6 +1443,106 @@ final class StrapNightDemoteTests: XCTestCase {
                 try assertDropped(store, health, first: first, second: second, label)
                 XCTAssertTrue(crumbs.allSatisfy { $0.hasSuffix(" kind=dropped") }, "\(label): \(crumbs)")
             }
+        }
+    }
+
+    /// Decision 104r, the reviewer's R-P2 probe: a real 62-min awakening, and the strap's record of the
+    /// later sleep on the promoting sync starts 3 min early (a 59-min gap as read); every later
+    /// re-delivery has the true start. The first part is the nap and stays in Apple Health, exactly as
+    /// with no early read; nothing is dropped.
+    func testOneEarlyReadOfTheLaterSleepNeverDropsAFirstPartWhoseRealGapIsOverTheNapGap() async throws {
+        for shift in [0.0, -3.0] {
+            clearOverlays()
+            UserDefaults().removePersistentDomain(forName: observabilitySuite)
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            let health = FakeHealth()
+            let trueLater = asleepStages(from: 0.5 + 62.0 / 60, minutes: 330)
+            var early = trueLater
+            early[0] = (trueLater[0].0 + shift / 60, trueLater[0].1, trueLater[0].2)
+            let label = "shift \(Int(shift)) min"
+            _ = try await syncAndFlush([sleepA], at: hour(1), store: store, health: health)
+            _ = try await syncAndFlush([early], at: hour(7.5), store: store, health: health)
+            for t in [8.0, 9, 12] {
+                _ = try await syncAndFlush([trueLater], at: hour(t), store: store, health: health)
+                try assertInvariants(store, health, "\(label) at \(t)")
+            }
+            try await flush([], at: hour(16), store: store, health: health)
+            let asleepInA = health.samples.filter { $0.owner != .otherSource && $0.stage != .inBed && $0.stage != .awake
+                && $0.start < hour(0.5) && hour(-1) < $0.end }
+            let night = try nightWindows(store)
+            XCTAssertEqual(night.count, 1, label)
+            XCTAssertLessThanOrEqual(abs(night.first?.start.timeIntervalSince(hour(trueLater.first!.0)) ?? .infinity), 3 * 60,
+                                     "\(label): the later sleep is the night")
+            XCTAssertEqual(night.first?.end, hour(trueLater.last!.1), label)
+            XCTAssertEqual(try napWindows(store), [Self.span(sleepA)], "\(label): the first part is the nap")
+            XCTAssertFalse(asleepInA.isEmpty, "\(label): and present in Health")
+            XCTAssertTrue(health.samples.contains { if case .nap(hour(-1), _) = $0.owner { return true }; return false }, label)
+            XCTAssertFalse(breadcrumbs("sleep-demote").contains { $0.contains("kind=dropped") }, "\(label): \(breadcrumbs("sleep-demote"))")
+            try assertInvariants(store, health, label)
+        }
+    }
+
+    /// Decision 104r, the reviewer's R-P1 probe: over the 104m jitter sweep's 48 combinations (every
+    /// real awakening over `napGap`, the later sleep's start and end jittering by up to 5 min), no
+    /// promotion drops the first part. The sweep's own assertions run as they ship; this counts drops.
+    func testNoJitterOrderDropsAFirstPartWhoseRealGapIsOverTheNapGap() async throws {
+        ownership.install(.strapOwnsAllTime)
+        let orders: [(start: [Double], end: [Double])] = [
+            ([0, -5, 3, -2, 5, -4], [0, 3, -2, 2, -3, 1]),
+            ([-5, 0, -3, 4, -1, 2], [2, -3, 0, 3, -1, -2]),
+        ]
+        var combinations = 0
+        var drops: [String] = []
+        let suite = observabilitySuite
+        defer { observabilitySuite = suite }
+        for firstMinutes in [45.0, 90] {
+            for awakeMinutes in [62.0, 75, 150] {
+                XCTAssertGreaterThan(awakeMinutes * 60, HelioSleepSelection.napGap)
+                for secondMinutes in [60.0, 300] {
+                    for readableAfter in [5.0, 30] {
+                        for (index, order) in orders.enumerated() {
+                            combinations += 1
+                            // The sweep clears its observability suite when it ends; point that at a
+                            // throwaway one so its breadcrumbs can be read here, then clear them.
+                            observabilitySuite = "\(suite).sweep"
+                            try await jitterSweep(firstMinutes: firstMinutes, awakeMinutes: awakeMinutes, secondMinutes: secondMinutes,
+                                                  readableAfter: readableAfter, order: order, orderLabel: index)
+                            if breadcrumbs("sleep-demote").contains(where: { $0.hasSuffix(" kind=dropped") }) {
+                                drops.append("A \(Int(firstMinutes)), awake \(Int(awakeMinutes)), B \(Int(secondMinutes)), +\(Int(readableAfter)), order \(index)")
+                            }
+                            UserDefaults().removePersistentDomain(forName: suite)
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(combinations, 48)
+        XCTAssertEqual(drops, [], "no drop where the real gap is over napGap")
+    }
+
+    /// The reviewer's R-P3 probe: after a drop, the strap re-delivers BOTH records (a full sleep round),
+    /// settled, several times. Nothing is written again for the dropped part, the night stays the later
+    /// sleep, and nothing in Health is left without a local row.
+    func testADroppedFirstPartStaysDroppedWhenBothRecordsAreReDelivered() async throws {
+        for (label, first, second) in [("too close", sleepA, Self.closeLater), ("too short", [(-10.0 / 60, 5.0 / 60, light)] as Stages, sleepB)] {
+            clearOverlays()
+            UserDefaults().removePersistentDomain(forName: observabilitySuite)
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            let health = FakeHealth()
+            _ = try await syncAndFlush([first], at: hour(1), store: store, health: health)
+            _ = try await syncAndFlush([second], at: hour(8.5), store: store, health: health)
+            try assertDropped(store, health, first: first, second: second, "\(label) dropped")
+            let writes = health.writes
+            for t in [9.0, 10, 12] {
+                _ = try await syncAndFlush([first, second], at: hour(t), store: store, health: health)
+                try assertInvariants(store, health, "\(label) both re-delivered \(t)")
+            }
+            try await flush([], at: hour(14), store: store, health: health)
+            try assertDropped(store, health, first: first, second: second, "\(label) after both re-delivered")
+            XCTAssertEqual(health.writes, writes, "\(label): nothing written again")
+            XCTAssertEqual(breadcrumbs("sleep-demote").count, 1, label)
         }
     }
 

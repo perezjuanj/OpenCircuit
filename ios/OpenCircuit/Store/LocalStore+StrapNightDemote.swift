@@ -59,6 +59,12 @@ extension LocalStore {
     /// overlapping no other nap. Otherwise `nap` is nil and the promotion still stands (decision 104p):
     /// the written sleep is dropped rather than left as the night in place of a longer real one.
     ///
+    /// Decision 104r: a drop is permanent, so it never rests on the incoming record's own jitter. The
+    /// gap to `incoming` is judged with `incoming`'s near edge `strapNightExtensionMinimum` further
+    /// away (the strap's re-staging jitter, 58b): a written sleep whose only failure is a gap in
+    /// (`napGap` - 10 min, `napGap`] is still `nap`. Every other failure (its own length, another
+    /// stored night, ownership, another nap) is judged exactly as 104b judges it.
+    ///
     /// `sleeps` clamp the promoted night's lead-in as in `storeNights` (77c, 77j); the written span is
     /// added to them, so the lead-in stops where the nap ends.
     func helioPromotion(of incoming: HelioSleepSelection.Night, written: DateInterval, sleeps: [DateInterval],
@@ -84,8 +90,17 @@ extension LocalStore {
             let candidate = HelioSleepSelection.Night(segments: napSegments, window: DateInterval(start: napStart, end: napEnd),
                                                       strapScore: nil, recordedTimeZone: incoming.recordedTimeZone)
             let incomingSleep = HelioSleepSelection.windowWithoutLeadIn(incoming.segments, window: incoming.window)
+            let jitter = Self.strapNightExtensionMinimum
+            var farEdge = incomingSleep
+            if incomingSleep.duration > jitter {
+                if candidate.window.end <= incomingSleep.start {
+                    farEdge = DateInterval(start: incomingSleep.start.addingTimeInterval(jitter), end: incomingSleep.end)
+                } else if incomingSleep.end <= candidate.window.start {
+                    farEdge = DateInterval(start: incomingSleep.start, end: incomingSleep.end.addingTimeInterval(-jitter))
+                }
+            }
             let mains = storedNightWindows(from: candidate.window.start, to: incoming.window.end)
-                .filter { !($0.start < rowWindow.end && rowWindow.start < $0.end) } + [incomingSleep]
+                .filter { !($0.start < rowWindow.end && rowWindow.start < $0.end) } + [farEdge]
             if HelioSleepSelection.naps(from: [candidate], mainSleeps: mains, now: now).naps == [candidate],
                log.ownsWholly(family, from: candidate.window.start, to: candidate.window.end),
                !otherNapOverlaps(candidate.window) {
