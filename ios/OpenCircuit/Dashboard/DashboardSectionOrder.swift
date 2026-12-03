@@ -32,11 +32,14 @@ enum DashboardSectionOrder {
                 result.append(s); seen.insert(s)
             }
         }
+        // No live id saved (first run, Reset, or an unreadable value): the canonical order as it is.
+        let savedAny = !result.isEmpty
         for s in DashboardSection.allCases where !seen.contains(s) {
             // The metric tiles (#216) are new since some saved orders: put them first, straight under
             // the pinned scores card where Readiness used to sit, rather than at the bottom of an
-            // existing layout.
-            if s == .metrics {
+            // existing layout. Only for a saved order (106g): with none, `allCases` already puts
+            // "Your week" first and the tiles right after it.
+            if s == .metrics && savedAny {
                 result.insert(s, at: 0)
             } else {
                 result.append(s)

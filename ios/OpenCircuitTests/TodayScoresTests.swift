@@ -228,7 +228,7 @@ final class TodayScoresTests: XCTestCase {
 
     func testReadinessIsNoLongerATodaySection() {
         XCTAssertNil(DashboardSection(rawValue: "readiness"))
-        XCTAssertEqual(DashboardSection.allCases.first, .metrics)
+        XCTAssertEqual(DashboardSection.allCases.first, .weeklyRead)
         XCTAssertEqual(Array(DashboardSectionOrder.decode("readiness,goals,sync").prefix(3)), [.metrics, .goals, .sync],
                        "a saved order naming readiness loads with the tiles first")
     }

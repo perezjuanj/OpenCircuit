@@ -136,9 +136,9 @@ final class EditTodayHostedTests: XCTestCase {
         pump()
         var expected = TodayLayout.standard
         expected.setShown(.calories, false)
-        expected.moveSections(from: [0], to: 2, gates: gates)
+        expected.moveSections(from: [1], to: 3, gates: gates)
         XCTAssertEqual(s.finished.value, [expected])
-        XCTAssertEqual(s.finished.value.first?.sections.prefix(2), [.vitalsStatus, .metrics])
+        XCTAssertEqual(s.finished.value.first?.sections.prefix(3), [.weeklyRead, .vitalsStatus, .metrics])
         withExtendedLifetime(s.window) {}
     }
 
