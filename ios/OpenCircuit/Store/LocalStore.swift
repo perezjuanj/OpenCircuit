@@ -3483,7 +3483,8 @@ struct LocalStore {
     static let prunedNapHealthSpanLifetime: TimeInterval = 14 * 86_400
 
     /// Standard-defaults key: the Health-written spans of strap naps a night pruned, waiting for the
-    /// next nap flush's clean (`HealthKitWriter.cleanPrunedNaps`). Seconds since 1970, `[start, end]`.
+    /// next nap flush's clean (`HealthKitWriter.cleanPrunedNaps`). Seconds since 1970, `[start, end]`;
+    /// a demoted night's is `[start, end, night, napStart]` (104c), a dropped one's `[start, end, night]` (104p).
     static let prunedNapHealthSpansKey = "nap.prunedHealthSpans.v1"
 
     /// Decision 80b: the save of `pruneAutoNaps`' deletes. Replaceable only by tests (a save that fails).
@@ -3527,6 +3528,17 @@ struct LocalStore {
             .filter { $0.count == 2 && $0[0] >= oldest }
         exempt.append([napStart.timeIntervalSince1970, night.timeIntervalSince1970])
         UserDefaults.standard.set(exempt, forKey: Self.demotedNapNearnessExemptKey)
+    }
+
+    /// Decision 104p (#278): remember the span a DROPPED strap night wrote (`span`, its mirror record's:
+    /// a written sleep 104a promoted over that can't be a nap) for the same clean, with the stored night
+    /// key `night` the promoted night is filed under. The entry is `[start, end, night]`: it waits for
+    /// `night`'s write exactly as a demoted night's does (never a hole), and has no nap to spare or to
+    /// mark exempt from the nearness prune.
+    func rememberDroppedNightHealthSpan(_ span: DateInterval, night: Date) {
+        var spans = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]] ?? []
+        spans.append([span.start.timeIntervalSince1970, span.end.timeIntervalSince1970, night.timeIntervalSince1970])
+        UserDefaults.standard.set(spans, forKey: Self.prunedNapHealthSpansKey)
     }
 
     /// Decision 104m: standard-defaults key of the naps a promotion created (104a/104b), each with the
@@ -3573,17 +3585,19 @@ struct LocalStore {
     /// record again, or is edited (the edit reconcile owns it then), so the promoted night is written
     /// first; and the nap the demoted sleep became is no cut while it has not been written, because its
     /// window is exactly what the old night wrote. Once that nap is written it is cut like any other.
+    /// Decision 104p: a dropped night's span (`rememberDroppedNightHealthSpan`, no nap) waits the same
+    /// way and has every cut.
     func prunedNapHealthCleanWork(now: Date) -> [(span: DateInterval, pieces: [DateInterval])] {
         guard let raw = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]], !raw.isEmpty else { return [] }
         let oldest = now.addingTimeInterval(-Self.prunedNapHealthSpanLifetime).timeIntervalSince1970
-        let kept = raw.filter { ($0.count == 2 || $0.count == 4) && $0[1] > $0[0] && $0[1] >= oldest }
+        let kept = raw.filter { (2...4).contains($0.count) && $0[1] > $0[0] && $0[1] >= oldest }
         if kept.count != raw.count {
             if kept.isEmpty { UserDefaults.standard.removeObject(forKey: Self.prunedNapHealthSpansKey) }
             else { UserDefaults.standard.set(kept, forKey: Self.prunedNapHealthSpansKey) }
         }
         return kept.compactMap { pair in
             let demotedNapStart = pair.count == 4 ? Date(timeIntervalSince1970: pair[3]) : nil
-            if pair.count == 4 {
+            if pair.count == 3 || pair.count == 4 {
                 let night = Date(timeIntervalSince1970: pair[2])
                 guard MirroredNightOverlay.hasRecord(storedNight: night)
                         || (try? sleepSummary(night: night))?.isManuallyEdited == true else { return nil }

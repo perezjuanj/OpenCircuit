@@ -663,8 +663,8 @@ final class HelioStoreSink: HelioHistorySink {
             // kept out. A sleep the stitch left APART from the written night (disjoint from its span),
             // of the same key, ending in its wake window, longer asleep, both wholly the strap's,
             // becomes the night, and the written sleep becomes an ordinary nap (104b) whose old night
-            // write is cleaned from Apple Health once the new night is written (104c). Only when that
-            // nap would be stored: otherwise it is kept out exactly as before.
+            // write is cleaned from Apple Health once the new night is written (104c). Decision 104p:
+            // a written sleep that can't be a nap is dropped instead (no nap row, the same clean).
             var extending: DateInterval?
             var promotion: StrapNightPromotion?
             if let written = store.writtenNightSpan(for: filled) {
@@ -942,26 +942,39 @@ final class HelioStoreSink: HelioHistorySink {
     /// the promoted night is written by the ordinary mirror and the nap by the ordinary nap flush. A
     /// nap that wasn't stored leaves the record as it was (the old night stays in Health), and the
     /// breadcrumb says the reconcile wasn't scheduled.
+    ///
+    /// Decision 104p: a written sleep that can't be a nap (`promotion.nap` nil) is dropped. Nothing is
+    /// stored for it; its span is remembered for the same clean (which still waits for the promoted
+    /// night's own write) and the record cleared, unconditionally. The breadcrumb ends `kind=dropped`;
+    /// a nap's keeps its wording.
     private func demote(_ promotion: StrapNightPromotion) {
         var scheduled = false
-        do {
-            try store.saveHelioNap(promotion.nap)
-            if store.napStored(at: promotion.nap.window.start) {
-                store.rememberDemotedNightHealthSpan(promotion.written, night: promotion.storedNight, napStart: promotion.nap.window.start)
-                MirroredNightOverlay.clear(storedNight: promotion.storedNight)
-                scheduled = true
-                napsStoredWindows.insert(promotion.nap.window)
+        if let nap = promotion.nap {
+            do {
+                try store.saveHelioNap(nap)
+                if store.napStored(at: nap.window.start) {
+                    store.rememberDemotedNightHealthSpan(promotion.written, night: promotion.storedNight, napStart: nap.window.start)
+                    MirroredNightOverlay.clear(storedNight: promotion.storedNight)
+                    scheduled = true
+                    napsStoredWindows.insert(nap.window)
+                }
+            } catch {
+                helioLog.error("helio: storing a demoted night as a nap failed: \(error.localizedDescription, privacy: .public)")
             }
-        } catch {
-            helioLog.error("helio: storing a demoted night as a nap failed: \(error.localizedDescription, privacy: .public)")
+        } else {
+            store.rememberDroppedNightHealthSpan(promotion.written, night: promotion.storedNight)
+            MirroredNightOverlay.clear(storedNight: promotion.storedNight)
+            scheduled = true
         }
         let zone = promotion.night.recordedTimeZone
-        helioLog.notice("helio: sleep \(Self.clockSpan(promotion.night.window, in: zone), privacy: .public) is the night; the shorter night in Apple Health (\(Self.clockSpan(promotion.written, in: zone), privacy: .public)) \(scheduled ? "is now a nap" : "could not be stored as a nap and stands", privacy: .public)")
+        let fate = promotion.nap == nil ? "can't be a nap and is dropped" : scheduled ? "is now a nap" : "could not be stored as a nap and stands"
+        helioLog.notice("helio: sleep \(Self.clockSpan(promotion.night.window, in: zone), privacy: .public) is the night; the shorter night in Apple Health (\(Self.clockSpan(promotion.written, in: zone), privacy: .public)) \(fate, privacy: .public)")
         let day = MachineFormat.dateFormatter("MM-dd")   // the key is a start of day in the current zone, as stored
         observability.recordMetricEvent(
             source: "sleep-demote",
             detail: "DEMOTED night=\(day.string(from: promotion.storedNight)) written=\(Self.clockSpan(promotion.written, in: zone)) "
-                + "incoming=\(Self.clockSpan(promotion.night.window, in: zone)) healthReconcile=\(scheduled ? "scheduled" : "not-scheduled")")
+                + "incoming=\(Self.clockSpan(promotion.night.window, in: zone)) healthReconcile=\(scheduled ? "scheduled" : "not-scheduled")"
+                + (promotion.nap == nil ? " kind=dropped" : ""))
     }
 
     /// Decision 104g: the `sleep-reheal` breadcrumb for one re-derivation (104e): its trigger and night key.
