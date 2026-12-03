@@ -58,6 +58,33 @@ enum DemoData {
         return layout
     }
 
+    /// `-OCDemoWeeklyReadState idle | writing | done | failed` (#427): pins the "Your week" card's
+    /// model state for screenshots, since the simulator's model can't answer. `done` shows the canned
+    /// text below, built from the demo week itself so its numbers are the demo data's.
+    static let weeklyReadStateKey = "OCDemoWeeklyReadState"
+
+    /// Canned "model" text for the `done` state: a rewording of the demo week's own facts, kept only
+    /// if it passes the same vet a real reply must (nil → the card keeps its template).
+    static func weeklyReadCanned(_ s: WeeklyRead.Summary) -> (read: String?, plan: String?) {
+        let facts = WeeklyRead.readFacts(s)
+        var read = facts.lines.joined(separator: " ")
+        if let paren = read.range(of: #" \([^)]*\)\."#, options: .regularExpression) { read.replaceSubrange(paren, with: ".") }
+        read = "Last week, " + read.prefix(1).lowercased() + read.dropFirst()
+        let lines = s.plan.map { rule -> String in
+            switch rule {
+            case .easierDays: return "Plan an easier day or two next week to help you recover."
+            case .earlierBedtime(let n): return "Aim to get to bed about \(n) minutes earlier next week."
+            case .regularBedtime: return "Try to go to bed within the same hour each night."
+            case .moreWalks: return "Add a short walk on more days to reach your step goal."
+            case .steady: return "Stick with this week's routine next week."
+            }
+        }
+        let planFacts = WeeklyRead.planFacts(s)
+        let planOK = zip(lines, planFacts).allSatisfy { if case .success = WeeklyRead.vetPlan($0, facts: $1) { return true }; return false }
+        let readOK: Bool = { if case .success = WeeklyRead.vetRead(read, facts: facts) { return true }; return false }()
+        return (readOK ? read : nil, planOK ? lines.joined(separator: "\n") : nil)
+    }
+
     static func demoStrapSwitch(now: Date, calendar: Calendar = .current) -> Date {
         calendar.startOfDay(for: now).addingTimeInterval(10.5 * 3600)
     }

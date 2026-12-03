@@ -217,10 +217,13 @@ public enum WeeklyRead {
         var required: [[String]] {
             switch self {
             case .easierDays: return [["easier", "easy", "lighter", "gentle"]]
-            case .earlierBedtime(let n): return [["\(n)"], ["earlier", "sooner"]]
+            // "about 45 earlier" dropped the unit in the live run: the number must come with it.
+            case .earlierBedtime(let n): return [["\(n) minutes", "\(n) min"], ["earlier", "sooner"]]
             case .regularBedtime: return [["same hour", "same time", "consistent", "regular"]]
             case .moreWalks: return [["walk"], ["step"]]
-            case .steady: return [["keep", "same", "continue", "stick", "carry on"]]
+            // "Keep moving." kept the verb and lost the meaning: the week itself must be named.
+            case .steady: return [["keep", "same", "continue", "stick", "carry on"],
+                                  ["this week", "last week", "routine", "what you did", "what you've been doing", "same"]]
             }
         }
     }
@@ -229,7 +232,8 @@ public enum WeeklyRead {
         public let weeks: Weeks
         /// Every metric both weeks had enough of, in `Metric` order.
         public let comparisons: [Comparison]
-        /// The must-mention metric with the largest band change (|z| ≥ 1), if any.
+        /// The must-mention metric: the largest band change (|z| ≥ 1); without one, the first
+        /// weekly-only figure that moved; nil when nothing did.
         public let biggestChange: Metric?
         /// Resting HR up AND HRV down, against the week before.
         public let watchPair: Bool
@@ -372,10 +376,11 @@ public enum WeeklyRead {
         out.sort { Metric.allCases.firstIndex(of: $0.metric)! < Metric.allCases.firstIndex(of: $1.metric)! }
         let rhr = out.first { $0.metric == .restingHR }, hrv = out.first { $0.metric == .hrv }
         let watch = rhr?.direction == .up && hrv?.direction == .down
-        let biggest = out.filter { c in
-            guard let z = c.z, abs(z) >= sameZ else { return false }
-            return !(watch && (c.metric == .restingHR || c.metric == .hrv))
-        }.max { abs($0.z!) < abs($1.z!) }?.metric
+        let candidates = out.filter { !(watch && ($0.metric == .restingHR || $0.metric == .hrv)) }
+        // The largest band change; with none, the first weekly-only figure that moved (they have no
+        // z), so a week whose only change is its bedtimes is never called "about the same".
+        let biggest = candidates.filter { ($0.z.map(abs) ?? 0) >= sameZ }.max { abs($0.z!) < abs($1.z!) }?.metric
+            ?? candidates.first { $0.z == nil && $0.direction != .same }?.metric
 
         let plan = planRules(PlanInput(
             loadThisWeek: load.thisWeek, loadPreviousWeek: load.previousWeek,
@@ -448,8 +453,12 @@ public enum WeeklyRead {
     /// carry no advice.
     public static func readFacts(_ s: Summary) -> SleepRecap.Facts {
         var must: [String] = [], may: [String] = [], required: [[String]] = []
-        if s.watchPair {
-            must.append("Resting heart rate went up while overnight HRV went down, compared with the week before.")
+        // The pair carries its own numbers, and the two metrics leave "May mention": in the live run,
+        // with the pair here and the two averages again below, one reply said both went down.
+        if s.watchPair, let rhr = s.comparison(.restingHR), let hrv = s.comparison(.hrv) {
+            func r(_ v: Double) -> Int { Int(v.rounded()) }
+            must.append("Resting heart rate went up to \(r(rhr.thisWeek)) bpm from \(r(rhr.previousWeek)), while overnight HRV "
+                        + "went down to \(r(hrv.thisWeek)) ms from \(r(hrv.previousWeek)), compared with the week before.")
             required += [keyPhrases(.restingHR), keyPhrases(.hrv)]
         }
         if let m = s.biggestChange, let c = s.comparison(m) {
@@ -460,19 +469,33 @@ public enum WeeklyRead {
             must.append("Every number compared was about the same as the week before.")
             required.append(["about the same", "similar", "steady", "unchanged", "much the same", "consistent"])
         }
-        for c in s.comparisons where c.metric != s.biggestChange {
-            may.append(line(c))
+        // Unchanged figures go in one line without their numbers. Listed one by one, ten "about the
+        // same as the week before (81)" lines made long replies that spelled the numbers out (7 of 8
+        // replies in one live week), which the vet rejects.
+        var unchanged: [String] = []
+        for c in s.comparisons where c.metric != s.biggestChange
+            && !(s.watchPair && (c.metric == .restingHR || c.metric == .hrv)) {
+            if c.direction == .same { unchanged.append(name(c.metric)) } else { may.append(line(c)) }
+        }
+        if !unchanged.isEmpty {
+            let list = unchanged.count == 1 ? unchanged[0]
+                : unchanged.dropLast().joined(separator: ", ") + " and " + unchanged.last!
+            let sentence = list.prefix(1).uppercased() + list.dropFirst()
+            may.append("\(sentence) \(unchanged.count == 1 ? "was" : "were") about the same as the week before.")
         }
         return SleepRecap.Facts(lines: must, optionalLines: may, required: required,
                                 header: "Facts about the person's last week, compared with the week before:",
                                 request: "Write the look back in two or three natural sentences.")
     }
 
-    /// The plan's facts: the rule lines, each of which a rephrase must keep.
-    public static func planFacts(_ s: Summary) -> SleepRecap.Facts {
-        SleepRecap.Facts(lines: s.plan.map(\.line), required: s.plan.flatMap(\.required),
-                         header: "Suggestions for next week:",
-                         request: "Rewrite each suggestion as one line, in the same order.")
+    /// The plan's facts, one per rule line: each line is reworded in its own session. In the live
+    /// run, asked for all lines at once, the model padded the plan with suggestions of its own (meal
+    /// plans, "aim for 10,000 steps") in 35 of 48 replies; one line per session it has nothing to list.
+    public static func planFacts(_ s: Summary) -> [SleepRecap.Facts] {
+        s.plan.map { rule in
+            SleepRecap.Facts(lines: [rule.line], required: rule.required, header: "Suggestion for next week:",
+                             request: "Reword the suggestion as one short sentence.")
+        }
     }
 
     public static let readInstructions = """
@@ -490,12 +513,12 @@ public enum WeeklyRead {
     """
 
     public static let planInstructions = """
-    You reword a short plan for the person's coming week in a health app.
-    Rewrite each suggestion as one short, friendly line in your own words, one line per suggestion, \
-    in the same order. Write nothing else.
-    Keep the meaning of each suggestion. Do not add suggestions, reasons or details.
-    Copy every number exactly as it is written. Never calculate, round, estimate or invent a number, \
-    and do not write numbers as words.
+    You reword one suggestion for the person's coming week in a health app.
+    Write exactly one short, friendly sentence in your own words and nothing else: no list, no \
+    second suggestion.
+    Keep the meaning of the suggestion. Do not add suggestions, reasons, times or details.
+    Copy every number exactly as it is written, with its unit, for example "20 minutes". Never \
+    calculate, round, estimate or invent a number, and do not write numbers as words.
     Do not use colons. Do not greet the person and do not say how they feel.
     Do not give medical, diet or supplement advice, do not diagnose, and do not name any health condition.
     """
@@ -561,10 +584,28 @@ public enum WeeklyRead {
         return h >= 1_000 ? "\(h / 1_000),\(String(format: "%03d", h % 1_000))" : "\(h)"
     }
 
+    /// The metric's name inside a fact sentence.
+    static func name(_ m: Metric) -> String {
+        switch m {
+        case .timeAsleep: return "time asleep"
+        case .sleepScore: return "sleep score"
+        case .bedtimeSpread: return "how much bedtime varied"
+        case .nightsUnderNeed: return "nights under the sleep goal"
+        case .steps: return "steps"
+        case .stepGoalDays: return "days the step goal was met"
+        case .exercise: return "exercise"
+        case .restingHR: return "resting heart rate"
+        case .hrv: return "overnight HRV"
+        case .stress: return "overnight stress"
+        case .workouts: return "workouts"
+        case .trainingLoad: return "workout training load"
+        }
+    }
+
     /// Phrases that show a reply covered `m` (lowercase, any one).
     static func keyPhrases(_ m: Metric) -> [String] {
         switch m {
-        case .timeAsleep: return ["asleep", "slept", "time sleeping", "hours of sleep", "sleep time"]
+        case .timeAsleep: return ["asleep", "slept", "time sleeping", "of sleep", "sleep time", "sleep each night"]
         case .sleepScore: return ["score"]
         case .bedtimeSpread: return ["bedtime", "bed time", "to bed"]
         case .nightsUnderNeed: return ["goal", "short"]
@@ -583,8 +624,8 @@ public enum WeeklyRead {
     /// Longest read shown, in characters (106d).
     public static let readMaxLength = 320
     public static let maxReadSentences = 3
-    /// Longest plan shown, in characters (three short lines).
-    public static let planMaxLength = 300
+    /// Longest plan line shown, in characters.
+    public static let planLineMaxLength = 110
 
     /// Advice wording: the Today brief's stems plus the plan's own verbs. Allowed only in a reply
     /// whose facts carry a plan rule line, so never in the read.
@@ -593,8 +634,10 @@ public enum WeeklyRead {
         "keep doing", "keep up",
     ]
 
-    /// Diet and supplement wording, on top of `SleepRecap.bannedStems` (106c: no diet advice).
-    public static let dietStems: [String] = ["diet", "caffein", "alcohol", "nutrition", "fasting"]
+    /// Diet, supplement and healing wording, on top of `SleepRecap.bannedStems` (106c: no medical or
+    /// diet advice). "healing" came from the live run ("a gentler day or two might support your
+    /// healing"); the stem is the whole word, as "heal" would catch "health".
+    public static let dietStems: [String] = ["diet", "caffein", "alcohol", "nutrition", "fasting", "healing"]
 
     /// The read, trimmed, if it may be shown.
     public static func vetRead(_ reply: String, facts: SleepRecap.Facts) -> Result<String, SleepRecap.Rejection> {
@@ -604,15 +647,13 @@ public enum WeeklyRead {
         return .success(text)
     }
 
-    /// The plan, one suggestion per line, if it may be shown: no more lines than the facts have
-    /// suggestions, every suggestion's key phrases kept.
+    /// One reworded plan line, if it may be shown: a single line (a second line is an added
+    /// suggestion), one sentence, the rule's key phrases kept.
     public static func vetPlan(_ reply: String, facts: SleepRecap.Facts) -> Result<String, SleepRecap.Rejection> {
         let lines = planLines(reply)
-        guard !lines.isEmpty else { return .failure(.empty) }
-        guard lines.count <= min(facts.lines.count, maxPlanLines) else { return .failure(.tooLong) }
-        let joined = lines.joined(separator: "\n")
-        for l in lines where greetingOpener(l.lowercased()) { return .failure(.greeting) }
-        return vetCommon(joined, facts: facts, maxLength: planMaxLength)
+        guard let line = lines.first else { return .failure(.empty) }
+        guard lines.count == 1, sentenceCount(line) == 1 else { return .failure(.tooLong) }
+        return vetCommon(line, facts: facts, maxLength: planLineMaxLength)
     }
 
     /// The reply's lines without list markers ("- ", "• ", "1. ").

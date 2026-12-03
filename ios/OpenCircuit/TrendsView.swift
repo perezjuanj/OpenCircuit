@@ -27,6 +27,9 @@ struct TrendsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Theme.sectionSpacing) {
+                // "Your week" (#427, decision 106e): always at the top, above Daily Breakdown; it shows
+                // its own empty state when the last two weeks are too thin to compare.
+                WeeklyReadCard(reloadToken: Int(data.newestSampleAt?.timeIntervalSince1970 ?? 0))
                 if loading {
                     ProgressView("Computing trends…").padding(.top, 40)
                 } else if data.points.isEmpty {

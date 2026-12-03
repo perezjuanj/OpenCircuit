@@ -178,7 +178,9 @@ final class WeeklyReadTests: XCTestCase {
         XCTAssertTrue(s.watchPair)
         XCTAssertEqual(s.biggestChange, .steps)
         let f = WeeklyRead.readFacts(s)
-        XCTAssertEqual(f.lines.first, "Resting heart rate went up while overnight HRV went down, compared with the week before.")
+        XCTAssertEqual(f.lines.first, "Resting heart rate went up to 61 bpm from 56, while overnight HRV went down to 41 ms from 51, compared with the week before.")
+        XCTAssertFalse(f.optionalLines.contains { $0.hasPrefix("Resting heart rate averaged") || $0.hasPrefix("Overnight HRV averaged") },
+                       "the pair's metrics are not repeated under May mention")
         XCTAssertTrue(f.lines.contains { $0.hasPrefix("Steps averaged 4,000 a day, down from 9,100") }, "\(f.lines)")
         XCTAssertTrue(f.required.contains(["resting heart rate", "resting hr"]))
         XCTAssertTrue(f.required.contains(["hrv", "heart rate variability"]))
@@ -281,9 +283,9 @@ final class WeeklyReadTests: XCTestCase {
         XCTAssertEqual(s.comparison(.nightsUnderNeed)?.thisWeek, 7)
         XCTAssertEqual(s.plan, [.earlierBedtime(minutes: 60), .regularBedtime, .moreWalks])
         let plan = WeeklyRead.planFacts(s)
-        XCTAssertEqual(plan.lines, ["Try getting to bed about 60 minutes earlier.",
-                                    "Going to bed within the same hour each night can help.",
-                                    "A short walk on more days could get you to your step goal."])
+        XCTAssertEqual(plan.map(\.lines), [["Try getting to bed about 60 minutes earlier."],
+                                           ["Going to bed within the same hour each night can help."],
+                                           ["A short walk on more days could get you to your step goal."]])
     }
 
     func testLoadSpikeFromCalendarWeeks() throws {
@@ -346,7 +348,7 @@ final class WeeklyReadTests: XCTestCase {
 
     func testVetRejectsAMissingMustMention() throws {
         let f = try readFacts()
-        XCTAssertEqual(WeeklyRead.vetRead("Your time asleep averaged 7 h 30 m, about the same as before.", facts: f),
+        XCTAssertEqual(WeeklyRead.vetRead("Your time asleep and sleep score were about the same as the week before.", facts: f),
                        .failure(.missing("step")))
     }
 
@@ -370,20 +372,37 @@ final class WeeklyReadTests: XCTestCase {
         XCTAssertEqual(WeeklyRead.vetRead(reply, facts: f), .success(reply))
     }
 
+    private func planFacts(_ plan: [WeeklyRead.PlanRule]) -> [SleepRecap.Facts] {
+        WeeklyRead.planFacts(.init(weeks: WeeklyRead.weeks(now: now, calendar: cal)!, comparisons: [],
+                                   biggestChange: nil, watchPair: false, plan: plan))
+    }
+
     func testPlanVetAllowsAdviceOnlyBecauseARuleLineIsInTheFacts() {
-        let f = WeeklyRead.planFacts(.init(weeks: WeeklyRead.weeks(now: now, calendar: cal)!, comparisons: [],
-                                           biggestChange: nil, watchPair: false,
-                                           plan: [.easierDays, .earlierBedtime(minutes: 30)]))
-        let reply = "- Try an easier day or two to help you recover.\n- Aim to get to bed about 30 minutes earlier."
-        XCTAssertEqual(WeeklyRead.vetPlan(reply, facts: f),
-                       .success("Try an easier day or two to help you recover.\nAim to get to bed about 30 minutes earlier."))
-        // Dropping the bedtime line, a wrong number, an added line, or a feeling the facts lack all fail.
-        XCTAssertEqual(WeeklyRead.vetPlan("Try an easier day or two to recover.", facts: f), .failure(.missing("30")))
-        XCTAssertEqual(WeeklyRead.vetPlan("Take an easier day.\nGet to bed 45 minutes earlier.", facts: f),
-                       .failure(.inventedNumber("45")))
-        XCTAssertEqual(WeeklyRead.vetPlan("Easier day.\nBed 30 minutes earlier.\nDrink water.", facts: f), .failure(.tooLong))
-        XCTAssertEqual(WeeklyRead.vetPlan("Take an easier day if you feel tired.\nBed 30 minutes earlier.", facts: f),
-                       .failure(.claimsFeeling("tired")))
+        let f = planFacts([.easierDays, .earlierBedtime(minutes: 30)])
+        XCTAssertEqual(WeeklyRead.vetPlan("- Try an easier day or two to help you recover.", facts: f[0]),
+                       .success("Try an easier day or two to help you recover."),
+                       "the rule's own words (\"a day or two\", \"recover\") are not invented")
+        XCTAssertEqual(WeeklyRead.vetPlan("Aim to get to bed about 30 minutes earlier.", facts: f[1]),
+                       .success("Aim to get to bed about 30 minutes earlier."))
+        // The same advice wording with no rule line in the facts is rejected (the read's facts).
+        XCTAssertEqual(WeeklyRead.vetRead("Your steps averaged 4,000 a day, so aim to walk.", facts: try! readFacts()),
+                       .failure(.unrequestedAdvice("aim")))
+    }
+
+    func testPlanVetRejectsAWrongNumberADroppedUnitAnAddedLineAndAFeeling() {
+        let f = planFacts([.easierDays, .earlierBedtime(minutes: 30)])
+        XCTAssertEqual(WeeklyRead.vetPlan("Get to bed 45 minutes earlier.", facts: f[1]), .failure(.inventedNumber("45")))
+        XCTAssertEqual(WeeklyRead.vetPlan("Try sleeping about 30 earlier next week.", facts: f[1]), .failure(.missing("30 minutes")))
+        XCTAssertEqual(WeeklyRead.vetPlan("Take an easier day.\nDrink more water.", facts: f[0]), .failure(.tooLong))
+        XCTAssertEqual(WeeklyRead.vetPlan("Take an easier day if you feel tired.", facts: f[0]), .failure(.claimsFeeling("tired")))
+        XCTAssertEqual(WeeklyRead.vetPlan("A gentler day or two might support your healing.", facts: f[0]),
+                       .failure(.medicalWording("healing")))
+    }
+
+    func testTheSteadyLineMustNameTheWeek() {
+        let f = planFacts([.steady])
+        XCTAssertEqual(WeeklyRead.vetPlan("Keep moving.", facts: f[0]), .failure(.missing("this week")))
+        XCTAssertEqual(WeeklyRead.vetPlan("Stick with this week's routine.", facts: f[0]), .success("Stick with this week's routine."))
     }
 
     func testPlanLinesLoseTheirListMarkers() {
@@ -405,7 +424,7 @@ final class WeeklyReadTests: XCTestCase {
         // "pill" would catch "pillow": every stem is checked against words a week read uses.
         let ordinary = ["pillow", "steps", "stepped", "workout", "workouts", "bedtime", "earlier", "evening",
                         "average", "averaged", "weekend", "weekday", "resting", "variability", "minutes",
-                        "night", "nights", "goal", "steady", "score", "load", "exercise", "overnight", "week"]
+                        "night", "nights", "goal", "health", "steady", "score", "load", "exercise", "overnight", "week"]
         let stems = WeeklyRead.adviceStems + WeeklyRead.dietStems + SleepRecap.bannedStems
             + TodaySynthesis.feelingStems + TodaySynthesis.greetingStems
         for word in ordinary {

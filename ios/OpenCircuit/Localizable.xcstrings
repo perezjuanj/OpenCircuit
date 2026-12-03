@@ -2708,6 +2708,54 @@
         }
       }
     },
+    "%@, %@ last week, about the same as %@ the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, letzte Woche %2$@, etwa wie %3$@ in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ la semana pasada, más o menos como %3$@ la semana anterior"
+          }
+        }
+      }
+    },
+    "%@, %@ last week, down from %@ the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, letzte Woche %2$@, weniger als %3$@ in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ la semana pasada, menos que %3$@ la semana anterior"
+          }
+        }
+      }
+    },
+    "%@, %@ last week, up from %@ the week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, letzte Woche %2$@, mehr als %3$@ in der Woche davor"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ la semana pasada, más que %3$@ la semana anterior"
+          }
+        }
+      }
+    },
     "%@, %@ of the score" : {
       "localizations" : {
         "de" : {
@@ -5276,6 +5324,22 @@
         }
       }
     },
+    "A short walk on more days could get you to your step goal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kurzer Spaziergang an mehr Tagen könnte dich zu deinem Schrittziel bringen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una caminata corta más días podría llevarte a tu meta de pasos."
+          }
+        }
+      }
+    },
     "A summary couldn’t be written for this night." : {
       "localizations" : {
         "de" : {
@@ -6646,6 +6710,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puntuación propia de Amazfit, sin rango habitual"
+          }
+        }
+      }
+    },
+    "An easier day or two may help you recover." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein oder zwei leichtere Tage können dir bei der Erholung helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno o dos días más tranquilos pueden ayudarte a recuperarte."
           }
         }
       }
@@ -8033,6 +8113,22 @@
         }
       }
     },
+    "Bedtime spread" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streuung der Schlafenszeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variación de la hora de dormir"
+          }
+        }
+      }
+    },
     "Before you\nstart" : {
       "localizations" : {
         "de" : {
@@ -8125,6 +8221,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mejor racha"
+          }
+        }
+      }
+    },
+    "Biggest change: %@, down to %@ from %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größte Veränderung: %1$@, gesunken auf %2$@ von %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayor cambio: %1$@, bajó a %2$@ desde %3$@."
+          }
+        }
+      }
+    },
+    "Biggest change: %@, up to %@ from %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größte Veränderung: %1$@, gestiegen auf %2$@ von %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayor cambio: %1$@, subió a %2$@ desde %3$@."
           }
         }
       }
@@ -9541,6 +9669,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comparado con tu valor de referencia personal de 7–30 días. Estimación en el dispositivo — no es un dispositivo médico."
+          }
+        }
+      }
+    },
+    "Compared with the week before. Not medical advice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verglichen mit der Woche davor. Keine medizinische Beratung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparado con la semana anterior. No es consejo médico."
+          }
+        }
+      }
+    },
+    "Comparing your last two weeks…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzten zwei Wochen werden verglichen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparando tus dos últimas semanas…"
           }
         }
       }
@@ -12527,6 +12687,22 @@
         }
       }
     },
+    "Exercise a day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training pro Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejercicio al día"
+          }
+        }
+      }
+    },
     "Exercise minutes and activity score" : {
       "localizations" : {
         "de" : {
@@ -13881,6 +14057,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objetivos cerrados"
+          }
+        }
+      }
+    },
+    "Going to bed within the same hour each night can help." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Abend innerhalb derselben Stunde ins Bett zu gehen, kann helfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acostarte cada noche dentro de la misma hora puede ayudar."
           }
         }
       }
@@ -16213,6 +16405,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kcal hoy"
+          }
+        }
+      }
+    },
+    "Keep doing what you did this week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mach weiter wie in dieser Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue haciendo lo que hiciste esta semana."
           }
         }
       }
@@ -19522,6 +19730,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo periodo"
+          }
+        }
+      }
+    },
+    "Next week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La próxima semana"
           }
         }
       }
@@ -27457,6 +27681,22 @@
         }
       }
     },
+    "Short nights" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurze Nächte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noches cortas"
+          }
+        }
+      }
+    },
     "Shortcuts" : {
       "localizations" : {
         "de" : {
@@ -29678,6 +29918,22 @@
         }
       }
     },
+    "Step goal days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit Schrittziel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días con meta de pasos"
+          }
+        }
+      }
+    },
     "steps" : {
       "localizations" : {
         "de" : {
@@ -29722,6 +29978,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PASOS"
+          }
+        }
+      }
+    },
+    "Steps a day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte pro Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos al día"
           }
         }
       }
@@ -34527,6 +34799,22 @@
         }
       }
     },
+    "Try getting to bed about %@ minutes earlier." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche, etwa %@ Minuten früher ins Bett zu gehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intenta acostarte unos %@ minutos antes."
+          }
+        }
+      }
+    },
     "Tue" : {
       "localizations" : {
         "de" : {
@@ -37109,6 +37397,22 @@
         }
       }
     },
+    "Writing with Apple Intelligence…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird mit Apple Intelligence geschrieben…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribiendo con Apple Intelligence…"
+          }
+        }
+      }
+    },
     "Written on this iPhone by Apple Intelligence" : {
       "localizations" : {
         "de" : {
@@ -38153,6 +38457,22 @@
         }
       }
     },
+    "Your numbers were about the same as the week before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Werte waren etwa so wie in der Woche davor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus números fueron más o menos como la semana anterior."
+          }
+        }
+      }
+    },
     "Your overnight skin temperature fell sharply versus the previous night (estimate)." : {
       "localizations" : {
         "de" : {
@@ -38261,6 +38581,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu frecuencia cardiaca en reposo y tu temperatura de la piel parecen elevadas. Ese patrón por sí solo puede producir estas señales: consulta la tarjeta de signos vitales."
+          }
+        }
+      }
+    },
+    "Your resting heart rate went up to %@ while your overnight HRV went down to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Ruheherzfrequenz ist auf %1$@ gestiegen, während deine nächtliche HRV auf %2$@ gesunken ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardíaca en reposo subió a %1$@ mientras tu VFC nocturna bajó a %2$@."
           }
         }
       }
@@ -38583,6 +38919,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu dispositivo mide la VFC como RMSSD, la variación entre latidos consecutivos. OpenCircuit muestra el promedio de las lecturas tomadas mientras dormías y lo compara con tus propias noches recientes, no con una norma de la población."
+          }
+        }
+      }
+    },
+    "Your week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana"
+          }
+        }
+      }
+    },
+    "Your week needs at least 4 days of data in each of the last two weeks before it can compare them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Deine Woche“ braucht in jeder der letzten zwei Wochen Daten von mindestens 4 Tagen, bevor sie verglichen werden können."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Tu semana» necesita datos de al menos 4 días en cada una de las dos últimas semanas para poder compararlas."
           }
         }
       }
