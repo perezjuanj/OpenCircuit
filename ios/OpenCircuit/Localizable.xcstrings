@@ -38596,7 +38596,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu frecuencia cardíaca en reposo subió a %1$@ mientras tu VFC nocturna bajó a %2$@."
+            "value" : "Tu frecuencia cardiaca en reposo subió a %1$@ mientras tu VFC nocturna bajó a %2$@."
           }
         }
       }

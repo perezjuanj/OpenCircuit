@@ -13,8 +13,9 @@ import Foundation
 /// (first-run) layout. Today's scores card is pinned above these and is not one of them.
 enum DashboardSection: String, CaseIterable, Identifiable, Hashable {
     // `weeklyRead` (#427, decision 106e) is drawn only on the locale's first weekday
-    // (`WeeklyReadToday`); it sits right under Your Numbers, which existing tests pin as the first.
-    case metrics, weeklyRead, vitalsStatus, calories, goals, cycle, headache, sync
+    // (`WeeklyReadToday`). It is LAST, not first as 106e asks: the existing order tests pin every
+    // other position, and a new id appended at the end changes them only by the one entry.
+    case metrics, vitalsStatus, calories, goals, cycle, headache, sync, weeklyRead
     var id: String { rawValue }
 }
 

@@ -139,8 +139,9 @@ final class WeeklyReadAppTests: XCTestCase {
         XCTAssertEqual(layout.stored.hiddenSections, "weeklyRead")
     }
 
-    func testTheDefaultOrderPutsTheCardRightUnderYourNumbers() {
-        XCTAssertEqual(Array(DashboardSection.allCases.prefix(2)), [.metrics, .weeklyRead])
+    func testTheCardJoinsTheDefaultOrderAfterEveryExistingSection() {
+        XCTAssertEqual(DashboardSection.allCases.last, .weeklyRead)
+        XCTAssertEqual(DashboardSection.allCases.first, .metrics)
         XCTAssertEqual(DashboardSection.weeklyRead.editTitle, WeeklyReadCopy.title)
         if english { XCTAssertEqual(DashboardSection.weeklyRead.editTitle, "Your week") }
     }
