@@ -33,8 +33,9 @@ struct BodyAgeComputedDay: Equatable, Sendable {
 enum BodyAgeHistory {
     static let cap = 400
 
-    /// `existing` with `computed` folded in, oldest first. A day already stored with the same rhr, pa,
-    /// sex and age is kept as it is (never recomputed). Any other computed day replaces or adds its entry,
+    /// `existing` with `computed` folded in, oldest first. A day already stored with the same rhr, pa
+    /// and sex is kept as it is (never recomputed), even when the profile age has changed since: re-stamping
+    /// the stored window with a new age would shift every raw estimate by the age change at once. Any other computed day replaces or adds its entry,
     /// and every entry after the first change has its shown value chained again from its stored estimate.
     /// The shown value restarts from the estimate only when the sex differs from the entry before it (the
     /// coefficient set changes). An age change keeps the chain (decision 105g), so a birthday or an age edit
@@ -64,7 +65,7 @@ enum BodyAgeHistory {
     }
 
     static func sameInputs(_ e: BodyAgeHistoryEntry, _ d: BodyAgeComputedDay) -> Bool {
-        abs(e.rhr - d.result.rhr) < 1e-9 && abs(e.pa - d.result.pa) < 1e-9 && e.sex == d.sex && e.age == d.age
+        abs(e.rhr - d.result.rhr) < 1e-9 && abs(e.pa - d.result.pa) < 1e-9 && e.sex == d.sex
     }
 }
 
