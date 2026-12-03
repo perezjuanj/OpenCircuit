@@ -1,8 +1,9 @@
 import XCTest
 @testable import OpenCircuitKit
 
-/// Reviewer probes for PR #433 (decision 105). SYNTHETIC values only.
-final class BodyAgeReviewProbeTests: XCTestCase {
+/// Body age model edges (decision 105): hand-computed cases per sex, gates that cannot be bypassed, the bounded
+/// smoothing step and the clamps, and the session rule. From the PR #433 review. SYNTHETIC values only.
+final class BodyAgeModelEdgeTests: XCTestCase {
 
     private var cal: Calendar = {
         var c = Calendar(identifier: .gregorian)
@@ -15,7 +16,7 @@ final class BodyAgeReviewProbeTests: XCTestCase {
     private let zones = HeartRateZones(percentOfMax: 200)
 
     // Point 1: hand-computed (python, independent of the app) from the decision's coefficients.
-    func testProbeHandComputedThreeCasesPerSex() {
+    func testHandComputedThreeCasesPerSex() {
         let cases: [(BiologicalSex, Double, Double, Double, Double)] = [
             (.male, 30, 65, 1.0, 35.8699), (.male, 55, 48, 15, 41.2787), (.male, 45, 57.8, 0, 47.8632),
             (.female, 30, 75, 0.1, 39.2490), (.female, 60, 55, 7.5, 54.0862), (.female, 25, 61.3, 3.75, 25.0),
@@ -40,7 +41,7 @@ final class BodyAgeReviewProbeTests: XCTestCase {
                           activityDays: Set(activity.map(day)), pa: 3.75)
     }
 
-    func testProbeGatesCannotBeBypassed() {
+    func testGatesCannotBeBypassed() {
         // 13 RHR days spread over 30, with a full activity week.
         let thirteen = [0, -2, -4, -6, -8, -10, -12, -14, -16, -18, -20, -22, -24]
         XCTAssertEqual(BodyAge.evaluate(inputs(rhrDays: thirteen, activity: Array(-7...(-1))), calendar: cal),
@@ -64,7 +65,7 @@ final class BodyAgeReviewProbeTests: XCTestCase {
     }
 
     // Point 2: the EMA can't jump, clamps hold, through a long noisy chain.
-    func testProbeEMAStepIsBoundedAndClampsHold() {
+    func testEMAStepIsBoundedAndClampsHold() {
         var shown: Double? = nil
         var x: UInt64 = 0x9E3779B97F4A7C15
         for _ in 0..<500 {
@@ -79,7 +80,7 @@ final class BodyAgeReviewProbeTests: XCTestCase {
     }
 
     // Point 1: session rule word for word.
-    func testProbeSessionRuleEdges() {
+    func testSessionRuleEdges() {
         // Ten one-minute pieces with 5-minute gaps: 10 exercise minutes, a session.
         let tenWithGaps = (0..<10).map { k -> ExerciseMinutes.ElevatedPiece in
             .init(start: at(-1, 600 + Double(k) * 6), end: at(-1, 601 + Double(k) * 6), bpm: 130)

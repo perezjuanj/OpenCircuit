@@ -2,8 +2,10 @@ import XCTest
 import OpenCircuitKit
 @testable import OpenCircuit
 
-/// Reviewer probes for PR #433 (decision 105). SYNTHETIC values on fixed past days.
-final class BodyAgeReviewProbeTests: XCTestCase {
+/// Body age loader rules (decision 105): the habit rows never change the number (105c), a profile left at its
+/// defaults gives no age or sex (105b), and trimmed samples keep the older history (105d). From the PR #433
+/// review. SYNTHETIC values on fixed past days.
+final class BodyAgeHabitsAndProfileGateTests: XCTestCase {
 
     private let cal: Calendar = {
         var c = Calendar(identifier: .gregorian)
@@ -52,7 +54,7 @@ final class BodyAgeReviewProbeTests: XCTestCase {
     }
 
     // Point 4 (105c): habit-row inputs never change the number.
-    func testProbeHabitRowInputsNeverChangeTheNumber() {
+    func testHabitRowInputsNeverChangeTheNumber() {
         let now = day(0).addingTimeInterval(20 * 3600)
         let base = BodyAgeLoader.compute(inputs(), profile: profile(), history: [], now: now, calendar: cal).summary
         XCTAssertEqual(base.state, .normal)
@@ -71,7 +73,7 @@ final class BodyAgeReviewProbeTests: XCTestCase {
 
     // Point 2 (105b): the app-side "Not set" predicate yields no age/sex.
     @MainActor
-    func testProbeDefaultedProfileGivesNoAgeOrSex() throws {
+    func testDefaultedProfileGivesNoAgeOrSex() throws {
         let name = "body-age-probe-\(UUID().uuidString)"
         let d = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { d.removePersistentDomain(forName: name) }
@@ -90,7 +92,7 @@ final class BodyAgeReviewProbeTests: XCTestCase {
     }
 
     // Point 3 (105d): the 30-day trim can't erase the chart; the old entries survive a recompute.
-    func testProbeTrimmedSamplesKeepOlderHistory() {
+    func testTrimmedSamplesKeepOlderHistory() {
         let now = day(0).addingTimeInterval(20 * 3600)
         let old = (-89...(-31)).map {
             BodyAgeHistoryEntry(date: day($0), rawEstimate: 38, shown: 38, rhr: 55, pa: 3.75, sex: .male, age: 40)

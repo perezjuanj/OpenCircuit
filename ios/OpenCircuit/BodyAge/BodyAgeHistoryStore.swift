@@ -36,7 +36,9 @@ enum BodyAgeHistory {
     /// `existing` with `computed` folded in, oldest first. A day already stored with the same rhr, pa,
     /// sex and age is kept as it is (never recomputed). Any other computed day replaces or adds its entry,
     /// and every entry after the first change has its shown value chained again from its stored estimate.
-    /// The shown value restarts from the estimate when the sex or age differs from the entry before it.
+    /// The shown value restarts from the estimate only when the sex differs from the entry before it (the
+    /// coefficient set changes). An age change keeps the chain (decision 105g), so a birthday or an age edit
+    /// still moves the number at most 12% of the gap a day.
     static func merging(_ existing: [BodyAgeHistoryEntry], computed: [BodyAgeComputedDay]) -> [BodyAgeHistoryEntry] {
         var byDay: [Date: BodyAgeHistoryEntry] = [:]
         for e in existing { byDay[e.date] = e }
@@ -52,7 +54,7 @@ enum BodyAgeHistory {
             for i in start..<entries.count {
                 let e = entries[i]
                 let prev = i > 0 ? entries[i - 1] : nil
-                let previous = (prev?.sex == e.sex && prev?.age == e.age) ? prev?.shown : nil
+                let previous = prev?.sex == e.sex ? prev?.shown : nil
                 entries[i] = BodyAgeHistoryEntry(date: e.date, rawEstimate: e.rawEstimate,
                                                  shown: BodyAge.smoothed(previous: previous, raw: e.rawEstimate, age: e.age),
                                                  rhr: e.rhr, pa: e.pa, sex: e.sex, age: e.age)

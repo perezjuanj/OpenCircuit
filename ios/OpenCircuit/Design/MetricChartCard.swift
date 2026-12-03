@@ -23,6 +23,12 @@ struct MetricChartCard: View {
     /// labels every that many days with the date, for a long range such as Body age's 90 days (#426).
     var labelEveryDays: Int = 1
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// A long-range chart (`labelEveryDays` > 1) at the accessibility text sizes: fewer, roomier axis labels so
+    /// none overlap or truncate (#426). Every other chart keeps its axes exactly as before.
+    private var roomyLongRange: Bool { labelEveryDays > 1 && dynamicTypeSize.isAccessibilitySize }
+
     /// Day under the user's finger while scrubbing (nil when not touching). Drives the marker + pill.
     @State private var selectedDate: Date?
 
@@ -91,7 +97,7 @@ struct MetricChartCard: View {
                     .frame(maxWidth: .infinity)
             } else {
                 chart
-                    .frame(height: 92)
+                    .frame(height: roomyLongRange ? 180 : 92)
             }
         }
         .ocCardSurface()
@@ -157,7 +163,12 @@ struct MetricChartCard: View {
         // its dots and the curve's overshoot flat along the top.
         .chartPlotStyle { plot in plot.clipShape(PlotClip()) }
         .chartXAxis {
-            if labelEveryDays > 1 {
+            if roomyLongRange {
+                AxisMarks(values: .stride(by: .day, count: 45)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                        .font(.caption2)
+                }
+            } else if labelEveryDays > 1 {
                 AxisMarks(values: .stride(by: .day, count: labelEveryDays)) { _ in
                     AxisValueLabel(format: .dateTime.month(.abbreviated).day())
                         .font(.caption2)
@@ -170,9 +181,16 @@ struct MetricChartCard: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading) { _ in
-                AxisGridLine().foregroundStyle(.secondary.opacity(0.12))
-                AxisValueLabel().font(.caption2)
+            if roomyLongRange {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                    AxisGridLine().foregroundStyle(.secondary.opacity(0.12))
+                    AxisValueLabel().font(.caption2)
+                }
+            } else {
+                AxisMarks(position: .leading) { _ in
+                    AxisGridLine().foregroundStyle(.secondary.opacity(0.12))
+                    AxisValueLabel().font(.caption2)
+                }
             }
         }
     }

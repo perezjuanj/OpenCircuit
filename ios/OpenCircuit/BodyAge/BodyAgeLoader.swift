@@ -248,7 +248,12 @@ enum BodyAgeLoader {
         let stepDays = days.filter { (i.stepsByDay[$0] ?? 0) > 0 }
         let goal = stepDays.isEmpty ? 0
             : stepDays.map { p.goals.stepGoal(on: $0, calendar: cal) }.reduce(0, +) / stepDays.count
-        let hrvNights = i.nightlyHRV.filter { $0.key >= window.start }.sorted { $0.key < $1.key }.map(\.value)
+        // Exactly the last 7 nights' days (105c): keyed by the night's start day, today included, so last night
+        // counts whether it began before or after midnight.
+        let today = cal.startOfDay(for: now)
+        let hrvFrom = cal.date(byAdding: .day, value: -(BodyAge.habitDays - 1), to: today) ?? today
+        let hrvNights = i.nightlyHRV.filter { $0.key >= hrvFrom && $0.key <= today }
+            .sorted { $0.key < $1.key }.map(\.value)
         return [BodyAge.sleepRow(asleepMinutes: recentNights.map(\.asleepMin), needMin: need),
                 BodyAge.bedtimeRow(onsetMinutes: onsets),
                 BodyAge.stepsRow(dailySteps: stepDays.map { i.stepsByDay[$0] ?? 0 }, goal: goal),

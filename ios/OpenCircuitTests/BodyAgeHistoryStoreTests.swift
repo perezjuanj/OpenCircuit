@@ -80,9 +80,17 @@ final class BodyAgeHistoryStoreTests: XCTestCase {
         XCTAssertEqual(paChanged[0], stored[0])
     }
 
-    func testAChangedAgeOrSexStartsTheSmoothingAgain() {
-        let merged = BodyAgeHistory.merging([], computed: [computed(0, raw: 40), computed(1, raw: 60, age: 55)])
-        XCTAssertEqual(merged[1].shown, 60)
+    /// Decision 105g: an age change (a birthday, an edit) keeps the smoothing chain: no jump.
+    func testAChangedAgeKeepsTheSmoothingSoTheNumberMovesAtMostTwelvePercent() {
+        let merged = BodyAgeHistory.merging([], computed: [computed(0, raw: 40), computed(1, raw: 52, age: 50)])
+        XCTAssertEqual(merged[1].shown, 40 + 0.12 * (52 - 40), accuracy: 1e-9)
+        XCTAssertLessThanOrEqual(abs(merged[1].shown - merged[0].shown), 0.12 * abs(52 - merged[0].shown) + 1e-9)
+    }
+
+    /// Decision 105g: a sex change switches the coefficient set, so the smoothing starts again.
+    func testAChangedSexStartsTheSmoothingAgain() {
+        let merged = BodyAgeHistory.merging([], computed: [computed(0, raw: 40), computed(1, raw: 46, sex: .female)])
+        XCTAssertEqual(merged[1].shown, 46)
     }
 
     func testACorruptFileStartsEmptyWithoutCrashing() throws {
