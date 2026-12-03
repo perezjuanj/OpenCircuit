@@ -115,7 +115,10 @@ enum WeeklyReadToday {
     /// Hiding it in Edit Today already removed it from `shown`.
     static func sections(_ shown: [DashboardSection], now: Date = Date(),
                          calendar: Calendar = .current) -> [DashboardSection] {
-        WeeklyRead.isFirstWeekday(now, calendar: calendar) ? shown : shown.filter { $0 != .weeklyRead }
+        #if DEBUG && targetEnvironment(simulator)
+        if DemoData.weeklyReadOnTodayAnyDay { return shown }
+        #endif
+        return WeeklyRead.isFirstWeekday(now, calendar: calendar) ? shown : shown.filter { $0 != .weeklyRead }
     }
 }
 

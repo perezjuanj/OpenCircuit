@@ -140,6 +140,8 @@ struct WeeklyReadCard: View {
     private func load() async {
         #if DEBUG && targetEnvironment(simulator)
         if DemoData.isRequested { demoState = UserDefaults.standard.string(forKey: DemoData.weeklyReadStateKey) }
+        // `empty`: the not-enough-data state over the seeded store, as a thin first fortnight shows it.
+        if demoState == "empty" { summary = nil; loaded = true; return }
         #endif
         summary = await WeeklyReadLoader.load(container: modelContext.container, tempUnitRaw: tempUnitRaw)
         loaded = true

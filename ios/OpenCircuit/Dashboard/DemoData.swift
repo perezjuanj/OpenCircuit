@@ -58,10 +58,13 @@ enum DemoData {
         return layout
     }
 
-    /// `-OCDemoWeeklyReadState idle | writing | done | failed` (#427): pins the "Your week" card's
+    /// `-OCDemoWeeklyReadState idle | writing | done | failed | empty` (#427): pins the "Your week" card's
     /// model state for screenshots, since the simulator's model can't answer. `done` shows the canned
     /// text below, built from the demo week itself so its numbers are the demo data's.
     static let weeklyReadStateKey = "OCDemoWeeklyReadState"
+    /// `-OCDemoWeeklyReadToday YES`: Today draws the card on any weekday, so it can be screenshotted
+    /// without waiting for the first day of the week.
+    static var weeklyReadOnTodayAnyDay: Bool { isRequested && UserDefaults.standard.bool(forKey: "OCDemoWeeklyReadToday") }
 
     /// Canned "model" text for the `done` state: a rewording of the demo week's own facts, kept only
     /// if it passes the same vet a real reply must (nil → the card keeps its template).
