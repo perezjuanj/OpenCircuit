@@ -168,6 +168,11 @@ struct ContentView: View {
     /// Tracks whether the ring was at 100 % (charged) in the current connection so the
     /// charging-complete notification fires exactly once per charge cycle. (#86)
     @State private var batteryWasFull = false
+    /// The Device sheet (decision 108b) and the strap key state the chip and the attention rule read,
+    /// cached like `HelioConnectionCard`'s (a Keychain query is not read on every render).
+    @State private var showDeviceSheet = false
+    @State private var helioHasKey = HelioKeyStore.shared.hasKey
+    @State private var helioKeyRejected = HelioKeyStore.shared.isRejected
     /// Last time the foreground auto-refresh ran a sync; debounces repeated foregrounds.
     @State private var lastForegroundSync: Date?
     /// Minimum spacing between foreground/reconnect auto-syncs — one bounded refresh, never a loop,
@@ -571,7 +576,7 @@ struct ContentView: View {
                 NavigationSplitView(columnVisibility: .constant(.doubleColumn)) {
                     todayList
                         .navigationTitle("Today")
-                        .toolbar { editTodayButton }
+                        .toolbar { deviceChipButton; editTodayButton }
                         .navigationSplitViewColumnWidth(min: 340, ideal: 390, max: 440)
                 } detail: {
                     NavigationStack {
@@ -588,7 +593,7 @@ struct ContentView: View {
                 NavigationStack(path: $path) {
                     todayList
                         .navigationTitle("Today")
-                        .toolbar { editTodayButton }
+                        .toolbar { deviceChipButton; editTodayButton }
                         .navigationDestination(for: Route.self) { route in destination(for: route) }
                 }
             }
@@ -598,6 +603,10 @@ struct ContentView: View {
         .background { TodayVitalsRunner(onChange: { todayVitals = $0 }) }
         // What PAI is, from the strap's PAI tile (decision 49): a sheet, as there is nothing to chart.
         .sheet(isPresented: $showPAIInfo) { StrapPAIInfoSheet() }
+        .sheet(isPresented: $showDeviceSheet) { deviceStatusSheet }
+        .onAppear { refreshHelioKeyState() }
+        .onChange(of: helio.state) { _, _ in refreshHelioKeyState() }
+        .onChange(of: helio.session?.phase) { _, _ in refreshHelioKeyState() }
         .sheet(isPresented: $showEditToday) {
             EditTodaySheet(layout: todayLayout, gates: todayGates, tiles: todayTileAvailability,
                            onFinish: saveTodayLayout)
@@ -612,6 +621,55 @@ struct ContentView: View {
         }
     }
 
+    /// Today's device chip (decision 108a), before Edit on both layouts: battery and connection of the
+    /// chosen device, opening the Device sheet.
+    private var deviceChipButton: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            DeviceChip(inputs: deviceChipInputs) { showDeviceSheet = true }
+        }
+    }
+
+    private var deviceChipInputs: DeviceChipInputs {
+        ringActive
+            ? .ring(name: deviceChoice.current.displayName, scanner: scanner, session: session, lastSyncAt: lastSyncAt)
+            : .strap(name: deviceChoice.current.displayName, connection: helio, status: helioStatusNow)
+    }
+
+    /// The strap card's status, from the key state cached on appear and on every link or phase change.
+    private var helioStatusNow: HelioStatus {
+        .current(connection: helio, hasKey: helioHasKey, keyRejected: helioKeyRejected)
+    }
+
+    private func refreshHelioKeyState() {
+        helioHasKey = HelioKeyStore.shared.hasKey
+        helioKeyRejected = HelioKeyStore.shared.isRejected
+    }
+
+    /// Decision 108c: the in-list connection card shows only when the person must act.
+    private var deviceNeedsCard: Bool {
+        ringActive
+            ? DeviceAttention.needsCard(ring: .init(scanner: scanner, session: session,
+                                                    recorderStalled: { if case .stalled = recorderStallVerdict { return true } else { return false } }()))
+            : DeviceAttention.needsCard(strap: .init(connection: helio, status: helioStatusNow))
+    }
+
+    /// The Device sheet (decision 108b): the existing card, unchanged, plus the ring's last-synced line
+    /// and Sync now (the strap's card carries its own).
+    private var deviceStatusSheet: some View {
+        DeviceStatusSheet(
+            deviceName: deviceChoice.current.displayName,
+            sync: ringActive ? .init(lastSyncAt: lastSyncAt, syncing: session?.syncing == true,
+                                     canSync: session?.ready == true && session?.monitoring != true && session?.notStreaming != true,
+                                     onSync: { session?.syncHistory(manual: true) }) : nil
+        ) {
+            if ringActive {
+                connectionCard
+            } else {
+                HelioConnectionCard(connection: helio, onSetUp: { showDeviceSheet = false; showHelioSetup = true })
+            }
+        }
+    }
+
     /// The Today list itself (the reorderable cards), shared by the compact stack and the wide
     /// left column.
     private var todayList: some View {
@@ -620,10 +678,12 @@ struct ContentView: View {
                 // The date, then Sleep · Recovery · Strain with the day's sentence (decision 93), first.
                 TodayDateRow()
                 todayScoresCard
-                if ringActive {
-                    connectionCard
-                } else {
-                    HelioConnectionCard(connection: helio, onSetUp: { showHelioSetup = true })
+                if deviceNeedsCard {
+                    if ringActive {
+                        connectionCard
+                    } else {
+                        HelioConnectionCard(connection: helio, onSetUp: { showHelioSetup = true })
+                    }
                 }
                 // First-run Health authorization banner (#143) — right under the connection card.
                 if !healthAuthorized, HealthKitWriter.isAvailable {

@@ -15,6 +15,13 @@ enum KeylineIcon: String, CaseIterable {
     case circleAlert = "circle-alert"
     case circleCheck = "circle-check"
     case circle, bluetooth, info, check, lock
+    // The Today device chip's battery and link glyphs (#429, decision 108a).
+    case battery
+    case batteryCharging = "battery-charging"
+    case batteryFull = "battery-full"
+    case batteryLow = "battery-low"
+    case batteryMedium = "battery-medium"
+    case bluetoothSearching = "bluetooth-searching"
 
     /// The asset-catalog name (the `Keyline` folder provides a namespace).
     var assetName: String { "Keyline/\(rawValue)" }
