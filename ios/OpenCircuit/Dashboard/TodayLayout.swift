@@ -23,11 +23,11 @@
 import Foundation
 import OpenCircuitKit
 
-/// One Your Numbers tile: the six `TodayTile` metrics, then the strap's Stress and PAI tiles.
+/// One Your Numbers tile: the six `TodayTile` metrics, Body age (#426), then the strap's Stress and PAI tiles.
 /// `rawValue` is the persistence key written to `dashboard.tileOrder` / `dashboard.hiddenTiles`, so keep
 /// these stable across releases; `allCases` order is the default layout.
 enum TodayTileID: String, CaseIterable, Identifiable, Hashable {
-    case hrv, restingHR, spo2, respiratoryRate, skinTemp, steps, stress, pai
+    case hrv, restingHR, spo2, respiratoryRate, skinTemp, steps, bodyAge, stress, pai
     var id: String { rawValue }
 
     init(_ metric: TodayTile.Metric) {
@@ -41,7 +41,8 @@ enum TodayTileID: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// The `TodayTile` this id draws; nil for the strap's Stress and PAI tiles, which are not `TodayTile`s.
+    /// The `TodayTile` this id draws; nil for Body age and the strap's Stress and PAI tiles, which are not
+    /// `TodayTile`s.
     var metric: TodayTile.Metric? {
         switch self {
         case .hrv:             return .hrv
@@ -50,7 +51,7 @@ enum TodayTileID: String, CaseIterable, Identifiable, Hashable {
         case .respiratoryRate: return .respiratoryRate
         case .skinTemp:        return .skinTemp
         case .steps:           return .steps
-        case .stress, .pai:    return nil
+        case .bodyAge, .stress, .pai: return nil
         }
     }
 
@@ -63,6 +64,7 @@ enum TodayTileID: String, CaseIterable, Identifiable, Hashable {
         case .respiratoryRate: return String(localized: "Resp. rate")
         case .skinTemp:        return String(localized: "Skin temp")
         case .steps:           return String(localized: "Steps")
+        case .bodyAge:         return BodyAgeCopy.title
         case .stress:          return String(localized: "Stress")
         case .pai:             return String(localized: "PAI")
         }
@@ -77,6 +79,7 @@ enum TodayTileID: String, CaseIterable, Identifiable, Hashable {
         case .respiratoryRate: return String(localized: "respiratory rate")
         case .skinTemp:        return String(localized: "skin temperature")
         case .steps:           return String(localized: "steps")
+        case .bodyAge:         return String(localized: "body age", comment: "Tile name VoiceOver reads inside 'Show %@' / 'Hide %@'")
         case .stress:          return String(localized: "stress", comment: "Tile name VoiceOver reads inside 'Show %@' / 'Hide %@'")
         case .pai:             return String(localized: "PAI")
         }
@@ -114,10 +117,13 @@ struct TodayFeatureGates: Equatable {
 }
 
 /// Which tiles have something to draw right now. The six `TodayTile`s always do; the strap's Stress and
-/// PAI tiles only while a fresh strap reading exists (the caller checks freshness, with its own clock).
+/// PAI tiles only while a fresh strap reading exists (the caller checks freshness, with its own clock);
+/// Body age only once its gates pass or a stored value exists (decision 105e, `BodyAgeSummary.tileAvailable`).
+/// Today passes its real state; the default keeps every other caller's tile list as it was.
 struct TodayTileAvailability: Equatable {
     var stress: Bool
     var pai: Bool
+    var bodyAge = true
 
     static let ringOnly = TodayTileAvailability(stress: false, pai: false)
 
@@ -125,6 +131,7 @@ struct TodayTileAvailability: Equatable {
         switch tile {
         case .stress: return stress
         case .pai:    return pai
+        case .bodyAge: return bodyAge
         default:      return true
         }
     }

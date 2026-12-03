@@ -391,6 +391,8 @@ struct DemoScreenModifier: ViewModifier {
             DemoTodayScoresDetail(showsStrain: id == "strain", staleVitals: id == "recovery-stale")
         } else if id == "today-scores-states" {
             DemoTodayScoresStates()
+        } else if id == "bodyAge" || id == "bodyAge-tile" {
+            DemoBodyAgeScreen(tileOnly: id == "bodyAge-tile")   // #426, `-OCDemoBodyAgeState`
         } else {
             DemoLiveCard()
         }

@@ -40,7 +40,7 @@ final class TodayLayoutTests: XCTestCase {
 
     func testDuplicateTileIdsAreDroppedInPlace() {
         let l = layout(tiles: "steps,hrv,steps,spo2,hrv")
-        XCTAssertEqual(l.tiles, [.steps, .hrv, .spo2, .restingHR, .respiratoryRate, .skinTemp, .stress, .pai])
+        XCTAssertEqual(l.tiles, [.steps, .hrv, .spo2, .restingHR, .respiratoryRate, .skinTemp, .bodyAge, .stress, .pai])
         XCTAssertEqual(l.tiles.count, Set(l.tiles).count)
     }
 
@@ -72,7 +72,7 @@ final class TodayLayoutTests: XCTestCase {
     /// appears, visible, after the saved ones.
     func testIdsMissingFromASavedLayoutAreAppendedVisible() {
         let l = layout(order: "sync,goals", hidden: "goals", tiles: "steps,hrv", hiddenTiles: "steps")
-        XCTAssertEqual(l.tiles, [.steps, .hrv, .restingHR, .spo2, .respiratoryRate, .skinTemp, .stress, .pai])
+        XCTAssertEqual(l.tiles, [.steps, .hrv, .restingHR, .spo2, .respiratoryRate, .skinTemp, .bodyAge, .stress, .pai])
         for t in TodayTileID.allCases where t != .steps { XCTAssertTrue(l.isShown(t), "\(t)") }
         XCTAssertEqual(l.sections.count, DashboardSection.allCases.count)
         for s in DashboardSection.allCases where s != .goals { XCTAssertTrue(l.isShown(s), "\(s)") }
@@ -89,7 +89,7 @@ final class TodayLayoutTests: XCTestCase {
         let stored = l.stored
         XCTAssertEqual(stored.hiddenSections, "metrics,headache")
         XCTAssertEqual(stored.hiddenTiles, "hrv,skinTemp")
-        XCTAssertEqual(stored.tileOrder, "steps,hrv,restingHR,spo2,respiratoryRate,skinTemp,stress,pai")
+        XCTAssertEqual(stored.tileOrder, "steps,hrv,restingHR,spo2,respiratoryRate,skinTemp,bodyAge,stress,pai")
         XCTAssertEqual(TodayLayout(stored: stored), l)
     }
 
@@ -164,7 +164,7 @@ final class TodayLayoutTests: XCTestCase {
 
     func testStrapTilesAreListedOnlyWhileTheyWouldShow() {
         let l = TodayLayout.standard
-        XCTAssertEqual(l.editableTiles(available: .ringOnly), [.hrv, .restingHR, .spo2, .respiratoryRate, .skinTemp, .steps])
+        XCTAssertEqual(l.editableTiles(available: .ringOnly), [.hrv, .restingHR, .spo2, .respiratoryRate, .skinTemp, .steps, .bodyAge])
         XCTAssertEqual(l.editableTiles(available: .init(stress: true, pai: false)).last, .stress)
         XCTAssertEqual(l.editableTiles(available: .init(stress: false, pai: true)).last, .pai)
     }
@@ -258,14 +258,14 @@ final class TodayLayoutTests: XCTestCase {
 
     func testTileOrderIsWhatTheGridDraws() {
         let l = layout(tiles: "steps,pai,hrv", hiddenTiles: "hrv")
-        XCTAssertEqual(l.shownTiles, [.steps, .pai, .restingHR, .spo2, .respiratoryRate, .skinTemp, .stress])
+        XCTAssertEqual(l.shownTiles, [.steps, .pai, .restingHR, .spo2, .respiratoryRate, .skinTemp, .bodyAge, .stress])
     }
 
     func testMovingATileKeepsAnUnavailableStrapTileInItsPlace() {
         var l = layout(tiles: "hrv,stress,restingHR,spo2,respiratoryRate,skinTemp,steps,pai")
         // Ring only: the sheet lists six rows; drag Steps (row 5) to the top.
         l.moveTiles(from: [5], to: 0, available: .ringOnly)
-        XCTAssertEqual(l.tiles, [.steps, .stress, .hrv, .restingHR, .spo2, .respiratoryRate, .skinTemp, .pai])
+        XCTAssertEqual(l.tiles, [.steps, .stress, .hrv, .restingHR, .spo2, .respiratoryRate, .skinTemp, .pai, .bodyAge])
     }
 
     func testMovingACardInTheSheetKeepsAGatedCardInItsPlace() {

@@ -19,6 +19,23 @@ struct MetricChartCard: View {
     /// When true, the y-axis is not forced through zero — better for tightly-clustered vitals
     /// (HR, SpO₂, temp) where a 0-based axis would flatten the signal.
     var clampsToData: Bool = true
+    /// Days between x-axis labels: 1 labels every day with its weekday (the two-week charts); more
+    /// labels every that many days with the date, for a long range such as Body age's 90 days (#426).
+    var labelEveryDays: Int = 1
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// A long-range chart (`labelEveryDays` > 1) at the accessibility text sizes: fewer, roomier axis labels so
+    /// none overlap or truncate (#426). Every other chart keeps its axes exactly as before.
+    private var roomyLongRange: Bool { labelEveryDays > 1 && dynamicTypeSize.isAccessibilitySize }
+
+    /// Three whole-number y labels (bottom, middle, top of the data's range) for `roomyLongRange`.
+    private var roomyYTicks: [Double] {
+        guard let lo = data.map(\.1).min(), let hi = data.map(\.1).max() else { return [] }
+        let bottom = lo.rounded(.up), top = hi.rounded(.down)
+        guard top > bottom else { return [lo.rounded()] }
+        return Array(Set([bottom, ((bottom + top) / 2).rounded(), top])).sorted()
+    }
 
     /// Day under the user's finger while scrubbing (nil when not touching). Drives the marker + pill.
     @State private var selectedDate: Date?
@@ -88,7 +105,7 @@ struct MetricChartCard: View {
                     .frame(maxWidth: .infinity)
             } else {
                 chart
-                    .frame(height: 92)
+                    .frame(height: roomyLongRange ? 180 : 92)
             }
         }
         .ocCardSurface()
@@ -154,15 +171,34 @@ struct MetricChartCard: View {
         // its dots and the curve's overshoot flat along the top.
         .chartPlotStyle { plot in plot.clipShape(PlotClip()) }
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day)) { _ in
-                AxisValueLabel(format: .dateTime.weekday(.narrow))
-                    .font(.caption2)
+            if roomyLongRange {
+                AxisMarks(values: .stride(by: .day, count: 45)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                        .font(.caption2)
+                }
+            } else if labelEveryDays > 1 {
+                AxisMarks(values: .stride(by: .day, count: labelEveryDays)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                        .font(.caption2)
+                }
+            } else {
+                AxisMarks(values: .stride(by: .day)) { _ in
+                    AxisValueLabel(format: .dateTime.weekday(.narrow))
+                        .font(.caption2)
+                }
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading) { _ in
-                AxisGridLine().foregroundStyle(.secondary.opacity(0.12))
-                AxisValueLabel().font(.caption2)
+            if roomyLongRange {
+                AxisMarks(position: .leading, values: roomyYTicks) { _ in
+                    AxisGridLine().foregroundStyle(.secondary.opacity(0.12))
+                    AxisValueLabel().font(.caption2)
+                }
+            } else {
+                AxisMarks(position: .leading) { _ in
+                    AxisGridLine().foregroundStyle(.secondary.opacity(0.12))
+                    AxisValueLabel().font(.caption2)
+                }
             }
         }
     }
