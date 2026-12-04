@@ -1,6 +1,7 @@
 // The Body age tile in Your Numbers (#426, decision 105e): the value, the years against the real age, and
-// an "estimate" tag. It is in the grid only while `BodyAgeSummary.tileAvailable` (the gates passed, or a
-// stored value exists to show, marked when today's estimate is gated or stale).
+// an "estimate" tag. It is in the grid in every state (decision 105h): with no value yet it shows "—" and
+// what it is waiting for ("Set age and sex", "8 of 14 days"); a stored value is marked when today's
+// estimate is gated or stale.
 
 import SwiftUI
 import OpenCircuitKit

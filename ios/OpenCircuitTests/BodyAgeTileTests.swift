@@ -40,19 +40,40 @@ final class BodyAgeTileTests: XCTestCase {
             let s = BodyAgeSummary(state: .gated(gate), realAge: nil, entries: [entry(0, shown: 36)])
             XCTAssertNil(s.shown)
             XCTAssertNil(BodyAgeTileModel(s).valueText)
-            XCTAssertFalse(s.tileAvailable)
+            XCTAssertTrue(s.tileAvailable, "the tile shows and says what to set (105h)")
+            XCTAssertEqual(BodyAgeTileModel(s).gateText, BodyAgeCopy.tileGate(gate))
         }
     }
 
-    func testTheTileIsHiddenUntilTheGatesPassAndStaysMarkedOnceAValueExists() {
+    /// Decision 105h: a tester on the live build looked for Body age in Edit Today and found nothing,
+    /// because the tile only existed once the gates passed. Every state now has a tile.
+    func testTheTileShowsInEveryStateWithWhatItIsStillWaitingFor() {
         let fresh = BodyAgeSummary(state: .gated(.restingHRDays(8)), realAge: 40, entries: [])
-        XCTAssertFalse(fresh.tileAvailable, "no value yet: no tile")
+        XCTAssertTrue(fresh.tileAvailable, "no value yet: the tile still shows")
+        XCTAssertNil(BodyAgeTileModel(fresh).valueText)
+        XCTAssertEqual(BodyAgeTileModel(fresh).gateText, BodyAgeCopy.tileGate(.restingHRDays(8)))
+        let noActivity = BodyAgeSummary(state: .gated(.activityDays(3)), realAge: 40, entries: [])
+        XCTAssertTrue(noActivity.tileAvailable)
+        XCTAssertEqual(BodyAgeTileModel(noActivity).gateText, BodyAgeCopy.tileGate(.activityDays(3)))
+        let staleEmpty = BodyAgeSummary(state: .gated(.stale), realAge: 40, entries: [])
+        XCTAssertTrue(staleEmpty.tileAvailable)
         let normal = BodyAgeSummary(state: .normal, realAge: 40, entries: [entry(0, shown: 39)])
         XCTAssertTrue(normal.tileAvailable)
         let stale = BodyAgeSummary(state: .gated(.stale), realAge: 40, entries: [entry(-9, shown: 39)])
         XCTAssertTrue(stale.tileAvailable)
         XCTAssertNotNil(BodyAgeTileModel(stale).gateText, "the stale value is marked")
         XCTAssertEqual(BodyAgeTileModel(stale).valueText, "39")
+    }
+
+    func testEveryBodyAgeStateListsTheEditTodayRow() {
+        let l = TodayLayout.standard
+        let states: [BodyAgeSummary.State] = [.normal, .gated(.ageNotSet), .gated(.sexNotSet), .gated(.stale),
+                                              .gated(.restingHRDays(0)), .gated(.activityDays(0))]
+        for state in states {
+            let s = BodyAgeSummary(state: state, realAge: 40, entries: [])
+            let available = TodayTileAvailability(stress: false, pai: false, bodyAge: s.tileAvailable)
+            XCTAssertTrue(l.editableTiles(available: available).contains(.bodyAge), "\(state)")
+        }
     }
 
     func testTheAvailabilityGatesTheEditTodayRow() {

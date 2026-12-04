@@ -39,7 +39,7 @@ struct MetricTilesSection: View {
     var strapPAI: StrapPAIReading?
     /// Explains what PAI is (a sheet: there is nothing to chart).
     var onPAI: () -> Void = {}
-    /// Body age (#426, decision 105e): a tile only while `tileAvailable`.
+    /// Body age (#426, decisions 105e and 105h): a tile in every state once the summary has loaded.
     var bodyAge: BodyAgeSummary?
     /// Opens the Body age detail.
     var onBodyAge: () -> Void = {}
