@@ -40,8 +40,10 @@ struct BodyAgeSummary: Equatable, Sendable {
         return Int(shown.rounded()) - realAge
     }
 
-    /// The tile shows once the gates pass (105e), and stays (marked) while a stored value exists.
-    var tileAvailable: Bool { profileSet && (state == .normal || !entries.isEmpty) }
+    /// The tile shows in every state, gated ones included, so a person can see what it is still waiting
+    /// for ("Set age and sex", "8 of 14 days") instead of finding no tile at all. Decision 105e first hid it
+    /// until the gates passed; testers then looked for it in Edit Today and couldn't find it (decision 105h).
+    var tileAvailable: Bool { true }
 
     /// The entries of the last 90 days before `now`.
     func chartEntries(now: Date, calendar: Calendar = .current) -> [BodyAgeHistoryEntry] {

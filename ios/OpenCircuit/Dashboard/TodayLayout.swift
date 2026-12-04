@@ -118,7 +118,7 @@ struct TodayFeatureGates: Equatable {
 
 /// Which tiles have something to draw right now. The six `TodayTile`s always do; the strap's Stress and
 /// PAI tiles only while a fresh strap reading exists (the caller checks freshness, with its own clock);
-/// Body age only once its gates pass or a stored value exists (decision 105e, `BodyAgeSummary.tileAvailable`).
+/// Body age once its summary has loaded, gated or not (decision 105h, `BodyAgeSummary.tileAvailable`).
 /// Today passes its real state; the default keeps every other caller's tile list as it was.
 struct TodayTileAvailability: Equatable {
     var stress: Bool
