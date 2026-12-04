@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class CaloriesCardHostedTests: XCTestCase {
     private var containers: [ModelContainer] = []
-    private let keys = ["userProfile.age", "userProfile.weightKg", "userProfile.heightCm", "userProfile.sex"]
+    private let keys = ["userProfile.age", "userProfile.birthDate", "userProfile.weightKg", "userProfile.heightCm", "userProfile.sex"]
 
     override func setUp() {
         super.setUp()

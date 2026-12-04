@@ -79,14 +79,14 @@ final class BodyAgeHabitsAndProfileGateTests: XCTestCase {
         defer { d.removePersistentDomain(forName: name) }
         var p = BodyAgeLoader.profileFromDefaults(d)
         XCTAssertNil(p.age); XCTAssertNil(p.sex)
-        d.set(52, forKey: ProfileDefaultsStatus.ageKey)
+        d.set(52, forKey: ProfileAge.legacyAgeKey)
         p = BodyAgeLoader.profileFromDefaults(d)
         XCTAssertEqual(p.age, 52); XCTAssertNil(p.sex)
-        d.removeObject(forKey: ProfileDefaultsStatus.ageKey)
+        d.removeObject(forKey: ProfileAge.legacyAgeKey)
         d.set(BiologicalSex.female.rawValue, forKey: ProfileDefaultsStatus.sexKey)
         p = BodyAgeLoader.profileFromDefaults(d)
         XCTAssertNil(p.age); XCTAssertEqual(p.sex, .female)
-        d.set(52, forKey: ProfileDefaultsStatus.ageKey)
+        d.set(52, forKey: ProfileAge.legacyAgeKey)
         p = BodyAgeLoader.profileFromDefaults(d)
         XCTAssertEqual(p.age, 52); XCTAssertEqual(p.sex, .female)
     }

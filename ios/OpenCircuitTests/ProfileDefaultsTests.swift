@@ -36,10 +36,10 @@ final class ProfileDefaultsTests: XCTestCase {
 
     func testAgreesWithTheProfileAgeRow() {
         XCTAssertEqual(ProfileDefaultsStatus.current(defaults: defaults).age,
-                       UserProfileSettingsView.ageRowValue(age: 35, defaults: defaults) == "Not set")
+                       UserProfileSettingsView.ageRowValue(defaults: defaults) == UserProfileSettingsView.notSet)
         defaults.set(35, forKey: "userProfile.age")
         XCTAssertEqual(ProfileDefaultsStatus.current(defaults: defaults).age,
-                       UserProfileSettingsView.ageRowValue(age: 35, defaults: defaults) == "Not set")
+                       UserProfileSettingsView.ageRowValue(defaults: defaults) == UserProfileSettingsView.notSet)
     }
 
     func testFullProfileHasNoDefaults() {

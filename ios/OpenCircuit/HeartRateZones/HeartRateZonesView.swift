@@ -5,7 +5,11 @@ import OpenCircuitKit
 /// the choices are edited. Everything that classifies a heart rate reads the same stored choices
 /// (`HeartRateZoneDefaults`); this screen only edits them.
 struct HeartRateZonesSettingsView: View {
-    @AppStorage("userProfile.age") private var age = 35
+    @AppStorage(ProfileAge.birthDateKey) private var birthDateRaw = ""
+    @AppStorage(ProfileAge.legacyAgeKey) private var legacyAge = ProfileAge.placeholder
+    /// The age from the birthday (decision 105i). The two keys above are here only so the view redraws
+    /// when either changes; the age itself always comes from `ProfileAge`.
+    private var age: Int { ProfileAge.current() }
     @AppStorage(HeartRateZoneDefaults.methodKey) private var methodRaw = HeartRateZoneMethod.percentOfMax.rawValue
     @AppStorage(HeartRateZoneDefaults.manualMaxHRKey) private var manualMaxHR = 0
     @AppStorage(HeartRateZoneDefaults.customBoundsKey) private var customText = ""

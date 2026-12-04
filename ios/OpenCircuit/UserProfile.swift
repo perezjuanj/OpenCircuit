@@ -22,7 +22,11 @@ private enum BodyUnit: String, CaseIterable {
 
 @MainActor
 struct UserProfileSettingsView: View {
-    @AppStorage("userProfile.age") private var age = 35
+    @AppStorage(ProfileAge.birthDateKey) private var birthDateRaw = ""
+    @AppStorage(ProfileAge.legacyAgeKey) private var legacyAge = ProfileAge.placeholder
+    /// The age from the birthday (decision 105i). The two keys above are here only so the view redraws
+    /// when either changes; the age itself always comes from `ProfileAge`.
+    private var age: Int { ProfileAge.current() }
     @AppStorage("userProfile.weightKg") private var weightKg = 70.0
     /// When the user last edited the weight (#284), epoch seconds; 0 = never stamped. Lets a newer
     /// Apple Health body mass take over the calorie math without ever overwriting this field.
@@ -178,11 +182,24 @@ struct UserProfileSettingsView: View {
     /// authorization (the lazy-prompt design is preserved).
     @State private var notifStatus: UNAuthorizationStatus = .notDetermined
 
-    /// The Profile age row's value: "Not set" while `userProfile.age` has never been written (the
-    /// `@AppStorage` default of 35 is then a placeholder), else the stored age.
-    static func ageRowValue(age: Int, defaults: UserDefaults = .standard) -> String {
-        defaults.object(forKey: "userProfile.age") == nil ? "Not set" : "\(age)"
+    /// The Profile age row's value: the age from the birthday, else a typed age from before decision
+    /// 105i, else "Not set" (the 35 every number uses meanwhile is a placeholder, #232).
+    static func ageRowValue(defaults: UserDefaults = .standard, now: Date = Date()) -> String {
+        ProfileAge.resolved(defaults, now: now).map { String($0) } ?? notSet
     }
+
+    /// The Profile rows' "nothing stored" value.
+    static var notSet: String { String(localized: "Not set", comment: "Profile row value: nothing entered yet") }
+
+    /// The Profile birthday row's value: the stored birthday as a date, else "Not set".
+    static func birthdayRowValue(defaults: UserDefaults = .standard) -> String {
+        guard let date = ProfileAge.birthDate(defaults) else { return notSet }
+        return date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    /// The birthday picker sheet (decision 105i) and the date it is editing.
+    @State private var showBirthdayPicker = false
+    @State private var birthdayDraft = Date()
 
     /// The settings that drive only the ring (auto-record, BP write-back, the sedentary and wear
     /// reminders) are hidden while the Helio Strap is chosen; their stored values are untouched
@@ -192,11 +209,21 @@ struct UserProfileSettingsView: View {
     var body: some View {
         Form {
             Section("Profile") {
-                Stepper(value: $age, in: 13...120) {
-                    // `age` reads 35 until the stepper first writes the key; that 35 is a placeholder,
-                    // so say "Not set" (the VO₂ max estimate asks for a real age, #232). Display
-                    // only: this reads the key, it never writes it.
-                    LabeledContent("Age", value: Self.ageRowValue(age: age))
+                // Decision 105i: the birthday, not a typed age, so the age goes up on its own. The row
+                // opens a date picker; the age under it is worked out, never typed.
+                Button {
+                    birthdayDraft = ProfileAge.pickerStart()
+                    showBirthdayPicker = true
+                } label: {
+                    LabeledContent("Birthday", value: Self.birthdayRowValue())
+                }
+                .foregroundStyle(.primary)
+                .accessibilityHint(Text("Opens a date picker"))
+                LabeledContent("Age", value: Self.ageRowValue())
+                if ProfileAge.needsBirthday() {
+                    Text("Add your birthday so your age goes up on its own. Until then OpenCircuit uses the age you entered.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 // Next to the age the max HR formula uses (decision 83): the zones, and a max HR of your own.
                 NavigationLink {
@@ -663,6 +690,14 @@ struct UserProfileSettingsView: View {
 
         }
         .navigationTitle("User Profile")
+        .sheet(isPresented: $showBirthdayPicker) {
+            BirthdayPickerSheet(date: $birthdayDraft) {
+                ProfileAge.setBirthDate(birthdayDraft)
+                showBirthdayPicker = false
+            } onCancel: {
+                showBirthdayPicker = false
+            }
+        }
         .sheet(isPresented: $showHeadacheOnboarding) {
             HeadacheOnboardingView()
         }
@@ -888,5 +923,34 @@ struct UserProfileSettingsView: View {
             historicalReport = nil
             historicalCheckError = String(localized: "Couldn't read Apple Health history on this build.")
         }
+    }
+}
+
+/// Profile's birthday picker (decision 105i): a date wheel limited to ages 13 to 120, saved only on Save.
+struct BirthdayPickerSheet: View {
+    @Binding var date: Date
+    let onSave: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    DatePicker("Birthday", selection: $date, in: ProfileAge.pickerRange(), displayedComponents: .date)
+                        .datePickerStyle(.wheel)
+                        .labelsHidden()
+                        .frame(maxWidth: .infinity)
+                } footer: {
+                    Text("Your age goes up on your birthday. It sets your heart rate zones, calorie estimates and Body age.")
+                }
+            }
+            .navigationTitle("Birthday")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: onSave) }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }

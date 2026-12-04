@@ -45,7 +45,11 @@ private struct GoalsCardBody: View {
     @AppStorage(GoalDefaults.weekendSleepMin) private var weekendSleepMin = GoalDefaults.defaultWeekendSleepMin
 
     // Profile (for maxHR → exercise threshold, and the step/distance active-calorie estimate)
-    @AppStorage("userProfile.age") private var age = 35
+    @AppStorage(ProfileAge.birthDateKey) private var birthDateRaw = ""
+    @AppStorage(ProfileAge.legacyAgeKey) private var legacyAge = ProfileAge.placeholder
+    /// The age from the birthday (decision 105i). The two keys above are here only so the view redraws
+    /// when either changes; the age itself always comes from `ProfileAge`.
+    private var age: Int { ProfileAge.current() }
     // Decision 83c: a typed max HR (0 = Automatic) feeds the same calorie maths as the 220 - age formula.
     @AppStorage(HeartRateZoneDefaults.manualMaxHRKey) private var manualMaxHR = 0
     @AppStorage("userProfile.weightKg") private var weightKg = 70.0
