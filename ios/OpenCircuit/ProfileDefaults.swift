@@ -5,15 +5,15 @@ import OpenCircuitKit
 ///
 /// The views read these through `@AppStorage` with a default (age 35, 70 kg, 170 cm, male). That
 /// default is only a placeholder until the Profile screen writes the key, so "is this a default"
-/// is the Profile age row's own predicate: `defaults.object(forKey:) == nil` (`ageRowValue` in
-/// `UserProfileSettingsView`). Display-only: nothing here reads Health or writes a key.
+/// is the Profile row's own predicate: `defaults.object(forKey:) == nil`. Age counts as set once a
+/// birthday or a typed age from before decision 105i is stored (`ProfileAge.isSet`). Display-only:
+/// nothing here reads Health or writes a key.
 struct ProfileDefaultsStatus: Equatable {
     var age: Bool
     var weight: Bool
     var height: Bool
     var sex: Bool
 
-    static let ageKey = "userProfile.age"
     static let heightKey = "userProfile.heightCm"
     static let sexKey = "userProfile.sex"
 
@@ -21,7 +21,7 @@ struct ProfileDefaultsStatus: Equatable {
         // Weight also counts as set when a newer Apple Health body mass feeds the math (#284).
         let weightFromHealth = WeightResolver.resolve(defaults: defaults).source == .appleHealth
         return ProfileDefaultsStatus(
-            age: isUnset(Self.ageKey, defaults),
+            age: !ProfileAge.isSet(defaults),
             weight: isUnset(WeightResolver.Keys.manualKg, defaults) && !weightFromHealth,
             height: isUnset(Self.heightKey, defaults),
             sex: isUnset(Self.sexKey, defaults))

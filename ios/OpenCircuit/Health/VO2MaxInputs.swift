@@ -26,9 +26,10 @@ enum VO2MaxInputs {
         return points
     }
 
-    /// The age only if the user set one: the profile's 35 placeholder is not an age.
+    /// The age only if the user set one (a birthday, or a typed age from before decision 105i): the
+    /// profile's 35 placeholder is not an age.
     static func userSetAge(_ defaults: UserDefaults = .standard) -> Int? {
-        defaults.object(forKey: "userProfile.age") as? Int
+        ProfileAge.resolved(defaults)
     }
 
     /// The daily resting HR from the stored history of the 9 days before the workout, its own

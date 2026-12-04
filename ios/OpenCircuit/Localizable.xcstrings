@@ -6332,6 +6332,22 @@
         }
       }
     },
+    "Add your birthday so your age goes up on its own. Until then OpenCircuit uses the age you entered." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deinen Geburtstag ein, damit dein Alter von selbst mitzählt. Bis dahin nutzt OpenCircuit das Alter, das du eingegeben hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu cumpleaños para que tu edad se actualice sola. Hasta entonces, OpenCircuit usa la edad que ingresaste."
+          }
+        }
+      }
+    },
     "Add your own" : {
       "localizations" : {
         "de" : {
@@ -8608,6 +8624,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paseo en bici"
+          }
+        }
+      }
+    },
+    "Birthday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geburtstag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumpleaños"
           }
         }
       }
@@ -21531,6 +21563,22 @@
         }
       }
     },
+    "no value yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch kein Wert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún sin valor"
+          }
+        }
+      }
+    },
     "No VO₂ max estimate: " : {
       "localizations" : {
         "de" : {
@@ -22221,6 +22269,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin configurar"
+          }
+        }
+      }
+    },
+    "Not set" : {
+      "comment" : "Profile row value: nothing entered yet",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht festgelegt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin configurar"
           }
         }
       }
@@ -23751,6 +23816,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El historial propio de OpenCircuit vive en este teléfono y se borra si eliminas la app. Lo que ya se escribió en Salud permanece allí."
+          }
+        }
+      }
+    },
+    "Opens a date picker" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine Datumsauswahl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un selector de fecha"
           }
         }
       }
@@ -36173,6 +36254,7 @@
       }
     },
     "Typical" : {
+      "comment" : "Body age habit verdict",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39443,6 +39525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La alarma para despertar de tu %1$@ ya está configurada para las %2$@. No se cambió nada."
+          }
+        }
+      }
+    },
+    "Your age goes up on your birthday. It sets your heart rate zones, calorie estimates and Body age." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Alter steigt an deinem Geburtstag. Es bestimmt deine Herzfrequenzzonen, die Kalorienschätzung und das Körperalter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu edad sube en tu cumpleaños. Define tus zonas de frecuencia cardiaca, las estimaciones de calorías y la edad corporal."
           }
         }
       }

@@ -2540,7 +2540,8 @@ final class HealthKitWriter {
     /// `UserProfileSettingsView`/`CaloriesCardView` use — keep these defaults in sync). Feeds the
     /// BMR/TRIMP energy estimates; the ring transmits none of these inputs.
     static func storedUserProfile(_ defaults: UserDefaults = .standard) -> UserProfile {
-        let age = defaults.object(forKey: "userProfile.age") as? Int ?? 35
+        // From the birthday when one is set (decision 105i), so the age moves on by itself.
+        let age = ProfileAge.current(defaults)
         // Manual weight, or the cached Apple Health body mass when that is newer (#284).
         let weightKg = WeightResolver.resolve(defaults: defaults).kg
         let heightCm = defaults.object(forKey: "userProfile.heightCm") as? Double ?? 170
