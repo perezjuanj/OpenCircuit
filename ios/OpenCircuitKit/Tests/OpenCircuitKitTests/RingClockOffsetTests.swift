@@ -226,7 +226,10 @@ final class RingClockOffsetTests: XCTestCase {
         XCTAssertNil(RingClockOffset.nextCorrection(current: 14_400, estimate: -1800), "ahead removes")
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 899), 900,
                        "a 10-min-or-more move (a run that low has already removed it in `observe`, 109j(a))")
-        XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 599), 600, "109j(a): removal is not decided here")
+        XCTAssertNil(RingClockOffset.nextCorrection(current: 14_400, estimate: 599), "a move under 15 min reads as none (109b)")
+        XCTAssertNil(RingClockOffset.nextCorrection(current: 900, estimate: 300), "never a correction under 15 min")
+        XCTAssertNil(RingClockOffset.nextCorrection(current: 960, estimate: 360), "never a correction under 15 min")
+        XCTAssertNil(RingClockOffset.nextCorrection(current: 1200, estimate: 600), "never a correction under 15 min")
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 900, estimate: 599), 900)
         XCTAssertNil(RingClockOffset.nextCorrection(current: 900, estimate: 0), "a move to zero reads as none")
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 900, estimate: 600), 900, "10 min keeps a 15-min correction")
@@ -234,6 +237,36 @@ final class RingClockOffsetTests: XCTestCase {
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 14_400 + 599), 14_400)
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 14_400 - 599), 14_400)
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 14_400 + 600), 15_000)
+    }
+
+    /// A steady run at EXACTLY correction - 10 min is not proof (proof is strict), but it is a 10-min
+    /// move: it must never leave a correction under the 15-min engage threshold.
+    func testARunExactlyTenMinutesBelowNeverLeavesACorrectionUnderFifteenMinutes() {
+        for (engaged, run) in [(900, 300), (960, 360), (1200, 600)] {
+            var clock = RingClockOffset()
+            _ = feed(&clock, (0..<30).map { FakeClockRing.lagPage(lag: engaged, at: evening.addingTimeInterval(TimeInterval($0 * 150))) })
+            XCTAssertEqual(clock.correction, engaged)
+            let t = evening.addingTimeInterval(30 * 150)
+            _ = feed(&clock, (0..<30).map { FakeClockRing.lagPage(lag: run, at: t.addingTimeInterval(TimeInterval($0 * 150))) })
+            XCTAssertNil(clock.correction, "engaged \(engaged) s, run at \(run) s")
+        }
+    }
+
+    /// The proving sample may sit inside a run already in progress (one that moved too little to change
+    /// the correction). Proof drops that run too, so nothing re-engages until a NEW 60-min steady run.
+    func testAProofThatWouldExtendTheRunInProgressDoesNotReEngageAtOnce() {
+        var clock = RingClockOffset()
+        _ = feed(&clock, (0..<30).map { FakeClockRing.lagPage(lag: Int(fourHours), at: evening.addingTimeInterval(TimeInterval($0 * 150))) })
+        XCTAssertEqual(clock.correction, Int(fourHours))
+        let t = evening.addingTimeInterval(30 * 150)
+        // a later steady run 9m59s-8m59s below: not proof, and too small a move to change it
+        _ = feed(&clock, (0..<30).map { FakeClockRing.lagPage(lag: Int(fourHours) - 599 + ($0 % 2) * 60, at: t.addingTimeInterval(TimeInterval($0 * 150))) })
+        XCTAssertEqual(clock.correction, Int(fourHours))
+        let t2 = t.addingTimeInterval(30 * 150)
+        // 11 min below: proof, and within the run's 3-min step and 5-min band
+        let deltas = feed(&clock, (0..<3).map { FakeClockRing.lagPage(lag: Int(fourHours) - 660, at: t2.addingTimeInterval(TimeInterval($0 * 150))) })
+        XCTAssertEqual(deltas, [-Int(fourHours)], "removed once, never re-engaged inside the next three pages")
+        XCTAssertNil(clock.correction)
     }
 
     func testARingThirtyMinutesAheadIsNotCorrectedAndSaysAhead() {
@@ -481,7 +514,9 @@ final class RingClockOffsetTests: XCTestCase {
         let at = evening.addingTimeInterval(30 * 150 + 170)
         XCTAssertEqual(clock.observe(rawFrame: FakeClockRing.lagPage(lag: 170, at: at).frame, receivedAt: at, sampling: false),
                        -Int(fourHours))
-        XCTAssertEqual(clock.current?.count, 30, "the proving page was not taken as a sample")
+        // Proof drops every run held (109j round 4); with sampling off the proving page must not
+        // start a new one either.
+        XCTAssertNil(clock.current, "the proving page was not taken as a sample")
     }
 
     func testAnImplausiblePageProvesNothing() {

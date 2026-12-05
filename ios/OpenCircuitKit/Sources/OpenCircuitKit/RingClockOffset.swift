@@ -146,16 +146,17 @@ public struct RingClockOffset: Equatable, Sendable {
 
     /// 109b with 109j(a), for a VALID estimate. No valid estimate changes nothing. With none engaged,
     /// 15 min or more engages the estimate rounded to the nearest minute, anything less (or ahead)
-    /// leaves none. Once engaged it moves only for an estimate 10 min or more away. Removal is not
-    /// decided here: a run whose minimum is 10 min or more below the correction has already removed it
-    /// sample by sample in `observe` (`removeProof`), so only an upward move reaches this in practice;
-    /// a move to zero or below reads as none.
+    /// leaves none. Once engaged it moves only for an estimate 10 min or more away, and a move that
+    /// would land under 15 min (or at zero or below) reads as none, so no correction under the engage
+    /// threshold can ever be set (109b). A run more than 10 min below the correction has normally
+    /// removed it already in `observe` (`removeProof`); a run at EXACTLY 10 min below is not proof
+    /// and reaches this, which is why the floor is checked here too.
     public static func nextCorrection(current: Int?, estimate: Int?) -> Int? {
         guard let estimate else { return current }
         let rounded = Int((Double(estimate) / 60).rounded()) * 60
         guard let current else { return estimate >= engageThreshold ? rounded : nil }
         guard abs(estimate - current) >= changeThreshold else { return current }
-        return rounded > 0 ? rounded : nil
+        return rounded >= engageThreshold ? rounded : nil
     }
 
     /// Feed one frame as it ARRIVED (raw, before any correction). Only a `0x4c` page is a sample, and
@@ -168,12 +169,14 @@ public struct RingClockOffset: Equatable, Sendable {
         guard let sample = Self.sample(rawPage: rawFrame, receivedAt: receivedAt) else { return nil }
         // 109j(a): proof that the engaged correction is too large, on ANY page (a lag can only be
         // too SMALL for a clock D behind if that clock is not D behind; a backlog page lags more,
-        // never less). The steady run it was engaged from is proven wrong with it: a new steady run
-        // (109g) may re-engage at the new value.
+        // never less). Every run held so far is proven wrong with it (the steady one AND the one in
+        // progress), so the proving sample starts a fresh run and only a new 60-min steady run (109g)
+        // may re-engage.
         // An implausible sample (over 14 h either way, 109g(4)) proves nothing.
         if let engaged = correction, sample < engaged - Self.removeProof, abs(sample) <= Self.plausibleLimit {
             correction = nil
             steady = nil
+            current = nil
             if sampling { record(sample: sample, receivedAt: receivedAt) }
             return -engaged
         }
