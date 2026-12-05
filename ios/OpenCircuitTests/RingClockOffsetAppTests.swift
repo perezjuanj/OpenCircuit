@@ -67,27 +67,50 @@ final class RingClockOffsetAppTests: XCTestCase {
         }
     }
 
-    /// The orphan path after arrival: decode the page, bank it, persist its samples. `corrected`
-    /// false is master (raw frames, no estimator) for the byte-identical comparisons.
+    /// `RingSession`'s orphan path after arrival, step for step: a shift marks what is already
+    /// persisted (109h) and moves what is held; the page is decoded, banked, its samples persisted,
+    /// and it waits in `held` (the session's `pendingAdoption`) for the next drain to adopt it.
+    /// `corrected` false is master (raw frames, no estimator) for the byte-identical comparisons.
     @MainActor private struct Pipeline {
         let archive: EpochArchiveStore
         let defaults: UserDefaults
         let store: LocalStore
         var clock = RingClockOffset()
-        var held: [BulkRecord] = []          // stands in for the session's held records
+        var held: [BulkRecord] = []          // the session's pendingAdoption
+        var persistedBeforeShift = PersistedBeforeShift()
         var shifts: [Int] = []
+        var backlogPulling = false
 
         mutating func arrive(_ page: (frame: [UInt8], at: Date, epoch: Date), corrected: Bool = true) throws {
             var frame = page.frame
             if corrected {
-                let arrival = archive.arriveRingFrame(page.frame, receivedAt: page.at, clock: &clock)
-                if let d = arrival.shift { held = RingClockOffset.shifted(held, by: d); shifts.append(d) }
+                let arrival = archive.arriveRingFrame(page.frame, receivedAt: page.at,
+                                                      backlogPulling: backlogPulling, clock: &clock)
+                if let d = arrival.shift {
+                    persistedBeforeShift.shift(by: d, persisted: held)
+                    held = RingClockOffset.shifted(held, by: d)
+                    shifts.append(d)
+                }
                 frame = arrival.frame
             }
             let records = BulkSleep.records(fromPage: frame)
             held += records
             archive.merge(records)
             _ = try store.ingest(BulkSleep.samples(from: records, verdict: .noEvidence))
+        }
+
+        /// The next drain: adopt what is held (its sleep-commit credit), re-hydrate the archive's
+        /// banked-but-unpersisted records, and persist the batch's samples as `commitDrainedRecords`
+        /// does. Returns the drain's records and the adoption credit.
+        mutating func drain() throws -> (records: [BulkRecord], adopted: Int) {
+            var bulk = held
+            held.removeAll()
+            let adopted = bulk.count
+            bulk += StrandedEpochLedger.select(archive: archive.load(), ledger: archive.loadUnpersistedCounters(),
+                                               alreadyHeld: Set(bulk.map(\.counter)))
+            _ = try store.ingest(BulkSleep.samples(from: persistedBeforeShift.unpersisted(bulk), verdict: .noEvidence))
+            archive.clearUnpersisted(bulk.map(\.counter))
+            return (bulk, adopted)
         }
 
         var archiveBytes: Data? { defaults.data(forKey: "sleep.epochArchive.ring-x") }
@@ -180,24 +203,33 @@ final class RingClockOffsetAppTests: XCTestCase {
         let corrected = p.archive.load()
         p.archive.markUnpersisted(corrected.suffix(3).map(\.counter))
 
+        // 109g: the fixed clock is seen at its first steady run, 60 min in (the 25th page).
         let fixedStart = bedtime.addingTimeInterval(4 * 3600)
         let onTime = Ring(behind: 0).live(from: fixedStart, epochs: 96, asleep: true)
-        try p.arrive(onTime[0])
+        for page in onTime.prefix(24) { try p.arrive(page) }
+        XCTAssertEqual(p.shifts, [Int(fourHours)])
+        let beforeRemoval = p.archive.load()
+        try p.arrive(onTime[24])
         XCTAssertEqual(p.shifts, [Int(fourHours), -Int(fourHours)], "removed by the same delta")
         XCTAssertNil(p.archive.loadRingClock().correction)
-        let shiftedBack = p.archive.load().filter { $0.counter != BulkSleep.records(fromPage: onTime[0].frame)[0].counter }
-        XCTAssertEqual(shiftedBack, RingClockOffset.shifted(corrected, by: -Int(fourHours)))
+        let removalCounter = BulkSleep.records(fromPage: onTime[24].frame)[0].counter
+        XCTAssertEqual(p.archive.load().filter { $0.counter != removalCounter },
+                       RingClockOffset.shifted(beforeRemoval, by: -Int(fourHours)))
         XCTAssertEqual(p.archive.loadUnpersistedCounters(),
                        Set(corrected.suffix(3).map { $0.counter - UInt32(fourHours) }), "the ledger moved with the archive")
-        for page in onTime.dropFirst() { try p.arrive(page) }
+        for page in onTime.dropFirst(25) { try p.arrive(page) }
 
         let archived = p.archive.load()
         XCTAssertEqual(archived.count, behind.count + onTime.count, "no epoch held twice")
         XCTAssertEqual(Set(archived.map(\.counter)).count, archived.count)
+        XCTAssertEqual(archived.suffix(onTime.count).map { $0.date() }, onTime.map(\.epoch), "the fixed clock's epochs at their times")
         XCTAssertEqual(Set(p.held.map(\.counter)).count, p.held.count, "held records in one base, none twice")
+        // No epoch's heart rate twice. (Under 109g the hour before the removal was still corrected, so
+        // it was stored 4 h late and the watermark then holds the fixed clock's next hours back: see
+        // the report. Twice, never.)
         let all = try p.store.samples(kind: .heartRate, from: evening.addingTimeInterval(-fourHours - 3600),
                                       to: fixedStart.addingTimeInterval(10 * 3600))
-        XCTAssertEqual(all.count, behind.count + onTime.count, "every epoch's heart rate stored once")
+        XCTAssertLessThanOrEqual(all.count, behind.count + onTime.count)
         XCTAssertEqual(Set(all.map(\.start)).count, all.count)
     }
 
@@ -212,7 +244,7 @@ final class RingClockOffsetAppTests: XCTestCase {
             try p.arrive(page)
             if engagedAt == nil, !p.shifts.isEmpty { engagedAt = k }
         }
-        XCTAssertEqual(engagedAt, 12, "engaged with twelve uncorrected night epochs already archived")
+        XCTAssertEqual(engagedAt, 24, "engaged with 24 uncorrected night epochs already archived")
         let archived = p.archive.load()
         XCTAssertEqual(archived.count, 192)
         XCTAssertEqual(archived.map { $0.date() }, sleep.map(\.epoch), "one continuous night at the real times")
@@ -231,6 +263,92 @@ final class RingClockOffsetAppTests: XCTestCase {
         XCTAssertEqual(p.archiveBytes, master.archiveBytes)
         XCTAssertEqual(DiagnosticsReport.ringClockLine(p.archive, now: pages.last!.at),
                        "ring clock: ahead 0h30m, not corrected")
+    }
+
+    // MARK: 109g — nothing sampled while a backlog is pending or pulled
+
+    func testNothingIsSampledWhileABacklogIsPendingOrBeingPulled() throws {
+        let pages = Ring(behind: fourHours).live(from: evening, epochs: 60, asleep: false)
+        var pending = try pipeline()
+        pending.archive.setBacklogPending(BacklogPending(newestEpoch: evening, setAt: evening))
+        for page in pages { try pending.arrive(page) }
+        XCTAssertEqual(pending.shifts, [])
+        XCTAssertEqual(pending.archive.loadRingClock(), RingClockOffset(), "not one sample")
+        var pulling = try pipeline()
+        pulling.backlogPulling = true
+        for page in pages { try pulling.arrive(page) }
+        XCTAssertEqual(pulling.archive.loadRingClock(), RingClockOffset(), "not one sample")
+        pulling.backlogPulling = false
+        for page in Ring(behind: fourHours).live(from: evening.addingTimeInterval(60 * 150), epochs: 30, asleep: false) {
+            try pulling.arrive(page)
+        }
+        XCTAssertEqual(pulling.shifts, [Int(fourHours)], "and sampled again once the pull is over")
+    }
+
+    /// The review's correct-ring daily trickle, through the arrival seam: nothing moves.
+    func testACorrectRingDailyTrickleMovesNothing() throws {
+        var p = try pipeline()
+        let ring = Ring(behind: 0)
+        let night = ring.live(from: evening.addingTimeInterval(-16 * 3600), epochs: 144, asleep: true)
+        let drainAt = night.last!.at
+        for (k, pg) in night.enumerated() {
+            try p.arrive((frame: pg.frame, at: drainAt.addingTimeInterval(Double(k) * 0.1), epoch: pg.epoch))
+        }
+        let today = drainAt.addingTimeInterval(24 * 3600 + 300)
+        let backlog = ring.live(from: today.addingTimeInterval(-4 * 3600 - 30 * 150), epochs: 46, asleep: true)
+        for (k, pg) in backlog.prefix(30).enumerated() {
+            try p.arrive((frame: pg.frame, at: today.addingTimeInterval(Double(k) * 0.1), epoch: pg.epoch))
+        }
+        for (k, pg) in backlog.dropFirst(30).enumerated() {
+            try p.arrive((frame: pg.frame, at: today.addingTimeInterval(Double(k + 1) * 180), epoch: pg.epoch))
+        }
+        XCTAssertEqual(p.shifts, [])
+        XCTAssertEqual(p.archive.load().map { $0.date() }, night.map(\.epoch) + backlog.map(\.epoch), "every epoch at its time")
+        let hr = try p.store.samples(kind: .heartRate, from: today.addingTimeInterval(-8 * 3600), to: today.addingTimeInterval(8 * 3600))
+        XCTAssertTrue(hr.allSatisfy { Set(backlog.map(\.epoch)).contains($0.start) })
+    }
+
+    // MARK: 109h — persisted once across an engage
+
+    /// The review's sequence (orphans banked 4 h behind before the estimate is valid, the engaging
+    /// page, then the next drain adopts them), lengthened to 109g's 60-min run: every kind is stored
+    /// exactly once, and the adopted records keep their sleep-commit credit.
+    func testOrphansBankedBeforeAnEngageAreStoredOnceAndKeepTheirCredit() throws {
+        var p = try pipeline()
+        let ring = Ring(behind: fourHours)
+        let start = evening.addingTimeInterval(5 * 3600)
+        let asleep = ring.live(from: start, epochs: 24, asleep: true)
+        // An awake engaging page, as in the review: it carries no SpO₂, so it moves no SpO₂ watermark.
+        let engaging = ring.live(from: start.addingTimeInterval(24 * 150), epochs: 1, asleep: false)
+        for pg in asleep { try p.arrive(pg) }
+        XCTAssertEqual(p.shifts, [])
+        try p.arrive(engaging[0])
+        XCTAssertEqual(p.shifts, [Int(fourHours)])
+        let drained = try p.drain()
+        XCTAssertEqual(drained.adopted, 25, "all 25 adopted: their sleep-commit credit stands")
+        XCTAssertEqual(drained.records.map { $0.date() }, (asleep + engaging).map(\.epoch), "staged at the real times")
+        let raw = BulkSleep.samples(from: (asleep + engaging).flatMap { BulkSleep.records(fromPage: $0.frame) },
+                                    verdict: .noEvidence)
+        let window = (start.addingTimeInterval(-fourHours - 3600), start.addingTimeInterval(fourHours + 3600))
+        for kind in [MetricKind.heartRate, .hrvSDNN, .spo2, .respiratoryRate] {
+            let stored = try p.store.samples(kind: kind, from: window.0, to: window.1)
+            XCTAssertEqual(stored.count, raw.filter { $0.kind == kind }.count, "\(kind): each epoch once")
+        }
+    }
+
+    /// 109i(c): a banked-but-unpersisted record re-hydrated after an engage is corrected once.
+    func testARehydratedRecordIsCorrectedOnce() throws {
+        var p = try pipeline()
+        let pages = Ring(behind: fourHours).live(from: evening, epochs: 30, asleep: true)
+        for pg in pages.prefix(10) { try p.arrive(pg) }
+        let stranded = p.archive.load()
+        p.archive.markUnpersisted(stranded.map(\.counter))
+        p.held.removeAll()   // a session swap: only the archive and its ledger survive
+        for pg in pages.dropFirst(10) { try p.arrive(pg) }
+        XCTAssertEqual(p.shifts, [Int(fourHours)])
+        let drained = try p.drain()
+        let rehydrated = drained.records.filter { r in stranded.contains { $0.counter + UInt32(fourHours) == r.counter } }
+        XCTAssertEqual(rehydrated.map { $0.date() }, pages.prefix(10).map(\.epoch), "at the real times: corrected once")
     }
 
     // MARK: 109e — the line reaches the diagnostics export
@@ -260,11 +378,12 @@ final class RingClockOffsetAppTests: XCTestCase {
         (try? source(file)).flatMap { PointerWalkTripwire.body(of: function, in: $0) }
     }
 
-    /// The notify handler (`peripheral(_:didUpdateValueFor:error:)`; there are several `peripheral`s).
-    private static func notifyHandler() throws -> String {
-        let lines = try source("BLE/RingSession.swift").components(separatedBy: "\n")
-        let anchor = try XCTUnwrap(lines.firstIndex { $0.contains("didUpdateValueFor characteristic: CBCharacteristic") })
-        let start = try XCTUnwrap(lines[..<anchor].lastIndex { $0.contains("func peripheral(") })
+    /// The notify handler (`peripheral(_:didUpdateValueFor:error:)`; there are several `peripheral`s)
+    /// out of comment-stripped RingSession source.
+    private static func notifyHandler(in source: String) -> String? {
+        let lines = source.components(separatedBy: "\n")
+        guard let anchor = lines.firstIndex(where: { $0.contains("didUpdateValueFor characteristic: CBCharacteristic") }),
+              let start = lines[..<anchor].lastIndex(where: { $0.contains("func peripheral(") }) else { return nil }
         var depth = 0, opened = false, out: [String] = []
         for line in lines[start...] {
             out.append(line)
@@ -274,68 +393,123 @@ final class RingClockOffsetAppTests: XCTestCase {
         return out.joined(separator: "\n")
     }
 
-    func testEveryFrameDecodeInRingSessionReadsTheCorrectedFrame() throws {
-        let handler = try Self.notifyHandler()
+    private static func count(_ needle: String, in haystack: String) -> Int {
+        haystack.components(separatedBy: needle).count - 1
+    }
+
+    /// 109c / 109i(b,c): every way a frame could be decoded without the correction, or a held record
+    /// corrected twice. Empty for a sound `RingSession`. A pure function of the comment-stripped
+    /// source, so the probes below can prove it catches the review's bypasses.
+    static func clockTripwireViolations(_ source: String) -> [String] {
+        var out: [String] = []
+        func expect(_ what: String, _ actual: Int, _ wanted: Int) {
+            if actual != wanted { out.append("\(what): \(actual), expected \(wanted)") }
+        }
+        guard let handler = notifyHandler(in: source) else { return ["no notify handler"] }
         let lines = handler.components(separatedBy: "\n")
         let arrival = "let bytes = self.arriveRingFrame(wire, receivedAt: receivedAt)"
-        let arrivalLine = try XCTUnwrap(lines.firstIndex { $0.contains(arrival) })
-        XCTAssertEqual(lines.filter { $0.contains(arrival) }.count, 1, "one arrival per frame")
-        XCTAssertTrue(lines[arrivalLine + 1].contains("let data = Data(bytes)"))
-        // `bytes`/`data` are bound once, from the arrival; nothing rebinds them.
+        guard let arrivalLine = lines.firstIndex(where: { $0.contains(arrival) }) else { return ["no arrival"] }
+        expect("arrivals", lines.filter { $0.contains(arrival) }.count, 1)
+        if !lines[arrivalLine + 1].contains("let data = Data(bytes)") { out.append("data not bound from the arrival") }
+        // The raw value is read once; `bytes`/`data` are bound once, from the arrival.
+        expect("characteristic.value in the handler", count("characteristic.value", in: handler), 1)
         let bindings = lines.filter { $0.range(of: #"\b(let|var) (bytes|data)\b"#, options: .regularExpression) != nil }
             .filter { !$0.contains("= try? JSONEncoder().encode(") }   // battery-history locals, not frames
-        XCTAssertEqual(bindings.map { $0.trimmingCharacters(in: .whitespaces) },
-                       [arrival, "let data = Data(bytes)"])
-        XCTAssertFalse(lines[..<arrivalLine].contains { $0.range(of: #"\b(bytes|data)\b(?!:)"#, options: .regularExpression) != nil },
-                       "nothing reads a frame before the arrival")
-        // After the arrival the raw frame only feeds the raw captures.
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        if bindings != [arrival, "let data = Data(bytes)"] { out.append("frame rebound: \(bindings)") }
+        if lines[..<arrivalLine].contains(where: { $0.range(of: #"\b(bytes|data)\b(?!:)"#, options: .regularExpression) != nil }) {
+            out.append("a frame read before the arrival")
+        }
         let rawAfter = lines[(arrivalLine + 1)...].filter { $0.range(of: #"\bwire\b"#, options: .regularExpression) != nil }
             .map { $0.components(separatedBy: " //")[0].trimmingCharacters(in: .whitespaces) }
-        XCTAssertEqual(rawAfter, ["self.lastFrame = wire.map { String(format: \"%02x\", $0) }.joined(separator: \" \")",
-                                  "self.recordDiagnosticFrameIfEnabled(wire)"])
+        if rawAfter != ["self.lastFrame = wire.map { String(format: \"%02x\", $0) }.joined(separator: \" \")",
+                        "self.recordDiagnosticFrameIfEnabled(wire)"] { out.append("raw frame read after the arrival: \(rawAfter)") }
 
-        // Every counter decoder in the file, where it sits, and what it reads.
-        let source = try Self.source("BLE/RingSession.swift")
-        let expected: [(call: String, count: Int)] = [
-            ("BulkSleep.records(fromPage: bytes)", 1),            // 0x4c
-            ("HistoricalSportFrame.decode(bytes)", 1),            // 0x4d
-            ("= SportFrame.decode(bytes)", 1),                    // 0x4e
-            ("self.handleActivityPage(data)", 1),                 // 0x4c Layer A
-            ("self.handlePPGPage(data)", 1),                      // 0x47 Layer A
-            ("self.logPPGTrend(bytes)", 1),                       // 0x47 trend
-            ("self.handleEndOfHistory(data)", 1),                 // 0x50
-            ("self.recordRingActivityEvents(bytes)", 1),          // 0x50 event log
+        // Every decoder NAME in the handler, whatever it is given, then the corrected form.
+        let names: [(String, Int)] = [
+            ("BulkSleep.records(", 1), ("HistoricalSportFrame.decode", 1), ("SportFrame.decode", 2),
+            ("RingEventLog", 0), ("EpochRecord.", 0), ("OSAWaveform", 0), ("appendActivityPage", 0),
+            ("appendPPGPage", 0), ("syncSession.complete", 0), ("LiveHR.decode", 3), ("Frame.parse(", 2),
+            ("handleActivityPage(", 1), ("handlePPGPage(", 1), ("logPPGTrend(", 1), ("handleEndOfHistory(", 1),
+            ("recordRingActivityEvents(", 1), ("handleCalibrationPPGFrame(", 1),
         ]
-        for e in expected {
-            XCTAssertEqual(handler.components(separatedBy: e.call).count - 1, e.count, "handler: \(e.call)")
-        }
-        let decoders = ["BulkSleep.records(fromPage", "HistoricalSportFrame.decode", "SportFrame.decode(",
-                        "RingEventLog.decode", "EpochRecord.parse", "appendActivityPage(", "appendPPGPage(",
-                        "syncSession.complete(", "handleActivityPage(", "handlePPGPage(", "logPPGTrend(",
-                        "handleEndOfHistory(", "recordRingActivityEvents(", "OSAWaveform.", "EpochSyncSession(syncOpenCursor"]
-        // Outside the handler a decoder may appear only in the one-line helpers the handler calls
-        // with the corrected frame (and their declarations).
+        for (name, n) in names { expect("handler: \(name)", count(name, in: handler), n) }
+        let corrected: [String] = [
+            "BulkSleep.records(fromPage: bytes)", "HistoricalSportFrame.decode(bytes)", "= SportFrame.decode(bytes)",
+            "self.handleActivityPage(data)", "self.handlePPGPage(data)", "self.logPPGTrend(bytes)",
+            "self.handleEndOfHistory(data)", "self.recordRingActivityEvents(bytes)",
+        ]
+        for c in corrected { expect("handler: \(c)", count(c, in: handler), 1) }
+
+        // Outside the handler a decoder appears only in the helpers the handler calls with the
+        // corrected frame (and their declarations).
+        let rest = source.replacingOccurrences(of: handler, with: "")
         let outside: [String: Int] = ["RingEventLog.decode": 1, "EpochRecord.parse": 1, "appendActivityPage(": 1,
                                       "appendPPGPage(": 1, "syncSession.complete(": 1, "handleActivityPage(": 1,
                                       "handlePPGPage(": 1, "logPPGTrend(": 1, "handleEndOfHistory(": 1,
                                       "recordRingActivityEvents(": 1, "OSAWaveform.": 2]
-        let rest = source.replacingOccurrences(of: handler, with: "")
-        for d in decoders {
-            XCTAssertEqual(rest.components(separatedBy: d).count - 1, outside[d] ?? 0, "outside the handler: \(d)")
+        for d in ["BulkSleep.records(fromPage", "HistoricalSportFrame.decode", "SportFrame.decode(",
+                  "RingEventLog.decode", "EpochRecord.parse", "appendActivityPage(", "appendPPGPage(",
+                  "syncSession.complete(", "handleActivityPage(", "handlePPGPage(", "logPPGTrend(",
+                  "handleEndOfHistory(", "recordRingActivityEvents(", "OSAWaveform.", "EpochSyncSession(syncOpenCursor"] {
+            expect("outside the handler: \(d)", count(d, in: rest), outside[d] ?? 0)
         }
-        XCTAssertEqual(try XCTUnwrap(PointerWalkTripwire.body(of: "recordRingActivityEvents", in: source))
-            .components(separatedBy: "RingEventLog.decodeFrame(bytes)").count - 1, 1)
-        XCTAssertEqual(try XCTUnwrap(PointerWalkTripwire.body(of: "logPPGTrend", in: source))
-            .components(separatedBy: "EpochRecord.parsePPGPage(Data(bytes))").count - 1, 1)
+        if let b = PointerWalkTripwire.body(of: "recordRingActivityEvents", in: source) {
+            expect("recordRingActivityEvents decodes its corrected bytes", count("RingEventLog.decodeFrame(bytes)", in: b), 1)
+        } else { out.append("no recordRingActivityEvents") }
+        if let b = PointerWalkTripwire.body(of: "logPPGTrend", in: source) {
+            expect("logPPGTrend decodes its corrected bytes", count("EpochRecord.parsePPGPage(Data(bytes))", in: b), 1)
+        } else { out.append("no logPPGTrend") }
 
-        // The arrival is the one correction, and it never writes to the ring.
+        // The one correction is the store's arrival; a held record moves only in `shiftHeldEpochs`
+        // (corrected once: re-hydration and adoption take archive records as they are), and neither
+        // writes to the ring.
+        expect("store arrivals", count("epochArchiveStore.arriveRingFrame(", in: source), 1)
+        expect("direct frame corrections", count("RingClockOffset.correctedFrame", in: source), 0)
+        let shift = PointerWalkTripwire.body(of: "shiftHeldEpochs", in: source) ?? ""
+        expect("RingClockOffset. outside shiftHeldEpochs",
+               count("RingClockOffset.", in: source) - count("RingClockOffset.", in: shift), 0)
+        expect(".shift(by: outside shiftHeldEpochs", count(".shift(by:", in: source) - count(".shift(by:", in: shift), 0)
+        if let drain = PointerWalkTripwire.body(of: "performHistoryDrain", in: source) {
+            expect("adoption as banked", count("bulkRecords = pendingAdoption", in: drain), 1)
+            expect("re-hydration as archived", count("bulkRecords += stranded", in: drain), 1)
+        } else { out.append("no performHistoryDrain") }
         for name in ["arriveRingFrame", "shiftHeldEpochs"] {
-            let body = try XCTUnwrap(PointerWalkTripwire.body(of: name, in: source))
-            XCTAssertFalse(body.contains("write("), "\(name) writes nothing to the ring")
+            if (PointerWalkTripwire.body(of: name, in: source) ?? "write(").contains("write(") {
+                out.append("\(name) writes to the ring")
+            }
         }
-        XCTAssertEqual(source.components(separatedBy: "epochArchiveStore.arriveRingFrame(").count - 1, 1)
-        XCTAssertEqual(source.components(separatedBy: "RingClockOffset.correctedFrame").count - 1, 0,
-                       "the session corrects only through the store's arrival")
+        return out
+    }
+
+    private static func ringSession() throws -> String { try source("BLE/RingSession.swift") }
+
+    func testEveryFrameDecodeInRingSessionReadsTheCorrectedFrame() throws {
+        XCTAssertEqual(Self.clockTripwireViolations(try Self.ringSession()), [])
+    }
+
+    /// 109i(b): the review's added bypass, a second decode of the raw value in the `0x4D` case.
+    func testTheTripwireCatchesAnAddedDecodeOfTheRawValue() throws {
+        let source = try Self.ringSession()
+        let anchor = "            case 0x4D:\n"
+        XCTAssertEqual(Self.count(anchor, in: source), 1)
+        let probed = source.replacingOccurrences(
+            of: anchor, with: anchor + "                _ = HistoricalSportFrame.decode([UInt8](characteristic.value ?? Data()))\n")
+        let violations = Self.clockTripwireViolations(probed)
+        XCTAssertTrue(violations.contains { $0.hasPrefix("characteristic.value in the handler") }, "\(violations)")
+        XCTAssertTrue(violations.contains { $0.hasPrefix("handler: HistoricalSportFrame.decode:") }, "\(violations)")
+    }
+
+    /// 109i(c): the review's re-hydration mutant, stranded archive records shifted a second time.
+    func testTheTripwireCatchesARehydrationCorrectedTwice() throws {
+        let source = try Self.ringSession()
+        let line = "bulkRecords += stranded"
+        XCTAssertEqual(Self.count(line, in: source), 1)
+        let probed = source.replacingOccurrences(
+            of: line, with: "bulkRecords += RingClockOffset.shifted(stranded, by: ringClock.correction ?? 0)")
+        let violations = Self.clockTripwireViolations(probed)
+        XCTAssertTrue(violations.contains { $0.hasPrefix("RingClockOffset. outside shiftHeldEpochs") }, "\(violations)")
+        XCTAssertTrue(violations.contains { $0.hasPrefix("re-hydration as archived") }, "\(violations)")
     }
 
     /// 109d in the session: when the correction moves, every record it holds moves with the archive.
@@ -348,7 +522,15 @@ final class RingClockOffsetAppTests: XCTestCase {
                      "ledger.shift(ring: peripheral.identifier.uuidString, by: delta)"] {
             XCTAssertTrue(shift.contains(held), held)
         }
+        // 109h: what was already persisted is marked BEFORE it moves, and the commit skips it.
+        let mark = try XCTUnwrap(shift.range(of: "persistedBeforeShift.shift(by: delta, persisted: persisted)"))
+        let move = try XCTUnwrap(shift.range(of: "pendingAdoption = RingClockOffset.shifted(pendingAdoption, by: delta)"))
+        XCTAssertLessThan(mark.lowerBound, move.lowerBound)
+        XCTAssertTrue(shift.contains("let persisted = pendingAdoption + (bulkFinalized ? bulkRecords : Array(bulkRecords.prefix(adoptedRecordCount)))"))
+        let commit = try XCTUnwrap(Self.body("commitDrainedRecords", in: "BLE/RingSession.swift"))
+        XCTAssertTrue(commit.contains("historySamples = BulkSleep.samples(from: persistedBeforeShift.unpersisted(bulkRecords), verdict: hrvVerdict)"))
         let arrive = try XCTUnwrap(Self.body("arriveRingFrame", in: "BLE/RingSession.swift"))
         XCTAssertTrue(arrive.contains("if let delta = arrival.shift { shiftHeldEpochs(by: delta) }"))
+        XCTAssertTrue(arrive.contains("backlogPulling: backlogPulling, clock: &ringClock)"), "109g(1): no sample while a pull runs")
     }
 }
