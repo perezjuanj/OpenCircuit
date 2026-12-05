@@ -344,7 +344,8 @@ final class RingClockOffsetAppTests: XCTestCase {
         for held in ["bulkRecords = RingClockOffset.shifted(bulkRecords, by: delta)",
                      "pendingAdoption = RingClockOffset.shifted(pendingAdoption, by: delta)",
                      "unattributedBuffer.shift(by: delta)",
-                     "rehydratedCounters = RingClockOffset.shifted(rehydratedCounters, by: delta)"] {
+                     "rehydratedCounters = RingClockOffset.shifted(rehydratedCounters, by: delta)",
+                     "ledger.shift(ring: peripheral.identifier.uuidString, by: delta)"] {
             XCTAssertTrue(shift.contains(held), held)
         }
         let arrive = try XCTUnwrap(Self.body("arriveRingFrame", in: "BLE/RingSession.swift"))

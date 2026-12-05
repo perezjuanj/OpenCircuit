@@ -391,6 +391,23 @@ final class RingClockOffsetTests: XCTestCase {
         XCTAssertTrue(zip(stages, stages.dropFirst()).allSatisfy { $1.start >= $0.end }, "no duplicated span")
     }
 
+    /// The ring re-sends the same event window on every drain: after the correction engages and the
+    /// ledger is shifted with it, the re-sent (now corrected) frame adds nothing.
+    func testTheEventLedgerHoldsEachMarkerOnceAcrossAnEngage() {
+        let a: UInt32 = 0x0c22_0000, b: UInt32 = 0x0c22_0700
+        let frame: [UInt8] = [0x50, 0x00, 0x00,
+                              0x10, 0x0f, UInt8(a >> 24), UInt8((a >> 16) & 0xFF), UInt8((a >> 8) & 0xFF), UInt8(a & 0xFF),
+                              0x10, 0x0a, UInt8(b >> 24), UInt8((b >> 16) & 0xFF), UInt8((b >> 8) & 0xFF), UInt8(b & 0xFF)]
+        let now = Date(timeIntervalSince1970: TimeInterval(Int(b) + Command.syncEpoch + d + 3600))
+        var ledger = RingActivityEventLedger()
+        ledger.merge(RingEventLog.decodeFrame(frame)!, ring: "r", now: now)
+        ledger.shift(ring: "r", by: d)
+        ledger.merge(RingEventLog.decodeFrame(RingClockOffset.correctedFrame(frame, by: d))!, ring: "r", now: now)
+        XCTAssertEqual(ledger.events["r"]?.map(\.cursor), [a + UInt32(d), b + UInt32(d)])
+        ledger.shift(ring: "other", by: d)
+        XCTAssertEqual(ledger.events["r"]?.count, 2)
+    }
+
     // MARK: 109e — diagnostics
 
     func testTheDiagnosticsLineNamesDurationsAndCountsOnly() {
