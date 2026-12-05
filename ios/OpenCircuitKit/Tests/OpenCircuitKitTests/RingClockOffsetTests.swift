@@ -205,8 +205,14 @@ final class RingClockOffsetTests: XCTestCase {
         var clock = RingClockOffset()
         _ = feed(&clock, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
         XCTAssertEqual(clock.correction, Int(fourHours))
-        let moved = FakeClockRing(behind: fourHours - 12 * 60 - 20).livePages(from: evening.addingTimeInterval(30 * 150), epochs: 30, asleep: false)
-        XCTAssertEqual(feed(&clock, moved), [-12 * 60])
+        // Up 12 min: the change path.
+        let up = FakeClockRing(behind: fourHours + 12 * 60 - 20).livePages(from: evening.addingTimeInterval(30 * 150), epochs: 30, asleep: false)
+        XCTAssertEqual(feed(&clock, up), [12 * 60])
+        XCTAssertEqual(clock.correction, Int(fourHours) + 12 * 60)
+        // Down 24 min (12 below where it started): 109j(a) removes it on the first page that proves it
+        // too large, and the new steady run re-engages at the new value.
+        let moved = FakeClockRing(behind: fourHours - 12 * 60 - 20).livePages(from: evening.addingTimeInterval(60 * 150), epochs: 30, asleep: false)
+        XCTAssertEqual(feed(&clock, moved), [-(Int(fourHours) + 12 * 60), Int(fourHours) - 12 * 60])
         XCTAssertEqual(clock.correction, Int(fourHours) - 12 * 60)
     }
 
@@ -219,9 +225,10 @@ final class RingClockOffsetTests: XCTestCase {
         XCTAssertNil(RingClockOffset.nextCorrection(current: nil, estimate: -1800), "ahead: never")
         XCTAssertNil(RingClockOffset.nextCorrection(current: 14_400, estimate: -1800), "ahead removes")
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 899), 900,
-                       "109i(a): under 15 min no longer removes, it is a 10-min-or-more move")
-        XCTAssertNil(RingClockOffset.nextCorrection(current: 14_400, estimate: 599), "under 10 min removes")
-        XCTAssertNil(RingClockOffset.nextCorrection(current: 900, estimate: 599))
+                       "a 10-min-or-more move (a run that low has already removed it in `observe`, 109j(a))")
+        XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 599), 600, "109j(a): removal is not decided here")
+        XCTAssertEqual(RingClockOffset.nextCorrection(current: 900, estimate: 599), 900)
+        XCTAssertNil(RingClockOffset.nextCorrection(current: 900, estimate: 0), "a move to zero reads as none")
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 900, estimate: 600), 900, "10 min keeps a 15-min correction")
         XCTAssertNil(RingClockOffset.nextCorrection(current: nil, estimate: 600), "10 min never engages")
         XCTAssertEqual(RingClockOffset.nextCorrection(current: 14_400, estimate: 14_400 + 599), 14_400)
@@ -238,7 +245,7 @@ final class RingClockOffsetTests: XCTestCase {
         XCTAssertEqual(clock.diagnosticsLine(now: pages.last!.at), "ring clock: ahead 0h30m, not corrected")
     }
 
-    func testAClockFixedMidwayRemovesTheCorrectionAtTheFirstValidEstimateUnderFifteenMinutes() {
+    func testAClockFixedMidwayRemovesTheCorrectionOnTheFirstPageThatProvesItTooLarge() {
         var clock = RingClockOffset()
         _ = feed(&clock, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
         XCTAssertEqual(clock.correction, Int(fourHours))
@@ -250,9 +257,14 @@ final class RingClockOffsetTests: XCTestCase {
                 removedAt = k
             }
         }
-        XCTAssertEqual(removedAt, 24, "at the first valid estimate (the fixed clock's first steady run)")
+        XCTAssertEqual(removedAt, 0, "109j(a): on the first page, not after a 60-min run")
         XCTAssertNil(clock.correction)
         XCTAssertEqual(clock.corrected(frame: fixed[29].frame), fixed[29].frame)
+        // The removing page itself is not corrected: the caller corrects after `observe`.
+        var again = RingClockOffset()
+        _ = feed(&again, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
+        XCTAssertEqual(again.observe(rawFrame: fixed[0].frame, receivedAt: fixed[0].at), -Int(fourHours))
+        XCTAssertEqual(again.corrected(frame: fixed[0].frame), fixed[0].frame)
     }
 
     // MARK: 109g — only a steady live run counts
@@ -404,14 +416,14 @@ final class RingClockOffsetTests: XCTestCase {
         _ = feed(&clock, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
         // Two days of pages that never form a steady run (a drifting trickle), so the steady run ages out.
         let drifting = (0..<600).map { k in
-            FakeClockRing.lagPage(lag: 600 + (k % 12) * 30, at: evening.addingTimeInterval(TimeInterval(4800 + k * 300)))
+            FakeClockRing.lagPage(lag: Int(fourHours) + (k % 12) * 30, at: evening.addingTimeInterval(TimeInterval(4800 + k * 300)))
         }
         XCTAssertEqual(feed(&clock, drifting), [])
         XCTAssertNil(clock.estimate(now: drifting.last!.at))
         XCTAssertEqual(clock.correction, Int(fourHours))
     }
 
-    /// 109i(a): engaged at 15 min, then steady runs wobbling 11-16 min never remove it.
+    /// Engaged at 15 min, steady runs wobbling 11-16 min never remove it (109i(a), kept by 109j(a)).
     func testAnEstimateWobblingElevenToSixteenMinutesNeverRemovesAFifteenMinuteCorrection() {
         var clock = RingClockOffset()
         _ = feed(&clock, (0..<30).map { FakeClockRing.lagPage(lag: 15 * 60, at: evening.addingTimeInterval(TimeInterval($0 * 150))) })
@@ -425,11 +437,104 @@ final class RingClockOffsetTests: XCTestCase {
             XCTAssertEqual(clock.estimate(now: at)?.seconds, minutes * 60)
         }
         XCTAssertEqual(clock.correction, 15 * 60)
+        // 9 min is not proof against 15 (109j(a) needs a lag under 15 − 10 = 5 min)…
         _ = feed(&clock, (0..<30).map { FakeClockRing.lagPage(lag: 9 * 60, at: at.addingTimeInterval(TimeInterval($0 * 150))) })
-        XCTAssertNil(clock.correction, "a valid estimate under 10 min removes it")
+        XCTAssertEqual(clock.correction, 15 * 60)
+        // …a page at 4 min 59 s is, and removes it at once.
+        XCTAssertEqual(clock.observe(rawFrame: FakeClockRing.lagPage(lag: 299, at: at.addingTimeInterval(30 * 150)).frame,
+                                     receivedAt: at.addingTimeInterval(30 * 150)), -15 * 60)
+        XCTAssertNil(clock.correction)
+    }
+
+    // MARK: 109j(a) — removal on proof
+
+    func testOneNearNowPageRemovesAnEngagedCorrectionAndTheOldRunCannotReEngage() {
+        var clock = RingClockOffset()
+        _ = feed(&clock, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
+        let at = evening.addingTimeInterval(30 * 150 + 170)
+        let near = FakeClockRing.lagPage(lag: 170, at: at)
+        XCTAssertEqual(clock.observe(rawFrame: near.frame, receivedAt: at), -Int(fourHours))
+        XCTAssertNil(clock.steady, "the run it was engaged from is proven wrong")
+        XCTAssertNil(clock.estimate(now: at))
+        // Later pages back at 4 h start a new run: re-engaging needs its own 60 min.
+        let back = FakeClockRing(behind: fourHours - 20).livePages(from: at, epochs: 30, asleep: false)
+        var deltas: [Int] = []
+        for (k, p) in back.enumerated() {
+            if let d = clock.observe(rawFrame: p.frame, receivedAt: p.at) { deltas.append(d); XCTAssertEqual(k, 24) }
+        }
+        XCTAssertEqual(deltas, [Int(fourHours)])
+    }
+
+    func testAPageExactlyTenMinutesUnderIsNotProof() {
+        var clock = RingClockOffset()
+        _ = feed(&clock, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
+        let at = evening.addingTimeInterval(10 * 3600)
+        XCTAssertNil(clock.observe(rawFrame: FakeClockRing.lagPage(lag: Int(fourHours) - 600, at: at).frame, receivedAt: at))
+        XCTAssertEqual(clock.correction, Int(fourHours))
+        XCTAssertEqual(clock.observe(rawFrame: FakeClockRing.lagPage(lag: Int(fourHours) - 601, at: at.addingTimeInterval(150)).frame,
+                                     receivedAt: at.addingTimeInterval(150)), -Int(fourHours))
+    }
+
+    func testProofCountsEvenWhileABacklogIsPendingButNothingIsSampled() {
+        var clock = RingClockOffset()
+        _ = feed(&clock, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
+        let at = evening.addingTimeInterval(30 * 150 + 170)
+        XCTAssertEqual(clock.observe(rawFrame: FakeClockRing.lagPage(lag: 170, at: at).frame, receivedAt: at, sampling: false),
+                       -Int(fourHours))
+        XCTAssertEqual(clock.current?.count, 30, "the proving page was not taken as a sample")
+    }
+
+    func testAnImplausiblePageProvesNothing() {
+        var clock = RingClockOffset()
+        _ = feed(&clock, FakeClockRing(behind: fourHours - 20).livePages(from: evening, epochs: 30, asleep: false))
+        let at = evening.addingTimeInterval(30 * 150 + 170)
+        XCTAssertNil(clock.observe(rawFrame: FakeClockRing.lagPage(lag: -15 * 3600, at: at).frame, receivedAt: at))
+        XCTAssertEqual(clock.correction, Int(fourHours))
+    }
+
+    /// 109j(b), the documented limit: a correct ring handing over a backlog at real-time rate (the
+    /// review's shape: 2 epochs per 300-s ask, newest lagging a flat 3 h 55 min) engages; the first
+    /// near-now page removes it before that page is corrected.
+    func testARealTimeRateBacklogEngagesThenTheFirstNearNowPageRemovesIt() {
+        let ring = FakeClockRing(behind: 0)
+        var clock = RingClockOffset()
+        let now0 = evening.addingTimeInterval(30 * 3600)
+        let backlogStart = now0.addingTimeInterval(-fourHours)
+        var deltas: [Int] = []
+        for k in 0..<30 {
+            let e = backlogStart.addingTimeInterval(TimeInterval(k * 300))
+            let f = FakeClockRing.page([ring.record(at: e, asleep: true), ring.record(at: e.addingTimeInterval(150), asleep: true)])
+            if let d = clock.observe(rawFrame: f, receivedAt: now0.addingTimeInterval(TimeInterval(k * 300))) { deltas.append(d) }
+        }
+        XCTAssertEqual(deltas, [Int(fourHours) - 300], "engaged: indistinguishable on the wire, not observed")
+        let at = now0.addingTimeInterval(30 * 300)
+        let near = FakeClockRing.page([ring.record(at: at.addingTimeInterval(-320), asleep: true)])
+        XCTAssertEqual(clock.observe(rawFrame: near, receivedAt: at), -(Int(fourHours) - 300))
+        XCTAssertEqual(clock.corrected(frame: near), near, "the near-now page itself is stored at its raw time")
     }
 
     // MARK: 109h — persisted once
+
+    /// 109j(d): what a shift marks as already persisted, by behaviour.
+    func testWhatIsAlreadyPersistedWhenTheCorrectionMoves() {
+        let ring = FakeClockRing(behind: 0)
+        let r = (0..<8).map { BulkRecord(ring.record(at: evening.addingTimeInterval(Double($0 * 150)), asleep: true))! }
+        let pending = Array(r[0..<2]), adopted = Array(r[2..<4]), rest = Array(r[4..<8])
+        // Between drains: only the banked orphans.
+        XCTAssertEqual(PersistedBeforeShift.alreadyPersisted(pendingAdoption: pending, bulkRecords: [],
+                                                             bulkFinalized: false, adoptedRecordCount: 0), pending)
+        // Mid-drain: the adopted head, not the re-hydrated or wire records after it.
+        XCTAssertEqual(PersistedBeforeShift.alreadyPersisted(pendingAdoption: [], bulkRecords: adopted + rest,
+                                                             bulkFinalized: false, adoptedRecordCount: 2), adopted)
+        // Committed: the whole buffer, plus orphans banked since.
+        XCTAssertEqual(PersistedBeforeShift.alreadyPersisted(pendingAdoption: pending, bulkRecords: adopted + rest,
+                                                             bulkFinalized: true, adoptedRecordCount: 0), pending + adopted + rest)
+        // Through a shift and the commit's filter: the adopted head is skipped, the rest is persisted.
+        var ledger = PersistedBeforeShift()
+        ledger.shift(by: d, persisted: PersistedBeforeShift.alreadyPersisted(pendingAdoption: [], bulkRecords: adopted + rest,
+                                                                             bulkFinalized: false, adoptedRecordCount: 2))
+        XCTAssertEqual(ledger.unpersisted(RingClockOffset.shifted(adopted + rest, by: d)), RingClockOffset.shifted(rest, by: d))
+    }
 
     func testRecordsPersistedBeforeAShiftAreNotPersistedAgain() {
         let ring = FakeClockRing(behind: 0)

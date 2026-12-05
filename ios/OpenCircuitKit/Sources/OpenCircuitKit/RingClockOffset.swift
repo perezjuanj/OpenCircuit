@@ -8,7 +8,8 @@
 // This file is the whole correction, pure so it tests on the CLI:
 //   • 109a/109g the estimator: one sample per `0x4c` page from its RAW newest counter, counted only
 //     inside a STEADY LIVE RUN; the estimate is the minimum lag of the newest such run;
-//   • 109b/109i(a) the behind-only rule with its hysteresis;
+//   • 109b/109j(a) the behind-only rule: slow to engage (a steady run), immediate to remove (one
+//     page that proves the correction too large), with a 10-min change hysteresis;
 //   • 109c `corrected(_:by:)`, the ONE function that maps a raw ring counter to a corrected one, and
 //     `correctedFrame(_:by:)`, which applies it once at arrival to every counter-bearing frame;
 //   • 109d `shifted(_:by:)`, the same function applied to records already held;
@@ -23,6 +24,11 @@
 // read that backlog's age as a slow clock. What separates the two is the RATE: on a slow clock the
 // newest epoch advances with receipt time, so the lag stays flat; a backlog catching up makes it
 // drift (the trickle hands over 150 s of epochs per 3-min keepalive, about 30 s more lag per page).
+//
+// DOCUMENTED LIMIT (109j(b)). A correct ring handing over a backlog at real-time rate (its lag flat
+// for 60 min) with no backlog flagged looks exactly like a slow clock on the wire, and would engage.
+// Not observed; it would self-correct at the first near-now page, which proves the correction too
+// large and removes it before that page is corrected (109j(a)).
 
 import Foundation
 
@@ -45,12 +51,14 @@ public struct RingClockOffset: Equatable, Sendable {
     /// A valid estimate of more than this, either way, is ignored (109g(4)).
     public static let plausibleLimit = 14 * 3600
 
-    // MARK: 109b / 109i(a) — the rule
+    // MARK: 109b / 109j(a) — the rule
 
     /// A valid estimate of this or more engages a correction.
     public static let engageThreshold = 15 * 60
-    /// Once engaged, a valid estimate under this removes it (so it can't flap at the 15-min edge).
-    public static let removeThreshold = 10 * 60
+    /// Once engaged, ONE raw sample whose lag is more than this below the correction proves it too
+    /// large: a ring whose clock is D behind can never deliver a record whose raw time is closer to
+    /// the phone's clock than D. It is removed on that sample (109j(a)).
+    public static let removeProof = 10 * 60
     /// Once engaged, the correction changes only for a valid estimate this far from it.
     public static let changeThreshold = 10 * 60
 
@@ -136,25 +144,40 @@ public struct RingClockOffset: Equatable, Sendable {
         return Estimate(seconds: Int(steady.minimum), samples: Int(steady.count), span: steady.span)
     }
 
-    /// 109b with 109i(a). No valid estimate changes nothing. With none engaged, 15 min or more engages
-    /// the estimate rounded to the nearest minute, anything less (or ahead) leaves none. Once engaged,
-    /// an estimate under 10 min (or ahead) removes it, and otherwise it moves only for an estimate
-    /// 10 min or more away.
+    /// 109b with 109j(a), for a VALID estimate. No valid estimate changes nothing. With none engaged,
+    /// 15 min or more engages the estimate rounded to the nearest minute, anything less (or ahead)
+    /// leaves none. Once engaged it moves only for an estimate 10 min or more away. Removal is not
+    /// decided here: a run whose minimum is 10 min or more below the correction has already removed it
+    /// sample by sample in `observe` (`removeProof`), so only an upward move reaches this in practice;
+    /// a move to zero or below reads as none.
     public static func nextCorrection(current: Int?, estimate: Int?) -> Int? {
         guard let estimate else { return current }
         let rounded = Int((Double(estimate) / 60).rounded()) * 60
         guard let current else { return estimate >= engageThreshold ? rounded : nil }
-        guard estimate >= removeThreshold else { return nil }
-        return abs(estimate - current) >= changeThreshold ? rounded : current
+        guard abs(estimate - current) >= changeThreshold else { return current }
+        return rounded > 0 ? rounded : nil
     }
 
     /// Feed one frame as it ARRIVED (raw, before any correction). Only a `0x4c` page is a sample, and
     /// none is taken while `sampling` is false (a backlog is pending or being pulled, 109g(1)).
     /// Returns the delta D when the correction engaged, changed or was removed (109d shifts what is
-    /// held by D in the same step); nil when it stayed as it was.
+    /// held by D in the same step); nil when it stayed as it was. The caller corrects the frame only
+    /// AFTER this, so a page that removes the correction is itself stored at its raw time.
     @discardableResult
     public mutating func observe(rawFrame: [UInt8], receivedAt: Date, sampling: Bool = true) -> Int? {
-        guard sampling, let sample = Self.sample(rawPage: rawFrame, receivedAt: receivedAt) else { return nil }
+        guard let sample = Self.sample(rawPage: rawFrame, receivedAt: receivedAt) else { return nil }
+        // 109j(a): proof that the engaged correction is too large, on ANY page (a lag can only be
+        // too SMALL for a clock D behind if that clock is not D behind; a backlog page lags more,
+        // never less). The steady run it was engaged from is proven wrong with it: a new steady run
+        // (109g) may re-engage at the new value.
+        // An implausible sample (over 14 h either way, 109g(4)) proves nothing.
+        if let engaged = correction, sample < engaged - Self.removeProof, abs(sample) <= Self.plausibleLimit {
+            correction = nil
+            steady = nil
+            if sampling { record(sample: sample, receivedAt: receivedAt) }
+            return -engaged
+        }
+        guard sampling else { return nil }
         record(sample: sample, receivedAt: receivedAt)
         let valid = estimate(now: receivedAt).flatMap { $0.isPlausible ? $0.seconds : nil }
         let next = Self.nextCorrection(current: correction, estimate: valid)
@@ -364,6 +387,15 @@ public struct PersistedBeforeShift: Equatable, Sendable {
     public mutating func shift(by delta: Int, persisted: [BulkRecord]) {
         guard delta != 0 else { return }
         counters = RingClockOffset.shifted(counters.union(persisted.map(\.counter)), by: delta)
+    }
+
+    /// What the session holds that it has already persisted, in the base it is in now (before a shift
+    /// moves it): banked orphans still waiting for adoption, and the drain's own buffer once committed,
+    /// or before that only its adopted head (`bulkRecords` starts as the adopted orphans, then gets
+    /// re-hydrated and wire records, none of them persisted yet).
+    public static func alreadyPersisted(pendingAdoption: [BulkRecord], bulkRecords: [BulkRecord],
+                                        bulkFinalized: Bool, adoptedRecordCount: Int) -> [BulkRecord] {
+        pendingAdoption + (bulkFinalized ? bulkRecords : Array(bulkRecords.prefix(max(0, adoptedRecordCount))))
     }
 
     /// `records` without the marked ones, whose marks are spent by this call.

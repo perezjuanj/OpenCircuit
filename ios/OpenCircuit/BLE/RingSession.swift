@@ -5785,7 +5785,8 @@ extension RingSession: CBPeripheralDelegate {
     private func shiftHeldEpochs(by delta: Int) {
         // Already persisted, in the old base: banked orphans (still pending or adopted into this
         // drain) and a committed drain's records (109h).
-        let persisted = pendingAdoption + (bulkFinalized ? bulkRecords : Array(bulkRecords.prefix(adoptedRecordCount)))
+        let persisted = PersistedBeforeShift.alreadyPersisted(pendingAdoption: pendingAdoption, bulkRecords: bulkRecords,
+                                                              bulkFinalized: bulkFinalized, adoptedRecordCount: adoptedRecordCount)
         persistedBeforeShift.shift(by: delta, persisted: persisted)
         bulkRecords = RingClockOffset.shifted(bulkRecords, by: delta)
         pendingAdoption = RingClockOffset.shifted(pendingAdoption, by: delta)

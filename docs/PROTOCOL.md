@@ -1013,8 +1013,12 @@ above landed about 4 h early. Observed, cause unknown. No time-set command is de
 cannot set the ring's clock: it estimates the lag from the raw pages, counting only a steady live
 run (the lag stays flat while the newest epoch advances with receipt time, which a late backlog
 does not do), and corrects a ring 15 min or more behind once at arrival, for every counter-bearing
-frame (`RingClockOffset`, Kit). The command bytes it WRITES do not change (the sync cursor stays
-phone-now). A ring AHEAD of the phone is not corrected.
+frame (`RingClockOffset`, Kit). One page whose lag is more than 10 min under the correction proves it
+too large (a ring D behind can't deliver a record closer to now than D) and removes it before that
+page is corrected. The command bytes it WRITES do not change (the sync cursor stays phone-now). A
+ring AHEAD of the phone is not corrected. Limit: a correct ring handing over a backlog at real-time
+rate with no backlog flagged would look like a slow clock: not observed; would self-correct at the
+first near-now page.
 
 `flag` byte[6] (`00`/`03`) is the **history-channel selector** (🟢 from captures, verified on-device) — see §5.6.1.
 
