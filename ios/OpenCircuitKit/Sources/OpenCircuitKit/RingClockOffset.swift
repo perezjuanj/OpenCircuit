@@ -256,6 +256,7 @@ public struct RingClockOffset: Equatable, Sendable {
     /// `<H>h<MM>m`, rounded to the nearest minute.
     static func duration(_ seconds: Int) -> String {
         let minutes = Int((Double(seconds) / 60).rounded())
+        // i18n: machine
         return "\(minutes / 60)h" + (minutes % 60 < 10 ? "0" : "") + "\(minutes % 60)m"
     }
 
