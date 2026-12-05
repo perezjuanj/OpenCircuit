@@ -28,6 +28,8 @@ struct EpochArchiveStore {
     private let unmovedDrainsKey: String
     /// Decision 103b's pending backlog (`BacklogPending`), next to `lastDrainKey`.
     private let backlogPendingKey: String
+    /// Decision 109's ring-clock estimator and correction (`RingClockOffset`).
+    private let ringClockKey: String
 
     /// `namespace` scopes the keys to a single ring (its CoreBluetooth identifier) so two rings'
     /// epoch archives can't collide on the UInt32 epoch counter (which would corrupt overnight
@@ -45,6 +47,56 @@ struct EpochArchiveStore {
         self.archiveHeadKey = "sleep.archiveHeadAt\(suffix)"
         self.unmovedDrainsKey = "sleep.unmovedCompletedDrains\(suffix)"
         self.backlogPendingKey = "sleep.backlogPending\(suffix)"
+        self.ringClockKey = "ring.clockOffset\(suffix)"
+    }
+
+    // MARK: Ring clock offset (decision 109)
+    //
+    // A ring whose clock runs behind the phone stores everything early (observed, cause unknown).
+    // `RingClockOffset` (Kit) is the estimator, the rule and the one counter correction; this keeps
+    // its state per ring and keeps the archive in ONE time base when the correction moves.
+
+    /// This ring's estimator samples and engaged correction (none before the first page).
+    func loadRingClock() -> RingClockOffset {
+        defaults.data(forKey: ringClockKey).map(RingClockOffset.decoded) ?? RingClockOffset()
+    }
+
+    func saveRingClock(_ clock: RingClockOffset) {
+        defaults.set(clock.encoded(), forKey: ringClockKey)
+    }
+
+    /// Where every frame from the ring arrives (`RingSession`'s notify handler), RAW. A `0x4c` page
+    /// is one estimator sample (109a); when that engages, changes or removes the correction by a
+    /// delta D (109b), the archive and its unpersisted ledger are shifted by D in this same step
+    /// (109d), then the state is saved. Returns the frame with every ring counter corrected (109c)
+    /// and D, so the caller shifts what it holds in memory before it decodes anything. With no
+    /// correction engaged the frame comes back unchanged.
+    func arriveRingFrame(_ wire: [UInt8], receivedAt: Date, clock: inout RingClockOffset)
+        -> (frame: [UInt8], shift: Int?) {
+        let before = clock
+        let delta = clock.observe(rawFrame: wire, receivedAt: receivedAt)
+        if clock != before {
+            // State first: a process killed between the two writes leaves old records in the old
+            // base (as before this change), never shifted twice.
+            saveRingClock(clock)
+            if let delta { shiftHeldEpochs(by: delta) }
+        }
+        return (clock.corrected(frame: wire), delta)
+    }
+
+    /// 109d: the held raw records and the counters that key them, moved by `delta` seconds.
+    func shiftHeldEpochs(by delta: Int) {
+        guard delta != 0 else { return }
+        let archive = load()
+        if !archive.isEmpty {
+            let moved = EpochArchive.merge(existing: [], incoming: RingClockOffset.shifted(archive, by: delta))
+            defaults.set(EpochArchive.encode(moved), forKey: archiveKey)
+        }
+        let unpersisted = loadUnpersistedCounters()
+        if !unpersisted.isEmpty {
+            defaults.set(RingClockOffset.shifted(unpersisted, by: delta).map { NSNumber(value: $0) },
+                         forKey: unpersistedKey)
+        }
     }
 
     // MARK: Banked-but-unpersisted ledger (#188 follow-up)

@@ -53,6 +53,12 @@ public struct UnattributedPageBuffer: Equatable {
         return records.count >= cap
     }
 
+    /// Move every held record's counter by `delta` seconds (decision 109d: the ring-clock correction
+    /// engaged, changed or was removed, and what is held must stay in one time base).
+    public mutating func shift(by delta: Int) {
+        records = RingClockOffset.shifted(records, by: delta)
+    }
+
     /// Take everything and reset. The caller is responsible for durably banking the result — this
     /// type never drops records on its own.
     public mutating func drain() -> [BulkRecord] {

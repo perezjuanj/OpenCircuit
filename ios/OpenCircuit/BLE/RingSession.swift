@@ -835,6 +835,9 @@ final class RingSession: NSObject {
     /// Namespaced by the ring's identifier (#multi-ring) so two rings' epoch archives can't collide on
     /// the UInt32 epoch counter (which would corrupt overnight stitching).
     let epochArchiveStore: EpochArchiveStore
+    /// This ring's clock estimator and correction (decision 109), persisted by `epochArchiveStore`.
+    /// Read and moved only by `arriveRingFrame`.
+    @ObservationIgnored private var ringClock = RingClockOffset()
     /// Whether CoreBluetooth currently holds the link. Read by the WEAR reminder, which must not
     /// tell the user to "put your ring back on" while the ring is demonstrably connected — a quiet
     /// notify pipe on a live link is our problem, not a ring the user took off.
@@ -950,6 +953,7 @@ final class RingSession: NSObject {
         self.localStore = localStore
         // Scope the per-ring epoch archive to this ring's identifier (#multi-ring).
         self.epochArchiveStore = EpochArchiveStore(namespace: peripheral.identifier.uuidString)
+        self.ringClock = epochArchiveStore.loadRingClock()
         super.init()
         // Restore this ring's persisted battery history so the TTE estimate is available
         // immediately on reconnect instead of rebuilding a discharge slope from scratch (#86).
@@ -5160,13 +5164,14 @@ extension RingSession: CBPeripheralDelegate {
     nonisolated func peripheral(_ peripheral: CBPeripheral,
                                 didUpdateValueFor characteristic: CBCharacteristic,
                                 error: Error?) {
-        guard let data = characteristic.value else { return }
-        let bytes = [UInt8](data)
+        guard let value = characteristic.value else { return }
+        let wire = [UInt8](value)
+        let receivedAt = Date()
         Task { @MainActor in
             // System ID read (DIS 0x2a23) — recover the ring's MAC for the auth challenge-response
             // (#54). Not a ring data frame, so handle + return before the frame logic below.
             if characteristic.uuid == self.systemIDUUID {
-                if let mac = RingAuth.macFromSystemID(bytes) {
+                if let mac = RingAuth.macFromSystemID(wire) {
                     self.ringMAC = mac
                     let macStr = mac.map { String(format: "%02x", $0) }.joined(separator: ":")
                     ringLog.notice("ring MAC (System ID): \(macStr, privacy: .public) → auth V=0x\(String(format: "%02x", RingAuth.macTailXor(mac)), privacy: .public)")
@@ -5183,27 +5188,35 @@ extension RingSession: CBPeripheralDelegate {
                         self.write(Command.status0)
                     }
                 } else {
-                    ringLog.notice("System ID unparsed (\(bytes.count, privacy: .public)B): \(bytes.map { String(format: "%02x", $0) }.joined(separator: " "), privacy: .public)")
+                    ringLog.notice("System ID unparsed (\(wire.count, privacy: .public)B): \(wire.map { String(format: "%02x", $0) }.joined(separator: " "), privacy: .public)")
                 }
                 return
             }
             // DIS string reads (firmware/manufacturer/hardware revision) — UTF-8 strings (#79).
             if characteristic.uuid == self.firmwareRevUUID {
-                if let s = String(bytes: bytes, encoding: .utf8) {
+                if let s = String(bytes: wire, encoding: .utf8) {
                     self.firmwareInfo.version = s
                     self.cacheRingMetadata()   // version → generation; both are export metadata
                 }
                 return
             }
             if characteristic.uuid == self.manufacturerUUID {
-                if let s = String(bytes: bytes, encoding: .utf8) { self.firmwareInfo.manufacturer = s }
+                if let s = String(bytes: wire, encoding: .utf8) { self.firmwareInfo.manufacturer = s }
                 return
             }
             if characteristic.uuid == self.hardwareRevUUID {
-                if let s = String(bytes: bytes, encoding: .utf8) { self.firmwareInfo.hardwareRevision = s }
+                if let s = String(bytes: wire, encoding: .utf8) { self.firmwareInfo.hardwareRevision = s }
                 return
             }
-            self.lastFrame = data.map { String(format: "%02x", $0) }.joined(separator: " ")
+            // RING CLOCK (decision 109). Every ring frame passes here exactly once, RAW, before anything
+            // reads it: a `0x4c` page is an estimator sample, a correction that engages, changes or is
+            // removed shifts the archive (in the store) and what this session holds (below) in the
+            // same step, and every counter-bearing frame comes back with its ring counters corrected.
+            // Everything after this line reads `bytes`/`data`, never `wire`, except the raw captures.
+            // With no correction engaged `bytes == wire`, byte for byte.
+            let bytes = self.arriveRingFrame(wire, receivedAt: receivedAt)
+            let data = Data(bytes)
+            self.lastFrame = wire.map { String(format: "%02x", $0) }.joined(separator: " ")
             // Freshness anchor for staleness + last-reading timestamp (#36). Re-stamped at most once a
             // second: a history drain delivers dozens of frames a second, and every write invalidated
             // each view reading `liveReadingsStale` (the vitals cards) at that rate. Staleness is
@@ -5212,7 +5225,7 @@ extension RingSession: CBPeripheralDelegate {
             if self.lastFrameAt.map({ frameAt.timeIntervalSince($0) >= Self.frameStampResolution }) ?? true {
                 self.lastFrameAt = frameAt
             }
-            self.recordDiagnosticFrameIfEnabled(bytes)   // diagnostics capture (#111) — no-op when off
+            self.recordDiagnosticFrameIfEnabled(wire)   // diagnostics capture (#111) — no-op when off
             // Raw capture for the activity-channel probe (#93/#99-style RE) — every inbound frame,
             // any opcode, while a probe is in flight. Format matches the desktop `decode-log` text
             // dump so captures here can feed `desktop/decode_activity.py` unchanged.
@@ -5753,6 +5766,26 @@ extension RingSession: CBPeripheralDelegate {
                 self.clearStrandedSportModeIfNeeded()
             }
         }
+    }
+
+    /// Decision 109: the one place a frame from the ring is corrected (109c), after its raw `0x4c`
+    /// page has fed the estimator (109a/b). When the correction moved by D, the archive was shifted by
+    /// the store and the records this session holds are shifted here, before the frame is decoded,
+    /// so nothing held ever mixes two time bases (109d).
+    private func arriveRingFrame(_ wire: [UInt8], receivedAt: Date) -> [UInt8] {
+        let arrival = epochArchiveStore.arriveRingFrame(wire, receivedAt: receivedAt, clock: &ringClock)
+        if let delta = arrival.shift { shiftHeldEpochs(by: delta) }
+        return arrival.frame
+    }
+
+    private func shiftHeldEpochs(by delta: Int) {
+        bulkRecords = RingClockOffset.shifted(bulkRecords, by: delta)
+        pendingAdoption = RingClockOffset.shifted(pendingAdoption, by: delta)
+        unattributedBuffer.shift(by: delta)
+        rehydratedCounters = RingClockOffset.shifted(rehydratedCounters, by: delta)
+        let line = ringClock.diagnosticsLine(now: Date())
+        ringLog.notice("ring clock: correction moved by \(delta, privacy: .public) s, held epochs shifted — \(line, privacy: .public)")
+        observability.recordMetricEvent(source: "ring-clock", detail: "shift=\(delta)s \(line)")
     }
 
     private func handleActivityPage(_ data: Data) {
