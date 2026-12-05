@@ -40,7 +40,7 @@ extension ActiveDeviceChoice {
 final class OnboardingViewModel: ObservableObject {
 
     enum Step: Int, CaseIterable, Identifiable {
-        case welcome, device, setup, permissions, legal
+        case welcome, device, setup, permissions, aboutYou, legal
 
         var id: Int { rawValue }
 
@@ -54,6 +54,7 @@ final class OnboardingViewModel: ObservableObject {
             case .choose: self = .device
             case .gettingStarted: self = .setup
             case .permissions: self = .permissions
+            case .aboutYou: self = .aboutYou
             case .finish: self = .legal
             }
         }
@@ -65,6 +66,8 @@ final class OnboardingViewModel: ObservableObject {
     /// `nil` = nothing picked yet: Continue stays disabled on the device step until a panel is tapped.
     /// A fresh install starts here (51d): a default ring is not a ring in use.
     @Published private(set) var device: ActiveDeviceChoice?
+    /// The About you step's picks (decision 105j), read from Profile so a re-opened guide shows them.
+    @Published var aboutYou = ProfilePromptDraft.current()
 
     init(initialStep: Step = .welcome, flow: OnboardingFlow = OnboardingFlow(installed: .unread),
          device: ActiveDeviceChoice? = nil) {
@@ -85,7 +88,7 @@ final class OnboardingViewModel: ObservableObject {
         switch step {
         case .welcome: return String(localized: "No subscription · No OpenCircuit account")
         case .device: return OnboardingCopy.changeLater
-        case .setup, .permissions: return String(localized: "Step \(String(step.position)) of \(String(totalSteps))")
+        case .setup, .permissions, .aboutYou: return String(localized: "Step \(String(step.position)) of \(String(totalSteps))")
         case .legal: return String(localized: "Open this guide again any time in Profile ▸ About.")
         }
     }
@@ -111,7 +114,14 @@ final class OnboardingViewModel: ObservableObject {
 
     func advance() {
         guard canAdvance, let next = Step(rawValue: step.rawValue + 1) else { return }
+        if step == .aboutYou { saveAboutYou() }
         step = next
+    }
+
+    /// Stores what was picked on About you, and only that (`ProfilePromptDraft.save`). Called on
+    /// Continue and on Skip, so a pick made just before skipping isn't lost.
+    func saveAboutYou(_ defaults: UserDefaults = .standard) {
+        aboutYou.save(defaults)
     }
 
     func back() {

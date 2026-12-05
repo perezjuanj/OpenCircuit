@@ -5846,6 +5846,22 @@
         }
       }
     },
+    "About you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre ti"
+          }
+        }
+      }
+    },
     "Above %@ bpm" : {
       "localizations" : {
         "de" : {
@@ -6332,6 +6348,38 @@
         }
       }
     },
+    "Add your birthday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deinen Geburtstag ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu cumpleaños"
+          }
+        }
+      }
+    },
+    "Add your birthday and sex" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib Geburtstag und Geschlecht ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu cumpleaños y tu sexo"
+          }
+        }
+      }
+    },
     "Add your birthday so your age goes up on its own. Until then OpenCircuit uses the age you entered." : {
       "localizations" : {
         "de" : {
@@ -6360,6 +6408,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar uno propio"
+          }
+        }
+      }
+    },
+    "Add your sex" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib dein Geschlecht ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade tu sexo"
           }
         }
       }
@@ -22097,6 +22161,22 @@
         }
       }
     },
+    "Not now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no"
+          }
+        }
+      }
+    },
     "Not Now" : {
       "localizations" : {
         "de" : {
@@ -33558,6 +33638,22 @@
         }
       }
     },
+    "The published calorie, VO₂ max and Body age formulas differ by sex." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die veröffentlichten Formeln für Kalorien, VO₂max und Körperalter unterscheiden sich nach Geschlecht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fórmulas publicadas de calorías, VO₂ máx. y edad corporal varían según el sexo."
+          }
+        }
+      }
+    },
     "The ring buzz is best-effort. iPhone apps can't run at an exact time in the background, so OpenCircuit buzzes the ring at the first moment it hears from it at or after your alarm — usually within a minute or two, and not at all if the ring is charging, disconnected, or you've swiped the app closed. The backup alert is a normal iPhone notification scheduled by iOS itself, so it always arrives. Leave it on unless you have another alarm you trust." : {
       "localizations" : {
         "de" : {
@@ -34707,6 +34803,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estas señales son una estimación estadística calculada en tu dispositivo a partir de tu propio valor de referencia de 7 a 60 noches. Miden qué tan inusual fue una noche para ti, en cualquier dirección, no qué tan mala fue, así que una noche inusualmente reparadora puntúa igual que una mala. Una resaca, una salida nocturna y un día de entrenamiento intenso se ven exactamente igual para un dispositivo usable. OpenCircuit no es un dispositivo médico, esto no es un diagnóstico y no predice dolores de cabeza. Si tus dolores de cabeza son nuevos, empeoran o son intensos, consulta a un profesional de la salud calificado."
+          }
+        }
+      }
+    },
+    "They set your heart rate zones, calorie estimates and Body age." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie bestimmen deine Herzfrequenzzonen, die Kalorienschätzung und das Körperalter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definen tus zonas de frecuencia cardiaca, las estimaciones de calorías y la edad corporal."
           }
         }
       }
@@ -36362,6 +36474,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin especificar"
+          }
+        }
+      }
+    },
+    "Until then OpenCircuit uses %@, the age you entered, and it won't go up on its own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis dahin nutzt OpenCircuit %@, das Alter, das du eingegeben hast, und es steigt nicht von selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta entonces, OpenCircuit usa %@, la edad que ingresaste, y no subirá sola."
           }
         }
       }
@@ -38843,6 +38971,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes cambiarlo más tarde en Perfil ▸ Dispositivo."
+          }
+        }
+      }
+    },
+    "You can change these any time in Profile ▸ Settings ▸ User Profile." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst das jederzeit unter Profil ▸ Einstellungen ▸ Benutzerprofil ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiarlo cuando quieras en Perfil ▸ Configuración ▸ Perfil de usuario."
           }
         }
       }

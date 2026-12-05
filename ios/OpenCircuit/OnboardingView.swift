@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// First-run onboarding (#103, revised for the ring and the strap in #255, redesigned as a
-/// five-step gradient flow): welcome, your wearable, getting started, permissions, before you start.
+/// gradient flow): welcome, your wearable, getting started, permissions, about you (decision 105j),
+/// before you start.
 ///
 /// The decisions are `OnboardingFlow`'s (preselection, "In use", how the guide ends) and the copy is
 /// the device descriptor's (`DeviceCopy.swift`), so a new wearable needs no edit here. The permissions

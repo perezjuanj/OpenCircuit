@@ -191,7 +191,8 @@ final class OnboardingFlowTests: XCTestCase {
             return model.footnote
         }
         let texts = [OnboardingCopy.welcomeHeadline, DeviceCopy.welcomeLead, OnboardingCopy.permissionsLead,
-                     OnboardingCopy.permissionsNote] + OnboardingCopy.ticks + footnotes
+                     OnboardingCopy.permissionsNote, ProfilePromptCopy.why, ProfilePromptCopy.changeLater,
+                     ProfilePromptCopy.sexFooter] + OnboardingCopy.ticks + footnotes
         for text in texts {
             for banned in ["Nowhere else", "Nothing is sent", "No account needed", "keeps every reading"] {
                 XCTAssertFalse(text.contains(banned), "\(banned) in: \(text)")
@@ -243,7 +244,7 @@ final class OnboardingFlowTests: XCTestCase {
         let cases: [(String, OnboardingFlow.Page, ActiveDeviceChoice?)] = [
             ("welcome", .welcome, nil), ("choose", .choose, nil), ("choose-strap", .choose, .helioStrap),
             ("start-ring", .gettingStarted, .ringConn), ("start-strap", .gettingStarted, .helioStrap),
-            ("permissions", .permissions, nil), ("last-ring", .finish, .ringConn), ("last-strap", .finish, .helioStrap),
+            ("permissions", .permissions, nil), ("about-you", .aboutYou, nil), ("last-ring", .finish, .ringConn), ("last-strap", .finish, .helioStrap),
         ]
         for (id, page, pick) in cases {
             let start = fresh.debugStart(id)
