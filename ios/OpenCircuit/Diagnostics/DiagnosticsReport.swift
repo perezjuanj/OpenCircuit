@@ -201,13 +201,13 @@ enum DiagnosticsReport {
         return s.joined(separator: "\n")
     }
 
-    /// Section 4: the sync activity log, latest first. Shared by the ring's bundle and the strap's.
     /// Decision 109e: the ring's clock against the phone's, from this ring's persisted estimator
     /// state. Durations and counts only, never a clock time.
     static func ringClockLine(_ store: EpochArchiveStore, now: Date) -> String {
         store.loadRingClock().diagnosticsLine(now: now)
     }
 
+    /// Section 4: the sync activity log, latest first. Shared by the ring's bundle and the strap's.
     static func activityLogSection(_ observability: ObservabilityStore, format: (Date?) -> String) -> [String] {
         let allRecs = observability.records().sorted { $0.date > $1.date }
         var s = ["# Sync activity log (latest \(min(allRecs.count, 20)) of \(allRecs.count))"]

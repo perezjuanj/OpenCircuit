@@ -838,6 +838,9 @@ final class RingSession: NSObject {
     /// This ring's clock estimator and correction (decision 109), persisted by `epochArchiveStore`.
     /// Read and moved only by `arriveRingFrame`.
     @ObservationIgnored private var ringClock = RingClockOffset()
+    /// Held records whose samples were already persisted when the correction moved (109h): the next
+    /// commit stages them but does not persist them again.
+    @ObservationIgnored private var persistedBeforeShift = PersistedBeforeShift()
     /// Whether CoreBluetooth currently holds the link. Read by the WEAR reminder, which must not
     /// tell the user to "put your ring back on" while the ring is demonstrably connected — a quiet
     /// notify pipe on a live link is our problem, not a ring the user took off.
@@ -4508,7 +4511,7 @@ final class RingSession: NSObject {
             hrvVerdict = measuredVerdict
             epochArchiveStore.saveHRVPoolingVerdict(measuredVerdict)
         }
-        historySamples = BulkSleep.samples(from: bulkRecords, verdict: hrvVerdict)
+        historySamples = BulkSleep.samples(from: persistedBeforeShift.unpersisted(bulkRecords), verdict: hrvVerdict)
         // Breadcrumb. A silent verdict flip (firmware that stops zeroing sleep-vitals tails would
         // starve the reference pool → permanent `.noEvidence`) is otherwise invisible: it shows up
         // only as a quietly thinner HRV chart. `ringLog` is os_log and NEVER reaches a tester's
@@ -5773,12 +5776,17 @@ extension RingSession: CBPeripheralDelegate {
     /// the store and the records this session holds are shifted here, before the frame is decoded,
     /// so nothing held ever mixes two time bases (109d).
     private func arriveRingFrame(_ wire: [UInt8], receivedAt: Date) -> [UInt8] {
-        let arrival = epochArchiveStore.arriveRingFrame(wire, receivedAt: receivedAt, clock: &ringClock)
+        let arrival = epochArchiveStore.arriveRingFrame(wire, receivedAt: receivedAt,
+                                                        backlogPulling: backlogPulling, clock: &ringClock)
         if let delta = arrival.shift { shiftHeldEpochs(by: delta) }
         return arrival.frame
     }
 
     private func shiftHeldEpochs(by delta: Int) {
+        // Already persisted, in the old base: banked orphans (still pending or adopted into this
+        // drain) and a committed drain's records (109h).
+        let persisted = pendingAdoption + (bulkFinalized ? bulkRecords : Array(bulkRecords.prefix(adoptedRecordCount)))
+        persistedBeforeShift.shift(by: delta, persisted: persisted)
         bulkRecords = RingClockOffset.shifted(bulkRecords, by: delta)
         pendingAdoption = RingClockOffset.shifted(pendingAdoption, by: delta)
         unattributedBuffer.shift(by: delta)

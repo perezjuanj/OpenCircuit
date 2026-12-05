@@ -1010,9 +1010,12 @@ every case (max observed delta 0.5 s, median 0.2 s). No timezone-dependent offse
 export, build 112, Gen 2 FR02.023).** Every live `0x4c` orphan page carried a newest epoch about 4 h
 older than the phone's clock at receipt, constant all night, so everything decoded with the epoch
 above landed about 4 h early. Observed, cause unknown. No time-set command is decoded, so the app
-cannot set the ring's clock: it estimates the lag from the raw pages and corrects a ring 15 min or
-more behind once at arrival, for every counter-bearing frame (`RingClockOffset`, Kit). The sync
-cursor it WRITES stays phone-now. A ring AHEAD of the phone is not corrected.
+cannot set the ring's clock: it estimates the lag from the raw pages, counting only a steady live
+run (the lag stays flat while the newest epoch advances with receipt time, which a late backlog
+does not do), and corrects a ring 15 min or more behind once at arrival, for every counter-bearing
+frame (`RingClockOffset`, Kit). The command bytes it WRITES do not change (the sync cursor stays
+phone-now). A ring AHEAD of the phone is not corrected.
+
 `flag` byte[6] (`00`/`03`) is the **history-channel selector** (🟢 from captures, verified on-device) — see §5.6.1.
 
 #### 5.6.1 `byte[6]` = history-CHANNEL selector — TWO channels, `0x00` + `0x03` (#99 — 🟢 RESOLVED + verified on-device 2026-06-21)

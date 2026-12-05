@@ -66,15 +66,17 @@ struct EpochArchiveStore {
     }
 
     /// Where every frame from the ring arrives (`RingSession`'s notify handler), RAW. A `0x4c` page
-    /// is one estimator sample (109a); when that engages, changes or removes the correction by a
-    /// delta D (109b), the archive and its unpersisted ledger are shifted by D in this same step
-    /// (109d), then the state is saved. Returns the frame with every ring counter corrected (109c)
-    /// and D, so the caller shifts what it holds in memory before it decodes anything. With no
-    /// correction engaged the frame comes back unchanged.
-    func arriveRingFrame(_ wire: [UInt8], receivedAt: Date, clock: inout RingClockOffset)
+    /// is one estimator sample (109g), except while a backlog is pending or being pulled
+    /// (`backlogPulling`), whose pages lag by the backlog's age, not the clock's. When the correction
+    /// engages, changes or is removed by a delta D (109b), the archive and its unpersisted ledger are
+    /// shifted by D in this same step (109d), then the state is saved. Returns the frame with every
+    /// ring counter corrected (109c) and D, so the caller shifts what it holds in memory before it
+    /// decodes anything. With no correction engaged the frame comes back unchanged.
+    func arriveRingFrame(_ wire: [UInt8], receivedAt: Date, backlogPulling: Bool, clock: inout RingClockOffset)
         -> (frame: [UInt8], shift: Int?) {
         let before = clock
-        let delta = clock.observe(rawFrame: wire, receivedAt: receivedAt)
+        let sampling = wire.first == 0x4C && !backlogPulling && backlogPending == nil
+        let delta = clock.observe(rawFrame: wire, receivedAt: receivedAt, sampling: sampling)
         if clock != before {
             // State first: a process killed between the two writes leaves old records in the old
             // base (as before this change), never shifted twice.
