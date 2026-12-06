@@ -48,9 +48,9 @@ final class RingStreamWatchdogAppTests: XCTestCase {
 
         let activity = ActivityLogExport.machineLines(periodLabel: "24h", records: [], metricRecords: records,
                                                       now: at("10-14 22:00"), timeZone: utc)
-        XCTAssertTrue(activity.contains("[2026-10-14 20:05] stream-watchdog: probe-answered"), activity)
-        XCTAssertTrue(activity.contains("[2026-10-14 20:30] stream-watchdog: still-silent"), activity)
-        XCTAssertTrue(activity.contains("[2026-10-14 20:45] stream-watchdog: suppressed-activity"), activity)
+        XCTAssertTrue(activity.contains("[2026-10-14 20:05] stream-watchdog: probe-answered"), "\(activity)")
+        XCTAssertTrue(activity.contains("[2026-10-14 20:30] stream-watchdog: still-silent"), "\(activity)")
+        XCTAssertTrue(activity.contains("[2026-10-14 20:45] stream-watchdog: suppressed-activity"), "\(activity)")
 
         let fmt = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: utc)
         let diagnostics = DiagnosticsReport.historyDrainSection(records) { $0.map(fmt.string(from:)) ?? "—" }
@@ -75,7 +75,8 @@ final class RingStreamWatchdogAppTests: XCTestCase {
         XCTAssertLessThan(flag.lowerBound, write.lowerBound)
         let whole = Self.source("BLE/RingSession.swift")
         XCTAssertEqual(whole.components(separatedBy: "streamProbeSent = true").count - 1, 1, "set in one place only")
-        XCTAssertFalse(whole.contains("streamProbeSent = false"), "never reset inside a connection")
+        XCTAssertEqual(whole.components(separatedBy: "streamProbeSent = false").count - 1, 1,
+                       "only the declaration: never reset inside a connection")
     }
 
     func testNotStreamingIsOnlySetAfterTheProbeVerdictOrASubscribeFailure() throws {
