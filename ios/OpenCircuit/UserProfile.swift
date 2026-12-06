@@ -47,6 +47,7 @@ struct UserProfileSettingsView: View {
     /// above for the same reason (a live `weightKg`-converting Binding reset the field on
     /// every keystroke, so only the first digit of e.g. "250" would ever stick).
     @State private var weightLbInput = 0
+    @State private var weightKgInput = 70.0
 
     /// Presents the onboarding/welcome flow again from About ▸ "How it works" (#103).
     @State private var showOnboarding = false
@@ -234,10 +235,13 @@ struct UserProfileSettingsView: View {
                 LabeledContent("Weight") {
                     HStack(spacing: 4) {
                         if bodyUnit == .metric {
-                            // Metric path (#151): bind straight to the canonical kg store, no conversion.
-                            TextField("kg", value: $weightKg, format: .number.precision(.fractionLength(1)))
+                            TextField("kg", value: $weightKgInput, format: .number.precision(.fractionLength(1)))
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
+                                .onAppear { weightKgInput = weightKg }
+                                .onChange(of: weightKgInput) { _, kg in
+                                    if kg != weightKg { weightKg = kg }
+                                }
                             Text("kg").foregroundStyle(.secondary)
                         } else {
                             TextField("lb", value: $weightLbInput, format: .number)
@@ -824,7 +828,7 @@ struct UserProfileSettingsView: View {
     // MARK: Imperial display over metric storage
     // Storage stays kg/cm (OpenCircuitKit's BMR math expects metric); these bindings present
     // and edit it in lb / ft+in, converting on the way through. The imperial path is used only
-    // when `bodyUnit == .imperial` (#151); the metric path binds the kg/cm stores directly.
+    // when `bodyUnit == .imperial` (#151).
 
     /// Resolved body-measurement entry unit (#151), defaulting to metric if the stored raw is unknown.
     private var bodyUnit: BodyUnit { BodyUnit(rawValue: bodyUnitRaw) ?? .metric }
