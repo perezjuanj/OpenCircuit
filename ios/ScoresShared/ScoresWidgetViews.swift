@@ -47,8 +47,8 @@ struct ScoresWidgetDisplay: Equatable {
     static let notUpdatedToday = String(localized: "Open to update")
     static let neverWritten = String(localized: "Open the app")
 
-    /// A stale snapshot is drawn dimmed, on every size; the home-screen footer and the rectangular
-    /// lock-screen widget also show `asOf`, so stale is never marked by opacity alone there.
+    /// A stale snapshot is drawn dimmed on every size. The home-screen widgets and the rectangular
+    /// lock-screen widget also show `asOf`.
     var isDimmed: Bool { freshness == .stale }
 
     func dial(_ kind: ScoresWidgetDial.Kind) -> ScoresWidgetDial {
@@ -78,10 +78,8 @@ struct ScoresWidgetDisplay: Equatable {
                                    freshness: freshness, asOf: asOf)
     }
 
-    /// The dial's label. Its own keys, not the Today card's (`TodayScoresWords`): the small widget's
-    /// column can be narrower than one of these words in German or Spanish, so a language may abbreviate
-    /// here ("BELAST.", "RECUP.") and keep the full word on the card (#414 review S2). English reads as
-    /// the card does. `WidgetLabelFitTests` holds every language's label to the width that fits.
+    /// Widget-specific labels let translations use short forms ("BELAST.", "RECUP.") and keep the
+    /// full words on the Today card. `WidgetLabelFitTests` checks the localized label widths.
     static func label(_ kind: ScoresWidgetDial.Kind) -> String {
         switch kind {
         case .sleep:    return String(localized: "widgetDial.sleep", defaultValue: "SLEEP", comment: "Widget dial label; short, the small widget's column is narrow")
@@ -187,17 +185,14 @@ struct ScoresWidgetRing: View {
 private struct ScoresWidgetColumn: View {
     let dial: ScoresWidgetDial
     let ringSize: CGFloat
-    let lineWidth: CGFloat
 
     var body: some View {
-        VStack(spacing: 3) {
-            ScoresWidgetRing(dial: dial, lineWidth: lineWidth)
+        VStack(spacing: 4) {
+            ScoresWidgetRing(dial: dial, lineWidth: 6)
                 .frame(width: ringSize, height: ringSize)
             Text(dial.label)
-                .font(.system(size: 9, weight: .semibold)).tracking(0.4)
+                .font(.system(size: 11, weight: .semibold)).tracking(0.4)
                 .foregroundStyle(.secondary)
-                // A longer language's label ("BELASTUNG") tightens before it would truncate;
-                // English fits at full size, so it is unchanged (#397 step 2).
                 .lineLimit(1).minimumScaleFactor(0.7).allowsTightening(true)
             Text(dial.status)
                 .font(.system(size: 10))
@@ -208,70 +203,91 @@ private struct ScoresWidgetColumn: View {
                 // Time asleep and the like: redactable while locked, as the value is.
                 .privacySensitive()
         }
-        .frame(maxWidth: .infinity, alignment: .top)
+        .frame(minWidth: 0, maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(dial.spoken)
     }
 }
 
-/// The disclaimer line every home-screen size carries, with the stale time in front of it.
-private struct ScoresWidgetFooter: View {
-    let display: ScoresWidgetDisplay
+/// The timestamp is already part of each dial's spoken label.
+private struct ScoresWidgetStaleTime: View {
+    let asOf: String
 
     var body: some View {
-        let text = Text(TodayScoresWords.footer)
-        Group {
-            if let asOf = display.asOf {
-                Text(asOf).fontWeight(.semibold) + Text(" · ") + text
-            } else {
-                text
-            }
-        }
-        .font(.system(size: 9))
-        .foregroundStyle(.secondary)
-        .multilineTextAlignment(.center)
-        .lineLimit(2).minimumScaleFactor(0.8)
-        .frame(maxWidth: .infinity)
+        Text(asOf)
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .accessibilityHidden(true)
     }
 }
 
-/// Home screen, small: three dials and the disclaimer. A small widget has one tap target (the system
+/// Home screen, small: three dials. A small widget has one tap target (the system
 /// allows no per-dial links at this size), so the whole widget opens Today.
 struct ScoresWidgetSmallView: View {
     let display: ScoresWidgetDisplay
 
     var body: some View {
-        VStack(spacing: 6) {
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(display.dials) {
-                    ScoresWidgetColumn(dial: $0, ringSize: 42, lineWidth: 4.5)
+        GeometryReader { geometry in
+            let spacing: CGFloat = 4
+            let rowSpacing = spacing * 2
+            let timestampHeight: CGFloat = display.asOf == nil ? 0 : 16
+            let ringSize = min(40, max(0, (geometry.size.height - rowSpacing - timestampHeight) / 3))
+
+            VStack(spacing: spacing) {
+                ForEach(display.dials) { dial in
+                    HStack(spacing: 8) {
+                        ScoresWidgetRing(dial: dial, lineWidth: 3.5)
+                            .frame(width: ringSize, height: ringSize)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(dial.label)
+                                .font(.system(size: 10, weight: .semibold)).tracking(0.4)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                            Text(dial.status)
+                                .font(.system(size: 10))
+                                .lineLimit(2).minimumScaleFactor(0.75)
+                                .privacySensitive()
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(dial.spoken)
+                }
+                if let asOf = display.asOf {
+                    ScoresWidgetStaleTime(asOf: asOf)
                 }
             }
-            Spacer(minLength: 0)
-            ScoresWidgetFooter(display: display)
+            .frame(maxWidth: 132)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .widgetURL(ScoresQuickLink.url(.today))
     }
 }
 
-/// Home screen, medium: each dial opens its own screen, and the disclaimer opens the sources.
+/// Home screen, medium: each dial opens its own screen.
 struct ScoresWidgetMediumView: View {
     let display: ScoresWidgetDisplay
 
     var body: some View {
-        VStack(spacing: 6) {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(display.dials) { dial in
-                    Link(destination: ScoresQuickLink.url(dial.route)) {
-                        ScoresWidgetColumn(dial: dial, ringSize: 64, lineWidth: 6)
+        GeometryReader { geometry in
+            // Use the same ring size in every column, even when one status takes two lines.
+            let textHeight: CGFloat = display.asOf == nil ? 45 : 63
+            let ringSize = min(76, max(0, geometry.size.height - textHeight))
+
+            VStack(spacing: 8) {
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(display.dials) { dial in
+                        Link(destination: ScoresQuickLink.url(dial.route)) {
+                            ScoresWidgetColumn(dial: dial, ringSize: ringSize)
+                        }
                     }
                 }
+                if let asOf = display.asOf {
+                    ScoresWidgetStaleTime(asOf: asOf)
+                }
             }
-            Spacer(minLength: 0)
-            Link(destination: ScoresQuickLink.url(.sources)) {
-                ScoresWidgetFooter(display: display)
-            }
-            .accessibilityHint("Opens how these numbers are worked out")
+            .frame(maxHeight: .infinity)
         }
         // A Link draws its label in the accent colour; the dials keep the card's own colours instead
         // (blue labels and dashes were hard to read on the dark widget background).
