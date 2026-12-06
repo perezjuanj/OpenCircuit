@@ -49,6 +49,7 @@ enum DiagnosticsReport {
         // ring's worth of data.
         let archive = session.archivedEpochs
         s.append(EpochArchiveDiagnostics.report(archive, timeZone: timeZone))
+        s.append(ringClockLine(session.epochArchiveStore, now: now))
         s.append("")
 
         // 2) Nightly sleep summaries (the symptom) + the EDGE PROVENANCE behind each one.
@@ -200,6 +201,12 @@ enum DiagnosticsReport {
         }
 
         return s.joined(separator: "\n")
+    }
+
+    /// Decision 109e: the ring's clock against the phone's, from this ring's persisted estimator
+    /// state. Durations and counts only, never a clock time.
+    static func ringClockLine(_ store: EpochArchiveStore, now: Date) -> String {
+        store.loadRingClock().diagnosticsLine(now: now)
     }
 
     /// Section 4: the sync activity log, latest first. Shared by the ring's bundle and the strap's.

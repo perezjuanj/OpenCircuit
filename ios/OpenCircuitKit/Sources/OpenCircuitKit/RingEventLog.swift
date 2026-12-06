@@ -188,6 +188,16 @@ public struct RingActivityEventLedger: Codable, Equatable, Sendable {
         for (other, o) in overflow where other != ring && o.seenAt < lo { overflow[other] = nil }
     }
 
+    /// Decision 109d: `ring`'s markers moved by `delta` seconds when its clock correction moved. The
+    /// ring re-sends the same event window on every drain, so without this the next frame (corrected
+    /// by the new amount) would add every marker a second time.
+    public mutating func shift(ring: String, by delta: Int) {
+        guard delta != 0, let held = events[ring] else { return }
+        events[ring] = Array(Set(held.map {
+            RingEvent(type: $0.type, value: $0.value, cursor: RingClockOffset.corrected($0.cursor, by: delta))
+        })).sorted { $0.cursor < $1.cursor }
+    }
+
     /// Every ring's activity sessions currently on record, each ring paired on its own.
     public func sessions(now: Date) -> [(Date, Date)] {
         events.keys.sorted().flatMap { RingEventLog.activitySessions(events[$0] ?? [], now: now) }
