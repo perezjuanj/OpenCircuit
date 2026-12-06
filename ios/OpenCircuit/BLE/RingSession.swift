@@ -5080,7 +5080,8 @@ final class RingSession: NSObject {
     /// Feed `RecorderStall` one drain's worth of evidence. READ-ONLY with respect to the ring:
     /// this runs after the trace is sealed and touches no ack, no cursor and no resume pointer.
     ///
-    /// Only channels that carry epochs can count as evidence. A drain that delivered newer epochs
+    /// Only channels that carry epochs can count as evidence (counting sport drains would
+    /// manufacture a stall on every healthy workout sync). A drain that delivered newer epochs
     /// resets the counter even if the link dropped before the end signal.
     private func noteDrainForStallEvidence(_ trace: HistoryChannelTrace) {
         guard trace.label == HistoryDrainPlan.sleepStep.label
