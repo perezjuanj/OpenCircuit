@@ -71,6 +71,40 @@ final class RingActivityDrainAppTests: XCTestCase {
         XCTAssertFalse(retry[..<guardRetry.lowerBound].contains("await"), "no suspension, so no write, before the verdict")
     }
 
+    /// 110h(a): the retry's bare ask goes out only when the channel this drain really opened last was
+    /// all-day. In the background `[all-day, sleep]` order that ask would follow the SLEEP open, i.e. be a
+    /// sleep-pointer ask outside decision 103's rules. The channel is recorded where `drainChannel` sends
+    /// the open, reset per drain, and the ask is unreachable except through the Kit's rule.
+    func testTheRetryNeverAsksAfterASleepOpen() throws {
+        let retry = try Self.body("retryAllDayForActivitySession")
+        XCTAssertTrue(retry.contains("let asks = RingActivityDrain.retryAsks(afterLastOpened: drainLastOpenedChannel)"))
+        let asks = retry.components(separatedBy: "\n").filter { $0.contains("backlogAsk(") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        XCTAssertEqual(asks, ["if asks { _ = await backlogAsk(inDrain: true) }"], "every ask is behind the rule")
+        let rule = try XCTUnwrap(retry.range(of: "let asks = RingActivityDrain.retryAsks("))
+        let ask = try XCTUnwrap(retry.range(of: "if asks {"))
+        let open = try XCTUnwrap(retry.range(of: "await drainChannel("))
+        XCTAssertLessThan(rule.lowerBound, ask.lowerBound)
+        XCTAssertLessThan(ask.lowerBound, open.lowerBound, "read before the retry's own open overwrites it")
+
+        let channel = try Self.body("drainChannel")
+        let set = try XCTUnwrap(channel.range(of: "drainLastOpenedChannel = channel"))
+        let writes = try XCTUnwrap(channel.range(of: "for cmd in [Command.status0, open, Command.fetch] {"))
+        XCTAssertLessThan(set.lowerBound, writes.lowerBound, "recorded before the open goes on the wire")
+
+        let drain = try Self.body("performHistoryDrain")
+        let reset = try XCTUnwrap(drain.range(of: "drainLastOpenedChannel = nil"))
+        let plan = try XCTUnwrap(drain.range(of: "for step in plan where mayOpen {"))
+        XCTAssertLessThan(reset.lowerBound, plan.lowerBound, "a drain never reads the previous drain's channel")
+
+        let source = try Self.source()
+        XCTAssertEqual(source.components(separatedBy: "drainLastOpenedChannel = ").count - 1, 2,
+                       "set only where the open is sent, and reset per drain")
+        XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: Command.syncChannelSleep))
+        XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: Command.syncChannelSport))
+        XCTAssertTrue(RingActivityDrain.retryAsks(afterLastOpened: Command.syncChannelAllDay))
+    }
+
     /// The decision's inputs are the ones 110b names, and the floor is the keepalive's own hold (the
     /// retry's bare ask is the keepalive's `07 00 00`, as decision 103c's asks are).
     func testTheRetryAsksTheKitDecisionWithTheNamedInputs() throws {
@@ -79,12 +113,13 @@ final class RingActivityDrainAppTests: XCTestCase {
                       "allDayOutcome: outcome",
                       "let outcome = RingActivityDrain.allDayOutcome(drainTraces)",
                       "descriptorMode: lastDescriptorMode",
-                      "spentKey: retries.spentKey(ring: ring)",
+                      "correction: ringClock.correction,",
+                      "isSpent: { retries.isSpent(ring: ring, key: $0, now: now) },",
                       "backgroundSecondsRemaining: inBackground ? UIApplication.shared.backgroundTimeRemaining : nil",
                       "newestEpoch: { [self] in RingActivityDrain.newestEpoch(epochArchiveStore.load() + bulkRecords) }",
                       "pointerQuiet: { [self] in holdsAutomaticPointerWalk(.keepalive) })",
                       "retries.noteDrain(ring: ring, allDayOutcome: outcome)",
-                      "retries.noteRetry(ring: ring, key: key, delivered: bulkRecords.count > recordsBefore)"] {
+                      "retries.noteRetry(ring: ring, key: key, delivered: bulkRecords.count > recordsBefore, now: Date())"] {
             XCTAssertTrue(retry.contains(input), "missing: \(input)")
         }
     }

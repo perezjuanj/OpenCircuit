@@ -1005,7 +1005,8 @@ the bare `07 00 00` before the open and the single-channel pass. The other diffe
 foreground, a possible live-HR mode, and the time into the session (about 4 h in, near the 4-h
 `openSessionCap`). Which one made the ring answer is 🔴 unknown. The app now retries ONCE with the
 workout's pre-drain steps and commands the automatic paths already send (one bare `07 00 00`, then the
-all-day channel alone, `RingActivityDrain`), and only daytime, outside `pointerQuiet`, with a stale
+all-day channel alone, `RingActivityDrain`; the bare ask only when the drain's last open was all-day, so
+never as a sleep-pointer ask after the background order's sleep open, decision 110h), and only daytime, outside `pointerQuiet`, with a stale
 archive, while a session is open or the descriptor reads busy (not idle, not on charger `0x04`, not
 settling `0x01`; decision 110g). A btsnoop with a session open would settle it: (1) an automatic-style open, (2) a bare `07`
 then the open, (3) a workout start.

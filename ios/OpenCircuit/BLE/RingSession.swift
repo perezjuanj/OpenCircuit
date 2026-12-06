@@ -435,6 +435,9 @@ final class RingSession: NSObject {
     private var pendingDrainTrigger: String?
     /// Decision 110c: the foreground boundary read's loop (`startActivityBoundaryReads`).
     @ObservationIgnored private var activityBoundaryTask: Task<Void, Never>?
+    /// Decision 110h(a): the channel this drain last sent an open for, set where `drainChannel` writes
+    /// it (not re-derived from the plan). The activity retry asks only after an all-day open.
+    @ObservationIgnored private var drainLastOpenedChannel: UInt8?
     /// Background-task assertion held across a backgrounded drain (#119): 0x4c pages renew the
     /// BLE wake on their own, but the channel opens, the 3 s quiet tail, and finalize + Health
     /// flush have no BLE traffic — without this, iOS can suspend us mid-commit.
@@ -3944,6 +3947,7 @@ final class RingSession: NSObject {
         bulkFinalized = false                    // fresh capture — uncommitted until finalizeSync
         historySamples.removeAll()
         drainTraces.removeAll()
+        drainLastOpenedChannel = nil
         nightRecordsOnOtherChannels = 0
         activeDrainTrace = nil
         // Do NOT wipe the staged sleep here. A periodic drain often returns EMPTY (nothing un-synced),
@@ -4037,9 +4041,12 @@ final class RingSession: NSObject {
     /// back `ack=true outcome=empty` while the ring has its own activity session open (or its descriptor
     /// reads non-idle) and the archive is stale. Whether to retry is `RingActivityDrain.decide`, tested
     /// row by row in the Kit; this only gathers its inputs and replays the workout prime's pre-drain
-    /// steps (110a): one bare ask, then the all-day channel alone with no continuation. It runs inside
-    /// this drain, so its pages commit with the rest in `finalizeSync`. Never the sleep channel or its
-    /// pointer, never `06 03`, and nothing an automatic path does not already send.
+    /// steps (110a): one bare ask, then the all-day channel alone with no continuation. The ask goes out
+    /// ONLY when the last channel this drain opened was all-day (110h(a), `RingActivityDrain.retryAsks`):
+    /// after a sleep open it would be a sleep-pointer ask outside decision 103's rules, so the background
+    /// `[all-day, sleep]` order gets the all-day reopen alone. It runs inside this drain, so its pages
+    /// commit with the rest in `finalizeSync`. It never opens the sleep channel, never asks after a sleep
+    /// open, never sends `06 03`, and sends nothing an automatic path does not already send.
     private func retryAllDayForActivitySession(request: HistoryDrainCadence.Request?, allDayOnly: Bool) async {
         let ring = peripheral.identifier.uuidString
         let now = Date()
@@ -4056,7 +4063,8 @@ final class RingSession: NSObject {
             allDayOutcome: outcome,
             openStart: openStart,
             descriptorMode: lastDescriptorMode,
-            spentKey: retries.spentKey(ring: ring),
+            correction: ringClock.correction,
+            isSpent: { retries.isSpent(ring: ring, key: $0, now: now) },
             backgroundSecondsRemaining: inBackground ? UIApplication.shared.backgroundTimeRemaining : nil,
             now: now,
             newestEpoch: { [self] in RingActivityDrain.newestEpoch(epochArchiveStore.load() + bulkRecords) },
@@ -4065,18 +4073,19 @@ final class RingSession: NSObject {
             if retries != stored { retries.save() }
             return
         }
-        ringLog.notice("sync: all-day empty while the ring's activity session is open — one all-day retry (\(key, privacy: .public))")
+        let asks = RingActivityDrain.retryAsks(afterLastOpened: drainLastOpenedChannel)
+        ringLog.notice("sync: all-day empty while the ring's activity session is open — one all-day retry (\(key.id, privacy: .public), ask=\(asks))")
         let recordsBefore = bulkRecords.count
         let trigger = historySyncTrigger
         historySyncTrigger = RingActivityDrain.retryTrigger
-        _ = await backlogAsk(inDrain: true)
+        if asks { _ = await backlogAsk(inDrain: true) }
         let steps = HistoryDrainPlan.steps(inBackground: inBackground, allDayOnly: true, sportEnabled: false,
                                            now: now, nightWindowEnd: nil)
         for step in steps where !Task.isCancelled {
             await drainChannel(channel: step.channel, label: step.label, allowContinuation: false)
         }
         historySyncTrigger = trigger
-        retries.noteRetry(ring: ring, key: key, delivered: bulkRecords.count > recordsBefore)
+        retries.noteRetry(ring: ring, key: key, delivered: bulkRecords.count > recordsBefore, now: Date())
         retries.save()
     }
 
@@ -4347,6 +4356,7 @@ final class RingSession: NSObject {
         // received — burning a bounded background window and reporting `noAck`, which reads as "the
         // ring refused" (see `HistoryChannelOutcome.linkDown`).
         var openDelivered = true
+        drainLastOpenedChannel = channel
         for cmd in [Command.status0, open, Command.fetch] {   // 81 00 challenge → reactive SM3 auth (#54)
             if !write(cmd) { openDelivered = false }
             try? await Task.sleep(for: .milliseconds(300))

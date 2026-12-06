@@ -12,7 +12,8 @@
 // `07 00 00` fetches (the reach-idle descriptor probe) and then opens the all-day channel ALONE. The
 // automatic path opens straight away and opens both channels. Which difference (or the foreground)
 // made the ring answer is 🟡 unknown; the retry below replays the workout path's pre-drain steps with
-// commands the automatic paths already send, and nothing else.
+// commands the automatic paths already send, and nothing else. Its bare `07 00 00` goes out only when
+// the last channel the drain opened was all-day (110h(a)): never as a sleep-pointer ask.
 //
 // THE RULE (110b). After an AUTOMATIC drain whose all-day channel ended `ack=true outcome=empty`, while
 // this ring has an activity session open (or its last descriptor's work-mode byte is busy: not idle,
@@ -118,13 +119,41 @@ public enum RingActivityDrain {
         outcome == .complete || outcome == .partial
     }
 
-    /// What the once-per-marker limit is keyed on: the open session's start marker, or, with no
-    /// ledger session, the non-idle descriptor itself (no marker to key on, so it stays spent until a
-    /// drain delivers or a start marker appears). nil = no reason to retry.
-    public static func retryKey(openStart: RingEvent?, descriptorMode: UInt8?) -> String? {
-        if let openStart { return "start:\(openStart.cursor)" }
-        if let mode = descriptorMode, isBusyMode(mode) { return "mode" }
+    /// What the once-per-marker limit is keyed on (110b, 110h(b)).
+    public struct RetryKey: Equatable, Sendable {
+        /// `start:<RAW cursor>` for a ledger session, or `mode` for a busy descriptor with none.
+        public let id: String
+        /// The session's start in the corrected time base; nil for `mode`.
+        public let sessionStart: Date?
+
+        public init(id: String, sessionStart: Date?) {
+            self.id = id
+            self.sessionStart = sessionStart
+        }
+    }
+
+    public static let modeKeyID = "mode"
+
+    /// The open session's start marker, keyed on its RAW (uncorrected) cursor so a decision-109
+    /// correction move (`RingActivityEventLedger.shift`) cannot make the same physical marker look new
+    /// (110h(b)); or, with no ledger session, the busy descriptor itself. nil = no reason to retry.
+    /// `correction` is the one the ledger's cursors are currently in (corrected = raw + correction).
+    public static func retryKey(openStart: RingEvent?, descriptorMode: UInt8?, correction: Int?) -> RetryKey? {
+        if let openStart {
+            let raw = RingClockOffset.corrected(openStart.cursor, by: -(correction ?? 0))
+            return RetryKey(id: "start:\(raw)", sessionStart: openStart.date)
+        }
+        if let mode = descriptorMode, isBusyMode(mode) { return RetryKey(id: modeKeyID, sessionStart: nil) }
         return nil
+    }
+
+    /// 110h(a): whether the retry may send its bare `07 00 00` before its all-day open. Only when the
+    /// last channel THIS drain opened was all-day (the foreground `[sleep, all-day]` order): an ask
+    /// after a sleep open would be a sleep-pointer ask outside decision 103's rules, and after a sport
+    /// open it would ask that channel. Otherwise the retry runs the all-day reopen alone, whose own
+    /// open sequence already ends in the all-day `07 00 00`.
+    public static func retryAsks(afterLastOpened channel: UInt8?) -> Bool {
+        channel == Command.syncChannelAllDay
     }
 
     public enum Skip: String, Equatable, Sendable {
@@ -147,7 +176,7 @@ public enum RingActivityDrain {
 
     public enum Decision: Equatable, Sendable {
         /// Retry once, and key the once-per-marker limit on `key`.
-        case retry(key: String)
+        case retry(key: RetryKey)
         case skip(Skip)
     }
 
@@ -161,7 +190,8 @@ public enum RingActivityDrain {
     ///   - allDayOutcome: `allDayOutcome(_:)` of this drain.
     ///   - openStart: `openSessionStart` for this ring, nil when closed or when the log overflowed.
     ///   - descriptorMode: the last descriptor's work-mode byte `[2]`, nil before the first one.
-    ///   - spentKey: the key whose retry was spent for this ring (`RingActivityRetryLedger`).
+    ///   - correction: the decision-109 correction the ledger's cursors are in (for the raw key).
+    ///   - isSpent: whether this key's retry was already spent (`RingActivityRetryLedger.isSpent`).
     ///   - backgroundSecondsRemaining: nil in the foreground.
     ///   - newestEpoch: the archive's newest epoch in the corrected time base (decision 109).
     ///   - pointerQuiet: `holdsAutomaticPointerWalk(.keepalive)`; the retry's bare `07 00 00` is the
@@ -170,15 +200,17 @@ public enum RingActivityDrain {
                               allDayOutcome: HistoryChannelOutcome?,
                               openStart: RingEvent?,
                               descriptorMode: UInt8?,
-                              spentKey: String?,
+                              correction: Int?,
+                              isSpent: (RetryKey) -> Bool,
                               backgroundSecondsRemaining: TimeInterval?,
                               now: Date,
                               newestEpoch: () -> Date?,
                               pointerQuiet: () -> Bool) -> Decision {
         guard automatic else { return .skip(.notAutomatic) }
         guard allDayOutcome == .empty else { return .skip(.notEmpty) }
-        guard let key = retryKey(openStart: openStart, descriptorMode: descriptorMode) else { return .skip(.noSession) }
-        guard key != spentKey else { return .skip(.spent) }
+        guard let key = retryKey(openStart: openStart, descriptorMode: descriptorMode, correction: correction)
+        else { return .skip(.noSession) }
+        guard !isSpent(key) else { return .skip(.spent) }
         if let remaining = backgroundSecondsRemaining, remaining < minBackgroundSeconds { return .skip(.noBudget) }
         if let newest = newestEpoch(), now.timeIntervalSince(newest) <= staleAfter { return .skip(.fresh) }
         guard !pointerQuiet() else { return .skip(.pointerQuiet) }
@@ -227,15 +259,30 @@ public enum RingActivityDrain {
     }
 }
 
-/// The once-per-marker limit (110b), per ring. Codable so it can live in UserDefaults and outlive the
-/// session: every background reconnect builds a new `RingSession`. No SwiftData schema change.
+/// The once-per-marker limit (110b, 110h(b)), per ring. Codable so it can live in UserDefaults and
+/// outlive the session: every background reconnect builds a new `RingSession`. No SwiftData change.
+///
+/// A small set of spent keys per ring, each aged out `RingEventLog.openSessionCap` after it was spent
+/// (no session can be open longer, and a key is spent only while its session is open), so the same
+/// physical session retries at most once even when its key changes shape:
+///   • a 109 correction move: keys use the RAW cursor (`RingActivityDrain.retryKey`), so they don't move;
+///   • an overflow flip `start:X` → `mode`: a `mode` key is spent while ANY key is live;
+///   • the flip back `mode` → `start:X`: `start:X` is spent when a `mode` retry was spent after X began.
 public struct RingActivityRetryLedger: Codable, Equatable, Sendable {
-    /// Ring identifier → the retry key whose retry was spent and yielded nothing.
-    public private(set) var spent: [String: String]
+    public struct Spent: Codable, Equatable, Sendable {
+        public let id: String
+        public let at: Date
+    }
 
-    public init(spent: [String: String] = [:]) { self.spent = spent }
+    /// Ring identifier → the keys whose retry was spent and yielded nothing, oldest first.
+    public private(set) var spent: [String: [Spent]]
 
-    public static let defaultsKey = "ring.activityDrainRetry.v1"
+    /// Most keys kept per ring. A session spends one; the rest cover overflow flips and new markers.
+    public static let maxPerRing = 4
+
+    public init(spent: [String: [Spent]] = [:]) { self.spent = spent }
+
+    public static let defaultsKey = "ring.activityDrainRetry.v2"
 
     public static func load(_ defaults: UserDefaults = .standard) -> RingActivityRetryLedger {
         guard let data = defaults.data(forKey: defaultsKey),
@@ -247,15 +294,31 @@ public struct RingActivityRetryLedger: Codable, Equatable, Sendable {
         if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.defaultsKey) }
     }
 
-    public func spentKey(ring: String) -> String? { spent[ring] }
+    /// `ring`'s spent keys still inside `openSessionCap` of `now`.
+    public func live(ring: String, now: Date) -> [Spent] {
+        (spent[ring] ?? []).filter {
+            let age = now.timeIntervalSince($0.at)
+            return age >= 0 && age < RingEventLog.openSessionCap
+        }
+    }
+
+    /// Whether `key`'s physical session already spent its retry (see the type's comment).
+    public func isSpent(ring: String, key: RingActivityDrain.RetryKey, now: Date) -> Bool {
+        let held = live(ring: ring, now: now)
+        if held.contains(where: { $0.id == key.id }) { return true }
+        guard let start = key.sessionStart else { return !held.isEmpty }
+        return held.contains { $0.id == RingActivityDrain.modeKeyID && $0.at >= start }
+    }
 
     /// A drain (any trigger) whose all-day channel delivered re-arms the retry.
     public mutating func noteDrain(ring: String, allDayOutcome: HistoryChannelOutcome?) {
         if RingActivityDrain.delivered(allDayOutcome) { spent[ring] = nil }
     }
 
-    /// A retry ran: one that delivered re-arms, one that yielded nothing spends `key`.
-    public mutating func noteRetry(ring: String, key: String, delivered: Bool) {
-        spent[ring] = delivered ? nil : key
+    /// A retry ran: one that delivered re-arms, one that yielded nothing spends `key` (bounded, aged).
+    public mutating func noteRetry(ring: String, key: RingActivityDrain.RetryKey, delivered: Bool, now: Date) {
+        guard !delivered else { spent[ring] = nil; return }
+        let kept = live(ring: ring, now: now) + [Spent(id: key.id, at: now)]
+        spent[ring] = Array(kept.suffix(Self.maxPerRing))
     }
 }

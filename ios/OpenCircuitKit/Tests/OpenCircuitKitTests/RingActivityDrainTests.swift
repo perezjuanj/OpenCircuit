@@ -39,7 +39,8 @@ final class RingActivityDrainTests: XCTestCase {
                         outcome: HistoryChannelOutcome? = .empty,
                         events: [RingEvent]? = nil,
                         mode: UInt8? = 0x03,
-                        spent: String? = nil,
+                        ledger: RingActivityRetryLedger = .init(),
+                        correction: Int? = nil,
                         background: TimeInterval? = nil,
                         now: String = "12:00",
                         newest: Date? = nil,
@@ -47,12 +48,24 @@ final class RingActivityDrainTests: XCTestCase {
         let openStart = RingActivityDrain.openSessionStart(events ?? [start("10:00")], now: at(now))
         return RingActivityDrain.decide(
             automatic: automatic, allDayOutcome: outcome, openStart: openStart, descriptorMode: mode,
-            spentKey: spent, backgroundSecondsRemaining: background, now: at(now),
+            correction: correction, isSpent: { ledger.isSpent(ring: self.ring, key: $0, now: self.at(now)) },
+            backgroundSecondsRemaining: background, now: at(now),
             newestEpoch: { self.newestAsked += 1; return newest ?? self.at("10:00") },
             pointerQuiet: { self.quietAsked += 1; return pointerQuiet })
     }
 
-    private var openKey: String { "start:\(cursor(at("10:00")))" }
+    private func key(_ hhmm: String) -> RingActivityDrain.RetryKey {
+        .init(id: "start:\(cursor(at(hhmm)))", sessionStart: at(hhmm))
+    }
+    private var openKey: RingActivityDrain.RetryKey { key("10:00") }
+    private let modeKey = RingActivityDrain.RetryKey(id: "mode", sessionStart: nil)
+
+    /// A ledger with `key` spent at `hhmm`.
+    private func spentLedger(_ spent: RingActivityDrain.RetryKey, at hhmm: String) -> RingActivityRetryLedger {
+        var ledger = RingActivityRetryLedger()
+        ledger.noteRetry(ring: ring, key: spent, delivered: false, now: at(hhmm))
+        return ledger
+    }
 
     // MARK: 110b rows
 
@@ -91,8 +104,8 @@ final class RingActivityDrainTests: XCTestCase {
 
     func testAnEmptyArchiveCountsAsStale() {
         let d = RingActivityDrain.decide(automatic: true, allDayOutcome: .empty,
-                                         openStart: start("10:00"), descriptorMode: 0x03, spentKey: nil,
-                                         backgroundSecondsRemaining: nil, now: at("12:00"),
+                                         openStart: start("10:00"), descriptorMode: 0x03, correction: nil,
+                                         isSpent: { _ in false }, backgroundSecondsRemaining: nil, now: at("12:00"),
                                          newestEpoch: { nil }, pointerQuiet: { false })
         XCTAssertEqual(d, .retry(key: openKey))
     }
@@ -102,10 +115,10 @@ final class RingActivityDrainTests: XCTestCase {
     }
 
     func testANonIdleDescriptorWithNoLedgerSessionRetriesUnderTheSameRule() {
-        XCTAssertEqual(decide(events: [], mode: 0x06), .retry(key: "mode"))
+        XCTAssertEqual(decide(events: [], mode: 0x06), .retry(key: modeKey))
         XCTAssertEqual(decide(events: [], mode: 0x06, newest: at("11:58")), .skip(.fresh))
         XCTAssertEqual(decide(events: [], mode: 0x06, pointerQuiet: true), .skip(.pointerQuiet))
-        XCTAssertEqual(decide(events: [], mode: 0x06, spent: "mode"), .skip(.spent))
+        XCTAssertEqual(decide(events: [], mode: 0x06, ledger: spentLedger(modeKey, at: "11:00")), .skip(.spent))
     }
 
     /// Decision 110g(a): a docked ring (`0x04`) never triggers a retry on its descriptor alone.
@@ -156,43 +169,113 @@ final class RingActivityDrainTests: XCTestCase {
 
     func testASecondEmptyResultEndsItUntilANewStartMarker() {
         var ledger = RingActivityRetryLedger()
-        guard case .retry(let key) = decide(spent: ledger.spentKey(ring: ring)) else { return XCTFail("first retry") }
-        ledger.noteRetry(ring: ring, key: key, delivered: false)
+        guard case .retry(let first) = decide(ledger: ledger) else { return XCTFail("first retry") }
+        ledger.noteRetry(ring: ring, key: first, delivered: false, now: at("12:00"))
 
-        XCTAssertEqual(decide(spent: ledger.spentKey(ring: ring)), .skip(.spent), "the same marker never retries twice")
-        XCTAssertEqual(decide(spent: ledger.spentKey(ring: ring), now: "13:00"), .skip(.spent), "nor an hour later")
+        XCTAssertEqual(decide(ledger: ledger), .skip(.spent), "the same marker never retries twice")
+        XCTAssertEqual(decide(ledger: ledger, now: "13:00"), .skip(.spent), "nor an hour later")
 
         // A new `0f` marker is a new session: one retry again.
-        XCTAssertEqual(decide(events: [start("10:00"), start("12:30")], spent: ledger.spentKey(ring: ring), now: "13:00"),
-                       .retry(key: "start:\(cursor(at("12:30")))"))
+        XCTAssertEqual(decide(events: [start("10:00"), start("12:30")], ledger: ledger, now: "13:00"),
+                       .retry(key: key("12:30")))
     }
 
     func testADrainThatDeliversReArmsTheRetry() {
-        var ledger = RingActivityRetryLedger()
-        ledger.noteRetry(ring: ring, key: openKey, delivered: false)
+        var ledger = spentLedger(openKey, at: "11:00")
         ledger.noteDrain(ring: ring, allDayOutcome: .empty)
-        XCTAssertEqual(ledger.spentKey(ring: ring), openKey, "an empty drain re-arms nothing")
+        XCTAssertEqual(decide(ledger: ledger), .skip(.spent), "an empty drain re-arms nothing")
         ledger.noteDrain(ring: ring, allDayOutcome: .complete)
-        XCTAssertNil(ledger.spentKey(ring: ring))
-        XCTAssertEqual(decide(spent: ledger.spentKey(ring: ring)), .retry(key: openKey))
+        XCTAssertEqual(decide(ledger: ledger), .retry(key: openKey))
     }
 
     func testARetryThatDeliversLeavesTheRetryArmed() {
-        var ledger = RingActivityRetryLedger()
-        ledger.noteRetry(ring: ring, key: openKey, delivered: true)
-        XCTAssertNil(ledger.spentKey(ring: ring))
+        var ledger = spentLedger(openKey, at: "11:00")
+        ledger.noteRetry(ring: ring, key: openKey, delivered: true, now: at("11:30"))
+        XCTAssertEqual(decide(ledger: ledger), .retry(key: openKey))
     }
 
     func testTheLimitIsPerRingAndSurvivesASave() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "RingActivityDrainTests"))
         defaults.removePersistentDomain(forName: "RingActivityDrainTests")
         defer { defaults.removePersistentDomain(forName: "RingActivityDrainTests") }
-        var ledger = RingActivityRetryLedger()
-        ledger.noteRetry(ring: ring, key: openKey, delivered: false)
-        ledger.save(defaults)
+        spentLedger(openKey, at: "11:00").save(defaults)
         let loaded = RingActivityRetryLedger.load(defaults)
-        XCTAssertEqual(loaded.spentKey(ring: ring), openKey)
-        XCTAssertNil(loaded.spentKey(ring: "RING-B"))
+        XCTAssertTrue(loaded.isSpent(ring: ring, key: openKey, now: at("12:00")))
+        XCTAssertFalse(loaded.isSpent(ring: "RING-B", key: openKey, now: at("12:00")))
+    }
+
+    // MARK: 110h(b) the same physical session, whatever shape its key takes
+
+    /// A decision-109 correction move shifts the ledger's markers; the raw-cursor key does not move, so
+    /// the session already spent stays spent.
+    func testAShiftedLedgerDoesNotReArmTheSameSession() {
+        let raw = RingEvent(type: 0x10, value: 0x0f, cursor: cursor(at("10:00")))
+        var events = RingActivityEventLedger()
+        events.merge(.init(hiddenCount: 0, events: [raw]), ring: ring, now: at("11:00"))
+        let before = RingActivityDrain.openSessionStart(events.events[ring] ?? [], now: at("12:00"))
+        let keyBefore = RingActivityDrain.retryKey(openStart: before, descriptorMode: 0x03, correction: nil)!
+        var retries = RingActivityRetryLedger()
+        retries.noteRetry(ring: ring, key: keyBefore, delivered: false, now: at("11:00"))
+
+        // The correction engages at 10 min: every held marker moves 600 s, and so does the base.
+        events.shift(ring: ring, by: 600)
+        XCTAssertEqual(decide(events: events.events[ring], ledger: retries, correction: 600), .skip(.spent))
+        let after = RingActivityDrain.openSessionStart(events.events[ring] ?? [], now: at("12:00"))
+        XCTAssertEqual(RingActivityDrain.retryKey(openStart: after, descriptorMode: 0x03, correction: 600)?.id, keyBefore.id)
+        XCTAssertNotEqual(after?.cursor, before?.cursor, "the marker itself did move")
+    }
+
+    /// An overflow hides the ledger session (`act=unknown`), so a busy descriptor keys `mode`: still the
+    /// same session, still spent; and so is the flip back once the log clears.
+    func testAnOverflowFlipDoesNotReArmTheSameSession() {
+        let spentAsStart = spentLedger(openKey, at: "11:00")
+        XCTAssertEqual(decide(events: [], mode: 0x06, ledger: spentAsStart, now: "11:30"), .skip(.spent), "start → mode")
+        XCTAssertEqual(decide(ledger: spentAsStart, now: "11:45"), .skip(.spent), "→ start again")
+
+        let spentAsMode = spentLedger(modeKey, at: "11:00")
+        XCTAssertEqual(decide(ledger: spentAsMode, now: "11:30"), .skip(.spent),
+                       "mode → start: the session began before the mode retry, so that retry was its one")
+        XCTAssertEqual(decide(events: [start("11:20")], ledger: spentAsMode, now: "11:30"), .retry(key: key("11:20")),
+                       "a session that began after the mode retry is a new one")
+    }
+
+    func testASpentKeyAgesOutAfterTheOpenCap() {
+        let ledger = spentLedger(modeKey, at: "07:00")
+        XCTAssertTrue(ledger.isSpent(ring: ring, key: modeKey, now: at("10:59")))
+        XCTAssertFalse(ledger.isSpent(ring: ring, key: modeKey, now: at("11:00")), "4 h after it was spent")
+    }
+
+    func testTheSpentSetKeepsSeveralKeysAndStaysBounded() {
+        var ledger = RingActivityRetryLedger()
+        ledger.noteRetry(ring: ring, key: key("10:00"), delivered: false, now: at("10:10"))
+        ledger.noteRetry(ring: ring, key: key("10:30"), delivered: false, now: at("10:40"))
+        XCTAssertTrue(ledger.isSpent(ring: ring, key: key("10:00"), now: at("10:50")), "the first is still held")
+        XCTAssertTrue(ledger.isSpent(ring: ring, key: key("10:30"), now: at("10:50")))
+        for (i, hhmm) in ["11:00", "11:10", "11:20", "11:30", "11:40"].enumerated() {
+            ledger.noteRetry(ring: ring, key: key(hhmm), delivered: false, now: at(hhmm).addingTimeInterval(TimeInterval(i)))
+        }
+        XCTAssertEqual(ledger.spent[ring]?.count, RingActivityRetryLedger.maxPerRing)
+    }
+
+    // MARK: 110h(a) the ask only after an all-day open
+
+    /// The channel each plan order opens last decides whether the retry may ask before its open.
+    func testTheRetryAsksOnlyWhenTheDrainLastOpenedAllDay() {
+        let noon = at("12:00")
+        let nightEnd = at("07:00")
+        func lastOpened(inBackground: Bool, sport: Bool, now: Date) -> UInt8? {
+            HistoryDrainPlan.steps(inBackground: inBackground, allDayOnly: false, sportEnabled: sport,
+                                   now: now, nightWindowEnd: nightEnd).last?.channel
+        }
+        // Background daytime: [all-day, sleep] → the sleep pointer was the last asked: no ask.
+        XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: lastOpened(inBackground: true, sport: false, now: noon)))
+        // Morning catch-up (within 3 h of the night's end): [sleep, all-day] → ask.
+        XCTAssertTrue(RingActivityDrain.retryAsks(afterLastOpened: lastOpened(inBackground: true, sport: false, now: at("08:00"))))
+        // Foreground: [sleep, all-day] → ask; with automatic workouts on, sport is last → no ask.
+        XCTAssertTrue(RingActivityDrain.retryAsks(afterLastOpened: lastOpened(inBackground: false, sport: false, now: noon)))
+        XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: lastOpened(inBackground: false, sport: true, now: noon)))
+        XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: Command.syncChannelSleep))
+        XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: nil))
     }
 
     // MARK: the all-day outcome of one drain
