@@ -1683,9 +1683,10 @@ struct ContentView: View {
             handleForegroundActivation()
             return
         }
-        // Respect the Sync button's guards: never fight a live read / in-flight sync, and a
-        // not-streaming ring would sync nothing (#54).
-        guard !session.syncing, !session.monitoring, !session.notStreaming else { return }
+        // Respect the Sync button's guards: never fight a live read / in-flight sync. A silent ring
+        // is NOT a guard (decision 111c): a manual drain is the best probe, it either brings data
+        // (which clears the flag) or logs `noAck`.
+        guard !session.syncing, !session.monitoring else { return }
         session.syncHistory(manual: true)   // user-initiated: bypass the overnight-quiet gate
         // `syncHistory()` latches `syncing` from inside its own Task, so wait briefly for it to
         // start, then hold until it finalizes. The drain now covers TWO channels (sleep 0x00 +
@@ -2023,11 +2024,15 @@ struct ContentView: View {
             // (#106, confirmed out-of-box on Gen 3 FR05.005) — so point at the real causes
             // (off-wrist / another app holding the ring) instead of spinning forever.
             if connected, session?.notStreaming == true { notStreamingHint }
+            // Silent, but only because the ring is tracking its own activity (#442, decision 111b):
+            // a neutral line, not the warning.
+            if connected, session?.notStreaming != true, session?.ringActivityQuiet == true { ringActivityQuietHint }
             // Connected + streaming, but the ring is on the charger (#61, confirmed byte) or reads
             // off-wrist (#56, estimated) — surface it instead of silently backing the auto-measure
             // off. notStreaming takes precedence (a silent ring's wear state is meaningless),
             // and we hide it during an active measurement so it can't contradict the "measuring" cue.
-            if connected, session?.notStreaming != true, session?.monitoring != true,
+            if connected, session?.notStreaming != true, session?.ringActivityQuiet != true,
+               session?.monitoring != true,
                session?.charging == true || session?.appearsNotWorn == true {
                 notWornHint
             }
@@ -2250,6 +2255,17 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.12)))
+    }
+
+    /// Shown when the ring is silent because it is tracking an activity of its own (#442, decision
+    /// 111b): neutral info, no warning colour. Manual Sync stays available.
+    private var ringActivityQuietHint: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "info.circle").foregroundStyle(.secondary)
+            Text("The ring is tracking an activity, so it sends less until that ends. Your data catches up afterwards.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Shown when the ring is on the charger or reads off-wrist (auto-measure paused; manual
@@ -2566,8 +2582,7 @@ struct ContentView: View {
             }
             .buttonStyle(.borderedProminent)
             .disabled(session?.ready != true || session?.syncing == true
-                      || session?.monitoring == true        // stop live before syncing
-                      || session?.notStreaming == true)     // a not-streaming ring would sync nothing (#54)
+                      || session?.monitoring == true)       // stop live before syncing; a silent ring may still be synced (decision 111c)
             }
 
             // On-demand push of everything already captured into Apple Health. "Sync from ring"

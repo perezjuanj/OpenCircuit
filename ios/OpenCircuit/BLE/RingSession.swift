@@ -106,10 +106,17 @@ final class RingSession: NSObject {
     /// flag set transiently and clear itself. We INFER a silent link (don't claim to KNOW why),
     /// per the `reconnectStalled` precedent.
     private(set) var notStreaming = false
+    /// True when the ring is silent but has an activity session of its own open (§5.5.1: it sends
+    /// less until that ends), after the probe went unanswered. A neutral state, NOT `notStreaming`:
+    /// it blocks nothing and shows an info line instead of the warning (#442, decision 111b).
+    private(set) var ringActivityQuiet = false
     /// Whether any non-`0x81` (data/activity) frame has arrived since connect. Drives `notStreaming`
     /// — the cold status reads always elicit `0x81`, so "frames arrived" alone can't tell us the
     /// data path is alive; a DATA frame can.
     private var gotDataFrame = false
+    /// The first-frame watch (#442, decisions 111a-111g). One per session, so its one `0xD0` probe and
+    /// its breadcrumbs are per connection: a reconnect is a fresh session.
+    @ObservationIgnored private lazy var streamWatchdog = makeStreamWatchdog()
     /// Wall-clock of the last `0x11` heartbeat (optional liveness signal).
     private(set) var lastHeartbeatAt: Date?
     /// True while the periodic auto-measure (not a user tap) is driving a live read, so the
@@ -253,8 +260,10 @@ final class RingSession: NSObject {
     /// A status refresh was requested while the link was busy. Fulfilled on the next idle window
     /// so steps/battery still recover even when a live read starts immediately after a sync.
     private var pendingDeviceStatusRefresh = false
-    /// Fires once after the notify subscription is confirmed: if no DATA frame has arrived within
-    /// `firstFrameTimeout`, flips `notStreaming` (link up, ring silent). #54.
+    /// Runs `RingStreamWatchdogDriver` after the notify subscription is confirmed: if no DATA frame
+    /// has arrived within `firstFrameTimeout`, probes once, then (still silent) flips `notStreaming`
+    /// or, with the ring's own activity session open, `ringActivityQuiet`, and decides again when
+    /// that session crosses its cap (it can then flip `notStreaming`). #54, #442.
     private var streamWatchdogTask: Task<Void, Never>?
     /// Re-applies the user's persisted automatic-workout preference once per authenticated
     /// connection. The ring-side setting is not queryable, so a remembered local `true` must not
@@ -268,7 +277,7 @@ final class RingSession: NSObject {
     /// Seconds after a confirmed subscription to wait for the ring's first DATA frame. The keepalive
     /// starts writing status/fetch immediately on `ready`, so a healthy ring answers well within
     /// this; only a ring that is off-wrist, held by another app, or otherwise silent passes it.
-    private static let firstFrameTimeout: TimeInterval = 10
+    private static let firstFrameTimeout: TimeInterval = RingStreamWatchdog.timeout
 
     /// Cached nightly sleep window — skin-temp capture is gated to this span (see the
     /// descriptor handler). Daytime readings are too noisy/unpredictable (activity,
@@ -1256,20 +1265,61 @@ final class RingSession: NSObject {
         self.localStore = localStore
     }
 
-    /// After the notify subscription is confirmed, wait `firstFrameTimeout` for the ring's first
-    /// DATA frame. If none arrives (only the cold `0x81` status replies), surface `notStreaming` so
-    /// the UI can say what to check (worn? another app holding the ring?) instead of letting
-    /// Measure/Sync silently time out (#54).
+    /// After the notify subscription is confirmed, hand the watch to `RingStreamWatchdogDriver`: wait
+    /// `RingStreamWatchdog.timeout` for the ring's first DATA frame, send ONE `0xD0` probe (never
+    /// walks the pointer, allowed under the overnight floor: decision 111a), wait once more, then
+    /// `notStreaming`, or `ringActivityQuiet` while the ring's own activity session is open (111b),
+    /// re-decided when that session crosses its cap (111g). The sequence and every decision live in
+    /// the Kit driver; this supplies the link's state and the effects (#54, #442).
     private func startStreamWatchdog() {
         streamWatchdogTask?.cancel()
-        streamWatchdogTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.firstFrameTimeout))
-            guard let self, !Task.isCancelled else { return }
-            if self.notifySubscribed, !self.gotDataFrame {
-                self.notStreaming = true
-                ringLog.notice("stream: subscribed but no data frame in \(Self.firstFrameTimeout, privacy: .public)s — link up, ring silent (#54)")
-            }
-        }
+        let driver = streamWatchdog
+        streamWatchdogTask = Task { await driver.run() }
+    }
+
+    /// The driver's view of this session. Closures hold `self` weakly: the session can go away while
+    /// the task sleeps.
+    private func makeStreamWatchdog() -> RingStreamWatchdogDriver {
+        let clock = ContinuousClock()
+        let origin = clock.now
+        let ring = peripheral.identifier.uuidString
+        return RingStreamWatchdogDriver(hooks: .init(
+            sleep: { seconds in
+                do { try await Task.sleep(for: .seconds(seconds)) } catch { return false }
+                return !Task.isCancelled
+            },
+            now: {
+                let parts = (clock.now - origin).components
+                return TimeInterval(parts.seconds) + TimeInterval(parts.attoseconds) / 1e18
+            },
+            subscribed: { [weak self] in self?.notifySubscribed ?? false },
+            dataFrameSeen: { [weak self] in self?.gotDataFrame ?? true },
+            // The same one-writer guard as the other `d0` writers: another owner holds the link.
+            linkBusy: { [weak self] in
+                guard let self else { return true }
+                return !(self.syncTask == nil && !self.syncing && !self.monitoring && !self.livePreparing
+                         && !self.workoutHolding && !self.calibrationCapturing)
+            },
+            activityRemaining: {
+                RingStreamWatchdog.activitySessionRemaining(ledger: RingActivityEventLedger.load(), ring: ring, now: Date())
+            },
+            sendProbe: { [weak self] in
+                ringLog.notice("stream: no data frame in \(Self.firstFrameTimeout, privacy: .public)s — probing once with 0xD0 (#442)")
+                self?.write(Command.statusQuery)   // D0 00 00 — does NOT walk the pointer (decision 111a)
+            },
+            setNotStreaming: { [weak self] in
+                self?.ringActivityQuiet = false
+                self?.notStreaming = true
+                ringLog.notice("stream: subscribed but no data frame after the probe — link up, ring silent (#54)")
+            },
+            setActivityQuiet: { [weak self] in
+                self?.ringActivityQuiet = true
+                ringLog.notice("stream: ring silent with its own activity session open — not flagging until it ends or crosses its cap (#442)")
+            },
+            record: { [weak self] outcome in
+                guard let self else { return }
+                RingStreamWatchdogBreadcrumbs.record(outcome, into: self.observability)
+            }))
     }
 
     /// Idle keepalive — what makes OpenCircuit a *primary* tracker rather than an
@@ -5244,6 +5294,8 @@ extension RingSession: CBPeripheralDelegate {
             if let op = bytes.first, op != 0x81 {
                 if !self.gotDataFrame { self.gotDataFrame = true }
                 if self.notStreaming { self.notStreaming = false }
+                if self.ringActivityQuiet { self.ringActivityQuiet = false }
+                self.streamWatchdog.noteDataFrame()   // `probe-answered` if a probe went out (111d)
                 self.streamWatchdogTask?.cancel(); self.streamWatchdogTask = nil
                 // Durable "last ring data received" timestamp for the wear reminder (#84): a real
                 // data frame proves the ring is worn/streaming. Persisted (unlike the in-memory
