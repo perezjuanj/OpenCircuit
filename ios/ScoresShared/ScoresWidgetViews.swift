@@ -209,20 +209,35 @@ private struct ScoresWidgetColumn: View {
     }
 }
 
-/// The timestamp is already part of each dial's spoken label.
-private struct ScoresWidgetStaleTime: View {
-    let asOf: String
+/// One line under the dials: the disclaimer, led by the "As of" time when the snapshot is stale
+/// (#398 keeps the "not medical advice" wording on the widget). The small widget is too narrow for
+/// the full line next to the time, so it uses the short form. The timestamp is also part of each
+/// dial's spoken label.
+private struct ScoresWidgetFooterLine: View {
+    let display: ScoresWidgetDisplay
+    var short = false
+    static let height: CGFloat = 13
 
     var body: some View {
-        Text(asOf)
-            .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(.secondary)
-            .lineLimit(1).minimumScaleFactor(0.8)
-            .accessibilityHidden(true)
+        let text = Text(short ? TodayScoresWords.footerShort : TodayScoresWords.footer)
+        Group {
+            if let asOf = display.asOf {
+                Text(asOf).fontWeight(.semibold) + Text(" · ") + text
+            } else {
+                text
+            }
+        }
+        .font(.system(size: 9))
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
+        // The smallest small widget fits "As of <time> · Not medical advice" only scaled down; it
+        // must shrink, never cut the disclaimer off.
+        .lineLimit(1).minimumScaleFactor(short ? 0.55 : 0.7)
+        .frame(maxWidth: .infinity)
     }
 }
 
-/// Home screen, small: three dials. A small widget has one tap target (the system
+/// Home screen, small: three dials and the disclaimer line. A small widget has one tap target (the system
 /// allows no per-dial links at this size), so the whole widget opens Today.
 struct ScoresWidgetSmallView: View {
     let display: ScoresWidgetDisplay
@@ -231,8 +246,8 @@ struct ScoresWidgetSmallView: View {
         GeometryReader { geometry in
             let spacing: CGFloat = 4
             let rowSpacing = spacing * 2
-            let timestampHeight: CGFloat = display.asOf == nil ? 0 : 16
-            let ringSize = min(40, max(0, (geometry.size.height - rowSpacing - timestampHeight) / 3))
+            let footerHeight = ScoresWidgetFooterLine.height
+            let ringSize = min(40, max(0, (geometry.size.height - rowSpacing - spacing - footerHeight) / 3))
 
             VStack(spacing: spacing) {
                 ForEach(display.dials) { dial in
@@ -254,9 +269,7 @@ struct ScoresWidgetSmallView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(dial.spoken)
                 }
-                if let asOf = display.asOf {
-                    ScoresWidgetStaleTime(asOf: asOf)
-                }
+                ScoresWidgetFooterLine(display: display, short: true)
             }
             .frame(maxWidth: 132)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -265,14 +278,14 @@ struct ScoresWidgetSmallView: View {
     }
 }
 
-/// Home screen, medium: each dial opens its own screen.
+/// Home screen, medium: each dial opens its own screen, and the disclaimer line opens the sources.
 struct ScoresWidgetMediumView: View {
     let display: ScoresWidgetDisplay
 
     var body: some View {
         GeometryReader { geometry in
             // Use the same ring size in every column, even when one status takes two lines.
-            let textHeight: CGFloat = display.asOf == nil ? 45 : 63
+            let textHeight: CGFloat = 45 + 8 + ScoresWidgetFooterLine.height
             let ringSize = min(76, max(0, geometry.size.height - textHeight))
 
             VStack(spacing: 8) {
@@ -283,9 +296,10 @@ struct ScoresWidgetMediumView: View {
                         }
                     }
                 }
-                if let asOf = display.asOf {
-                    ScoresWidgetStaleTime(asOf: asOf)
+                Link(destination: ScoresQuickLink.url(.sources)) {
+                    ScoresWidgetFooterLine(display: display)
                 }
+                .accessibilityHint("Opens how these numbers are worked out")
             }
             .frame(maxHeight: .infinity)
         }

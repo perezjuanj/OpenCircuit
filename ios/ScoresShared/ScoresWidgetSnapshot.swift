@@ -52,6 +52,8 @@ enum TodayScoresWords {
     static let recoveryLabel = String(localized: "RECOVERY")
     static let strainLabel = String(localized: "STRAIN")
     static let footer = String(localized: "On-device estimates · not medical advice")
+    /// The small home-screen widget's form of `footer`: it shares a line with the "As of" time.
+    static let footerShort = String(localized: "Not medical advice")
 }
 
 struct ScoresWidgetSnapshot: Codable, Equatable {

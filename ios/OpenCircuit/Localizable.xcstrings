@@ -795,22 +795,6 @@
         }
       }
     },
-    "The ring is tracking an activity, so it sends less until that ends. Your data catches up afterwards." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Ring zeichnet gerade eine Aktivität auf und sendet deshalb weniger, bis sie endet. Deine Daten werden danach nachgeholt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El anillo está registrando una actividad, así que envía menos datos hasta que termine. Tus datos se pondrán al día después."
-          }
-        }
-      }
-    },
     "–" : {
       "localizations" : {
         "de" : {
@@ -22113,6 +22097,23 @@
         }
       }
     },
+    "Not medical advice" : {
+      "comment" : "Small home-screen scores widget: short disclaimer, may follow an 'As of <time>' prefix.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine medizinische Beratung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es consejo médico"
+          }
+        }
+      }
+    },
     "Not medical advice. Body age is an estimate of fitness, not a measure of your health." : {
       "localizations" : {
         "de" : {
@@ -33634,6 +33635,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El anillo confirma que recibió el comando, pero no puede decirnos si el motor realmente funcionó; si no sientes nada, revisa el anillo."
+          }
+        }
+      }
+    },
+    "The ring is tracking an activity, so it sends less until that ends. Your data catches up afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ring zeichnet gerade eine Aktivität auf und sendet deshalb weniger, bis sie endet. Deine Daten werden danach nachgeholt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El anillo está registrando una actividad, así que envía menos datos hasta que termine. Tus datos se pondrán al día después."
           }
         }
       }

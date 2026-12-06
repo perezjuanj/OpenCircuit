@@ -65,6 +65,23 @@
         }
       }
     },
+    "Not medical advice" : {
+      "comment" : "Small home-screen scores widget: short disclaimer, may follow an 'As of <time>' prefix.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine medizinische Beratung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No es consejo médico"
+          }
+        }
+      }
+    },
     "On-device estimate, not medical advice" : {
       "localizations" : {
         "de" : {
