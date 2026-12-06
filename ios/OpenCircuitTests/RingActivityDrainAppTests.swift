@@ -100,6 +100,19 @@ final class RingActivityDrainAppTests: XCTestCase {
         let source = try Self.source()
         XCTAssertEqual(source.components(separatedBy: "drainLastOpenedChannel = ").count - 1, 2,
                        "set only where the open is sent, and reset per drain")
+        // Whole lines, not substrings: a condition wrapped around the assignment (e.g. skipping the
+        // sleep open) keeps the substring and the count, and would let the ask follow a sleep open.
+        let assignments = source.components(separatedBy: "\n")
+            .filter { $0.contains("drainLastOpenedChannel = ") && !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+        XCTAssertEqual(assignments.map { $0.trimmingCharacters(in: .whitespaces) }.sorted(),
+                       ["drainLastOpenedChannel = channel", "drainLastOpenedChannel = nil"],
+                       "unconditional assignments only")
+        // And at the same nesting depth as the open writes, so no multi-line `if` can wrap it.
+        let lines = channel.components(separatedBy: "\n")
+        let setLine = try XCTUnwrap(lines.first { $0.trimmingCharacters(in: .whitespaces) == "drainLastOpenedChannel = channel" })
+        let writesLine = try XCTUnwrap(lines.first { $0.contains("for cmd in [Command.status0, open, Command.fetch] {") })
+        XCTAssertEqual(setLine.prefix { $0 == " " }.count, writesLine.prefix { $0 == " " }.count,
+                       "recorded at the open's own depth, not inside a branch")
         XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: Command.syncChannelSleep))
         XCTAssertFalse(RingActivityDrain.retryAsks(afterLastOpened: Command.syncChannelSport))
         XCTAssertTrue(RingActivityDrain.retryAsks(afterLastOpened: Command.syncChannelAllDay))
