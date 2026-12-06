@@ -143,6 +143,8 @@ enum DiagnosticsReport {
         // which is the exact defect this section was created to fix. It is a burst decode rather
         // than a drain, hence the heading names both.
         //
+        // `stream-watchdog` (decision 111d) is the one per-connection outcome of the quiet-ring probe
+        // (`probe-answered`, `still-silent`, `suppressed-activity`).
         // `backlog` (decision 103d) is the sleep-backlog driver's set/clear and ask summaries: they
         // explain a drain that kept asking past its `0x50`, or a sync that pulled before it opened.
         s.append(contentsOf: historyDrainSection(observability.metricRecords(), format: t))
@@ -247,7 +249,7 @@ enum DiagnosticsReport {
     /// 103d) the `backlog` breadcrumbs, latest 40 first.
     static func historyDrainSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String] {
         let drainSources: Set<String> = ["history-drain", "history-orphan", "archive-repair", "osa",
-                                         RingBacklogBreadcrumbs.source]
+                                         RingBacklogBreadcrumbs.source, RingStreamWatchdogBreadcrumbs.source]
         let drainLog = records
             .filter { drainSources.contains($0.source) }
             .sorted { $0.date > $1.date }
