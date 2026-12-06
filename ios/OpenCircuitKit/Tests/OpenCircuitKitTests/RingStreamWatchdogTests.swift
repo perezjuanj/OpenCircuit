@@ -116,4 +116,12 @@ final class RingStreamWatchdogTests: XCTestCase {
         let l = ledger([marker(RingEventLog.activityStart, minutesAgo: -30)])
         XCTAssertFalse(RingStreamWatchdog.activitySessionOpen(ledger: l, ring: ring, now: now))
     }
+
+    func testTheRemainingTimeOfAnOpenSessionIsWhatIsLeftOfTheCap() {
+        let l = ledger([marker(RingEventLog.activityStart, minutesAgo: 60)])
+        let left = RingStreamWatchdog.activitySessionRemaining(ledger: l, ring: ring, now: now)
+        XCTAssertEqual(left ?? -1, RingEventLog.openSessionCap - 3_600, accuracy: 1)
+        XCTAssertNil(RingStreamWatchdog.activitySessionRemaining(ledger: .init(), ring: ring, now: now))
+        XCTAssertNil(RingStreamWatchdog.activitySessionRemaining(ledger: l, ring: "ring-b", now: now))
+    }
 }

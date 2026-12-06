@@ -59,60 +59,69 @@ final class RingStreamWatchdogAppTests: XCTestCase {
         XCTAssertTrue(diagnostics.contains("  2026-10-14 20:45  stream-watchdog  suppressed-activity"), "\(diagnostics)")
     }
 
-    // MARK: 111a/b: the watchdog's wiring
+    // MARK: 111a/b/g: the watchdog's wiring (the sequence itself is `RingStreamWatchdogDriverTests`)
 
-    func testTheWatchdogProbesOncePerConnectionWithTheNonWalkingStatusQuery() throws {
+    func testStartStreamWatchdogIsThinAndHandsTheSequenceToTheKitDriver() throws {
         let body = try XCTUnwrap(Self.body("startStreamWatchdog", in: "BLE/RingSession.swift"))
-        XCTAssertTrue(body.contains("RingStreamWatchdog.verdict("), "the decision is the Kit function")
-        XCTAssertTrue(body.contains("probeSent: self.streamProbeSent"))
-        XCTAssertEqual(body.components(separatedBy: "self.write(").count - 1, 1, "exactly one write")
-        XCTAssertTrue(body.contains("self.write(Command.statusQuery)"), "D0 00 00 never walks the pointer (102b)")
+        XCTAssertTrue(body.contains("driver.run()"))
+        for forbidden in ["for ", "while ", "Task.sleep", "switch ", "notStreaming", "write("] {
+            XCTAssertFalse(body.contains(forbidden), "the loop lives in the Kit driver: \(forbidden)")
+        }
+    }
+
+    func testTheProbeIsOneNonWalkingStatusQueryBehindTheOneWriterGuard() throws {
+        let body = try XCTUnwrap(Self.body("makeStreamWatchdog", in: "BLE/RingSession.swift"))
+        XCTAssertEqual(body.components(separatedBy: "write(").count - 1, 1, "exactly one write")
+        XCTAssertTrue(body.contains("self?.write(Command.statusQuery)"), "D0 00 00 never walks the pointer (102b)")
         XCTAssertFalse(body.contains("Command.fetch"), "a bare 07 00 00 can move the resume pointer")
-        let probe = try XCTUnwrap(body.range(of: "case .probe:"))
-        let flag = try XCTUnwrap(body.range(of: "self.streamProbeSent = true"))
-        let write = try XCTUnwrap(body.range(of: "self.write(Command.statusQuery)"))
-        XCTAssertLessThan(probe.lowerBound, flag.lowerBound)
-        XCTAssertLessThan(flag.lowerBound, write.lowerBound)
+        // 111g(c): the same guard as the other `d0` writers.
+        let busy = try XCTUnwrap(body.range(of: "linkBusy:"))
+        let guardText = String(body[busy.lowerBound...].prefix(400))
+        for term in ["self.syncTask == nil", "!self.syncing", "!self.monitoring", "!self.livePreparing",
+                     "!self.workoutHolding", "!self.calibrationCapturing"] {
+            XCTAssertTrue(guardText.contains(term), "linkBusy lacks \(term)")
+        }
+    }
+
+    func testTheDriverIsPerSessionSoTheProbeIsPerConnection() {
         let whole = Self.source("BLE/RingSession.swift")
-        XCTAssertEqual(whole.components(separatedBy: "streamProbeSent = true").count - 1, 1, "set in one place only")
-        XCTAssertEqual(whole.components(separatedBy: "streamProbeSent = false").count - 1, 1,
-                       "only the declaration: never reset inside a connection")
+        XCTAssertEqual(whole.components(separatedBy: "makeStreamWatchdog()").count - 1, 2,
+                       "one declaration, one lazy per-session property")
+        XCTAssertTrue(whole.contains("@ObservationIgnored private lazy var streamWatchdog = makeStreamWatchdog()"))
     }
 
-    func testNotStreamingIsOnlySetAfterTheProbeVerdictOrASubscribeFailure() throws {
-        let body = try XCTUnwrap(Self.body("startStreamWatchdog", in: "BLE/RingSession.swift"))
-        let verdictCase = try XCTUnwrap(body.range(of: "case .notStreaming:"))
-        let set = try XCTUnwrap(body.range(of: "self.notStreaming = true"))
-        XCTAssertGreaterThan(set.lowerBound, verdictCase.lowerBound)
-        XCTAssertEqual(body.components(separatedBy: "self.notStreaming = true").count - 1, 1)
-        // The only other set is the notify-subscribe failure, unchanged.
+    func testNotStreamingIsOnlySetByTheDriverEffectOrASubscribeFailure() throws {
+        let body = try XCTUnwrap(Self.body("makeStreamWatchdog", in: "BLE/RingSession.swift"))
+        XCTAssertEqual(body.components(separatedBy: "self?.notStreaming = true").count - 1, 1)
+        XCTAssertTrue(body.contains("setNotStreaming:"))
         let whole = Self.source("BLE/RingSession.swift")
-        XCTAssertEqual(whole.components(separatedBy: "self.notStreaming = true").count - 1, 2)
+        XCTAssertEqual(whole.components(separatedBy: "self.notStreaming = true").count - 1, 1,
+                       "the notify-subscribe failure, unchanged")
+        // Flagging replaces the quiet line.
+        let flag = try XCTUnwrap(body.range(of: "setNotStreaming:"))
+        XCTAssertTrue(String(body[flag.lowerBound...].prefix(200)).contains("self?.ringActivityQuiet = false"))
     }
 
-    func testAnOpenActivitySessionOfThisRingMakesTheRingQuietNotNotStreaming() throws {
-        let body = try XCTUnwrap(Self.body("startStreamWatchdog", in: "BLE/RingSession.swift"))
-        XCTAssertTrue(body.contains("RingStreamWatchdog.activitySessionOpen("))
-        XCTAssertTrue(body.contains("ring: self.peripheral.identifier.uuidString"), "this ring's markers only")
-        let quiet = try XCTUnwrap(body.range(of: "case .activityQuiet:"))
-        let set = try XCTUnwrap(body.range(of: "self.ringActivityQuiet = true"))
-        XCTAssertGreaterThan(set.lowerBound, quiet.lowerBound)
-        XCTAssertTrue(body.contains("recordStreamWatchdog(.suppressedActivity)"))
-        XCTAssertTrue(body.contains("recordStreamWatchdog(.stillSilent)"))
+    func testTheActivityQuestionIsAskedOfThisRingAtTheTimeOfTheDecision() throws {
+        let body = try XCTUnwrap(Self.body("makeStreamWatchdog", in: "BLE/RingSession.swift"))
+        XCTAssertTrue(body.contains("let ring = peripheral.identifier.uuidString"), "this ring's markers only")
+        let hook = try XCTUnwrap(body.range(of: "activityRemaining:"))
+        let text = String(body[hook.lowerBound...].prefix(300))
+        XCTAssertTrue(text.contains("RingActivityEventLedger.load()"), "the ledger is read at each decision")
+        XCTAssertTrue(text.contains("now: Date()"))
+        XCTAssertTrue(body.contains("setActivityQuiet:"))
     }
 
-    func testADataFrameClearsBothFlagsAndRecordsAnAnsweredProbe() {
+    func testADataFrameClearsBothFlagsAndTellsTheDriver() {
         let source = Self.source("BLE/RingSession.swift")
-        let clear = source.range(of: "if self.notStreaming { self.notStreaming = false }")
-        XCTAssertNotNil(clear)
+        XCTAssertTrue(source.contains("if self.notStreaming { self.notStreaming = false }"))
         XCTAssertTrue(source.contains("if self.ringActivityQuiet { self.ringActivityQuiet = false }"))
-        XCTAssertTrue(source.contains("if self.streamProbeSent { self.recordStreamWatchdog(.probeAnswered) }"))
+        XCTAssertTrue(source.contains("self.streamWatchdog.noteDataFrame()"))
     }
 
-    func testTheBreadcrumbIsRecordedOncePerConnection() throws {
-        let body = try XCTUnwrap(Self.body("recordStreamWatchdog", in: "BLE/RingSession.swift"))
-        XCTAssertTrue(body.contains("guard !streamWatchdogRecorded else { return }"))
-        XCTAssertTrue(body.contains("streamWatchdogRecorded = true"))
+    func testTheBreadcrumbHookRecordsThroughTheExportedStore() throws {
+        let body = try XCTUnwrap(Self.body("makeStreamWatchdog", in: "BLE/RingSession.swift"))
+        XCTAssertTrue(body.contains("RingStreamWatchdogBreadcrumbs.record(outcome, into: self.observability)"))
     }
 
     // MARK: 111c: Sync is no longer blocked by notStreaming; Measure still is

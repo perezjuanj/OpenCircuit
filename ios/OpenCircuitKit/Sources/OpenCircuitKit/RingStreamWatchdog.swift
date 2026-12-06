@@ -61,19 +61,27 @@ public enum RingStreamWatchdog {
         return activityOpen ? .activityQuiet : .notStreaming
     }
 
-    /// Whether `ring` has an activity session open at `now` in `ledger`: its latest activity marker
-    /// is a start, no later than `now`, and no older than `RingEventLog.openSessionCap`. Another
-    /// ring's markers never count (each ring is paired on its own, as `activitySessions` does), and
-    /// a start older than the cap is treated as a lost end marker, so it cannot hide a real warning
-    /// for longer than the cap.
-    public static func activitySessionOpen(ledger: RingActivityEventLedger, ring: String, now: Date) -> Bool {
+    /// How much longer `ring`'s open activity session can suppress the warning, or nil when none is
+    /// open: its latest activity marker is a start, no later than `now`, and no older than
+    /// `RingEventLog.openSessionCap`. Another ring's markers never count (each ring is paired on
+    /// its own, as `activitySessions` does). A start older than the cap is treated as a lost end
+    /// marker: it suppresses until the cap and no longer, and `RingStreamWatchdogDriver` re-checks
+    /// the verdict when that time comes, so a lost end marker cannot hide a real warning past the cap.
+    public static func activitySessionRemaining(ledger: RingActivityEventLedger, ring: String,
+                                                now: Date) -> TimeInterval? {
         let markers = (ledger.events[ring] ?? [])
             .filter { $0.type == RingEventLog.activityType
                 && ($0.value == RingEventLog.activityStart || $0.value == RingEventLog.activityEnd) }
             .sorted { $0.cursor < $1.cursor }
-        guard let last = markers.last, last.value == RingEventLog.activityStart else { return false }
+        guard let last = markers.last, last.value == RingEventLog.activityStart else { return nil }
         let age = now.timeIntervalSince(last.date)
-        return age >= 0 && age <= RingEventLog.openSessionCap
+        guard age >= 0, age <= RingEventLog.openSessionCap else { return nil }
+        return RingEventLog.openSessionCap - age
+    }
+
+    /// Whether `ring` has an activity session open at `now` (`activitySessionRemaining`).
+    public static func activitySessionOpen(ledger: RingActivityEventLedger, ring: String, now: Date) -> Bool {
+        activitySessionRemaining(ledger: ledger, ring: ring, now: now) != nil
     }
 
     /// The breadcrumb's detail for a connection that reached the timeout: the outcome word only.
