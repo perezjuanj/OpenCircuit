@@ -37,6 +37,24 @@ final class RingClockOffsetAppTests: XCTestCase {
         return UserDefaults(suiteName: name)!
     }
 
+    func testClockChangeMovesTheWarningHeadAndResetsItsEvidence() {
+        let store = EpochArchiveStore(namespace: "ring-x", makeDefaults())
+        store.noteEpochDrain(headAt: evening, completed: false)
+        store.noteEpochDrain(headAt: nil, completed: true)
+        XCTAssertEqual(store.unmovedCompletedDrains, 1)
+
+        let correction = Int(fourHours)
+        store.shiftHeldEpochs(by: correction)
+        let corrected = evening.addingTimeInterval(fourHours)
+        XCTAssertEqual(store.archiveHeadAt, corrected)
+        XCTAssertEqual(store.unmovedCompletedDrains, 0)
+
+        store.noteEpochDrain(headAt: corrected, completed: true)
+        store.shiftHeldEpochs(by: -correction)
+        XCTAssertEqual(store.archiveHeadAt, evening)
+        XCTAssertEqual(store.unmovedCompletedDrains, 0)
+    }
+
     // MARK: Fake ring (its clock is a parameter)
 
     private struct Ring {

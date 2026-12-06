@@ -5080,27 +5080,13 @@ final class RingSession: NSObject {
     /// Feed `RecorderStall` one drain's worth of evidence. READ-ONLY with respect to the ring:
     /// this runs after the trace is sealed and touches no ack, no cursor and no resume pointer.
     ///
-    /// Only drains that COULD have moved the epoch head count. Two filters, both load-bearing:
-    ///   • CHANNEL — the sport channel (`0x02`) streams `0x4d` and never a `0x4c`, so `added` is
-    ///     STRUCTURALLY 0 there (see the `history-drain` comment above). Counting sport drains
-    ///     would manufacture a stall on every healthy workout sync.
-    ///   • OUTCOME — only `.complete` and `.empty`, the two that mean the ring ANSWERED and the
-    ///     channel ran to its end. `.linkDown`/`.cancelled`/`.noAck` mean we never got an answer,
-    ///     and counting them would blame the ring for our own flaky link — the exact confusion
-    ///     `.linkDown` and `.cancelled` were split out of `.noAck` to prevent.
-    ///
-    /// The head passed in includes anything THIS drain just captured, so a drain that pulled new
-    /// epochs resets the counter rather than incrementing it.
+    /// Only channels that carry epochs can count as evidence. A drain that delivered newer epochs
+    /// resets the counter even if the link dropped before the end signal.
     private func noteDrainForStallEvidence(_ trace: HistoryChannelTrace) {
         guard trace.label == HistoryDrainPlan.sleepStep.label
                 || trace.label == HistoryDrainPlan.allDayStep.label else { return }
-        switch trace.outcome {
-        case .complete, .empty: break
-        default: return
-        }
         let captured = bulkRecords.map { $0.date(epoch: Command.syncEpoch) }.max()
-        let known = epochArchiveStore.archiveHeadAt
-        epochArchiveStore.noteCompletedEpochDrain(headAt: [captured, known].compactMap { $0 }.max())
+        epochArchiveStore.noteEpochDrain(headAt: captured, completed: RecorderStall.countsAsCompletedDrain(trace))
     }
 
     private func updateActiveDrainTrace(bytes: [UInt8]) {

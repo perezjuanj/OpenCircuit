@@ -12,6 +12,38 @@ final class RecorderStallTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_788_000_000)
     private func ago(_ hours: Double) -> Date { now.addingTimeInterval(-hours * 3600) }
 
+    func testAckOnlyDrainDoesNotCountAsCompleted() {
+        var trace = HistoryChannelTrace(label: "sleep", channel: 0x00)
+        trace.sawSyncAck = true
+        for reason in [HistoryChannelExitReason.quietNoPages, .hardTimeout, .cancelled, .linkUnusable] {
+            trace.exitReason = reason
+            XCTAssertEqual(trace.outcome, .empty)
+            XCTAssertFalse(RecorderStall.countsAsCompletedDrain(trace), "\(reason)")
+        }
+    }
+
+    func testRecorderEvidenceRequiresAnEndSignal() {
+        var trace = HistoryChannelTrace(label: "all-day", channel: 0x03)
+        trace.sawSyncAck = true
+        trace.page4CCount = 1
+        trace.exitReason = .quietAfterPages
+        XCTAssertEqual(trace.outcome, .complete)
+        XCTAssertFalse(RecorderStall.countsAsCompletedDrain(trace))
+
+        trace.endMarkerCount = 1
+        trace.exitReason = .endMarker
+        XCTAssertTrue(RecorderStall.countsAsCompletedDrain(trace))
+        trace.page4CCount = 0
+        XCTAssertTrue(RecorderStall.countsAsCompletedDrain(trace))
+
+        trace.endMarkerCount = 0
+        trace.sawEmptyHistorySignal = true
+        trace.exitReason = .quietAfterPages
+        XCTAssertTrue(RecorderStall.countsAsCompletedDrain(trace))
+        trace.exitReason = .cancelled
+        XCTAssertFalse(RecorderStall.countsAsCompletedDrain(trace))
+    }
+
     /// A ring handing over epochs on the normal 150 s cadence is recording — nothing to say.
     func testFreshHeadIsRecording() {
         XCTAssertEqual(RecorderStall.verdict(newestEpochAt: ago(0.05),
