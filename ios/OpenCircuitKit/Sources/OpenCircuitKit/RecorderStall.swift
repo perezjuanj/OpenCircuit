@@ -14,7 +14,7 @@
 //
 // ⚠️ THE HARD PART IS NOT DETECTION, IT IS NOT LYING. Two failure modes have to stay separable:
 //   • we have not drained recently                       → "not synced"; say nothing about the ring;
-//   • we drained, it completed, and the head did not move → the ring recorded nothing.
+//   • we drained, it completed, and the head did not move: the app received no newer history.
 // And ONE completed-but-empty drain does not prove the second. A drain that exited on the
 // `endMarker`/`complete` path has been observed handing over more epochs on each of the next two
 // opens, so a single empty drain is evidence of nothing. Hole PERSISTENCE across drains is the
@@ -41,6 +41,19 @@ public enum RecorderStall {
     /// drain latency, while still well short of the 4 h / 7.6 h / 17 h stalls actually observed.
     public static let staleAfter: TimeInterval = 2 * 3600
 
+    /// Drain summaries also use `.empty` for an ACK followed by a timeout or link loss,
+    /// and `.complete` for pages followed by silence. A recorder warning needs an end signal.
+    /// The caller checks that this is a channel that carries epochs.
+    public static func countsAsCompletedDrain(_ trace: HistoryChannelTrace) -> Bool {
+        switch trace.outcome {
+        case .complete, .empty:
+            if trace.exitReason == .endMarker { return trace.endMarkerCount > 0 }
+            return trace.outcome == .empty && trace.sawEmptyHistorySignal && trace.exitReason == .quietAfterPages
+        default:
+            return false
+        }
+    }
+
     /// What the app is entitled to say about the recorder right now.
     public enum Verdict: Equatable, Sendable {
         /// The head is fresh, or not stale enough to mention.
@@ -52,7 +65,7 @@ public enum RecorderStall {
         /// and must never be reported as a fault.
         case expectedWhileCharging
         /// `minimumUnmovedDrains` completed drains in a row left the head unmoved while it went
-        /// this stale. The ring is not recording.
+        /// this stale. The app has not received new history.
         case stalled(since: Date)
     }
 
