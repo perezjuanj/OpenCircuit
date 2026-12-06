@@ -260,9 +260,10 @@ final class RingSession: NSObject {
     /// A status refresh was requested while the link was busy. Fulfilled on the next idle window
     /// so steps/battery still recover even when a live read starts immediately after a sync.
     private var pendingDeviceStatusRefresh = false
-    /// Fires once after the notify subscription is confirmed: if no DATA frame has arrived within
-    /// `firstFrameTimeout`, probes once, then (still silent) flips `notStreaming` or, with the
-    /// ring's own activity session open, `ringActivityQuiet` (link up, ring silent). #54, #442.
+    /// Runs `RingStreamWatchdogDriver` after the notify subscription is confirmed: if no DATA frame
+    /// has arrived within `firstFrameTimeout`, probes once, then (still silent) flips `notStreaming`
+    /// or, with the ring's own activity session open, `ringActivityQuiet`, and decides again when
+    /// that session crosses its cap (it can then flip `notStreaming`). #54, #442.
     private var streamWatchdogTask: Task<Void, Never>?
     /// Re-applies the user's persisted automatic-workout preference once per authenticated
     /// connection. The ring-side setting is not queryable, so a remembered local `true` must not

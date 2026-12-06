@@ -86,7 +86,13 @@ public final class RingStreamWatchdogDriver {
             guard await hooks.sleep(quietWait ?? RingStreamWatchdog.timeout) else { return }
             guard hooks.subscribed() else { return }
             if hooks.dataFrameSeen() { noteDataFrame(); return }
-            if hooks.linkBusy() { continue }
+            if hooks.linkBusy() {
+                // Another owner holds the link: no probe, no flag. Look again after one short
+                // timeout, never after the whole quiet wait again, or a busy moment at the cap wake
+                // would keep `activityQuiet` up for another full session (111g(b)).
+                if quietWait != nil { quietWait = RingStreamWatchdog.timeout }
+                continue
+            }
             let remaining = hooks.activityRemaining()
             switch RingStreamWatchdog.verdict(dataFrameSeen: false, probeSent: probeSent,
                                               sinceSubscribe: hooks.now() - start, activityOpen: remaining != nil) {
