@@ -2034,8 +2034,6 @@ struct ContentView: View {
             // User-initiated measure timed out without locking a reading. Persists until the
             // user taps Measure again (which clears it naturally). (#55)
             if session?.userMeasureFailed == true { measureFailedHint }
-            // The ring has stopped recording (#245 moved this here from the Vitals card, logic
-            // unchanged). It belongs with the connection: it is about the ring, not about a reading.
             recorderStallNotice
             if !connected {
                 switch scanner.state {
@@ -2344,12 +2342,7 @@ struct ContentView: View {
 
     // MARK: Recorder stall (shown in the ring's connection card)
 
-    /// Says so when the RING has stopped recording — the failure a tester had to infer by reading
-    /// timestamps, because skin temperature is LIVE-only and kept updating while every
-    /// history-borne metric sat frozen hours back (HR 4 h, HRV 12 h, RR 12 h, each at a different
-    /// moment because each rides a different subset of epochs). `RecorderStall` deliberately
-    /// distinguishes "we haven't drained" from "the ring recorded nothing", and only the latter is
-    /// rendered — a stale head we cannot explain stays silent rather than blaming the ring.
+    /// A stale archive and repeated completed drains justify reporting the last history we received.
     @ViewBuilder
     private var recorderStallNotice: some View {
         if case .stalled(let since) = recorderStallVerdict {
@@ -2357,9 +2350,9 @@ struct ContentView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Your ring has recorded nothing since \(since, format: .dateTime.hour().minute())")
+                    Text("Latest ring history is from \(since, format: .dateTime.hour().minute())")
                         .font(.caption.weight(.semibold))
-                    Text("The link is fine — these readings are the last ones the ring saved. Taking it off and putting it back on usually restarts recording.")
+                    Text("Syncing returned no newer history.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -2368,7 +2361,7 @@ struct ContentView: View {
     }
 
     /// Evidence for `recorderStallNotice`, read from the per-ring archive store the drain path
-    /// writes (`noteCompletedEpochDrain`). Both inputs are persisted, so the verdict survives the
+    /// writes (`noteEpochDrain`). Both inputs are persisted, so the verdict survives the
     /// reconnects a stalled ring tends to produce.
     private var recorderStallVerdict: RecorderStall.Verdict {
         guard let session else { return .recording }
