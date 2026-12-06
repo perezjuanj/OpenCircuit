@@ -99,6 +99,12 @@ public enum RingActivityDrain {
         return allDay.last?.outcome
     }
 
+    /// The newest epoch among `records`, which the caller passes in the corrected time base (the
+    /// archive and the drain buffer are both corrected at arrival, decision 109).
+    public static func newestEpoch(_ records: [BulkRecord]) -> Date? {
+        records.map { $0.date(epoch: Command.syncEpoch) }.max()
+    }
+
     /// Whether a drain with this all-day outcome delivered records (re-arms a spent retry).
     public static func delivered(_ outcome: HistoryChannelOutcome?) -> Bool {
         outcome == .complete || outcome == .partial
