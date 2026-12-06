@@ -795,6 +795,22 @@
         }
       }
     },
+    "The ring is tracking an activity, so it sends less until that ends. Your data catches up afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ring zeichnet gerade eine Aktivität auf und sendet deshalb weniger, bis sie endet. Deine Daten werden danach nachgeholt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El anillo está registrando una actividad, así que envía menos datos hasta que termine. Tus datos se pondrán al día después."
+          }
+        }
+      }
+    },
     "–" : {
       "localizations" : {
         "de" : {
