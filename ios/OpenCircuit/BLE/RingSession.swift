@@ -1358,7 +1358,7 @@ final class RingSession: NSObject {
         let now = Date()
         let sessionOpen = RingActivityDrain.activity(RingActivityEventLedger.load(), ring: peripheral.identifier.uuidString,
                                                      now: now) == .open
-            || lastDescriptorMode.map { !RingActivityDrain.isIdleMode($0) } ?? false
+            || lastDescriptorMode.map(RingActivityDrain.isBusyMode) ?? false
         let foreground = UIApplication.shared.applicationState == .active
         guard sessionOpen, foreground else { return }
         guard RingActivityDrain.boundaryReadDue(

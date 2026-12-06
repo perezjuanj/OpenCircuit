@@ -103,10 +103,32 @@ final class RingActivityDrainTests: XCTestCase {
 
     func testANonIdleDescriptorWithNoLedgerSessionRetriesUnderTheSameRule() {
         XCTAssertEqual(decide(events: [], mode: 0x06), .retry(key: "mode"))
-        XCTAssertEqual(decide(events: [], mode: 0x01), .retry(key: "mode"))
         XCTAssertEqual(decide(events: [], mode: 0x06, newest: at("11:58")), .skip(.fresh))
         XCTAssertEqual(decide(events: [], mode: 0x06, pointerQuiet: true), .skip(.pointerQuiet))
         XCTAssertEqual(decide(events: [], mode: 0x06, spent: "mode"), .skip(.spent))
+    }
+
+    /// Decision 110g(a): a docked ring (`0x04`) never triggers a retry on its descriptor alone.
+    func testAnOnChargerDescriptorWithNoLedgerSessionNeverRetries() {
+        XCTAssertEqual(decide(events: [], mode: 0x04), .skip(.noSession))
+        XCTAssertFalse(RingActivityDrain.isBusyMode(0x04))
+        XCTAssertEqual(newestAsked, 0)
+        XCTAssertEqual(quietAsked, 0)
+    }
+
+    /// Decision 110g(a): nor does a ring settling after startup (`0x01`).
+    func testAStartupSettleDescriptorWithNoLedgerSessionNeverRetries() {
+        XCTAssertEqual(decide(events: [], mode: 0x01), .skip(.noSession))
+        XCTAssertFalse(RingActivityDrain.isBusyMode(0x01))
+        XCTAssertEqual(newestAsked, 0)
+        XCTAssertEqual(quietAsked, 0)
+    }
+
+    /// An open ledger session still retries whatever the descriptor reads, docked or settling included.
+    func testAnOpenLedgerSessionRetriesWhateverTheDescriptorReads() {
+        for mode: UInt8? in [nil, 0x01, 0x02, 0x03, 0x04, 0x06] {
+            XCTAssertEqual(decide(mode: mode), .retry(key: openKey), "\(String(describing: mode))")
+        }
     }
 
     func testOnlyAnEmptyAckedAllDayQualifies() {

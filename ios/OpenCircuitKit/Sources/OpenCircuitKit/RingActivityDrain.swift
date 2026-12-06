@@ -15,7 +15,8 @@
 // commands the automatic paths already send, and nothing else.
 //
 // THE RULE (110b). After an AUTOMATIC drain whose all-day channel ended `ack=true outcome=empty`, while
-// this ring has an activity session open (or its last descriptor's work-mode byte is not idle), the
+// this ring has an activity session open (or its last descriptor's work-mode byte is busy: not idle,
+// not on charger `0x04`, not settling `0x01`, decision 110g(a)), the
 // archive's newest epoch is more than 10 min old and nothing holds an automatic pointer walk: ONE
 // retry, all-day only, at most once per session start marker. A retry that yields nothing ends it
 // until a new start marker or a drain that delivers.
@@ -60,6 +61,13 @@ public enum RingActivityDrain {
 
     /// `0x02`/`0x03`, the idle work-modes (§5.4); the same test as `RingSession.isIdleMode`.
     public static func isIdleMode(_ mode: UInt8) -> Bool { mode == 0x02 || mode == 0x03 }
+
+    /// A work-mode byte that counts as "not idle" for 110b/110c. Decision 110g(a): `0x04` (on charger)
+    /// and `0x01` (startup/settle) do NOT count, so a docked or settling ring never triggers a retry or
+    /// a boundary read; any other non-idle byte (e.g. `0x06`, sport) does.
+    public static func isBusyMode(_ mode: UInt8) -> Bool {
+        !isIdleMode(mode) && mode != 0x04 && mode != 0x01
+    }
 
     // MARK: - 110d breadcrumb fields
 
@@ -115,7 +123,7 @@ public enum RingActivityDrain {
     /// drain delivers or a start marker appears). nil = no reason to retry.
     public static func retryKey(openStart: RingEvent?, descriptorMode: UInt8?) -> String? {
         if let openStart { return "start:\(openStart.cursor)" }
-        if let mode = descriptorMode, !isIdleMode(mode) { return "mode" }
+        if let mode = descriptorMode, isBusyMode(mode) { return "mode" }
         return nil
     }
 
@@ -125,7 +133,7 @@ public enum RingActivityDrain {
         /// The all-day channel delivered, never opened, or failed in a way that isn't the ring's
         /// clean "nothing for you" (`.empty`).
         case notEmpty
-        /// No session open and the descriptor reads idle (or nothing was read).
+        /// No session open and the descriptor is not busy: idle, on charger, settling, or never read.
         case noSession
         /// This session's retry was spent and yielded nothing.
         case spent
