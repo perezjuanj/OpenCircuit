@@ -433,6 +433,11 @@ final class RingSession: NSObject {
     /// e.g. "0x11-wake". nil for foreground/keepalive/manual/BGTask drains. Read (and cleared)
     /// by `performHistoryDrain` to decide whether the drain must deliver its own results.
     private var pendingDrainTrigger: String?
+    /// Decision 110c: the foreground boundary read's loop (`startActivityBoundaryReads`).
+    @ObservationIgnored private var activityBoundaryTask: Task<Void, Never>?
+    /// Decision 110h(a): the channel this drain last sent an open for, set where `drainChannel` writes
+    /// it (not re-derived from the plan). The activity retry asks only after an all-day open.
+    @ObservationIgnored private var drainLastOpenedChannel: UInt8?
     /// Background-task assertion held across a backgrounded drain (#119): 0x4c pages renew the
     /// BLE wake on their own, but the channel opens, the 3 s quiet tail, and finalize + Health
     /// flush have no BLE traffic — without this, iOS can suspend us mid-commit.
@@ -1047,6 +1052,7 @@ final class RingSession: NSObject {
         bankUnattributedRecords(restage: false)   // teardown — keep it cheap; next session re-stages
         monitorTask?.cancel(); monitorTask = nil
         keepaliveTask?.cancel(); keepaliveTask = nil
+        activityBoundaryTask?.cancel(); activityBoundaryTask = nil
         vibrationBurstTask?.cancel(); vibrationBurstTask = nil
         alarmWarmUpTask?.cancel(); alarmWarmUpTask = nil; endAlarmWarmUpAssertion()
         autoMeasureTask?.cancel(); autoMeasureTask = nil
@@ -1288,6 +1294,7 @@ final class RingSession: NSObject {
     /// tighten only inside the nightly window — `KeepaliveCadence` owns the policy.
     func startKeepalive() {
         guard keepaliveTask == nil else { return }
+        startActivityBoundaryReads()
         keepaliveTask = Task { [weak self] in
             // Resolve the night window up front so the first temp frame is gated correctly
             // (otherwise the very first reading races the reactive refresh and could leak).
@@ -1326,6 +1333,47 @@ final class RingSession: NSObject {
                 try? await Task.sleep(for: .seconds(self.keepaliveInterval))
             }
         }
+    }
+
+    /// Decision 110c (#441): the foreground boundary read's loop. Ring steps come only from the
+    /// descriptor's `[4:6]` quarter-hour bucket (§5.4, #192), and while the ring's own activity session
+    /// is open it stops its unsolicited pushes (§5.5.1), so a foreground app reads the bucket only on the
+    /// keepalive (every 3 min by day, 5 in battery saver, skipped while a live read or a sync holds the
+    /// link). The steps between the last read and the roll are lost. While a session is open this writes
+    /// one `0xD0` (never walks the pointer) inside the last minute before each roll that has had no
+    /// descriptor yet; `RingActivityDrain.boundaryReadDue` is the decision. A suspended app's `Task.sleep`
+    /// is frozen, so nothing is added in the background: iOS does not wake an app while the ring is silent.
+    private func startActivityBoundaryReads() {
+        guard activityBoundaryTask == nil else { return }
+        activityBoundaryTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let now = Date()
+                let wake = RingActivityDrain.nextBoundaryCheck(after: now, correction: self.ringClock.correction)
+                try? await Task.sleep(for: .seconds(max(1, wake.timeIntervalSince(now))))
+                guard !Task.isCancelled else { return }
+                self.boundaryReadIfDue()
+            }
+        }
+    }
+
+    private func boundaryReadIfDue() {
+        let now = Date()
+        let sessionOpen = RingActivityDrain.activity(RingActivityEventLedger.load(), ring: peripheral.identifier.uuidString,
+                                                     now: now) == .open
+            || lastDescriptorMode.map(RingActivityDrain.isBusyMode) ?? false
+        let foreground = UIApplication.shared.applicationState == .active
+        guard sessionOpen, foreground else { return }
+        guard RingActivityDrain.boundaryReadDue(
+            now: now,
+            nextRoll: RingActivityDrain.nextQuarterRoll(after: now, correction: ringClock.correction),
+            lastDescriptorAt: lastDescriptorModeAt,
+            sessionOpen: sessionOpen,
+            foreground: foreground,
+            inSleepWindow: isInSleepWindow,
+            linkIdle: linkState(syncing: syncing || syncTask != nil).idle) else { return }
+        ringLog.notice("activity: session open, no descriptor in the last minute before the quarter-hour roll — boundary read (d0)")
+        write(Command.statusQuery)
     }
 
     /// One shot of the periodic-drain policy — shared by the keepalive loop (whose `Task.sleep`
@@ -3899,6 +3947,7 @@ final class RingSession: NSObject {
         bulkFinalized = false                    // fresh capture — uncommitted until finalizeSync
         historySamples.removeAll()
         drainTraces.removeAll()
+        drainLastOpenedChannel = nil
         nightRecordsOnOtherChannels = 0
         activeDrainTrace = nil
         // Do NOT wipe the staged sleep here. A periodic drain often returns EMPTY (nothing un-synced),
@@ -3981,10 +4030,63 @@ final class RingSession: NSObject {
             await backlog.drainStep(step, continuationAllowed: continuationAllowed)
         }
         backlog.finish()
+        if mayOpen { await retryAllDayForActivitySession(request: request, allDayOnly: allDayOnly) }
         lastDrainSummary = Self.drainSummary(drainCountsByLabel, includesSport: automaticWorkoutDetectionEnabled)
         finalizeSync()
         if inBackground { await deliverBackgroundResults(trigger: wakeTrigger) }
         endDrainAssertion()
+    }
+
+    /// Decision 110b (#441): ONE all-day-only retry after an AUTOMATIC drain whose all-day channel came
+    /// back `ack=true outcome=empty` while the ring has its own activity session open (or its descriptor
+    /// reads non-idle) and the archive is stale. Whether to retry is `RingActivityDrain.decide`, tested
+    /// row by row in the Kit; this only gathers its inputs and replays the workout prime's pre-drain
+    /// steps (110a): one bare ask, then the all-day channel alone with no continuation. The ask goes out
+    /// ONLY when the last channel this drain opened was all-day (110h(a), `RingActivityDrain.retryAsks`):
+    /// after a sleep open it would be a sleep-pointer ask outside decision 103's rules, so the background
+    /// `[all-day, sleep]` order gets the all-day reopen alone. It runs inside this drain, so its pages
+    /// commit with the rest in `finalizeSync`. It never opens the sleep channel, never asks after a sleep
+    /// open, never sends `06 03`, and sends nothing an automatic path does not already send.
+    private func retryAllDayForActivitySession(request: HistoryDrainCadence.Request?, allDayOnly: Bool) async {
+        let ring = peripheral.identifier.uuidString
+        let now = Date()
+        let outcome = RingActivityDrain.allDayOutcome(drainTraces)
+        let stored = RingActivityRetryLedger.load()
+        var retries = stored
+        retries.noteDrain(ring: ring, allDayOutcome: outcome)
+        let ledger = RingActivityEventLedger.load()
+        let openStart = RingActivityDrain.activity(ledger, ring: ring, now: now) == .open
+            ? RingActivityDrain.openSessionStart(ledger.events[ring] ?? [], now: now) : nil
+        let inBackground = UIApplication.shared.applicationState == .background
+        let decision = RingActivityDrain.decide(
+            automatic: request == .automatic && !allDayOnly,
+            allDayOutcome: outcome,
+            openStart: openStart,
+            descriptorMode: lastDescriptorMode,
+            correction: ringClock.correction,
+            isSpent: { retries.isSpent(ring: ring, key: $0, now: now) },
+            backgroundSecondsRemaining: inBackground ? UIApplication.shared.backgroundTimeRemaining : nil,
+            now: now,
+            newestEpoch: { [self] in RingActivityDrain.newestEpoch(epochArchiveStore.load() + bulkRecords) },
+            pointerQuiet: { [self] in holdsAutomaticPointerWalk(.keepalive) })
+        guard case .retry(let key) = decision, !Task.isCancelled else {
+            if retries != stored { retries.save() }
+            return
+        }
+        let asks = RingActivityDrain.retryAsks(afterLastOpened: drainLastOpenedChannel)
+        ringLog.notice("sync: all-day empty while the ring's activity session is open — one all-day retry (\(key.id, privacy: .public), ask=\(asks))")
+        let recordsBefore = bulkRecords.count
+        let trigger = historySyncTrigger
+        historySyncTrigger = RingActivityDrain.retryTrigger
+        if asks { _ = await backlogAsk(inDrain: true) }
+        let steps = HistoryDrainPlan.steps(inBackground: inBackground, allDayOnly: true, sportEnabled: false,
+                                           now: now, nightWindowEnd: nil)
+        for step in steps where !Task.isCancelled {
+            await drainChannel(channel: step.channel, label: step.label, allowContinuation: false)
+        }
+        historySyncTrigger = trigger
+        retries.noteRetry(ring: ring, key: key, delivered: bulkRecords.count > recordsBefore, now: Date())
+        retries.save()
     }
 
     /// One round of a plan step for `SleepBacklogDriver`: what the per-step loop did around
@@ -4254,6 +4356,7 @@ final class RingSession: NSObject {
         // received — burning a bounded background window and reporting `noAck`, which reads as "the
         // ring refused" (see `HistoryChannelOutcome.linkDown`).
         var openDelivered = true
+        drainLastOpenedChannel = channel
         for cmd in [Command.status0, open, Command.fetch] {   // 81 00 challenge → reactive SM3 auth (#54)
             if !write(cmd) { openDelivered = false }
             try? await Task.sleep(for: .milliseconds(300))
@@ -4898,7 +5001,8 @@ final class RingSession: NSObject {
         observability.recordMetricEvent(
             source: "history-drain",
             detail: Self.drainBreadcrumb(trigger: historySyncTrigger, trace: trace, corruptPages: corruptPage4CCount,
-                                         delivered: bulkRecords[start...].map { $0.date(epoch: Command.syncEpoch) })
+                                         delivered: bulkRecords[start...].map { $0.date(epoch: Command.syncEpoch) },
+                                         activity: drainActivityFields())
         )
         noteDrainForStallEvidence(trace)
         activeDrainTrace = nil
@@ -4906,10 +5010,21 @@ final class RingSession: NSObject {
 
     /// The `history-drain` breadcrumb. `first=`/`last=`/`jump=` are the delivered epochs' times
     /// (decision 103d): oldest, newest, and the largest gap of 6 min or more between consecutive ones.
+    /// `activity` (decision 110d) is `RingActivityDrain.breadcrumbFields`: `act=` and `mode=`, appended last.
     static func drainBreadcrumb(trigger: String, trace: HistoryChannelTrace, corruptPages: Int, delivered: [Date],
-                                timeZone: TimeZone? = nil) -> String {
+                                timeZone: TimeZone? = nil, activity: String? = nil) -> String {
         "trigger=\(trigger) label=\(trace.label) outcome=\(trace.outcome.rawValue) ack=\(trace.sawSyncAck) 4c=\(trace.page4CCount) 4cBad=\(corruptPages) 47=\(trace.page47Count) 4d=\(trace.page4DCount ?? 0) sport=\(trace.sportSampleCount ?? 0) 50=\(trace.endMarkerCount) added=\(trace.recordsAdded) round=\(trace.reopenRound ?? 0) nudges=\(trace.fetchNudges ?? 0) "
             + SleepBacklog.span(delivered, timeZone: timeZone)
+            + (activity.map { " " + $0 } ?? "")
+    }
+
+    /// Decision 110d: this ring's activity-session state and last descriptor work-mode for its
+    /// `history-drain` lines. Read-only: the ledger and the last descriptor byte.
+    private func drainActivityFields() -> String {
+        RingActivityDrain.breadcrumbFields(
+            activity: RingActivityDrain.activity(RingActivityEventLedger.load(), ring: peripheral.identifier.uuidString,
+                                                 now: Date()),
+            mode: lastDescriptorMode)
     }
 
     /// Feed `RecorderStall` one drain's worth of evidence. READ-ONLY with respect to the ring:
