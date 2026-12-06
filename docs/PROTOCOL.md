@@ -982,6 +982,35 @@ no live steps and no live HR. The official app's "HR exceeds the set maximum for
 minutes while in a **non-exercising state**" reminder (and its separate `autoSportOverloadHr`
 reminder, libapp.so strings) is consistent with gating on exactly this verdict.
 
+**Automatic opens during a session can come back empty 🟡 HYPOTHESIS, no capture (decision 110, #441).**
+A tester's diagnostics export (build 112, Gen 2 FR02.023) shows a `0f` start with no `0a` for about 4 h.
+Two automatic background drains in that window opened both channels and each got `82` (ack) then an
+`0x50` with zero `0x4c` pages (`outcome=empty`). A workout started afterwards got the whole window (16
+pages, 90 epochs) from the SAME all-day channel, and the archive was contiguous. So the ring recorded
+throughout and released nothing to the automatic opens. What the app writes in the two cases (from the
+code at #439; both on a link that is already authenticated):
+
+| step | automatic background drain (`descriptor-wake` / `0x11-wake` → `syncHistory(.automatic)`) | workout `sport-enter` (`beginSportSession`) |
+|---|---|---|
+| app state | suspended, woken by a ring frame | foreground |
+| live mode before | never (`evaluatePeriodicDrain` needs `!monitoring`) | may come straight out of the dashboard's live HR (`06 01`): `stopLiveMonitoring` writes nothing, no `06 00` |
+| pre-drain | nothing, unless decision 103's backlog is pending (`07 00 00` asks) | `07 00 00` every 0.7 s until a fresh `0x10`/`0x87` reads idle, at most 5 s (2 s after a live read) |
+| channel 1 | `01 00 00` · `02 00 <now BE4> 03 01 00` · `07 00 00` (all-day first; sleep first within 3 h of wake) | `01 00 00` · `02 00 <now BE4> 03 01 00` · `07 00 00` |
+| per page | `cc 00 00` / `c7 00 00`; nudge `07` + reopen while yielding | `cc 00 00` / `c7 00 00`; no nudge, no reopen |
+| channel 2 | `01 00 00` · `02 00 <now BE4> 00 01 00` · `07 00 00`, then 103a's sleep asks | none (`allDayOnly`) |
+| after | commit | commit, then `06 03 <type> 04 00` |
+
+The open itself is byte-identical (same three writes, cursor ≈ now). The command-level differences are
+the bare `07 00 00` before the open and the single-channel pass. The other differences are the
+foreground, a possible live-HR mode, and the time into the session (about 4 h in, near the 4-h
+`openSessionCap`). Which one made the ring answer is 🔴 unknown. The app now retries ONCE with the
+workout's pre-drain steps and commands the automatic paths already send (one bare `07 00 00`, then the
+all-day channel alone, `RingActivityDrain`; the bare ask only when the drain's last open was all-day, so
+never as a sleep-pointer ask after the background order's sleep open, decision 110h), and only daytime, outside `pointerQuiet`, with a stale
+archive, while a session is open or the descriptor reads busy (not idle, not on charger `0x04`, not
+settling `0x01`; decision 110g). A btsnoop with a session open would settle it: (1) an automatic-style open, (2) a bare `07`
+then the open, (3) a workout start.
+
 **Consumed by:** `RingEventLog` / `RingActivityEventLedger` (Kit) → the elevated-HR alert gate
 (`HealthAlertEvaluator.ringActivityIntervals`, widened back by the ≥ 10-min recognition lag). Only
 `0x10` `0f`/`0a` is consumed, paired per ring, every session capped at 4 h. An overflowed frame's
