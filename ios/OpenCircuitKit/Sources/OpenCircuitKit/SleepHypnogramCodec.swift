@@ -13,6 +13,9 @@
 // with stageCode 0=inBed 1=awake 2=asleepCore 3=asleepDeep 4=asleepREM
 // and provenanceCode 1=asserted 2=assertedOverMeasured 3=assertedCoverageUnknown
 // (0 = measured, and it is OMITTED).
+// A recorded ring timeline can also carry a trailing sample-coverage row:
+//     [-1, 1, observedStart, observedEnd, gapCount, gapStart, gapEnd, …]
+// Its length (at least 5 integers) makes even older decoders skip it. A missing row means unknown.
 //
 // ⚠️ THE FOURTH ELEMENT IS WRITTEN ONLY WHEN PROVENANCE IS NOT `.measured`. An all-measured night —
 // which is every unedited night — therefore encodes to the IDENTICAL bytes it did before provenance
@@ -68,8 +71,8 @@ public enum SleepHypnogramCodec {
     /// Encode segments to the stored form. Segments that `decode` would refuse (reversed or
     /// zero-length) are skipped rather than written: storing a segment we would not read back
     /// gives a night whose stored form disagrees with its loaded form.
-    public static func encode(_ segments: [SleepSegment]) -> Data {
-        let triples: [[Int]] = segments.compactMap { seg in
+    public static func encode(_ segments: [SleepSegment], epochCoverage: SleepEpochCoverage? = nil) -> Data {
+        var triples: [[Int]] = segments.compactMap { seg in
             guard let code = codeForStage[seg.stage] else { return nil }
             let start = Int(seg.start.timeIntervalSince1970.rounded())
             let end = Int(seg.end.timeIntervalSince1970.rounded())
@@ -78,6 +81,12 @@ public enum SleepHypnogramCodec {
             // unchanged from every build that shipped before provenance existed.
             let p = codeForProvenance[seg.provenance] ?? 0
             return p == 0 ? [start, end, code] : [start, end, code, p]
+        }
+        if !triples.isEmpty, let epochCoverage {
+            func seconds(_ date: Date) -> Int { Int(date.timeIntervalSince1970.rounded()) }
+            let span = epochCoverage.observedSpan
+            let gaps = epochCoverage.gaps.flatMap { [seconds($0.lowerBound), seconds($0.upperBound)] }
+            triples.append([-1, 1, seconds(span.lowerBound), seconds(span.upperBound), gaps.count / 2] + gaps)
         }
         // JSONEncoder on `[[Int]]` is compact and key-free, so its output is fully determined
         // by the numbers themselves — no dictionary ordering to stabilise.
@@ -105,5 +114,22 @@ public enum SleepHypnogramCodec {
                                 end: Date(timeIntervalSince1970: TimeInterval(end)),
                                 stage: stage, provenance: provenance)
         }
+    }
+
+    /// Coverage evidence, read separately so stage and HealthKit consumers keep their old timeline.
+    public static func decodeEpochCoverage(_ data: Data) -> SleepEpochCoverage? {
+        guard let row = (try? JSONDecoder().decode([[Int]].self, from: data))?.last,
+              row.count >= 5, row.count % 2 == 1, row[0] == -1, row[1] == 1,
+              row[4] == (row.count - 5) / 2,
+              row[2] < row[3] else { return nil }
+        func date(_ seconds: Int) -> Date { Date(timeIntervalSince1970: TimeInterval(seconds)) }
+        var gaps: [Range<Date>] = []
+        var previousEnd = row[2]
+        for i in stride(from: 5, to: row.count, by: 2) {
+            guard previousEnd < row[i], row[i] < row[i + 1], row[i + 1] < row[3] else { return nil }
+            gaps.append(date(row[i]) ..< date(row[i + 1]))
+            previousEnd = row[i + 1]
+        }
+        return SleepEpochCoverage(observedSpan: date(row[2]) ..< date(row[3]), gaps: gaps)
     }
 }

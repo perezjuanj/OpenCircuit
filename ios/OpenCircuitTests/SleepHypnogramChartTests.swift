@@ -20,6 +20,44 @@ final class SleepHypnogramChartTests: XCTestCase {
         XCTAssertEqual(plotted.map(\.stage), [.asleepCore, .asleepDeep])
     }
 
+    func testMissingRingEpochMarksAnUnchangedStageTimeline() throws {
+        let first: UInt32 = 220_526_400
+        let complete = try (0..<160).map { index -> BulkRecord in
+            let counter = first + UInt32(index * BulkRecord.epochSeconds)
+            var raw = [UInt8](repeating: 0, count: BulkRecord.length)
+            withUnsafeBytes(of: counter.bigEndian) { raw.replaceSubrange(0..<4, with: $0) }
+            let awake = index < 8 || index >= 152
+            raw[4] = awake ? 0 : 52
+            raw[8] = awake ? 0x12 : 0x62
+            raw.replaceSubrange(10..<15, with: [UInt8](repeating: awake ? 20 : 1, count: 5))
+            return try XCTUnwrap(BulkRecord(raw))
+        }
+        var incomplete = complete
+        let omitted = incomplete.remove(at: 80).date()
+        let missing = omitted ..< omitted.addingTimeInterval(TimeInterval(BulkRecord.epochSeconds))
+        let stage: ([BulkRecord]) -> [SleepSegment] = {
+            SleepStaging.classifyRingNight(from: $0, wearTemperatures: [], baseline: nil)
+        }
+        let segments = stage(complete)
+        XCTAssertEqual(stage(incomplete), segments)
+        let plotted = SleepHypnogramChart.plotted(segments)
+        XCTAssertNotNil(SleepHypnogramChart.segment(at: omitted, in: plotted))
+        let window = try XCTUnwrap(segments.map(\.start).min()) ..< XCTUnwrap(segments.map(\.end).max())
+
+        for (records, expected) in [(complete, []), (incomplete, [missing])] {
+            let evidence = try XCTUnwrap(SleepEpochCoverage(records: records, in: window))
+            let data = SleepHypnogramCodec.encode(segments, epochCoverage: evidence)
+            let visible = SleepHypnogramChart.visibleCoverage(SleepHypnogramCodec.decodeEpochCoverage(data), in: plotted)
+            XCTAssertEqual(visible.gaps, expected)
+            XCTAssertFalse(visible.hasUnknown)
+        }
+
+        let legacy = SleepHypnogramCodec.encode(segments)
+        let unknown = SleepHypnogramChart.visibleCoverage(SleepHypnogramCodec.decodeEpochCoverage(legacy), in: plotted)
+        XCTAssertTrue(unknown.gaps.isEmpty)
+        XCTAssertTrue(unknown.hasUnknown)
+    }
+
     func testATouchReadsTheSegmentUnderItAndABoundaryBelongsToTheNextOne() {
         let plotted = SleepHypnogramChart.plotted([seg(0, 30, .asleepCore), seg(30, 50, .asleepREM)])
         XCTAssertEqual(SleepHypnogramChart.segment(at: at(10), in: plotted)?.stage, .asleepCore)

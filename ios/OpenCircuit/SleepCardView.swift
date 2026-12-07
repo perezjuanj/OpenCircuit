@@ -59,10 +59,11 @@ struct SleepCardView: View {
     /// timeline the stage minutes came from (live staging or the stored row's `hypnogramData`), so
     /// the decode stays off the render path. Tagged with its night for the reason `coverage` is.
     /// nil (or empty segments) draws no graph: a night without a stored timeline keeps the bar alone.
-    @State private var hypnogram: (nightKey: Date, segments: [SleepSegment])?
+    @State private var hypnogram: (nightKey: Date, segments: [SleepSegment], isRing: Bool, epochCoverage: SleepEpochCoverage?)?
     /// Freshly staged segments from the just-finished sync (empty when none / after disconnect).
     /// Preferred over the store so a completed sync updates the card immediately.
     var liveSegments: [SleepSegment]
+    var liveEpochCoverage: SleepEpochCoverage?
     /// Runs a manual sleep-time edit (#176) for a night → new asleep minutes (nil = failed). Injected
     /// by ContentView (→ RingSession.applySleepEdit). nil hides the Edit affordance entirely.
     var onEditSleep: ((Date, SleepEdit.Times, ClosedRange<Date>?) async -> Int?)? = nil
@@ -125,13 +126,14 @@ struct SleepCardView: View {
     /// Trailing nights queried for the baseline + temp chart (#69). 35 ≥ the 30-night baseline.
     private static let historyNights = 35
 
-    init(liveSegments: [SleepSegment] = [], lastSyncAt: Date? = nil,
+    init(liveSegments: [SleepSegment] = [], liveEpochCoverage: SleepEpochCoverage? = nil, lastSyncAt: Date? = nil,
          mirrorsSleepToHealth: Bool = false,
          sleepPersistOutcome: SleepPersistOutcome? = nil,
          onEditSleep: ((Date, SleepEdit.Times, ClosedRange<Date>?) async -> Int?)? = nil,
          sleepEditDataCoverage: ((Date, Date) -> ClosedRange<Date>?)? = nil,
          onNap: ((Date?, NapEdit.Window) async -> Bool)? = nil) {
         self.liveSegments = liveSegments
+        self.liveEpochCoverage = liveEpochCoverage
         self.lastSyncAt = lastSyncAt
         self.mirrorsSleepToHealth = mirrorsSleepToHealth
         self.sleepPersistOutcome = sleepPersistOutcome
@@ -224,11 +226,15 @@ struct SleepCardView: View {
         let source: Night.StageSource?
         let asleepMin: Int
         let liveCount: Int
-        init(_ night: Night?, liveCount: Int) {
+        let liveCoverage: SleepEpochCoverage?
+        let storedUpdatedAt: Date?
+        init(_ night: Night?, liveCount: Int, liveCoverage: SleepEpochCoverage?, storedUpdatedAt: Date?) {
             self.night = night?.nightKey
             self.source = night?.stageSource
             self.asleepMin = night?.summary.minutes.asleep ?? 0
             self.liveCount = liveCount
+            self.liveCoverage = liveCoverage
+            self.storedUpdatedAt = storedUpdatedAt
         }
     }
 
@@ -506,7 +512,8 @@ struct SleepCardView: View {
         // Stage provenance, on its own key and its own task. Deliberately NOT folded into `EdgeKey`:
         // that key and `refreshBedtimeProvenance` are pinned by the corpus harness, and a re-stage
         // can rewrite the timeline without moving either edge, so the two need different triggers.
-        .task(id: StageProvenanceKey(night, liveCount: liveSegments.count)) {
+        .task(id: StageProvenanceKey(night, liveCount: liveSegments.count,
+                                     liveCoverage: liveEpochCoverage, storedUpdatedAt: latest?.updatedAt)) {
             await refreshStageProvenance()
         }
         .task(id: SleepNeedKey(version: refresh.version, night: storedSleep.first?.night,
@@ -960,9 +967,13 @@ struct SleepCardView: View {
             return
         }
         let segments: [SleepSegment]
+        let isRing: Bool
+        let epochCoverage: SleepEpochCoverage?
         switch resolved.stageSource {
         case .live:
             segments = liveSegments
+            isRing = true
+            epochCoverage = liveEpochCoverage
         case .stored:
             // Same identity guard as `editableSleepSummary`: only the row that IS the night on
             // screen may speak for it.
@@ -972,8 +983,10 @@ struct SleepCardView: View {
                 return
             }
             segments = SleepHypnogramCodec.decode(row.hypnogramData)
+            isRing = LocalStore.ownershipLog().owner(at: row.inBedStart) == .ringConn
+            epochCoverage = isRing ? row.recordedEpochCoverage : nil
         }
-        hypnogram = (resolved.nightKey, segments)
+        hypnogram = (resolved.nightKey, segments, isRing, epochCoverage)
         let b = SleepProvenanceBreakdown(segments: segments)
         // `.asserted` ONLY, matching `hasAssertedTime` — `.assertedCoverageUnknown` behaves exactly
         // as this app behaved before provenance existed, and hatching it would put a mark on every
@@ -1013,7 +1026,8 @@ struct SleepCardView: View {
     @ViewBuilder
     private func stageTimeline(_ night: Night) -> some View {
         if let h = hypnogram, h.nightKey == night.nightKey, !SleepHypnogramChart.plotted(h.segments).isEmpty {
-            SleepHypnogramChart(segments: h.segments, height: 130)
+            SleepHypnogramChart(segments: h.segments, height: 130,
+                                showsRingCoverage: h.isRing, epochCoverage: h.epochCoverage)
                 .padding(.top, 4)
             if h.segments.contains(where: { $0.provenance != .measured }) {
                 Text("Faded blocks are time you entered when editing this night, not something the device measured.")

@@ -211,6 +211,11 @@ final class StoredSleepSummary {
     /// An empty value must NEVER be presented as "the ring recorded nothing".
     var recordedHypnogramData: Data = Data()
 
+    /// Sample coverage captured with the original ring staging, including for a later manual edit.
+    var recordedEpochCoverage: SleepEpochCoverage? {
+        SleepHypnogramCodec.decodeEpochCoverage(recordedHypnogramData)
+    }
+
     /// Measured-versus-asserted split for this night, in SECONDS, so no consumer re-derives them and
     /// the export is auditable. `-1` = NOT COMPUTED, which is deliberately distinct from 0: a night
     /// with genuinely zero asserted time is a real and common answer, and conflating the two is how
@@ -1765,6 +1770,7 @@ struct LocalStore {
         /// The staged segments the stage minutes were rolled up FROM. Travels with the summary so both
         /// are written by the same call — see `applyExtras`.
         var hypnogram: [SleepSegment] = []
+        var epochCoverage: SleepEpochCoverage?
     }
 
     /// Compact local timestamp for observability breadcrumbs (never user-facing, never a health
@@ -2371,7 +2377,11 @@ struct LocalStore {
         // `hypnogramData` in place, so before this line existed a single edit destroyed the
         // recording permanently (🟢 R2_2026-08-17: 102.5 min of 97.6 %-covered sleep, 30 min of it
         // deep). This is the ONLY writer of the column — the edit path must never touch it.
-        row.recordedHypnogramData = row.hypnogramData
+        if let epochCoverage = extras.epochCoverage {
+            row.recordedHypnogramData = SleepHypnogramCodec.encode(extras.hypnogram, epochCoverage: epochCoverage)
+        } else {
+            row.recordedHypnogramData = row.hypnogramData
+        }
         // A staged row is all-measured by construction, so state the split rather than leaving the
         // columns at their "not computed" sentinel. `SleepStaging.classify` emits only `.measured`
         // segments; the audit measured the ordinary path at 22.4 asserted asleep-minutes across all

@@ -7,6 +7,7 @@
 //     rather than drawing an invented hypnogram;
 //   - time the wearer entered (an edited night's asserted segments) is drawn faded and labelled, so
 //     it never passes for something the ring measured;
+//   - missing ring samples are drawn separately from the stage estimates when coverage was saved;
 //   - the "duration may read high" caveat is carried over from `SleepConfidence`.
 // Stage colours are the Sleep card's own (Deep indigo, Light teal, REM purple, Awake orange); the
 // chart itself is `SleepHypnogramChart`, shared with the Sleep card.
@@ -137,6 +138,7 @@ private struct NightDetail: View {
 
     var body: some View {
         let segs = segments
+        let isRing = LocalStore.ownershipLog().owner(at: night.inBedStart) == .ringConn
         VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
             header
             OCCard(spacing: 10) {
@@ -146,7 +148,8 @@ private struct NightDetail: View {
                         .font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    SleepHypnogramChart(segments: segs)
+                    SleepHypnogramChart(segments: segs, showsRingCoverage: isRing,
+                                        epochCoverage: isRing ? night.recordedEpochCoverage : nil)
                     if segs.contains(where: { $0.provenance != .measured }) {
                         Text("Faded blocks are time you entered when editing this night, not something your device measured.")
                             .font(.caption).foregroundStyle(.secondary)

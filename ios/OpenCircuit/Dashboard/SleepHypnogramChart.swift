@@ -14,6 +14,7 @@
 //   - only stored/live segments are drawn; a night without a timeline never gets one invented here
 //     (callers show their totals instead);
 //   - a segment the wearer entered (`provenance != .measured`) is drawn faded, and the caller says so.
+//   - ring sample gaps are marked on a separate layer so the estimated stages stay readable.
 // Stage colours are the Sleep card's own (Deep indigo, Light teal, REM purple, Awake orange).
 
 import SwiftUI
@@ -23,6 +24,8 @@ import OpenCircuitKit
 struct SleepHypnogramChart: View {
     let segments: [SleepSegment]
     var height: CGFloat = 150
+    var showsRingCoverage = false
+    var epochCoverage: SleepEpochCoverage?
 
     /// Where the last tap landed on the time axis; nil = nothing picked. Tapping the picked block, or
     /// outside every block, clears it.
@@ -89,11 +92,24 @@ struct SleepHypnogramChart: View {
         }
     }
 
+    /// Clip the original evidence to the stages on screen, including after a manual trim or extension.
+    static func visibleCoverage(_ coverage: SleepEpochCoverage?, in plotted: [SleepSegment])
+        -> (gaps: [Range<Date>], hasUnknown: Bool) {
+        guard let first = plotted.first?.start, let last = plotted.map(\.end).max(),
+              let coverage else { return ([], true) }
+        let gaps = coverage.gaps.compactMap { gap -> Range<Date>? in
+            let start = max(gap.lowerBound, first), end = min(gap.upperBound, last)
+            return start < end ? start ..< end : nil
+        }
+        return (gaps, first < coverage.observedSpan.lowerBound || last > coverage.observedSpan.upperBound)
+    }
+
     var body: some View {
         let plotted = Self.plotted(segments)
         let steps = Self.transitions(plotted)
         let blocks = plotted.compactMap { seg in Self.row(seg.stage).map { (seg: seg, row: $0) } }
         let picked = selectedTime.flatMap { Self.segment(at: $0, in: plotted) }
+        let visible = Self.visibleCoverage(epochCoverage, in: plotted)
         VStack(alignment: .leading, spacing: 6) {
             readout(picked, plotted: plotted)
             Chart {
@@ -109,6 +125,17 @@ struct SleepHypnogramChart: View {
                                   y: .value("Stage", block.row.title), height: .ratio(0.8))
                         .foregroundStyle(block.row.color.opacity(opacity(block.seg, picked: picked)))
                         .cornerRadius(2)
+                }
+                if showsRingCoverage {
+                    ForEach(visible.gaps, id: \.lowerBound) { gap in
+                        RectangleMark(xStart: .value("Gap start", gap.lowerBound),
+                                      xEnd: .value("Gap end", gap.upperBound))
+                            .foregroundStyle(Color.primary.opacity(0.10))
+                        let middle = gap.lowerBound.addingTimeInterval(gap.upperBound.timeIntervalSince(gap.lowerBound) / 2)
+                        RuleMark(x: .value("Gap", middle))
+                            .foregroundStyle(Color.primary.opacity(0.65))
+                            .lineStyle(StrokeStyle(lineWidth: 2))
+                    }
                 }
                 if picked != nil, let selectedTime {
                     RuleMark(x: .value("Selected", selectedTime))
@@ -145,6 +172,22 @@ struct SleepHypnogramChart: View {
                 }
                 .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
                 .accessibilityHidden(true)
+            }
+            if showsRingCoverage, !visible.gaps.isEmpty {
+                DisclosureGroup("Shaded bands mark missing ring samples") {
+                    Text("Ring sleep stages are estimates.")
+                    ForEach(visible.gaps, id: \.lowerBound) { gap in
+                        let start = gap.lowerBound.formatted(date: .omitted, time: .shortened)
+                        let end = gap.upperBound.formatted(date: .omitted, time: .shortened)
+                        Text("\(start) to \(end)").monospacedDigit()
+                    }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+            }
+            if showsRingCoverage, visible.hasUnknown {
+                Text("Ring sample coverage is unavailable for some or all of this timeline.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
