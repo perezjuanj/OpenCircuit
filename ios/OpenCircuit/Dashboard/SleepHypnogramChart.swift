@@ -93,10 +93,13 @@ struct SleepHypnogramChart: View {
     }
 
     /// Clip the original evidence to the stages on screen, including after a manual trim or extension.
+    /// A night saved without coverage (every night from before it was recorded, demo nights) makes no
+    /// claim either way, as before: no gaps and no note. The note is only for a night whose coverage
+    /// was saved but doesn't reach the whole timeline on screen (e.g. an edit extended the night).
     static func visibleCoverage(_ coverage: SleepEpochCoverage?, in plotted: [SleepSegment])
         -> (gaps: [Range<Date>], hasUnknown: Bool) {
         guard let first = plotted.first?.start, let last = plotted.map(\.end).max(),
-              let coverage else { return ([], true) }
+              let coverage else { return ([], false) }
         let gaps = coverage.gaps.compactMap { gap -> Range<Date>? in
             let start = max(gap.lowerBound, first), end = min(gap.upperBound, last)
             return start < end ? start ..< end : nil
@@ -174,7 +177,7 @@ struct SleepHypnogramChart: View {
                 .accessibilityHidden(true)
             }
             if showsRingCoverage, !visible.gaps.isEmpty {
-                DisclosureGroup("Shaded bands mark missing ring samples") {
+                DisclosureGroup("Lines mark missing ring samples") {
                     Text("Ring sleep stages are estimates.")
                     ForEach(visible.gaps, id: \.lowerBound) { gap in
                         let start = gap.lowerBound.formatted(date: .omitted, time: .shortened)

@@ -55,7 +55,60 @@ final class SleepHypnogramChartTests: XCTestCase {
         let legacy = SleepHypnogramCodec.encode(segments)
         let unknown = SleepHypnogramChart.visibleCoverage(SleepHypnogramCodec.decodeEpochCoverage(legacy), in: plotted)
         XCTAssertTrue(unknown.gaps.isEmpty)
-        XCTAssertTrue(unknown.hasUnknown)
+        XCTAssertFalse(unknown.hasUnknown, "a night saved before coverage existed must not get a note")
+
+        // Coverage that stops short of the timeline on screen (an edit extended the night) does.
+        let evidence = try XCTUnwrap(SleepEpochCoverage(records: complete, in: window))
+        let extended = segments + [SleepSegment(start: window.upperBound,
+                                                end: window.upperBound.addingTimeInterval(1800), stage: .awake)]
+        let partial = SleepHypnogramChart.visibleCoverage(evidence, in: SleepHypnogramChart.plotted(extended))
+        XCTAssertTrue(partial.gaps.isEmpty)
+        XCTAssertTrue(partial.hasUnknown)
+    }
+
+    /// The coverage a ring night is saved with (`RingSession.epochCoverage`) is judged on the whole drained
+    /// archive: an epoch the night scoper left out was still received, so it is not a missing sample.
+    func testSavedCoverageIsJudgedOnTheArchiveNotOnlyTheNightsOwnRecords() throws {
+        let first: UInt32 = 220_526_400
+        let archive = try (0..<160).map { index -> BulkRecord in
+            var raw = [UInt8](repeating: 0, count: BulkRecord.length)
+            let counter = first + UInt32(index * BulkRecord.epochSeconds)
+            withUnsafeBytes(of: counter.bigEndian) { raw.replaceSubrange(0..<4, with: $0) }
+            raw[4] = 52
+            raw[8] = 0x62
+            return try XCTUnwrap(BulkRecord(raw))
+        }
+        let start = archive[0].date(), end = archive[159].date()
+        let staged = [SleepSegment(start: start, end: end, stage: .asleepCore)]
+
+        var scoped = archive
+        scoped.remove(at: 80)   // e.g. an epoch the night scoper dropped
+        let fromArchive = try XCTUnwrap(RingSession.epochCoverage(of: staged, archive: archive))
+        XCTAssertEqual(fromArchive.gaps, [], "a received epoch counted as missing")
+        XCTAssertEqual(try XCTUnwrap(RingSession.epochCoverage(of: staged, archive: scoped)).gaps.count, 1,
+                       "control: the same epoch missing from the archive is a gap")
+        XCTAssertNil(RingSession.epochCoverage(of: [], archive: archive))
+        XCTAssertNil(RingSession.epochCoverage(of: [SleepSegment(start: start, end: start, stage: .asleepCore)],
+                                               archive: archive))
+    }
+
+    /// The ring's night-persist path is the only producer of saved coverage, and nothing else exercises
+    /// it: pin that every persist hands it the archive union and that the coverage rides in the same
+    /// `saveSleepSummary` extras as the timeline.
+    func testTheRingPersistPathSavesCoverageFromTheArchiveUnion() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenCircuit/BLE/RingSession.swift")
+        let code = try String(contentsOf: url, encoding: .utf8)
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            .joined(separator: "\n")
+        func count(_ needle: String) -> Int { code.components(separatedBy: needle).count - 1 }
+        let calls = count("persistSleepAndSteps(nightRecords:") - count("func persistSleepAndSteps(nightRecords:")
+        XCTAssertGreaterThan(calls, 0)
+        XCTAssertEqual(count("persistSleepAndSteps(nightRecords: nightRecords, archive: union)"), calls,
+                       "a night persist that doesn't pass the archive union")
+        XCTAssertEqual(count("stagedEpochCoverage = Self.epochCoverage(of: stagedSegments, archive: archive)"), 1)
+        XCTAssertEqual(count("extras.epochCoverage = stagedEpochCoverage"), 1)
     }
 
     func testATouchReadsTheSegmentUnderItAndABoundaryBelongsToTheNextOne() {

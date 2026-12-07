@@ -14482,6 +14482,54 @@
         }
       }
     },
+    "Gap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lücke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hueco"
+          }
+        }
+      }
+    },
+    "Gap end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ende der Lücke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin del hueco"
+          }
+        }
+      }
+    },
+    "Gap start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginn der Lücke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio del hueco"
+          }
+        }
+      }
+    },
     "Gathering today's numbers…" : {
       "localizations" : {
         "de" : {
@@ -18001,6 +18049,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iluminar anillo"
+          }
+        }
+      }
+    },
+    "Lines mark missing ring samples" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linien markieren fehlende Ringmesswerte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las líneas marcan las mediciones que faltan del anillo"
           }
         }
       }
@@ -28676,22 +28740,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sexo"
-          }
-        }
-      }
-    },
-    "Shaded bands mark missing ring samples" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schattierte Bereiche markieren fehlende Ringmesswerte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las franjas sombreadas marcan las mediciones que faltan del anillo"
           }
         }
       }

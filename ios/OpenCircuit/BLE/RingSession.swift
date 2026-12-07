@@ -417,6 +417,16 @@ final class RingSession: NSObject {
     private(set) var stagedSegments: [SleepSegment] = []
     /// Raw sample coverage for the live chart. Never part of the staged segments sent to Health.
     private(set) var stagedEpochCoverage: SleepEpochCoverage?
+
+    /// Which 150 s samples the archive holds across a staged night's window (#450). Judged on the whole
+    /// drained ARCHIVE, not the night's own records: an epoch the night scoper left out (off-wrist,
+    /// charging) was still received, so it is not a missing sample. nil = nothing staged.
+    static func epochCoverage(of staged: [SleepSegment], archive: [BulkRecord]) -> SleepEpochCoverage? {
+        guard let start = staged.map(\.start).min(), let end = staged.map(\.end).max(), end > start else {
+            return nil
+        }
+        return SleepEpochCoverage(records: archive, in: start ..< end)
+    }
     /// What the LAST attempt to store `stagedSegments` actually did (#204). nil until a drain has
     /// tried. Read by the Sleep card so the wearer is told when the night on screen is live staging
     /// that no stored row backs — the state in which it vanishes on relaunch and never reaches
@@ -2231,11 +2241,7 @@ final class RingSession: NSObject {
     private func persistSleepAndSteps(nightRecords: [BulkRecord], archive: [BulkRecord]) {
         let start = stagedSegments.map(\.start).min()
         let end = stagedSegments.map(\.end).max()
-        if let start, let end, end > start {
-            stagedEpochCoverage = SleepEpochCoverage(records: archive, in: start ..< end)
-        } else {
-            stagedEpochCoverage = nil
-        }
+        stagedEpochCoverage = Self.epochCoverage(of: stagedSegments, archive: archive)
         guard let localStore else { return }
         // Migrate BEFORE the reads, not just before the write. `computeSleepExtras` and
         // `personalSleepBaseline` both compare a `SleepNightKey`-derived day against STORED row keys

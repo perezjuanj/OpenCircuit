@@ -51,6 +51,9 @@ final class SleepHypnogramCodecTests: XCTestCase {
         }
         XCTAssertNil(SleepHypnogramCodec.decodeEpochCoverage(SleepHypnogramCodec.encode(segments)))
         XCTAssertNil(SleepHypnogramCodec.decodeEpochCoverage(Data("[[-1,1,0,450,1,150]]".utf8)))
+        // Odd length, but the gap count disagrees with the pairs that follow it.
+        XCTAssertNil(SleepHypnogramCodec.decodeEpochCoverage(Data("[[-1,1,0,6300,0,1500,1650]]".utf8)))
+        XCTAssertNil(SleepHypnogramCodec.decodeEpochCoverage(Data("[[-1,1,0,6300,2,1500,1650]]".utf8)))
     }
 
     func testCoverageIgnoresJitterAndDoesNotCallUnobservedEdgesGaps() throws {
