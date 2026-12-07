@@ -37,6 +37,30 @@ final class SleepHypnogramCodecTests: XCTestCase {
         XCTAssertEqual(SleepHypnogramCodec.decode(SleepHypnogramCodec.encode([])), [])
     }
 
+    func testSampleCoverageRoundTripsWithoutChangingStages() throws {
+        let window = at(0) ..< at(450)
+        let segments = [SleepSegment(start: at(0), end: at(450), stage: .asleepDeep)]
+        let gap = try XCTUnwrap(SleepEpochCoverage(recordDates: [at(0), at(300)], in: window))
+        let complete = try XCTUnwrap(SleepEpochCoverage(recordDates: [at(0), at(150), at(300)], in: window))
+        XCTAssertEqual(gap.gaps, [at(150) ..< at(300)])
+        XCTAssertTrue(complete.gaps.isEmpty)
+        for coverage in [gap, complete] {
+            let data = SleepHypnogramCodec.encode(segments, epochCoverage: coverage)
+            XCTAssertEqual(SleepHypnogramCodec.decodeEpochCoverage(data), coverage)
+            XCTAssertEqual(SleepHypnogramCodec.decode(data), segments)
+        }
+        XCTAssertNil(SleepHypnogramCodec.decodeEpochCoverage(SleepHypnogramCodec.encode(segments)))
+        XCTAssertNil(SleepHypnogramCodec.decodeEpochCoverage(Data("[[-1,1,0,450,1,150]]".utf8)))
+    }
+
+    func testCoverageIgnoresJitterAndDoesNotCallUnobservedEdgesGaps() throws {
+        let window = at(0) ..< at(900)
+        let jittered = try XCTUnwrap(SleepEpochCoverage(recordDates: [at(592), at(150), at(371)], in: window))
+        XCTAssertEqual(jittered.observedSpan, at(150) ..< at(742))
+        XCTAssertTrue(jittered.gaps.isEmpty)
+        XCTAssertNil(SleepEpochCoverage(recordDates: [at(-200), at(1000)], in: window))
+    }
+
     // MARK: - On-disk format lock
 
     func testOnDiskFormatIsPinnedToExactBytes() {

@@ -65,12 +65,14 @@ final class SleepHypnogramStoreTests: XCTestCase {
 
     /// Persist `segments` exactly as `RingSession.persistSleepAndSteps` does: the summary, the window,
     /// and the hypnogram all derived from the same segment array and written in one call.
-    private func save(_ segments: [SleepSegment], to store: LocalStore) throws {
+    private func save(_ segments: [SleepSegment], to store: LocalStore,
+                      epochCoverage: SleepEpochCoverage? = nil) throws {
         let start = try XCTUnwrap(segments.map(\.start).min())
         let end = try XCTUnwrap(segments.map(\.end).max())
         let window = SleepStaging.sleepWindow(segments)
         var extras = LocalStore.SleepNightExtras()
         extras.hypnogram = segments
+        extras.epochCoverage = epochCoverage
         try store.saveSleepSummary(SleepStaging.summary(segments), night: night,
                                    inBedStart: start, inBedEnd: end,
                                    sleepOnset: window?.onset ?? .distantPast,
@@ -174,7 +176,12 @@ final class SleepHypnogramStoreTests: XCTestCase {
 
     func testManualEditStoresTheEditedTimelineAndSurvivesAResync() throws {
         let store = try makeStore()
-        try save(fullNight, to: store)
+        let coverage = try XCTUnwrap(SleepHypnogramCodec.decodeEpochCoverage(
+            Data("[[-1,1,1750000000,1750028800,1,1750010800,1750010950]]".utf8)))
+        try save(fullNight, to: store, epochCoverage: coverage)
+        let row = try XCTUnwrap(store.sleepSummary(night: night))
+        XCTAssertEqual(row.recordedEpochCoverage, coverage)
+        XCTAssertNil(SleepHypnogramCodec.decodeEpochCoverage(row.hypnogramData))
 
         let times = SleepEdit.Times(inBedStart: at(-1), sleepOnset: at(-0.5), sleepWake: at(8))
         let edited = SleepEdit.recompute(baseSegments: fullNight, times: times)
@@ -190,6 +197,8 @@ final class SleepHypnogramStoreTests: XCTestCase {
         try save(fullerNight, to: store)
         XCTAssertEqual(store.hypnogram(night: night), edited,
                        "a re-sync must not overwrite a manually edited night's timeline")
+        XCTAssertEqual(row.recordedEpochCoverage, coverage)
+        XCTAssertEqual(SleepHypnogramCodec.decode(row.recordedHypnogramData), fullNight)
         try assertTimelineAgreesWithMinutes(store, "the edited night after a re-sync")
     }
 

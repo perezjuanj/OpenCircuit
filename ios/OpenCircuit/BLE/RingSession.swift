@@ -415,6 +415,8 @@ final class RingSession: NSObject {
     /// HR-aware Light/Deep/REM/Awake staging (the descent-onset trim lives here). The PREFERRED
     /// source for both the dashboard and Apple Health (#15); see `healthSleepSegments`.
     private(set) var stagedSegments: [SleepSegment] = []
+    /// Raw sample coverage for the live chart. Never part of the staged segments sent to Health.
+    private(set) var stagedEpochCoverage: SleepEpochCoverage?
     /// What the LAST attempt to store `stagedSegments` actually did (#204). nil until a drain has
     /// tried. Read by the Sleep card so the wearer is told when the night on screen is live staging
     /// that no stored row backs — the state in which it vanishes on relaunch and never reaches
@@ -2045,7 +2047,7 @@ final class RingSession: NSObject {
             guard !nightRecords.isEmpty else { continue }
             sleepSegments = BulkSleep.sleepSegments(from: nightRecords, temperatures: temps)
             stagedSegments = overnightStagedSegments(from: nightRecords, archive: slice)
-            persistSleepAndSteps(nightRecords: nightRecords)
+            persistSleepAndSteps(nightRecords: nightRecords, archive: union)
             restaged += 1
         }
         if restaged == 0 { restageFromArchive() }   // fall back to the old behaviour
@@ -2226,7 +2228,14 @@ final class RingSession: NSObject {
     /// staging came from, so the per-stage HR / movement / stress / resting HR / Sleep Score are
     /// computed over the WHOLE night — not just the final drained slice (which on a multi-drain night
     /// would skew every derived metric). Naps are judged over the whole archive (`persistNaps`).
-    private func persistSleepAndSteps(nightRecords: [BulkRecord]) {
+    private func persistSleepAndSteps(nightRecords: [BulkRecord], archive: [BulkRecord]) {
+        let start = stagedSegments.map(\.start).min()
+        let end = stagedSegments.map(\.end).max()
+        if let start, let end, end > start {
+            stagedEpochCoverage = SleepEpochCoverage(records: archive, in: start ..< end)
+        } else {
+            stagedEpochCoverage = nil
+        }
         guard let localStore else { return }
         // Migrate BEFORE the reads, not just before the write. `computeSleepExtras` and
         // `personalSleepBaseline` both compare a `SleepNightKey`-derived day against STORED row keys
@@ -2245,7 +2254,7 @@ final class RingSession: NSObject {
         var outcome: SleepPersistOutcome = nightKeyReady ? .noStagedSegments : .deferredNightKeyMigration
         // ⚠️ The deferral covers the NIGHT only. `persistNaps` below still runs; it judges the 30 h
         // archive (decision 69), so a nap is judged again on every later pass, like the night.
-        if nightKeyReady, !stagedSegments.isEmpty {
+        if nightKeyReady, let start, let end {
             let summary = SleepStaging.summary(stagedSegments)
             // Real sleep-window clock times (segments carry the dates; Summary doesn't) — so a
             // night-temp window aligns to actual onset/wake, not midnight. The upsert key is
@@ -2257,8 +2266,6 @@ final class RingSession: NSObject {
             // moved earlier over a measured awake-in-bed lead-in. So the extras below (temp/stress
             // window, movement timeline, per-stage HR) intentionally span that recovered pre-onset
             // awake-in-bed stretch; it is credited to awake, not sleep (onset/wake are unchanged).
-            let start = stagedSegments.map(\.start).min() ?? Date()
-            let end = stagedSegments.map(\.end).max() ?? start
             // Actual sleep onset/wake (first…last asleep epoch) — narrower than the in-bed window by
             // the sleep latency, so the card can show "fell asleep at X" instead of conflating it with
             // bedtime. nil → unknown (no asleep block); persisted as distantPast and the card falls back.
@@ -2269,6 +2276,7 @@ final class RingSession: NSObject {
             // minutes alone can't be un-summed, so an export could otherwise say how much deep sleep
             // there was but never when. Travelling in `extras` is what keeps the two writes atomic.
             extras.hypnogram = stagedSegments
+            extras.epochCoverage = stagedEpochCoverage
             let nightKey = SleepNightKey.night(inBedStart: start, inBedEnd: end)
             do {
                 outcome = try localStore.saveSleepSummary(
@@ -4680,7 +4688,7 @@ final class RingSession: NSObject {
             stagedThisDrain = true
             sleepSegments = BulkSleep.sleepSegments(from: nightRecords, temperatures: temps)   // wear gate (#41)
             stagedSegments = overnightStagedSegments(from: nightRecords, archive: union)   // overnight gate (review #1)
-            persistSleepAndSteps(nightRecords: nightRecords)   // summary + extras from the stitched night
+            persistSleepAndSteps(nightRecords: nightRecords, archive: union)
             // Persist segments to the archive store so they survive session teardown. Without this,
             // a background task expiry or session reconnect clears the in-memory arrays and
             // `flushHealth()` fires with empty segments — sleep is permanently stranded in
@@ -4916,7 +4924,7 @@ final class RingSession: NSObject {
         let nightRecords = BulkSleep.latestNightRecords(from: union, temperatures: temps)
         sleepSegments = BulkSleep.sleepSegments(from: nightRecords, temperatures: temps)
         stagedSegments = overnightStagedSegments(from: nightRecords, archive: union)
-        persistSleepAndSteps(nightRecords: nightRecords)
+        persistSleepAndSteps(nightRecords: nightRecords, archive: union)
         ringLog.notice("sync: re-staged last night from archive union (\(union.count) epochs)")
         return lastSleepPersistOutcome
     }

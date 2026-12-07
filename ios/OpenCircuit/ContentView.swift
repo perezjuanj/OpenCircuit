@@ -2420,6 +2420,7 @@ struct ContentView: View {
         // A night the other device keeps is never shown as the ring's reading (review-224c S-3).
         SleepCardView(liveSegments: SleepCardView.liveSegments(session?.stagedSegments ?? [],
                                                               outcome: session?.lastSleepPersistOutcome),
+                      liveEpochCoverage: session?.stagedEpochCoverage,
                       lastSyncAt: lastSyncAt,
                       mirrorsSleepToHealth: mirrorsSleepToHealth,
                       sleepPersistOutcome: session?.lastSleepPersistOutcome,

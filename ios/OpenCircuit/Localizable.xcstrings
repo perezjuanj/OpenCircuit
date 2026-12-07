@@ -2690,6 +2690,22 @@
         }
       }
     },
+    "%@ to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bis %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@"
+          }
+        }
+      }
+    },
     "%@ unavailable. Not updated today. Open OpenCircuit to update." : {
       "localizations" : {
         "de" : {
@@ -27286,6 +27302,38 @@
         }
       }
     },
+    "Ring sample coverage is unavailable for some or all of this timeline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für einen Teil oder den gesamten Verlauf ist nicht bekannt, ob Ringmesswerte vorliegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se sabe si hay mediciones del anillo para parte o la totalidad de esta gráfica."
+          }
+        }
+      }
+    },
+    "Ring sleep stages are estimates." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ring schätzt die Schlafphasen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El anillo estima las fases del sueño."
+          }
+        }
+      }
+    },
     "Ring unreachable%@ — reconnecting automatically" : {
       "localizations" : {
         "de" : {
@@ -28628,6 +28676,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sexo"
+          }
+        }
+      }
+    },
+    "Shaded bands mark missing ring samples" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schattierte Bereiche markieren fehlende Ringmesswerte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las franjas sombreadas marcan las mediciones que faltan del anillo"
           }
         }
       }
