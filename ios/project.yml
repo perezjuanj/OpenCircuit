@@ -20,8 +20,8 @@ options:
 # $(MARKETING_VERSION)/$(CURRENT_PROJECT_VERSION).
 settings:
   base:
-    MARKETING_VERSION: "1.0.5"
-    CURRENT_PROJECT_VERSION: "112"
+    MARKETING_VERSION: "1.0.6"
+    CURRENT_PROJECT_VERSION: "113"
     # THE App Group the app and the ScoresWidget extension share (#398): the one place it is named. It
     # fills both targets' application-groups entitlement and their `OCAppGroupIdentifier` Info.plist
     # key, which `ScoresWidgetAppGroup` reads at run time. It must exist in the developer portal and
