@@ -173,6 +173,48 @@ final class ProfileScreenHostedTests: XCTestCase {
         XCTAssertEqual(field.text, initialText)
     }
 
+    /// Switching kg to lb mid-edit ends the kg edit. Its draft must not survive the switch, come back
+    /// on the next switch to kg, and be saved over the lb weight entered in between when Profile closes.
+    func testSwitchingToPoundsMidEditNeverLetsAStaleKgDraftOverwriteALaterPoundEntry() throws {
+        let defaults = UserDefaults.standard
+        defaults.set("metric", forKey: "units.body")
+        defaults.set(80.5, forKey: WeightResolver.Keys.manualKg)
+        let navigation = ProfileNavigation()
+        let (window, vc) = host(locale: Locale(identifier: "en_US"), navigation: navigation)
+        defer { withExtendedLifetime(window) {} }
+        let kg = try XCTUnwrap(textFields(in: vc.view).first { $0.placeholder == "kg" })
+        XCTAssertTrue(kg.becomeFirstResponder())
+        pump(0.2)
+        replaceAll(in: kg, with: "70")
+
+        defaults.set("imperial", forKey: "units.body")
+        pump(1.0)
+        XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualKg), 70,
+                       "the kg draft typed before the switch was not saved by it")
+        let lb = try XCTUnwrap(textFields(in: vc.view).first { $0.placeholder == "lb" })
+        XCTAssertEqual(lb.text, "154", "the lb field was not seeded from the saved kg draft")
+        XCTAssertTrue(lb.becomeFirstResponder())
+        pump(0.2)
+        replaceAll(in: lb, with: "200")
+        lb.resignFirstResponder()
+        pump(0.4)
+        let fromPounds = 200 / 2.2046226218
+        XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualKg), fromPounds, accuracy: 0.001)
+
+        defaults.set("metric", forKey: "units.body")
+        pump(1.0)
+        let kgAgain = try XCTUnwrap(textFields(in: vc.view).first { $0.placeholder == "kg" })
+        XCTAssertEqual(kgAgain.text, "90.7", "the kg field brought back the stale draft")
+
+        navigation.path.removeAll()
+        let profileGone = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in kgAgain.window == nil }, object: nil
+        )
+        wait(for: [profileGone], timeout: 5)
+        XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualKg), fromPounds, accuracy: 0.001,
+                       "closing Profile replaced the lb entry")
+    }
+
     func testMetricWeightParserRequiresTheWholeLocalizedNumber() {
         let en = Locale(identifier: "en_US")
         let de = Locale(identifier: "de_DE")
@@ -181,6 +223,14 @@ final class ProfileScreenHostedTests: XCTestCase {
         XCTAssertNil(UserProfileSettingsView.parseMetricWeight("62,5", locale: en))
         XCTAssertNil(UserProfileSettingsView.parseMetricWeight("62 kg", locale: en))
         XCTAssertNil(UserProfileSettingsView.parseMetricWeight("", locale: de))
+        // Parses, but is not a body weight, so a finished draft never saves it.
+        for implausible in ["0", "-5", "0.5", "701", "1,234.5", "1e20"] {
+            XCTAssertNil(UserProfileSettingsView.committableMetricWeight(implausible, locale: en), implausible)
+        }
+        XCTAssertEqual(UserProfileSettingsView.committableMetricWeight("1", locale: en), 1)
+        XCTAssertEqual(UserProfileSettingsView.committableMetricWeight("700", locale: en), 700)
+        XCTAssertEqual(UserProfileSettingsView.committableMetricWeight("62,5", locale: de), 62.5)
+        XCTAssertNil(UserProfileSettingsView.committableMetricWeight("62,5", locale: en))
     }
 
     private func replaceAll(in field: UITextField, with text: String) {

@@ -265,7 +265,14 @@ struct UserProfileSettingsView: View {
                     // picker to imperial — mirroring the height ft/in seeding below (#151).
                     .onAppear { if bodyUnit == .imperial { seedWeightInput() } }
                     .onChange(of: bodyUnitRaw) { _, newRaw in
-                        if newRaw == BodyUnit.imperial.rawValue { seedWeightInput() }
+                        if newRaw == BodyUnit.imperial.rawValue {
+                            // Switching to lb ends a kg edit: the kg field leaves without losing
+                            // focus, so save its draft here, then seed lb from the result. A draft
+                            // left behind would come back on the next switch to kg and be saved
+                            // over a newer lb entry when Profile closes (#446).
+                            commitMetricWeight()
+                            seedWeightInput()
+                        }
                     }
                 }
                 if let note = healthWeightNote {
@@ -865,7 +872,7 @@ struct UserProfileSettingsView: View {
         guard let draft = metricWeightDraft else { return }
         metricWeightDraft = nil
         guard draft != formattedMetricWeight,
-              let kg = Self.parseMetricWeight(draft, locale: locale), kg != weightKg else { return }
+              let kg = Self.committableMetricWeight(draft, locale: locale), kg != weightKg else { return }
         saveManualWeight(kg)
     }
 
@@ -883,6 +890,16 @@ struct UserProfileSettingsView: View {
               let kg = (parsed as? NSNumber)?.doubleValue, kg.isFinite else { return nil }
         return kg
     }
+
+    /// What a finished kg draft saves: a whole localized number that is a body weight. Anything else
+    /// (0, negative, a stray 1e20) keeps the saved weight, which feeds BMR, calories and Body age;
+    /// Health only clamps it to 1 kg.
+    static func committableMetricWeight(_ draft: String, locale: Locale) -> Double? {
+        guard let kg = parseMetricWeight(draft, locale: locale), plausibleKg.contains(kg) else { return nil }
+        return kg
+    }
+
+    static let plausibleKg: ClosedRange<Double> = 1 ... 700
 
     private func saveManualWeight(_ kg: Double) {
         weightKg = kg
