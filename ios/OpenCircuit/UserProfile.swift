@@ -47,7 +47,9 @@ struct UserProfileSettingsView: View {
     /// above for the same reason (a live `weightKg`-converting Binding reset the field on
     /// every keystroke, so only the first digit of e.g. "250" would ever stick).
     @State private var weightLbInput = 0
-    @State private var weightKgInput = 70.0
+    @Environment(\.locale) private var locale
+    @FocusState private var isEditingMetricWeight: Bool
+    @State private var metricWeightDraft: String?
 
     /// Presents the onboarding/welcome flow again from About ▸ "How it works" (#103).
     @State private var showOnboarding = false
@@ -235,13 +237,21 @@ struct UserProfileSettingsView: View {
                 LabeledContent("Weight") {
                     HStack(spacing: 4) {
                         if bodyUnit == .metric {
-                            TextField("kg", value: $weightKgInput, format: .number.precision(.fractionLength(1)))
-                                .keyboardType(.decimalPad)
-                                .multilineTextAlignment(.trailing)
-                                .onAppear { weightKgInput = weightKg }
-                                .onChange(of: weightKgInput) { _, kg in
-                                    if kg != weightKg { weightKg = kg }
-                                }
+                            TextField("kg", text: Binding(
+                                get: { metricWeightDraft ?? formattedMetricWeight },
+                                set: { metricWeightDraft = $0 }
+                            ))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .focused($isEditingMetricWeight)
+                            .onChange(of: isEditingMetricWeight) { _, isEditing in
+                                if !isEditing { commitMetricWeight() }
+                            }
+                            .onSubmit {
+                                commitMetricWeight()
+                                isEditingMetricWeight = false
+                            }
+                            .onDisappear { commitMetricWeight() }
                             Text("kg").foregroundStyle(.secondary)
                         } else {
                             TextField("lb", value: $weightLbInput, format: .number)
@@ -251,7 +261,6 @@ struct UserProfileSettingsView: View {
                             Text("lb").foregroundStyle(.secondary)
                         }
                     }
-                    .onChange(of: weightKg) { _, _ in weightSetAtEpoch = Date().timeIntervalSince1970 }
                     // Seed the lb buffer from the current `weightKg` when the imperial field is
                     // (or becomes) visible — on first appear AND when the user flips the unit
                     // picker to imperial — mirroring the height ft/in seeding below (#151).
@@ -847,6 +856,38 @@ struct UserProfileSettingsView: View {
         return String(localized: "Calories use \(shown) from Apple Health (\(date.formatted(date: .abbreviated, time: .omitted))), newer than this entry.")
     }
 
+    private var formattedMetricWeight: String {
+        weightKg.formatted(.number.precision(.fractionLength(1)).locale(locale))
+    }
+
+    private func commitMetricWeight() {
+        guard let draft = metricWeightDraft else { return }
+        metricWeightDraft = nil
+        guard draft != formattedMetricWeight,
+              let kg = Self.parseMetricWeight(draft, locale: locale), kg != weightKg else { return }
+        saveManualWeight(kg)
+    }
+
+    static func parseMetricWeight(_ draft: String, locale: Locale) -> Double? {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.numberStyle = .decimal
+        var parsed: AnyObject?
+        let fullRange = NSRange(text.startIndex..<text.endIndex, in: text)
+        var range = fullRange
+        // NumberFormatter also parses valid prefixes, so require it to consume the whole draft.
+        guard (try? formatter.getObjectValue(&parsed, for: text, range: &range)) != nil,
+              range == fullRange,
+              let kg = (parsed as? NSNumber)?.doubleValue, kg.isFinite else { return nil }
+        return kg
+    }
+
+    private func saveManualWeight(_ kg: Double) {
+        weightKg = kg
+        weightSetAtEpoch = Date().timeIntervalSince1970
+    }
+
     /// Seed the local lb editing field from the stored weight. Done on appear (and when the
     /// unit picker switches to imperial) so the text field holds its own state and typing
     /// isn't reset by the shared `weightKg` store — see `weightLbInput` above (#151).
@@ -859,7 +900,7 @@ struct UserProfileSettingsView: View {
         // Seeding the buffer on appear also lands here; an unchanged value is not an edit, and must
         // not stamp "last set" (#284).
         guard Int((weightKg * Self.lbPerKg).rounded()) != max(weightLbInput, 0) else { return }
-        weightKg = Double(max(weightLbInput, 0)) / Self.lbPerKg
+        saveManualWeight(Double(max(weightLbInput, 0)) / Self.lbPerKg)
     }
 
     /// Total height in whole inches (rounded), the basis for the ft/in split.
