@@ -1,14 +1,15 @@
 import SwiftUI
 import UIKit
 import XCTest
+import OpenCircuitKit
 @testable import OpenCircuit
 
-/// The real Profile screen, hosted, in imperial units. Seeding the ft/in fields from the default
+/// The real Profile screen, hosted. Seeding the ft/in fields from the default
 /// height lands in `commitHeight()`; an unchanged value must not write `userProfile.heightCm`, or
 /// the "default height" flag would clear without the user entering anything.
 @MainActor
 final class ProfileScreenHostedTests: XCTestCase {
-    private let keys = ["userProfile.heightCm", "userProfile.weightKg", "userProfile.weightSetAt",
+    private let keys = ["userProfile.heightCm", WeightResolver.Keys.manualKg, WeightResolver.Keys.manualSetAt,
                         "units.body"]
     private var saved: [String: Any] = [:]
 
@@ -32,8 +33,26 @@ final class ProfileScreenHostedTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
-    private func host() -> (UIWindow, UIHostingController<AnyView>) {
-        let vc = UIHostingController(rootView: AnyView(NavigationStack { UserProfileSettingsView() }))
+    private final class ProfileNavigation: ObservableObject {
+        @Published var path = [0]
+    }
+
+    private struct ProfileHost: View {
+        @ObservedObject var navigation: ProfileNavigation
+
+        var body: some View {
+            NavigationStack(path: $navigation.path) {
+                Text("Settings")
+                    .navigationDestination(for: Int.self) { _ in UserProfileSettingsView() }
+            }
+        }
+    }
+
+    private func host(locale: Locale = .current, navigation: ProfileNavigation? = nil)
+        -> (UIWindow, UIHostingController<AnyView>) {
+        let root = navigation.map { AnyView(ProfileHost(navigation: $0)) }
+            ?? AnyView(NavigationStack { UserProfileSettingsView() })
+        let vc = UIHostingController(rootView: AnyView(root.environment(\.locale, locale)))
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 1200))
         window.rootViewController = vc
         if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene { window.windowScene = scene }
@@ -77,6 +96,97 @@ final class ProfileScreenHostedTests: XCTestCase {
                        (5 * 12 + 10) * 2.54, accuracy: 0.01)
         XCTAssertFalse(ProfileDefaultsStatus.current().height)
         withExtendedLifetime(window) {}
+    }
+
+    func testMetricWeightKeepsTypedDigitsAndCaretUntilFocusLeaves() throws {
+        let defaults = UserDefaults.standard
+        defaults.set("metric", forKey: "units.body")
+        let (window, vc) = host(locale: Locale(identifier: "en_US"))
+        defer { withExtendedLifetime(window) {} }
+        let field = try XCTUnwrap(textFields(in: vc.view).first { $0.placeholder == "kg" })
+        XCTAssertEqual(field.keyboardType, .decimalPad)
+        XCTAssertTrue(field.becomeFirstResponder())
+        pump(0.2)
+
+        replaceAll(in: field, with: "6")
+        field.insertText("2")
+        pump(0.2)
+        XCTAssertEqual(field.text, "62")
+
+        field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.beginningOfDocument)
+        field.insertText("1")
+        pump(0.2)
+        XCTAssertEqual(field.text, "162")
+        let selection = try XCTUnwrap(field.selectedTextRange)
+        XCTAssertEqual(field.offset(from: field.beginningOfDocument, to: selection.start), 1)
+        XCTAssertNil(defaults.object(forKey: WeightResolver.Keys.manualKg))
+        XCTAssertNil(defaults.object(forKey: WeightResolver.Keys.manualSetAt))
+
+        field.resignFirstResponder()
+        pump(0.3)
+        XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualKg), 162)
+        XCTAssertGreaterThan(defaults.double(forKey: WeightResolver.Keys.manualSetAt), 0)
+        XCTAssertEqual(field.text, "162.0")
+    }
+
+    func testMetricWeightCommitsCommaDecimalWhenLeavingProfile() throws {
+        let defaults = UserDefaults.standard
+        defaults.set("metric", forKey: "units.body")
+        let navigation = ProfileNavigation()
+        let (window, vc) = host(locale: Locale(identifier: "de_DE"), navigation: navigation)
+        defer { withExtendedLifetime(window) {} }
+        let field = try XCTUnwrap(textFields(in: vc.view).first { $0.placeholder == "kg" })
+        XCTAssertTrue(field.becomeFirstResponder())
+        pump(0.2)
+        replaceAll(in: field, with: "6")
+        for character in "2,5" { field.insertText(String(character)) }
+        pump(0.2)
+        XCTAssertEqual(field.text, "62,5")
+        XCTAssertNil(defaults.object(forKey: WeightResolver.Keys.manualKg))
+
+        navigation.path.removeAll()
+        let profileGone = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in field.window == nil }, object: nil
+        )
+        wait(for: [profileGone], timeout: 5)
+        XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualKg), 62.5)
+        XCTAssertGreaterThan(defaults.double(forKey: WeightResolver.Keys.manualSetAt), 0)
+    }
+
+    func testInvalidMetricWeightDraftLeavesSavedWeightAndTimestamp() throws {
+        let defaults = UserDefaults.standard
+        defaults.set("metric", forKey: "units.body")
+        defaults.set(64.25, forKey: WeightResolver.Keys.manualKg)
+        defaults.set(123.0, forKey: WeightResolver.Keys.manualSetAt)
+        let (window, vc) = host(locale: Locale(identifier: "en_US"))
+        defer { withExtendedLifetime(window) {} }
+        let field = try XCTUnwrap(textFields(in: vc.view).first { $0.placeholder == "kg" })
+        let initialText = field.text
+        XCTAssertTrue(field.becomeFirstResponder())
+        pump(0.2)
+
+        replaceAll(in: field, with: "62.5.5")
+        field.resignFirstResponder()
+        pump(0.3)
+        XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualKg), 64.25)
+        XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualSetAt), 123)
+        XCTAssertEqual(field.text, initialText)
+    }
+
+    func testMetricWeightParserRequiresTheWholeLocalizedNumber() {
+        let en = Locale(identifier: "en_US")
+        let de = Locale(identifier: "de_DE")
+        XCTAssertEqual(UserProfileSettingsView.parseMetricWeight("1,234.5", locale: en), 1234.5)
+        XCTAssertEqual(UserProfileSettingsView.parseMetricWeight("1.234,5", locale: de), 1234.5)
+        XCTAssertNil(UserProfileSettingsView.parseMetricWeight("62,5", locale: en))
+        XCTAssertNil(UserProfileSettingsView.parseMetricWeight("62 kg", locale: en))
+        XCTAssertNil(UserProfileSettingsView.parseMetricWeight("", locale: de))
+    }
+
+    private func replaceAll(in field: UITextField, with text: String) {
+        field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
+        field.insertText(text)
+        pump(0.2)
     }
 
     // MARK: Strain sheet wiring
