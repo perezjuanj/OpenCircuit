@@ -187,10 +187,9 @@ public enum SleepStaging {
         // keyed to the night's OWN HR descent: onset is where smoothed HR first SETTLES near the
         // floor (a fraction of the way down from the evening level) and stays there. It scales
         // per person/night (a fast sleeper with no descent is untouched) and is bounded on both
-        // ends — gated on a real descent, searched only within the first window — so it can never
-        // run away and trim genuine sleep as wake. Validated 2026-06-26 against a Helio strap
-        // (onset matched within ~20 min) plus the night's stored summaries; SUPERVISED-FIT
-        // territory, so every knob is exposed.
+        // ends: gated on a real descent, searched only within the first window. It cannot erase a
+        // consolidated run already judged asleep by the earlier gates. The band is still a heuristic,
+        // so every knob is exposed for supervised fitting.
 
         /// Fraction of the evening→floor HR descent at which (smoothed) HR is taken to have
         /// "settled" into sleep. Onset band = floor + fraction × (eveningLevel − floor). 0 disables
@@ -1177,9 +1176,8 @@ public enum SleepStaging {
     /// Mark the leading pre-sleep WIND-DOWN as awake: the stretch before HR first settles near the
     /// night's floor. Fills `awake[0..<onset] = true`, where `onset` is the start of the first
     /// sustained run of smoothed HR at/below a descent-relative band, sought only within the first
-    /// `onsetSearchEpochs`. A no-op (leaves `awake` untouched) when there is no real evening→floor
-    /// descent, or when HR never sustains below the band early — so it can only ever ADD leading
-    /// awake on a genuine wind-down, never trim real sleep on a flat or restless night.
+    /// `onsetSearchEpochs`. A lower HR later is not enough to erase a consolidated run the existing
+    /// HR/motion mask already treats as asleep. The descent can still trim a short, mild wind-down.
     private static func markDescentOnsetAwake(_ awake: inout [Bool], smHR: [Double],
                                               motionAwake: [Bool], floor: Double, tuning: Tuning) {
         let n = smHR.count
@@ -1202,7 +1200,14 @@ public enum SleepStaging {
             if j - i + 1 >= tuning.onsetSustainEpochs { onset = i; break }
             i = j + 1
         }
-        if let o = onset, o > 0 { for k in 0 ..< o { awake[k] = true } }
+        guard let onset, onset > 0 else { return }
+        // Use the same consolidation standard as the lead-in wake pass. Inspect only the epochs
+        // this trim would overwrite; a long run AFTER the proposed onset cannot protect the prefix.
+        if tuning.minConsolidatedSleepEpochs > 0,
+           sleepSpan(Array(awake[..<onset]), sustain: tuning.minConsolidatedSleepEpochs) != nil {
+            return
+        }
+        for k in 0 ..< onset { awake[k] = true }
     }
 
     /// Push sleep ONSET past a clear pre-sleep wake episode. On a night spent lying still and AWAKE

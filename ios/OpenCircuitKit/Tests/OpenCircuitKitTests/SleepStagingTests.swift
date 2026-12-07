@@ -460,6 +460,26 @@ final class SleepStagingTests: XCTestCase {
         XCTAssertGreaterThan(sd.efficiency, s.efficiency)
     }
 
+    func testLateDescentDoesNotEraseConsolidatedEarlySleep() throws {
+        var recs: [BulkRecord] = []
+        var c: UInt32 = 0x0c220000
+        for _ in 0..<8 { recs.append(arec(c)); c += step }
+        let earlySleep = Date(timeIntervalSince1970: Double(Int(c) + Command.syncEpoch))
+        // A consolidated, still first bout below the fixed wake gate, but above the descent band.
+        // Only the later lower-HR bout reaches that band; it is not evidence of prolonged wake.
+        for _ in 0..<40 { recs.append(vrec(c, hr: 62)); c += step }
+        for _ in 0..<120 { recs.append(vrec(c, hr: 50)); c += step }
+        for _ in 0..<8 { recs.append(arec(c)); c += step }
+
+        let withoutDescent = SleepStaging.classify(from: recs, tuning: .init(onsetScanEpochs: 0))
+        let priorWindow = try XCTUnwrap(SleepStaging.sleepWindow(withoutDescent))
+        XCTAssertEqual(priorWindow.onset.timeIntervalSince(earlySleep), 0, accuracy: Double(step) * 2,
+                       "with descent disabled, the earlier gates must recognise the first bout")
+
+        let staged = SleepStaging.classify(from: recs)
+        XCTAssertEqual(staged, withoutDescent, "the later lower HR must not replace the first bout with wake")
+    }
+
     /// SAFETY 1 — descent gate. A night with NO real wind-down (flat HR from lights-out) must be
     /// BYTE-IDENTICAL with the trim on vs off: there is nothing to trim, so the calibrated split
     /// is untouched. This is what keeps the change inert on the nights it shouldn't touch.
