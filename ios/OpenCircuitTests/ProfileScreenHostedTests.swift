@@ -145,7 +145,10 @@ final class ProfileScreenHostedTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: WeightResolver.Keys.manualKg))
 
         navigation.path.removeAll()
-        pump(0.8)
+        let profileGone = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in field.window == nil }, object: nil
+        )
+        wait(for: [profileGone], timeout: 5)
         XCTAssertEqual(defaults.double(forKey: WeightResolver.Keys.manualKg), 62.5)
         XCTAssertGreaterThan(defaults.double(forKey: WeightResolver.Keys.manualSetAt), 0)
     }

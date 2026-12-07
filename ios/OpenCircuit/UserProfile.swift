@@ -251,7 +251,6 @@ struct UserProfileSettingsView: View {
                                 commitMetricWeight()
                                 isEditingMetricWeight = false
                             }
-                            .onDisappear { commitMetricWeight() }
                             Text("kg").foregroundStyle(.secondary)
                         } else {
                             TextField("lb", value: $weightLbInput, format: .number)
@@ -702,6 +701,8 @@ struct UserProfileSettingsView: View {
             }
 
         }
+        // A lazy Form row can be removed without its own disappearance callback when popped.
+        .onDisappear { commitMetricWeight() }
         .navigationTitle("User Profile")
         .sheet(isPresented: $showBirthdayPicker) {
             BirthdayPickerSheet(date: $birthdayDraft) {
