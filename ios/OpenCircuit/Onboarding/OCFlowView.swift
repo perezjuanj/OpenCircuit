@@ -71,7 +71,7 @@ struct OnboardingFlowView: View {
             // Skip on every step; on the last, "Set Up Later" when it ends on the strap's setup, and
             // nothing when the primary button already finishes. Both finish like Get Started.
             if let secondary = model.flow.secondary(on: page, pick: model.device) {
-                Button(action: onSkip) {
+                Button(action: skip) {
                     Text(secondary.title)
                         .font(.subheadline)
                         .foregroundStyle(Color.white.opacity(0.62))
@@ -96,6 +96,7 @@ struct OnboardingFlowView: View {
             case .device: DeviceStep(model: model)
             case .setup: SetupStep(model: model)
             case .permissions: PermissionsStep()
+            case .aboutYou: AboutYouStep(model: model)
             case .legal: LegalStep()
             }
         }
@@ -134,7 +135,7 @@ struct OnboardingFlowView: View {
             )
 
             if model.step == .welcome {
-                PillButton(title: String(localized: "Skip for now"), style: .dim, action: onSkip)
+                PillButton(title: String(localized: "Skip for now"), style: .dim, action: skip)
                     .padding(.top, 10)
             }
 
@@ -147,6 +148,12 @@ struct OnboardingFlowView: View {
         .padding(.horizontal, OCMetric.gutter)
         .padding(.bottom, OCMetric.bottomInset)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    /// Skip keeps a birthday or sex already picked on About you (decision 105j).
+    private func skip() {
+        model.saveAboutYou()
+        onSkip()
     }
 
     private func handlePrimary() {

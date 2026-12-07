@@ -30,7 +30,8 @@ struct OnboardingFlow: Equatable {
     }
 
     enum Page: Int, CaseIterable {
-        case welcome, choose, gettingStarted, permissions, finish
+        /// `aboutYou` (decision 105j): the birthday and sex, before the last page.
+        case welcome, choose, gettingStarted, permissions, aboutYou, finish
     }
 
     /// The last page's primary button.
@@ -143,6 +144,7 @@ struct OnboardingFlow: Equatable {
         case "start-ring": return (.gettingStarted, .ringConn)
         case "start-strap": return (.gettingStarted, .helioStrap)
         case "permissions": return (.permissions, preselection)
+        case "about-you": return (.aboutYou, preselection)
         case "last-ring": return (.finish, .ringConn)
         case "last-strap": return (.finish, .helioStrap)
         default: return nil

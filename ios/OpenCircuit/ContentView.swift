@@ -13,6 +13,12 @@ struct ContentView: View {
     /// never constructed by this view.
     @State private var deviceChoice = ActiveDeviceChoiceStore.shared
     @State private var showHelioSetup = false
+    /// The birthday and sex sheet (decision 105j), from the Today card or a Body age tile missing them.
+    @State private var showProfilePrompt = false
+    /// Read only so Today redraws (the card) and Body age reloads when the profile changes.
+    @AppStorage(ProfileAge.birthDateKey) private var profileBirthDateRaw = ""
+    @AppStorage(ProfileDefaultsStatus.sexKey) private var profileSexRaw = ""
+    @AppStorage(ProfilePrompt.dismissedKey) private var profilePromptDismissed = false
     @State private var healthAuthorized = false
     /// Set when an explicit Authorize-Health attempt throws — the signature of a build WITHOUT the
     /// HealthKit entitlement (e.g. a free-Apple-ID sideload, which strips it). Drives the "needs the
@@ -602,6 +608,12 @@ struct ContentView: View {
         .background { TodayVitalsRunner(onChange: { todayVitals = $0 }) }
         // What PAI is, from the strap's PAI tile (decision 49): a sheet, as there is nothing to chart.
         .sheet(isPresented: $showPAIInfo) { StrapPAIInfoSheet() }
+        .sheet(isPresented: $showProfilePrompt) {
+            ProfilePromptSheet(onDone: { showProfilePrompt = false })
+                .presentationDetents([.large])
+        }
+        .onChange(of: profileBirthDateRaw) { _, _ in reloadBodyAge() }
+        .onChange(of: profileSexRaw) { _, _ in reloadBodyAge() }
         .sheet(isPresented: $showEditToday) {
             EditTodaySheet(layout: todayLayout, gates: todayGates, tiles: todayTileAvailability,
                            onFinish: saveTodayLayout)
@@ -737,6 +749,10 @@ struct ContentView: View {
                 // First-run Health authorization banner (#143) — right under the connection card.
                 if !healthAuthorized, HealthKitWriter.isAvailable {
                     healthAuthBanner
+                }
+                // Birthday and sex (decision 105j): until both are set, or "Not now".
+                if showsProfilePromptCard {
+                    profilePromptCard
                 }
                 liveMeasureCard
                 ForEach(visibleSections) { section in
@@ -1264,7 +1280,7 @@ struct ContentView: View {
                                                strapPAI: strapPAI,
                                                onPAI: { showPAIInfo = true },
                                                bodyAge: bodyAge,
-                                               onBodyAge: { path.append(.bodyAge) })
+                                               onBodyAge: openBodyAge)
         case .weeklyRead:   WeeklyReadCard(reloadToken: Int(trends.newestSampleAt?.timeIntervalSince1970 ?? 0))
         case .vitalsStatus: vitalsStatusCard
         case .calories:     caloriesCard
@@ -2849,6 +2865,38 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+
+    /// Re-evaluated on every render: the `@AppStorage` mirrors above make a save or a dismissal redraw.
+    private var showsProfilePromptCard: Bool {
+        _ = (profileBirthDateRaw, profileSexRaw, profilePromptDismissed)
+        return ProfilePrompt.showsTodayCard()
+    }
+
+    private var profilePromptCard: some View {
+        card {
+            ProfilePromptCard(legacyAge: ProfileAge.resolved(),
+                              missingBirthday: !ProfilePrompt.hasBirthday(),
+                              missingSex: !ProfilePrompt.hasSex(),
+                              onAdd: { showProfilePrompt = true },
+                              onDismiss: { ProfilePrompt.dismiss() })
+        }
+    }
+
+    /// The Body age tile: with age or sex missing, straight to the sheet that sets them (decision
+    /// 105j); otherwise the detail page.
+    private func openBodyAge() {
+        if let bodyAge, !bodyAge.profileSet {
+            showProfilePrompt = true
+        } else {
+            path.append(.bodyAge)
+        }
+    }
+
+    /// Body age reads the profile, so a new birthday or sex reloads it (only it: the tiles don't).
+    private func reloadBodyAge() {
+        let container = modelContext.container
+        Task { bodyAge = await BodyAgeLoader.load(container: container) }
     }
 
     /// First-run Health authorization banner (#143). Directly under the connection card so a new
