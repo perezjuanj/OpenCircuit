@@ -837,6 +837,24 @@ struct ContentView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    // Naps in their own section (tester request), not only inside the night's detail
+                    // row (#nap-separate-section). Always shown, like PAST NIGHTS: the destination
+                    // handles the empty state, and Add/edit are hidden there when `onNap` is nil.
+                    DetailLink { NapsBrowserView(onNap: !ringActive ? nil : { originalStart, window in
+                        await scanner.applyNapEdit(originalStart: originalStart, window: window)
+                    }) } label: {
+                        card {
+                            HStack(spacing: 8) {
+                                KeylineGlyph(.sun, size: 16).foregroundStyle(.yellow)
+                                Text("NAPS").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                Spacer()
+                                KeylineGlyph(.chevronRight, size: 12, relativeTo: .caption).foregroundStyle(.tertiary)
+                            }
+                            Text("Browse and edit every nap, in one place")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
                     // Wide: the trends live in the right-hand column instead (`sleepTrends`), so the
                     // right pane never repeats last night, which the card on the left already shows.
                     if !isWide { sleepTrends() }
