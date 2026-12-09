@@ -187,9 +187,10 @@ public enum SleepStaging {
         // keyed to the night's OWN HR descent: onset is where smoothed HR first SETTLES near the
         // floor (a fraction of the way down from the evening level) and stays there. It scales
         // per person/night (a fast sleeper with no descent is untouched) and is bounded on both
-        // ends: gated on a real descent, searched only within the first window. It cannot erase a
-        // consolidated run already judged asleep by the earlier gates. The band is still a heuristic,
-        // so every knob is exposed for supervised fitting.
+        // ends: gated on a real descent, searched only within the first window.
+        // Validated 2026-06-26 against a Helio strap (onset matched within ~20 min) plus the
+        // night's stored summaries. The band is still a heuristic, so every knob is exposed
+        // for supervised fitting.
 
         /// Fraction of the evening→floor HR descent at which (smoothed) HR is taken to have
         /// "settled" into sleep. Onset band = floor + fraction × (eveningLevel − floor). 0 disables
@@ -214,6 +215,11 @@ public enum SleepStaging {
         /// Bounds the trim so a restless night that only quiets hours in can't be declared
         /// "awake until 2 a.m." ~48 ≈ 2 h.
         public var onsetSearchEpochs: Int
+        /// Length of an already-asleep window that can stop the descent trim (16 ≈ 40 min).
+        /// At least half its epochs must carry a direct sleep-vitals HRV read, consistent with
+        /// the ring's typical interleave. Forward fills and stillness alone do not count.
+        /// Zero disables this protection, leaving the calibrated descent trim in place.
+        public var onsetVitalsProtectionEpochs: Int
 
         // --- Point-of-no-return OFFSET (the "quiet morning wake" fix) ----------------
         // `wakeHRMarginBPM` is ONE knob doing TWO jobs: it must sit ABOVE typical REM elevation
@@ -428,7 +434,8 @@ public enum SleepStaging {
                     preOnsetBedtimeMaxGapEpochs: Int = 5,
                     cadenceWakeQuietEpochs: Int = 20,
                     cadenceWakeMaxQuietEpochs: Int = 240,
-                    stagedWearGate: Bool = true) {
+                    stagedWearGate: Bool = true,
+                    onsetVitalsProtectionEpochs: Int = 16) {
             self.awakeMotion = awakeMotion
             self.deepHRPercentile = deepHRPercentile
             self.remHRPercentile = remHRPercentile
@@ -455,6 +462,7 @@ public enum SleepStaging {
             self.onsetMinDescentBPM = onsetMinDescentBPM
             self.onsetScanEpochs = onsetScanEpochs
             self.onsetSearchEpochs = onsetSearchEpochs
+            self.onsetVitalsProtectionEpochs = onsetVitalsProtectionEpochs
             self.offsetNoReturnSpreadFraction = offsetNoReturnSpreadFraction
             self.offsetNoReturnMinMarginBPM = offsetNoReturnMinMarginBPM
             self.minConsolidatedSleepEpochs = minConsolidatedSleepEpochs
@@ -818,7 +826,7 @@ public enum SleepStaging {
         // past the gate above (pinning efficiency at ~100%). Leading-edge only and bounded; a
         // night with no real descent is left untouched. Runs AFTER erosion so it isn't undone.
         markDescentOnsetAwake(&awake, smHR: smHR, motionAwake: motionAwake,
-                              floor: sleepFloor, tuning: tuning)
+                              vitals: rows.map(\.vitals), floor: sleepFloor, tuning: tuning)
 
         // --- Lead-in wake onset: push past a clear pre-sleep wake block -------------
         // Handles the "lay still but awake for hours, fluctuating HR" night the descent trim misses:
@@ -1176,10 +1184,11 @@ public enum SleepStaging {
     /// Mark the leading pre-sleep WIND-DOWN as awake: the stretch before HR first settles near the
     /// night's floor. Fills `awake[0..<onset] = true`, where `onset` is the start of the first
     /// sustained run of smoothed HR at/below a descent-relative band, sought only within the first
-    /// `onsetSearchEpochs`. A lower HR later is not enough to erase a consolidated run the existing
-    /// HR/motion mask already treats as asleep. The descent can still trim a short, mild wind-down.
-    private static func markDescentOnsetAwake(_ awake: inout [Bool], smHR: [Double],
-                                              motionAwake: [Bool], floor: Double, tuning: Tuning) {
+    /// `onsetSearchEpochs`. A stretch already marked asleep and backed by repeated sleep-vitals
+    /// can cap the trim earlier, but a still, elevated wind-down alone cannot.
+    static func markDescentOnsetAwake(_ awake: inout [Bool], smHR: [Double],
+                                     motionAwake: [Bool], vitals: [Bool],
+                                     floor: Double, tuning: Tuning) {
         let n = smHR.count
         guard tuning.onsetScanEpochs >= 1, n > tuning.onsetScanEpochs else { return }
         // Evening level = median of the first few in-bed epochs (robust to a single spike).
@@ -1201,13 +1210,22 @@ public enum SleepStaging {
             i = j + 1
         }
         guard let onset, onset > 0 else { return }
-        // Use the same consolidation standard as the lead-in wake pass. Inspect only the epochs
-        // this trim would overwrite; a long run AFTER the proposed onset cannot protect the prefix.
-        if tuning.minConsolidatedSleepEpochs > 0,
-           sleepSpan(Array(awake[..<onset]), sustain: tuning.minConsolidatedSleepEpochs) != nil {
-            return
+        var trimEnd = onset
+        let protection = tuning.onsetVitalsProtectionEpochs
+        if protection > 0, protection <= onset {
+            // Every epoch in the corroborating window must be inside the proposed trim.
+            // Sleep-vitals at or after the descent onset cannot validate the earlier wind-down.
+            for start in 0...(onset - protection) {
+                let window = start..<(start + protection)
+                guard !awake[window].contains(true) else { continue }
+                let measured = vitals[window].filter { $0 }.count
+                if measured * 2 >= protection {
+                    trimEnd = start
+                    break
+                }
+            }
         }
-        for k in 0 ..< onset { awake[k] = true }
+        for k in 0..<trimEnd { awake[k] = true }
     }
 
     /// Push sleep ONSET past a clear pre-sleep wake episode. On a night spent lying still and AWAKE

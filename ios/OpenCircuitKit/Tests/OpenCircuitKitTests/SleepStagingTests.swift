@@ -460,16 +460,25 @@ final class SleepStagingTests: XCTestCase {
         XCTAssertGreaterThan(sd.efficiency, s.efficiency)
     }
 
-    func testLateDescentDoesNotEraseConsolidatedEarlySleep() throws {
+    private func descentNight(_ heartRates: [UInt8], sleepVitals: Range<Int> = 0..<0) -> [BulkRecord] {
         var recs: [BulkRecord] = []
         var c: UInt32 = 0x0c220000
         for _ in 0..<8 { recs.append(arec(c)); c += step }
-        let earlySleep = Date(timeIntervalSince1970: Double(Int(c) + Command.syncEpoch))
-        // A consolidated, still first bout below the fixed wake gate, but above the descent band.
-        // Only the later lower-HR bout reaches that band; it is not evidence of prolonged wake.
-        for _ in 0..<40 { recs.append(vrec(c, hr: 62)); c += step }
-        for _ in 0..<120 { recs.append(vrec(c, hr: 50)); c += step }
+        for (index, hr) in heartRates.enumerated() {
+            let hrv: UInt8 = sleepVitals.contains(index) && index.isMultiple(of: 2) ? 45 : 0
+            recs.append(vrec(c, hr: hr, hrv: hrv))
+            c += step
+        }
         for _ in 0..<8 { recs.append(arec(c)); c += step }
+        return recs
+    }
+
+    func testLateDescentDoesNotEraseConsolidatedEarlySleep() throws {
+        // The first bout is still and above the descent band, but it has direct HRV reads at
+        // sleep-vitals cadence before the later HR drop. HR and stillness alone are ambiguous.
+        let recs = descentNight(Array(repeating: 62, count: 40) + Array(repeating: 50, count: 120),
+                                sleepVitals: 0..<40)
+        let earlySleep = recs[8].date()
 
         let withoutDescent = SleepStaging.classify(from: recs, tuning: .init(onsetScanEpochs: 0))
         let priorWindow = try XCTUnwrap(SleepStaging.sleepWindow(withoutDescent))
@@ -478,6 +487,85 @@ final class SleepStagingTests: XCTestCase {
 
         let staged = SleepStaging.classify(from: recs)
         XCTAssertEqual(staged, withoutDescent, "the later lower HR must not replace the first bout with wake")
+    }
+
+    func testDescentProtectionNeedsAWholeWindowBeforeTheCut() {
+        for onset in [15, 16, 17, 40] {
+            let hr = Array(repeating: 62.0, count: onset) + Array(repeating: 50.0, count: 160)
+            let motion = Array(repeating: false, count: hr.count)
+            // An HRV read at the onset itself would complete the 16-epoch window in the first case.
+            let vitals = hr.indices.map { $0 <= onset && $0 % 2 != 0 }
+            var awake = motion
+            SleepStaging.markDescentOnsetAwake(&awake, smHR: hr, motionAwake: motion, vitals: vitals,
+                                               floor: 50, tuning: .init(minConsolidatedSleepEpochs: 0))
+            let trimLength = onset == 15 ? onset : 0
+            XCTAssertEqual(awake, hr.indices.map { $0 < trimLength }, "protection at \(onset) epochs")
+
+            awake = motion
+            SleepStaging.markDescentOnsetAwake(&awake, smHR: hr, motionAwake: motion, vitals: vitals,
+                                               floor: 50, tuning: .init(onsetVitalsProtectionEpochs: 0))
+            XCTAssertEqual(awake, hr.indices.map { $0 < onset }, "zero disables protection")
+        }
+    }
+
+    func testDescentProtectionStillTrimsTheUnsupportedLeadIn() {
+        let hr = Array(repeating: 62.0, count: 40) + Array(repeating: 50.0, count: 160)
+        let motion = Array(repeating: false, count: hr.count)
+        // A single direct read near the start cannot extend protection through forward filling.
+        let vitals = hr.indices.map { $0 == 0 || ((10..<40).contains($0) && $0 % 2 != 0) }
+        var awake = motion
+        SleepStaging.markDescentOnsetAwake(&awake, smHR: hr, motionAwake: motion, vitals: vitals,
+                                           floor: 50, tuning: .default)
+        XCTAssertEqual(awake, hr.indices.map { $0 < 10 })
+    }
+
+    func testDescentProtectionLeavesUncorroboratedWindDownsMonotonic() {
+        func check(_ prefixes: [[UInt8]], fixedWake: Bool) {
+            var previousAwake = -Double.infinity
+            var previousOnset = -Double.infinity
+            var previousAsleep = Double.infinity
+            let longest = prefixes.map(\.count).max() ?? 0
+            for prefix in prefixes {
+                // Use the same 160-epoch core as the review, then repeat with a fixed wake time
+                // so a lengthened wind-down replaces sleep rather than extending the recording.
+                let count = fixedWake ? 160 + longest - prefix.count : 160
+                let core = Array(repeating: UInt8(50), count: count)
+                let recs = descentNight(prefix + core, sleepVitals: prefix.count..<(prefix.count + core.count))
+                let staged = SleepStaging.classify(from: recs)
+                let trimOnly = SleepStaging.classify(from: recs, tuning: .init(onsetVitalsProtectionEpochs: 0))
+                XCTAssertEqual(staged, trimOnly, "unchanged trim for \(prefix.count)-epoch wind-down")
+                let awake = SleepStaging.stageTotals(staged)[.awake] ?? 0
+                let onset = SleepStaging.sleepWindow(staged)?.onset.timeIntervalSince(recs[8].date()) ?? -1
+                XCTAssertGreaterThan(awake, 0)
+                XCTAssertGreaterThanOrEqual(awake, previousAwake)
+                XCTAssertGreaterThanOrEqual(onset, previousOnset)
+                let asleep = asleepMinutes(staged)
+                if fixedWake { XCTAssertLessThanOrEqual(asleep, previousAsleep) }
+                previousAwake = awake
+                previousOnset = onset
+                previousAsleep = asleep
+            }
+        }
+
+        let jitter = [0, 1, -1]
+        let ramps: [[UInt8]] = [24, 47].map { count in
+            (0..<count).map { i in
+                let trend = 66 - 14 * i / (count - 1)
+                return UInt8(trend + jitter[i % jitter.count])
+            }
+        }
+        let lyingAwake = [12, 18, 24].map { count in
+            Array(repeating: 66, count: 11) + Array(repeating: 60, count: count)
+        } as [[UInt8]]
+        for fixedWake in [false, true] {
+            for plateau: UInt8 in [60, 62, 64, 66] {
+                check([15, 16, 17, 18, 24, 40].map { count in
+                    Array(repeating: plateau, count: count) + Array(repeating: 56, count: 4)
+                }, fixedWake: fixedWake)
+            }
+            check(ramps, fixedWake: fixedWake)
+            check(lyingAwake, fixedWake: fixedWake)
+        }
     }
 
     /// SAFETY 1 — descent gate. A night with NO real wind-down (flat HR from lights-out) must be
