@@ -47,7 +47,12 @@ struct BodyAgeDetailView: View {
                     if summary.habits.isEmpty {
                         Text(BodyAgeCopy.noHabitData).font(.subheadline).foregroundStyle(.secondary)
                     }
-                    ForEach(summary.habits, id: \.habit) { BodyAgeHabitRowView(row: $0) }
+                    ForEach(summary.habits, id: \.habit) { row in
+                        BodyAgeHabitRowView(row: row, note: row.habit == .activity
+                            ? BodyAgeCopy.workoutsNote(counted: summary.workoutsCounted,
+                                                       otherApps: summary.otherAppWorkoutsCounted)
+                            : nil)
+                    }
                 } header: {
                     Text(BodyAgeCopy.habitsTitle)
                 } footer: {
@@ -96,6 +101,8 @@ struct BodyAgeDetailView: View {
 
 struct BodyAgeHabitRowView: View {
     let row: BodyAge.HabitRow
+    /// An extra footnote under the row (the activity row's workout count, decision 105k).
+    var note: String? = nil
 
     private var tint: Color {
         switch row.verdict {
@@ -115,9 +122,12 @@ struct BodyAgeHabitRowView: View {
             Text(BodyAgeCopy.value(row)).font(.footnote).foregroundStyle(.secondary)
             Text(BodyAgeCopy.sentence(row)).font(.subheadline)
             Text(BodyAgeCopy.suggestion(row)).font(.footnote).foregroundStyle(.secondary)
+            if let note {
+                Text(note).font(.footnote).foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(BodyAgeCopy.rowAccessibility(row))
+        .accessibilityLabel(note.map { "\(BodyAgeCopy.rowAccessibility(row)) \($0)" } ?? BodyAgeCopy.rowAccessibility(row))
     }
 }

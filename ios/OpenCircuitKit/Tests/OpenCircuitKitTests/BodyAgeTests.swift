@@ -141,6 +141,49 @@ final class BodyAgeTests: XCTestCase {
         XCTAssertEqual(index.intensity, 2)
     }
 
+    func testOverlappingWorkoutsFromTwoAppsMergeIntoOneSession() {
+        // The same 50-minute lift logged by a watch (10:00–10:50) and by another app (10:02–10:45), and
+        // a separate run that starts exactly when the lift ends, plus a zero-length entry.
+        let watch = DateInterval(start: at(-2, 600), end: at(-2, 650))
+        let app = DateInterval(start: at(-2, 602), end: at(-2, 645))
+        let run = DateInterval(start: at(-2, 650), end: at(-2, 680))
+        let empty = DateInterval(start: at(-3, 600), duration: 0)
+        let merged = BodyAge.mergedWorkouts([run, app, empty, watch])
+        XCTAssertEqual(merged, [watch, run], "overlap merges, touching end to start stays apart, empty is dropped")
+        // A partial overlap extends the first interval to the later end.
+        let late = DateInterval(start: at(-2, 640), end: at(-2, 655))
+        XCTAssertEqual(BodyAge.mergedWorkouts([watch, late]), [DateInterval(start: at(-2, 600), end: at(-2, 655))])
+        XCTAssertEqual(BodyAge.mergedWorkouts([]), [])
+
+        // Unmerged, the double-logged lift would be two sessions and drag the median down.
+        let s = BodyAge.sessions(pieces: [], workouts: BodyAge.mergedWorkouts([watch, app]), hr: [], zones: zones)
+        XCTAssertEqual(s.count, 1)
+        XCTAssertEqual(s[0].minutes, 50, accuracy: 1e-9)
+    }
+
+    func testFourLiftsAndARunLoggedElsewhereLiftTheIndexOffItsFloor() {
+        // A lifter whose heart rate rarely trips exercise minutes: only 8-minute bursts (no session) on
+        // 5 days. Counted as workouts, four 60-minute lifts and a 40-minute run are 5 session days.
+        let bursts = [-1, -2, -3, -5, -6].map { piece($0, from: 900, to: 908, bpm: 125) }
+        let window = BodyAge.activityWindow(before: day(0), calendar: cal)
+        let without = BodyAge.activityIndex(sessions: BodyAge.sessions(pieces: bursts, workouts: [], hr: [], zones: zones),
+                                            window: window, calendar: cal)
+        XCTAssertEqual(without.value, 0)
+        let lifts = [-1, -3, -5, -6].map { DateInterval(start: at($0, 600), end: at($0, 660)) }
+        let run = DateInterval(start: at(-2, 420), end: at(-2, 460))
+        let hr = (lifts + [run]).flatMap { w in
+            stride(from: w.start.timeIntervalSince1970, to: w.end.timeIntervalSince1970, by: 60).map {
+                HRSample(bpm: 130, start: Date(timeIntervalSince1970: $0), end: Date(timeIntervalSince1970: $0 + 60))
+            }
+        }
+        let with = BodyAge.activityIndex(
+            sessions: BodyAge.sessions(pieces: bursts, workouts: BodyAge.mergedWorkouts(lifts + [run]), hr: hr, zones: zones),
+            window: window, calendar: cal)
+        XCTAssertEqual(with.sessionDays, 5)
+        XCTAssertEqual(with.medianSessionMinutes ?? 0, 60, accuracy: 1e-9)
+        XCTAssertEqual(with.value, 5 * 2 * 0.75, accuracy: 1e-9)
+    }
+
     func testTheIndexMultipliesTheThreeAndCountsDaysInTheWindowOnly() {
         // 30-minute zone-2 sessions on 3 days of the window, one more before it.
         let pieces = [-1, -3, -5, -9].map { piece($0, from: 600, to: 630, bpm: 125) }

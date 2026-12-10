@@ -33,13 +33,16 @@ enum BodyAgeDemo {
         ].compactMap { $0 }
         switch state {
         case "gated":
-            return BodyAgeSummary(state: .gated(.restingHRDays(8)), realAge: age, entries: [], habits: habits)
+            return BodyAgeSummary(state: .gated(.restingHRDays(8)), realAge: age, entries: [], habits: habits,
+                                  workoutsCounted: older ? 1 : 4, otherAppWorkoutsCounted: older ? 0 : 3)
         case "unset":
             return BodyAgeSummary(state: .gated(.ageNotSet), realAge: nil, entries: entries, habits: [])
         case "stale":
-            return BodyAgeSummary(state: .gated(.stale), realAge: age, entries: entries, habits: habits)
+            return BodyAgeSummary(state: .gated(.stale), realAge: age, entries: entries, habits: habits,
+                                  workoutsCounted: older ? 1 : 4, otherAppWorkoutsCounted: older ? 0 : 3)
         default:
-            return BodyAgeSummary(state: .normal, realAge: age, entries: entries, habits: habits)
+            return BodyAgeSummary(state: .normal, realAge: age, entries: entries, habits: habits,
+                                  workoutsCounted: older ? 1 : 4, otherAppWorkoutsCounted: older ? 0 : 3)
         }
     }
 }
