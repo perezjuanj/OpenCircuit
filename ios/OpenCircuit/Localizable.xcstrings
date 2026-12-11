@@ -661,6 +661,24 @@
             "state" : "translated",
             "value" : " No vibró."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Il n’y a pas eu de vibration."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Non ha vibrato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Não houve vibração."
+          }
         }
       }
     },
@@ -716,6 +734,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " Antes vibró %1$@ de %2$@ veces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Il y a d’abord eu %1$@ vibrations sur %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Prima aveva vibrato %1$@ volte su %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Antes disso, vibrou %1$@ de %2$@ vezes."
           }
         }
       }
@@ -6044,6 +6080,24 @@
             "state" : "translated",
             "value" : "%@, todos los días"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, tous les jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ogni giorno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, todos os dias"
+          }
         }
       }
     },
@@ -6136,6 +6190,24 @@
             "state" : "translated",
             "value" : "%@, entre semana"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, en semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, nei giorni feriali"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, nos dias úteis"
+          }
         }
       }
     },
@@ -6152,6 +6224,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, los fines de semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, le week-end"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, nel fine settimana"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, nos fins de semana"
           }
         }
       }
@@ -10997,6 +11087,24 @@
             "state" : "translated",
             "value" : "Ahora hay otro %@ conectado, así que se descartó la solicitud. Vuelve a ejecutarla para configurarla en este."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre %@ est maintenant connecté, la demande a donc été abandonnée. Relancez-la pour la régler sur celui-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora è connesso un altro %@, quindi la richiesta è stata annullata. Eseguila di nuovo per impostarla su questo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro %@ está conectado agora, então a solicitação foi descartada. Execute de novo para definir neste."
+          }
         }
       }
     },
@@ -11182,6 +11290,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una solicitud más reciente de alarma para despertar reemplazó a esta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une demande d’alarme de réveil plus récente a remplacé celle-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una richiesta di sveglia più recente ha sostituito questa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma solicitação mais recente de alarme para despertar substituiu esta."
           }
         }
       }
@@ -12555,6 +12681,24 @@
             "state" : "translated",
             "value" : "Agrega Borrar alarma para despertar del dispositivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez Effacer l’alarme de réveil de l’appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Rimuovi sveglia dal dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione Apagar alarme para despertar do dispositivo."
+          }
         }
       }
     },
@@ -12570,6 +12714,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agrega Obtener todas las alarmas de la app Reloj y luego Repetir con cada uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez Obtenir toutes les alarmes de l’app Horloge, puis Répéter avec chaque élément."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Ottieni tutte le sveglie dell’app Orologio, poi Ripeti con ognuno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione Obter Todos os Alarmes do app Relógio e depois Repetir com Cada."
           }
         }
       }
@@ -12722,6 +12884,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agrega Fijar alarma para despertar en dispositivo. Pon Hora en la hora de la alarma encontrada y Repetir en Una vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez Régler l’alarme de réveil sur l’appareil. Réglez Heure sur l’heure de l’alarme trouvée, et Répétition sur Une fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi Imposta sveglia sul dispositivo. Imposta Ora sull’orario della sveglia trovata e Ripeti su Una volta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione Definir alarme para despertar no dispositivo. Ajuste Horário para o horário do alarme encontrado e Repetir para Uma vez."
           }
         }
       }
@@ -15392,6 +15572,24 @@
             "state" : "translated",
             "value" : "Apple: Configurar una automatización personal"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple : configurer une automatisation personnelle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple: configurare un’automazione personale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple: configurar uma automação pessoal"
+          }
         }
       }
     },
@@ -16885,6 +17083,24 @@
             "state" : "translated",
             "value" : "respaldo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sauvegarde"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backup"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "backup"
+          }
         }
       }
     },
@@ -17758,6 +17974,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paseo en bici"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balade à vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giro in bici"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passeio de bicicleta"
           }
         }
       }
@@ -19068,6 +19302,24 @@
             "state" : "translated",
             "value" : "vibrar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vibration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vibrazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vibração"
+          }
         }
       }
     },
@@ -19713,6 +19965,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se canceló la alarma para despertar que estaba pendiente de configurarse en tu %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alarme de réveil en attente de réglage sur votre %@ a été annulée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho annullato la sveglia che era in attesa di essere impostata sul tuo %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme para despertar que aguardava para ser definido no seu %@ foi cancelado."
           }
         }
       }
@@ -20450,6 +20720,24 @@
             "state" : "translated",
             "value" : "Elige Alarma, luego Cuando se detiene la alarma, y Ejecutar inmediatamente."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez Alarme, puis Lorsque l’alarme est arrêtée, et Exécuter immédiatement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli Sveglia, poi Quando la sveglia viene interrotta, ed Esegui immediatamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha Alarme, depois Quando o alarme for parado e Executar imediatamente."
+          }
         }
       }
     },
@@ -20499,6 +20787,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige Mensaje y selecciona el remitente, por ejemplo, un familiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez Message et sélectionnez l’expéditeur, par exemple un membre de votre famille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli Messaggio e seleziona il mittente, ad esempio un familiare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha Mensagem e selecione o remetente, por exemplo, um familiar."
           }
         }
       }
@@ -20550,6 +20856,24 @@
             "state" : "translated",
             "value" : "Elige Ejecutar inmediatamente y luego toca Siguiente."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez Exécuter immédiatement, puis touchez Suivant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli Esegui immediatamente, poi tocca Avanti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha Executar imediatamente e toque em Avançar."
+          }
         }
       }
     },
@@ -20566,6 +20890,24 @@
             "state" : "translated",
             "value" : "Elige Sueño, luego Comienza la hora de dormir (o Relajación), y Ejecutar inmediatamente."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez Sommeil, puis Début de l’heure du coucher (ou Détente), et Exécuter immédiatement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli Sonno, poi Inizio dell’ora di andare a letto (o Rilassamento), ed Esegui immediatamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha Sono, depois Início da hora de dormir (ou Relaxamento) e Executar imediatamente."
+          }
         }
       }
     },
@@ -20581,6 +20923,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "borrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "effacer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cancella"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "apagar"
           }
         }
       }
@@ -20631,6 +20991,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Borrar alarma para despertar del dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer l’alarme de réveil de l’appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi sveglia dal dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar alarme para despertar do dispositivo"
           }
         }
       }
@@ -21776,6 +22154,24 @@
             "state" : "translated",
             "value" : "No se pudo contactar a tu %1$@ en %2$@ segundos; puede que esté fuera de alcance."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre votre %1$@ en %2$@ secondes ; l’appareil est peut-être hors de portée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile raggiungere il tuo %1$@ entro %2$@ secondi; potrebbe essere fuori portata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível alcançar seu %1$@ em %2$@ segundos; talvez esteja fora de alcance."
+          }
         }
       }
     },
@@ -22029,6 +22425,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo iniciar una conexión con tu %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer une connexion avec votre %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile avviare una connessione con il tuo %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar uma conexão com seu %@."
           }
         }
       }
@@ -22937,6 +23351,24 @@
             "state" : "translated",
             "value" : "datos"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dati"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dados"
+          }
         }
       }
     },
@@ -22952,6 +23384,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dati"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados"
           }
         }
       }
@@ -23172,6 +23622,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias"
           }
         }
       }
@@ -27039,6 +27507,24 @@
             "state" : "translated",
             "value" : "Todos los días"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni giorno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os dias"
+          }
         }
       }
     },
@@ -27157,6 +27643,24 @@
             "state" : "translated",
             "value" : "Automatización de ejemplo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemple d’automatisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esempio di automazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemplo de automação"
+          }
         }
       }
     },
@@ -27206,6 +27710,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ejercicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exercice"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esercizio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exercício"
           }
         }
       }
@@ -27631,6 +28153,24 @@
             "state" : "translated",
             "value" : "Formato de exportación"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format d’exportation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato di esportazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato de exportação"
+          }
         }
       }
     },
@@ -27715,6 +28255,24 @@
             "state" : "translated",
             "value" : "Alcance de la exportación"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portée de l’exportation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambito dell’esportazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escopo da exportação"
+          }
         }
       }
     },
@@ -27730,6 +28288,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar datos del dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter les données de l’appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta dati del dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar dados do dispositivo"
           }
         }
       }
@@ -27753,6 +28329,24 @@
             "state" : "translated",
             "value" : "El archivo %2$@ contiene %1$@ sesiones de sueño; se guardó en %3$@ y las noches se marcaron como exportadas."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sessions de sommeil exportées sous %2$@, enregistrées dans %3$@ et marquées comme exportées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho esportato %1$@ sessioni di sonno come %2$@, salvate in %3$@ e contrassegnate come esportate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sessões de sono exportadas como %2$@, salvas em %3$@ e marcadas como exportadas."
+          }
         }
       }
     },
@@ -27775,6 +28369,24 @@
             "state" : "translated",
             "value" : "El archivo %2$@ contiene %1$@ sesiones de sueño. Las noches siguen marcadas como aún no exportadas — elige una carpeta de exportación en OpenCircuit si quieres que se marquen una vez guardado el archivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sessions de sommeil exportées sous %2$@. Elles restent marquées comme non encore exportées — choisissez un dossier d’exportation dans OpenCircuit si vous voulez qu’elles soient marquées une fois le fichier enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho esportato %1$@ sessioni di sonno come %2$@. Restano contrassegnate come non ancora esportate — scegli una cartella di esportazione in OpenCircuit se vuoi che vengano contrassegnate una volta salvato il file."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sessões de sono exportadas como %2$@. Elas continuam marcadas como ainda não exportadas — escolha uma pasta de exportação no OpenCircuit se quiser que sejam marcadas quando o arquivo for salvo."
+          }
         }
       }
     },
@@ -27790,6 +28402,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se exportó %@. No contiene sesiones de sueño en ese rango."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier %@ exporté. Il ne contient aucune session de sommeil pour cette période."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho esportato %@. Non contiene sessioni di sonno per quel periodo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivo %@ exportado. Ele não contém sessões de sono nesse período."
           }
         }
       }
@@ -27813,6 +28443,24 @@
             "state" : "translated",
             "value" : "El archivo %@ contiene 1 sesión de sueño; se guardó en %@ y la noche se marcó como exportada."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session de sommeil exportée sous %1$@, enregistrée dans %2$@ et marquée comme exportée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho esportato 1 sessione di sonno come %1$@, salvata in %2$@ e contrassegnata come esportata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 sessão de sono exportada como %1$@, salva em %2$@ e marcada como exportada."
+          }
         }
       }
     },
@@ -27828,6 +28476,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El archivo %@ contiene 1 sesión de sueño. La noche sigue marcada como aún no exportada — elige una carpeta de exportación en OpenCircuit si quieres que se marque una vez guardado el archivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session de sommeil exportée sous %@. Elle reste marquée comme non encore exportée — choisissez un dossier d’exportation dans OpenCircuit si vous voulez qu’elle soit marquée une fois le fichier enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho esportato 1 sessione di sonno come %@. Resta contrassegnata come non ancora esportata — scegli una cartella di esportazione in OpenCircuit se vuoi che venga contrassegnata una volta salvato il file."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 sessão de sono exportada como %@. Ela continua marcada como ainda não exportada — escolha uma pasta de exportação no OpenCircuit se quiser que seja marcada quando o arquivo for salvo."
           }
         }
       }
@@ -27946,6 +28612,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporta los datos guardados de tu dispositivo como archivo CSV o JSON. Nada sale de tu dispositivo a menos que el atajo que crees lo envíe a algún lugar. “Nuevas sesiones de sueño” marca las noches como exportadas solo cuando OpenCircuit guarda el archivo en una carpeta de exportación que elegiste en la app — no puede saber si una acción posterior de Atajos tuvo éxito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporte les données enregistrées de votre appareil dans un fichier CSV ou JSON. Rien ne quitte votre iPhone, sauf si le raccourci que vous créez les envoie ailleurs. « Nouvelles sessions de sommeil » ne marque les nuits comme exportées que lorsqu’OpenCircuit enregistre le fichier dans un dossier d’exportation que vous avez choisi dans l’app — OpenCircuit ne peut pas savoir si une action Raccourcis ultérieure a réussi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esporta i dati salvati del tuo dispositivo come file CSV o JSON. Nulla lascia il tuo iPhone, a meno che il comando rapido che crei non li invii da qualche parte. “Nuove sessioni di sonno” contrassegna le notti come esportate solo quando OpenCircuit salva il file in una cartella di esportazione che hai scelto nell’app — non può sapere se un’azione successiva di Comandi Rapidi è andata a buon fine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta os dados armazenados do seu dispositivo como arquivo CSV ou JSON. Nada sai do seu aparelho, a menos que o atalho que você criar envie os dados para algum lugar. “Novas sessões de sono” marca as noites como exportadas somente quando o OpenCircuit salva o arquivo em uma pasta de exportação que você escolheu no app — ele não tem como saber se uma ação posterior de Atalhos deu certo."
           }
         }
       }
@@ -30593,6 +31277,24 @@
             "state" : "translated",
             "value" : "Intensidad del dolor de cabeza"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensité du mal de tête"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensità del mal di testa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensidade da dor de cabeça"
+          }
         }
       }
     },
@@ -31561,6 +32263,24 @@
             "state" : "translated",
             "value" : "Helio Strap: la alarma para despertar se guarda en la banda, que vibra sola a esa hora, incluso sin tu teléfono cerca."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helio Strap : l’alarme de réveil est stockée sur le bracelet, qui vibre de lui-même à cette heure-là, même si votre téléphone est loin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helio Strap: la sveglia è salvata sulla fascia, che vibra da sola a quell’ora, anche con il telefono lontano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helio Strap: o alarme para despertar fica armazenado na pulseira, que vibra sozinha nesse horário, mesmo com o celular longe."
+          }
         }
       }
     },
@@ -31888,6 +32608,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senderismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escursione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trilha"
           }
         }
       }
@@ -32652,6 +33390,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuántas vibraciones seguidas, de 1 a 5."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de vibrations d’affilée, de 1 à 5."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quante vibrazioni di fila, da 1 a 5."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantas vibrações seguidas, de 1 a 5."
           }
         }
       }
@@ -34063,6 +34819,24 @@
             "state" : "translated",
             "value" : "Ciclismo en interiores"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vélo d’intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo em ambiente fechado"
+          }
         }
       }
     },
@@ -34078,6 +34852,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bici en interiores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyclisme en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedalata al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedalada em ambiente fechado"
           }
         }
       }
@@ -34095,6 +34887,24 @@
             "state" : "translated",
             "value" : "Remo en interiores"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rameur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vogatore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remo em ambiente fechado"
+          }
         }
       }
     },
@@ -34110,6 +34920,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carrera en interiores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courir en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa indoor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr em ambiente fechado"
           }
         }
       }
@@ -34127,6 +34955,24 @@
             "state" : "translated",
             "value" : "Correr en interiores"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrida em ambiente fechado"
+          }
         }
       }
     },
@@ -34142,6 +34988,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminata en interiores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcher en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata indoor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhar em ambiente fechado"
           }
         }
       }
@@ -34159,6 +35023,24 @@
             "state" : "translated",
             "value" : "Caminar en interiores"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada em ambiente fechado"
+          }
         }
       }
     },
@@ -34174,6 +35056,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dentro de la repetición, agrega Filtrar alarmas por Etiqueta, que coincida con el nombre de tu alarma del iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la répétition, ajoutez Filtrer les alarmes par Libellé, correspondant au nom de votre alarme de l’iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All’interno della ripetizione, aggiungi Filtra sveglie per Etichetta, con il nome della tua sveglia dell’iPhone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dentro da repetição, adicione Filtrar Alarmes por Rótulo, correspondendo ao nome do seu alarme do iPhone."
           }
         }
       }
@@ -34293,6 +35193,24 @@
             "state" : "translated",
             "value" : "iOS terminó la acción antes de que tu %@ respondiera."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS a mis fin à l’action avant que votre %@ réponde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ha interrotto l’azione prima che il tuo %@ rispondesse."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS encerrou a ação antes que seu %@ respondesse."
+          }
         }
       }
     },
@@ -34309,6 +35227,24 @@
             "state" : "translated",
             "value" : "iOS terminó la acción antes de que tu %@ confirmara."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS a mis fin à l’action avant que votre %@ confirme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ha interrotto l’azione prima che il tuo %@ confermasse."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS encerrou a ação antes que seu %@ confirmasse."
+          }
         }
       }
     },
@@ -34324,6 +35260,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS terminó la acción antes de que tu %@ vibrara."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS a mis fin à l’action avant que votre %@ vibre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ha interrotto l’azione prima che il tuo %@ vibrasse."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS encerrou a ação antes que seu %@ vibrasse."
           }
         }
       }
@@ -37074,6 +38028,24 @@
             "state" : "translated",
             "value" : "registrar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "enregistrer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "registra"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "registrar"
+          }
         }
       }
     },
@@ -37123,6 +38095,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar un dolor de cabeza para %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer un mal de tête pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un mal di testa per %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar uma dor de cabeça de %@"
           }
         }
       }
@@ -37412,6 +38402,24 @@
             "state" : "translated",
             "value" : "Registrar el dolor de cabeza de ayer"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer le mal de tête d’hier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra il mal di testa di ieri"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar dor de cabeça de ontem"
+          }
         }
       }
     },
@@ -37434,6 +38442,24 @@
             "state" : "translated",
             "value" : "Registré un %1$@ el %2$@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai enregistré un %1$@ le %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho registrato un %1$@ il %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrei uma %1$@ em %2$@."
+          }
         }
       }
     },
@@ -37455,6 +38481,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrado: %1$@, con fecha %2$@. Abre OpenCircuit si quieres corregir la hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai enregistré un %1$@ daté du %2$@. Ouvrez OpenCircuit si vous souhaitez corriger l’heure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho registrato un %1$@ con data %2$@. Apri OpenCircuit se vuoi correggere l’orario."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrei uma %1$@ com data de %2$@. Abra o OpenCircuit se quiser corrigir o horário."
           }
         }
       }
@@ -38158,6 +39202,24 @@
             "state" : "translated",
             "value" : "Hace vibrar el dispositivo que usas con OpenCircuit. Úsalo en una automatización, por ejemplo, cuando recibas un mensaje de alguien."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fait vibrer l’appareil que vous utilisez avec OpenCircuit. Utilisez cette action dans une automatisation, par exemple lorsque vous recevez un message de quelqu’un."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fa vibrare il dispositivo che usi con OpenCircuit. Usala in un’automazione, ad esempio quando ricevi un messaggio da qualcuno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faz vibrar o dispositivo que você usa com o OpenCircuit. Use em uma automação, por exemplo, quando receber uma mensagem de alguém."
+          }
         }
       }
     },
@@ -38173,6 +39235,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hace vibrar tu dispositivo de 1 a 5 veces seguidas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fait vibrer votre appareil de 1 à 5 fois d’affilée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fa vibrare il tuo dispositivo da 1 a 5 volte di fila."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faz seu dispositivo vibrar de 1 a 5 vezes seguidas."
           }
         }
       }
@@ -39330,6 +40410,24 @@
             "state" : "translated",
             "value" : "migraña"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "migraine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "emicrania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "enxaqueca"
+          }
         }
       }
     },
@@ -39342,6 +40440,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "leve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "léger"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lieve"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "leve"
@@ -39395,6 +40511,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dolor de cabeza leve"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mal de tête léger"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mal di testa lieve"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dor de cabeça leve"
           }
         }
       }
@@ -40092,6 +41226,24 @@
             "state" : "translated",
             "value" : "moderado"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modéré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moderato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moderada"
+          }
         }
       }
     },
@@ -40141,6 +41293,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dolor de cabeza moderado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mal de tête modéré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mal di testa moderato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dor de cabeça moderada"
           }
         }
       }
@@ -41502,6 +42672,24 @@
             "state" : "translated",
             "value" : "Nuevas sesiones de sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelles sessions de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuove sessioni di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novas sessões de sono"
+          }
         }
       }
     },
@@ -41891,6 +43079,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay ningún %@ configurado en OpenCircuit. Configúralo primero en la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’avez pas encore configuré de %@ dans OpenCircuit. Faites-le d’abord dans l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hai ancora configurato un %@ in OpenCircuit. Fallo prima nell’app."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você ainda não configurou um %@ no OpenCircuit. Faça isso primeiro no app."
           }
         }
       }
@@ -43097,6 +44303,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay nuevas sesiones de sueño desde la última exportación. Elige “Días recientes” si quieres un archivo cada vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune nouvelle session de sommeil depuis la dernière exportation. Choisissez « Jours récents » si vous voulez un fichier à chaque fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna nuova sessione di sonno dall’ultima esportazione. Scegli “Giorni recenti” se vuoi un file ogni volta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma sessão de sono nova desde a última exportação. Escolha “Dias recentes” se quiser um arquivo todas as vezes."
           }
         }
       }
@@ -45950,6 +47174,24 @@
             "state" : "translated",
             "value" : "No se configuró: %1$@ pasó antes de que se pudiera contactar a tu %2$@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non réglée : l’heure prévue (%1$@) est passée avant que votre %2$@ soit joignable."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non impostata: l’orario (%1$@) è passato prima che fosse possibile raggiungere il tuo %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não definido: o horário (%1$@) passou antes que fosse possível alcançar seu %2$@."
+          }
         }
       }
     },
@@ -45965,6 +47207,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se configuró: tu %@ ya tiene 10 alarmas. Elimina una en su pantalla Alarmas en OpenCircuit y vuelve a ejecutar esto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non réglée : votre %@ a déjà 10 alarmes. Supprimez-en une sur son écran Alarmes dans OpenCircuit, puis relancez cette action."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non impostata: il tuo %@ ha già 10 sveglie. Eliminane una nella sua schermata Sveglie in OpenCircuit, poi esegui di nuovo questa azione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não definido: seu %@ já tem 10 alarmes. Apague um na tela Alarmes do dispositivo no OpenCircuit e depois execute isto de novo."
           }
         }
       }
@@ -46491,6 +47751,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "notificación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notification"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notifica"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notificação"
           }
         }
       }
@@ -47772,6 +49050,24 @@
             "state" : "translated",
             "value" : "Abre Atajos y toca Automatización, luego Nueva automatización."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Raccourcis et touchez Automatisation, puis Nouvelle automatisation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Comandi Rapidi e tocca Automazione, poi Nuova automazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra Atalhos e toque em Automação e depois em Nova Automação."
+          }
         }
       }
     },
@@ -47787,6 +49083,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre Atajos, toca Automatización y luego Nueva automatización."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Raccourcis, touchez Automatisation, puis Nouvelle automatisation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Comandi Rapidi, tocca Automazione, poi Nuova automazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra Atalhos, toque em Automação e depois em Nova Automação."
           }
         }
       }
@@ -47974,6 +49288,24 @@
             "state" : "translated",
             "value" : "OpenCircuit agrega tres acciones a la app Atajos. Inclúyelas en una automatización personal y tu dispositivo reaccionará sin que abras OpenCircuit."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit ajoute trois actions à l’app Raccourcis. Intégrez-les à une automatisation personnelle et votre appareil réagit sans que vous ayez à ouvrir OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit aggiunge tre azioni all’app Comandi Rapidi. Inseriscile in un’automazione personale e il tuo dispositivo reagirà senza che tu debba aprire OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit adiciona três ações ao app Atalhos. Inclua-as em uma automação pessoal e seu dispositivo reage sem que você precise abrir o OpenCircuit."
+          }
         }
       }
     },
@@ -48144,6 +49476,24 @@
             "state" : "translated",
             "value" : "OpenCircuit no pudo generar el archivo de exportación."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit n’a pas pu assembler le fichier d’exportation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit non ha potuto creare il file di esportazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit não conseguiu montar o arquivo de exportação."
+          }
         }
       }
     },
@@ -48159,6 +49509,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCircuit no pudo abrir tus datos en este momento — si tu iPhone se reinició hace poco, desbloquéalo e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit n’a pas pu ouvrir vos données pour le moment — si votre iPhone a redémarré récemment, déverrouillez-le et réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit non ha potuto aprire i tuoi dati in questo momento — se il tuo iPhone si è riavviato da poco, sbloccalo e riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit não conseguiu abrir seus dados agora — se o seu iPhone foi reiniciado há pouco, desbloqueie-o e tente novamente."
           }
         }
       }
@@ -48176,6 +49544,24 @@
             "state" : "translated",
             "value" : "OpenCircuit no pudo abrir tu registro en este momento — si tu iPhone se reinició hace poco, desbloquéalo e inténtalo de nuevo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit n’a pas pu ouvrir votre journal pour le moment — si votre iPhone a redémarré récemment, déverrouillez-le et réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit non ha potuto aprire il tuo registro in questo momento — se il tuo iPhone si è riavviato da poco, sbloccalo e riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit não conseguiu abrir seu registro agora — se o seu iPhone foi reiniciado há pouco, desbloqueie-o e tente novamente."
+          }
         }
       }
     },
@@ -48191,6 +49577,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCircuit aún no sabe el modelo de tu %@. Abre la app una vez con el anillo conectado y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit ne connaît pas encore le modèle de votre %@. Ouvrez l’app une fois avec la bague connectée, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit non conosce ancora il modello del tuo %@. Apri l’app una volta con l’anello connesso, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit ainda não sabe o modelo do seu %@. Abra o app uma vez com o anel conectado e tente novamente."
           }
         }
       }
@@ -49036,6 +50440,24 @@
             "state" : "translated",
             "value" : "Abre OpenCircuit y empieza a registrar un entrenamiento del tipo que elijas con tu anillo o banda. Si el dispositivo aún se está conectando o sincronizando, el entrenamiento empieza en cuanto esté listo. Si ya se está registrando un entrenamiento, abre ese en su lugar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre OpenCircuit et lance l’enregistrement d’un entraînement du type choisi avec votre bague ou votre bracelet. Si l’appareil est encore en cours de connexion ou de synchronisation, l’entraînement démarre dès qu’il est prêt. Si un entraînement est déjà en cours d’enregistrement, c’est celui-ci qui s’ouvre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre OpenCircuit e inizia a registrare un allenamento del tipo che scegli con il tuo anello o la tua fascia. Se il dispositivo si sta ancora connettendo o sincronizzando, l’allenamento inizia appena è pronto. Se c’è già un allenamento in registrazione, apre quello."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o OpenCircuit e começa a registrar um treino do tipo que você escolher com seu anel ou pulseira. Se o dispositivo ainda estiver conectando ou sincronizando, o treino começa assim que ele estiver pronto. Se um treino já estiver sendo registrado, abre esse treino."
+          }
         }
       }
     },
@@ -49324,6 +50746,24 @@
             "state" : "translated",
             "value" : "Opcional. Déjalo vacío para registrar el dolor de cabeza sin calificarlo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Laissez vide pour enregistrer le mal de tête sans en évaluer l’intensité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo. Lascia vuoto per registrare il mal di testa senza valutarlo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Deixe em branco para registrar a dor de cabeça sem dar uma intensidade."
+          }
         }
       }
     },
@@ -49443,6 +50883,24 @@
             "state" : "translated",
             "value" : "Otro"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro"
+          }
         }
       }
     },
@@ -49493,6 +50951,24 @@
             "state" : "translated",
             "value" : "Ciclismo al aire libre"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vélo en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo ao ar livre"
+          }
         }
       }
     },
@@ -49508,6 +50984,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bici al aire libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyclisme en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedalata all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedalada ao ar livre"
           }
         }
       }
@@ -49525,6 +51019,24 @@
             "state" : "translated",
             "value" : "Carrera al aire libre"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courir en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa outdoor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correr ao ar livre"
+          }
         }
       }
     },
@@ -49540,6 +51052,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correr al aire libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrida ao ar livre"
           }
         }
       }
@@ -49557,6 +51087,24 @@
             "state" : "translated",
             "value" : "Caminata al aire libre"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcher en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passeggiata all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhar ao ar livre"
+          }
         }
       }
     },
@@ -49572,6 +51120,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminar al aire libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada ao ar livre"
           }
         }
       }
@@ -50518,6 +52084,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dolor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "douleur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dolore"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dor"
           }
         }
       }
@@ -53103,6 +54687,24 @@
             "state" : "translated",
             "value" : "Días recientes"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours récents"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni recenti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias recentes"
+          }
         }
       }
     },
@@ -53527,6 +55129,24 @@
             "state" : "translated",
             "value" : "Registra un dolor de cabeza de ayer en tu registro de dolores de cabeza de OpenCircuit. Puedes corregir la hora en la app."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre un mal de tête d’hier dans votre journal des maux de tête d’OpenCircuit. Vous pouvez corriger l’heure dans l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un mal di testa di ieri nel tuo diario dei mal di testa di OpenCircuit. Puoi correggere l’orario nell’app."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra uma dor de cabeça de ontem no seu registro de dores de cabeça do OpenCircuit. Você pode corrigir o horário no app."
+          }
         }
       }
     },
@@ -53542,6 +55162,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra un dolor de cabeza que empieza ahora en tu registro de dolores de cabeza de OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre un mal de tête qui commence maintenant dans votre journal des maux de tête d’OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un mal di testa che inizia ora nel tuo diario dei mal di testa di OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra uma dor de cabeça começando agora no seu registro de dores de cabeça do OpenCircuit."
           }
         }
       }
@@ -54150,6 +55788,24 @@
             "state" : "translated",
             "value" : "eliminar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "supprimer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rimuovi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "remover"
+          }
         }
       }
     },
@@ -54200,6 +55856,24 @@
             "state" : "translated",
             "value" : "Se eliminó la alarma para despertar que OpenCircuit configuró en tu %@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alarme de réveil réglée par OpenCircuit sur votre %@ a été supprimée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho rimosso la sveglia che OpenCircuit aveva impostato sul tuo %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme para despertar que o OpenCircuit definiu no seu %@ foi removido."
+          }
         }
       }
     },
@@ -54215,6 +55889,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elimina la alarma para despertar que configuró Fijar alarma para despertar en dispositivo, si sigue tal como se configuró. Las alarmas que creaste tú nunca se tocan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprime l’alarme de réveil réglée par Régler l’alarme de réveil sur l’appareil, si elle est toujours telle qu’elle a été réglée. Les alarmes que vous avez créées vous-même ne sont jamais modifiées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuove la sveglia impostata da Imposta sveglia sul dispositivo, se è ancora come era stata impostata. Le sveglie che hai creato tu non vengono mai toccate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove o alarme para despertar definido por Definir alarme para despertar no dispositivo, se ele continuar como foi definido. Os alarmes que você criou nunca são alterados."
           }
         }
       }
@@ -55088,6 +56780,24 @@
             "state" : "translated",
             "value" : "pedalear"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bici"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pedalar"
+          }
         }
       }
     },
@@ -55240,6 +56950,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anillo y banda son diferentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bague et bracelet : les différences"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anello e fascia sono diversi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anel e pulseira funcionam de forma diferente"
           }
         }
       }
@@ -55841,6 +57569,24 @@
             "state" : "translated",
             "value" : "RingConn Gen 3: la alarma para despertar la controla la app. Puede sonar hasta 15 minutos tarde o no sonar si el anillo no está conectado. También se envía una notificación de respaldo si no se produce la vibración, a menos que hayas desactivado Alerta de respaldo (Perfil ▸ Información del dispositivo ▸ Vibración y alarma). Mantén el anillo conectado durante la noche."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn Gen 3 : l’alarme de réveil est pilotée par l’app. Elle peut se déclencher jusqu’à 15 minutes en retard, ou pas du tout si la bague n’est pas connectée. Une notification de secours est aussi envoyée si la vibration n’a pas lieu, sauf si vous avez désactivé Alerte de secours (Profil ▸ Infos sur l’appareil ▸ Vibration et alarme). Gardez la bague connectée pendant la nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn Gen 3: la sveglia è gestita dall’app. Può suonare fino a 15 minuti in ritardo o non suonare se l’anello non è connesso. Se la vibrazione non arriva, scatta anche una notifica di riserva, a meno che tu non abbia disattivato Avviso di riserva (Profilo ▸ Informazioni dispositivo ▸ Vibrazione e sveglia). Tieni l’anello connesso durante la notte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RingConn Gen 3: o alarme para despertar é controlado pelo app. Ele pode tocar até 15 minutos atrasado ou não tocar se o anel não estiver conectado. Uma notificação de reserva também é enviada se a vibração não acontecer, a menos que você tenha desativado Alerta de reserva (Perfil ▸ Informações do dispositivo ▸ Vibração e alarme). Mantenha o anel conectado durante a noite."
+          }
         }
       }
     },
@@ -55959,6 +57705,24 @@
             "state" : "translated",
             "value" : "Remo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ramer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remar"
+          }
         }
       }
     },
@@ -56005,6 +57769,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "correr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "corsa"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "correr"
@@ -56745,6 +58527,24 @@
             "state" : "translated",
             "value" : "Guardado. %@ La alarma se eliminará la próxima vez que se conecte."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré. %@ L’alarme sera supprimée à la prochaine connexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato. %@ La sveglia verrà rimossa alla prossima connessione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo. %@ O alarme será removido na próxima conexão."
+          }
         }
       }
     },
@@ -56760,6 +58560,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardado. %@ La alarma se configurará la próxima vez que se conecte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré. %@ L’alarme sera réglée à la prochaine connexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato. %@ La sveglia verrà impostata alla prossima connessione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo. %@ O alarme será definido na próxima conexão."
           }
         }
       }
@@ -57497,6 +59315,24 @@
             "state" : "translated",
             "value" : "Se configuró una alarma para despertar en tu %1$@ para las %2$@. Suena en la propia banda, incluso sin tu teléfono cerca."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme de réveil réglée sur votre %1$@ pour %2$@. Elle se déclenche sur le bracelet lui-même, même si votre téléphone est loin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia impostata sul tuo %1$@ per %2$@. Suona sulla fascia stessa, anche con il telefono lontano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme para despertar definido no seu %1$@ para %2$@. Ele toca na própria pulseira, mesmo com o celular longe."
+          }
         }
       }
     },
@@ -57546,6 +59382,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurada por Atajos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglée par Raccourcis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostata da Comandi Rapidi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definido por Atalhos"
           }
         }
       }
@@ -57636,6 +59490,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se configuró la alarma para despertar de OpenCircuit para tu %1$@: %2$@. La app hace vibrar el anillo; no se guarda nada en el anillo, así que la vibración puede llegar hasta 15 minutos tarde, o no producirse si el anillo no está conectado en ese momento. "
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme de réveil d’OpenCircuit réglée pour votre %1$@ : %2$@. C’est l’app qui fait vibrer la bague ; rien n’est stocké sur la bague, la vibration peut donc avoir jusqu’à 15 minutes de retard, ou ne pas avoir lieu si la bague n’est pas connectée à ce moment-là. "
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia di OpenCircuit impostata per il tuo %1$@: %2$@. È l’app a far vibrare l’anello; sull’anello non viene salvato nulla, quindi la vibrazione può arrivare fino a 15 minuti in ritardo, o mancare se in quel momento l’anello non è connesso. "
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme para despertar do OpenCircuit definido para seu %1$@: %2$@. O app faz o anel vibrar; nada fica armazenado no anel, então a vibração pode atrasar até 15 minutos, ou não acontecer se o anel não estiver conectado nesse momento. "
           }
         }
       }
@@ -57891,6 +59763,24 @@
             "state" : "translated",
             "value" : "Fijar alarma para despertar en dispositivo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régler l’alarme de réveil sur l’appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta sveglia sul dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definir alarme para despertar no dispositivo"
+          }
         }
       }
     },
@@ -57975,6 +59865,24 @@
             "state" : "translated",
             "value" : "Configura una alarma para despertar en el dispositivo que usas con OpenCircuit. En la Helio Strap se guarda en la banda, que vibra sola a esa hora, incluso sin tu teléfono cerca; OpenCircuit usa un espacio de alarma y nunca cambia las alarmas que creaste tú. En un RingConn Gen 3, la propia alarma para despertar de OpenCircuit hace vibrar el anillo a esa hora. Solo se usa la hora del día."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle une alarme de réveil sur l’appareil que vous utilisez avec OpenCircuit. Sur le Helio Strap, elle est stockée sur le bracelet, qui vibre de lui-même à cette heure-là, même si votre téléphone est loin ; OpenCircuit utilise un emplacement d’alarme et ne modifie jamais les alarmes que vous avez créées vous-même. Sur une RingConn Gen 3, c’est l’alarme de réveil d’OpenCircuit qui fait vibrer la bague à cette heure-là. Seule l’heure de la journée est utilisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta una sveglia sul dispositivo che usi con OpenCircuit. Sulla Helio Strap viene salvata sulla fascia, che vibra da sola a quell’ora, anche con il telefono lontano; OpenCircuit usa uno slot di sveglia e non modifica mai le sveglie che hai creato tu. Su un RingConn Gen 3, è la sveglia di OpenCircuit a far vibrare l’anello a quell’ora. Viene usata solo l’ora del giorno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define um alarme para despertar no dispositivo que você usa com o OpenCircuit. Na Helio Strap, ele fica armazenado na pulseira, que vibra sozinha nesse horário, mesmo com o celular longe; o OpenCircuit usa uma vaga de alarme e nunca altera os alarmes que você criou. Em um RingConn Gen 3, o próprio alarme para despertar do OpenCircuit faz o anel vibrar nesse horário. Só o horário do dia é usado."
+          }
         }
       }
     },
@@ -57990,6 +59898,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura una alarma para despertar en tu dispositivo a una hora del día. Elige Una vez, Todos los días, Entre semana o Fines de semana. Si la hora de una alarma de Una vez ya pasó hoy, suena a esa hora mañana. Las alarmas que se repiten nunca caducan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règle une alarme de réveil sur votre appareil à une heure de la journée. Choisissez Une fois, Tous les jours, En semaine ou Week-end. Si l’heure d’une alarme Une fois est déjà passée aujourd’hui, elle se déclenche à cette heure-là demain. Les alarmes répétées n’expirent jamais."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta una sveglia sul tuo dispositivo a un’ora del giorno. Scegli Una volta, Ogni giorno, Giorni feriali o Fine settimana. Se l’ora di una sveglia Una volta è già passata oggi, suona a quell’ora domani. Le sveglie ripetute non scadono mai."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define um alarme para despertar no seu dispositivo para um horário do dia. Escolha Uma vez, Todos os dias, Dias úteis ou Fins de semana. Se o horário de um alarme Uma vez já passou hoje, ele toca nesse horário amanhã. Alarmes que se repetem nunca expiram."
           }
         }
       }
@@ -58143,6 +60069,24 @@
             "state" : "translated",
             "value" : "intenso"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sévère"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "forte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "intensa"
+          }
         }
       }
     },
@@ -58192,6 +60136,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dolor de cabeza intenso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mal de tête sévère"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mal di testa forte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dor de cabeça intensa"
           }
         }
       }
@@ -58378,6 +60340,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atajos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourcis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandi Rapidi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atalhos"
           }
         }
       }
@@ -62060,6 +64040,24 @@
             "state" : "translated",
             "value" : "Spinning"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spinning"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spinning"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spinning"
+          }
         }
       }
     },
@@ -62382,6 +64380,24 @@
             "state" : "translated",
             "value" : "iniciar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "démarrer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inizia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iniciar"
+          }
         }
       }
     },
@@ -62601,6 +64617,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer un entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar treino"
           }
         }
       }
@@ -64077,6 +66111,24 @@
             "state" : "translated",
             "value" : "banda"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fascia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pulseira"
+          }
         }
       }
     },
@@ -64364,6 +66416,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento de fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renforcement musculaire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento di forza"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino de força"
           }
         }
       }
@@ -66492,6 +68562,24 @@
             "state" : "translated",
             "value" : "Toca OK."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez OK."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca Fine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em OK."
+          }
         }
       }
     },
@@ -66541,6 +68629,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca Nueva automatización en blanco, agrega la acción Hacer vibrar dispositivo y configura Veces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez Nouvelle automatisation vierge, ajoutez l’action Faire vibrer l’appareil, puis réglez Fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca Nuova automazione vuota, aggiungi l’azione Fai vibrare dispositivo e imposta Volte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em Nova Automação em Branco, adicione a ação Vibrar dispositivo e ajuste Vezes."
           }
         }
       }
@@ -67250,6 +69356,24 @@
             "state" : "translated",
             "value" : "Esa hora no es válida."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette heure n’est pas valide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quest’ora non è valida."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse horário não é válido."
+          }
         }
       }
     },
@@ -67794,6 +69918,24 @@
             "state" : "translated",
             "value" : "La notificación de respaldo está desactivada, así que no sonará nada más si no se produce la vibración. Actívala en OpenCircuit: Perfil ▸ Información del dispositivo ▸ Vibración y alarma."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notification de secours est désactivée : rien d’autre ne se déclenche si la vibration n’a pas lieu. Activez-la dans OpenCircuit : Profil ▸ Infos sur l’appareil ▸ Vibration et alarme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notifica di riserva è disattivata, quindi non scatta nient’altro se la vibrazione non arriva. Attivala in OpenCircuit: Profilo ▸ Informazioni dispositivo ▸ Vibrazione e sveglia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A notificação de reserva está desativada, então nada mais dispara se a vibração não acontecer. Ative-a no OpenCircuit: Perfil ▸ Informações do dispositivo ▸ Vibração e alarme."
+          }
         }
       }
     },
@@ -67809,6 +69951,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La notificación de respaldo está activada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notification de secours est activée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notifica di riserva è attiva."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A notificação de reserva está ativada."
           }
         }
       }
@@ -67860,6 +70020,24 @@
             "state" : "translated",
             "value" : "Se perdió la conexión con tu %@ antes de que confirmara."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion avec votre %@ a été perdue avant la confirmation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connessione con il tuo %@ si è interrotta prima della conferma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conexão com seu %@ caiu antes da confirmação."
+          }
         }
       }
     },
@@ -67875,6 +70053,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se perdió la conexión con tu %@ durante la vibración. OpenCircuit enviará la orden de detener en cuanto se vuelva a conectar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion avec votre %@ a été perdue pendant la vibration. OpenCircuit envoie l’ordre d’arrêt dès la reconnexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connessione con il tuo %@ si è interrotta durante la vibrazione. OpenCircuit invia il comando di arresto appena si riconnette."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conexão com seu %@ caiu durante a vibração. O OpenCircuit envia o comando de parar assim que a conexão voltar."
           }
         }
       }
@@ -68299,6 +70495,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El tipo de entrenamiento que se registrará."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le type d’entraînement à enregistrer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tipo di allenamento da registrare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tipo de treino a registrar."
           }
         }
       }
@@ -70424,6 +72638,24 @@
             "state" : "translated",
             "value" : "La hora para despertar. Solo se usan la hora y los minutos."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’heure du réveil. Seuls l’heure et les minutes sont utilisées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ora a cui svegliarti. Vengono usati solo ore e minuti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O horário para acordar. Só a hora e os minutos são usados."
+          }
         }
       }
     },
@@ -70474,6 +72706,24 @@
             "state" : "translated",
             "value" : "La alarma para despertar que OpenCircuit configuró en tu %@ se cambió o eliminó desde entonces, así que se dejó como está."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alarme de réveil réglée par OpenCircuit sur votre %@ a été modifiée ou supprimée depuis, elle a donc été laissée telle quelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sveglia che OpenCircuit aveva impostato sul tuo %@ è stata modificata o rimossa nel frattempo, quindi è stata lasciata com’è."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme para despertar que o OpenCircuit definiu no seu %@ foi alterado ou removido desde então, então ele foi mantido como está."
+          }
         }
       }
     },
@@ -70490,6 +72740,24 @@
             "state" : "translated",
             "value" : "La alarma para despertar de tu %@ se cambió en OpenCircuit después de que Atajos la configurara, así que se dejó como está."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alarme de réveil de votre %@ a été modifiée dans OpenCircuit depuis son réglage par Raccourcis, elle a donc été laissée telle quelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sveglia del tuo %@ è stata modificata in OpenCircuit dopo che Comandi Rapidi l’aveva impostata, quindi è stata lasciata com’è."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme para despertar do seu %@ foi alterado no OpenCircuit depois que Atalhos o definiu, então ele foi mantido como está."
+          }
         }
       }
     },
@@ -70505,6 +72773,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La alarma para despertar que configuró Atajos para tu %@ ya está desactivada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alarme de réveil réglée par Raccourcis pour votre %@ est déjà désactivée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sveglia che Comandi Rapidi ha impostato per il tuo %@ è già disattivata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme para despertar que Atalhos definiu para seu %@ já está desativado."
           }
         }
       }
@@ -70693,6 +72979,24 @@
             "state" : "translated",
             "value" : "Todavía no hay ninguna noche registrada para exportar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a encore aucune nuit enregistrée à exporter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è ancora nessuna notte registrata da esportare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há nenhuma noite registrada para exportar."
+          }
         }
       }
     },
@@ -70743,6 +73047,24 @@
             "state" : "translated",
             "value" : "No hay ninguna alarma para despertar de Atajos en tu %@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune alarme de réveil de Raccourcis n’est réglée sur votre %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è nessuna sveglia di Comandi Rapidi sul tuo %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nenhum alarme para despertar de Atalhos no seu %@."
+          }
         }
       }
     },
@@ -70759,6 +73081,24 @@
             "state" : "translated",
             "value" : "No hay ninguna alarma para despertar de Atajos en tu %@. Las alarmas que creaste tú nunca se tocan."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune alarme de réveil de Raccourcis n’est réglée sur votre %@. Les alarmes que vous avez créées vous-même ne sont jamais modifiées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è nessuna sveglia di Comandi Rapidi sul tuo %@. Le sveglie che hai creato tu non vengono mai toccate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nenhum alarme para despertar de Atalhos no seu %@. Os alarmes que você criou nunca são alterados."
+          }
         }
       }
     },
@@ -70774,6 +73114,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay ninguna alarma para despertar de Atajos para tu %@. Una alarma que configuraste en la app nunca se toca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune alarme de réveil de Raccourcis n’est réglée pour votre %@. Une alarme que vous avez réglée dans l’app n’est jamais modifiée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è nessuna sveglia di Comandi Rapidi per il tuo %@. Una sveglia impostata da te nell’app non viene mai toccata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há nenhum alarme para despertar de Atalhos para seu %@. Um alarme que você definiu no app nunca é alterado."
           }
         }
       }
@@ -72125,6 +74483,24 @@
             "state" : "translated",
             "value" : "Veces"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vezes"
+          }
         }
       }
     },
@@ -73019,6 +75395,24 @@
             "state" : "translated",
             "value" : "entrenamiento"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "treinamento"
+          }
         }
       }
     },
@@ -73171,6 +75565,24 @@
             "state" : "translated",
             "value" : "Carrera en caminadora"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course sur tapis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa sul tapis roulant"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrida na esteira"
+          }
         }
       }
     },
@@ -73186,6 +75598,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminata en caminadora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche sur tapis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata sul tapis roulant"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada na esteira"
           }
         }
       }
@@ -73985,6 +76415,24 @@
             "state" : "translated",
             "value" : "Se desactivó la alarma para despertar que Atajos configuró para tu %@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alarme de réveil réglée par Raccourcis pour votre %@ a été désactivée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho disattivato la sveglia che Comandi Rapidi aveva impostato per il tuo %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme para despertar que Atalhos definiu para seu %@ foi desativado."
+          }
         }
       }
     },
@@ -74274,6 +76722,24 @@
             "state" : "translated",
             "value" : "Desbloquea tu iPhone una vez después de reiniciarlo y vuelve a intentarlo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillez votre iPhone une fois après le redémarrage, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sblocca il tuo iPhone una volta dopo il riavvio, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloqueie seu iPhone uma vez depois de reiniciá-lo e tente novamente."
+          }
         }
       }
     },
@@ -74533,6 +76999,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se actualizó el dolor de cabeza que registraste el %1$@ a %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mal de tête enregistré le %1$@ est maintenant indiqué comme %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il mal di testa che hai registrato il %1$@ ora è indicato come %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dor de cabeça que você registrou em %1$@ foi atualizada para %2$@."
           }
         }
       }
@@ -75276,6 +77760,24 @@
             "state" : "translated",
             "value" : "vibrar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vibrer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vibrare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vibrar"
+          }
         }
       }
     },
@@ -75360,6 +77862,24 @@
             "state" : "translated",
             "value" : "Hacer vibrar dispositivo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire vibrer l’appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai vibrare dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrar dispositivo"
+          }
         }
       }
     },
@@ -75416,6 +77936,24 @@
             "state" : "translated",
             "value" : "Tu %1$@ vibró %2$@ de %3$@ veces; iOS terminó la acción antes del resto."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %1$@ a vibré %2$@ fois sur %3$@ ; iOS a mis fin à l’action avant les autres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %1$@ ha vibrato %2$@ volte su %3$@; iOS ha interrotto l’azione prima delle altre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %1$@ vibrou %2$@ de %3$@ vezes; o iOS encerrou a ação antes do restante."
+          }
         }
       }
     },
@@ -75438,6 +77976,24 @@
             "state" : "translated",
             "value" : "Tu %1$@ vibró %2$@ veces."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %1$@ a vibré %2$@ fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %1$@ ha vibrato %2$@ volte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %1$@ vibrou %2$@ vezes."
+          }
         }
       }
     },
@@ -75453,6 +78009,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ vibró."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ a vibré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ ha vibrato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ vibrou."
           }
         }
       }
@@ -76150,6 +78724,24 @@
             "state" : "translated",
             "value" : "despertar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "risveglio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "despertar"
+          }
         }
       }
     },
@@ -76336,6 +78928,24 @@
             "state" : "translated",
             "value" : "despertarse"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se réveiller"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "svegliarsi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "acordar"
+          }
         }
       }
     },
@@ -76386,6 +78996,24 @@
             "state" : "translated",
             "value" : "caminar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "marche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "camminata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "caminhar"
+          }
         }
       }
     },
@@ -76401,6 +79029,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminata"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada"
           }
         }
       }
@@ -76724,6 +79370,24 @@
             "state" : "translated",
             "value" : "dispositivo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dispositivo"
+          }
         }
       }
     },
@@ -76736,6 +79400,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dispositivo"
@@ -76892,6 +79574,24 @@
             "state" : "translated",
             "value" : "Entre semana"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni feriali"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias úteis"
+          }
         }
       }
     },
@@ -76975,6 +79675,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fines de semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week-end"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine settimana"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fins de semana"
           }
         }
       }
@@ -77093,6 +79811,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesos"
           }
         }
       }
@@ -77882,6 +80618,24 @@
             "state" : "translated",
             "value" : "entrenamiento"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "treino"
+          }
         }
       }
     },
@@ -78203,6 +80957,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo de entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type d’entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo di allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de treino"
           }
         }
       }
@@ -79777,6 +82549,24 @@
             "state" : "translated",
             "value" : "Ya habías registrado un dolor de cabeza el %@ — se actualizó ese en lugar de agregar otro."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous aviez déjà enregistré un mal de tête le %@ — je l’ai mis à jour au lieu d’en ajouter un second."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avevi già registrato un mal di testa il %@ — ho aggiornato quello invece di aggiungerne un altro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você já tinha registrado uma dor de cabeça em %@ — atualizei essa em vez de adicionar outra."
+          }
         }
       }
     },
@@ -79867,6 +82657,24 @@
             "state" : "translated",
             "value" : "Tu %1$@ (%2$@) no tiene un motor que OpenCircuit pueda controlar, así que no puede tener alarma para despertar. Solo el RingConn Gen 3 lo tiene."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %1$@ (%2$@) n’a pas de moteur qu’OpenCircuit puisse piloter, il est donc impossible de lui attribuer une alarme de réveil. Seule la RingConn Gen 3 en a un."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %1$@ (%2$@) non ha un motore che OpenCircuit possa controllare, quindi non può avere una sveglia. Solo il RingConn Gen 3 ce l’ha."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %1$@ (%2$@) não tem um motor que o OpenCircuit possa controlar, então não pode ter alarme para despertar. Só o RingConn Gen 3 tem."
+          }
         }
       }
     },
@@ -79888,6 +82696,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %1$@ ya tiene una alarma para despertar a las %2$@. No se cambió nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %1$@ a déjà une alarme de réveil pour %2$@. Rien n’a changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %1$@ ha già una sveglia per %2$@. Non è cambiato nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %1$@ já tem um alarme para despertar para %2$@. Nada foi alterado."
           }
         }
       }
@@ -79911,6 +82737,24 @@
             "state" : "translated",
             "value" : "Tu %1$@ ya tiene su propia alarma para las %2$@, así que OpenCircuit eliminó la que había configurado. Solo sonará la tuya."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %1$@ a déjà sa propre alarme pour %2$@, OpenCircuit a donc supprimé celle qu’il avait réglée. Seule la vôtre se déclenchera."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %1$@ ha già una sua sveglia per %2$@, quindi OpenCircuit ha rimosso quella che aveva impostato. Suonerà solo la tua."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %1$@ já tem um alarme próprio para %2$@, então o OpenCircuit removeu o que tinha definido. Só o seu vai tocar."
+          }
         }
       }
     },
@@ -79926,6 +82770,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se puede hacer vibrar tu %@ desde OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de faire vibrer votre %@ depuis OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è possibile far vibrare il tuo %@ da OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível fazer seu %@ vibrar pelo OpenCircuit."
           }
         }
       }
@@ -79943,6 +82805,24 @@
             "state" : "translated",
             "value" : "Tu %@ no aceptó la alarma. OpenCircuit guardó la solicitud y lo volverá a intentar la próxima vez que se conecte."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas accepté l’alarme. OpenCircuit a conservé la demande et réessaiera à la prochaine connexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha accettato la sveglia. OpenCircuit ha conservato la richiesta e riproverà alla prossima connessione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não aceitou o alarme. O OpenCircuit guardou a solicitação e vai tentar de novo na próxima conexão."
+          }
         }
       }
     },
@@ -79958,6 +82838,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ no confirmó a tiempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas confirmé à temps."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha confermato in tempo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não confirmou a tempo."
           }
         }
       }
@@ -79975,6 +82873,24 @@
             "state" : "translated",
             "value" : "Tu %@ no confirmó su reloj en esta conexión, así que ahora no se pueden cambiar sus alarmas."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas confirmé son horloge lors de cette connexion, ses alarmes ne peuvent donc pas être modifiées pour l’instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha confermato il suo orologio in questa connessione, quindi ora non è possibile modificarne le sveglie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não confirmou o relógio nesta conexão, então os alarmes dele não podem ser alterados agora."
+          }
         }
       }
     },
@@ -79990,6 +82906,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ no confirmó que eliminó la alarma. OpenCircuit guardó la solicitud y lo volverá a intentar la próxima vez que se conecte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas confirmé la suppression de l’alarme. OpenCircuit a conservé la demande et réessaiera à la prochaine connexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha confermato la rimozione della sveglia. OpenCircuit ha conservato la richiesta e riproverà alla prossima connessione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não confirmou a remoção do alarme. O OpenCircuit guardou a solicitação e vai tentar de novo na próxima conexão."
           }
         }
       }
@@ -80007,6 +82941,24 @@
             "state" : "translated",
             "value" : "Tu %@ no confirmó la alarma. Revisa las alarmas de la banda en OpenCircuit."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas confirmé l’alarme. Vérifiez les alarmes du bracelet dans OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha confermato la sveglia. Controlla le sveglie della fascia in OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não confirmou o alarme. Confira os alarmes da pulseira no OpenCircuit."
+          }
         }
       }
     },
@@ -80022,6 +82974,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ no indicó en esta conexión que puede vibrar, así que OpenCircuit no envió nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas indiqué lors de cette connexion pouvoir vibrer, OpenCircuit n’a donc rien envoyé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha segnalato in questa connessione di poter vibrare, quindi OpenCircuit non ha inviato nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não informou nesta conexão que pode vibrar, então o OpenCircuit não enviou nada."
           }
         }
       }
@@ -80039,6 +83009,24 @@
             "state" : "translated",
             "value" : "Tu %@ no tiene un motor que OpenCircuit pueda controlar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas de moteur qu’OpenCircuit puisse piloter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha un motore che OpenCircuit possa controllare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não tem um motor que o OpenCircuit possa controlar."
+          }
         }
       }
     },
@@ -80054,6 +83042,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ no ofrece lo que OpenCircuit necesita por Bluetooth."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ ne propose pas ce dont OpenCircuit a besoin en Bluetooth."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non offre ciò che serve a OpenCircuit tramite Bluetooth."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não oferece o que o OpenCircuit precisa via Bluetooth."
           }
         }
       }
@@ -80071,6 +83077,24 @@
             "state" : "translated",
             "value" : "Tu %@ no guarda alarmas en sí mismo, así que no hay nada que borrar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ ne stocke pas d’alarmes en interne, il n’y a donc rien à effacer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non salva sveglie al suo interno, quindi non c’è nulla da rimuovere."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não armazena alarmes no próprio dispositivo, então não há nada para apagar."
+          }
         }
       }
     },
@@ -80086,6 +83110,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ no guarda alarmas en sí mismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ ne stocke pas d’alarmes en interne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non salva sveglie al suo interno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não armazena alarmes no próprio dispositivo."
           }
         }
       }
@@ -80103,6 +83145,24 @@
             "state" : "translated",
             "value" : "Tu %@ aún no indicó qué modelo es. Abre OpenCircuit una vez con el anillo conectado y vuelve a intentarlo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’a pas encore indiqué de quel modèle il s’agit. Ouvrez OpenCircuit une fois avec la bague connectée, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non ha ancora indicato di quale modello si tratta. Apri OpenCircuit una volta con l’anello connesso, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ ainda não informou qual é o modelo. Abra o OpenCircuit uma vez com o anel conectado e tente novamente."
+          }
         }
       }
     },
@@ -80118,6 +83178,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ está ocupado sincronizando, así que no vibró. Vuelve a intentarlo en un minuto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ est en cours de synchronisation et n’a donc pas vibré. Réessayez dans une minute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ è impegnato nella sincronizzazione, quindi non ha vibrato. Riprova tra un minuto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ está ocupado sincronizando, então não vibrou. Tente de novo em um minuto."
           }
         }
       }
@@ -80135,6 +83213,24 @@
             "state" : "translated",
             "value" : "Tu %@ está en su estuche de carga, así que no vibró."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ est dans son boîtier de charge et n’a donc pas vibré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ è nella custodia di ricarica, quindi non ha vibrato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ está no estojo de carregamento, então não vibrou."
+          }
         }
       }
     },
@@ -80150,6 +83246,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay conexión con tu %@ en este momento, así que no vibró."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ n’est pas joignable pour le moment et n’a donc pas vibré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ non è connesso in questo momento, quindi non ha vibrato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ não está conectado agora, então não vibrou."
           }
         }
       }
@@ -80167,6 +83281,24 @@
             "state" : "translated",
             "value" : "Parece que tu %@ está en uso con otro teléfono o app."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ semble être utilisé par un autre téléphone ou une autre app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sembra che il tuo %@ sia in uso con un altro telefono o un’altra app."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que seu %@ está em uso com outro celular ou app."
+          }
         }
       }
     },
@@ -80183,6 +83315,24 @@
             "state" : "translated",
             "value" : "Tu %@ necesita que su clave esté guardada en OpenCircuit."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé de votre %@ doit être enregistrée dans OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La chiave del tuo %@ deve essere salvata in OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave do seu %@ precisa estar salva no OpenCircuit."
+          }
         }
       }
     },
@@ -80198,6 +83348,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu %@ rechazó su clave. Reemplázala en OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ a refusé sa clé. Remplacez-la dans OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ ha rifiutato la chiave. Sostituiscila in OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ rejeitou a chave. Substitua-a no OpenCircuit."
           }
         }
       }
@@ -80221,6 +83389,24 @@
             "state" : "translated",
             "value" : "Tu %1$@ siguió ocupado sincronizando durante %2$@ segundos; vuelve a intentarlo en un minuto."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %1$@ a passé %2$@ secondes à se synchroniser ; réessayez dans une minute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %1$@ è rimasto impegnato nella sincronizzazione per %2$@ secondi; riprova tra un minuto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %1$@ ficou ocupado sincronizando por %2$@ segundos; tente de novo em um minuto."
+          }
         }
       }
     },
@@ -80237,6 +83423,24 @@
             "state" : "translated",
             "value" : "Tu %@ recibió la alarma, pero OpenCircuit no pudo confirmarla al volver a leer las alarmas, así que no la agregará de nuevo. Revisa las alarmas de la banda en OpenCircuit."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ a reçu l’alarme, mais OpenCircuit n’a pas pu la confirmer en relisant les alarmes, et ne l’ajoutera donc pas à nouveau. Vérifiez les alarmes du bracelet dans OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ ha ricevuto la sveglia, ma OpenCircuit non ha potuto confermarla rileggendo le sveglie, quindi non la aggiungerà di nuovo. Controlla le sveglie della fascia in OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ recebeu o alarme, mas o OpenCircuit não conseguiu confirmá-lo ao ler os alarmes de volta, então não vai adicioná-lo de novo. Confira os alarmes da pulseira no OpenCircuit."
+          }
         }
       }
     },
@@ -80252,6 +83456,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudieron leer las alarmas de tu %@ en esta conexión."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire les alarmes de votre %@ lors de cette connexion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggere le sveglie del tuo %@ con questa connessione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler os alarmes do seu %@ nesta conexão."
           }
         }
       }
@@ -80274,6 +83496,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La alarma para despertar de tu %1$@ ya está configurada para las %2$@. No se cambió nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alarme de réveil de votre %1$@ est déjà réglée sur %2$@. Rien n’a changé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sveglia del tuo %1$@ è già impostata: %2$@. Non è cambiato nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O alarme para despertar do seu %1$@ já está definido para %2$@. Nada foi alterado."
           }
         }
       }

@@ -27,6 +27,30 @@
               "Borra la alarma para despertar de mi dispositivo con ${applicationName}"
             ]
           }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Supprime l’alarme de réveil de mon appareil avec ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cancella la sveglia sul mio dispositivo con ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Apague o alarme para despertar do meu dispositivo no ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -63,6 +87,36 @@
               "Exporta los datos de mi dispositivo con ${applicationName}",
               "Exporta datos de salud de ${applicationName}",
               "Exporta los datos de mi anillo con ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Exporte mes données ${applicationName}",
+              "Exporte les données de mon appareil avec ${applicationName}",
+              "Exporte les données de ma bague avec ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Esporta i miei dati di ${applicationName}",
+              "Esporta i dati del mio dispositivo con ${applicationName}",
+              "Esporta i dati del mio anello con ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Exporte meus dados do ${applicationName}",
+              "Exporte os dados do meu dispositivo com o ${applicationName}",
+              "Exporte os dados do meu anel com o ${applicationName}"
             ]
           }
         }
@@ -103,6 +157,36 @@
               "Tengo dolor de cabeza, ${applicationName}"
             ]
           }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Enregistre un mal de tête dans ${applicationName}",
+              "Note un mal de tête dans ${applicationName}",
+              "J’ai mal à la tête, ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registra un mal di testa in ${applicationName}",
+              "Annota un mal di testa con ${applicationName}",
+              "Ho mal di testa, ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registre uma dor de cabeça no ${applicationName}",
+              "Anote uma dor de cabeça no ${applicationName}",
+              "Estou com dor de cabeça, ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -138,6 +222,36 @@
               "Ayer tuve dolor de cabeza, ${applicationName}"
             ]
           }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Enregistre le mal de tête d’hier dans ${applicationName}",
+              "Enregistre un mal de tête pour hier dans ${applicationName}",
+              "J’ai eu mal à la tête hier, ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registra il mal di testa di ieri in ${applicationName}",
+              "Registra un mal di testa per ieri in ${applicationName}",
+              "Ieri ho avuto mal di testa, ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registre a dor de cabeça de ontem no ${applicationName}",
+              "Registre uma dor de cabeça para ontem no ${applicationName}",
+              "Tive dor de cabeça ontem, ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -165,6 +279,30 @@
             "state" : "translated",
             "values" : [
               "Pon una alarma para despertar en mi dispositivo con ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Règle une alarme de réveil sur mon appareil avec ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Imposta una sveglia sul mio dispositivo con ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Crie um alarme para despertar no meu dispositivo com o ${applicationName}"
             ]
           }
         }
@@ -205,6 +343,36 @@
               "Inicia un entrenamiento con ${applicationName}"
             ]
           }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Démarre un entraînement ${workoutType} dans ${applicationName}",
+              "Démarre ${workoutType} dans ${applicationName}",
+              "Démarre un entraînement avec ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Inizia un allenamento di ${workoutType} in ${applicationName}",
+              "Inizia ${workoutType} in ${applicationName}",
+              "Inizia un allenamento con ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Inicie um treino de ${workoutType} no ${applicationName}",
+              "Inicie ${workoutType} no ${applicationName}",
+              "Inicie um treino no ${applicationName}"
+            ]
+          }
         }
       }
     },
@@ -235,6 +403,31 @@
             "values" : [
               "Haz vibrar mi dispositivo con ${applicationName}",
               "Haz que mi dispositivo vibre con ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Fais vibrer mon appareil avec ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Fai vibrare il mio dispositivo con ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Faça meu dispositivo vibrar com o ${applicationName}",
+              "Vibre meu dispositivo com o ${applicationName}"
             ]
           }
         }
