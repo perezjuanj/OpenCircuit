@@ -303,6 +303,24 @@
             "state" : "translated",
             "value" : " En uso"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " En cours d’utilisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " In uso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Em uso"
+          }
         }
       }
     },
@@ -680,6 +698,24 @@
             "state" : "translated",
             "value" : " La configuración del anillo al final de esta guía cambia al anillo; puedes volver a cambiar en Perfil ▸ Dispositivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La configuration de la bague à la fin de ce guide passe à la bague ; vous pourrez revenir en arrière dans Profil ▸ Appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La configurazione dell’anello alla fine di questa guida passa all’anello; puoi tornare indietro in Profilo ▸ Dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " A configuração do anel no fim deste guia muda para o anel; você pode voltar em Perfil ▸ Dispositivo."
+          }
         }
       }
     },
@@ -728,6 +764,24 @@
             "state" : "translated",
             "value" : " La configuración de la banda al final de esta guía cambia a la banda; puedes volver a cambiar en Perfil ▸ Dispositivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La configuration du bracelet à la fin de ce guide passe au bracelet ; vous pourrez revenir en arrière dans Profil ▸ Appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " La configurazione della fascia alla fine di questa guida passa alla fascia; puoi tornare indietro in Profilo ▸ Dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " A configuração da pulseira no fim deste guia muda para a pulseira; você pode voltar em Perfil ▸ Dispositivo."
+          }
         }
       }
     },
@@ -743,6 +797,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " Para cambiar, ve a Perfil ▸ Dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Pour changer, accédez à Profil ▸ Appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Per cambiare, vai in Profilo ▸ Dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Para trocar, acesse Perfil ▸ Dispositivo."
           }
         }
       }
@@ -8560,6 +8632,24 @@
             "state" : "translated",
             "value" : "Antes de\nempezar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de\ncommencer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima di\niniziare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de\ncomeçar"
+          }
         }
       }
     },
@@ -8781,6 +8871,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bluetooth"
@@ -9796,6 +9904,24 @@
             "state" : "translated",
             "value" : "Cambiar dispositivo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer d’appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trocar dispositivo"
+          }
         }
       }
     },
@@ -10250,6 +10376,24 @@
             "state" : "translated",
             "value" : "Contraído"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compresso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolhido"
+          }
         }
       }
     },
@@ -10566,6 +10710,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
@@ -12766,6 +12928,24 @@
             "state" : "translated",
             "value" : "Correo electrónico"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mail"
+          }
         }
       }
     },
@@ -13408,6 +13588,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ampliado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Développé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espanso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expandido"
           }
         }
       }
@@ -14575,6 +14773,24 @@
             "state" : "translated",
             "value" : "Comenzar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar"
+          }
         }
       }
     },
@@ -14638,6 +14854,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Primeros pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premiers pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primi passi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeiros passos"
           }
         }
       }
@@ -16581,6 +16815,24 @@
             "state" : "translated",
             "value" : "En uso"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours d’utilisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In uso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em uso"
+          }
         }
       }
     },
@@ -16644,6 +16896,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App independiente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App indépendante"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App indipendente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App independente"
           }
         }
       }
@@ -21240,6 +21510,24 @@
             "state" : "translated",
             "value" : "Sin cuenta de OpenCircuit"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun compte OpenCircuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun account OpenCircuit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem conta OpenCircuit"
+          }
         }
       }
     },
@@ -21640,6 +21928,24 @@
             "state" : "translated",
             "value" : "Sin suscripción"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun abonnement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun abbonamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem assinatura"
+          }
         }
       }
     },
@@ -21655,6 +21961,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin suscripción · Sin cuenta de OpenCircuit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun abonnement · Aucun compte OpenCircuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun abbonamento · Nessun account OpenCircuit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem assinatura · Sem conta OpenCircuit"
           }
         }
       }
@@ -21895,6 +22219,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No es un dispositivo médico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas un dispositif médical"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è un dispositivo medico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é um dispositivo médico"
           }
         }
       }
@@ -23484,6 +23826,24 @@
             "state" : "translated",
             "value" : "Vuelve a abrir esta guía cuando quieras en Perfil ▸ Acerca de."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrez ce guide à tout moment dans Profil ▸ À propos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapri questa guida quando vuoi in Profilo ▸ Info."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra este guia novamente quando quiser em Perfil ▸ Sobre."
+          }
         }
       }
     },
@@ -24951,6 +25311,24 @@
             "state" : "translated",
             "value" : "Contraseña"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot de passe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senha"
+          }
         }
       }
     },
@@ -25292,6 +25670,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige uno y te mostraremos solo sus primeros pasos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez-en un et nous n’afficherons que ses premiers pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegline uno e ti mostreremo solo i suoi primi passi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um e mostraremos apenas os primeiros passos dele."
           }
         }
       }
@@ -26790,6 +27186,24 @@
             "state" : "translated",
             "value" : "Obligatorio"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatoire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obbligatorio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrigatório"
+          }
         }
       }
     },
@@ -27977,6 +28391,24 @@
             "state" : "translated",
             "value" : "Guarda tus métricas en Salud. Tú eliges exactamente qué tipos compartir."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre vos mesures dans l’app Santé. Vous choisissez précisément les types à partager."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva le tue metriche nell’app Salute. Scegli tu esattamente quali tipi condividere."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva suas métricas no app Saúde. Você escolhe exatamente quais tipos compartilhar."
+          }
         }
       }
     },
@@ -28383,6 +28815,24 @@
             "state" : "translated",
             "value" : "Configúrala en Perfil ▸ Dispositivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez-le dans Profil ▸ Appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuralo in Profilo ▸ Dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure em Perfil ▸ Dispositivo."
+          }
         }
       }
     },
@@ -28437,6 +28887,24 @@
             "state" : "translated",
             "value" : "Configurar después"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer plus tard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura più tardi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar depois"
+          }
         }
       }
     },
@@ -28485,6 +28953,24 @@
             "state" : "translated",
             "value" : "Configurar banda"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer le bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura fascia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar pulseira"
+          }
         }
       }
     },
@@ -28516,6 +29002,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configura la banda al final de esta guía o más tarde en Perfil ▸ Dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez le bracelet à la fin de ce guide, ou plus tard dans Profil ▸ Appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura la fascia alla fine di questa guida o più tardi in Profilo ▸ Dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure a pulseira no fim deste guia ou mais tarde em Perfil ▸ Dispositivo."
           }
         }
       }
@@ -29077,6 +29581,24 @@
             "state" : "translated",
             "value" : "¿No funcionó el inicio de sesión o tu cuenta de Zepp usa Google o Apple?"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion n’a pas fonctionné, ou votre compte Zepp utilise Google ou Apple ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso non ha funzionato o il tuo account Zepp usa Google o Apple?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O login não funcionou ou sua conta Zepp usa Google ou Apple?"
+          }
         }
       }
     },
@@ -29284,6 +29806,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciando sesión…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso in corso…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrando…"
           }
         }
       }
@@ -29588,6 +30128,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir por ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer pour l’instant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta per ora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular por enquanto"
           }
         }
       }
@@ -32630,6 +33188,24 @@
             "state" : "translated",
             "value" : "Se sincroniza sin conexión"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchro hors ligne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza offline"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza offline"
+          }
         }
       }
     },
@@ -32725,6 +33301,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca Continuar e iOS te pedirá ambos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez Continuer et iOS vous demandera les deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca Continua e iOS ti chiederà entrambi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em Continuar e o iOS pedirá os dois."
           }
         }
       }
@@ -36523,6 +37117,24 @@
             "state" : "translated",
             "value" : "Dos cosas\nque permitir"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux choses\nà autoriser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due cose\nda consentire"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duas coisas\npara permitir"
+          }
         }
       }
     },
@@ -36538,6 +37150,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dos cosas que vale la pena saber. Y listo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux choses à savoir. Et c’est parti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due cose da sapere. Poi sei dentro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duas coisas que vale a pena saber. E pronto."
           }
         }
       }
@@ -36977,6 +37607,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Usas %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous utilisez : %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usi: %@?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você usa: %@?"
           }
         }
       }
@@ -38250,6 +38898,24 @@
             "state" : "translated",
             "value" : "¿Cuál\nusas?"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lequel\nportez-vous ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale\nindossi?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qual você\nusa?"
+          }
         }
       }
     },
@@ -39187,6 +39853,24 @@
             "state" : "translated",
             "value" : "Puedes cambiar cualquiera de los dos más tarde en Configuración de iOS."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez modifier l’un ou l’autre plus tard dans les Réglages d’iOS."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi modificarli entrambi più tardi nelle Impostazioni di iOS."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode alterar qualquer um deles depois nos Ajustes do iOS."
+          }
         }
       }
     },
@@ -39202,6 +39886,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes cambiarlo más tarde en Perfil ▸ Dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez le modifier plus tard dans Profil ▸ Appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi cambiarlo più tardi in Profilo ▸ Dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode alterar isso depois em Perfil ▸ Dispositivo."
           }
         }
       }
@@ -39256,6 +39958,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tú eliges"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous choisissez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli tu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você escolhe"
           }
         }
       }
@@ -39454,6 +40174,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora usas: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous utilisez maintenant : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora stai usando: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora você está usando: %@."
           }
         }
       }
@@ -39980,6 +40718,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu dispositivo.\nTus datos.\nTu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre appareil.\nVos données.\nVotre iPhone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo dispositivo.\nI tuoi dati.\nIl tuo iPhone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu dispositivo.\nSeus dados.\nSeu iPhone."
           }
         }
       }
@@ -40562,6 +41318,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu banda necesita su clave de 16 bytes de tu cuenta de Zepp. OpenCircuit la lee una vez; la sincronización nunca inicia sesión en Zepp."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bracelet a besoin de sa clé de 16 octets, issue de votre compte Zepp. OpenCircuit la lit une seule fois ; la synchronisation ne se connecte jamais à Zepp."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua fascia ha bisogno della sua chiave da 16 byte dal tuo account Zepp. OpenCircuit la legge una sola volta; la sincronizzazione non accede mai a Zepp."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua pulseira precisa da chave de 16 bytes dela, que está na sua conta Zepp. O OpenCircuit a lê uma vez; a sincronização nunca faz login no Zepp."
           }
         }
       }
