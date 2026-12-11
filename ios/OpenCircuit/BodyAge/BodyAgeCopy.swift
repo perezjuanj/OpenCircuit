@@ -74,7 +74,20 @@ enum BodyAgeCopy {
     static let smoothing = String(localized: "Each day the number moves 12 percent of the way towards that day's estimate, and it stays between 20 and 80 and within 15 years of your age.")
     static let notMedicalAdvice = String(localized: "Not medical advice. Body age is an estimate of fitness, not a measure of your health.")
     /// The detail page's "How it's calculated" lines, in order.
-    static var methodLines: [String] { [method, peerAssumption, smoothing, direction] }
+    static var methodLines: [String] { [method, workoutsMethod, peerAssumption, smoothing, direction] }
+    /// Decision 105k: which workouts count.
+    static let workoutsMethod = String(localized: "Workouts count from every app that saves them to Apple Health, not only OpenCircuit. They are only read, never written back, and a workout two apps logged counts once.")
+
+    /// The activity row's footnote (decision 105k): how many workouts the last 7 days counted.
+    static func workoutsNote(counted: Int, otherApps: Int) -> String {
+        if counted == 0 {
+            return String(localized: "No workouts in Apple Health in the last 7 days. Workouts from other apps count when OpenCircuit may read Workouts in the Health app.")
+        }
+        if otherApps == 0 {
+            return String(localized: "Workouts counted in the last 7 days: \(String(counted))")
+        }
+        return String(localized: "Workouts counted in the last 7 days: \(String(counted)), from other apps: \(String(otherApps))")
+    }
     static let historyStarts = String(localized: "History starts when OpenCircuit first had enough data.")
 
     // MARK: Habit rows
@@ -157,5 +170,5 @@ enum BodyAgeCopy {
     // MARK: Sources & methods (HealthSources topic)
 
     static let sourcesTitle = String(localized: "Body age (estimate)")
-    static let sourcesMethod = String(localized: "Body age is the age at which an average person of your sex has the fitness (VO₂ max) the HUNT non-exercise model estimates for you from your age, resting heart rate (median of the last 7 days) and a weekly activity index (how often, how hard and how long you exercised in the last 7 days, from your exercise minutes, heart-rate zones and recorded workouts). The model's waist term cancels out. The reference resting heart rate is the HUNT 3 fitness study mean; the reference activity (2–3 times a week, breathless and sweaty, 30–60 minutes) is OpenCircuit's own assumption. The number moves 12 percent of the way to each day's estimate. Estimates like this get the direction of a change right only about half the time.")
+    static let sourcesMethod = String(localized: "Body age is the age at which an average person of your sex has the fitness (VO₂ max) the HUNT non-exercise model estimates for you from your age, resting heart rate (median of the last 7 days) and a weekly activity index (how often, how hard and how long you exercised in the last 7 days, from your exercise minutes, heart-rate zones and the workouts any app saved to Apple Health). The model's waist term cancels out. The reference resting heart rate is the HUNT 3 fitness study mean; the reference activity (2–3 times a week, breathless and sweaty, 30–60 minutes) is OpenCircuit's own assumption. The number moves 12 percent of the way to each day's estimate. Estimates like this get the direction of a change right only about half the time.")
 }

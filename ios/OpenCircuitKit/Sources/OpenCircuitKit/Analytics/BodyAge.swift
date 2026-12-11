@@ -15,7 +15,8 @@
 // Measured from data (an OpenCircuit mapping): a session is a run of exercise minutes
 // (`ExerciseMinutes.elevatedPieces`) of at least 10 minutes with gaps of at most 5 minutes, or a
 // recorded workout. Where a workout covers the time, its exercise minutes are the workout's, never
-// counted again.
+// counted again. Workouts are every app's in Apple Health, read only (decision 105k): overlapping ones
+// are merged first (`mergedWorkouts`), so one session two apps logged counts once.
 //
 // SMOOTHING, CLAMP, GATES (105b): the shown value moves 12% of the way to each day's estimate,
 // clamped to 20–80 and to ±15 years of the real age. The gates are in `evaluate`.
@@ -154,6 +155,22 @@ public enum BodyAge {
                                moderateSeconds: moderate, totalSeconds: total, isWorkout: true))
         }
         return out.sorted { $0.start < $1.start }
+    }
+
+    /// The workouts as one interval per stretch of time: overlapping workouts (the same session logged
+    /// by a watch and by another app, or by OpenCircuit and another app) become one, so a session two
+    /// apps recorded counts once. Workouts that only touch end to start stay apart, and zero-length
+    /// ones are dropped. Sorted by start.
+    public static func mergedWorkouts(_ workouts: [DateInterval]) -> [DateInterval] {
+        var out: [DateInterval] = []
+        for w in workouts.filter({ $0.duration > 0 }).sorted(by: { $0.start < $1.start }) {
+            if let last = out.last, w.start < last.end {
+                out[out.count - 1] = DateInterval(start: last.start, end: max(last.end, w.end))
+            } else {
+                out.append(w)
+            }
+        }
+        return out
     }
 
     /// The parts of `piece` outside every workout.
