@@ -95,6 +95,24 @@
             "state" : "translated",
             "value" : " · promedio de 4 semanas %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · moyenne sur 4 semaines : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · media di 4 settimane: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · média de 4 semanas: %@"
+          }
         }
       }
     },
@@ -143,6 +161,24 @@
             "state" : "translated",
             "value" : " · no hay entrenamientos anteriores para comparar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · aucun entraînement antérieur pour comparer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · nessun allenamento precedente da confrontare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · nenhum treino anterior para comparar"
+          }
         }
       }
     },
@@ -159,6 +195,24 @@
             "state" : "translated",
             "value" : " (empezó un nuevo entrenamiento)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (un nouvel entraînement a commencé)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (è iniziato un nuovo allenamento)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (um novo treino começou)."
+          }
         }
       }
     },
@@ -171,6 +225,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (auto)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (auto)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (auto)"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : " (auto)"
@@ -223,6 +295,24 @@
             "state" : "translated",
             "value" : " (se omitió la grabación)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (l’enregistrement a été ignoré)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (la registrazione è stata saltata)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (a gravação foi pulada)."
+          }
         }
       }
     },
@@ -238,6 +328,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : " (la banda se desconectó)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (le bracelet s’est déconnecté)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (la fascia si è disconnessa)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (a pulseira se desconectou)."
           }
         }
       }
@@ -283,6 +391,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : " bpm"
@@ -1461,6 +1587,24 @@
             "state" : "translated",
             "value" : "Reserva de frecuencia cardiaca (%)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réserve de fréquence cardiaque (%)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riserva di frequenza cardiaca (%)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserva de frequência cardíaca (%)"
+          }
         }
       }
     },
@@ -1477,6 +1621,24 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca máxima (%)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque maximale (%)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca massima (%)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca máxima (%)"
+          }
         }
       }
     },
@@ -1492,6 +1654,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%.0f%% de pendiente según la altitud GPS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pente de %.0f %% d’après l’altitude GPS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pendenza del %.0f%% dall’altitudine GPS"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inclinação de %.0f%% pela altitude do GPS"
           }
         }
       }
@@ -2393,6 +2573,24 @@
             "state" : "translated",
             "value" : "%@ mL/kg/min"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mL/kg/min"
+          }
         }
       }
     },
@@ -2446,6 +2644,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ sin medir: no hubo lectura de frecuencia cardiaca en los 10 segundos alrededor de %2$@ después de Finalizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ non mesurée : aucune mesure de fréquence cardiaque à moins de 10 secondes du repère de %2$@ après Terminer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ non misurato: nessuna lettura della frequenza cardiaca entro 10 secondi dal segno di %2$@ dopo Termina"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sem medição: nenhuma leitura de frequência cardíaca a menos de 10 segundos da marca de %2$@ após Encerrar"
           }
         }
       }
@@ -2824,6 +3040,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ ppm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas/min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passi/min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passos/min"
           }
         }
       }
@@ -3771,6 +4005,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%g%% de inclinación, como lo ingresaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inclinaison de %g %% telle que vous l’avez saisie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pendenza del %g%% come l’hai inserita"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inclinação de %g%% como você digitou"
           }
         }
       }
@@ -4784,6 +5036,24 @@
             "state" : "translated",
             "value" : "%lld ppm"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pas/min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld passi/min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld passos/min"
+          }
         }
       }
     },
@@ -5383,6 +5653,24 @@
             "state" : "translated",
             "value" : "0 bpm"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 bpm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 bpm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 bpm"
+          }
         }
       }
     },
@@ -5415,6 +5703,24 @@
             "state" : "translated",
             "value" : "1 min"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min"
+          }
         }
       }
     },
@@ -5437,6 +5743,24 @@
             "state" : "translated",
             "value" : "1 min %1$@, 2 min %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min %1$@, 2 min %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min %1$@, 2 min %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min %1$@, 2 min %2$@"
+          }
         }
       }
     },
@@ -5453,6 +5777,24 @@
             "state" : "translated",
             "value" : "1 min: la frecuencia cardiaca subió, así que no se guarda en Salud como Recuperación cardiaca."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min : la fréquence cardiaque a augmenté, elle n’est donc pas enregistrée dans Santé comme Récupération cardiaque."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min: la frequenza cardiaca è salita, quindi non viene salvata in Salute come Recupero cardiaco."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 min: a frequência cardíaca subiu, então não é salva no app Saúde como Recuperação Cardíaca."
+          }
         }
       }
     },
@@ -5465,6 +5807,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 minuto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 minute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 minuto"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 minuto"
@@ -5517,6 +5877,24 @@
             "state" : "translated",
             "value" : "2 min"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 min"
+          }
         }
       }
     },
@@ -5529,6 +5907,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 minutos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 minutes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 minuti"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "2 minutos"
@@ -5725,6 +6121,24 @@
             "state" : "translated",
             "value" : "220 menos tu edad"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "220 moins votre âge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "220 meno la tua età"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "220 menos sua idade"
+          }
         }
       }
     },
@@ -5844,6 +6258,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una frecuencia cardiaca por debajo de la zona 1 no se cuenta en ninguna zona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fréquence cardiaque inférieure à la Zone 1 n’est comptée dans aucune zone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una frequenza cardiaca sotto la Zona 1 non viene conteggiata in nessuna zona."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma frequência cardíaca abaixo da Zona 1 não é contada em nenhuma zona."
           }
         }
       }
@@ -6043,6 +6475,24 @@
             "state" : "translated",
             "value" : "Una regla general, no un máximo medido. Si conoces tu propio máximo, configúralo aquí."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une règle empirique, pas un pic mesuré. Si vous connaissez votre maximum, définissez-le ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una regola empirica, non un picco misurato. Se conosci il tuo massimo, impostalo qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma regra prática, não um pico medido. Se você sabe sua máxima, defina-a aqui."
+          }
         }
       }
     },
@@ -6233,6 +6683,24 @@
             "state" : "translated",
             "value" : " latidos por minuto o más"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " battements par minute et plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " battiti al minuto e oltre"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " batimentos por minuto ou mais"
+          }
         }
       }
     },
@@ -6257,6 +6725,24 @@
             "state" : "translated",
             "value" : " latidos por minuto"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " battements par minute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " battiti al minuto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " batimentos por minuto"
+          }
         }
       }
     },
@@ -6277,6 +6763,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " a "
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " à "
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " a "
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : " a "
@@ -6393,6 +6897,24 @@
             "state" : "translated",
             "value" : "Cal activas (est.)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cal actives (estim.)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cal attive (stim.)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cal ativas (est.)"
+          }
         }
       }
     },
@@ -6424,6 +6946,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las calorías activas son una ESTIMACIÓN (a partir de la distancia GPS x la masa corporal; la FC no se fijó; no son datos del sensor del anillo)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les calories actives sont une ESTIMATION (distance GPS x masse corporelle — la FC n’a pas été captée ; ce ne sont pas des données du capteur de la bague)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le calorie attive sono una STIMA (dalla distanza GPS x massa corporea — la FC non è stata agganciata; non sono dati del sensore dell’anello)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As calorias ativas são uma ESTIMATIVA (pela distância do GPS x massa corporal — a FC não foi captada; não são dados do sensor do anel)."
           }
         }
       }
@@ -6473,6 +7013,24 @@
             "state" : "translated",
             "value" : "Las calorías activas son una ESTIMACIÓN (a partir de tu frecuencia cardiaca, duración, edad y masa corporal; no son datos del sensor del anillo)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les calories actives sont une ESTIMATION (à partir de votre fréquence cardiaque, de la durée, de l’âge et de la masse corporelle — ce ne sont pas des données du capteur de la bague)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le calorie attive sono una STIMA (dalla tua frequenza cardiaca, durata, età e massa corporea — non sono dati del sensore dell’anello)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As calorias ativas são uma ESTIMATIVA (pela sua frequência cardíaca, duração, idade e massa corporal — não são dados do sensor do anel)."
+          }
         }
       }
     },
@@ -6488,6 +7046,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Energía activa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia attiva"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia ativa"
           }
         }
       }
@@ -6883,6 +7459,24 @@
             "state" : "translated",
             "value" : "Agregar a Salud"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter à Santé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi a Salute"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar ao Saúde"
+          }
         }
       }
     },
@@ -7224,6 +7818,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "fórmula por edad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "formule selon l’âge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "formula in base all’età"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fórmula por idade"
           }
         }
       }
@@ -7916,6 +8528,24 @@
             "state" : "translated",
             "value" : "Salud no aceptó el entrenamiento detectado. No se quitó, así que puedes volver a intentarlo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Santé n’a pas accepté l’entraînement détecté. Il n’a pas été supprimé, vous pouvez donc réessayer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Salute non ha accettato l’allenamento rilevato. Non è stato rimosso, quindi puoi riprovare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app Saúde não aceitou o treino detectado. Ele não foi removido, então você pode tentar de novo."
+          }
         }
       }
     },
@@ -7931,6 +8561,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salud no quitó las calorías, la distancia ni la ruta de este entrenamiento, así que el entrenamiento se conservó. Comprueba que OpenCircuit aún pueda escribir entrenamientos en la app Salud y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Santé n’a pas supprimé les calories, la distance ni l’itinéraire de cet entraînement, l’entraînement a donc été conservé. Vérifiez qu’OpenCircuit peut toujours écrire des entraînements dans l’app Santé, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Salute non ha rimosso le calorie, la distanza o il percorso di questo allenamento, quindi l’allenamento è stato mantenuto. Verifica che OpenCircuit possa ancora scrivere allenamenti nell’app Salute, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app Saúde não removeu as calorias, a distância nem o trajeto deste treino, então o treino foi mantido. Verifique se o OpenCircuit ainda pode gravar treinos no app Saúde e tente de novo."
           }
         }
       }
@@ -7964,6 +8612,24 @@
             "state" : "translated",
             "value" : "Salud no aceptó la velocidad de carrera ni la longitud de zancada."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Santé n’a pas accepté la vitesse de course et la longueur de foulée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Salute non ha accettato la velocità di corsa e la lunghezza della falcata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app Saúde não aceitou a velocidade de corrida e o comprimento da passada."
+          }
         }
       }
     },
@@ -7980,6 +8646,24 @@
             "state" : "translated",
             "value" : "Salud no aceptó la distancia ingresada; la estimación se mantiene."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Santé n’a pas accepté la distance saisie ; l’estimation y reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Salute non ha accettato la distanza inserita; la stima resta lì."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app Saúde não aceitou a distância digitada; a estimativa continua lá."
+          }
         }
       }
     },
@@ -7995,6 +8679,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salud no aceptó este entrenamiento, así que no está en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Santé n’a pas accepté cet entraînement, il n’est donc pas dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Salute non ha accettato questo allenamento, quindi non è in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app Saúde não aceitou este treino, então ele não está no Saúde."
           }
         }
       }
@@ -8143,6 +8845,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salud quitó las calorías, la distancia y la ruta de este entrenamiento, pero conservó el entrenamiento. Intenta eliminarlo de nuevo para terminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Santé a supprimé les calories, la distance et l’itinéraire de cet entraînement, mais a conservé l’entraînement lui-même. Essayez de le supprimer à nouveau pour terminer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app Salute ha rimosso le calorie, la distanza e il percorso di questo allenamento, ma ha mantenuto l’allenamento stesso. Prova a eliminarlo di nuovo per completare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app Saúde removeu as calorias, a distância e o trajeto deste treino, mas manteve o treino em si. Tente apagá-lo de novo para concluir."
           }
         }
       }
@@ -8341,6 +9061,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "se asume plano (la altitud GPS no es confiable)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "considéré comme plat (altitude GPS non fiable)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "considerato in piano (altitudine GPS non affidabile)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "considerado plano (altitude do GPS não confiável)"
           }
         }
       }
@@ -8598,6 +9336,24 @@
             "state" : "translated",
             "value" : "Automático"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático"
+          }
         }
       }
     },
@@ -8697,6 +9453,24 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca media"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque moyenne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca media"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca média"
+          }
         }
       }
     },
@@ -8713,6 +9487,24 @@
             "state" : "translated",
             "value" : "Ritmo medio"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allure moyenne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passo medio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmo médio"
+          }
         }
       }
     },
@@ -8728,6 +9520,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velocidad media"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse moyenne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocità media"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade média"
           }
         }
       }
@@ -8843,6 +9653,24 @@
             "state" : "translated",
             "value" : "Cadencia media"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadence moyenne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadenza media"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadência média"
+          }
         }
       }
     },
@@ -8942,6 +9770,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Atrás"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indietro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar"
           }
         }
       }
@@ -10402,6 +11248,24 @@
             "state" : "translated",
             "value" : "Cadencia por minuto"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadence par minute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadenza al minuto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadência por minuto"
+          }
         }
       }
     },
@@ -10417,6 +11281,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La cadencia se queda en OpenCircuit: Salud no tiene un tipo de dato para la cadencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cadence reste dans OpenCircuit : l’app Santé n’a pas de type de donnée pour la cadence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cadenza resta in OpenCircuit: l’app Salute non ha un tipo di dato per la cadenza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cadência fica no OpenCircuit: o app Saúde não tem um tipo de dado para cadência."
           }
         }
       }
@@ -11336,6 +12218,24 @@
             "state" : "translated",
             "value" : "CONFIRMAR ACTIVIDAD"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CONFIRMER L’ACTIVITÉ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CONFERMA ATTIVITÀ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CONFIRMAR ATIVIDADE"
+          }
         }
       }
     },
@@ -11431,6 +12331,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conéctate al anillo antes de iniciar un entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous à la bague avant de commencer un entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connettiti all’anello prima di iniziare un allenamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecte-se ao anel antes de iniciar um treino."
           }
         }
       }
@@ -11960,6 +12878,24 @@
             "state" : "translated",
             "value" : "Personalizado"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizzato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizado"
+          }
         }
       }
     },
@@ -11975,6 +12911,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicios de zona personalizados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Débuts de zone personnalisés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizi delle zone personalizzati"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inícios de zona personalizados"
           }
         }
       }
@@ -12185,6 +13139,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cyclisme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ciclismo"
@@ -12792,6 +13764,24 @@
             "state" : "translated",
             "value" : "¿Eliminar este entrenamiento?"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cet entraînement ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare questo allenamento?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar este treino?"
+          }
         }
       }
     },
@@ -12808,6 +13798,24 @@
             "state" : "translated",
             "value" : "Eliminar entrenamiento"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer l’entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar treino"
+          }
         }
       }
     },
@@ -12823,6 +13831,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suppression…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminazione…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagando…"
           }
         }
       }
@@ -12856,6 +13882,24 @@
             "state" : "translated",
             "value" : "DETECTADO POR EL ANILLO"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DÉTECTÉ PAR LA BAGUE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RILEVATO DALL’ANELLO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DETECTADO PELO ANEL"
+          }
         }
       }
     },
@@ -12887,6 +13931,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento detectado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement détecté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento rilevato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino detectado"
           }
         }
       }
@@ -13176,6 +14238,24 @@
             "state" : "translated",
             "value" : "Descartar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar"
+          }
         }
       }
     },
@@ -13191,6 +14271,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância"
           }
         }
       }
@@ -13224,6 +14322,24 @@
             "state" : "translated",
             "value" : "Distancia tal como la ingresaste; tu zancada para la próxima se calibra a partir de ella."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance telle que vous l’avez saisie ; votre foulée pour le prochain est calibrée à partir de celle-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza come l’hai inserita; la tua falcata per il prossimo viene calibrata da questa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância como você digitou; sua passada para o próximo é calibrada a partir dela."
+          }
         }
       }
     },
@@ -13239,6 +14355,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia tal como la ingresaste. No coincide con tu conteo de pasos como zancada, así que tu zancada no cambió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance telle que vous l’avez saisie. Elle ne correspond pas à votre nombre de pas en tant que foulée, votre foulée n’a donc pas été modifiée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza come l’hai inserita. Non è compatibile con il tuo conteggio dei passi come falcata, quindi la tua falcata non è stata modificata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância como você digitou. Ela não corresponde à sua contagem de passos como passada, então sua passada não foi alterada."
           }
         }
       }
@@ -13256,6 +14390,24 @@
             "state" : "translated",
             "value" : "Distancia tal como la ingresaste. No se contaron pasos, así que no hay cadencia ni zancada que calibrar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance telle que vous l’avez saisie. Aucun pas n’a été compté, il n’y a donc ni cadence ni foulée à calibrer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza come l’hai inserita. Non sono stati contati passi, quindi non c’è cadenza né falcata da calibrare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância como você digitou. Nenhum passo foi contado, então não há cadência nem passada para calibrar."
+          }
         }
       }
     },
@@ -13271,6 +14423,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia tal como la ingresaste. Los pasos se detuvieron cuando la banda se desconectó, así que esta carrera no calibró tu zancada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance telle que vous l’avez saisie. Les pas se sont arrêtés quand le bracelet s’est déconnecté, cette course n’a donc pas calibré votre foulée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza come l’hai inserita. I passi si sono fermati quando la fascia si è disconnessa, quindi questa corsa non ha calibrato la tua falcata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância como você digitou. Os passos pararam quando a pulseira se desconectou, então esta corrida não calibrou sua passada."
           }
         }
       }
@@ -13319,6 +14489,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia guardada en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance enregistrée dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza salvata in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância salva no app Saúde."
           }
         }
       }
@@ -13617,6 +14805,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada zona debe empezar más alto que la anterior, entre %1$lld y %2$lld bpm. Tus zonas mantienen sus últimos valores válidos hasta que se corrija."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque zone doit commencer plus haut que la précédente, entre %1$lld et %2$lld bpm. Vos zones conservent leurs dernières valeurs valides jusqu’à la correction."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni zona deve iniziare più in alto della precedente, tra %1$lld e %2$lld bpm. Le tue zone mantengono gli ultimi valori validi finché non correggi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada zona deve começar acima da anterior, entre %1$lld e %2$lld bpm. Suas zonas mantêm os últimos valores válidos até que isso seja corrigido."
           }
         }
       }
@@ -14214,6 +15420,24 @@
             "state" : "translated",
             "value" : "Finalizar y guardar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer et enregistrer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina e salva"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar e salvar"
+          }
         }
       }
     },
@@ -14245,6 +15469,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Finalizar este entrenamiento?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer cet entraînement ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminare questo allenamento?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar este treino?"
           }
         }
       }
@@ -14334,6 +15576,24 @@
             "state" : "translated",
             "value" : "Ingresa un número entero del %1$lld al %2$lld."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un nombre entier de %1$lld à %2$lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci un numero intero da %1$lld a %2$lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite um número inteiro de %1$lld a %2$lld."
+          }
         }
       }
     },
@@ -14346,6 +15606,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "est."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stim."
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "est."
@@ -14455,6 +15733,24 @@
             "state" : "translated",
             "value" : "Estimado a partir de un tramo constante de 5 minutos a %1$@ (tus pasos por la zancada que dio la distancia de la caminadora) y %2$@ bpm, %3$@; frecuencia cardiaca en reposo %4$@, máxima %5$@ (%6$@)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimé à partir d’une portion régulière de 5 minutes à %1$@ (vos pas multipliés par la foulée tirée de la distance du tapis de course) et %2$@ bpm, %3$@ ; fréquence cardiaque au repos %4$@, maximale %5$@ (%6$@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimato da un tratto costante di 5 minuti a %1$@ (i tuoi passi per la falcata ricavata dalla distanza del tapis roulant) e %2$@ bpm, %3$@; frequenza cardiaca a riposo %4$@, massima %5$@ (%6$@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado a partir de um trecho constante de 5 minutos a %1$@ (seus passos vezes a passada obtida da distância da esteira) e %2$@ bpm, %3$@; frequência cardíaca em repouso %4$@, máxima %5$@ (%6$@)."
+          }
         }
       }
     },
@@ -14477,6 +15773,24 @@
             "state" : "translated",
             "value" : "Estimado a partir de un tramo constante de 5 minutos a %1$@ y %2$@ bpm, %3$@; frecuencia cardiaca en reposo %4$@, máxima %5$@ (%6$@)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimé à partir d’une portion régulière de 5 minutes à %1$@ et %2$@ bpm, %3$@ ; fréquence cardiaque au repos %4$@, maximale %5$@ (%6$@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimato da un tratto costante di 5 minuti a %1$@ e %2$@ bpm, %3$@; frequenza cardiaca a riposo %4$@, massima %5$@ (%6$@)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado a partir de um trecho constante de 5 minutos a %1$@ e %2$@ bpm, %3$@; frequência cardíaca em repouso %4$@, máxima %5$@ (%6$@)."
+          }
         }
       }
     },
@@ -14492,6 +15806,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimado a partir de la frecuencia cardiaca o la distancia, no medido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimé à partir de la fréquence cardiaque ou de la distance, non mesuré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimato dalla frequenza cardiaca o dalla distanza, non misurato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado a partir da frequência cardíaca ou da distância, não medido."
           }
         }
       }
@@ -15489,6 +16821,24 @@
             "state" : "translated",
             "value" : "Se capturaron pocas lecturas de FC (%@). La frecuencia cardiaca en vivo se mide lo mejor posible; es posible que el anillo haya omitido actualizaciones."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peu de mesures de FC captées (%@). La fréquence cardiaque en direct est mesurée au mieux — la bague a peut-être manqué des mises à jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poche letture della FC acquisite (%@). La frequenza cardiaca in tempo reale è rilevata al meglio possibile — l’anello potrebbe aver perso degli aggiornamenti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poucas leituras de FC captadas (%@). A frequência cardíaca ao vivo é obtida da melhor forma possível — o anel pode ter perdido atualizações."
+          }
         }
       }
     },
@@ -16001,6 +17351,24 @@
             "state" : "translated",
             "value" : "De las lecturas guardadas de OpenCircuit: no se guardó ninguna con este entrenamiento en Salud."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après les mesures stockées par OpenCircuit : aucune n’a été enregistrée avec cet entraînement dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalle letture memorizzate da OpenCircuit: nessuna è stata salvata con questo allenamento in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das leituras armazenadas pelo OpenCircuit: nenhuma foi salva com este treino no app Saúde."
+          }
         }
       }
     },
@@ -16016,6 +17384,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A partir de la ruta GPS, sobre el tiempo en movimiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après l’itinéraire GPS, sur le temps en mouvement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dal percorso GPS, sul tempo in movimento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pelo trajeto GPS, sobre o tempo em movimento."
           }
         }
       }
@@ -16579,6 +17965,24 @@
             "state" : "translated",
             "value" : "Ruta GPS capturada y guardada en Salud."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itinéraire GPS capté et enregistré dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso GPS acquisito e salvato in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajeto GPS captado e salvo no app Saúde."
+          }
         }
       }
     },
@@ -16610,6 +18014,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ruta GPS se capturará con la ubicación de tu iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’itinéraire GPS sera capté à l’aide de la localisation de votre téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il percorso GPS verrà acquisito usando la posizione del telefono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O trajeto GPS será captado usando a localização do seu celular."
           }
         }
       }
@@ -17047,6 +18469,24 @@
             "state" : "translated",
             "value" : "Recuperación de la frecuencia cardiaca: "
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupération de la fréquence cardiaque : "
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupero della frequenza cardiaca: "
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperação da frequência cardíaca: "
+          }
         }
       }
     },
@@ -17062,6 +18502,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la frecuencia cardiaca subió"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la fréquence cardiaque a augmenté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frequenza cardiaca è salita"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a frequência cardíaca subiu"
           }
         }
       }
@@ -17144,6 +18602,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zona de frecuencia cardiaca %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone de fréquence cardiaque %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona di frequenza cardiaca %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona de frequência cardíaca %@"
           }
         }
       }
@@ -17559,6 +19035,24 @@
             "state" : "translated",
             "value" : "Senderismo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escursionismo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trilha"
+          }
         }
       }
     },
@@ -17718,6 +19212,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantén para finalizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez pour terminer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto per terminare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segure para encerrar"
           }
         }
       }
@@ -18215,6 +19727,24 @@
             "state" : "translated",
             "value" : "Lecturas de FC"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesures de FC"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letture FC"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras de FC"
+          }
         }
       }
     },
@@ -18231,6 +19761,24 @@
             "state" : "translated",
             "value" : "DISTRIBUCIÓN POR ZONAS DE FC"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÉPARTITION PAR ZONES DE FC"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DISTRIBUZIONE PER ZONE FC"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DISTRIBUIÇÃO POR ZONAS DE FC"
+          }
         }
       }
     },
@@ -18246,6 +19794,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ZONAS DE FC (en vivo)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZONES DE FC (en direct)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZONE FC (in tempo reale)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZONAS DE FC (ao vivo)"
           }
         }
       }
@@ -18719,6 +20285,24 @@
             "state" : "translated",
             "value" : "Inclinación % (opcional, 0-15)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclinaison % (facultatif, 0-15)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendenza % (facoltativa, 0-15)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclinação % (opcional, 0-15)"
+          }
         }
       }
     },
@@ -18734,6 +20318,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La inclinación debe estar entre 0 y 15 %."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’inclinaison doit être comprise entre 0 et 15 %."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pendenza deve essere tra 0 e 15 %."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A inclinação deve estar entre 0 e 15 %."
           }
         }
       }
@@ -19193,6 +20795,24 @@
             "state" : "translated",
             "value" : "Se guardará en Salud."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il sera enregistré dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrà salvato in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele será salvo no app Saúde."
+          }
         }
       }
     },
@@ -19301,6 +20921,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar"
@@ -19573,6 +21211,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km/h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km/h"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km/h"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "km/h"
@@ -20294,6 +21950,24 @@
             "state" : "translated",
             "value" : "La frecuencia cardiaca en vivo se mide lo mejor posible; los huecos se muestran como huecos."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence cardiaque en direct est mesurée au mieux ; les interruptions sont affichées comme telles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frequenza cardiaca in tempo reale è rilevata al meglio possibile; le interruzioni sono mostrate come tali."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A frequência cardíaca ao vivo é obtida da melhor forma possível; lacunas aparecem como lacunas."
+          }
         }
       }
     },
@@ -20309,6 +21983,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La frecuencia cardiaca en vivo se mide lo mejor posible. Los huecos se muestran como huecos; no se rellena nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence cardiaque en direct est mesurée au mieux. Les interruptions sont affichées comme telles — rien n’est comblé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frequenza cardiaca in tempo reale è rilevata al meglio possibile. Le interruzioni sono mostrate come tali — non viene riempito nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A frequência cardíaca ao vivo é obtida da melhor forma possível. Lacunas aparecem como lacunas — nada é preenchido."
           }
         }
       }
@@ -20389,6 +22081,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ubicación está desactivada, así que el seguimiento se pausará cuando se bloquee la pantalla. Mantén la app abierta o activa la ubicación para OpenCircuit en Configuración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localisation est désactivée, le suivi sera donc mis en pause lorsque l’écran se verrouille. Gardez l’app ouverte ou activez la localisation pour OpenCircuit dans Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La posizione è disattivata, quindi il tracciamento si metterà in pausa quando lo schermo si blocca. Tieni l’app aperta o attiva la posizione per OpenCircuit in Impostazioni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A localização está desativada, então o rastreamento será pausado quando a tela for bloqueada. Mantenha o app aberto ou ative a localização para o OpenCircuit em Ajustes."
           }
         }
       }
@@ -21106,6 +22816,24 @@
             "state" : "translated",
             "value" : "Manual"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manuale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
+          }
         }
       }
     },
@@ -21204,6 +22932,24 @@
             "state" : "translated",
             "value" : "Máx. %@ bpm"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max %@ bpm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max %@ bpm"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máx. %@ bpm"
+          }
         }
       }
     },
@@ -21236,6 +22982,24 @@
             "state" : "translated",
             "value" : "Máximo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massimo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máximo"
+          }
         }
       }
     },
@@ -21251,6 +23015,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia cardiaca máxima"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque maximale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca massima"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca máxima"
           }
         }
       }
@@ -21273,6 +23055,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia cardiaca máxima %@ bpm, frecuencia cardiaca en reposo %@ bpm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque maximale %1$@ bpm, fréquence cardiaque au repos %2$@ bpm."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca massima %1$@ bpm, frequenza cardiaca a riposo %2$@ bpm."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca máxima %1$@ bpm, frequência cardíaca em repouso %2$@ bpm."
           }
         }
       }
@@ -21357,6 +23157,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia cardiaca máxima en latidos por minuto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque maximale en battements par minute"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca massima in battiti al minuto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca máxima em batimentos por minuto"
           }
         }
       }
@@ -21610,6 +23428,24 @@
             "state" : "translated",
             "value" : "midiendo…"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mesure…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "misurazione…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "medindo…"
+          }
         }
       }
     },
@@ -21638,6 +23474,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Método"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méthode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metodo"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Método"
@@ -21754,6 +23608,24 @@
             "state" : "translated",
             "value" : "Milla %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mile %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglio %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milha %@"
+          }
         }
       }
     },
@@ -21850,6 +23722,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réduire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riduci"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimizar"
@@ -22014,6 +23904,24 @@
             "state" : "translated",
             "value" : "Minuto %lld"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minute %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuto %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuto %lld"
+          }
         }
       }
     },
@@ -22030,6 +23938,24 @@
             "state" : "translated",
             "value" : "Minutos en cada zona de frecuencia cardiaca por el número de zona (1 a 5)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes dans chaque zone de fréquence cardiaque multipliées par le numéro de la zone (1 à 5)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuti in ogni zona di frequenza cardiaca moltiplicati per il numero della zona (da 1 a 5)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos em cada zona de frequência cardíaca multiplicados pelo número da zona (1 a 5)."
+          }
         }
       }
     },
@@ -22045,6 +23971,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minutos en cada zona de frecuencia cardiaca por el número de zona (1 a 5). Los minutos sin lectura de frecuencia cardiaca no suman nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes dans chaque zone de fréquence cardiaque multipliées par le numéro de la zone (1 à 5). Les minutes sans mesure de fréquence cardiaque n’ajoutent rien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuti in ogni zona di frequenza cardiaca moltiplicati per il numero della zona (da 1 a 5). I minuti senza una lettura della frequenza cardiaca non aggiungono nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos em cada zona de frequência cardíaca multiplicados pelo número da zona (1 a 5). Minutos sem leitura de frequência cardíaca não somam nada."
           }
         }
       }
@@ -22476,6 +24420,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mph"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mph"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mph"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "mph"
@@ -23476,6 +25438,24 @@
             "state" : "translated",
             "value" : "Sin ruta GPS: el acceso a la ubicación está desactivado para OpenCircuit."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d’itinéraire GPS — l’accès à la localisation est désactivé pour OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun percorso GPS — l’accesso alla posizione è disattivato per OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem trajeto GPS — o acesso à localização está desativado para o OpenCircuit."
+          }
         }
       }
     },
@@ -23555,6 +25535,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se registró la frecuencia cardiaca, así que este entrenamiento no tiene carga de entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune fréquence cardiaque n’a été enregistrée, cet entraînement n’a donc pas de charge d’entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stata registrata la frequenza cardiaca, quindi questo allenamento non ha carico di allenamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma frequência cardíaca foi registrada, então este treino não tem carga de treino."
           }
         }
       }
@@ -23636,6 +25634,24 @@
             "state" : "translated",
             "value" : "No se capturaron datos de zonas de FC (lecturas insuficientes)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune donnée de zone de FC captée (mesures insuffisantes)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun dato sulle zone FC acquisito (letture insufficienti)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum dado de zona de FC captado (leituras insuficientes)."
+          }
         }
       }
     },
@@ -23667,6 +25683,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin inclinación (se trata como plano)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune inclinaison (considéré comme plat)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nessuna pendenza (considerato in piano)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sem inclinação (tratado como plano)"
           }
         }
       }
@@ -24306,6 +26340,24 @@
             "state" : "translated",
             "value" : "No se contaron pasos durante este entrenamiento, así que no tiene estimación de distancia ni cadencia."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun pas n’a été compté pendant cet entraînement, il n’a donc ni estimation de distance ni cadence."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sono stati contati passi durante questo allenamento, quindi non ha una stima della distanza né la cadenza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum passo foi contado durante este treino, então ele não tem estimativa de distância nem cadência."
+          }
         }
       }
     },
@@ -24406,6 +26458,24 @@
             "state" : "translated",
             "value" : "sin tiempo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun temps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nessun tempo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nenhum tempo"
+          }
         }
       }
     },
@@ -24470,6 +26540,24 @@
             "state" : "translated",
             "value" : "Sin estimación de VO₂ máx.: "
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas d’estimation de VO₂ max : "
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna stima del VO₂ max: "
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem estimativa de VO₂ máx.: "
+          }
         }
       }
     },
@@ -24501,6 +26589,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay entrenamientos registrados. Los que registres aquí se guardan en Salud y se muestran de nuevo aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun entraînement enregistré pour l’instant. Ceux que vous enregistrez ici sont enregistrés dans Santé et listés ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun allenamento registrato. Quelli che registri qui vengono salvati in Salute e mostrati di nuovo qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum treino registrado ainda. Os que você registrar aqui são salvos no app Saúde e listados de volta aqui."
           }
         }
       }
@@ -24717,6 +26823,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No es un entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas un entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è un allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é um treino"
           }
         }
       }
@@ -24992,6 +27116,24 @@
             "state" : "translated",
             "value" : "Aún no está en Salud: esperando la distancia de la caminadora."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore dans Santé : en attente de la distance du tapis de course."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora in Salute: in attesa della distanza del tapis roulant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não está no app Saúde: aguardando a distância da esteira."
+          }
         }
       }
     },
@@ -25008,6 +27150,24 @@
             "state" : "translated",
             "value" : "no medido"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non mesurée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non misurato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sem medição"
+          }
         }
       }
     },
@@ -25023,6 +27183,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No medida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non mesurée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non misurato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem medição"
           }
         }
       }
@@ -25046,6 +27224,24 @@
             "state" : "translated",
             "value" : "No medida: la frecuencia cardiaca alcanzó un máximo de %1$@ bpm, por debajo de la zona 4 (desde %2$@ bpm). La recuperación se mide después de entrenamientos que llegan a la zona 4."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non mesurée : la fréquence cardiaque a culminé à %1$@ bpm, sous la zone 4 (à partir de %2$@ bpm). La récupération est mesurée après les entraînements qui atteignent la zone 4."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non misurato: la frequenza cardiaca ha raggiunto un picco di %1$@ bpm, sotto la zona 4 (da %2$@ bpm). Il recupero viene misurato dopo gli allenamenti che raggiungono la zona 4."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem medição: a frequência cardíaca atingiu o pico de %1$@ bpm, abaixo da zona 4 (a partir de %2$@ bpm). A recuperação é medida após treinos que chegam à zona 4."
+          }
         }
       }
     },
@@ -25061,6 +27257,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No medida: no se registró frecuencia cardiaca durante el entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non mesurée : aucune fréquence cardiaque n’a été enregistrée pendant l’entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non misurato: non è stata registrata la frequenza cardiaca durante l’allenamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem medição: nenhuma frequência cardíaca foi registrada durante o treino."
           }
         }
       }
@@ -25191,6 +27405,24 @@
             "state" : "translated",
             "value" : "No se guardó en Salud: Salud no está conectada."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré dans Santé : Santé n’est pas connectée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato in Salute: Salute non è collegata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não salvo no app Saúde: o app Saúde não está conectado."
+          }
         }
       }
     },
@@ -25207,6 +27439,24 @@
             "state" : "translated",
             "value" : "No se guardó en Salud: compartir VO₂ máx. está desactivado para OpenCircuit en la app Salud."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré dans Santé : le partage de VO₂ max est désactivé pour OpenCircuit dans l’app Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato in Salute: la condivisione del VO₂ max è disattivata per OpenCircuit nell’app Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não salvo no app Saúde: o compartilhamento de VO₂ máx. está desativado para o OpenCircuit no app Saúde."
+          }
         }
       }
     },
@@ -25222,6 +27472,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se guardó en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não salvo no app Saúde."
           }
         }
       }
@@ -27344,6 +29612,24 @@
             "state" : "translated",
             "value" : "Opcional. Escribe lo que muestra la caminadora para reemplazar la estimación. También calibra tu zancada para la próxima carrera en interiores."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Saisissez ce qu’affiche le tapis de course pour remplacer l’estimation. Cela calibre aussi votre foulée pour la prochaine course en intérieur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo. Inserisci ciò che mostra il tapis roulant per sostituire la stima. Calibra anche la tua falcata per la prossima corsa al chiuso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Digite o que a esteira mostra para substituir a estimativa. Isso também calibra sua passada para a próxima corrida em ambiente fechado."
+          }
         }
       }
     },
@@ -27359,6 +29645,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opcional. Escribe lo que muestra la caminadora para reemplazar la estimación. También calibra tu zancada para la próxima caminata en interiores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Saisissez ce qu’affiche le tapis de course pour remplacer l’estimation. Cela calibre aussi votre foulée pour la prochaine marche en intérieur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo. Inserisci ciò che mostra il tapis roulant per sostituire la stima. Calibra anche la tua falcata per la prossima camminata al chiuso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Digite o que a esteira mostra para substituir a estimativa. Isso também calibra sua passada para a próxima caminhada em ambiente fechado."
           }
         }
       }
@@ -28319,6 +30623,24 @@
             "state" : "translated",
             "value" : "Pausar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar"
+          }
         }
       }
     },
@@ -28335,6 +30657,24 @@
             "state" : "translated",
             "value" : "Pausar durante llamadas"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause pendant les appels"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausa durante le chiamate"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar durante chamadas"
+          }
         }
       }
     },
@@ -28350,6 +30690,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Pausar este entrenamiento?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre cet entraînement en pause ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettere in pausa questo allenamento?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar este treino?"
           }
         }
       }
@@ -28382,6 +30740,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "EN PAUSA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EN PAUSE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IN PAUSA"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAUSADO"
           }
         }
       }
@@ -28436,6 +30812,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa. El tiempo, la frecuencia cardiaca y la distancia no se cuentan hasta que reanudes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause. Le temps, la fréquence cardiaque et la distance ne sont pas comptés jusqu’à la reprise."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa. Tempo, frequenza cardiaca e distanza non vengono conteggiati finché non riprendi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausado. Tempo, frequência cardíaca e distância não são contados até você retomar."
           }
         }
       }
@@ -28583,6 +30977,24 @@
             "state" : "translated",
             "value" : "Pickleball"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
         }
       }
     },
@@ -28665,6 +31077,24 @@
             "state" : "translated",
             "value" : "Posible carrera"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course possible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possibile corsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possível corrida"
+          }
         }
       }
     },
@@ -28713,6 +31143,24 @@
             "state" : "translated",
             "value" : "Posible caminata"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche possible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possibile camminata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possível caminhada"
+          }
         }
       }
     },
@@ -28744,6 +31192,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Posible entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement possible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possibile allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possível treino"
           }
         }
       }
@@ -29403,6 +31869,24 @@
             "state" : "translated",
             "value" : "Lecturas"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letture"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras"
+          }
         }
       }
     },
@@ -29533,6 +32017,24 @@
             "state" : "translated",
             "value" : "Entrenamientos recientes"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînements récents"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamenti recenti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treinos recentes"
+          }
         }
       }
     },
@@ -29628,6 +32130,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrado con"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré avec"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrato con"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado com"
           }
         }
       }
@@ -30562,6 +33082,24 @@
             "state" : "translated",
             "value" : "Reanudar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprendre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprendi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar"
+          }
         }
       }
     },
@@ -30593,6 +33131,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revísalo en un plazo de dos días. El anillo aporta el tiempo, la frecuencia cardiaca y los pasos; confirma el tipo de actividad antes de guardar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez-le sous deux jours. La bague fournit le temps, la fréquence cardiaque et les pas ; confirmez le type d’activité avant d’enregistrer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllalo entro due giorni. L’anello fornisce il tempo, la frequenza cardiaca e i passi; conferma il tipo di attività prima di salvare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revise em até dois dias. O anel fornece o tempo, a frequência cardíaca e os passos; confirme o tipo de atividade antes de salvar."
           }
         }
       }
@@ -30826,6 +33382,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El anillo está terminando de sincronizar; podrás iniciar un entrenamiento en un momento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bague termine sa synchronisation — vous pourrez commencer un entraînement dans un instant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’anello sta completando la sincronizzazione — potrai iniziare un allenamento tra un attimo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O anel está concluindo a sincronização — você poderá iniciar um treino em instantes."
           }
         }
       }
@@ -31121,6 +33695,24 @@
             "state" : "translated",
             "value" : "Ruta"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Itinéraire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajeto"
+          }
         }
       }
     },
@@ -31149,6 +33741,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviron"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canottaggio"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remo"
@@ -31201,6 +33811,24 @@
             "state" : "translated",
             "value" : "Correr"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrida"
+          }
         }
       }
     },
@@ -31217,6 +33845,24 @@
             "state" : "translated",
             "value" : "La velocidad de carrera y la longitud de zancada no se guardan: están desactivadas para OpenCircuit en Salud."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vitesse de course et la longueur de foulée ne sont pas enregistrées : elles sont désactivées pour OpenCircuit dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La velocità di corsa e la lunghezza della falcata non vengono salvate: sono disattivate per OpenCircuit in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A velocidade de corrida e o comprimento da passada não são salvos: estão desativados para o OpenCircuit no app Saúde."
+          }
         }
       }
     },
@@ -31232,6 +33878,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velocidad de carrera y longitud de zancada guardadas en Salud, minuto a minuto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse de course et longueur de foulée enregistrées dans Santé, minute par minute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocità di corsa e lunghezza della falcata salvate in Salute, minuto per minuto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade de corrida e comprimento da passada salvos no app Saúde, minuto a minuto."
           }
         }
       }
@@ -31312,6 +33976,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar distancia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer la distance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva distanza"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar distância"
           }
         }
       }
@@ -31463,6 +34145,24 @@
             "state" : "translated",
             "value" : "Guardado en Salud como estimación submáxima."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré dans Santé comme estimation sous-maximale."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato in Salute come stima submassimale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo no app Saúde como estimativa submáxima."
+          }
         }
       }
     },
@@ -31593,6 +34293,24 @@
             "state" : "translated",
             "value" : "Guardando la estimación en Salud…"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement de l’estimation dans Santé…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvataggio della stima in Salute…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvando a estimativa no app Saúde…"
+          }
         }
       }
     },
@@ -31624,6 +34342,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardando entrenamiento…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement de l’entraînement…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvataggio dell’allenamento…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvando treino…"
           }
         }
       }
@@ -31819,6 +34555,24 @@
             "state" : "translated",
             "value" : "Ver todos los entrenamientos"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir tous les entraînements"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedi tutti gli allenamenti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todos os treinos"
+          }
         }
       }
     },
@@ -31834,6 +34588,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ELIGE UN DEPORTE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CHOISIR UN SPORT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SCEGLI LO SPORT"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ESCOLHA O ESPORTE"
           }
         }
       }
@@ -32291,6 +35063,24 @@
             "state" : "translated",
             "value" : "Configura tu estatura en Perfil para estimar la distancia a partir de tus pasos."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définissez votre taille dans Profil pour estimer la distance à partir de vos pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta la tua altezza in Profilo per stimare la distanza dai tuoi passi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defina sua altura em Perfil para estimar a distância pelos seus passos."
+          }
         }
       }
     },
@@ -32660,6 +35450,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra y edita dónde empieza cada zona"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche et modifie le début de chaque zone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra e modifica dove inizia ogni zona"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra e edita onde cada zona começa"
           }
         }
       }
@@ -33498,6 +36306,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular"
           }
         }
       }
@@ -34878,6 +37704,24 @@
             "state" : "translated",
             "value" : "Parciales"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intermédiaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parziali"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parciais"
+          }
         }
       }
     },
@@ -35266,6 +38110,24 @@
             "state" : "translated",
             "value" : "Seguir en pausa"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rester en pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta in pausa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter pausado"
+          }
         }
       }
     },
@@ -35460,6 +38322,24 @@
             "state" : "translated",
             "value" : "PASOS Y DISTANCIA"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAS ET DISTANCE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PASSI E DISTANZA"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PASSOS E DISTÂNCIA"
+          }
         }
       }
     },
@@ -35492,6 +38372,24 @@
             "state" : "translated",
             "value" : "Los pasos se detuvieron cuando la banda se desconectó, así que los pasos y la estimación cubren solo el tiempo anterior."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pas se sont arrêtés quand le bracelet s’est déconnecté ; les pas et l’estimation ne couvrent donc que la période d’avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I passi si sono fermati quando la fascia si è disconnessa, quindi i passi e la stima coprono solo il tempo precedente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os passos pararam quando a pulseira se desconectou, então os passos e a estimativa cobrem só o tempo anterior."
+          }
         }
       }
     },
@@ -35507,6 +38405,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pasos/min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas/min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi/min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos/min"
           }
         }
       }
@@ -36070,6 +38986,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forza"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Força"
           }
         }
       }
@@ -37484,6 +40418,24 @@
             "state" : "translated",
             "value" : "Tenis"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tennis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tennis"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tênis"
+          }
         }
       }
     },
@@ -38018,6 +40970,24 @@
             "state" : "translated",
             "value" : "El tipo de actividad se sugiere a partir de tu ritmo de pasos, así que revísalo antes de guardar. No hay ruta GPS para un entrenamiento reconocido después de terminar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le type d’activité est suggéré d’après votre rythme de pas, vérifiez-le donc avant d’enregistrer. Aucun itinéraire GPS n’est disponible pour un entraînement reconnu après sa fin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tipo di attività è suggerito dal tuo ritmo di passi, quindi controllalo prima di salvare. Non è disponibile un percorso GPS per un allenamento riconosciuto dopo la fine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tipo de atividade é sugerido pelo seu ritmo de passos, então confira antes de salvar. Não há trajeto GPS para um treino reconhecido depois de terminar."
+          }
         }
       }
     },
@@ -38226,6 +41196,24 @@
             "state" : "translated",
             "value" : "La distancia es una ESTIMACIÓN: tus pasos por una zancada calculada a partir de tu estatura. Ingresa la distancia de la caminadora para corregirla."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distance est une ESTIMATION : vos pas multipliés par une foulée calculée d’après votre taille. Saisissez la distance du tapis de course pour la corriger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distanza è una STIMA: i tuoi passi per una falcata calcolata dalla tua altezza. Inserisci la distanza del tapis roulant per correggerla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A distância é uma ESTIMATIVA: seus passos vezes uma passada calculada pela sua altura. Digite a distância da esteira para corrigi-la."
+          }
         }
       }
     },
@@ -38242,6 +41230,24 @@
             "state" : "translated",
             "value" : "La distancia es una ESTIMACIÓN: tus pasos por la zancada que dio tu última distancia en caminadora."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distance est une ESTIMATION : vos pas multipliés par la foulée tirée de votre dernière distance sur tapis de course."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distanza è una STIMA: i tuoi passi per la falcata ricavata dalla tua ultima distanza sul tapis roulant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A distância é uma ESTIMATIVA: seus passos vezes a passada obtida da sua última distância na esteira."
+          }
         }
       }
     },
@@ -38257,6 +41263,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La distancia no está en Salud: Salud no está conectada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distance n’est pas dans Santé : Santé n’est pas connectée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distanza non è in Salute: Salute non è collegata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A distância não está no app Saúde: o app Saúde não está conectado."
           }
         }
       }
@@ -38403,6 +41427,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la más alta de esta carrera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la plus élevée de cette course"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la più alta di questa corsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a mais alta desta corrida"
           }
         }
       }
@@ -38793,6 +41835,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los mismos porcentajes del rango entre tu frecuencia cardiaca en reposo y la máxima (Karvonen). Usa tu frecuencia cardiaca en reposo del dispositivo activo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les mêmes pourcentages de l’écart entre votre fréquence cardiaque au repos et votre maximum (Karvonen). Utilise votre fréquence cardiaque au repos de l’appareil actif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stesse percentuali dell’intervallo tra la tua frequenza cardiaca a riposo e quella massima (Karvonen). Usa la tua frequenza cardiaca a riposo dal dispositivo attivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mesmas porcentagens do intervalo entre sua frequência cardíaca em repouso e a máxima (Karvonen). Usa sua frequência cardíaca em repouso do dispositivo ativo."
           }
         }
       }
@@ -39386,6 +42446,24 @@
             "state" : "translated",
             "value" : "El conteo propio de la banda en su modo de entrenamiento. Salud tiene la estimación de OpenCircuit."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le décompte du bracelet lui-même, issu de son mode entraînement. Santé contient l’estimation d’OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il conteggio della fascia stessa dalla sua modalità allenamento. Salute ha la stima di OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A contagem da própria pulseira no modo de treino dela. O app Saúde tem a estimativa do OpenCircuit."
+          }
         }
       }
     },
@@ -39497,6 +42575,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La distancia ingresada está en Salud, pero no se pudo quitar la estimación, así que Salud muestra ambas para este entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distance saisie est dans Santé, mais l’estimation n’a pas pu être supprimée ; Santé affiche donc les deux pour cet entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distanza inserita è in Salute, ma non è stato possibile rimuovere la stima, quindi Salute mostra entrambe per questo allenamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A distância digitada está no app Saúde, mas não foi possível remover a estimativa, então o app Saúde mostra ambas para este treino."
           }
         }
       }
@@ -40071,6 +43167,24 @@
             "state" : "translated",
             "value" : "Esto quita el entrenamiento de OpenCircuit y de Salud, junto con la estimación de calorías, la distancia y la ruta guardadas con él. Las lecturas de frecuencia cardiaca y los pasos se conservan. Esta acción no se puede deshacer."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette action supprime l’entraînement d’OpenCircuit et de Santé, ainsi que l’estimation des calories, la distance et l’itinéraire enregistrés avec lui. Les mesures de fréquence cardiaque et les pas sont conservés. Cette action est irréversible."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa azione rimuove l’allenamento da OpenCircuit e da Salute, insieme alla stima delle calorie, alla distanza e al percorso salvati con esso. Le letture della frequenza cardiaca e i passi vengono mantenuti. L’azione non può essere annullata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso remove o treino do OpenCircuit e do app Saúde, junto com a estimativa de calorias, a distância e o trajeto salvos com ele. As leituras de frequência cardíaca e os passos são mantidos. Não é possível desfazer."
+          }
         }
       }
     },
@@ -40183,6 +43297,24 @@
             "state" : "translated",
             "value" : "Este entrenamiento se guarda en Salud cuando guardas u omites la distancia de la caminadora, cierras este resumen o 10 minutos después de Finalizar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet entraînement est enregistré dans Santé quand vous enregistrez ou ignorez la distance du tapis de course, fermez ce résumé, ou 10 minutes après Terminer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo allenamento viene salvato in Salute quando salvi o salti la distanza del tapis roulant, chiudi questo riepilogo, oppure 10 minuti dopo Termina."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este treino é salvo no app Saúde quando você salva ou pula a distância da esteira, fecha este resumo ou 10 minutos depois de Encerrar."
+          }
         }
       }
     },
@@ -40198,6 +43330,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este entrenamiento se eliminó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet entraînement a été supprimé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo allenamento è stato eliminato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este treino foi apagado."
           }
         }
       }
@@ -40437,6 +43587,24 @@
             "state" : "translated",
             "value" : "Tiempo en zonas de frecuencia cardiaca"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps dans les zones de fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo nelle zone di frequenza cardiaca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo nas zonas de frequência cardíaca"
+          }
         }
       }
     },
@@ -40536,6 +43704,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El tiempo, la frecuencia cardiaca y la distancia dejan de contar hasta que reanudes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le temps, la fréquence cardiaque et la distance cessent d’être comptés jusqu’à la reprise."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo, frequenza cardiaca e distanza smettono di essere conteggiati finché non riprendi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo, frequência cardíaca e distância param de contar até você retomar."
           }
         }
       }
@@ -41019,6 +44205,24 @@
             "state" : "translated",
             "value" : "Mantén presionado para finalizar el entrenamiento o usa la acción de activar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez de manière prolongée pour terminer l’entraînement ou utilisez l’action Activer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca e tieni premuto per terminare l’allenamento oppure usa l’azione Attiva."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque e segure para encerrar o treino ou use a ação de ativar."
+          }
         }
       }
     },
@@ -41067,6 +44271,24 @@
             "state" : "translated",
             "value" : "ENTRENAMIENTO"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENTRAÎNEMENT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALLENAMENTO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TREINO"
+          }
         }
       }
     },
@@ -41082,6 +44304,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carga de entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge d’entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carico di allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga de treino"
           }
         }
       }
@@ -41099,6 +44339,24 @@
             "state" : "translated",
             "value" : "Carga de entrenamiento, últimos 7 días: %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge d’entraînement, 7 derniers jours : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carico di allenamento, ultimi 7 giorni: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga de treino, últimos 7 dias: %@"
+          }
         }
       }
     },
@@ -41114,6 +44372,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Distancia de la caminadora?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance du tapis de course ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza del tapis roulant?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância da esteira?"
           }
         }
       }
@@ -42546,6 +45822,24 @@
             "state" : "translated",
             "value" : "VO₂ máx. (estimación)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO₂ max (estimation)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO₂ max (stima)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO₂ máx. (estimativa)"
+          }
         }
       }
     },
@@ -42937,6 +46231,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada"
           }
         }
       }
@@ -43878,6 +47190,24 @@
             "state" : "translated",
             "value" : "Entrenamiento"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino"
+          }
         }
       }
     },
@@ -43909,6 +47239,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento eliminado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement supprimé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento eliminato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino apagado"
           }
         }
       }
@@ -43942,6 +47290,24 @@
             "state" : "translated",
             "value" : "Error del entrenamiento"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erreur d’entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errore dell’allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erro no treino"
+          }
         }
       }
     },
@@ -43958,6 +47324,24 @@
             "state" : "translated",
             "value" : "Entrenamiento no eliminado por completo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement pas entièrement supprimé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento non eliminato del tutto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino não apagado por completo"
+          }
         }
       }
     },
@@ -43973,6 +47357,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento en pausa por una llamada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement en pause pour un appel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento in pausa per una chiamata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino pausado por uma chamada"
           }
         }
       }
@@ -44005,6 +47407,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento guardado en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement enregistré dans Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allenamento salvato in Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treino salvo no app Saúde."
           }
         }
       }
@@ -44593,6 +48013,24 @@
             "state" : "translated",
             "value" : "Yoga"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
         }
       }
     },
@@ -44798,6 +48236,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tú eliges dónde empieza cada zona."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous choisissez où commence chaque zone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli tu dove inizia ogni zona."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você escolhe onde cada zona começa."
           }
         }
       }
@@ -45511,6 +48967,24 @@
             "state" : "translated",
             "value" : "Tu edad no está configurada en Perfil, así que se usa una edad predeterminada de %lld."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre âge n’est pas défini dans Profil ; un âge par défaut de %lld est donc utilisé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua età non è impostata in Profilo, quindi viene usata un’età predefinita di %lld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua idade não está definida em Perfil, então é usada a idade padrão de %lld."
+          }
         }
       }
     },
@@ -46173,6 +49647,24 @@
             "state" : "translated",
             "value" : "Tu atajo inicia este entrenamiento en cuanto el anillo esté listo. Cierra esto para cancelar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre raccourci lance cet entraînement dès que la bague est prête. Fermez ceci pour annuler."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo comando rapido avvia questo allenamento appena l’anello è pronto. Chiudi per annullare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu atalho inicia este treino assim que o anel estiver pronto. Feche isto para cancelar."
+          }
         }
       }
     },
@@ -46515,6 +50007,24 @@
             "state" : "translated",
             "value" : "Tu entrenamiento se pausó cuando se conectó la llamada. ¿Reanudarlo ahora?"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre entraînement s’est mis en pause quand l’appel a été établi. Le reprendre maintenant ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo allenamento è stato messo in pausa quando la chiamata si è collegata. Riprenderlo ora?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu treino foi pausado quando a chamada se conectou. Retomar agora?"
+          }
         }
       }
     },
@@ -46530,6 +50040,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus zonas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos zones"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue zone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas zonas"
           }
         }
       }
@@ -46659,6 +50187,24 @@
             "state" : "translated",
             "value" : "Zona %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona %@"
+          }
         }
       }
     },
@@ -46691,6 +50237,24 @@
             "state" : "translated",
             "value" : "Las zonas se usan en la pantalla del entrenamiento en vivo, la Actividad en vivo y las barras de tiempo en zona y la carga de entrenamiento del historial de entrenamientos. El historial se vuelve a calcular a partir de las lecturas de frecuencia cardiaca de cada entrenamiento con las zonas que tienes configuradas ahora. Una frecuencia cardiaca máxima que configures también reemplaza 220 menos tu edad en las estimaciones de calorías, esfuerzo y minutos de ejercicio."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les zones sont utilisées pour l’écran d’entraînement en direct, l’Activité en direct, ainsi que les barres de temps par zone et la charge d’entraînement de l’historique des entraînements. L’historique est recalculé à partir des mesures de fréquence cardiaque de chaque entraînement avec les zones que vous avez définies maintenant. Une fréquence cardiaque maximale que vous définissez remplace aussi 220 moins votre âge dans les estimations de calories, d’effort et de minutes d’exercice."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le zone sono usate nella schermata dell’allenamento in tempo reale, nell’Attività in tempo reale e nelle barre del tempo in zona e nel carico di allenamento della cronologia degli allenamenti. La cronologia viene ricalcolata dalle letture della frequenza cardiaca di ogni allenamento con le zone che hai impostato ora. Una frequenza cardiaca massima che imposti sostituisce anche 220 meno la tua età nelle stime di calorie, sforzo e minuti di esercizio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As zonas são usadas na tela do treino ao vivo, na Atividade ao Vivo e nas barras de tempo por zona e na carga de treino do histórico de treinos. O histórico é recalculado a partir das leituras de frequência cardíaca de cada treino com as zonas que você definiu agora. Uma frequência cardíaca máxima que você definir também substitui 220 menos sua idade nas estimativas de calorias, esforço e minutos de exercício."
+          }
         }
       }
     },
@@ -46706,6 +50270,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las zonas comienzan en estos porcentajes de tu máximo: 50, 60, 70, 80 y 90 %."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les zones commencent à ces pourcentages de votre maximum : 50, 60, 70, 80 et 90 %."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le zone iniziano a queste percentuali del tuo massimo: 50, 60, 70, 80 e 90 %."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As zonas começam nestas porcentagens do seu máximo: 50, 60, 70, 80 e 90 %."
           }
         }
       }
