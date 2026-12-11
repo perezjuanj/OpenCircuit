@@ -839,7 +839,9 @@ struct ContentView: View {
                     .buttonStyle(.plain)
                     // Naps in their own section (tester request), not only inside the night's detail
                     // row (#nap-separate-section). Always shown, like PAST NIGHTS: the destination
-                    // handles the empty state, and Add/edit are hidden there when `onNap` is nil.
+                    // handles the empty state, and Add/edit are hidden there when `onNap` is nil —
+                    // so the subtitle only offers editing in the state that actually has it, rather
+                    // than promising a strap wearer something the screen behind it never shows.
                     DetailLink { NapsBrowserView(onNap: !ringActive ? nil : { originalStart, window in
                         await scanner.applyNapEdit(originalStart: originalStart, window: window)
                     }) } label: {
@@ -850,7 +852,8 @@ struct ContentView: View {
                                 Spacer()
                                 KeylineGlyph(.chevronRight, size: 12, relativeTo: .caption).foregroundStyle(.tertiary)
                             }
-                            Text("Browse and edit every nap, in one place")
+                            Text(ringActive ? String(localized: "Browse and edit every nap, in one place")
+                                            : String(localized: "Browse every nap, in one place"))
                                 .font(.subheadline).foregroundStyle(.secondary)
                         }
                     }

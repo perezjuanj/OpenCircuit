@@ -167,10 +167,15 @@ struct NapsBrowserView: View {
 
     /// Returned as a whole key per branch (never a ternary fed into `Text`), so each reads as its
     /// own catalog entry and a translator sees the complete sentence, not two interpolated halves.
+    ///
+    /// The read-only branch is the one a Helio Strap wearer sees (`onNap` is nil only when the strap
+    /// is the chosen device), and the strap detects naps of its own — `saveHelioNap` stores them as
+    /// the same `StoredNap` rows the ring's go into — so it names the DEVICE rather than a ring the
+    /// reader doesn't have. The editable branch is ring-only, so "your ring" is right there.
     private var emptyStateCaption: String {
         onNap != nil
             ? String(localized: "Naps your ring detects during the day will appear here, or add one yourself.")
-            : String(localized: "Naps your ring detects during the day will appear here.")
+            : String(localized: "Naps your device detects during the day will appear here.")
     }
 
     private func addNapTarget() -> NapTarget {

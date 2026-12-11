@@ -9355,6 +9355,22 @@
         }
       }
     },
+    "Browse every nap, in one place" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Nickerchen an einem Ort ansehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explora cada siesta en un solo lugar"
+          }
+        }
+      }
+    },
     "Building your baseline" : {
       "localizations" : {
         "de" : {
@@ -20235,6 +20251,22 @@
         }
       }
     },
+    "Naps your device detects during the day will appear here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen, die dein Gerät tagsüber erkennt, erscheinen hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las siestas que tu dispositivo detecte durante el día aparecerán aquí."
+          }
+        }
+      }
+    },
     "Naps your ring detects during the day will appear here, or add one yourself." : {
       "localizations" : {
         "de" : {
@@ -20247,22 +20279,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las siestas que tu anillo detecte durante el día aparecerán aquí, o añade una tú mismo."
-          }
-        }
-      }
-    },
-    "Naps your ring detects during the day will appear here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nickerchen, die dein Ring tagsüber erkennt, erscheinen hier."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las siestas que tu anillo detecte durante el día aparecerán aquí."
           }
         }
       }
