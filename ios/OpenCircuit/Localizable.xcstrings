@@ -1245,6 +1245,24 @@
             "state" : "translated",
             "value" : "· %lld min · est."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min · estim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min · stima"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min · estim."
+          }
         }
       }
     },
@@ -1260,6 +1278,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· %lld min en total · est."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min au total · estim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min in totale · stima"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· %lld min no total · estim."
           }
         }
       }
@@ -1277,6 +1313,24 @@
             "state" : "translated",
             "value" : "· ingresado por ti"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· saisi par vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· inserito da te"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· inserido por você"
+          }
         }
       }
     },
@@ -1292,6 +1346,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· est."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· estim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· stima"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· estim."
           }
         }
       }
@@ -1496,6 +1568,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ – %2$@ en cama"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@ au lit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@ a letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@ na cama"
           }
         }
       }
@@ -2089,6 +2179,24 @@
             "state" : "translated",
             "value" : "%@ horas %@ minutos de sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ heures %2$@ minutes de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ore e %2$@ minuti di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ horas e %2$@ minutos de sono"
+          }
         }
       }
     },
@@ -2110,6 +2218,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ horas %@ minutos de sueño, puntuación de sueño %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ heures %2$@ minutes de sommeil, score de sommeil %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ore e %2$@ minuti di sonno, punteggio del sonno %3$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ horas e %2$@ minutos de sono, pontuação do sono %3$@"
           }
         }
       }
@@ -2859,6 +2985,24 @@
             "state" : "translated",
             "value" : "%@ vs. referencia"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs valeur de référence"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rispetto al valore di riferimento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs. valor de referência"
+          }
         }
       }
     },
@@ -3026,6 +3170,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ de la puntuación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ du score"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ del punteggio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ da pontuação"
           }
         }
       }
@@ -3405,6 +3567,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ h %2$@ min en cama"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min au lit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min a letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min na cama"
           }
         }
       }
@@ -4290,6 +4470,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de 9"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sur 9"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld su 9"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld de 9"
@@ -5663,6 +5861,24 @@
             "state" : "translated",
             "value" : "Una siesta tiene que ser durante el día."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une sieste doit avoir lieu pendant la journée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pisolino deve essere durante il giorno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma soneca precisa ser durante o dia."
+          }
         }
       }
     },
@@ -5679,6 +5895,24 @@
             "state" : "translated",
             "value" : "Una siesta dura de 15 minutos a 6 horas, es durante el día y no puede superponerse con tu sueño principal ni con otra siesta."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une sieste dure de 15 minutes à 6 heures, a lieu pendant la journée et ne peut pas chevaucher votre sommeil principal ni une autre sieste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pisolino dura da 15 minuti a 6 ore, avviene durante il giorno e non può sovrapporsi al tuo sonno principale o a un altro pisolino."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma soneca dura de 15 minutos a 6 horas, acontece durante o dia e não pode se sobrepor ao seu sono principal nem a outra soneca."
+          }
         }
       }
     },
@@ -5694,6 +5928,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una siesta dura al menos %@ minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une sieste dure au moins %@ minutes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pisolino dura almeno %@ minuti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma soneca dura pelo menos %@ minutos."
           }
         }
       }
@@ -5839,6 +6091,24 @@
             "state" : "translated",
             "value" : "No se pudo escribir un resumen para esta noche."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de rédiger un résumé pour cette nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile scrivere un riepilogo per questa notte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível escrever um resumo desta noite."
+          }
         }
       }
     },
@@ -5854,6 +6124,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un resumen necesita algunas noches más de este dispositivo para comparar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un résumé nécessite encore quelques nuits de cet appareil pour comparer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per un riepilogo servono ancora alcune notti da questo dispositivo con cui confrontare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um resumo precisa de mais algumas noites deste dispositivo para comparar."
           }
         }
       }
@@ -5886,6 +6174,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una noche muy quieta, casi sin despertares detectados: el tiempo dormido puede aparecer más alto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une nuit très immobile, presque sans éveil détecté : le temps de sommeil peut paraître plus élevé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una notte molto immobile, quasi senza risvegli rilevati: il tempo di sonno potrebbe risultare più alto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma noite muito tranquila, quase sem despertares detectados: o tempo de sono pode aparecer mais alto."
           }
         }
       }
@@ -6413,6 +6719,24 @@
             "state" : "translated",
             "value" : "Agregar siesta"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une sieste"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi pisolino"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar soneca"
+          }
         }
       }
     },
@@ -6428,6 +6752,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar OpenCircuit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter OpenCircuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi OpenCircuit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar OpenCircuit"
           }
         }
       }
@@ -6637,6 +6979,24 @@
             "state" : "translated",
             "value" : "agregado"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ajoutée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aggiunto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adicionada"
+          }
         }
       }
     },
@@ -6652,6 +7012,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar una siesta la registra como sueño en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une sieste l’enregistre comme sommeil dans l’app Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungere un pisolino lo registra come sonno nell’app Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar uma soneca a registra como sono no app Saúde."
           }
         }
       }
@@ -6764,6 +7142,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Después de esta configuración única, al desactivar el modo de concentración Dormir se inicia una breve sincronización del historial desde tu dispositivo y se guarda en Salud. Tus otras sincronizaciones automáticas siguen funcionando como antes. iOS no siempre la ejecuta cuando el modo termina según un horario; en ese caso, la siguiente sincronización automática recoge la noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après cette configuration unique, la désactivation de la concentration Sommeil lance une courte synchronisation de l’historique depuis votre appareil et l’enregistre dans l’app Santé. Vos autres synchronisations automatiques continuent de fonctionner comme avant. iOS ne l’exécute pas toujours quand la concentration se termine selon un horaire ; la synchronisation automatique suivante récupère alors la nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo questa configurazione una tantum, disattivare la full immersion Riposo notturno avvia una breve sincronizzazione dello storico dal tuo dispositivo e la salva nell’app Salute. Le altre sincronizzazioni automatiche continuano a funzionare come prima. iOS non sempre la esegue quando la full immersion termina in base a un programma; in quel caso, la successiva sincronizzazione automatica recupera la notte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Após esta configuração única, desativar o foco Sono inicia uma breve sincronização do histórico do seu dispositivo e a salva no app Saúde. Suas outras sincronizações automáticas continuam funcionando como antes. O iOS nem sempre a executa quando o Foco termina por agendamento; nesse caso, a próxima sincronização automática traz a noite."
           }
         }
       }
@@ -7878,6 +8274,24 @@
             "state" : "translated",
             "value" : "de sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de sono"
+          }
         }
       }
     },
@@ -7893,6 +8307,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DORMIDO · ÚLTIMAS %lld NOCHES"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOMMEIL · %lld DERNIÈRES NUITS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SONNO · ULTIME %lld NOTTI"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SONO · ÚLTIMAS %lld NOITES"
           }
         }
       }
@@ -7925,6 +8357,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se asume hasta que 3 noches registren cuándo te dormiste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeur supposée jusqu’à ce que 3 nuits enregistrent l’heure à laquelle vous vous êtes endormi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valore presunto finché 3 notti non registrano quando ti sei addormentato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor presumido até que 3 noites registrem quando você adormeceu."
           }
         }
       }
@@ -8164,6 +8614,24 @@
             "state" : "translated",
             "value" : "Sincronización automática al despertar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisation automatique au réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzazione automatica al risveglio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronização automática ao acordar"
+          }
         }
       }
     },
@@ -8293,6 +8761,24 @@
             "state" : "translated",
             "value" : "Prom."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moy."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méd."
+          }
         }
       }
     },
@@ -8389,6 +8875,24 @@
             "state" : "translated",
             "value" : "FC prom. por fase"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC moy. par phase"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC media per fase"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC méd. por fase"
+          }
         }
       }
     },
@@ -8404,6 +8908,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Despierto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acordado"
           }
         }
       }
@@ -8635,6 +9157,24 @@
             "state" : "translated",
             "value" : "creando valor de referencia"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "valeur de référence en cours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "valore di riferimento in costruzione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "criando valor de referência"
+          }
         }
       }
     },
@@ -8747,6 +9287,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La hora de dormir no puede ser anterior a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’heure du coucher ne peut pas être antérieure à %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ora di andare a letto non può essere prima delle %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A hora de dormir não pode ser antes das %@."
           }
         }
       }
@@ -9022,6 +9580,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oxígeno en la sangre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxygène sanguin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ossigeno nel sangue"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxigênio no sangue"
           }
         }
       }
@@ -10436,6 +11012,24 @@
             "state" : "translated",
             "value" : "Elige OpenCircuit, deja activado “Sincronizar al terminar este modo” y toca Agregar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez OpenCircuit, laissez « Synchroniser à la fin de cette concentration » activé, puis touchez Ajouter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli OpenCircuit, lascia attivo “Sincronizza al termine di questa full immersion”, poi tocca Aggiungi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha OpenCircuit, deixe “Sincronizar ao terminar este Foco” ativado e toque em Adicionar."
+          }
         }
       }
     },
@@ -11214,6 +11808,24 @@
             "state" : "translated",
             "value" : "No se pudo guardar la siesta. Inténtalo de nuevo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer la sieste. Veuillez réessayer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare il pisolino. Riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar a soneca. Tente novamente."
+          }
         }
       }
     },
@@ -11932,6 +12544,24 @@
             "state" : "translated",
             "value" : "deuda %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dette %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "debito %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "déficit %@"
+          }
         }
       }
     },
@@ -11948,6 +12578,24 @@
             "state" : "translated",
             "value" : "La deuda necesita al menos 3 noches registradas; tienes %@. Hasta entonces no suma nada."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dette nécessite au moins 3 nuits enregistrées ; vous en avez %@. D’ici là, elle n’ajoute rien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il debito richiede almeno 3 notti registrate; ne hai %@. Fino ad allora non aggiunge nulla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O déficit precisa de pelo menos 3 noites registradas; você tem %@. Até lá, ele não soma nada."
+          }
         }
       }
     },
@@ -11963,6 +12611,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "deuda: aún no hay suficientes noches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dette : pas encore assez de nuits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "debito: notti ancora insufficienti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "déficit: ainda não há noites suficientes"
           }
         }
       }
@@ -11992,6 +12658,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profundo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profond"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profondo"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profundo"
@@ -12860,6 +13544,24 @@
             "state" : "translated",
             "value" : "La deuda de cada noche es una parte, el 55 %, de lo que queda de tu objetivo más la deuda arrastrada tras restar el sueño que tuviste (incluidas las siestas de ese día). Una deuda de menos de 10 minutos cuenta como nula, y dormir de más nunca genera crédito. La necesidad se mantiene entre 1 hora menos y 2 horas más que tu objetivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dette de chaque nuit correspond à ce qui reste de votre objectif plus la dette reportée, moins le sommeil obtenu (siestes du jour comprises), multiplié par 55 %. Une dette de moins de 10 minutes compte comme nulle, et un surplus de sommeil ne crée jamais de crédit. Le besoin est maintenu entre 1 heure de moins et 2 heures de plus que votre objectif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il debito di ogni notte è ciò che resta del tuo obiettivo più il debito accumulato, meno il sonno che hai fatto (inclusi i pisolini di quel giorno), moltiplicato per 55%. Un debito inferiore a 10 minuti conta come nullo, e il sonno in più non genera mai un credito. Il fabbisogno resta tra 1 ora in meno e 2 ore in più rispetto al tuo obiettivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O déficit de cada noite é o que resta da sua meta mais o déficit acumulado, descontado o sono que você teve (incluindo as sonecas daquele dia), multiplicado por 55%. Um déficit de menos de 10 minutos conta como zero, e dormir a mais nunca gera crédito. A necessidade fica entre 1 hora abaixo e 2 horas acima da sua meta."
+          }
         }
       }
     },
@@ -12980,6 +13682,24 @@
             "state" : "translated",
             "value" : "Editar siesta"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la sieste"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica pisolino"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar soneca"
+          }
         }
       }
     },
@@ -12995,6 +13715,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar siesta, %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la sieste, %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica pisolino, %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar soneca, %@"
           }
         }
       }
@@ -13044,6 +13782,24 @@
             "state" : "translated",
             "value" : "Editar sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar sono"
+          }
         }
       }
     },
@@ -13059,6 +13815,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar horas de sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les heures de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica orari del sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar horários de sono"
           }
         }
       }
@@ -13108,6 +13882,24 @@
             "state" : "translated",
             "value" : "Rango de tiempo editable"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage horaire modifiable"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo di tempo modificabile"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalo de tempo editável"
+          }
         }
       }
     },
@@ -13120,6 +13912,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "editado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifié"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modificato"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "editado"
@@ -13155,6 +13965,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar actualiza esta app; una siesta ya registrada en Salud se deja como está (nunca se elimina)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modification met à jour cette app ; une sieste déjà enregistrée dans l’app Santé reste telle quelle (jamais supprimée)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modifica aggiorna questa app; un pisolino già registrato nell’app Salute resta invariato (non viene mai eliminato)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar atualiza este app; uma soneca já registrada no app Saúde fica como está (nunca é apagada)."
           }
         }
       }
@@ -13304,6 +14132,24 @@
             "state" : "translated",
             "value" : "Activado"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativado"
+          }
         }
       }
     },
@@ -13415,6 +14261,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La hora de fin debe ser posterior al inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’heure de fin doit être postérieure au début."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ora di fine deve essere successiva all’inizio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O horário de término deve ser depois do início."
           }
         }
       }
@@ -13534,6 +14398,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimación a partir del PPG nocturno del anillo, no un diagnóstico médico. Consulta a un médico para una evaluación de apnea del sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation à partir du PPG nocturne de la bague, pas un diagnostic médical. Consultez un médecin pour une évaluation de l’apnée du sommeil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stima basata sul PPG notturno dell’anello, non una diagnosi medica. Rivolgiti a un medico per una valutazione dell’apnea notturna."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativa a partir do PPG noturno do anel, não é um diagnóstico médico. Consulte um médico para uma avaliação de apneia do sono."
           }
         }
       }
@@ -14019,6 +14901,24 @@
             "state" : "translated",
             "value" : "EXPERIMENTAL"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXPÉRIMENTAL"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SPERIMENTALE"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EXPERIMENTAL"
+          }
         }
       }
     },
@@ -14373,6 +15273,24 @@
             "state" : "translated",
             "value" : "Los bloques atenuados son tiempo que ingresaste al editar esta noche, no algo que midió el dispositivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les blocs estompés sont du temps que vous avez saisi en modifiant cette nuit, pas une mesure de l’appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I blocchi sbiaditi sono tempo che hai inserito modificando questa notte, non qualcosa misurato dal dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os blocos esmaecidos são tempo que você inseriu ao editar esta noite, não algo que o dispositivo mediu."
+          }
         }
       }
     },
@@ -14388,6 +15306,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los bloques atenuados son tiempo que ingresaste al editar esta noche, no algo que midió tu dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les blocs estompés sont du temps que vous avez saisi en modifiant cette nuit, pas une mesure de votre appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I blocchi sbiaditi sono tempo che hai inserito modificando questa notte, non qualcosa misurato dal tuo dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os blocos esmaecidos são tempo que você inseriu ao editar esta noite, não algo que seu dispositivo mediu."
           }
         }
       }
@@ -14437,6 +15373,24 @@
             "state" : "translated",
             "value" : "Te dormiste"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endormissement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addormentamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adormeceu"
+          }
         }
       }
     },
@@ -14452,6 +15406,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Te dormiste” no puede ser antes de “En cama”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Endormissement » ne peut pas précéder « Au lit »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Addormentamento” non può essere prima di “A letto”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Adormeceu” não pode ser antes de “Na cama”."
           }
         }
       }
@@ -15061,6 +16033,24 @@
             "state" : "translated",
             "value" : "Del horario de sueño que configuraste en OpenCircuit (Perfil)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après l’horaire de sommeil que vous avez défini dans OpenCircuit (Profil)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dal programma del sonno che hai impostato in OpenCircuit (Profilo)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da agenda de sono que você definiu no OpenCircuit (Perfil)."
+          }
         }
       }
     },
@@ -15125,6 +16115,24 @@
             "state" : "translated",
             "value" : "Hueco"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lacune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lacuna"
+          }
         }
       }
     },
@@ -15141,6 +16149,24 @@
             "state" : "translated",
             "value" : "Fin del hueco"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de la lacune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine vuoto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fim da lacuna"
+          }
         }
       }
     },
@@ -15156,6 +16182,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inicio del hueco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début de la lacune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizio vuoto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início da lacuna"
           }
         }
       }
@@ -15353,6 +16397,24 @@
             "state" : "translated",
             "value" : "Objetivo más deuda menos siestas da %@; limitado a 1 hora menos que tu objetivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif plus dette moins siestes donne %@ ; limité à 1 heure de moins que votre objectif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiettivo più debito meno pisolini dà %@; limitato a 1 ora in meno rispetto al tuo obiettivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta mais déficit menos sonecas dá %@; limitado a 1 hora abaixo da sua meta."
+          }
         }
       }
     },
@@ -15368,6 +16430,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objetivo más deuda menos siestas da %@; limitado a 2 horas más que tu objetivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif plus dette moins siestes donne %@ ; limité à 2 heures de plus que votre objectif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiettivo più debito meno pisolini dà %@; limitato a 2 ore in più rispetto al tuo obiettivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta mais déficit menos sonecas dá %@; limitado a 2 horas acima da sua meta."
           }
         }
       }
@@ -15400,6 +16480,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objetivo, más deuda, menos siestas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif, plus dette, moins siestes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiettivo, più debito, meno pisolini."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta, mais déficit, menos sonecas."
           }
         }
       }
@@ -15592,6 +16690,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rayado: %@, tu propio registro del tiempo en que el anillo no registró nada. Sigue contando en los totales de arriba, marcado para que se lea como tuyo y no como una medición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hachuré : %@ — votre propre relevé d’une période où la bague n’a rien enregistré. Toujours compté dans les totaux ci-dessus, marqué comme le vôtre plutôt que comme une mesure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tratteggiato: %@ — il tuo resoconto di un periodo in cui l’anello non ha registrato nulla. È comunque incluso nei totali sopra, contrassegnato come tuo e non come misurazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hachurado: %@ — seu próprio relato de um período em que o anel não registrou nada. Continua contando nos totais acima, marcado para indicar que é seu e não uma medição."
           }
         }
       }
@@ -16635,6 +17751,24 @@
             "state" : "translated",
             "value" : "Horas dormido"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heures de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ore di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horas de sono"
+          }
         }
       }
     },
@@ -16651,6 +17785,24 @@
             "state" : "translated",
             "value" : "Horas dormido en las últimas %lld noches. Usa los botones de noche anterior y siguiente para elegir una noche."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heures de sommeil sur les %lld dernières nuits. Utilisez les boutons nuit précédente et suivante pour choisir une nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ore di sonno nelle ultime %lld notti. Usa i pulsanti notte precedente e successiva per scegliere una notte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horas de sono nas últimas %lld noites. Use os botões de noite anterior e seguinte para escolher uma noite."
+          }
         }
       }
     },
@@ -16666,6 +17818,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cómo dormiste?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment avez-vous dormi ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come hai dormito?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como você dormiu?"
           }
         }
       }
@@ -16748,6 +17918,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cómo se calcula"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de calcul"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come viene calcolato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como é calculado"
           }
         }
       }
@@ -16845,6 +18033,24 @@
             "state" : "translated",
             "value" : "Cómo se calcula la necesidad de sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul du besoin de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come viene calcolato il fabbisogno di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como a necessidade de sono é calculada"
+          }
         }
       }
     },
@@ -16893,6 +18099,24 @@
             "state" : "translated",
             "value" : "Cómo se compara esta noche con las recientes, en unas pocas frases."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment cette nuit se compare à vos nuits récentes, en quelques phrases."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come si confronta questa notte con le tue notti recenti, in poche frasi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como esta noite se compara às suas noites recentes, em poucas frases."
+          }
         }
       }
     },
@@ -16908,6 +18132,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cómo se calcula esta puntuación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul de ce score"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come viene calcolato questo punteggio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como esta pontuação é calculada"
           }
         }
       }
@@ -17213,6 +18455,24 @@
             "state" : "translated",
             "value" : "En cama"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au lit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na cama"
+          }
         }
       }
     },
@@ -17229,6 +18489,24 @@
             "state" : "translated",
             "value" : "En cama a más tardar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au lit avant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A letto entro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na cama até"
+          }
         }
       }
     },
@@ -17244,6 +18522,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "en cama a más tardar a las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "au lit avant %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a letto entro le %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "na cama até as %@"
           }
         }
       }
@@ -17680,6 +18976,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS no permite que las apps abran directamente la página de Concentración. Configuración se abre en OpenCircuit; vuelve a la pantalla principal de Configuración y sigue los pasos 2 y 3."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS ne permet pas aux apps d’ouvrir directement la page Concentration. Réglages s’ouvre sur OpenCircuit ; revenez à l’écran principal de Réglages, puis suivez les étapes 2 et 3."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS non consente alle app di aprire direttamente la pagina Full immersion. Impostazioni si apre su OpenCircuit; torna alla schermata principale di Impostazioni, poi segui i passaggi 2 e 3."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS não permite que apps abram diretamente a página Foco. O app Ajustes abre na página do OpenCircuit; volte à tela principal de Ajustes e siga os passos 2 e 3."
           }
         }
       }
@@ -18407,6 +19721,24 @@
             "state" : "translated",
             "value" : "La noche de ayer aún no se sincronizó. Abre OpenCircuit cerca de tu dispositivo para traerla; mientras tanto, se muestra tu noche registrada más reciente."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuit dernière n’est pas encore synchronisée. Ouvrez OpenCircuit près de votre appareil pour la récupérer ; en attendant, votre nuit enregistrée la plus récente est affichée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notte scorsa non è ancora stata sincronizzata. Apri OpenCircuit vicino al tuo dispositivo per scaricarla; nel frattempo viene mostrata la tua notte registrata più recente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite passada ainda não foi sincronizada. Abra o OpenCircuit perto do seu dispositivo para trazê-la; até lá, é exibida sua noite registrada mais recente."
+          }
         }
       }
     },
@@ -18846,6 +20178,24 @@
             "state" : "translated",
             "value" : "Ligero"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Léger"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leve"
+          }
         }
       }
     },
@@ -18893,6 +20243,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las líneas marcan las mediciones que faltan del anillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les lignes signalent les échantillons manquants de la bague"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le linee indicano i campioni dell’anello mancanti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As linhas marcam amostras do anel ausentes"
           }
         }
       }
@@ -19576,6 +20944,24 @@
             "state" : "translated",
             "value" : "min de sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min de sono"
+          }
         }
       }
     },
@@ -19732,6 +21118,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editado manualmente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifié manuellement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modificato manualmente"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editado manualmente"
@@ -20366,6 +21770,24 @@
             "state" : "translated",
             "value" : "min"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "min"
+          }
         }
       }
     },
@@ -20378,6 +21800,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mín."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Min"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mín."
@@ -20890,6 +22330,24 @@
             "state" : "translated",
             "value" : "Casi quieto"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plutôt immobile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quasi immobile"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quase imóvel"
+          }
         }
       }
     },
@@ -20988,6 +22446,24 @@
             "state" : "translated",
             "value" : "Movimiento"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mouvement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movimento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movimento"
+          }
         }
       }
     },
@@ -21068,6 +22544,24 @@
             "state" : "translated",
             "value" : "Siestas desde que despertaste por última vez, en las últimas 18 horas, que se restan de la necesidad de esta noche."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestes depuis votre dernier réveil, au cours des 18 dernières heures, déduites du besoin de cette nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pisolini dall’ultimo risveglio, nelle ultime 18 ore, sottratti al fabbisogno di stanotte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonecas desde que você acordou pela última vez, nas últimas 18 horas, descontadas da necessidade desta noite."
+          }
         }
       }
     },
@@ -21083,6 +22577,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siestas de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestes du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pisolini di oggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonecas de hoje"
           }
         }
       }
@@ -21100,6 +22612,24 @@
             "state" : "translated",
             "value" : "Necesidad esta noche"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besoin cette nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fabbisogno stanotte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necessidade hoje à noite"
+          }
         }
       }
     },
@@ -21115,6 +22645,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Necesidad esta noche %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besoin cette nuit %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fabbisogno stanotte %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necessidade hoje à noite %@"
           }
         }
       }
@@ -21442,6 +22990,24 @@
             "state" : "translated",
             "value" : "Noche siguiente"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit suivante"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notte successiva"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite seguinte"
+          }
         }
       }
     },
@@ -21522,6 +23088,24 @@
             "state" : "translated",
             "value" : "Resumen de la noche"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumé de la nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riepilogo della notte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumo da noite"
+          }
         }
       }
     },
@@ -21537,6 +23121,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noche hasta el "
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit terminée le "
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notte terminata il "
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite terminada em "
           }
         }
       }
@@ -22178,6 +23780,24 @@
             "state" : "translated",
             "value" : "Aún no hay noches"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune nuit pour l’instant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessuna notte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma noite ainda"
+          }
         }
       }
     },
@@ -22468,6 +24088,24 @@
             "state" : "translated",
             "value" : "No hay temperatura de la piel para esta noche: solo se registra mientras el anillo sigue conectado, y no hubo suficientes lecturas para comparar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de température cutanée pour cette nuit : elle n’est enregistrée que tant que la bague reste connectée, et il n’y a pas eu assez de mesures pour comparer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna temperatura cutanea per questa notte: viene registrata solo mentre l’anello resta connesso, e non c’erano abbastanza letture per un confronto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem temperatura da pele para esta noite: ela só é registrada enquanto o anel permanece conectado, e não houve leituras suficientes para comparar."
+          }
         }
       }
     },
@@ -22483,6 +24121,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay temperatura de la piel para esta noche: la banda registró muy pocas lecturas útiles mientras la llevabas puesta durante este sueño como para comparar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de température cutanée pour cette nuit : le bracelet a enregistré trop peu de mesures exploitables pendant qu’il était porté durant ce sommeil pour comparer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna temperatura cutanea per questa notte: la fascia ha registrato troppo poche letture utilizzabili mentre era indossata durante questo sonno per un confronto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem temperatura da pele para esta noite: a pulseira registrou poucas leituras utilizáveis enquanto foi usada durante este sono para permitir uma comparação."
           }
         }
       }
@@ -22500,6 +24156,24 @@
             "state" : "translated",
             "value" : "No se registró sueño anoche. Se muestra tu noche registrada más reciente: usa tu dispositivo para dormir y sincroniza por la mañana."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun sommeil enregistré la nuit dernière. Affichage de votre nuit enregistrée la plus récente : portez votre appareil pour dormir et synchronisez le matin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun sonno registrato la notte scorsa. Viene mostrata la tua notte registrata più recente: indossa il dispositivo a letto e sincronizza al mattino."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum sono registrado na noite passada. Exibindo sua noite registrada mais recente: use seu dispositivo para dormir e sincronize de manhã."
+          }
         }
       }
     },
@@ -22515,6 +24189,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay un horario de sueño configurado en OpenCircuit, así que no hay hora de dormir que sugerir. Activa un horario de sueño en Perfil para obtener una."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun horaire de sommeil n’est défini dans OpenCircuit, il n’y a donc pas d’heure du coucher à suggérer. Activez un horaire de sommeil dans Profil pour en obtenir une."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun programma del sonno è impostato in OpenCircuit, quindi non c’è un’ora di andare a letto da suggerire. Attiva un programma del sonno in Profilo per ottenerne una."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma agenda de sono está definida no OpenCircuit, então não há hora de dormir para sugerir. Ative uma agenda de sono em Perfil para obter uma."
           }
         }
       }
@@ -22579,6 +24271,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin fases"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune phase"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna fase"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem fases"
           }
         }
       }
@@ -22808,6 +24518,24 @@
             "state" : "translated",
             "value" : "ninguno"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nessuno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nenhuma"
+          }
         }
       }
     },
@@ -22855,6 +24583,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aún ninguna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune pour l’instant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ancora nessuno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nenhum ainda"
           }
         }
       }
@@ -23099,6 +24845,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aún no hay suficientes noches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pas encore assez de nuits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "notti ancora insufficienti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ainda não há noites suficientes"
           }
         }
       }
@@ -23522,6 +25286,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin configurar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non défini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non impostato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "não definido"
           }
         }
       }
@@ -23974,6 +25756,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ODI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ODI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ODI"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ODI"
@@ -24504,6 +26304,24 @@
             "state" : "translated",
             "value" : "Abrir Configuración de iOS"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Réglages iOS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni di iOS"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes do iOS"
+          }
         }
       }
     },
@@ -24685,6 +26503,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre tu modo de concentración Dormir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez votre concentration Sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri la full immersion Riposo notturno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra seu foco Sono"
           }
         }
       }
@@ -25328,6 +27164,24 @@
             "state" : "translated",
             "value" : "Abre la página de OpenCircuit en la app Configuración de iOS"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la page d’OpenCircuit dans l’app Réglages d’iOS"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre la pagina di OpenCircuit nell’app Impostazioni di iOS"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre a página do OpenCircuit no app Ajustes do iOS"
+          }
         }
       }
     },
@@ -25375,6 +27229,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre la fuente en Safari"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la source dans Safari"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre la fonte in Safari"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre a fonte no Safari"
           }
         }
       }
@@ -25757,6 +27629,24 @@
             "state" : "translated",
             "value" : "Promedio nocturno"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyenne nocturne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media notturna"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Média noturna"
+          }
         }
       }
     },
@@ -25884,6 +27774,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estrés nocturno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress nocturne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress notturno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estresse noturno"
           }
         }
       }
@@ -26263,6 +28171,24 @@
             "state" : "translated",
             "value" : "Noches anteriores"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuits précédentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notti precedenti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noites anteriores"
+          }
         }
       }
     },
@@ -26294,6 +28220,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya pasó la hora de estar en cama para tu hora de despertar. Cuanto antes, mejor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’heure d’être au lit pour votre heure de réveil est passée. Le plus tôt sera le mieux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È passata l’ora di essere a letto per il tuo orario di sveglia. Prima è, meglio è."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já passou da hora de estar na cama para o seu horário de acordar. Quanto antes, melhor."
           }
         }
       }
@@ -26961,6 +28905,24 @@
             "state" : "translated",
             "value" : "Noche anterior"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit précédente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notte precedente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite anterior"
+          }
         }
       }
     },
@@ -27505,6 +29467,24 @@
             "state" : "translated",
             "value" : "Siestas recientes"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestes récentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pisolini recenti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonecas recentes"
+          }
         }
       }
     },
@@ -28004,6 +29984,24 @@
             "state" : "translated",
             "value" : "REM"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REM"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REM"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "REM"
+          }
         }
       }
     },
@@ -28262,6 +30260,24 @@
             "state" : "translated",
             "value" : "Las investigaciones muestran que la restricción de sueño se acumula y tarda varias noches en recuperarse. El objetivo en sí sigue la recomendación publicada de duración del sueño para adultos."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les recherches montrent que la restriction de sommeil s’accumule et demande plusieurs nuits pour être compensée. L’objectif lui-même suit les recommandations publiées sur la durée du sommeil chez l’adulte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ricerche mostrano che la restrizione del sonno si accumula e richiede diverse notti per essere recuperata. L’obiettivo stesso segue le raccomandazioni pubblicate sulla durata del sonno per gli adulti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisas mostram que a restrição de sono se acumula e leva várias noites para ser compensada. A meta em si segue a recomendação publicada de duração do sono para adultos."
+          }
         }
       }
     },
@@ -28495,6 +30511,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inquieto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agitato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agitado"
           }
         }
       }
@@ -28907,6 +30941,24 @@
             "state" : "translated",
             "value" : "No se sabe si hay mediciones del anillo para parte o la totalidad de esta gráfica."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couverture des échantillons de la bague n’est pas disponible pour tout ou partie de cette chronologie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copertura dei campioni dell’anello non è disponibile per una parte o per tutta questa cronologia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cobertura das amostras do anel não está disponível para parte ou todo este gráfico."
+          }
         }
       }
     },
@@ -28922,6 +30974,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El anillo estima las fases del sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les phases de sommeil de la bague sont des estimations."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fasi del sonno dell’anello sono stime."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As fases do sono do anel são estimativas."
           }
         }
       }
@@ -29635,6 +31705,24 @@
             "state" : "translated",
             "value" : "puntuación"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "score"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "punteggio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pontuação"
+          }
         }
       }
     },
@@ -29762,6 +31850,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seleccionado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionné"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selezionato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionado"
           }
         }
       }
@@ -30018,6 +32124,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configurar una vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer une fois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura una volta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar uma vez"
           }
         }
       }
@@ -30587,6 +32711,24 @@
             "state" : "translated",
             "value" : "Muestra cómo se calcula la necesidad de sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre comment le besoin de sommeil est calculé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra come viene calcolato il fabbisogno di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra como a necessidade de sono é calculada"
+          }
         }
       }
     },
@@ -30602,6 +32744,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra cómo se calcula esta puntuación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre comment ce score est calculé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra come viene calcolato questo punteggio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra como esta pontuação é calculada"
           }
         }
       }
@@ -31239,6 +33399,24 @@
             "state" : "translated",
             "value" : "Temperatura de la piel vs. referencia, últimas %lld noches"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température cutanée vs valeur de référence, %lld dernières nuits"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura cutanea rispetto al valore di riferimento, ultime %lld notti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da pele vs. valor de referência, últimas %lld noites"
+          }
         }
       }
     },
@@ -31549,6 +33727,24 @@
             "state" : "translated",
             "value" : "Deuda de sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dette de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debito di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déficit de sono"
+          }
         }
       }
     },
@@ -31646,6 +33842,24 @@
             "state" : "translated",
             "value" : "Sincronización con el modo Dormir"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchro concentration Sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzazione Riposo notturno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronização do foco Sono"
+          }
         }
       }
     },
@@ -31677,6 +33891,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objetivo de sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obiettivo di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta de sono"
           }
         }
       }
@@ -31796,6 +34028,24 @@
             "state" : "translated",
             "value" : "Calidad del sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualité du sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualità del sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualidade do sono"
+          }
         }
       }
     },
@@ -31895,6 +34145,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "puntuación de sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "score de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "punteggio del sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pontuação do sono"
           }
         }
       }
@@ -32110,6 +34378,24 @@
             "state" : "translated",
             "value" : "Fases del sueño de %1$@ a %2$@, %3$@ periodos despierto"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phases de sommeil de %1$@ à %2$@, %3$@ périodes d’éveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasi del sonno dalle %1$@ alle %2$@, %3$@ periodi di veglia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fases do sono das %1$@ às %2$@, %3$@ períodos acordado"
+          }
         }
       }
     },
@@ -32189,6 +34475,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ventana de sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtre de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestra di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janela de sono"
           }
         }
       }
@@ -32312,6 +34616,24 @@
             "state" : "translated",
             "value" : "ninguna"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nessuno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nenhum"
+          }
         }
       }
     },
@@ -32423,6 +34745,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fontes"
           }
         }
       }
@@ -32618,6 +34958,24 @@
             "state" : "translated",
             "value" : "Fase"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase"
+          }
         }
       }
     },
@@ -32630,6 +34988,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FASES"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PHASES"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FASI"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "FASES"
@@ -33147,6 +35523,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quieto toda la noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immobile toute la nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immobile tutta la notte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imóvel a noite toda"
           }
         }
       }
@@ -34030,6 +36424,24 @@
             "state" : "translated",
             "value" : "Resumir"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riassumi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumir"
+          }
         }
       }
     },
@@ -34045,6 +36457,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resumir esta noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résumer cette nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riassumi questa notte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resumir esta noite"
           }
         }
       }
@@ -34206,6 +36636,24 @@
             "state" : "translated",
             "value" : "Sincronizar al terminar el modo Dormir"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser après la concentration Sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza dopo Riposo notturno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar após o foco Sono"
+          }
         }
       }
     },
@@ -34334,6 +36782,24 @@
             "state" : "translated",
             "value" : "Sincronizar al terminar el modo de concentración"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser à la fin de la concentration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza al termine della full immersion"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar ao terminar o Foco"
+          }
         }
       }
     },
@@ -34366,6 +36832,24 @@
             "state" : "translated",
             "value" : "Sincronizar al terminar este modo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchroniser à la fin de cette concentration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza al termine di questa full immersion"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizar ao terminar este Foco"
+          }
         }
       }
     },
@@ -34397,6 +36881,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincroniza tu dispositivo cuando se desactive el modo de concentración Dormir al que pertenece este filtro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronise votre appareil lorsque la concentration Sommeil à laquelle appartient ce filtre se désactive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizza il tuo dispositivo quando si disattiva la full immersion Riposo notturno a cui appartiene questo filtro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincroniza seu dispositivo quando o foco Sono ao qual este filtro pertence for desativado."
           }
         }
       }
@@ -34445,6 +36947,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo se sincronizó desde las %@; el resto de la noche no se transfirió desde el anillo. Asegúrate de que la app oficial de RingConn no esté conectada (solo una app puede descargar los datos del anillo) y abre OpenCircuit por la mañana para sincronizar la noche completa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisé uniquement à partir de %@ : le reste de la nuit n’a pas été transféré depuis la bague. Assurez-vous que l’app officielle RingConn n’est pas connectée (une seule app peut récupérer les données de la bague), puis ouvrez OpenCircuit le matin pour synchroniser toute la nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzato solo dalle %@: il resto della notte non è stato trasferito dall’anello. Assicurati che l’app ufficiale RingConn non sia connessa (solo un’app alla volta può scaricare i dati dall’anello), poi apri OpenCircuit al mattino per sincronizzare tutta la notte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado só a partir das %@: o resto da noite não foi transferido do anel. Verifique se o app oficial RingConn não está conectado (só um app pode baixar os dados do anel) e abra o OpenCircuit de manhã para sincronizar a noite inteira."
           }
         }
       }
@@ -34748,6 +37268,24 @@
             "state" : "translated",
             "value" : "Toca un bloque para ver sus horas"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez un bloc pour voir ses horaires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca un blocco per vederne gli orari"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em um bloco para ver os horários"
+          }
         }
       }
     },
@@ -34779,6 +37317,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "toca una noche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "touchez une nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tocca una notte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toque em uma noite"
           }
         }
       }
@@ -34845,6 +37401,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca Concentración, luego Dormir y después Agregar filtro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez Concentration, puis Sommeil, puis Ajouter un filtre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca Full immersion, poi Riposo notturno, poi Aggiungi filtro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em Foco, depois em Sono e depois em Adicionar Filtro."
           }
         }
       }
@@ -35194,6 +37768,24 @@
             "state" : "translated",
             "value" : "Esa hora aún no ha llegado."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette heure n’est pas encore arrivée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quell’ora non è ancora arrivata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse horário ainda não chegou."
+          }
         }
       }
     },
@@ -35225,6 +37817,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ese periodo es demasiado corto para una noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette plage est trop courte pour une nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo intervallo è troppo breve per una notte."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esse intervalo é curto demais para uma noite."
           }
         }
       }
@@ -35302,6 +37912,24 @@
             "state" : "translated",
             "value" : "Son más de %@ horas: regístralo como una noche, no como una siesta."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela dépasse %@ heures : enregistrez-le comme une nuit, pas comme une sieste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono più di %@ ore: registralo come una notte, non come un pisolino."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São mais de %@ horas: registre como uma noite, não como uma soneca."
+          }
         }
       }
     },
@@ -35355,6 +37983,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El arrastre del 55 %, la ventana de 14 noches, el mínimo de 10 minutos, la ventana de 18 horas para siestas recientes, los límites de la necesidad y los 15 minutos predeterminados para dormirte son estimaciones de OpenCircuit, no cifras publicadas. Esta es una estimación para planificar, no un consejo médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le report de 55 %, la fenêtre de 14 nuits, le plancher de 10 minutes, la fenêtre de 18 heures pour les siestes récentes, les limites du besoin et les 15 minutes par défaut pour l’endormissement sont des estimations d’OpenCircuit, pas des valeurs publiées. Il s’agit d’une estimation pour vous organiser, pas d’un avis médical."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il riporto del 55%, la finestra di 14 notti, la soglia di 10 minuti, la finestra di 18 ore per i pisolini recenti, i limiti del fabbisogno e i 15 minuti predefiniti per addormentarsi sono stime di OpenCircuit, non valori pubblicati. È una stima su cui pianificare, non un consiglio medico."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O repasse de 55%, a janela de 14 noites, o mínimo de 10 minutos, a janela de 18 horas para sonecas recentes, os limites da necessidade e o padrão de 15 minutos para adormecer são estimativas do OpenCircuit, não valores publicados. Esta é uma estimativa para planejamento, não um conselho médico."
           }
         }
       }
@@ -35628,6 +38274,24 @@
             "state" : "translated",
             "value" : "No se pudo guardar la edición. Inténtalo de nuevo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer la modification. Veuillez réessayer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare la modifica. Riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar a edição. Tente novamente."
+          }
         }
       }
     },
@@ -35835,6 +38499,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La mediana de tus noches recientes, entre 0 y 60 minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La médiane de vos nuits récentes, entre 0 et 60 minutes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mediana delle tue notti recenti, tra 0 e 60 minuti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mediana das suas noites recentes, entre 0 e 60 minutos."
           }
         }
       }
@@ -36061,6 +38743,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La noche más reciente del anillo comenzó mientras la Helio Strap era tu dispositivo elegido, así que es la noche de la banda. La lectura del anillo no se guarda ni se envía a Salud, y no se almacena ninguna noche de la banda para ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dernière nuit de la bague a commencé alors que le Helio Strap était votre appareil choisi : c’est donc une nuit du bracelet. La mesure de la bague n’est ni enregistrée ni envoyée à l’app Santé, et aucune nuit du bracelet n’est stockée pour elle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ultima notte dell’anello è iniziata mentre la Helio Strap era il dispositivo scelto, quindi è una notte della fascia. La lettura dell’anello non viene salvata né inviata all’app Salute, e nessuna notte della fascia viene memorizzata al suo posto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite mais recente do anel começou enquanto a Helio Strap era o seu dispositivo escolhido, então é uma noite da pulseira. A leitura do anel não é salva nem enviada ao app Saúde, e nenhuma noite da pulseira é armazenada para ela."
           }
         }
       }
@@ -37185,6 +39885,24 @@
             "state" : "translated",
             "value" : "Esta noche no se pudo guardar. No está en Salud y no sobrevivirá a un reinicio. Envía una exportación de diagnóstico desde Información del dispositivo si sigue pasando."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer cette nuit. Elle n’est pas dans l’app Santé et ne survivra pas à un redémarrage. Envoyez un export de diagnostic depuis Infos sur l’appareil si le problème persiste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare questa notte. Non è nell’app Salute e non sopravvivrà a un riavvio. Invia un’esportazione di diagnostica da Informazioni dispositivo se continua a succedere."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar esta noite. Ela não está no app Saúde e não sobreviverá a uma reinicialização. Envie uma exportação de diagnóstico em Informações do dispositivo se isso continuar acontecendo."
+          }
         }
       }
     },
@@ -37201,6 +39919,24 @@
             "state" : "translated",
             "value" : "Esta noche aún no se ha guardado, así que no está en Salud y no sobrevivirá a un reinicio. Vuelve a sincronizar cerca del anillo: las épocas siguen en él."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette nuit n’est pas encore enregistrée : elle n’est donc pas dans l’app Santé et ne survivra pas à un redémarrage. Synchronisez à nouveau près de la bague : les époques y sont toujours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa notte non è ancora stata salvata, quindi non è nell’app Salute e non sopravvivrà a un riavvio. Sincronizza di nuovo vicino all’anello: le epoche sono ancora lì."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noite ainda não foi salva, então não está no app Saúde e não sobreviverá a uma reinicialização. Sincronize de novo perto do anel: as épocas ainda estão nele."
+          }
         }
       }
     },
@@ -37216,6 +39952,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La línea de tiempo de fases de esta noche no está guardada; solo sus totales, que se muestran abajo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La chronologie des phases de cette nuit n’est pas stockée ; seuls ses totaux le sont, affichés ci-dessous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cronologia delle fasi di questa notte non è memorizzata; solo i totali, mostrati sotto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A linha do tempo das fases desta noite não está armazenada; só os totais estão, mostrados abaixo."
           }
         }
       }
@@ -37249,6 +40003,24 @@
             "state" : "translated",
             "value" : "Se superpone con otra siesta."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela chevauche une autre sieste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si sovrappone a un altro pisolino."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto se sobrepõe a outra soneca."
+          }
         }
       }
     },
@@ -37264,6 +40036,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se superpone con tu sueño principal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela chevauche votre sommeil principal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si sovrappone al tuo sonno principale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto se sobrepõe ao seu sono principal."
           }
         }
       }
@@ -37539,6 +40329,24 @@
             "state" : "translated",
             "value" : "El tiempo antes de “Te dormiste” cuenta como despierto en cama. Cambiar la ventana de sueño actualiza la estimación sin cambiar la grabación original de tu anillo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le temps avant « Endormissement » compte comme éveillé au lit. Modifier la fenêtre de sommeil met à jour l’estimation sans changer l’enregistrement d’origine de votre bague."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tempo prima di “Addormentamento” conta come sveglio a letto. Modificare la finestra di sonno aggiorna la stima senza cambiare la registrazione originale del tuo anello."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tempo antes de “Adormeceu” conta como acordado na cama. Alterar a janela de sono atualiza a estimativa sem alterar a gravação original do seu anel."
+          }
         }
       }
     },
@@ -37554,6 +40362,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiempo en cama"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps au lit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo a letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo na cama"
           }
         }
       }
@@ -37576,6 +40402,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El tiempo en cama no puede superar %1$@ h %2$@ min."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le temps au lit ne peut pas dépasser %1$@ h %2$@ min."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tempo a letto non può superare %1$@ h %2$@ min."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tempo na cama não pode passar de %1$@ h %2$@ min."
           }
         }
       }
@@ -37608,6 +40452,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiempo para dormirte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps d’endormissement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo per addormentarsi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo para adormecer"
           }
         }
       }
@@ -38051,6 +40913,24 @@
             "state" : "translated",
             "value" : "Esta noche"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette nuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stanotte"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje à noite"
+          }
         }
       }
     },
@@ -38072,6 +40952,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta noche %1$@ respecto a la referencia; %2$@ de %3$@ noches fuera del rango normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette nuit %1$@ par rapport à la valeur de référence ; %2$@ nuits sur %3$@ hors de la plage normale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stanotte %1$@ rispetto al valore di riferimento; %2$@ notti su %3$@ fuori dall’intervallo normale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje à noite %1$@ em relação ao valor de referência; %2$@ de %3$@ noites fora da faixa normal"
           }
         }
       }
@@ -39076,6 +41974,24 @@
             "state" : "translated",
             "value" : "Usa el botón de abajo y luego vuelve a la pantalla principal de Configuración."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez le bouton ci-dessous, puis revenez à l’écran principal de Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa il pulsante qui sotto, poi torna alla schermata principale di Impostazioni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use o botão abaixo e depois volte à tela principal de Ajustes."
+          }
         }
       }
     },
@@ -39822,6 +42738,24 @@
             "state" : "translated",
             "value" : "Hora de despertar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure de réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora di sveglia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de acordar"
+          }
         }
       }
     },
@@ -39837,6 +42771,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La hora de despertar no puede ser posterior a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’heure de réveil ne peut pas être postérieure à %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ora di sveglia non può essere dopo le %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A hora de acordar não pode ser depois das %@."
           }
         }
       }
@@ -39854,6 +42806,24 @@
             "state" : "translated",
             "value" : "La hora de despertar debe ser posterior a la hora de dormir."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’heure de réveil doit être postérieure à l’heure du coucher."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ora di sveglia deve essere successiva all’ora di andare a letto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A hora de acordar deve ser depois da hora de dormir."
+          }
         }
       }
     },
@@ -39869,6 +42839,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hora de despertar, menos la necesidad, menos el tiempo para dormirte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure de réveil, moins le besoin, moins le temps d’endormissement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora di sveglia, meno il fabbisogno, meno il tempo per addormentarsi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de acordar, menos a necessidade, menos o tempo para adormecer."
           }
         }
       }
@@ -40062,6 +43050,24 @@
             "state" : "translated",
             "value" : "Usa tu dispositivo durante la noche y sincroniza por la mañana; cada noche aparecerá aquí."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portez votre appareil la nuit et synchronisez le matin ; chaque nuit apparaîtra ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indossa il dispositivo durante la notte e sincronizza al mattino; ogni notte apparirà qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use seu dispositivo durante a noite e sincronize de manhã; cada noite aparecerá aqui."
+          }
         }
       }
     },
@@ -40077,6 +43083,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa tu dispositivo para dormir y conéctalo por la mañana. Tras la sincronización, el sueño de anoche se queda aquí todo el día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portez votre appareil pour dormir et connectez-le le matin. Une fois synchronisé, le sommeil de la nuit dernière reste affiché ici toute la journée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indossa il dispositivo a letto e connettilo al mattino. Una volta sincronizzato, il sonno della notte scorsa resta qui per tutto il giorno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use seu dispositivo para dormir e conecte-o de manhã. Depois da sincronização, o sono da noite passada fica aqui o dia todo."
           }
         }
       }
@@ -40720,6 +43744,24 @@
             "state" : "translated",
             "value" : "Te despertaste"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risveglio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acordou"
+          }
         }
       }
     },
@@ -40735,6 +43777,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Te despertaste” debe ser posterior a “Te dormiste”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Réveil » doit être postérieur à « Endormissement »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Risveglio” deve essere successivo a “Addormentamento”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Acordou” deve ser depois de “Adormeceu”."
           }
         }
       }
@@ -40767,6 +43827,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calculado con tus últimas %@ noches registradas. Una noche sin registro se omite, no se cuenta como sin sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculé sur vos %@ dernières nuits enregistrées. Une nuit sans enregistrement est exclue, et non comptée comme une absence de sommeil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolato sulle tue ultime %@ notti registrate. Una notte senza registrazione viene esclusa, non conteggiata come assenza di sonno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculado com base nas suas últimas %@ noites registradas. Uma noite sem registro é deixada de fora, não contada como ausência de sono."
           }
         }
       }
@@ -41143,6 +44221,24 @@
             "state" : "translated",
             "value" : "Escribe un breve resumen de esta noche en tu iPhone"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rédige un court résumé de cette nuit sur votre iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrive un breve riepilogo di questa notte sul tuo iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreve um breve resumo desta noite no seu iPhone"
+          }
         }
       }
     },
@@ -41158,6 +44254,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribiendo un resumen…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rédaction d’un résumé…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrittura del riepilogo…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrevendo um resumo…"
           }
         }
       }
@@ -41207,6 +44321,24 @@
             "state" : "translated",
             "value" : "Escrito en este iPhone por Apple Intelligence a partir de los números de esta tarjeta. No se envía nada fuera de tu teléfono. No es un consejo médico."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rédigé sur cet iPhone par Apple Intelligence à partir des chiffres de cette carte. Rien ne quitte votre téléphone. Pas un avis médical."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scritto su questo iPhone da Apple Intelligence a partire dai numeri di questa scheda. Nulla lascia il tuo telefono. Non è un consiglio medico."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrito neste iPhone pela Apple Intelligence a partir dos números deste cartão. Nada sai do seu celular. Não é um conselho médico."
+          }
         }
       }
     },
@@ -41222,6 +44354,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ayer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ieri"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ontem"
           }
         }
       }
@@ -41580,6 +44730,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes elegir cualquier hora entre %1$@ y %2$@. Si tu anillo no registró parte de la noche, conservamos tus horas y marcamos el resto como tuyo y no como medido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez choisir n’importe quelle heure entre %1$@ et %2$@. Si votre bague a manqué une partie de la nuit, nous conservons vos heures et marquons le reste comme le vôtre plutôt que mesuré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi impostare qualsiasi orario tra le %1$@ e le %2$@. Se l’anello non ha registrato parte della notte, manteniamo i tuoi orari e segniamo il resto come tuo anziché misurato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode definir qualquer horário entre %1$@ e %2$@. Se o seu anel não registrou parte da noite, mantemos seus horários e marcamos o restante como seu, e não como medido."
           }
         }
       }
@@ -42441,6 +45609,24 @@
             "state" : "translated",
             "value" : "Tu objetivo para el día en que termina el sueño de esta noche, entre semana o fin de semana. Cámbialo en Perfil."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre objectif pour le jour où se termine le sommeil de cette nuit, en semaine ou le week-end. Modifiez-le dans Profil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo obiettivo per il giorno in cui termina il sonno di stanotte, feriale o weekend. Modificalo in Profilo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua meta para o dia em que o sono desta noite termina, dia de semana ou fim de semana. Altere em Perfil."
+          }
         }
       }
     },
@@ -43052,6 +46238,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu sueño aparece aquí después de una sincronización nocturna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre sommeil apparaît ici après une synchronisation nocturne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo sonno appare qui dopo una sincronizzazione notturna"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu sono aparece aqui após uma sincronização noturna"
           }
         }
       }
