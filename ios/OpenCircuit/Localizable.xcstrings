@@ -1830,7 +1830,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", %@ min d’exercice (est.)"
+            "value" : ", %@ min d’exercice (estim.)"
           }
         },
         "it" : {
@@ -2040,7 +2040,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", %@ m est."
+            "value" : ", %@ m estim."
           }
         },
         "it" : {
@@ -2461,13 +2461,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· %lld min · stima"
+            "value" : "· %lld min · stim."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· %lld min · estim."
+            "value" : "· %lld min · est."
           }
         }
       }
@@ -2495,13 +2495,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· %lld min in totale · stima"
+            "value" : "· %lld min in totale · stim."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· %lld min no total · estim."
+            "value" : "· %lld min no total · est."
           }
         }
       }
@@ -2563,13 +2563,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· stima"
+            "value" : "· stim."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "· estim."
+            "value" : "· est."
           }
         }
       }
@@ -4593,7 +4593,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ non mesurée : aucune mesure de fréquence cardiaque à moins de 10 secondes du repère de %2$@ après « Fin »"
+            "value" : "%1$@ non mesurée : aucune mesure de fréquence cardiaque à moins de 10 secondes du repère de %2$@ après « Fin »"
           }
         },
         "it" : {
@@ -10371,13 +10371,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 min : la fréquence cardiaque a augmenté, elle n’est donc pas enregistrée dans Santé comme Récupération cardiaque."
+            "value" : "1 min : la fréquence cardiaque a augmenté, elle n’est donc pas enregistrée dans l’app Santé comme Récupération cardio."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 min: la frequenza cardiaca è salita, quindi non viene salvata in Salute come Recupero cardiaco."
+            "value" : "1 min: la frequenza cardiaca è salita, quindi non viene salvata nell’app Salute come Recupero cardio."
           }
         },
         "pt-BR" : {
@@ -11069,7 +11069,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma frequência cardíaca em repouso diária: a menor frequência cardíaca sustentada do dia (ou a menor leitura quando há poucas leituras), a mesma estimativa usada pelo Estado dos sinais vitais. Um dia com menos de %1$@ leituras, ou com menos de %2$@ horas delas, não tem valor; até hoje ter leituras suficientes, aqui aparece o último dia que tem."
+            "value" : "Uma frequência cardíaca em repouso diária: a menor frequência cardíaca sustentada do dia (ou a menor leitura quando há poucas leituras), a mesma estimativa usada pelo Status dos sinais vitais. Um dia com menos de %1$@ leituras, ou com menos de %2$@ horas delas, não tem valor; até hoje ter leituras suficientes, aqui aparece o último dia que tem."
           }
         }
       }
@@ -12305,7 +12305,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Énergie active (est.)"
+            "value" : "Énergie active (estim.)"
           }
         },
         "it" : {
@@ -12373,7 +12373,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kcal actives est."
+            "value" : "Kcal actives estim."
           }
         },
         "it" : {
@@ -12889,7 +12889,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoutez Régler l’alarme de réveil sur l’appareil. Réglez Heure sur l’heure de l’alarme trouvée, et Répétition sur Une fois."
+            "value" : "Ajoutez Régler l’alarme de réveil sur l’appareil. Réglez Heure sur l’heure de l’alarme trouvée, et Répéter sur Une fois."
           }
         },
         "it" : {
@@ -14703,7 +14703,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma estimativa do OpenCircuit com base na pontuação do sono da noite passada, na sua VFC durante o sono em relação ao seu habitual e nos seus sinais vitais em relação à sua própria faixa, quando o Estado dos sinais vitais tem um resultado para essa mesma noite. A VFC noturna influencia dois desses dados: a VFC durante o sono e o Estado dos sinais vitais. Não é a pontuação do app do seu dispositivo nem um conselho médico."
+            "value" : "Uma estimativa do OpenCircuit com base na pontuação do sono da noite passada, na sua VFC durante o sono em relação ao seu habitual e nos seus sinais vitais em relação à sua própria faixa, quando o Status dos sinais vitais tem um resultado para essa mesma noite. A VFC noturna influencia dois desses dados: a VFC durante o sono e o Estado dos sinais vitais. Não é a pontuação do app do seu dispositivo nem orientação médica."
           }
         }
       }
@@ -15248,7 +15248,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O app Saúde não aceitou este treino, então ele não está no Saúde."
+            "value" : "O app Saúde não aceitou este treino, então ele não está no app Saúde."
           }
         }
       }
@@ -17173,7 +17173,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com base na média de %1$lld dias de %2$lld períodos registrados."
+            "value" : "Com base na média de %1$lld dias de %2$lld menstruações registradas."
           }
         }
       }
@@ -17207,7 +17207,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com base na média de %lld dias de 1 período registrado."
+            "value" : "Com base na média de %lld dias de 1 menstruação registrada."
           }
         }
       }
@@ -18461,7 +18461,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il metabolismo basale (BMR) è l’energia che il tuo corpo usa a riposo. Deriva dalla formula di Mifflin-St Jeor, usando altezza, età e sesso da Profilo e il peso da Profilo oppure, se più recente, l’ultima massa corporea nell’app Salute."
+            "value" : "Il metabolismo basale (MB) è l’energia che il tuo corpo usa a riposo. Deriva dalla formula di Mifflin-St Jeor, usando altezza, età e sesso da Profilo e il peso da Profilo oppure, se più recente, l’ultima massa corporea nell’app Salute."
           }
         },
         "pt-BR" : {
@@ -19149,6 +19149,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exercício de respiração"
+          }
+        }
+      }
+    },
+    "breathing.lengthOfPattern" : {
+      "comment" : "Breathing summary headline: a session length (\"5 min\") and the pattern's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ di %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de %2$@"
           }
         }
       }
@@ -20084,7 +20126,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recuperação cardíaca"
+            "value" : "Recuperação Cardíaca"
           }
         }
       }
@@ -20118,7 +20160,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Recuperação Cardio não é salva: o app Saúde ainda não a permitiu. O OpenCircuit pedirá na próxima vez que for aberto."
+            "value" : "A Recuperação Cardíaca não é salva: o app Saúde ainda não a permitiu. O OpenCircuit pedirá na próxima vez que for aberto."
           }
         }
       }
@@ -20152,7 +20194,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Recuperação Cardio não é salva: ela está desativada para o OpenCircuit no app Saúde."
+            "value" : "A Recuperação Cardíaca não é salva: ela está desativada para o OpenCircuit no app Saúde."
           }
         }
       }
@@ -21314,7 +21356,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comparado com a semana anterior. Não é um conselho médico."
+            "value" : "Comparado com a semana anterior. Não é orientação médica."
           }
         }
       }
@@ -21880,7 +21922,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un contexte, pas une mesure : son poids s’ajoute à celui des huit signaux mesurés au lieu d’en être prélevé, il ne compte jamais dans le nombre minimum de signaux mesurés, et aucun signal ne peut à lui seul fournir, dans le score d’une nuit, plus de 35 %."
+            "value" : "Un contexte, pas une mesure : son poids s’ajoute à celui des huit signaux mesurés au lieu d’en être prélevé, il ne compte jamais dans le nombre minimum de signaux mesurés, et aucun signal ne peut à lui seul fournir, dans le score d’une nuit, plus de 35 %."
           }
         },
         "it" : {
@@ -23061,7 +23103,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "o acompanhamento do ciclo está desativado, ou há poucos períodos registrados para saber"
+            "value" : "o monitoramento do ciclo está desativado, ou há poucas menstruações registradas para saber"
           }
         }
       }
@@ -24116,7 +24158,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar período"
+            "value" : "Apagar menstruação"
           }
         }
       }
@@ -25038,7 +25080,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Distance (est.)"
+            "value" : "Distance (estim.)"
           }
         },
         "it" : {
@@ -25752,7 +25794,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La dette de chaque nuit correspond à ce qui reste de votre objectif plus la dette reportée, moins le sommeil obtenu (siestes du jour comprises), multiplié par 55 %. Une dette de moins de 10 minutes compte comme nulle, et un surplus de sommeil ne crée jamais de crédit. Le besoin est maintenu entre 1 heure de moins et 2 heures de plus que votre objectif."
+            "value" : "La dette de chaque nuit correspond à ce qui reste de votre objectif plus la dette reportée, moins le sommeil obtenu (siestes du jour comprises), multiplié par 55 %. Une dette de moins de 10 minutes compte comme nulle, et un surplus de sommeil ne crée jamais de crédit. Le besoin est maintenu entre 1 heure de moins et 2 heures de plus que votre objectif."
           }
         },
         "it" : {
@@ -26042,7 +26084,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar período"
+            "value" : "Editar menstruação"
           }
         }
       }
@@ -26076,7 +26118,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar período"
+            "value" : "Editar menstruação"
           }
         }
       }
@@ -26404,7 +26446,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FC élevée est."
+            "value" : "FC élevée estim."
           }
         },
         "it" : {
@@ -26620,7 +26662,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativa o registro da menstruação, as previsões do ciclo e a gravação do fluxo menstrual no app Saúde. O recurso fica oculto por padrão — só o ative se quiser. As previsões são apenas estimativas e não são um método contraceptivo nem aconselhamento médico."
+            "value" : "Ativa o registro da menstruação, as previsões do ciclo e a gravação do fluxo menstrual no app Saúde. O recurso fica oculto por padrão — só o ative se quiser. As previsões são apenas estimativas e não são um método contraceptivo nem orientação médica."
           }
         }
       }
@@ -26988,7 +27030,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La FC max est. est égale à 220 moins votre âge, sauf si vous définissez la vôtre dans Zones de fréquence cardiaque. C’est une règle empirique, pas un pic mesuré, et elle fixe l’intensité de fréquence cardiaque derrière l’estimation « Active »."
+            "value" : "La FC max estim. est égale à 220 moins votre âge, sauf si vous définissez la vôtre dans Zones de fréquence cardiaque. C’est une règle empirique, pas un pic mesuré, et elle fixe l’intensité de fréquence cardiaque derrière l’estimation « Active »."
           }
         },
         "it" : {
@@ -27273,7 +27315,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque maximale estimée est de 220 moins votre âge, sauf si vous saisissez la vôtre dans Zones de fréquence cardiaque. Les zones commencent à ces pourcentages de ce maximum, ou de votre réserve de fréquence cardiaque (maximale moins repos, la méthode de Karvonen) si vous la choisissez : 50, 60, 70, 80 et 90 %. Les estimations de VO₂ max utilisent la formule de Tanaka (208 − 0,7 × âge) ou votre fréquence cardiaque la plus élevée enregistrée, selon la valeur la plus haute."
+            "value" : "La fréquence cardiaque maximale estimée est de 220 moins votre âge, sauf si vous saisissez la vôtre dans Zones de fréquence cardiaque. Les zones commencent à ces pourcentages de ce maximum, ou de votre réserve de fréquence cardiaque (maximale moins repos, la méthode de Karvonen) si vous la choisissez : 50, 60, 70, 80 et 90 %. Les estimations de VO₂ max utilisent la formule de Tanaka (208 − 0,7 × âge) ou votre fréquence cardiaque la plus élevée enregistrée, selon la valeur la plus haute."
           }
         },
         "it" : {
@@ -27851,19 +27893,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temps d’exercice (est.)"
+            "value" : "Minutes d’exercice (estim.)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo di esercizio (stim.)"
+            "value" : "Minuti di esercizio (stim.)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo de exercício (est.)"
+            "value" : "Minutos de exercício (est.)"
           }
         }
       }
@@ -29025,7 +29067,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Localiser ma bague indique la proximité de la bague via Bluetooth et peut faire clignoter son LED pour vous aider à la trouver. "
+            "value" : "Localiser ma bague indique la proximité de la bague via Bluetooth et peut faire clignoter sa LED pour vous aider à la trouver. "
           }
         },
         "it" : {
@@ -29717,19 +29759,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ven."
+            "value" : "Ven"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ven"
+            "value" : "Ven"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sex"
+            "value" : "Sex"
           }
         }
       }
@@ -31429,7 +31471,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O acesso ao app Saúde foi recusado antes, e o iOS só mostra esse pedido uma vez. Toque acima para abrir o app Saúde e depois: foto do perfil ▸ Privacidade ▸ Apps ▸ OpenCircuit — ative o que você quiser compartilhar. Tem efeito assim que você voltar."
+            "value" : "O acesso ao app Saúde foi recusado antes, e o iOS só mostra esse pedido uma vez. Toque acima para abrir o app Saúde e depois: foto de perfil ▸ Privacidade ▸ Apps ▸ OpenCircuit — ative o que você quiser compartilhar. Tem efeito assim que você voltar."
           }
         }
       }
@@ -31519,7 +31561,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les alertes de santé sont mises en sourdine pendant cette plage. Les alertes de température cutanée et de fièvre, ainsi que le signal Matin du mal de tête, sont retenus et arrivent à sa fin ; les alertes de fréquence cardiaque et d’oxygène sanguin survenues pendant cette plage ne sont pas envoyées plus tard."
+            "value" : "Les alertes de santé sont mises en sourdine pendant cette plage. Les alertes de température cutanée et de fièvre, ainsi que le Signal du matin du mal de tête, sont retenus et arrivent à sa fin ; les alertes de fréquence cardiaque et d’oxygène sanguin survenues pendant cette plage ne sont pas envoyées plus tard."
           }
         },
         "it" : {
@@ -33871,7 +33913,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VFC (RMSSD est.)"
+            "value" : "VFC (RMSSD estim.)"
           }
         },
         "it" : {
@@ -34687,7 +34729,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’inclinaison doit être comprise entre 0 et 15 %."
+            "value" : "L’inclinaison doit être comprise entre 0 et 15 %."
           }
         },
         "it" : {
@@ -34823,7 +34865,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vélo d’intérieur"
+            "value" : "Vélo en intérieur"
           }
         },
         "it" : {
@@ -34891,13 +34933,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rameur"
+            "value" : "Aviron en intérieur"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vogatore"
+            "value" : "Canottaggio al chiuso"
           }
         },
         "pt-BR" : {
@@ -37420,7 +37462,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apprentissage de votre habitude · %1$@/%2$@ jours"
+            "value" : "Apprentissage de vos valeurs habituelles · %1$@/%2$@ jours"
           }
         },
         "it" : {
@@ -38072,13 +38114,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registra mal di testa"
+            "value" : "Registra un mal di testa"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrar dor de cabeça"
+            "value" : "Registrar uma dor de cabeça"
           }
         }
       }
@@ -38146,7 +38188,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registre pelo menos 2 períodos para ver as previsões do ciclo."
+            "value" : "Registre pelo menos 2 menstruações para ver as previsões do ciclo."
           }
         }
       }
@@ -38350,7 +38392,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrar período"
+            "value" : "Registrar menstruação"
           }
         }
       }
@@ -38532,7 +38574,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Período registrado"
+            "value" : "Menstruação registrada"
           }
         }
       }
@@ -42892,7 +42934,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Próximo período"
+            "value" : "Próxima menstruação"
           }
         }
       }
@@ -43968,7 +44010,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune Helio Strap trouvée"
+            "value" : "Aucun Helio Strap trouvé"
           }
         },
         "it" : {
@@ -44002,7 +44044,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune Helio Strap sur ce compte"
+            "value" : "Aucun Helio Strap sur ce compte"
           }
         },
         "it" : {
@@ -44456,7 +44498,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum histórico de sono noturno válido do app Saúde foi encontrado nos últimos 30 dias, ou o OpenCircuit ainda não tem permissão de leitura no Saúde."
+            "value" : "Nenhum histórico de sono noturno válido do app Saúde foi encontrado nos últimos 30 dias, ou o OpenCircuit ainda não tem permissão de leitura no app Saúde."
           }
         }
       }
@@ -46605,7 +46647,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é conselho médico"
+            "value" : "Não é orientação médica"
           }
         }
       }
@@ -46639,7 +46681,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é conselho médico. A idade corporal é uma estimativa do condicionamento físico, não uma medida da sua saúde."
+            "value" : "Não é orientação médica. A idade corporal é uma estimativa do condicionamento físico, não uma medida da sua saúde."
           }
         }
       }
@@ -48794,7 +48836,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estimativas feitas no aparelho, não são conselho médico. Fontes e métodos"
+            "value" : "Estimativas no dispositivo, não é orientação médica. Fontes e métodos"
           }
         }
       }
@@ -49616,7 +49658,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenCircuit n’a pas synchronisé votre appareil depuis un moment. Ouvrez l’app pour actualiser et vérifiez Réglages ▸ Général ▸ Actualiser en arrière-plan."
+            "value" : "OpenCircuit n’a pas synchronisé votre appareil depuis un moment. Ouvrez l’app pour actualiser et vérifiez Réglages ▸ Général ▸ Actualisation en arrière-plan."
           }
         },
         "it" : {
@@ -50416,13 +50458,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apre come vengono calcolati questi valori"
+            "value" : "Mostra come vengono calcolati questi numeri"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre como esses números são calculados"
+            "value" : "Mostra como estes números são calculados"
           }
         }
       }
@@ -51795,7 +51837,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ovulação estim."
+            "value" : "Ovulação est."
           }
         }
       }
@@ -56342,7 +56384,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au repos %1$lld · Active (est.) %2$lld"
+            "value" : "Au repos %1$lld · Active (estim.) %2$lld"
           }
         },
         "it" : {
@@ -57981,19 +58023,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sam."
+            "value" : "Sam"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sab"
+            "value" : "Sab"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sáb"
+            "value" : "Sáb"
           }
         }
       }
@@ -58747,7 +58789,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diga “E aí, Siri, registrar dor de cabeça no OpenCircuit” ou adicione o botão à Central de Controle. Se você só se lembrar na manhã seguinte, o cartão vai perguntar — isso conta da mesma forma."
+            "value" : "Diga “E aí, Siri, registre uma dor de cabeça no OpenCircuit” ou adicione o botão à Central de Controle. Se você só se lembrar na manhã seguinte, o cartão vai perguntar — isso conta da mesma forma."
           }
         }
       }
@@ -59325,7 +59367,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sveglia impostata sul tuo %1$@ per %2$@. Suona sulla fascia stessa, anche con il telefono lontano."
+            "value" : "Sveglia impostata sul tuo %1$@ alle %2$@. Suona sulla fascia stessa, anche con il telefono lontano."
           }
         },
         "pt-BR" : {
@@ -60141,7 +60183,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mal de tête sévère"
+            "value" : "mal de tête intense"
           }
         },
         "it" : {
@@ -62528,7 +62570,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizzazione con full immersion Riposo notturno"
+            "value" : "Sincronizzazione con Riposo notturno"
           }
         },
         "pt-BR" : {
@@ -62556,19 +62598,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Synchro concentration Sommeil"
+            "value" : "Synchronisation avec la concentration Sommeil"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizzazione Riposo notturno"
+            "value" : "Sincronizzazione con Riposo notturno"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronização do foco Sono"
+            "value" : "Sincronização com o foco Sono"
           }
         }
       }
@@ -63492,7 +63534,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VFC pendant le sommeil (RMSSD est.)"
+            "value" : "VFC pendant le sommeil (RMSSD estim.)"
           }
         },
         "it" : {
@@ -67132,19 +67174,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dim."
+            "value" : "Dim"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dom"
+            "value" : "Dom"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dom"
+            "value" : "Dom"
           }
         }
       }
@@ -67750,7 +67792,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sincronizza al termine di full immersion Riposo notturno"
+            "value" : "Sincronizza al termine della full immersion Riposo notturno"
           }
         },
         "pt-BR" : {
@@ -69662,7 +69704,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O repasse de 55%, a janela de 14 noites, o mínimo de 10 minutos, a janela de 18 horas para sonecas recentes, os limites da necessidade e o padrão de 15 minutos para adormecer são estimativas do OpenCircuit, não valores publicados. Esta é uma estimativa para planejamento, não um conselho médico."
+            "value" : "O repasse de 55%, a janela de 14 noites, o mínimo de 10 minutos, a janela de 18 horas para sonecas recentes, os limites da necessidade e o padrão de 15 minutos para adormecer são estimativas do OpenCircuit, não valores publicados. Esta é uma estimativa para planejamento, não orientação médica."
           }
         }
       }
@@ -70330,7 +70372,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque après « Fin » n’est pas arrivée dans Santé."
+            "value" : "La fréquence cardiaque après « Fin » n’est pas arrivée dans Santé."
           }
         },
         "it" : {
@@ -70364,7 +70406,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque après « Fin » n’est pas dans Santé : Santé n’est pas connectée."
+            "value" : "La fréquence cardiaque après « Fin » n’est pas dans Santé : Santé n’est pas connectée."
           }
         },
         "it" : {
@@ -73901,7 +73943,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet entraînement est enregistré dans Santé quand vous enregistrez ou ignorez la distance du tapis de course, fermez ce résumé, ou 10 minutes après « Fin »."
+            "value" : "Cet entraînement est enregistré dans Santé quand vous enregistrez ou ignorez la distance du tapis de course, fermez ce résumé, ou 10 minutes après « Fin »."
           }
         },
         "it" : {
@@ -77310,7 +77352,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser la Helio Strap"
+            "value" : "Utiliser le Helio Strap"
           }
         },
         "it" : {
@@ -80452,19 +80494,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sans la clé, le bracelet ne partage que la fréquence cardiaque en direct, et seulement si son réglage Heart Rate Broadcast est activé dans l’app Zepp."
+            "value" : "Sans la clé, le bracelet ne partage que la fréquence cardiaque en direct, et seulement si son réglage Diffusion de la fréquence cardiaque est activé dans l’app Zepp."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senza la chiave la fascia condivide solo la frequenza cardiaca in tempo reale, e solo se la sua impostazione Heart Rate Broadcast è attiva nell’app Zepp."
+            "value" : "Senza la chiave la fascia condivide solo la frequenza cardiaca in tempo reale, e solo se la sua impostazione Trasmissione frequenza cardiaca è attiva nell’app Zepp."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem a chave, a pulseira só compartilha a frequência cardíaca ao vivo, e só se o ajuste Heart Rate Broadcast dela estiver ativado no app Zepp."
+            "value" : "Sem a chave, a pulseira só compartilha a frequência cardíaca ao vivo, e só se o ajuste Transmissão de frequência cardíaca dela estiver ativado no app Zepp."
           }
         }
       }
@@ -81525,7 +81567,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escrito neste iPhone pela Apple Intelligence a partir dos números deste cartão. Nada sai do seu celular. Não é um conselho médico."
+            "value" : "Escrito neste iPhone pela Apple Intelligence a partir dos números deste cartão. Nada sai do seu celular. Não é orientação médica."
           }
         }
       }
@@ -81941,7 +81983,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yoga"
+            "value" : "Ioga"
           }
         }
       }
@@ -82145,7 +82187,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puoi impostare qualsiasi orario tra le %1$@ e le %2$@. Se l’anello non ha registrato parte della notte, manteniamo i tuoi orari e segniamo il resto come tuo anziché misurato."
+            "value" : "Puoi impostare qualsiasi orario tra %1$@ e %2$@. Se l’anello non ha registrato parte della notte, manteniamo i tuoi orari e segniamo il resto come tuo anziché misurato."
           }
         },
         "pt-BR" : {
@@ -82707,7 +82749,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo %1$@ ha già una sveglia per %2$@. Non è cambiato nulla."
+            "value" : "Il tuo %1$@ ha già una sveglia alle %2$@. Non è cambiato nulla."
           }
         },
         "pt-BR" : {
@@ -82747,7 +82789,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo %1$@ ha già una sua sveglia per %2$@, quindi OpenCircuit ha rimosso quella che aveva impostato. Suonerà solo la tua."
+            "value" : "Il tuo %1$@ ha già una sua sveglia alle %2$@, quindi OpenCircuit ha rimosso quella che aveva impostato. Suonerà solo la tua."
           }
         },
         "pt-BR" : {
@@ -84493,19 +84535,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre bague a détecté environ %1$@ à partir de %2$@. Ouvrez Entraînements pour le vérifier."
+            "value" : "Votre bague a détecté environ %1$@ (début : %2$@). Ouvrez Entraînements pour le vérifier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo anello ha rilevato circa %1$@ a partire dalle %2$@. Apri Allenamenti per controllarlo."
+            "value" : "Il tuo anello ha rilevato circa %1$@ (inizio: %2$@). Apri Allenamenti per controllarlo."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu anel detectou cerca de %1$@ a partir das %2$@. Abra Treinos para revisar."
+            "value" : "Seu anel detectou cerca de %1$@ (início: %2$@). Abra Treinos para revisar."
           }
         }
       }
@@ -84941,19 +84983,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre bracelet a enregistré environ %1$@ à partir de %2$@. Ouvrez Entraînements pour le vérifier."
+            "value" : "Votre bracelet a enregistré environ %1$@ (début : %2$@). Ouvrez Entraînements pour le vérifier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tua fascia ha registrato circa %1$@ a partire dalle %2$@. Apri Allenamenti per controllarlo."
+            "value" : "La tua fascia ha registrato circa %1$@ (inizio: %2$@). Apri Allenamenti per controllarlo."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sua pulseira registrou cerca de %1$@ a partir das %2$@. Abra Treinos para revisar."
+            "value" : "Sua pulseira registrou cerca de %1$@ (início: %2$@). Abra Treinos para revisar."
           }
         }
       }
@@ -85627,7 +85669,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les zones commencent à ces pourcentages de votre maximum : 50, 60, 70, 80 et 90 %."
+            "value" : "Les zones commencent à ces pourcentages de votre maximum : 50, 60, 70, 80 et 90 %."
           }
         },
         "it" : {

@@ -1270,7 +1270,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%% profond + REM"
+            "value" : "%@ %% profond + REM"
           }
         },
         "it" : {
@@ -1304,7 +1304,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@%% d’efficacité"
+            "value" : "%@ %% d’efficacité"
           }
         },
         "it" : {
@@ -2215,13 +2215,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Distanza (stima)"
+            "value" : "Distanza (stim.)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Distância (estim.)"
+            "value" : "Distância (est.)"
           }
         }
       }
@@ -2317,13 +2317,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minuti di esercizio (stima)"
+            "value" : "Minuti di esercizio (stim.)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minutos de exercício (estim.)"
+            "value" : "Minutos de exercício (est.)"
           }
         }
       }
@@ -2799,7 +2799,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciclismo indoor"
+            "value" : "Ciclismo em ambiente fechado"
           }
         }
       }
@@ -2833,7 +2833,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remo indoor"
+            "value" : "Remo em ambiente fechado"
           }
         }
       }
@@ -2867,7 +2867,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Corrida indoor"
+            "value" : "Corrida em ambiente fechado"
           }
         }
       }
@@ -2901,7 +2901,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caminhada indoor"
+            "value" : "Caminhada em ambiente fechado"
           }
         }
       }
@@ -2935,7 +2935,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ele só é estimado para corridas indoor."
+            "value" : "ele só é estimado para corridas em ambiente fechado."
           }
         }
       }

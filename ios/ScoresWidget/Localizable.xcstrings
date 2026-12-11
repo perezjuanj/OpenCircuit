@@ -359,7 +359,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montre comment ces chiffres sont calculés"
+            "value" : "Ouvre le détail du calcul de ces valeurs"
           }
         },
         "it" : {
