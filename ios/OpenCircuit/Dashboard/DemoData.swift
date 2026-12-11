@@ -215,6 +215,7 @@ enum DemoData {
         }
         try? context.save()
         DemoSleepNeed.applyIfRequested(context, now: now)
+        DemoNaps.applyIfRequested(context, now: now)
     }
 
     /// The synthetic strap's afternoon: per-minute heart rate and all-day stress from the switch to
@@ -315,7 +316,7 @@ import CoreLocation
 import SwiftData
 import SwiftUI
 
-/// DEBUG-only: `-OCDemoScreen metric-hrv | trend-hrv | timeline | day-stress | pastNights | liveHR |
+/// DEBUG-only: `-OCDemoScreen metric-hrv | trend-hrv | timeline | day-stress | pastNights | naps | liveHR |
 /// sources | sources-<topic> | helio-setup | helio-setup-full | zepp-signin | recovery | recovery-stale | strain |
 /// today-scores-states | today-edit | widgets`
 /// presents that screen full-screen on launch, so a screenshot run can reach it without UI
@@ -357,6 +358,8 @@ struct DemoScreenModifier: ViewModifier {
             MetricDayView(metric: .stress, tempUnitRaw: tempUnitRaw)
         } else if id == "pastNights" {
             SleepNightsBrowserView()
+        } else if id == "naps" {
+            DemoNapsScreen()
         } else if id == "workout-detail" {
             DemoWorkoutDetail.view
         } else if id == "export" {
@@ -400,6 +403,79 @@ struct DemoScreenModifier: ViewModifier {
 }
 
 private struct DemoScreenID: Identifiable { let id: String }
+
+/// `-OCDemoScreen naps` (#nap-separate-section): SYNTHETIC naps spread over several days, so the
+/// Naps browser's day groups and its running total can be reviewed by screenshot. The ring demo
+/// seeds no naps of its own, so without this the screen would only ever show its empty state.
+///
+/// Seeded into the demo store the way `DemoSleepNeed`'s single nap is, and ONLY when the store holds
+/// no nap at all, so it can never duplicate or mix with another row. Every window is pre-marked as
+/// already mirrored to Apple Health (`healthWritten`), so a synthetic nap is never offered to the
+/// Health flush — `DemoSleepNeed`'s nap is the one seeded row that can be, and this one needn't be.
+enum DemoNaps {
+    static var isRequested: Bool { UserDefaults.standard.string(forKey: "OCDemoScreen") == "naps" }
+
+    /// `-OCDemoNapsReadOnly YES`: render the state a Helio Strap wearer gets — `onNap` nil, so no
+    /// Add, no chevrons, and no row that looks tappable and silently does nothing.
+    static var isReadOnly: Bool { UserDefaults.standard.bool(forKey: "OCDemoNapsReadOnly") }
+
+    /// Windows on whole 5-minute marks, as clock hours for the days before today (always in the
+    /// past) and backwards from `now` for today, so the newest group is TODAY whatever time the
+    /// screenshot runs: three days with naps, one day skipped, and a 3 h block that is a long nap.
+    static func windows(now: Date, calendar: Calendar = .current) -> [(start: Date, minutes: Int)] {
+        var out: [(start: Date, minutes: Int)] = []
+        let startOfToday = calendar.startOfDay(for: now)
+        // Today: a 45-minute nap ending an hour ago and a 20-minute one before lunch, both clamped
+        // into today, so an early-morning run simply shows fewer rather than negative times.
+        for (endsMinutesAgo, minutes) in [(60, 45), (240, 20)] {
+            let end = now.addingTimeInterval(Double(-endsMinutesAgo) * 60)
+            let start = end.addingTimeInterval(Double(-minutes) * 60)
+            if start >= startOfToday { out.append((roundedTo5(start, calendar: calendar), minutes)) }
+        }
+        // Earlier days at fixed clock times.
+        let earlier: [(daysAgo: Int, hour: Double, minutes: Int)] = [
+            (1, 12.5, 30), (1, 15.0, 55), (1, 18.5, 25),
+            (2, 14.0, 180),
+            (4, 13.0, 40), (4, 16.5, 35),
+        ]
+        for e in earlier {
+            guard let day = calendar.date(byAdding: .day, value: -e.daysAgo, to: startOfToday) else { continue }
+            out.append((day.addingTimeInterval(e.hour * 3600), e.minutes))
+        }
+        return out
+    }
+
+    private static func roundedTo5(_ date: Date, calendar: Calendar) -> Date {
+        let step = 5.0 * 60
+        return Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded(.down) * step)
+    }
+
+    @MainActor
+    static func applyIfRequested(_ context: ModelContext, now: Date) {
+        guard DemoData.isRequested, isRequested else { return }
+        guard (try? context.fetch(FetchDescriptor<StoredNap>()))?.isEmpty == true else { return }
+        for w in windows(now: now) {
+            let end = w.start.addingTimeInterval(Double(w.minutes) * 60)
+            let row = StoredNap(start: w.start, end: end, asleepMin: w.minutes,
+                                isLongNap: end.timeIntervalSince(w.start) >= NapDetection.longNapDuration,
+                                healthWritten: true, updatedAt: now)
+            row.healthWrittenStart = w.start
+            row.healthWrittenEnd = end
+            context.insert(row)
+        }
+        try? context.save()
+    }
+}
+
+/// `-OCDemoScreen naps`: the Naps browser over those synthetic naps, in its editable state by
+/// default and read-only with `-OCDemoNapsReadOnly YES`. The editable state's sheet is wired to a
+/// closure that only REPORTS success — like `DemoEditToday`, it opens and nothing is saved, because
+/// the one real nap-write path (`RingScanner.applyNapEdit`) needs a ring a simulator doesn't have.
+private struct DemoNapsScreen: View {
+    var body: some View {
+        NapsBrowserView(onNap: DemoNaps.isReadOnly ? nil : { _, _ in true })
+    }
+}
 
 /// `-OCDemoScreen today-edit` (decision 94): the Edit Today sheet over a SYNTHETIC layout: the headache
 /// log on but its card hidden, women's health off (so no Cycle row), a ring install (no strap tiles).

@@ -9940,6 +9940,28 @@
         }
       }
     },
+    "%lldh %lldm total · est." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Std. %2$lld Min. gesamt · gesch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lldh %2$lldm total · est."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lldh %2$lldm total · est."
+          }
+        }
+      }
+    },
     "•" : {
       "localizations" : {
         "de" : {
@@ -12736,6 +12758,22 @@
         }
       }
     },
+    "Add nap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir siesta"
+          }
+        }
+      }
+    },
     "Add Nap" : {
       "localizations" : {
         "de" : {
@@ -13922,6 +13960,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todas as %@ épocas desse arquivo já estavam no app."
+          }
+        }
+      }
+    },
+    "ALL NAPS" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALLE NICKERCHEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAS LAS SIESTAS"
           }
         }
       }
@@ -19229,6 +19283,22 @@
         }
       }
     },
+    "Browse and edit every nap, in one place" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Nickerchen an einem Ort ansehen und bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explora y edita cada siesta en un solo lugar"
+          }
+        }
+      }
+    },
     "Browse earlier nights and their sleep stages" : {
       "localizations" : {
         "de" : {
@@ -19259,6 +19329,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veja noites anteriores e suas fases do sono"
+          }
+        }
+      }
+    },
+    "Browse every nap, in one place" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Nickerchen an einem Ort ansehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explora cada siesta en un solo lugar"
           }
         }
       }
@@ -42049,6 +42135,38 @@
         }
       }
     },
+    "Naps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestas"
+          }
+        }
+      }
+    },
+    "NAPS" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NICKERCHEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SIESTAS"
+          }
+        }
+      }
+    },
     "Naps since you last woke, in the past 18 hours, taken off tonight's need." : {
       "localizations" : {
         "de" : {
@@ -42113,6 +42231,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonecas de hoje"
+          }
+        }
+      }
+    },
+    "Naps your device detects during the day will appear here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen, die dein Gerät tagsüber erkennt, erscheinen hier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las siestas que tu dispositivo detecte durante el día aparecerán aquí."
+          }
+        }
+      }
+    },
+    "Naps your ring detects during the day will appear here, or add one yourself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickerchen, die dein Ring tagsüber erkennt, erscheinen hier, oder füge selbst eins hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las siestas que tu anillo detecte durante el día aparecerán aquí, o añade una tú mismo."
           }
         }
       }
@@ -44261,6 +44411,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum diagnóstico de captura por métrica registrado ainda."
+          }
+        }
+      }
+    },
+    "No naps yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Nickerchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay siestas"
           }
         }
       }
@@ -74682,6 +74848,22 @@
         }
       }
     },
+    "TODAY" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HEUTE"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HOY"
+          }
+        }
+      }
+    },
     "today · still counting" : {
       "localizations" : {
         "de" : {
@@ -81602,6 +81784,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ontem"
+          }
+        }
+      }
+    },
+    "YESTERDAY" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GESTERN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AYER"
           }
         }
       }
