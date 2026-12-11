@@ -2791,6 +2791,24 @@
             "state" : "translated",
             "value" : "%@ no disponible. No se actualizó hoy. Abre OpenCircuit para actualizar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ indisponible. Pas mis à jour aujourd’hui. Ouvrez OpenCircuit pour mettre à jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non disponibile. Non aggiornato oggi. Apri OpenCircuit per aggiornare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ indisponível. Não atualizado hoje. Abra o OpenCircuit para atualizar."
+          }
         }
       }
     },
@@ -2806,6 +2824,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ no disponible. Abre OpenCircuit para ver las puntuaciones de hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ indisponible. Ouvrez OpenCircuit pour voir les scores d’aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ non disponibile. Apri OpenCircuit per vedere i punteggi di oggi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ indisponível. Abra o OpenCircuit para ver as pontuações de hoje."
           }
         }
       }
@@ -7807,6 +7843,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle ore %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Às %@"
           }
         }
       }
@@ -24268,6 +24322,24 @@
             "state" : "translated",
             "value" : "Estimación en el dispositivo, no es consejo médico"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimation sur l’appareil, pas un avis médical"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stima sul dispositivo, non è un consiglio medico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativa no dispositivo, não é orientação médica"
+          }
         }
       }
     },
@@ -24284,6 +24356,24 @@
             "state" : "translated",
             "value" : "Estimaciones en el dispositivo · no es consejo médico"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimations sur l’appareil · pas un avis médical"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stime sul dispositivo · non è un consiglio medico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativas no dispositivo · não é orientação médica"
+          }
         }
       }
     },
@@ -24299,6 +24389,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimaciones en el dispositivo, no es consejo médico. Abre Hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimations sur l’appareil, pas un avis médical. Ouvre Aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stime sul dispositivo, non è un consiglio medico. Apre Oggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativas no dispositivo, não é orientação médica. Abre Hoje"
           }
         }
       }
@@ -24476,6 +24584,24 @@
             "state" : "translated",
             "value" : "Abre la app"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri l’app"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o app"
+          }
         }
       }
     },
@@ -24525,6 +24651,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre para actualizar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez pour actualiser"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri per aggiornare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra para atualizar"
           }
         }
       }
@@ -27607,6 +27751,24 @@
             "state" : "translated",
             "value" : "Recuperación"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupération"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperação"
+          }
         }
       }
     },
@@ -27622,6 +27784,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RECUPERACIÓN"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÉCUPÉRATION"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECUPERO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECUPERAÇÃO"
           }
         }
       }
@@ -31303,6 +31483,24 @@
             "state" : "translated",
             "value" : "SUEÑO"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOMMEIL"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SONNO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SONO"
+          }
         }
       }
     },
@@ -33179,6 +33377,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ESFUERZO"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EFFORT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SFORZO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ESFORÇO"
           }
         }
       }
@@ -40288,6 +40504,24 @@
             "state" : "translated",
             "value" : "RECUP."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÉCUP."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECUPERO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RECUP."
+          }
         }
       }
     },
@@ -40312,6 +40546,24 @@
             "state" : "translated",
             "value" : "SUEÑO"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOMMEIL"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SONNO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SONO"
+          }
         }
       }
     },
@@ -40335,6 +40587,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ESFUERZO"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EFFORT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SFORZO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ESFORÇO"
           }
         }
       }
