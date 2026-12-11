@@ -36,7 +36,7 @@ final class WidgetLabelFitTests: XCTestCase {
         XCTAssertGreaterThan(width("BELASTUNG"), limit, "the budget must reject the label that truncated")
         // The shipped widget's catalog and the app's (the in-app widget gallery draws with it).
         for (name, bundle) in [("ScoresWidget", try widget), ("app", Bundle.main)] {
-            for lang in ["de", "es"] {
+            for lang in CatalogSource.languages {
                 let b = try lproj(bundle, lang)
                 for key in keys {
                     let label = b.localizedString(forKey: key, value: "\u{1}missing", table: nil)

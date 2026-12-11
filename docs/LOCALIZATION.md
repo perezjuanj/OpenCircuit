@@ -1,8 +1,9 @@
 # Localization
 
-OpenCircuit ships in **English, Spanish (`es`) and German (`de`)** (#397; decisions 99 and 100). The
-Spanish and German values are machine-generated and await a native speaker's review; every one
-follows `docs/l10n-glossary.md` (terms, `tú`/`du`, Apple's own names). This file is how to add a
+OpenCircuit ships in **English, Spanish (`es`), German (`de`), Brazilian Portuguese (`pt-BR`), Italian
+(`it`) and French (`fr`)** (#397; decisions 99, 100 and 112). The translated values are machine-generated
+and await a native speaker's review; every one follows `docs/l10n-glossary.md` (terms, `tú`/`du`/`você`/
+`tu`/`vous`, Apple's own names). This file is how to add a
 string, how to add a language, and how to refresh the catalogs from the command line.
 
 ## The catalogs
@@ -78,7 +79,8 @@ update the catalogs.
 
 ## Adding a language
 
-A new key needs its `es` and `de` values before merge (`LocalizationCompletenessTests`), with the
+A new key needs its `es`, `de`, `pt-BR`, `it` and `fr` values before merge (`LocalizationCompletenessTests`;
+the list is `CatalogSource.languages`, with each language's CLDR plural categories), with the
 same format specifiers as the English (`LocalizationFormatSpecifierTests`; positional `%1$@` when the
 order changes) and the glossary's terms (`LocalizationGlossaryTests`). Edit the values in Xcode or by
 script, then run `swift scripts/xcstrings_format.swift <catalog>`. In a no-argument string a literal
@@ -104,8 +106,16 @@ XcodeGen has no `knownRegions` option, so `project.yml` runs `scripts/known_regi
   reason. `--list` prints every remaining site, `--self-test` proves a planted literal is caught. Lower
   the baseline (`--update-baseline`) only after moving copy into the catalog.
 - `LocalizationCompletenessTests`, `LocalizationFormatSpecifierTests`, `LocalizationGlossaryTests`,
-  `LocalizationBundleResolutionTests` (es/de compiled into the app, the Kit bundle, both widgets and
-  the Info.plist strings) and `LiteralPercentTranslationTests` (#397 step 2).
+  `LocalizationBundleResolutionTests` (every shipped language compiled into the app, the Kit bundle, both
+  widgets and the Info.plist strings) and `LiteralPercentTranslationTests` (#397 step 2), plus
+  `LocalizationPluralStructureTests`, `GermanDurationTests`/`TranslatedDurationTests` (each language's
+  duration units) and the per-language render tests (`CountSentenceTranslationTests`, Kit
+  `TodaySynthesisTranslationTests` and `HeadacheNotificationTranslationTests`). Under a non-English
+  `-testLanguage`, suites that assert English fail on master too: judge a translated run by its failing-test
+  set against master under the same language (decision 112e).
+- A key whose English is shared by two call sites that a language words differently (a count "3 of 7" and a
+  length "5 min of Box breathing") gets its own key with the same English, through
+  `String(localized: "some.key", defaultValue: "…")` (e.g. `breathing.lengthOfPattern`).
 - `LocalizationCatalogTests` (catalogs parse, source `en`, nothing stale, English for every key, each
   target bundles its catalogs), `LocaleFormattingTests` (on-screen output: en_US unchanged, de_DE and
   es_ES local), `MachineTextPOSIXTests` (machine output POSIX under a German Buddhist locale), and the

@@ -14,6 +14,24 @@
             "state" : "translated",
             "value" : " Ambas llegan a Salud; tu parte está marcada allí como ingresada por ti."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Les deux arrivent dans l’app Santé ; votre partie y est marquée comme saisie par vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Entrambe arrivano nell’app Salute; la tua parte vi è contrassegnata come inserita da te."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " As duas partes vão para o app Saúde; a sua parte aparece lá marcada como inserida por você."
+          }
         }
       }
     },
@@ -26,6 +44,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " bpm"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : " bpm"
@@ -46,6 +82,24 @@
             "state" : "translated",
             "value" : " Todo llega a Salud, marcado allí como ingresado por ti."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Tout arrive dans l’app Santé, où c’est marqué comme saisi par vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Tutto arriva nell’app Salute, contrassegnato lì come inserito da te."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Tudo vai para o app Saúde, marcado lá como inserido por você."
+          }
         }
       }
     },
@@ -61,6 +115,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ". El alcohol, una cena tardía o una habitación calurosa también pueden causarlo (estimación)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ". L’alcool, un repas tardif ou une pièce chaude peuvent aussi en être la cause (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ". Anche alcol, un pasto tardivo o una stanza calda possono causarlo (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ". Álcool, uma refeição tardia ou um quarto quente também podem causar isso (estimativa)."
           }
         }
       }
@@ -85,6 +157,24 @@
             "state" : "translated",
             "value" : "%@ y %@ fueron las señales que más se alejaron de tu rango habitual anoche (estimación). Una medición, no un pronóstico."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ et %2$@ ont le plus dévié de votre plage habituelle la nuit dernière (estimation). Une mesure, pas une prévision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ e %2$@ hanno mostrato lo scostamento maggiore dal tuo intervallo abituale la notte scorsa (stima). Una misurazione, non una previsione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ e %2$@ se afastaram mais da sua faixa habitual ontem à noite (estimativa). Uma medição, não uma previsão."
+          }
         }
       }
     },
@@ -108,6 +198,24 @@
             "state" : "translated",
             "value" : "%@ y %@ fueron las señales que más se alejaron de tu rango habitual en los últimos dos días (estimación). Una medición, no un pronóstico."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ et %2$@ ont le plus dévié de votre plage habituelle ces deux derniers jours (estimation). Une mesure, pas une prévision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ e %2$@ hanno mostrato lo scostamento maggiore dal tuo intervallo abituale negli ultimi due giorni (stima). Una misurazione, non una previsione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ e %2$@ se afastaram mais da sua faixa habitual nos últimos dois dias (estimativa). Uma medição, não uma previsão."
+          }
         }
       }
     },
@@ -124,6 +232,24 @@
             "state" : "translated",
             "value" : "%@ despierto"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d’éveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ di veglia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ acordado"
+          }
         }
       }
     },
@@ -136,6 +262,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bpm"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ bpm"
@@ -156,6 +300,24 @@
             "state" : "translated",
             "value" : "%@ días de antigüedad"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ giorni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dias"
+          }
         }
       }
     },
@@ -172,6 +334,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ fue lo que más se alejó de tu rango habitual anoche (estimación). Una medición, no un pronóstico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a le plus dévié de votre plage habituelle la nuit dernière (estimation). Une mesure, pas une prévision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha mostrato lo scostamento maggiore dal tuo intervallo abituale la notte scorsa (stima). Una misurazione, non una previsione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se afastou mais da sua faixa habitual ontem à noite (estimativa). Uma medição, não uma previsão."
           }
         }
       }
@@ -190,6 +370,24 @@
             "state" : "translated",
             "value" : "%@ fue lo que más se alejó de tu rango habitual en los últimos dos días (estimación). Una medición, no un pronóstico."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a le plus dévié de votre plage habituelle ces deux derniers jours (estimation). Une mesure, pas une prévision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha mostrato lo scostamento maggiore dal tuo intervallo abituale negli ultimi due giorni (stima). Una misurazione, non una previsione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se afastou mais da sua faixa habitual nos últimos dois dias (estimativa). Uma medição, não uma previsão."
+          }
         }
       }
     },
@@ -202,6 +400,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ h"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ h"
@@ -228,6 +444,24 @@
             "state" : "translated",
             "value" : "%1$@ h %2$@ m"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
         }
       }
     },
@@ -246,6 +480,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ h %2$@ min"
@@ -272,6 +524,24 @@
             "state" : "translated",
             "value" : "%1$@ es cuando el anillo volvió a registrar, no cuando te acomodaste: no registró nada durante %2$@ antes de eso. Si ya estabas en la cama, toca Editar para corregirlo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ correspond à la reprise de l’enregistrement par la bague, et non à votre coucher : elle n’a rien enregistré pendant %2$@ avant cela. Si vous étiez déjà au lit, touchez Modifier pour corriger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ è l’ora in cui l’anello ha ripreso a registrare, non quella in cui hai iniziato a riposare: prima non ha registrato nulla per %2$@. Se eri già a letto, tocca Modifica per correggerla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ é quando o anel voltou a registrar, não quando você se acomodou: ele não registrou nada por %2$@ antes disso. Se você já estava na cama, toque em Editar para corrigir."
+          }
         }
       }
     },
@@ -293,6 +563,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ es cuando la banda volvió a registrar, no cuando te acomodaste: no registró nada durante %2$@ antes de eso. Si ya estabas en la cama, toca Editar para corregirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ correspond à la reprise de l’enregistrement par le bracelet, et non à votre coucher : il n’a rien enregistré pendant %2$@ avant cela. Si vous étiez déjà au lit, touchez Modifier pour corriger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ è l’ora in cui la fascia ha ripreso a registrare, non quella in cui hai iniziato a riposare: prima non ha registrato nulla per %2$@. Se eri già a letto, tocca Modifica per correggerla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ é quando a pulseira voltou a registrar, não quando você se acomodou: ela não registrou nada por %2$@ antes disso. Se você já estava na cama, toque em Editar para corrigir."
           }
         }
       }
@@ -317,6 +605,24 @@
             "state" : "translated",
             "value" : "%@ anoche y %@ en los últimos dos días fueron las señales que más se alejaron de tu rango habitual (estimación). Una medición, no un pronóstico."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ la nuit dernière et %2$@ ces deux derniers jours ont le plus dévié de votre plage habituelle (estimation). Une mesure, pas une prévision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ la notte scorsa e %2$@ negli ultimi due giorni hanno mostrato lo scostamento maggiore dal tuo intervallo abituale (stima). Una misurazione, non una previsione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ontem à noite e %2$@ nos últimos dois dias se afastaram mais da sua faixa habitual (estimativa). Uma medição, não uma previsão."
+          }
         }
       }
     },
@@ -333,6 +639,24 @@
             "state" : "translated",
             "value" : "%@ m"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
         }
       }
     },
@@ -345,6 +669,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ min"
@@ -371,6 +713,24 @@
             "state" : "translated",
             "value" : "%1$@ de una meta de %2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sur un objectif de %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ su un obiettivo di %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de uma meta de %2$@"
+          }
         }
       }
     },
@@ -394,6 +754,24 @@
             "state" : "translated",
             "value" : "%@ en los últimos dos días y %@ anoche fueron las señales que más se alejaron de tu rango habitual (estimación). Una medición, no un pronóstico."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ces deux derniers jours et %2$@ la nuit dernière ont le plus dévié de votre plage habituelle (estimation). Une mesure, pas une prévision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ negli ultimi due giorni e %2$@ la notte scorsa hanno mostrato lo scostamento maggiore dal tuo intervallo abituale (stima). Una misurazione, non una previsione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ nos últimos dois dias e %2$@ ontem à noite se afastaram mais da sua faixa habitual (estimativa). Uma medição, não uma previsão."
+          }
         }
       }
     },
@@ -412,6 +790,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@ bpm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@ bpm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@ bpm"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@–%2$@ bpm"
@@ -438,6 +834,24 @@
             "state" : "translated",
             "value" : "%1$@, y %2$@, así que un día más tranquilo podría ayudar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, et %2$@, donc une journée plus calme pourrait aider."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, e %2$@, quindi una giornata più tranquilla potrebbe aiutare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, e %2$@, então um dia mais leve pode ajudar."
+          }
         }
       }
     },
@@ -459,6 +873,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, y %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, et %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, e %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, e %2$@."
           }
         }
       }
@@ -482,6 +914,24 @@
             "state" : "translated",
             "value" : "%1$@, pero %2$@, así que tómate el día con calma."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, mais %2$@, alors allez-y doucement aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ma %2$@, quindi oggi prenditela con calma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, mas %2$@, então pegue leve hoje."
+          }
         }
       }
     },
@@ -504,6 +954,24 @@
             "state" : "translated",
             "value" : "%1$@, pero %2$@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, mais %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ma %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, mas %2$@."
+          }
         }
       }
     },
@@ -519,6 +987,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, pero la VFC y la frecuencia cardiaca en reposo están en tu rango habitual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mais la VFC et la fréquence cardiaque au repos sont dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ma l’HRV e la frequenza cardiaca a riposo sono nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mas a VFC e a frequência cardíaca em repouso estão na sua faixa habitual."
           }
         }
       }
@@ -536,6 +1022,24 @@
             "state" : "translated",
             "value" : "%@, pero la VFC está en tu rango habitual."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mais la VFC est dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ma l’HRV è nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mas a VFC está na sua faixa habitual."
+          }
         }
       }
     },
@@ -552,6 +1056,24 @@
             "state" : "translated",
             "value" : "%@, pero la frecuencia cardiaca en reposo está en tu rango habitual."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mais la fréquence cardiaque au repos est dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ma la frequenza cardiaca a riposo è nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, mas a frequência cardíaca em repouso está na sua faixa habitual."
+          }
         }
       }
     },
@@ -567,6 +1089,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, así que un día más tranquilo podría ayudar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, donc une journée plus calme pourrait aider."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, quindi una giornata più tranquilla potrebbe aiutare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, então um dia mais leve pode ajudar."
           }
         }
       }
@@ -590,6 +1130,24 @@
             "state" : "translated",
             "value" : "%1$@, aunque %2$@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, même si %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, anche se %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, porém %2$@."
+          }
         }
       }
     },
@@ -605,6 +1163,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, con la VFC y la frecuencia cardiaca en reposo en tu rango habitual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, avec la VFC et la fréquence cardiaque au repos dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, con l’HRV e la frequenza cardiaca a riposo nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, com a VFC e a frequência cardíaca em repouso na sua faixa habitual."
           }
         }
       }
@@ -622,6 +1198,24 @@
             "state" : "translated",
             "value" : "%@, con la VFC en tu rango habitual."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, avec la VFC dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, con l’HRV nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, com a VFC na sua faixa habitual."
+          }
         }
       }
     },
@@ -638,6 +1232,24 @@
             "state" : "translated",
             "value" : "%@, con la frecuencia cardiaca en reposo en tu rango habitual."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, avec la fréquence cardiaque au repos dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, con la frequenza cardiaca a riposo nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, com a frequência cardíaca em repouso na sua faixa habitual."
+          }
         }
       }
     },
@@ -650,6 +1262,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% profundo + REM"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %% profond + REM"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% profondo + REM"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@%% profundo + REM"
@@ -670,6 +1300,24 @@
             "state" : "translated",
             "value" : "%@%% de eficiencia"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %% d’efficacité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% di efficienza"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% de eficiência"
+          }
         }
       }
     },
@@ -682,6 +1330,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+ bpm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+ bpm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@+ bpm"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@+ bpm"
@@ -708,6 +1374,24 @@
             "state" : "translated",
             "value" : "%1$@h %2$@m"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ h %2$@ min"
+          }
         }
       }
     },
@@ -723,6 +1407,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@m para dormirte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min d’endormissement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min per addormentarti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ min para adormecer"
           }
         }
       }
@@ -767,6 +1469,78 @@
           }
         },
         "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld horas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hora"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld horas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld heures"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld heure"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld heures"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ore"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ora"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ore"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
           "variations" : {
             "plural" : {
               "many" : {
@@ -854,6 +1628,78 @@
               }
             }
           }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutes"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minuti"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minuto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minuti"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutos"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minuto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld minutos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -866,6 +1712,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "°C"
@@ -886,6 +1750,24 @@
             "state" : "translated",
             "value" : "°F"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°F"
+          }
         }
       }
     },
@@ -898,6 +1780,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ ft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ ft"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ ft"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "≈ %@ ft"
@@ -918,6 +1818,24 @@
             "state" : "translated",
             "value" : "≈ 20+ ft"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 20+ ft"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 20+ ft"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 20+ ft"
+          }
         }
       }
     },
@@ -934,6 +1852,24 @@
             "state" : "translated",
             "value" : "Energía activa"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie active"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia attiva"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia ativa"
+          }
         }
       }
     },
@@ -949,6 +1885,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al máximo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À fond"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al massimo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No limite"
           }
         }
       }
@@ -972,6 +1926,24 @@
             "state" : "translated",
             "value" : "Dormido %1$@–%2$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil %1$@–%2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno %1$@–%2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono %1$@–%2$@"
+          }
         }
       }
     },
@@ -994,6 +1966,24 @@
             "state" : "translated",
             "value" : "Dormido entre %1$@ y %2$@ · no se registró nada durante parte de ese periodo de %3$@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil entre %1$@ et %2$@ · rien n’a été enregistré sur une partie de cette plage de %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno tra le %1$@ e le %2$@ · non è stato registrato nulla in parte di quell’intervallo di %3$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono entre %1$@ e %2$@ · nada foi registrado em parte desse intervalo de %3$@"
+          }
         }
       }
     },
@@ -1011,6 +2001,24 @@
             "state" : "translated",
             "value" : "la hora de dormir"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’heure du coucher"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’ora di andare a letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a hora de dormir"
+          }
         }
       }
     },
@@ -1027,6 +2035,24 @@
             "state" : "translated",
             "value" : "respiración +"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "respiration +"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "respirazione +"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "respiração +"
+          }
         }
       }
     },
@@ -1039,6 +2065,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rpm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp/min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resp/min"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "rpm"
@@ -1059,6 +2103,24 @@
             "state" : "translated",
             "value" : "Cerca"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vicino"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perto"
+          }
         }
       }
     },
@@ -1074,6 +2136,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la fase del ciclo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la phase du cycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la fase del ciclo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a fase do ciclo"
           }
         }
       }
@@ -1091,6 +2171,24 @@
             "state" : "translated",
             "value" : "la frecuencia cardiaca diurna"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la fréquence cardiaque diurne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frequenza cardiaca diurna"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a frequência cardíaca diurna"
+          }
         }
       }
     },
@@ -1106,6 +2204,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia (est.)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance (estim.)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza (stim.)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância (est.)"
           }
         }
       }
@@ -1123,6 +2239,24 @@
             "state" : "translated",
             "value" : "Eficiencia"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficacité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficienza"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eficiência"
+          }
         }
       }
     },
@@ -1138,6 +2272,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ingresa arriba la distancia de la caminadora, para que tus pasos se puedan convertir en una velocidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "saisissez la distance du tapis de course ci-dessus, afin que vos pas puissent être convertis en vitesse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inserisci qui sopra la distanza del tapis roulant, così i tuoi passi possono essere convertiti in una velocità."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "insira acima a distância da esteira, para que seus passos possam ser convertidos em velocidade."
           }
         }
       }
@@ -1155,6 +2307,24 @@
             "state" : "translated",
             "value" : "Tiempo de ejercicio (est.)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes d’exercice (estim.)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuti di esercizio (stim.)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de exercício (est.)"
+          }
         }
       }
     },
@@ -1170,6 +2340,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lejos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lontano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longe"
           }
         }
       }
@@ -1187,6 +2375,24 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca"
+          }
         }
       }
     },
@@ -1202,6 +2408,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia cardiaca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca"
           }
         }
       }
@@ -1219,6 +2443,24 @@
             "state" : "translated",
             "value" : "La frecuencia cardiaca estuvo por debajo de la zona 1 durante la mayor parte de este entrenamiento. Si te esforzaste más que eso, puede que la banda no haya mantenido una buena lectura: el movimiento rápido y repetido del brazo (deportes de raqueta, boxeo) puede hacer que su frecuencia cardiaca en vivo marque bajo. Este entrenamiento se hizo sin el modo de entrenamiento de la banda, que mide mejor durante el esfuerzo intenso. Un ajuste firme ayuda."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence cardiaque est restée sous la zone 1 pendant la majeure partie de cet entraînement. Si vous avez fourni un effort plus important, le bracelet n’a peut-être pas conservé une bonne mesure : des mouvements de bras rapides et répétés (sports de raquette, boxe) peuvent faire paraître basse sa fréquence cardiaque en direct. Cet entraînement s’est déroulé sans le mode entraînement du bracelet, qui mesure mieux pendant un effort intense. Un port bien ajusté aide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frequenza cardiaca è rimasta sotto la zona 1 per la maggior parte di questo allenamento. Se hai faticato di più, la fascia potrebbe non aver mantenuto una buona lettura: movimenti rapidi e ripetuti del braccio (sport con la racchetta, boxe) possono far risultare bassa la sua frequenza cardiaca in tempo reale. Questo allenamento si è svolto senza la modalità allenamento della fascia, che misura meglio durante lo sforzo intenso. Indossarla ben aderente aiuta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A frequência cardíaca ficou abaixo da zona 1 durante a maior parte deste treino. Se você se esforçou mais do que isso, a pulseira pode não ter mantido uma boa leitura: movimentos rápidos e repetidos do braço (esportes de raquete, boxe) podem fazer a frequência cardíaca ao vivo dela aparecer baixa. Este treino foi feito sem o modo de treino da pulseira, que mede melhor durante esforço intenso. Um ajuste firme ajuda."
+          }
         }
       }
     },
@@ -1235,6 +2477,24 @@
             "state" : "translated",
             "value" : "la variabilidad de la frecuencia cardiaca"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la variabilité de la fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la variabilità della frequenza cardiaca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a variabilidade da frequência cardíaca"
+          }
         }
       }
     },
@@ -1247,6 +2507,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alto"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alto"
@@ -1267,6 +2545,24 @@
             "state" : "translated",
             "value" : "Senderismo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Randonnée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escursionismo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trilha"
+          }
         }
       }
     },
@@ -1279,6 +2575,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "VFC"
@@ -1299,6 +2613,24 @@
             "state" : "translated",
             "value" : "VFC −"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC −"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV −"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC −"
+          }
         }
       }
     },
@@ -1314,6 +2646,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La VFC y la frecuencia cardiaca en reposo están en tu rango habitual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VFC et la fréquence cardiaque au repos sont dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’HRV e la frequenza cardiaca a riposo sono nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VFC e a frequência cardíaca em repouso estão na sua faixa habitual."
           }
         }
       }
@@ -1331,6 +2681,24 @@
             "state" : "translated",
             "value" : "la VFC está por encima de lo habitual"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la VFC est supérieure à d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’HRV è superiore al solito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a VFC está acima do habitual"
+          }
         }
       }
     },
@@ -1346,6 +2714,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la VFC está por debajo de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la VFC est inférieure à d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’HRV è inferiore al solito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a VFC está abaixo do habitual"
           }
         }
       }
@@ -1363,6 +2749,24 @@
             "state" : "translated",
             "value" : "La VFC está en tu rango habitual."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VFC est dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’HRV è nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VFC está na sua faixa habitual."
+          }
         }
       }
     },
@@ -1378,6 +2782,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ciclismo en interiores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vélo en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo em ambiente fechado"
           }
         }
       }
@@ -1395,6 +2817,24 @@
             "state" : "translated",
             "value" : "Remo en interiores"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviron en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canottaggio al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remo em ambiente fechado"
+          }
         }
       }
     },
@@ -1410,6 +2850,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carrera en interiores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrida em ambiente fechado"
           }
         }
       }
@@ -1427,6 +2885,24 @@
             "state" : "translated",
             "value" : "Caminata en interiores"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche en intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata al chiuso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada em ambiente fechado"
+          }
         }
       }
     },
@@ -1442,6 +2918,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "solo se estima para carreras en interiores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "elle n’est estimée que pour les courses en intérieur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "viene stimato solo per le corse al chiuso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ele só é estimado para corridas em ambiente fechado."
           }
         }
       }
@@ -1459,6 +2953,24 @@
             "state" : "translated",
             "value" : "solo se estima para carreras al aire libre."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "elle n’est estimée que pour les courses en extérieur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "viene stimato solo per le corse all’aperto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ele só é estimado para corridas ao ar livre."
+          }
         }
       }
     },
@@ -1471,6 +2983,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "km"
@@ -1491,6 +3021,24 @@
             "state" : "translated",
             "value" : "anoche"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ontem à noite"
+          }
         }
       }
     },
@@ -1506,6 +3054,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anoche no tiene puntuación de sueño, así que hoy no hay recuperación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuit dernière n’a pas de score de sommeil, il n’y a donc pas de récupération aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notte scorsa non ha un punteggio del sonno, quindi oggi non c’è recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite passada não tem pontuação do sono, então não há recuperação hoje"
           }
         }
       }
@@ -1523,6 +3089,24 @@
             "state" : "translated",
             "value" : "Anoche fue inusual para ti"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuit dernière a été inhabituelle pour vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notte scorsa è stata insolita per te"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite passada foi incomum para você"
+          }
         }
       }
     },
@@ -1538,6 +3122,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El sueño de anoche todavía no se sincronizó, así que no hay puntuación de recuperación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sommeil de la nuit dernière n’est pas encore synchronisé, il n’y a donc pas de score de récupération"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il sonno della notte scorsa non è ancora stato sincronizzato, quindi non c’è un punteggio di recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sono de ontem à noite ainda não foi sincronizado, então não há pontuação de recuperação"
           }
         }
       }
@@ -1555,6 +3157,24 @@
             "state" : "translated",
             "value" : "el sueño de anoche fue corto"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le sommeil de la nuit dernière a été court"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il sonno della notte scorsa è stato breve"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o sono de ontem à noite foi curto"
+          }
         }
       }
     },
@@ -1570,6 +3190,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Léger"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leve"
           }
         }
       }
@@ -1587,6 +3225,24 @@
             "state" : "translated",
             "value" : "Medio"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyen"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Médio"
+          }
         }
       }
     },
@@ -1599,6 +3255,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mi"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "mi"
@@ -1619,6 +3293,24 @@
             "state" : "translated",
             "value" : "Moderado"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modéré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderado"
+          }
         }
       }
     },
@@ -1634,6 +3326,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "más de dos semanas de antigüedad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus de deux semaines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "più di due settimane"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mais de duas semanas"
           }
         }
       }
@@ -1651,6 +3361,24 @@
             "state" : "translated",
             "value" : "Cercano"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les parages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nei paraggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nas proximidades"
+          }
         }
       }
     },
@@ -1666,6 +3394,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todavía no hay frecuencia cardiaca en reposo, así que estas zonas usan la frecuencia cardiaca máxima (en %)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de fréquence cardiaque au repos : ces zones utilisent donc la fréquence cardiaque maximale (en %)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è ancora una frequenza cardiaca a riposo, quindi queste zone usano la frequenza cardiaca massima (in %)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há frequência cardíaca em repouso, então estas zonas usam a frequência cardíaca máxima (em %)."
           }
         }
       }
@@ -1683,6 +3429,24 @@
             "state" : "translated",
             "value" : "no se contaron pasos durante esta carrera."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun pas n’a été compté pendant cette course."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non è stato contato alcun passo durante questa corsa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nenhum passo foi contado durante esta corrida."
+          }
         }
       }
     },
@@ -1695,6 +3459,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normale"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Normal"
@@ -1721,6 +3503,24 @@
             "state" : "translated",
             "value" : "No se registró nada entre %1$@ y %2$@ (%3$@ sin datos), así que %4$@ puede ser donde terminan los datos, no cuando despertaste. Si dormiste más, toca Editar para corregirlo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été enregistré entre %1$@ et %2$@ (%3$@ sans données) : %4$@ correspond donc peut-être à la fin des données, et non à votre réveil. Si vous avez dormi plus longtemps, touchez Modifier pour corriger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato registrato nulla tra le %1$@ e le %2$@ (%3$@ senza dati), quindi le %4$@ potrebbero essere il punto in cui finiscono i dati, non l’ora del tuo risveglio. Se hai dormito più a lungo, tocca Modifica per correggerla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada foi registrado entre %1$@ e %2$@ (%3$@ sem dados), então %4$@ pode ser onde os dados terminam, não quando você acordou. Se você dormiu mais, toque em Editar para corrigir."
+          }
         }
       }
     },
@@ -1736,6 +3536,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una vibración sostenida: la señal de inicio de entrenamiento de RingConn."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une vibration prolongée : le signal de début d’entraînement de RingConn."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vibrazione prolungata: il segnale di inizio allenamento di RingConn."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma vibração contínua: o sinal de início de treino da RingConn."
           }
         }
       }
@@ -1753,6 +3571,24 @@
             "state" : "translated",
             "value" : "Otro"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altro"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro"
+          }
         }
       }
     },
@@ -1768,6 +3604,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ciclismo al aire libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vélo en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclismo ao ar livre"
           }
         }
       }
@@ -1785,6 +3639,24 @@
             "state" : "translated",
             "value" : "Carrera al aire libre"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Course en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corsa all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrida ao ar livre"
+          }
         }
       }
     },
@@ -1800,6 +3672,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caminata al aire libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marche en extérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminata all’aperto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhada ao ar livre"
           }
         }
       }
@@ -1817,6 +3707,24 @@
             "state" : "translated",
             "value" : "más de un día de antigüedad"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus d’un jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "più di un giorno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mais de um dia"
+          }
         }
       }
     },
@@ -1833,6 +3741,24 @@
             "state" : "translated",
             "value" : "en los últimos dos días"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ces deux derniers jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "negli ultimi due giorni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nos últimos dois dias"
+          }
         }
       }
     },
@@ -1845,6 +3771,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "PAI"
@@ -1865,6 +3809,24 @@
             "state" : "translated",
             "value" : "Pickleball"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickleball"
+          }
         }
       }
     },
@@ -1880,6 +3842,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Posibles signos de enfermedad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signes possibles de maladie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possibili segni di malattia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possíveis sinais de doença"
           }
         }
       }
@@ -1897,6 +3877,24 @@
             "state" : "translated",
             "value" : "La recuperación es excelente (%@)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est excellente (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è eccellente (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está excelente (%@)"
+          }
         }
       }
     },
@@ -1912,6 +3910,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recuperación es excelente (%@), basada solo en el sueño de anoche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est excellente (%@), d’après le seul sommeil de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è eccellente (%@), in base solo al sonno della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está excelente (%@), com base apenas no sono de ontem à noite"
           }
         }
       }
@@ -1929,6 +3945,24 @@
             "state" : "translated",
             "value" : "La recuperación es excelente (%@), basada solo en el sueño y los signos vitales de anoche"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est excellente (%@), d’après le seul sommeil et les seuls signes vitaux de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è eccellente (%@), in base solo al sonno e ai parametri vitali della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está excelente (%@), com base apenas no sono e nos sinais vitais de ontem à noite"
+          }
         }
       }
     },
@@ -1944,6 +3978,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recuperación es buena (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est bonne (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è buono (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está boa (%@)"
           }
         }
       }
@@ -1961,6 +4013,24 @@
             "state" : "translated",
             "value" : "La recuperación es buena (%@), basada solo en el sueño de anoche"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est bonne (%@), d’après le seul sommeil de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è buono (%@), in base solo al sonno della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está boa (%@), com base apenas no sono de ontem à noite"
+          }
         }
       }
     },
@@ -1976,6 +4046,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recuperación es buena (%@), basada solo en el sueño y los signos vitales de anoche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est bonne (%@), d’après le seul sommeil et les seuls signes vitaux de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è buono (%@), in base solo al sonno e ai parametri vitali della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está boa (%@), com base apenas no sono e nos sinais vitais de ontem à noite"
           }
         }
       }
@@ -1993,6 +4081,24 @@
             "state" : "translated",
             "value" : "La recuperación necesita mejorar (%@)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est à améliorer (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero va migliorato (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação precisa melhorar (%@)"
+          }
         }
       }
     },
@@ -2008,6 +4114,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La recuperación necesita mejorar (%@), basada solo en el sueño de anoche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est à améliorer (%@), d’après le seul sommeil de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero va migliorato (%@), in base solo al sonno della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação precisa melhorar (%@), com base apenas no sono de ontem à noite"
           }
         }
       }
@@ -2025,6 +4149,24 @@
             "state" : "translated",
             "value" : "La recuperación necesita mejorar (%@), basada solo en el sueño y los signos vitales de anoche"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est à améliorer (%@), d’après le seul sommeil et les seuls signes vitaux de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero va migliorato (%@), in base solo al sonno e ai parametri vitali della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação precisa melhorar (%@), com base apenas no sono e nos sinais vitais de ontem à noite"
+          }
         }
       }
     },
@@ -2040,6 +4182,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Relajado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détendu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilassato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relaxado"
           }
         }
       }
@@ -2057,6 +4217,24 @@
             "state" : "translated",
             "value" : "Frecuencia respiratoria"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence respiratoire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza respiratoria"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência respiratória"
+          }
         }
       }
     },
@@ -2072,6 +4250,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la frecuencia cardiaca en reposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la fréquence cardiaque au repos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frequenza cardiaca a riposo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a frequência cardíaca em repouso"
           }
         }
       }
@@ -2089,6 +4285,24 @@
             "state" : "translated",
             "value" : "la frecuencia cardiaca en reposo está por encima de lo habitual"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la fréquence cardiaque au repos est supérieure à d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frequenza cardiaca a riposo è superiore al solito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a frequência cardíaca em repouso está acima do habitual"
+          }
         }
       }
     },
@@ -2104,6 +4318,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la frecuencia cardiaca en reposo está por debajo de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la fréquence cardiaque au repos est inférieure à d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la frequenza cardiaca a riposo è inferiore al solito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a frequência cardíaca em repouso está abaixo do habitual"
           }
         }
       }
@@ -2121,6 +4353,24 @@
             "state" : "translated",
             "value" : "La frecuencia cardiaca en reposo está en tu rango habitual."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence cardiaque au repos est dans votre plage habituelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frequenza cardiaca a riposo è nel tuo intervallo abituale."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A frequência cardíaca em repouso está na sua faixa habitual."
+          }
         }
       }
     },
@@ -2136,6 +4386,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FC en reposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC a riposo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC em repouso"
           }
         }
       }
@@ -2153,6 +4421,24 @@
             "state" : "translated",
             "value" : "Aquí mismo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juste ici"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proprio qui"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bem aqui"
+          }
         }
       }
     },
@@ -2165,6 +4451,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca…"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando…"
@@ -2185,6 +4489,24 @@
             "state" : "translated",
             "value" : "configura tu edad en Perfil para poder estimar una frecuencia cardiaca máxima."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "indiquez votre âge dans Profil pour qu’une fréquence cardiaque maximale puisse être estimée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "imposta la tua età in Profilo per poter stimare una frequenza cardiaca massima."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "defina sua idade em Perfil para que uma frequência cardíaca máxima possa ser estimada."
+          }
         }
       }
     },
@@ -2202,6 +4524,24 @@
             "state" : "translated",
             "value" : "Varias de tus señales nocturnas fueron las que más se alejaron de tu rango habitual anoche (estimación). Una medición, no un pronóstico."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs de vos signaux nocturnes ont le plus dévié de votre plage habituelle la nuit dernière (estimation). Une mesure, pas une prévision."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diversi dei tuoi segnali notturni hanno mostrato lo scostamento maggiore dal tuo intervallo abituale la notte scorsa (stima). Una misurazione, non una previsione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vários dos seus sinais noturnos se afastaram mais da sua faixa habitual ontem à noite (estimativa). Uma medição, não uma previsão."
+          }
         }
       }
     },
@@ -2217,6 +4557,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "varios signos vitales nocturnos cambiaron"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plusieurs signes vitaux nocturnes ont changé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "diversi parametri vitali notturni sono cambiati"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vários sinais vitais noturnos mudaram"
           }
         }
       }
@@ -2234,6 +4592,24 @@
             "state" : "translated",
             "value" : "Corta, corta, larga: el patrón que usa RingConn para los recordatorios."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courte, courte, longue : le motif utilisé par RingConn pour les rappels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breve, breve, lunga: lo schema che RingConn usa per i promemoria."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curta, curta, longa: o padrão que a RingConn usa para lembretes."
+          }
         }
       }
     },
@@ -2249,6 +4625,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una vibración larga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une longue vibration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vibrazione lunga"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma vibração longa"
           }
         }
       }
@@ -2266,6 +4660,24 @@
             "state" : "translated",
             "value" : "Temp. piel"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temp. cutanée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temp. cutanea"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temp. da pele"
+          }
         }
       }
     },
@@ -2281,6 +4693,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "temp. piel +"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "temp. cutanée +"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "temp. cutanea +"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "temp. da pele +"
           }
         }
       }
@@ -2298,6 +4728,24 @@
             "state" : "translated",
             "value" : "la temperatura de la piel"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la température cutanée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la temperatura cutanea"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a temperatura da pele"
+          }
         }
       }
     },
@@ -2313,6 +4761,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la temperatura de la piel y la frecuencia cardiaca en reposo están ambas por encima de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la température cutanée et la fréquence cardiaque au repos sont toutes deux supérieures à d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la temperatura cutanea e la frequenza cardiaca a riposo sono entrambe superiori al solito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a temperatura da pele e a frequência cardíaca em repouso estão ambas acima do habitual"
           }
         }
       }
@@ -2330,6 +4796,24 @@
             "state" : "translated",
             "value" : "La temperatura de la piel y la frecuencia cardiaca en reposo están ambas por encima de lo habitual, así que tómate el día con calma."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La température cutanée et la fréquence cardiaque au repos sont toutes deux supérieures à d’habitude, alors allez-y doucement aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La temperatura cutanea e la frequenza cardiaca a riposo sono entrambe superiori al solito, quindi oggi prenditela con calma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A temperatura da pele e a frequência cardíaca em repouso estão ambas acima do habitual, então pegue leve hoje."
+          }
         }
       }
     },
@@ -2345,6 +4829,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la temperatura de la piel está por encima de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la température cutanée est supérieure à d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la temperatura cutanea è superiore al solito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a temperatura da pele está acima do habitual"
           }
         }
       }
@@ -2362,6 +4864,24 @@
             "state" : "translated",
             "value" : "Sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono"
+          }
         }
       }
     },
@@ -2377,6 +4897,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la duración del sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la durée du sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la durata del sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a duração do sono"
           }
         }
       }
@@ -2394,6 +4932,24 @@
             "state" : "translated",
             "value" : "la eficiencia del sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’efficacité du sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’efficienza del sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a eficiência do sono"
+          }
         }
       }
     },
@@ -2409,6 +4965,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fases del sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phases de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasi del sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estágios do sono"
           }
         }
       }
@@ -2426,6 +5000,24 @@
             "state" : "translated",
             "value" : "FC al dormir +"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC de sommeil +"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC nel sonno +"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC no sono +"
+          }
         }
       }
     },
@@ -2438,6 +5030,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "SpO₂"
@@ -2458,6 +5068,24 @@
             "state" : "translated",
             "value" : "Pasos"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos"
+          }
         }
       }
     },
@@ -2473,6 +5101,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forza"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Força"
           }
         }
       }
@@ -2490,6 +5136,24 @@
             "state" : "translated",
             "value" : "Estrés"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estresse"
+          }
         }
       }
     },
@@ -2502,6 +5166,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temperatura"
@@ -2522,6 +5204,24 @@
             "state" : "translated",
             "value" : "Tenis"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tennis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tennis"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tênis"
+          }
         }
       }
     },
@@ -2537,6 +5237,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las zonas personalizadas no son válidas, así que estas zonas usan la frecuencia cardiaca máxima (en %)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les zones personnalisées ne sont pas valides : ces zones utilisent donc la fréquence cardiaque maximale (en %)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le zone personalizzate non sono valide, quindi queste zone usano la frequenza cardiaca massima (in %)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As zonas personalizadas não são válidas, então estas zonas usam a frequência cardíaca máxima (em %)."
           }
         }
       }
@@ -2554,6 +5272,24 @@
             "state" : "translated",
             "value" : "el resultado quedó fuera de un rango plausible, así que se descartó."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le résultat sortait d’une plage plausible, il a donc été écarté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il risultato è uscito da un intervallo plausibile, quindi è stato scartato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o resultado ficou fora de uma faixa plausível, então foi descartado."
+          }
         }
       }
     },
@@ -2569,6 +5305,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la carrera no tuvo un tramo estable de 5 minutos (ritmo, frecuencia cardiaca y GPS constantes, en llano o en subida)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la course n’a eu aucun segment régulier de 5 minutes (allure, fréquence cardiaque et GPS stables, sur le plat ou en montée)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la corsa non ha avuto un tratto stabile di 5 minuti (ritmo, frequenza cardiaca e GPS costanti, in piano o in salita)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a corrida não teve um trecho estável de 5 minutos (ritmo, frequência cardíaca e GPS constantes, no plano ou em subida)."
           }
         }
       }
@@ -2586,6 +5340,24 @@
             "state" : "translated",
             "value" : "la carrera duró menos de 10 minutos."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la course a duré moins de 10 minutes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la corsa è durata meno di 10 minuti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a corrida durou menos de 10 minutos."
+          }
         }
       }
     },
@@ -2601,6 +5373,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "el tramo estable fue demasiado suave (menos de la mitad de tu reserva de frecuencia cardiaca) para extrapolar a partir de él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le segment régulier était trop facile (moins de la moitié de votre réserve de fréquence cardiaque) pour en extrapoler."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il tratto stabile era troppo facile (meno della metà della tua riserva di frequenza cardiaca) per estrapolarne un valore."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o trecho estável foi leve demais (menos da metade da sua reserva de frequência cardíaca) para extrapolar a partir dele."
           }
         }
       }
@@ -2618,6 +5408,24 @@
             "state" : "translated",
             "value" : "todavía no hay suficiente historial de frecuencia cardiaca para una frecuencia cardiaca en reposo (se necesitan 3 días)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’historique de fréquence cardiaque est encore insuffisant pour une fréquence cardiaque au repos (3 jours nécessaires)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non c’è ancora abbastanza storico della frequenza cardiaca per una frequenza cardiaca a riposo (servono 3 giorni)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ainda não há histórico de frequência cardíaca suficiente para uma frequência cardíaca em repouso (são necessários 3 dias)."
+          }
         }
       }
     },
@@ -2633,6 +5441,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "no hubo ruta GPS para esta carrera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il n’y avait pas de parcours GPS pour cette course."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non c’era un percorso GPS per questa corsa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "não houve rota de GPS para esta corrida."
           }
         }
       }
@@ -2650,6 +5476,24 @@
             "state" : "translated",
             "value" : "Todavía no hay datos de tu dispositivo, así que conéctalo y haz una sincronización para ver el resumen de hoy."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune donnée de votre appareil pour l’instant : connectez-le et synchronisez-le pour voir le résumé d’aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ci sono ancora dati dal tuo dispositivo, quindi collegalo e sincronizzalo per vedere il riepilogo di oggi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há dados do seu dispositivo, então conecte e sincronize para ver o resumo de hoje."
+          }
         }
       }
     },
@@ -2665,6 +5509,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiempo dormido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps de sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo di sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo dormindo"
           }
         }
       }
@@ -2682,6 +5544,24 @@
             "state" : "translated",
             "value" : "Tiempo despierto"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps d’éveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo di veglia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo acordado"
+          }
         }
       }
     },
@@ -2697,6 +5577,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "el tiempo despierto en la cama"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le temps d’éveil au lit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il tempo di veglia a letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o tempo acordado na cama"
           }
         }
       }
@@ -2714,6 +5612,24 @@
             "state" : "translated",
             "value" : "muy pocas lecturas de frecuencia cardiaca durante la carrera."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trop peu de mesures de fréquence cardiaque pendant la course."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "troppo poche letture della frequenza cardiaca durante la corsa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poucas leituras de frequência cardíaca durante a corrida."
+          }
         }
       }
     },
@@ -2729,6 +5645,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulso triple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triple impulsion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impulso triplo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulso triplo"
           }
         }
       }
@@ -2746,6 +5680,24 @@
             "state" : "translated",
             "value" : "Muy cerca"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Très proche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molto vicino"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito perto"
+          }
         }
       }
     },
@@ -2761,6 +5713,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noche muy quieta: la duración puede marcar un poco alta. El anillo no puede detectar la vigilia sin movimiento (sin moverte, con frecuencia cardiaca casi de sueño), así que el tiempo despierto en calma en la cama se cuenta como sueño ligero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit très immobile : la durée peut paraître un peu élevée. La bague ne peut pas détecter l’éveil immobile (aucun mouvement, fréquence cardiaque proche de celle du sommeil), donc le temps d’éveil calme au lit est compté comme sommeil léger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notte molto immobile: la durata potrebbe risultare un po’ alta. L’anello non riesce a rilevare la veglia senza movimento (nessun movimento, frequenza cardiaca vicina a quella del sonno), quindi il tempo di veglia tranquilla a letto viene contato come sonno leggero."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite muito tranquila: a duração pode aparecer um pouco alta. O anel não consegue perceber a vigília sem movimento (sem se mexer, com frequência cardíaca próxima à do sono), então o tempo acordado e quieto na cama é contado como sono leve."
           }
         }
       }
@@ -2778,6 +5748,24 @@
             "state" : "translated",
             "value" : "Noche muy quieta: la duración puede marcar un poco alta. La banda no puede detectar la vigilia sin movimiento (sin moverte, con frecuencia cardiaca casi de sueño), así que el tiempo despierto en calma en la cama se cuenta como sueño ligero."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit très immobile : la durée peut paraître un peu élevée. Le bracelet ne peut pas détecter l’éveil immobile (aucun mouvement, fréquence cardiaque proche de celle du sommeil), donc le temps d’éveil calme au lit est compté comme sommeil léger."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notte molto immobile: la durata potrebbe risultare un po’ alta. La fascia non riesce a rilevare la veglia senza movimento (nessun movimento, frequenza cardiaca vicina a quella del sonno), quindi il tempo di veglia tranquilla a letto viene contato come sonno leggero."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noite muito tranquila: a duração pode aparecer um pouco alta. A pulseira não consegue perceber a vigília sem movimento (sem se mexer, com frequência cardíaca próxima à do sono), então o tempo acordado e quieto na cama é contado como sono leve."
+          }
         }
       }
     },
@@ -2793,6 +5781,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frente a lo habitual: "
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par rapport à d’habitude : "
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispetto al solito: "
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em relação ao habitual: "
           }
         }
       }
@@ -2816,6 +5822,24 @@
             "state" : "translated",
             "value" : "Conservamos las horas que configuraste. El anillo registró %1$@ del sueño de arriba; para los otros %2$@ tenemos tu versión, no una medición."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons conservé les heures que vous avez définies. La bague a enregistré %1$@ du sommeil ci-dessus ; pour le reste (%2$@), nous avons votre déclaration, pas une mesure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbiamo mantenuto gli orari che hai impostato. L’anello ha registrato %1$@ del sonno qui sopra; per il resto (%2$@) abbiamo la tua indicazione, non una misurazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantivemos os horários que você definiu. O anel registrou %1$@ do sono acima; para o restante (%2$@), temos o seu relato, não uma medição."
+          }
         }
       }
     },
@@ -2831,6 +5855,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conservamos las horas que configuraste. El anillo no registró nada de esta noche, así que los %@ de sueño de arriba son tu versión, no una medición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons conservé les heures que vous avez définies. La bague n’a rien enregistré de cette nuit, donc tout le sommeil ci-dessus (%@) correspond à votre déclaration, pas à une mesure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbiamo mantenuto gli orari che hai impostato. L’anello non ha registrato nessuna parte di questa notte, quindi tutto il sonno qui sopra (%@) è una tua indicazione, non una misurazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantivemos os horários que você definiu. O anel não registrou nenhuma parte desta noite, então todo o sono acima (%@) é o seu relato, não uma medição."
           }
         }
       }
@@ -2848,6 +5890,24 @@
             "state" : "translated",
             "value" : "Promedio ponderado de los factores anteriores. Los factores que faltan se omiten y el resto se vuelve a ponderar."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyenne pondérée des facteurs ci-dessus. Les facteurs manquants sont exclus et les autres repondérés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media ponderata dei fattori qui sopra. I fattori mancanti vengono esclusi e i restanti ripesati."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Média ponderada dos fatores acima. Os fatores ausentes são deixados de fora e os demais são reponderados."
+          }
         }
       }
     },
@@ -2863,6 +5923,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calculando la recuperación de hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul de la récupération d’aujourd’hui en cours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolo del recupero di oggi in corso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando a recuperação de hoje."
           }
         }
       }
@@ -2880,6 +5958,24 @@
             "state" : "translated",
             "value" : "Yoga"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ioga"
+          }
         }
       }
     },
@@ -2895,6 +5991,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus datos más recientes tienen %@, así que sincroniza tu dispositivo para actualizar el resumen de hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos données les plus récentes datent de %@ : synchronisez votre appareil pour mettre à jour le résumé d’aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati più recenti risalgono a %@ fa, quindi sincronizza il tuo dispositivo per aggiornare il riepilogo di oggi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus dados mais recentes têm %@, então sincronize seu dispositivo para atualizar o resumo de hoje."
           }
         }
       }
@@ -2912,6 +6026,24 @@
             "state" : "translated",
             "value" : "Tus señales recientes destacaron"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos signaux récents se sont démarqués"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi segnali recenti si sono distinti"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus sinais recentes se destacaram"
+          }
         }
       }
     },
@@ -2924,6 +6056,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zone %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona %@"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zona %@"

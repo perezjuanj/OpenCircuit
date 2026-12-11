@@ -191,7 +191,11 @@ struct BreathingSessionView: View {
             VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
                 OCCard {
                     OCSectionHeader(String(localized: "Done"), systemImage: nil)
-                    Text("\(length.title) of \(pattern.name)").font(.headline)
+                    // Its own key: "%@ of %@" is also a count ("3 of 7"), which Italian and French word
+                    // differently ("3 su 7", "3 sur 7") from a length of a pattern ("5 min di …").
+                    Text(String(localized: "breathing.lengthOfPattern", defaultValue: "\(length.title) of \(pattern.name)",
+                                comment: "Breathing summary headline: a session length (\"5 min\") and the pattern's name"))
+                        .font(.headline)
                 }
                 OCCard {
                     OCSectionHeader(String(localized: "Heart rate"), systemImage: "heart.fill", tint: Theme.hr)

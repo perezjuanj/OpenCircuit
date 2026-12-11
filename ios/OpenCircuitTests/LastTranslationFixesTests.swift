@@ -27,6 +27,21 @@ final class LastTranslationFixesTests: XCTestCase {
         }
     }
 
+    /// Decision 112c: the same roles in Brazilian Portuguese, Italian and French: the buzz count follows the
+    /// verb, and the clock time is the alarm's.
+    func testTheAlarmCountIsNotReadAsAClockTimeInPortugueseItalianAndFrench() throws {
+        for key in ["Buzzed %@ at the %@ alarm.",
+                    "Buzzed %@ for the %@ alarm, about %@ min late — the ring wasn't heard from any sooner."] {
+            let pt = try value(key, "pt-BR"), it = try value(key, "it"), fr = try value(key, "fr")
+            XCTAssertTrue(pt.hasPrefix("Vibrou %1$@ "), pt)
+            XCTAssertTrue(pt.contains("das %2$@"), pt)
+            XCTAssertTrue(it.hasPrefix("Ha vibrato %1$@ "), it)
+            XCTAssertTrue(it.contains("delle %2$@"), it)
+            XCTAssertTrue(fr.contains("vibré %1$@ "), fr)
+            for (v, clock) in [(pt, "às %1$@"), (it, "alle %1$@"), (fr, "à %1$@")] { XCTAssertFalse(v.contains(clock), v) }
+        }
+    }
+
     func testASpanishClockTimeEndingTheSentenceIsNotFollowedByASecondFullStop() {
         XCTAssertEqual(HealthNotificationCenter.closingSentence("Frecuencia cardiaca alta detectada a las 4:16 p.m.."),
                        "Frecuencia cardiaca alta detectada a las 4:16 p.m.")

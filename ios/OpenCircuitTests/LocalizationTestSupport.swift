@@ -14,9 +14,12 @@ enum CatalogSource {
         "WorkoutWidget/InfoPlist.xcstrings",
         "OpenCircuitKit/Sources/OpenCircuitKit/Resources/Localizable.xcstrings",
     ]
-    /// The shipped translations and the CLDR plural categories Xcode emits for each.
-    static let languages = ["es", "de"]
-    static let pluralCategories = ["es": ["one", "many", "other"], "de": ["one", "other"]]
+    /// The shipped translations and the CLDR plural categories Xcode emits for each (pt-BR, it and fr:
+    /// decision 112a).
+    static let languages = ["es", "de", "pt-BR", "it", "fr"]
+    static let pluralCategories = ["es": ["one", "many", "other"], "de": ["one", "other"],
+                                   "pt-BR": ["one", "many", "other"], "it": ["one", "many", "other"],
+                                   "fr": ["one", "many", "other"]]
 
     static func strings(_ path: String) throws -> [String: [String: Any]] {
         let data = try Data(contentsOf: ios.appendingPathComponent(path))

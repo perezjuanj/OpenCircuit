@@ -2,7 +2,8 @@ import XCTest
 @testable import OpenCircuit
 import OpenCircuitKit
 
-/// #397 step 2 (decision 100b): the compiled Spanish and German localizations ship in every bundle
+/// #397 step 2 (decision 100b) and decision 112a: the compiled Spanish, German, Brazilian Portuguese,
+/// Italian and French localizations ship in every bundle
 /// (the app, the Kit's resource bundle, both widget extensions, the Info.plist strings) and a sample of
 /// keys resolves through them to the catalog's value.
 final class LocalizationBundleResolutionTests: XCTestCase {
@@ -49,7 +50,9 @@ final class LocalizationBundleResolutionTests: XCTestCase {
     }
 
     func testTheAppPluralsResolveInBothLanguages() throws {
-        for (lang, want) in [("es", ["1 minuto", "2 minutos"]), ("de", ["1 Minute", "2 Minuten"])] {
+        for (lang, want) in [("es", ["1 minuto", "2 minutos"]), ("de", ["1 Minute", "2 Minuten"]),
+                             ("pt-BR", ["1 minuto", "2 minutos"]), ("it", ["1 minuto", "2 minuti"]),
+                             ("fr", ["1 minute", "2 minutes"])] {
             let format = try lproj(.main, lang).localizedString(forKey: "%lld minutes", value: nil, table: nil)
             XCTAssertEqual(CountText.format(format, 1), want[0], lang)
             XCTAssertEqual(CountText.format(format, 2), want[1], lang)
@@ -59,7 +62,8 @@ final class LocalizationBundleResolutionTests: XCTestCase {
     func testTheKitBundleResolvesSpanishAndGerman() throws {
         try assertResolves(try kitBundle, catalog: "OpenCircuitKit/Sources/OpenCircuitKit/Resources/Localizable.xcstrings",
                            keys: ["last night", "Sleep"])
-        for (lang, want) in [("es", "2 horas"), ("de", "2 Stunden")] {
+        for (lang, want) in [("es", "2 horas"), ("de", "2 Stunden"), ("pt-BR", "2 horas"), ("it", "2 ore"),
+                             ("fr", "2 heures")] {
             let format = try lproj(try kitBundle, lang).localizedString(forKey: "%lld hours", value: nil, table: nil)
             XCTAssertEqual(CountText.format(format, 2), want, lang)
         }
@@ -69,7 +73,7 @@ final class LocalizationBundleResolutionTests: XCTestCase {
         try assertResolves(try appex("ScoresWidget"), catalog: "ScoresWidget/Localizable.xcstrings",
                            keys: ["Recovery", "Strain", "Open to update"])
         try assertResolves(try appex("WorkoutWidget"), catalog: "WorkoutWidget/Localizable.xcstrings",
-                           keys: ["Paused", "DISTANCE", "Workout"])
+                           keys: ["Paused", "HEART RATE", "Workout"])   // not "DISTANCE": French is the same word
     }
 
     func testTheInfoPlistStringsResolveSpanishAndGerman() throws {
@@ -89,7 +93,9 @@ final class LocalizationBundleResolutionTests: XCTestCase {
         let range = try XCTUnwrap(pbx.range(of: #"knownRegions = \([^)]*\)"#, options: .regularExpression))
         let regions = String(pbx[range])
         for lang in ["en"] + CatalogSource.languages {
-            XCTAssertTrue(regions.contains("\t\(lang),"), "knownRegions lacks \(lang): \(regions)")
+            // A region with a hyphen is quoted, as Xcode writes it ("pt-BR").
+            let entry = lang.contains("-") ? "\t\"\(lang)\"," : "\t\(lang),"
+            XCTAssertTrue(regions.contains(entry), "knownRegions lacks \(lang): \(regions)")
         }
     }
 }

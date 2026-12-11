@@ -86,4 +86,30 @@ final class HeadacheNotificationTranslationTests: XCTestCase {
             }
         }
     }
+
+    /// Decision 112e: the same in Brazilian Portuguese, Italian and French. The hedge is the language's own
+    /// tail of the no-signal body ("(estimativa). …"), so every pair keeps it word for word.
+    func testEveryPairKeepsTheHedgeAndBothNamesInPortugueseItalianAndFrench() throws {
+        for lang in ["pt-BR", "it", "fr"] {
+            let b = try bundle(lang)
+            let none = HeadacheSignsNotifications.copy(topSignals: [], in: b).body
+            let open = try XCTUnwrap(none.range(of: "(", options: .backwards), "\(lang): \(none)")
+            let hedge = String(none[open.lowerBound...])
+            XCTAssertNotEqual(none, try bundle("en").localizedString(forKey: "Several of your overnight signals drifted furthest from your usual range last night (estimate). A measurement, not a forecast.", value: nil, table: nil), lang)
+            for a in HeadacheSignals.Feature.allCases {
+                let one = HeadacheSignsNotifications.copy(topSignals: [a], in: b).body
+                XCTAssertTrue(one.hasSuffix(hedge), "\(lang) \(a): \(one)")
+                XCTAssertTrue(one.localizedCaseInsensitiveContains(HeadacheSignsNotifications.plainName(a, in: b)), "\(lang) \(a): \(one)")
+                for c in HeadacheSignals.Feature.allCases where c != a {
+                    let body = HeadacheSignsNotifications.copy(topSignals: [a, c], in: b).body
+                    XCTAssertTrue(body.hasSuffix(hedge), "\(lang) \(a)+\(c): \(body)")
+                    XCTAssertFalse(body.contains("drifted"), "\(lang) \(a)+\(c): \(body)")
+                    XCTAssertFalse(body.contains("%"), "\(lang) \(a)+\(c): \(body)")
+                    for n in [a, c].map({ HeadacheSignsNotifications.plainName($0, in: b) }) {
+                        XCTAssertTrue(body.localizedCaseInsensitiveContains(n), "\(lang) \(a)+\(c) lacks \(n): \(body)")
+                    }
+                }
+            }
+        }
+    }
 }

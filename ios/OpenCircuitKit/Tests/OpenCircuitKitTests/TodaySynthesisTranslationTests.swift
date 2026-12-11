@@ -2,7 +2,8 @@ import XCTest
 @testable import OpenCircuitKit
 
 /// #397 (#415 review S2): Today's summary sentence is one whole catalog sentence per tier and basis, and
-/// per steady/concern case. Rendered here through the Kit's own `de` and `es` bundles, whatever language
+/// per steady/concern case. Rendered here through the Kit's own `de` and `es` bundles (and `pt-BR`, `it`,
+/// `fr`, decision 112e), whatever language
 /// the test host runs in, so a clause re-glued from separate fragments (which loses the Spanish comma and
 /// the German dash) turns this red.
 final class TodaySynthesisTranslationTests: XCTestCase {
@@ -57,6 +58,50 @@ final class TodaySynthesisTranslationTests: XCTestCase {
         C("pending", "-", "steadyHRV", "es", "La VFC está en tu rango habitual."),
     ]
 
+
+    /// Decision 112e: the same shapes in Brazilian Portuguese, Italian and French.
+    private let newLanguageCases: [C] = [
+        C("excellent", "full", "none", "pt-BR", "A recuperação está excelente (72)."),
+        C("excellent", "sleepAlone", "none", "pt-BR", "A recuperação está excelente (72), com base apenas no sono de ontem à noite."),
+        C("good", "sleepAndVitals", "none", "pt-BR", "A recuperação está boa (72), com base apenas no sono e nos sinais vitais de ontem à noite."),
+        C("needsImprovement", "full", "none", "pt-BR", "A recuperação precisa melhorar (72), então um dia mais leve pode ajudar."),
+        C("needsImprovement", "sleepAlone", "none", "pt-BR", "A recuperação precisa melhorar (72), com base apenas no sono de ontem à noite, então um dia mais leve pode ajudar."),
+        C("good", "full", "steadyBoth", "pt-BR", "A recuperação está boa (72), com a VFC e a frequência cardíaca em repouso na sua faixa habitual."),
+        C("good", "full", "steadyHRV", "pt-BR", "A recuperação está boa (72), com a VFC na sua faixa habitual."),
+        C("good", "full", "steadyRHR", "pt-BR", "A recuperação está boa (72), com a frequência cardíaca em repouso na sua faixa habitual."),
+        C("good", "full", "hrvBelow", "pt-BR", "A recuperação está boa (72), porém a VFC está abaixo do habitual."),
+        C("good", "full", "hrvAbove", "pt-BR", "A recuperação está boa (72), e a VFC está acima do habitual."),
+        C("good", "full", "fever", "pt-BR", "A recuperação está boa (72), mas a temperatura da pele e a frequência cardíaca em repouso estão ambas acima do habitual, então pegue leve hoje."),
+        C("noNight", "-", "steadyBoth", "pt-BR", "O sono de ontem à noite ainda não foi sincronizado, então não há pontuação de recuperação, mas a VFC e a frequência cardíaca em repouso estão na sua faixa habitual."),
+        C("pending", "-", "steadyHRV", "pt-BR", "A VFC está na sua faixa habitual."),
+        C("excellent", "full", "none", "it", "Il recupero è eccellente (72)."),
+        C("excellent", "sleepAlone", "none", "it", "Il recupero è eccellente (72), in base solo al sonno della notte scorsa."),
+        C("good", "sleepAndVitals", "none", "it", "Il recupero è buono (72), in base solo al sonno e ai parametri vitali della notte scorsa."),
+        C("needsImprovement", "full", "none", "it", "Il recupero va migliorato (72), quindi una giornata più tranquilla potrebbe aiutare."),
+        C("needsImprovement", "sleepAlone", "none", "it", "Il recupero va migliorato (72), in base solo al sonno della notte scorsa, quindi una giornata più tranquilla potrebbe aiutare."),
+        C("good", "full", "steadyBoth", "it", "Il recupero è buono (72), con l’HRV e la frequenza cardiaca a riposo nel tuo intervallo abituale."),
+        C("good", "full", "steadyHRV", "it", "Il recupero è buono (72), con l’HRV nel tuo intervallo abituale."),
+        C("good", "full", "steadyRHR", "it", "Il recupero è buono (72), con la frequenza cardiaca a riposo nel tuo intervallo abituale."),
+        C("good", "full", "hrvBelow", "it", "Il recupero è buono (72), anche se l’HRV è inferiore al solito."),
+        C("good", "full", "hrvAbove", "it", "Il recupero è buono (72), e l’HRV è superiore al solito."),
+        C("good", "full", "fever", "it", "Il recupero è buono (72), ma la temperatura cutanea e la frequenza cardiaca a riposo sono entrambe superiori al solito, quindi oggi prenditela con calma."),
+        C("noNight", "-", "steadyBoth", "it", "Il sonno della notte scorsa non è ancora stato sincronizzato, quindi non c’è un punteggio di recupero, ma l’HRV e la frequenza cardiaca a riposo sono nel tuo intervallo abituale."),
+        C("pending", "-", "steadyHRV", "it", "L’HRV è nel tuo intervallo abituale."),
+        C("excellent", "full", "none", "fr", "La récupération est excellente (72)."),
+        C("excellent", "sleepAlone", "none", "fr", "La récupération est excellente (72), d’après le seul sommeil de la nuit dernière."),
+        C("good", "sleepAndVitals", "none", "fr", "La récupération est bonne (72), d’après le seul sommeil et les seuls signes vitaux de la nuit dernière."),
+        C("needsImprovement", "full", "none", "fr", "La récupération est à améliorer (72), donc une journée plus calme pourrait aider."),
+        C("needsImprovement", "sleepAlone", "none", "fr", "La récupération est à améliorer (72), d’après le seul sommeil de la nuit dernière, donc une journée plus calme pourrait aider."),
+        C("good", "full", "steadyBoth", "fr", "La récupération est bonne (72), avec la VFC et la fréquence cardiaque au repos dans votre plage habituelle."),
+        C("good", "full", "steadyHRV", "fr", "La récupération est bonne (72), avec la VFC dans votre plage habituelle."),
+        C("good", "full", "steadyRHR", "fr", "La récupération est bonne (72), avec la fréquence cardiaque au repos dans votre plage habituelle."),
+        C("good", "full", "hrvBelow", "fr", "La récupération est bonne (72), même si la VFC est inférieure à d’habitude."),
+        C("good", "full", "hrvAbove", "fr", "La récupération est bonne (72), et la VFC est supérieure à d’habitude."),
+        C("good", "full", "fever", "fr", "La récupération est bonne (72), mais la température cutanée et la fréquence cardiaque au repos sont toutes deux supérieures à d’habitude, alors allez-y doucement aujourd’hui."),
+        C("noNight", "-", "steadyBoth", "fr", "Le sommeil de la nuit dernière n’est pas encore synchronisé, il n’y a donc pas de score de récupération, mais la VFC et la fréquence cardiaque au repos sont dans votre plage habituelle."),
+        C("pending", "-", "steadyHRV", "fr", "La VFC est dans votre plage habituelle."),
+    ]
+
     private func input(_ c: C) -> TodaySynthesis.Input {
         let readiness: TodaySynthesis.Readiness
         var withoutSleepingHRV = false
@@ -90,6 +135,14 @@ final class TodaySynthesisTranslationTests: XCTestCase {
     func testEveryCaseReadsAsOneSentenceInGermanAndSpanish() throws {
         let bundles = ["de": try bundle("de"), "es": try bundle("es")]
         for c in cases {
+            let got = TodaySynthesis.sentence(input(c), in: try XCTUnwrap(bundles[c.lang]))
+            XCTAssertEqual(got, c.expected, "\(c.lang) \(c.tier)/\(c.basis)/\(c.extra)")
+        }
+    }
+
+    func testEveryCaseReadsAsOneSentenceInPortugueseItalianAndFrench() throws {
+        let bundles = ["pt-BR": try bundle("pt-BR"), "it": try bundle("it"), "fr": try bundle("fr")]
+        for c in newLanguageCases {
             let got = TodaySynthesis.sentence(input(c), in: try XCTUnwrap(bundles[c.lang]))
             XCTAssertEqual(got, c.expected, "\(c.lang) \(c.tier)/\(c.basis)/\(c.extra)")
         }

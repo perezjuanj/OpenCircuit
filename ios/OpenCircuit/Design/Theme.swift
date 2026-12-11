@@ -154,17 +154,37 @@ struct OCHeroValue: View {
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 40
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(value)
-                .font(.system(size: size, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(tint)
-                .contentTransition(.numericText())
-            if let unit {
-                Text(unit)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+        // The number never wraps: a grouped value ("3.145" in pt-BR, "3.194" in German) split at its
+        // separator read as a decimal at accessibility sizes (#453 review S1). Where number and unit
+        // don't fit on one row, the unit moves under the number; where they do (every size English
+        // uses today), the layout is the one row it always was.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                number
+                unitText
             }
+            VStack(alignment: .leading, spacing: 2) {
+                number.minimumScaleFactor(0.5)
+                unitText
+            }
+        }
+    }
+
+    private var number: some View {
+        Text(value)
+            .font(.system(size: size, weight: .bold, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(tint)
+            .contentTransition(.numericText())
+            .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var unitText: some View {
+        if let unit {
+            Text(unit)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
         }
     }
 }
