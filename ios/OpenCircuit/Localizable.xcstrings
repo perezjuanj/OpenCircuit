@@ -4162,6 +4162,24 @@
             "state" : "translated",
             "value" : "%lld noches disponibles en Salud."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld nuits disponibles dans l’app Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld notti disponibili nell’app Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld noites disponíveis no app Saúde."
+          }
         }
       }
     },
@@ -4183,6 +4201,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld noches disponibles. %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld nuits disponibles. %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld notti disponibili. %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld noites disponíveis. %2$@"
           }
         }
       }
@@ -5468,6 +5504,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una puntuación de 0 a 100 basada en el tiempo dormido frente a tu objetivo de sueño (se recomiendan 7–9 horas a los adultos), la proporción de sueño profundo y REM, la eficiencia del sueño (tiempo dormido respecto al tiempo en cama), el tiempo despierto, la frecuencia cardiaca durante el sueño y la temperatura de la piel frente a tu valor habitual. La ponderación es propia de OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un score de 0 à 100 calculé à partir du temps de sommeil par rapport à votre objectif de sommeil (7 à 9 heures sont conseillées aux adultes), de la part de sommeil profond et paradoxal (REM), de l’efficacité du sommeil (temps endormi sur le temps passé au lit), du temps éveillé, de la fréquence cardiaque pendant le sommeil et de la température cutanée par rapport à votre valeur habituelle. La pondération est propre à OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un punteggio da 0 a 100 basato sul tempo di sonno rispetto al tuo obiettivo di sonno (per gli adulti si consigliano 7–9 ore), sulla quota di sonno profondo e REM, sull’efficienza del sonno (tempo di sonno sul tempo trascorso a letto), sul tempo da sveglio, sulla frequenza cardiaca durante il sonno e sulla temperatura cutanea rispetto al tuo valore abituale. La ponderazione è propria di OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma pontuação de 0 a 100 baseada no tempo dormindo em relação à sua meta de sono (recomenda-se 7–9 horas para adultos), na proporção de sono profundo e REM, na eficiência do sono (tempo dormindo em relação ao tempo na cama), no tempo acordado, na frequência cardíaca durante o sono e na temperatura da pele em relação ao seu habitual. A ponderação é própria do OpenCircuit."
           }
         }
       }
@@ -7105,6 +7159,24 @@
             "state" : "translated",
             "value" : "También escribir la VFC como Variabilidad de la frecuencia cardiaca"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrire aussi la VFC comme Variabilité de la fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi l’HRV anche come Variabilità della frequenza cardiaca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gravar a VFC também como Variabilidade da frequência cardíaca"
+          }
         }
       }
     },
@@ -7522,6 +7594,24 @@
             "state" : "translated",
             "value" : "El historial de Salud ahora puede ayudar a crear el valor de referencia del estado de signos vitales para la temperatura de la piel, la VFC nocturna y la SpO₂ nocturna."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’historique de l’app Santé peut désormais aider à établir la valeur de référence de l’état des signes vitaux pour la température cutanée, la VFC nocturne et la SpO₂ nocturne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cronologia dell’app Salute ora può aiutare a costruire il valore di riferimento dello stato dei parametri vitali per temperatura cutanea, HRV notturna e SpO₂ notturna."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O histórico do app Saúde agora pode ajudar a criar o valor de referência do status dos sinais vitais para a temperatura da pele, a VFC noturna e a SpO₂ noturna."
+          }
         }
       }
     },
@@ -7537,6 +7627,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El historial de Salud aún no puede reconstruir la arquitectura del sueño estimada por fases de OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’historique de l’app Santé ne permet toujours pas de reconstituer l’architecture du sommeil avec les phases estimées par OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cronologia dell’app Salute non può ancora ricostruire l’architettura del sonno con le fasi stimate da OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O histórico do app Saúde ainda não consegue reconstruir a arquitetura do sono com fases estimadas do OpenCircuit."
           }
         }
       }
@@ -8859,6 +8967,24 @@
             "state" : "translated",
             "value" : "Presión arterial"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tension artérielle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione sanguigna"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressão arterial"
+          }
         }
       }
     },
@@ -9213,6 +9339,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ambas usan el impulso de entrenamiento de Edwards (TRIMP): minutos en cada zona de frecuencia cardiaca multiplicados por el número de la zona (1 a 5). La carga de entrenamiento es esa suma para un entrenamiento. El Esfuerzo la suma a lo largo del día usando zonas de reserva de frecuencia cardiaca y la pone en una escala de 0 a 21 (escala propia de OpenCircuit)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux utilisent l’impulsion d’entraînement d’Edwards (TRIMP) : les minutes passées dans chaque zone de fréquence cardiaque multipliées par le numéro de la zone (1 à 5). La charge d’entraînement est cette somme pour un entraînement. L’Effort fait cette somme sur la journée à l’aide de zones de réserve de fréquence cardiaque et la ramène sur une échelle de 0 à 21 (échelle propre à OpenCircuit)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrambi usano l’impulso di allenamento di Edwards (TRIMP): i minuti in ciascuna zona di frequenza cardiaca moltiplicati per il numero della zona (da 1 a 5). Il carico di allenamento è questa somma per un singolo allenamento. Lo Sforzo la somma sull’intera giornata usando zone di riserva di frequenza cardiaca e la riporta su una scala da 0 a 21 (scala propria di OpenCircuit)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos usam o impulso de treinamento de Edwards (TRIMP): os minutos em cada zona de frequência cardíaca multiplicados pelo número da zona (1 a 5). A carga de treino é essa soma para um treino. O Esforço faz essa soma ao longo do dia usando zonas de reserva de frequência cardíaca e a coloca em uma escala de 0 a 21 (escala própria do OpenCircuit)."
           }
         }
       }
@@ -9706,6 +9850,24 @@
             "state" : "translated",
             "value" : "Calorías (energía en reposo y energía activa)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories (énergie au repos et énergie active)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorie (energia a riposo ed energia attiva)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calorias (energia em repouso e energia ativa)"
+          }
         }
       }
     },
@@ -9807,6 +9969,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperación cardiaca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupération cardio"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupero cardio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperação cardíaca"
           }
         }
       }
@@ -11225,6 +11405,24 @@
             "state" : "translated",
             "value" : "Predicciones del ciclo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévisions du cycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previsioni del ciclo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previsões do ciclo"
+          }
         }
       }
     },
@@ -11256,6 +11454,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguimiento del ciclo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivi du cycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoraggio del ciclo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoramento do ciclo"
           }
         }
       }
@@ -11304,6 +11520,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distancia en bicicleta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance à vélo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza in bicicletta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distância de ciclismo"
           }
         }
       }
@@ -12570,6 +12804,24 @@
             "state" : "translated",
             "value" : "La temperatura de la piel durante el sueño de cada noche se compara con tu promedio de las 30 noches anteriores; dentro de 1 °C se considera habitual. El estado de signos vitales compara cada signo vital con tu propio rango reciente. Los indicios de fiebre requieren a la vez un aumento de la temperatura de la piel de al menos 1 °C y una frecuencia cardiaca en reposo al menos 8 bpm por encima de tu promedio de 7 días."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La température cutanée pendant le sommeil de chaque nuit est comparée à votre moyenne des 30 nuits précédentes ; un écart de 1 °C au plus est considéré comme habituel. L’état des signes vitaux compare chaque signe vital à votre propre plage récente. Les signes de fièvre exigent à la fois une hausse de la température cutanée d’au moins 1 °C et une fréquence cardiaque au repos d’au moins 8 bpm au-dessus de votre moyenne sur 7 jours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La temperatura cutanea durante il sonno di ogni notte viene confrontata con la tua media delle 30 notti precedenti; entro 1 °C è considerata abituale. Lo stato dei parametri vitali confronta ciascun parametro con il tuo intervallo recente. I segnali di febbre richiedono sia un aumento della temperatura cutanea di almeno 1 °C sia una frequenza cardiaca a riposo di almeno 8 bpm sopra la tua media di 7 giorni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A temperatura da pele durante o sono de cada noite é comparada com a sua média das 30 noites anteriores; uma diferença de até 1 °C conta como habitual. O status dos sinais vitais compara cada sinal vital com a sua própria faixa recente. Os sinais de febre exigem ao mesmo tempo um aumento da temperatura da pele de pelo menos 1 °C e uma frequência cardíaca em repouso pelo menos 8 bpm acima da sua média de 7 dias."
+          }
         }
       }
     },
@@ -13301,6 +13553,24 @@
             "state" : "translated",
             "value" : "La frecuencia cardiaca máxima estimada es 220 menos tu edad, salvo que introduzcas la tuya en Zonas de frecuencia cardiaca. Las zonas comienzan en estos porcentajes de ese máximo, o de tu reserva de frecuencia cardiaca (máximo menos reposo, el método de Karvonen) si la eliges: 50, 60, 70, 80 y 90 %. Las estimaciones de VO₂ máx. usan la fórmula de Tanaka (208 − 0.7 × edad) o tu frecuencia cardiaca más alta registrada, la que sea mayor."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fréquence cardiaque maximale estimée est de 220 moins votre âge, sauf si vous saisissez la vôtre dans Zones de fréquence cardiaque. Les zones commencent à ces pourcentages de ce maximum, ou de votre réserve de fréquence cardiaque (maximale moins repos, la méthode de Karvonen) si vous la choisissez : 50, 60, 70, 80 et 90 %. Les estimations de VO₂ max utilisent la formule de Tanaka (208 − 0,7 × âge) ou votre fréquence cardiaque la plus élevée enregistrée, selon la valeur la plus haute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La frequenza cardiaca massima stimata è 220 meno la tua età, a meno che tu non inserisca la tua in Zone di frequenza cardiaca. Le zone iniziano a queste percentuali di quel massimo, oppure della tua riserva di frequenza cardiaca (massima meno a riposo, il metodo Karvonen) se scegli questa opzione: 50, 60, 70, 80 e 90%. Le stime del VO₂ max usano la formula di Tanaka (208 − 0,7 × età) o la tua frequenza cardiaca più alta registrata, se maggiore."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A frequência cardíaca máxima estimada é 220 menos a sua idade, a menos que você insira a sua própria em Zonas de frequência cardíaca. As zonas começam nestas porcentagens desse máximo, ou da sua reserva de frequência cardíaca (máxima menos repouso, o método de Karvonen) se você escolher essa opção: 50, 60, 70, 80 e 90%. As estimativas de VO₂ máx. usam a fórmula de Tanaka (208 − 0,7 × idade) ou a sua frequência cardíaca mais alta registrada, a que for maior."
+          }
         }
       }
     },
@@ -13541,6 +13811,24 @@
             "state" : "translated",
             "value" : "Minutos de ejercicio y puntuación de actividad"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes d’exercice et score d’activité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuti di esercizio e punteggio attività"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos de exercício e pontuação de atividade"
+          }
         }
       }
     },
@@ -13556,6 +13844,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los minutos de ejercicio son los minutos en o por encima de la mitad de tu frecuencia cardiaca máxima estimada mientras te mueves. La puntuación de actividad es cuánto alcanzaste de tus propios objetivos de pasos, minutos de ejercicio y calorías activas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les minutes d’exercice sont les minutes pendant lesquelles vous bougez avec une fréquence cardiaque égale ou supérieure à la moitié de votre fréquence cardiaque maximale estimée. Le score d’activité indique dans quelle mesure vous avez atteint vos propres objectifs de pas, de minutes d’exercice et de calories actives."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I minuti di esercizio sono i minuti in cui ti muovi con una frequenza cardiaca pari o superiore alla metà della tua frequenza cardiaca massima stimata. Il punteggio attività indica quanto hai raggiunto dei tuoi obiettivi di passi, minuti di esercizio e calorie attive."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os minutos de exercício são os minutos em que você está em movimento com a frequência cardíaca igual ou acima da metade da sua frequência cardíaca máxima estimada. A pontuação de atividade indica quanto você atingiu das suas próprias metas de passos, minutos de exercício e calorias ativas."
           }
         }
       }
@@ -14421,6 +14727,24 @@
             "state" : "translated",
             "value" : "Se encontraron %1$lld noches de sueño en Salud de los últimos %2$lld días."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld nuits de sommeil trouvées dans l’app Santé sur les %2$lld derniers jours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trovate %1$lld notti di sonno nell’app Salute negli ultimi %2$lld giorni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foram encontradas %1$lld noites de sono no app Saúde nos últimos %2$lld dias."
+          }
         }
       }
     },
@@ -14532,6 +14856,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A partir de una carrera a ritmo constante: el costo de oxígeno de tu ritmo y pendiente (la ecuación de carrera del American College of Sports Medicine), extendido hasta tu frecuencia cardiaca máxima, partiendo de que la proporción de reserva de frecuencia cardiaca que usas coincide con la proporción de reserva de VO₂."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir d’une course à allure régulière : le coût en oxygène de votre allure et de la pente (l’équation de course de l’American College of Sports Medicine), extrapolé jusqu’à votre fréquence cardiaque maximale en partant du principe que la part de réserve de fréquence cardiaque utilisée correspond à la part de réserve de VO₂."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da una corsa a ritmo costante: il costo in ossigeno del tuo passo e della pendenza (l’equazione per la corsa dell’American College of Sports Medicine), estrapolato fino alla tua frequenza cardiaca massima, assumendo che la quota di riserva di frequenza cardiaca che usi corrisponda alla quota di riserva di VO₂."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de uma corrida em ritmo constante: o custo de oxigênio do seu ritmo e da inclinação (a equação de corrida do American College of Sports Medicine), extrapolado até a sua frequência cardíaca máxima, partindo do princípio de que a parcela da reserva de frequência cardíaca que você usa corresponde à parcela da reserva de VO₂."
           }
         }
       }
@@ -15449,6 +15791,24 @@
             "state" : "translated",
             "value" : "Recuperación de la frecuencia cardiaca"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupération de la fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupero della frequenza cardiaca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperação da frequência cardíaca"
+          }
         }
       }
     },
@@ -15544,6 +15904,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variabilidad de la frecuencia cardiaca (VFC)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilité de la fréquence cardiaque (VFC)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilità della frequenza cardiaca (HRV)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilidade da frequência cardíaca (VFC)"
           }
         }
       }
@@ -16158,6 +16536,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuánto baja tu frecuencia cardiaca 1 y 2 minutos después de terminar un entrenamiento, desde su pico durante el entrenamiento. Solo se muestra cuando el entrenamiento llegó a la zona 4."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De combien votre fréquence cardiaque baisse 1 et 2 minutes après la fin d’un entraînement, par rapport à son pic pendant l’entraînement. Elle n’est affichée que si l’entraînement a atteint la zone 4."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di quanto scende la tua frequenza cardiaca 1 e 2 minuti dopo la fine di un allenamento, rispetto al picco durante l’allenamento. Viene mostrato solo quando l’allenamento ha raggiunto la zona 4."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto a sua frequência cardíaca cai 1 e 2 minutos após o fim de um treino, a partir do pico durante o treino. Só é exibida quando o treino chegou à zona 4."
           }
         }
       }
@@ -19256,6 +19652,24 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca máxima %@ bpm."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque maximale : %@ bpm."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca massima: %@ bpm."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca máxima: %@ bpm."
+          }
         }
       }
     },
@@ -19271,6 +19685,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia cardiaca máxima y zonas de frecuencia cardiaca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque maximale et zones de fréquence cardiaque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca massima e zone di frequenza cardiaca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca máxima e zonas de frequência cardíaca"
           }
         }
       }
@@ -23522,6 +23954,24 @@
             "state" : "translated",
             "value" : "Los días en que tu banda informa su propia frecuencia cardiaca en reposo, se usa ese valor. Si no, se calcula a partir de tu frecuencia cardiaca en reposo: el promedio mientras duermes o la frecuencia cardiaca sostenida más baja del día. Un día sin suficientes lecturas no tiene valor."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les jours où votre bracelet indique sa propre fréquence cardiaque au repos, cette valeur est utilisée. Sinon, elle est calculée à partir de votre fréquence cardiaque au repos : la moyenne pendant votre sommeil ou la fréquence cardiaque soutenue la plus basse de la journée. Un jour sans suffisamment de mesures n’a pas de valeur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nei giorni in cui la tua fascia fornisce la propria frequenza cardiaca a riposo, viene usato quel valore. Altrimenti viene calcolata dalla tua frequenza cardiaca a riposo: la media durante il sonno o la frequenza cardiaca sostenuta più bassa della giornata. Un giorno senza letture sufficienti non ha alcun valore."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos dias em que a sua pulseira informa a própria frequência cardíaca em repouso, esse valor é usado. Caso contrário, ela é calculada a partir da sua frequência cardíaca em repouso: a média enquanto você dorme ou a menor frequência cardíaca sustentada do dia. Um dia sem leituras suficientes fica sem valor."
+          }
         }
       }
     },
@@ -24338,6 +24788,24 @@
             "state" : "translated",
             "value" : "OpenCircuit calcula estas cifras en tu teléfono a partir de las lecturas de tu dispositivo. Cada una es una estimación basada en los métodos publicados de abajo, no un dispositivo médico ni un diagnóstico. Toca una fuente para leerla."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit calcule ces valeurs sur votre téléphone à partir des mesures de votre appareil. Chacune est une estimation fondée sur les méthodes publiées ci-dessous, et non un dispositif médical ni un diagnostic. Touchez une source pour la consulter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit calcola questi valori sul tuo telefono a partire dalle letture del tuo dispositivo. Ognuno è una stima basata sui metodi pubblicati qui sotto, non un dispositivo medico né una diagnosi. Tocca una fonte per leggerla."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit calcula esses números no seu celular a partir das leituras do seu dispositivo. Cada um é uma estimativa baseada nos métodos publicados abaixo, não um dispositivo médico nem um diagnóstico. Toque em uma fonte para lê-la."
+          }
         }
       }
     },
@@ -24369,6 +24837,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCircuit escribe tu VFC en Salud como VFC de recuperación. Con esta opción activada, también la escribe en el tipo anterior Variabilidad de la frecuencia cardiaca, para las apps que aún no leen la VFC de recuperación. Desactivarla no elimina nada de lo que ya está en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit écrit votre VFC dans l’app Santé en tant que VFC de récupération. Si cette option est activée, il l’écrit aussi dans l’ancien type Variabilité de la fréquence cardiaque, pour les apps qui ne lisent pas encore la VFC de récupération. La désactiver ne supprime rien de ce qui se trouve déjà dans l’app Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit scrive la tua HRV nell’app Salute come HRV di recupero. Con questa opzione attiva, la scrive anche nel tipo precedente Variabilità della frequenza cardiaca, per le app che non leggono ancora l’HRV di recupero. Disattivarla non rimuove nulla di ciò che è già nell’app Salute."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit grava a sua VFC no app Saúde como VFC de recuperação. Com esta opção ativada, ele também a grava no tipo mais antigo Variabilidade da frequência cardíaca, para apps que ainda não leem a VFC de recuperação. Desativá-la não remove nada que já esteja no app Saúde."
           }
         }
       }
@@ -25071,6 +25557,24 @@
             "state" : "translated",
             "value" : "Estrés nocturno y recuperación"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress nocturne et récupération"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress notturno e recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estresse noturno e recuperação"
+          }
         }
       }
     },
@@ -25086,6 +25590,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El estrés nocturno se obtiene de tu VFC durante el sueño: una VFC más baja de lo habitual se interpreta como más estrés. La Recuperación combina la puntuación de sueño de anoche con el estrés nocturno y, cuando el estado de signos vitales tiene un veredicto para esa misma noche, con tus signos vitales frente a tu propio rango. El estado de signos vitales es la comparación propia de OpenCircuit de tu frecuencia cardiaca en reposo, SpO₂ nocturna, VFC nocturna y temperatura de la piel con tu rango reciente, descrita en “Temperatura de la piel, estado de signos vitales e indicios de fiebre”. Sin veredicto, o con uno de otra noche, la Recuperación usa solo los dos primeros. La VFC nocturna influye en dos de las entradas de la Recuperación: el estrés nocturno y el estado de signos vitales. La ponderación es propia de OpenCircuit y no es una puntuación publicada ni validada clínicamente. Las fuentes de abajo cubren la duración del sueño, la VFC, la frecuencia cardiaca en reposo y la temperatura de la piel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stress nocturne est déduit de votre VFC pendant le sommeil : une VFC plus basse que d’habitude indique davantage de stress. La Récupération combine le score de sommeil de la nuit dernière avec le stress nocturne et, lorsque l’état des signes vitaux a un verdict pour cette même nuit, avec vos signes vitaux par rapport à votre propre plage. L’état des signes vitaux est la comparaison propre à OpenCircuit de votre fréquence cardiaque au repos, de votre SpO₂ nocturne, de votre VFC nocturne et de votre température cutanée avec votre plage récente, décrite dans « Température cutanée, état des signes vitaux et signes de fièvre ». Sans verdict, ou avec un verdict d’une autre nuit, la Récupération n’utilise que les deux premiers. La VFC nocturne intervient dans deux des données de la Récupération : le stress nocturne et l’état des signes vitaux. La pondération est propre à OpenCircuit, et il ne s’agit pas d’un score publié ni validé cliniquement. Les sources ci-dessous portent sur la durée du sommeil, la VFC, la fréquence cardiaque au repos et la température cutanée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo stress notturno si ricava dalla tua HRV durante il sonno: un’HRV più bassa del solito indica più stress. Il Recupero combina il punteggio del sonno della notte scorsa con lo stress notturno e, quando lo stato dei parametri vitali ha un esito per quella stessa notte, con i tuoi parametri vitali rispetto al tuo intervallo. Lo stato dei parametri vitali è il confronto proprio di OpenCircuit tra la tua frequenza cardiaca a riposo, la SpO₂ notturna, l’HRV notturna e la temperatura cutanea e il tuo intervallo recente, descritto in “Temperatura cutanea, stato dei parametri vitali e segnali di febbre”. Senza un esito, o con uno di un’altra notte, il Recupero usa solo i primi due. L’HRV notturna influisce su due degli input del Recupero: lo stress notturno e lo stato dei parametri vitali. La ponderazione è propria di OpenCircuit e non è un punteggio pubblicato né convalidato clinicamente. Le fonti qui sotto riguardano la durata del sonno, l’HRV, la frequenza cardiaca a riposo e la temperatura cutanea."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O estresse noturno é obtido da sua VFC durante o sono: uma VFC mais baixa que o habitual indica mais estresse. A Recuperação combina a pontuação do sono da noite passada com o estresse noturno e, quando o status dos sinais vitais tem um resultado para essa mesma noite, com os seus sinais vitais em relação à sua própria faixa. O status dos sinais vitais é a comparação própria do OpenCircuit da sua frequência cardíaca em repouso, SpO₂ noturna, VFC noturna e temperatura da pele com a sua faixa recente, descrita em “Temperatura da pele, status dos sinais vitais e sinais de febre”. Sem resultado, ou com um de outra noite, a Recuperação usa apenas os dois primeiros. A VFC noturna influencia duas das entradas da Recuperação: o estresse noturno e o status dos sinais vitais. A ponderação é própria do OpenCircuit e não é uma pontuação publicada nem validada clinicamente. As fontes abaixo tratam da duração do sono, da VFC, da frequência cardíaca em repouso e da temperatura da pele."
           }
         }
       }
@@ -25167,6 +25689,24 @@
             "state" : "translated",
             "value" : "PAI (Amazfit Helio Strap)"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI (Amazfit Helio Strap)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI (Amazfit Helio Strap)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAI (Amazfit Helio Strap)"
+          }
         }
       }
     },
@@ -25198,6 +25738,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El PAI lo calcula la propia banda a partir del tiempo que tu frecuencia cardiaca pasa en sus zonas durante una semana deslizante. OpenCircuit muestra el número de la banda y no lo calcula."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le PAI est calculé par le bracelet lui-même à partir du temps que votre fréquence cardiaque passe dans ses zones sur une semaine glissante. OpenCircuit affiche la valeur du bracelet et ne la calcule pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il PAI è calcolato dalla fascia stessa in base al tempo che la tua frequenza cardiaca trascorre nelle sue zone su una settimana mobile. OpenCircuit mostra il valore della fascia e non lo calcola."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O PAI é calculado pela própria pulseira a partir do tempo que a sua frequência cardíaca passa nas zonas dela ao longo de uma semana móvel. O OpenCircuit mostra o número da pulseira e não o calcula."
           }
         }
       }
@@ -26255,6 +26813,24 @@
             "state" : "translated",
             "value" : "Se activa cuando al menos dos de estos valores se alejan de lo habitual (la mediana de hasta 30 noches anteriores): temperatura de la piel, frecuencia cardiaca durante el sueño, VFC y frecuencia respiratoria. Son cambios que los estudios han observado al inicio de infecciones comunes; el alcohol, una cena tardía, una habitación calurosa o un entrenamiento intenso pueden causar el mismo patrón."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparaît lorsqu’au moins deux de ces valeurs s’écartent de votre valeur habituelle (la médiane de 30 nuits précédentes au maximum) : température cutanée, fréquence cardiaque pendant le sommeil, VFC et fréquence respiratoire. Ce sont des changements que des études ont observés au début d’infections courantes ; l’alcool, un repas tardif, une pièce chaude ou un entraînement intense peuvent produire le même schéma."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare quando almeno due tra temperatura cutanea, frequenza cardiaca durante il sonno, HRV e frequenza respiratoria si allontanano dal tuo valore abituale (la mediana di un massimo di 30 notti precedenti). Sono cambiamenti che alcuni studi hanno osservato all’inizio di infezioni comuni; alcol, un pasto tardivo, una stanza calda o un allenamento intenso possono causare lo stesso andamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece quando pelo menos dois destes valores se afastam do seu habitual (a mediana de até 30 noites anteriores): temperatura da pele, frequência cardíaca durante o sono, VFC e frequência respiratória. São alterações que estudos observaram no início de infecções comuns; álcool, uma refeição tardia, um quarto quente ou um treino intenso podem causar o mesmo padrão."
+          }
         }
       }
     },
@@ -26812,6 +27388,24 @@
             "state" : "translated",
             "value" : "VFC de recuperación"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC de récupération"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV di recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC de recuperação"
+          }
         }
       }
     },
@@ -27338,6 +27932,24 @@
             "state" : "translated",
             "value" : "Energía en reposo"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie au repos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia a riposo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia em repouso"
+          }
         }
       }
     },
@@ -27353,6 +27965,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La energía en reposo (TMB) usa la ecuación de Mifflin-St Jeor con tu estatura, peso, edad y sexo. La energía activa usa la ecuación de frecuencia cardiaca de Keytel para el tiempo en que tu frecuencia cardiaca está elevada mientras te mueves, y cuenta los pasos cuando no hay frecuencia cardiaca elevada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’énergie au repos (métabolisme de base) utilise l’équation de Mifflin-St Jeor avec votre taille, votre poids, votre âge et votre sexe. L’énergie active utilise l’équation de Keytel fondée sur la fréquence cardiaque pour le temps où votre fréquence cardiaque est élevée pendant que vous bougez, et compte les pas lorsque la fréquence cardiaque n’est pas élevée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’energia a riposo (metabolismo basale) usa l’equazione di Mifflin-St Jeor con altezza, peso, età e sesso. L’energia attiva usa l’equazione di Keytel basata sulla frequenza cardiaca per il tempo in cui la tua frequenza cardiaca è elevata mentre ti muovi, e conta i passi quando la frequenza cardiaca non è elevata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A energia em repouso (TMB) usa a equação de Mifflin-St Jeor com a sua altura, peso, idade e sexo. A energia ativa usa a equação de frequência cardíaca de Keytel para o tempo em que a sua frequência cardíaca está elevada enquanto você se movimenta, e conta os passos quando não há frequência cardíaca elevada."
           }
         }
       }
@@ -29437,6 +30067,24 @@
             "state" : "translated",
             "value" : "Muestra cuánto se alejaron los signos vitales de anoche durante el sueño de tu propio valor habitual, como una posición en tu propia escala. Registra lo que se midió y nunca predice un dolor de cabeza."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique à quel point vos signes vitaux pendant le sommeil de la nuit dernière se sont écartés de votre valeur habituelle, sous forme de position sur votre propre échelle. Enregistre ce qui a été mesuré et ne prédit jamais un mal de tête."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra quanto i tuoi parametri vitali durante il sonno della notte scorsa si sono allontanati dal tuo valore abituale, come posizione sulla tua scala personale. Registra ciò che è stato misurato e non prevede mai un mal di testa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra o quanto os seus sinais vitais durante o sono da noite passada se afastaram do seu habitual, como uma posição na sua própria escala. Registra o que foi medido e nunca prevê uma dor de cabeça."
+          }
         }
       }
     },
@@ -30049,6 +30697,24 @@
             "state" : "translated",
             "value" : "Temperatura de la piel, estado de signos vitales e indicios de fiebre"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température cutanée, état des signes vitaux et signes de fièvre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura cutanea, stato dei parametri vitali e segnali di febbre"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da pele, status dos sinais vitais e sinais de febre"
+          }
         }
       }
     },
@@ -30452,6 +31118,24 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca durante el sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque au sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca nel sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca no sono"
+          }
         }
       }
     },
@@ -30468,6 +31152,24 @@
             "state" : "translated",
             "value" : "VFC durante el sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC au sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV nel sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC no sono"
+          }
         }
       }
     },
@@ -30483,6 +31185,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Necesidad de sueño, deuda de sueño y hora de dormir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besoin de sommeil, dette de sommeil et heure du coucher"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fabbisogno di sonno, debito di sonno e ora di andare a letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necessidade de sono, déficit de sono e hora de dormir"
           }
         }
       }
@@ -30516,6 +31236,24 @@
             "state" : "translated",
             "value" : "VFC de recuperación durante el sueño"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC de récupération au sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV di recupero nel sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC de recuperação no sono"
+          }
         }
       }
     },
@@ -30531,6 +31269,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frecuencia respiratoria durante el sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence respiratoire au sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza respiratoria nel sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência respiratória no sono"
           }
         }
       }
@@ -30704,6 +31460,24 @@
             "state" : "translated",
             "value" : "La Puntuación de sueño, el movimiento, la FC en la fase de reposo y la FC por fase aún requieren los datos nocturnos de tu propio dispositivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Score de sommeil, les mouvements, la FC en phase de repos et la FC par phase nécessitent toujours les données nocturnes de votre propre appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Punteggio del sonno, il movimento, la FC nella fase di riposo e la FC per fase richiedono ancora i dati notturni del tuo dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Pontuação do sono, o movimento, a FC na fase de repouso e a FC por fase ainda exigem os dados noturnos do seu próprio dispositivo."
+          }
         }
       }
     },
@@ -30719,6 +31493,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SpO₂ durante el sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂ au sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂ nel sonno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SpO₂ no sono"
           }
         }
       }
@@ -30902,6 +31694,24 @@
             "state" : "translated",
             "value" : "Sueño, fases del sueño y siestas"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil, phases du sommeil et siestes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno, fasi del sonno e pisolini"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono, fases do sono e sonecas"
+          }
         }
       }
     },
@@ -31069,6 +31879,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fuentes y métodos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources et méthodes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonti e metodi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fontes e métodos"
           }
         }
       }
@@ -31989,6 +32817,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esfuerzo y carga de entrenamiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort et charge d’entraînement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sforzo e carico di allenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esforço e carga de treino"
           }
         }
       }
@@ -33022,6 +33868,24 @@
             "state" : "translated",
             "value" : "Sincronizado con Salud: %@ valores de VFC de recuperación"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisé avec Santé : %@ valeurs de VFC de récupération"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzati con Salute: %@ valori di HRV di recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado com o app Saúde: %@ valores de VFC de recuperação"
+          }
         }
       }
     },
@@ -33037,6 +33901,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizado con Salud: %@ muestras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisé avec Santé : %@ échantillons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzati con Salute: %@ campioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado com o app Saúde: %@ amostras"
           }
         }
       }
@@ -33059,6 +33941,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizado con Salud: %1$@ muestras, %2$@ valores de VFC de recuperación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisé avec Santé : %1$@ échantillons, %2$@ valeurs de VFC de récupération"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizzati con Salute: %1$@ campioni, %2$@ valori di HRV di recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sincronizado com o app Saúde: %1$@ amostras, %2$@ valores de VFC de recuperação"
           }
         }
       }
@@ -34358,6 +35258,24 @@
             "state" : "translated",
             "value" : "El próximo período es la duración promedio de tus ciclos registrados después de tu último período. La ovulación se estima 14 días antes y la ventana fértil como los 5 días antes de la ovulación. Un aumento de la temperatura de la piel de 0.2 °C o más durante 2 noches puede respaldar la estimación, pero nunca la mueve. Solo estimaciones, no es un método anticonceptivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les prochaines règles sont prévues après la durée moyenne de vos cycles enregistrés, à compter de vos dernières règles. L’ovulation est estimée 14 jours avant, et la fenêtre de fertilité correspond aux 5 jours précédant l’ovulation. Une hausse de la température cutanée de 0,2 °C ou plus pendant 2 nuits peut appuyer l’estimation, mais ne la déplace jamais. Estimations uniquement, pas un moyen de contraception."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il prossimo ciclo mestruale è previsto alla durata media dei tuoi cicli registrati dopo l’ultimo ciclo. L’ovulazione è stimata 14 giorni prima e la finestra fertile come i 5 giorni prima dell’ovulazione. Un aumento della temperatura cutanea di 0,2 °C o più per 2 notti può supportare la stima, ma non la sposta mai. Solo stime, non uno strumento contraccettivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A próxima menstruação é prevista para a duração média dos seus ciclos registrados após a última menstruação. A ovulação é estimada 14 dias antes dela, e o período fértil como os 5 dias anteriores à ovulação. Um aumento de 0,2 °C ou mais na temperatura da pele durante 2 noites pode reforçar a estimativa, mas nunca a altera. Apenas estimativas, não é um método contraceptivo."
+          }
         }
       }
     },
@@ -35606,6 +36524,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta comprobación solo lee Salud. No copia nada a OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette vérification lit uniquement l’app Santé. Elle ne copie rien dans OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo controllo legge soltanto l’app Salute. Non copia nulla in OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta verificação apenas lê o app Saúde. Ela não copia nada para o OpenCircuit."
           }
         }
       }
@@ -39036,6 +39972,24 @@
             "state" : "translated",
             "value" : "Con el anillo RingConn, el sueño se detecta a partir de periodos largos sin movimiento en las lecturas de movimiento del anillo, y las fases (despierto, ligero, profundo, REM) se estiman a partir de la frecuencia cardiaca, la VFC y el movimiento en cada periodo de 2.5 minutos, el enfoque que usan los anillos y pulseras de consumo. La Helio Strap informa su propio sueño y sus fases. Las fases son aproximadas, no un resultado de laboratorio del sueño. Los periodos diurnos sin movimiento de 15 minutos o más cuentan como siestas."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec la bague RingConn, le sommeil est repéré à partir de longues périodes d’immobilité dans les mesures de mouvement de la bague, et les phases (éveillé, léger, profond, REM) sont estimées à partir de la fréquence cardiaque, de la VFC et des mouvements sur chaque période de 2,5 minutes, l’approche utilisée par les bagues et bracelets grand public. Le Helio Strap fournit son propre sommeil et ses propres phases. Les phases sont approximatives et ne valent pas un résultat de laboratoire du sommeil. Les périodes d’immobilité diurnes de 15 minutes ou plus comptent comme des siestes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con l’anello RingConn, il sonno viene individuato dai lunghi periodi di immobilità nelle letture di movimento dell’anello, e le fasi (sveglio, leggero, profondo, REM) vengono stimate dalla frequenza cardiaca, dall’HRV e dal movimento in ciascun periodo di 2,5 minuti, l’approccio usato dagli anelli e dai braccialetti di consumo. La Helio Strap fornisce il proprio sonno e le proprie fasi. Le fasi sono approssimative, non un risultato da laboratorio del sonno. I periodi diurni di immobilità di 15 minuti o più contano come pisolini."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com o anel RingConn, o sono é identificado a partir de longos períodos sem movimento nas leituras de movimento do anel, e as fases (acordado, leve, profundo, REM) são estimadas a partir da frequência cardíaca, da VFC e do movimento em cada período de 2,5 minutos, a abordagem usada por anéis e pulseiras de consumo. A Helio Strap informa o próprio sono e as próprias fases. As fases são aproximadas, não um resultado de laboratório do sono. Períodos diurnos sem movimento de 15 minutos ou mais contam como sonecas."
+          }
         }
       }
     },
@@ -41287,6 +42241,24 @@
             "state" : "translated",
             "value" : "Tu objetivo de sueño es el que configuraste (entre semana o fin de semana; se recomiendan 7–9 horas a los adultos). Una noche corta deja un déficit, y las investigaciones indican que la restricción de sueño se acumula y tarda varias noches en recuperarse, así que OpenCircuit traslada parte de cada déficit a la noche siguiente a lo largo de tus últimas 14 noches registradas. La necesidad de esta noche es tu objetivo más esa deuda, menos las siestas desde que despertaste por última vez en las últimas 18 horas. La proporción trasladada (0.55), la ventana de 14 noches, el mínimo de 10 minutos, la ventana de siestas de 18 horas y los límites de la necesidad (de 1 hora menos a 2 horas más que tu objetivo) son decisiones propias de OpenCircuit, no cifras publicadas. La hora de dormir es tu hora de despertar menos la necesidad y el tiempo que sueles tardar en dormirte."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre objectif de sommeil est celui que vous avez défini (semaine ou week-end ; 7 à 9 heures sont conseillées aux adultes). Une nuit courte laisse un manque, et la recherche montre que la privation de sommeil s’accumule et met plusieurs nuits à se résorber ; OpenCircuit reporte donc une partie de chaque manque sur la nuit suivante, sur vos 14 dernières nuits enregistrées. Le besoin de sommeil de cette nuit est votre objectif plus cette dette, moins les siestes faites depuis votre dernier réveil au cours des 18 dernières heures. La part reportée (0,55), la fenêtre de 14 nuits, le plancher de 10 minutes, la fenêtre de 18 heures pour les siestes et les limites du besoin (de 1 heure de moins à 2 heures de plus que votre objectif) sont des choix propres à OpenCircuit, et non des valeurs publiées. L’heure du coucher correspond à votre heure de réveil moins le besoin et le temps que vous mettez habituellement à vous endormir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo obiettivo di sonno è quello che hai impostato (giorni feriali o fine settimana; per gli adulti si consigliano 7–9 ore). Una notte breve lascia un deficit, e la ricerca indica che il sonno ridotto si accumula e richiede diverse notti per essere recuperato, quindi OpenCircuit riporta parte di ogni deficit alla notte successiva nell’arco delle tue ultime 14 notti registrate. Il fabbisogno di sonno di stanotte è il tuo obiettivo più quel debito, meno gli eventuali pisolini dall’ultimo risveglio nelle ultime 18 ore. La quota riportata (0,55), la finestra di 14 notti, la soglia minima di 10 minuti, la finestra di 18 ore per i pisolini e i limiti del fabbisogno (da 1 ora in meno a 2 ore in più rispetto al tuo obiettivo) sono scelte proprie di OpenCircuit, non valori pubblicati. L’ora di andare a letto è l’ora della sveglia meno il fabbisogno e il tempo che di solito impieghi ad addormentarti."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua meta de sono é a que você definiu (dias úteis ou fim de semana; recomenda-se 7–9 horas para adultos). Uma noite curta deixa um déficit, e pesquisas mostram que a restrição de sono se acumula e leva várias noites para ser compensada; por isso, o OpenCircuit transfere parte de cada déficit para a noite seguinte ao longo das suas últimas 14 noites registradas. A necessidade de sono desta noite é a sua meta mais esse déficit, menos as sonecas desde que você acordou pela última vez nas últimas 18 horas. A parcela transferida (0,55), a janela de 14 noites, o mínimo de 10 minutos, a janela de sonecas de 18 horas e os limites da necessidade (de 1 hora a menos a 2 horas a mais que a sua meta) são escolhas próprias do OpenCircuit, não valores publicados. A hora de dormir é o seu horário de acordar menos a necessidade e o tempo que você costuma levar para adormecer."
+          }
         }
       }
     },
@@ -41444,6 +42416,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu dispositivo mide la VFC como RMSSD, la variación entre latidos consecutivos. OpenCircuit muestra el promedio de las lecturas tomadas mientras dormías y lo compara con tus propias noches recientes, no con una norma de la población."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre appareil mesure la VFC sous forme de RMSSD, la variation entre battements cardiaques consécutifs. OpenCircuit affiche la moyenne des mesures prises pendant votre sommeil et la compare à vos propres nuits récentes plutôt qu’à une norme de population."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo dispositivo misura l’HRV come RMSSD, la variazione tra battiti cardiaci consecutivi. OpenCircuit mostra la media delle letture effettuate mentre dormivi e la confronta con le tue notti recenti anziché con una norma della popolazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu dispositivo mede a VFC como RMSSD, a variação entre batimentos cardíacos consecutivos. O OpenCircuit mostra a média das leituras feitas enquanto você dormia e a compara com as suas próprias noites recentes, e não com uma norma populacional."
           }
         }
       }

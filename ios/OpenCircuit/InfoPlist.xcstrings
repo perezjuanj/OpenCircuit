@@ -22,6 +22,24 @@
             "state" : "translated",
             "value" : "OpenCircuit"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
         }
       }
     },
@@ -42,6 +60,24 @@
           }
         },
         "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit"
+          }
+        },
+        "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCircuit"
@@ -70,6 +106,24 @@
             "state" : "translated",
             "value" : "OpenCircuit se conecta a tu anillo RingConn o Amazfit Helio Strap mediante Bluetooth Low Energy."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit se connecte à votre bague RingConn ou à votre Amazfit Helio Strap via Bluetooth Low Energy."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit si connette al tuo anello RingConn o alla tua Amazfit Helio Strap tramite Bluetooth Low Energy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit se conecta ao seu anel RingConn ou à sua Amazfit Helio Strap via Bluetooth Low Energy."
+          }
         }
       }
     },
@@ -93,6 +147,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCircuit lee tus datos de Salud, como sueño, frecuencia cardiaca y actividad, para mostrar tus tendencias y valores de referencia junto a las lecturas de tu anillo o banda. También lee tus entrenamientos, solo para no volver a ofrecerte un entrenamiento que otra app ya guardó. Si activas la sincronización en segundo plano para la banda, también lee el conteo de pasos de tu iPhone, solo para saber cuándo sincronizar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit lit vos données de l’app Santé, comme le sommeil, la fréquence cardiaque et l’activité, pour afficher vos tendances et vos valeurs de référence à côté des mesures de votre bague ou de votre bracelet. Il lit aussi vos entraînements, uniquement pour ne jamais vous proposer un entraînement déjà enregistré par une autre app. Si vous activez la synchronisation en arrière-plan pour le bracelet, il lit aussi le nombre de pas de votre iPhone, uniquement pour savoir quand synchroniser."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit legge i tuoi dati dell’app Salute, come sonno, frequenza cardiaca e attività, per mostrare le tue tendenze e i tuoi valori di riferimento accanto alle letture del tuo anello o della tua fascia. Legge anche i tuoi allenamenti, solo per non proporti mai un allenamento già salvato da un’altra app. Se attivi la sincronizzazione in background per la fascia, legge anche il conteggio dei passi del tuo iPhone, solo per sapere quando sincronizzare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit lê os seus dados do app Saúde, como sono, frequência cardíaca e atividade, para mostrar as suas tendências e valores de referência junto às leituras do seu anel ou da sua pulseira. Ele também lê os seus treinos, apenas para nunca oferecer um treino que outro app já salvou. Se você ativar a sincronização em segundo plano para a pulseira, ele também lê a contagem de passos do seu iPhone, apenas para saber quando sincronizar."
           }
         }
       }
@@ -118,6 +190,24 @@
             "state" : "translated",
             "value" : "OpenCircuit escribe en Salud las métricas de tu anillo o banda."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit écrit dans l’app Santé les données de votre bague ou de votre bracelet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit scrive nell’app Salute le metriche del tuo anello o della tua fascia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit grava no app Saúde as métricas do seu anel ou da sua pulseira."
+          }
         }
       }
     },
@@ -141,6 +231,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenCircuit usa tu ubicación durante un entrenamiento activo para trazar rutas al aire libre y seguir registrando tu frecuencia cardiaca mientras tu teléfono está bloqueado. Nunca se usa fuera de un entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit utilise votre position pendant un entraînement en cours pour tracer les parcours en extérieur et continuer à enregistrer votre fréquence cardiaque lorsque votre téléphone est verrouillé. Elle n’est jamais utilisée en dehors d’un entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit usa la tua posizione durante un allenamento attivo per tracciare i percorsi all’aperto e continuare a registrare la tua frequenza cardiaca mentre il telefono è bloccato. Non viene mai usata al di fuori di un allenamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit usa a sua localização durante um treino ativo para mapear rotas ao ar livre e continuar registrando a sua frequência cardíaca enquanto o celular está bloqueado. Ela nunca é usada fora de um treino."
           }
         }
       }
