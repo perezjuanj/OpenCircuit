@@ -5099,6 +5099,24 @@
             "state" : "translated",
             "value" : "~%@ para carga completa"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ avant charge complète"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ alla carica completa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@ para carga completa"
+          }
         }
       }
     },
@@ -13100,6 +13118,24 @@
             "state" : "translated",
             "value" : "Frecuencia cardiaca elevada en inactividad"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque élevée pendant l’inactivité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequenza cardiaca elevata durante l’inattività"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca elevada em inatividade"
+          }
         }
       }
     },
@@ -16153,6 +16189,24 @@
             "state" : "translated",
             "value" : "Se detectó frecuencia cardiaca alta (%@ bpm) %@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque élevée détectée (%1$@ bpm) %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevata frequenza cardiaca alta (%1$@ bpm) %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca alta detectada (%1$@ bpm) %2$@."
+          }
         }
       }
     },
@@ -16168,6 +16222,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se detectó frecuencia cardiaca alta (%@ bpm)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque élevée détectée (%@ bpm)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevata frequenza cardiaca alta (%@ bpm)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca alta detectada (%@ bpm)."
           }
         }
       }
@@ -16185,6 +16257,24 @@
             "state" : "translated",
             "value" : "Se detectó frecuencia cardiaca alta %@."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque élevée détectée %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevata frequenza cardiaca alta %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca alta detectada %@."
+          }
         }
       }
     },
@@ -16200,6 +16290,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se detectó frecuencia cardiaca alta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque élevée détectée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevata frequenza cardiaca alta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frequência cardíaca alta detectada."
           }
         }
       }
@@ -19224,6 +19332,24 @@
             "state" : "translated",
             "value" : "Se detectó oxígeno en la sangre bajo (%@%%) (estimación)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxygène sanguin bas détecté (%@ %%) (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevato ossigeno nel sangue basso (%@%%) (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxigênio no sangue baixo detectado (%@%%) (estimativa)."
+          }
         }
       }
     },
@@ -19246,6 +19372,24 @@
             "state" : "translated",
             "value" : "Se detectó oxígeno en la sangre bajo (%@%%) %@ (estimación)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxygène sanguin bas détecté (%1$@ %%) %2$@ (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevato ossigeno nel sangue basso (%1$@%%) %2$@ (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxigênio no sangue baixo detectado (%1$@%%) %2$@ (estimativa)."
+          }
         }
       }
     },
@@ -19262,6 +19406,24 @@
             "state" : "translated",
             "value" : "Se detectó oxígeno en la sangre bajo (estimación)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxygène sanguin bas détecté (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevato ossigeno nel sangue basso (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxigênio no sangue baixo detectado (estimativa)."
+          }
         }
       }
     },
@@ -19277,6 +19439,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se detectó oxígeno en la sangre bajo %@ (estimación)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxygène sanguin bas détecté %@ (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevato ossigeno nel sangue basso %@ (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oxigênio no sangue baixo detectado %@ (estimativa)."
           }
         }
       }
@@ -20703,6 +20883,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recordatorio para moverte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel pour bouger"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria movimento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete para se mexer"
           }
         }
       }
@@ -22685,6 +22883,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No es un dispositivo médico ni un diagnóstico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne s’agit ni d’un dispositif médical ni d’un diagnostic."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è un dispositivo medico né una diagnosi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é um dispositivo médico nem um diagnóstico."
           }
         }
       }
@@ -26327,6 +26543,24 @@
             "state" : "translated",
             "value" : "Posibles señales de enfermedad"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signes possibles de maladie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possibili segni di malattia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possíveis sinais de doença"
+          }
         }
       }
     },
@@ -26716,6 +26950,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a ponerte el anillo para seguir registrando datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettez votre bague pour continuer le suivi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimetti l’anello per continuare il monitoraggio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloque o anel de volta para continuar o monitoramento."
           }
         }
       }
@@ -28327,6 +28579,24 @@
             "state" : "translated",
             "value" : "Anillo con carga completa"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bague entièrement chargée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anello completamente carico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anel totalmente carregado"
+          }
         }
       }
     },
@@ -28422,6 +28692,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anillo no detectado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bague non détectée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anello non rilevato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anel não detectado"
           }
         }
       }
@@ -29795,6 +30083,24 @@
             "state" : "translated",
             "value" : "Varios signos vitales nocturnos se alejaron de lo habitual para ti. El alcohol, una comida tarde o una habitación caliente también pueden causarlo (estimación)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs signes vitaux nocturnes se sont écartés de vos valeurs habituelles. L’alcool, un repas tardif ou une pièce chaude peuvent aussi en être la cause (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diversi parametri vitali notturni si sono discostati dai tuoi valori abituali. Anche alcol, un pasto tardivo o una stanza calda possono causarlo (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vários sinais vitais noturnos se afastaram do seu habitual. Álcool, uma refeição tarde ou um quarto quente também podem causar isso (estimativa)."
+          }
         }
       }
     },
@@ -30617,6 +30923,24 @@
             "state" : "translated",
             "value" : "La temperatura de la piel bajó"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baisse de la température cutanée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura cutanea scesa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da pele caiu"
+          }
         }
       }
     },
@@ -30632,6 +30956,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temperatura de la piel elevada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température cutanée élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura cutanea elevata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da pele elevada"
           }
         }
       }
@@ -30649,6 +30991,24 @@
             "state" : "translated",
             "value" : "La temperatura de la piel subió de golpe"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausse brusque de la température cutanée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura cutanea salita di colpo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da pele subiu de repente"
+          }
         }
       }
     },
@@ -30664,6 +31024,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temperatura de la piel baja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Température cutanée basse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura cutanea bassa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura da pele baixa"
           }
         }
       }
@@ -37047,6 +37425,24 @@
             "state" : "translated",
             "value" : "Es hora de relajarte para ir a dormir."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est temps de vous détendre avant de dormir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È ora di rilassarti prima di dormire."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de relaxar para dormir."
+          }
         }
       }
     },
@@ -40611,6 +41007,24 @@
             "state" : "translated",
             "value" : "ayer a las %@"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hier à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ieri alle %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ontem às %@"
+          }
         }
       }
     },
@@ -41162,6 +41576,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Llevas un rato sin moverte: ¡es hora de moverte! (estimado)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune activité depuis un moment — il est temps de bouger ! (estimation)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ti muovi da un po’ — è ora di muoversi! (stima)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faz um tempo que você não se movimenta — hora de se mexer! (estimado)"
           }
         }
       }
@@ -41787,6 +42219,24 @@
             "state" : "translated",
             "value" : "Tu frecuencia cardiaca se mantuvo por encima de tu umbral de %@ bpm durante más de 10 minutos mientras estabas inactivo."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre fréquence cardiaque est restée au-dessus de votre seuil de %@ bpm pendant plus de 10 minutes lors d’une période d’inactivité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua frequenza cardiaca è rimasta sopra la tua soglia di %@ bpm per oltre 10 minuti durante un periodo di inattività."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua frequência cardíaca ficou acima do seu limite de %@ bpm por mais de 10 minutos durante um período de inatividade."
+          }
         }
       }
     },
@@ -41931,6 +42381,24 @@
             "state" : "translated",
             "value" : "Tu temperatura de la piel nocturna bajó mucho respecto a la noche anterior (estimación)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre température cutanée nocturne a nettement baissé par rapport à la nuit précédente (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua temperatura cutanea notturna è scesa nettamente rispetto alla notte precedente (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua temperatura da pele durante a noite caiu bastante em relação à noite anterior (estimativa)."
+          }
         }
       }
     },
@@ -41946,6 +42414,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu temperatura de la piel nocturna está muy por encima de tu valor de referencia personal (estimación)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre température cutanée nocturne est nettement supérieure à votre valeur de référence personnelle (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua temperatura cutanea notturna è ben al di sopra del tuo valore di riferimento personale (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua temperatura da pele durante a noite está bem acima do seu valor de referência pessoal (estimativa)."
           }
         }
       }
@@ -41963,6 +42449,24 @@
             "state" : "translated",
             "value" : "Tu temperatura de la piel nocturna está muy por debajo de tu valor de referencia personal (estimación)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre température cutanée nocturne est nettement inférieure à votre valeur de référence personnelle (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua temperatura cutanea notturna è ben al di sotto del tuo valore di riferimento personale (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua temperatura da pele durante a noite está bem abaixo do seu valor de referência pessoal (estimativa)."
+          }
         }
       }
     },
@@ -41978,6 +42482,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu temperatura de la piel nocturna subió mucho respecto a la noche anterior (estimación)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre température cutanée nocturne a nettement augmenté par rapport à la nuit précédente (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua temperatura cutanea notturna è salita nettamente rispetto alla notte precedente (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua temperatura da pele durante a noite subiu bastante em relação à noite anterior (estimativa)."
           }
         }
       }
@@ -42161,6 +42683,24 @@
             "state" : "translated",
             "value" : "Tu anillo RingConn llegó al 100 %: desconecta el cargador (estimado)."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre bague RingConn a atteint 100 % — débranchez le chargeur (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo anello RingConn ha raggiunto il 100% — scollega il caricabatterie (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu anel RingConn chegou a 100% — desconecte o carregador (estimativa)."
+          }
         }
       }
     },
@@ -42208,6 +42748,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu temperatura de la piel y tu frecuencia cardiaca están por encima de lo habitual, lo que puede acompañar a la fiebre (estimación)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre température cutanée et votre fréquence cardiaque sont toutes deux au-dessus de vos valeurs habituelles, ce qui peut accompagner une fièvre (estimation)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua temperatura cutanea e la tua frequenza cardiaca sono entrambe sopra i tuoi valori abituali, cosa che può accompagnare la febbre (stima)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanto sua temperatura da pele quanto sua frequência cardíaca estão acima do habitual, o que pode acompanhar uma febre (estimativa)."
           }
         }
       }
