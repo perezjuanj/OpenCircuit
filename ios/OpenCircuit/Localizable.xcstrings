@@ -33647,13 +33647,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come viene calcolato questo punteggio"
+            "value" : "Calcolo del punteggio"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como esta pontuação é calculada"
+            "value" : "Cálculo da pontuação"
           }
         }
       }
