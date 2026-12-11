@@ -8,7 +8,7 @@ options:
   # German (de) ship too. Every target that shows text bundles its own Localizable.xcstrings (plus
   # InfoPlist.xcstrings for permission/display strings; the app also has AppShortcuts.xcstrings).
   # XcodeGen has no knownRegions option (it derives them from .lproj folders, and catalogs have none),
-  # so postGenCommand adds en, es and de to the generated project. See docs/LOCALIZATION.md.
+  # so postGenCommand adds en, es, de, fr, it and pt-BR to the generated project. See docs/LOCALIZATION.md.
   developmentLanguage: en
   postGenCommand: python3 scripts/known_regions.py
 
