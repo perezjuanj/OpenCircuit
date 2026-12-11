@@ -9029,18 +9029,18 @@
         }
       }
     },
-    "Body age is the age at which an average person of your sex has the fitness (VO₂ max) the HUNT non-exercise model estimates for you from your age, resting heart rate (median of the last 7 days) and a weekly activity index (how often, how hard and how long you exercised in the last 7 days, from your exercise minutes, heart-rate zones and recorded workouts). The model's waist term cancels out. The reference resting heart rate is the HUNT 3 fitness study mean; the reference activity (2–3 times a week, breathless and sweaty, 30–60 minutes) is OpenCircuit's own assumption. The number moves 12 percent of the way to each day's estimate. Estimates like this get the direction of a change right only about half the time." : {
+    "Body age is the age at which an average person of your sex has the fitness (VO₂ max) the HUNT non-exercise model estimates for you from your age, resting heart rate (median of the last 7 days) and a weekly activity index (how often, how hard and how long you exercised in the last 7 days, from your exercise minutes, heart-rate zones and the workouts any app saved to Apple Health). The model's waist term cancels out. The reference resting heart rate is the HUNT 3 fitness study mean; the reference activity (2–3 times a week, breathless and sweaty, 30–60 minutes) is OpenCircuit's own assumption. The number moves 12 percent of the way to each day's estimate. Estimates like this get the direction of a change right only about half the time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Körperalter ist das Alter, in dem eine durchschnittliche Person deines Geschlechts die Fitness (VO₂max) hat, die das HUNT-Modell ohne Belastungstest für dich schätzt: aus deinem Alter, deiner Ruheherzfrequenz (Median der letzten 7 Tage) und einem wöchentlichen Aktivitätsindex (wie oft, wie intensiv und wie lange du in den letzten 7 Tagen trainiert hast, aus deinen Trainingsminuten, Herzfrequenzzonen und aufgezeichneten Trainings). Der Taillenterm des Modells hebt sich auf. Die Referenz-Ruheherzfrequenz ist der Mittelwert der HUNT-3-Fitnessstudie; die Referenzaktivität (2–3 Mal pro Woche, außer Atem und verschwitzt, 30–60 Minuten) ist eine eigene Annahme von OpenCircuit. Die Zahl bewegt sich jeden Tag um 12 Prozent in Richtung der Schätzung des Tages. Schätzungen wie diese treffen die Richtung einer Veränderung nur etwa in der Hälfte der Fälle."
+            "value" : "Das Körperalter ist das Alter, in dem eine durchschnittliche Person deines Geschlechts die Fitness (VO₂max) hat, die das HUNT-Modell ohne Belastungstest für dich schätzt: aus deinem Alter, deiner Ruheherzfrequenz (Median der letzten 7 Tage) und einem wöchentlichen Aktivitätsindex (wie oft, wie intensiv und wie lange du in den letzten 7 Tagen trainiert hast, aus deinen Trainingsminuten, Herzfrequenzzonen und den Trainings, die eine beliebige App in Health gesichert hat). Der Taillenterm des Modells hebt sich auf. Die Referenz-Ruheherzfrequenz ist der Mittelwert der HUNT-3-Fitnessstudie; die Referenzaktivität (2–3 Mal pro Woche, außer Atem und verschwitzt, 30–60 Minuten) ist eine eigene Annahme von OpenCircuit. Die Zahl bewegt sich jeden Tag um 12 Prozent in Richtung der Schätzung des Tages. Schätzungen wie diese treffen die Richtung einer Veränderung nur etwa in der Hälfte der Fälle."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La edad corporal es la edad en la que una persona promedio de tu sexo tiene la condición física (VO₂ máx.) que el modelo HUNT sin prueba de esfuerzo estima para ti a partir de tu edad, tu frecuencia cardiaca en reposo (mediana de los últimos 7 días) y un índice semanal de actividad (con qué frecuencia, intensidad y duración hiciste ejercicio en los últimos 7 días, según tus minutos de ejercicio, zonas de frecuencia cardiaca y entrenamientos registrados). El término de cintura del modelo se cancela. La frecuencia cardiaca en reposo de referencia es la media del estudio de condición física HUNT 3; la actividad de referencia (2–3 veces por semana, sin aliento y sudando, 30–60 minutos) es una suposición propia de OpenCircuit. El número avanza un 12 por ciento hacia la estimación de cada día. Estimaciones como esta aciertan la dirección de un cambio solo aprox. la mitad de las veces."
+            "value" : "La edad corporal es la edad en la que una persona promedio de tu sexo tiene la condición física (VO₂ máx.) que el modelo HUNT sin prueba de esfuerzo estima para ti a partir de tu edad, tu frecuencia cardiaca en reposo (mediana de los últimos 7 días) y un índice semanal de actividad (con qué frecuencia, intensidad y duración hiciste ejercicio en los últimos 7 días, según tus minutos de ejercicio, zonas de frecuencia cardiaca y los entrenamientos que cualquier app guardó en Salud). El término de cintura del modelo se cancela. La frecuencia cardiaca en reposo de referencia es la media del estudio de condición física HUNT 3; la actividad de referencia (2–3 veces por semana, sin aliento y sudando, 30–60 minutos) es una suposición propia de OpenCircuit. El número avanza un 12 por ciento hacia la estimación de cada día. Estimaciones como esta aciertan la dirección de un cambio solo aprox. la mitad de las veces."
           }
         }
       }
@@ -21751,6 +21751,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin estimación de VO₂ máx.: "
+          }
+        }
+      }
+    },
+    "No workouts in Apple Health in the last 7 days. Workouts from other apps count when OpenCircuit may read Workouts in the Health app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Trainings in Health in den letzten 7 Tagen. Trainings aus anderen Apps zählen, wenn OpenCircuit in der Health-App Trainings lesen darf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay entrenamientos en Salud en los últimos 7 días. Los entrenamientos de otras apps cuentan si OpenCircuit puede leer Entrenamientos en la app Salud."
           }
         }
       }
@@ -38657,6 +38673,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamientos"
+          }
+        }
+      }
+    },
+    "Workouts count from every app that saves them to Apple Health, not only OpenCircuit. They are only read, never written back, and a workout two apps logged counts once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainings zählen aus jeder App, die sie in Health sichert, nicht nur aus OpenCircuit. Sie werden nur gelesen, nie zurückgeschrieben, und ein Training, das zwei Apps erfasst haben, zählt einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuentan los entrenamientos de cualquier app que los guarde en Salud, no solo de OpenCircuit. Solo se leen, nunca se vuelven a escribir, y un entrenamiento que registraron dos apps cuenta una vez."
+          }
+        }
+      }
+    },
+    "Workouts counted in the last 7 days: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezählte Trainings in den letzten 7 Tagen: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamientos contados en los últimos 7 días: %@"
+          }
+        }
+      }
+    },
+    "Workouts counted in the last 7 days: %@, from other apps: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gezählte Trainings in den letzten 7 Tagen: %1$@, aus anderen Apps: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Workouts counted in the last 7 days: %1$@, from other apps: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamientos contados en los últimos 7 días: %1$@, de otras apps: %2$@"
           }
         }
       }

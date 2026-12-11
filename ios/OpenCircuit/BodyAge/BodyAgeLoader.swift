@@ -21,6 +21,10 @@ struct BodyAgeSummary: Equatable, Sendable {
     var entries: [BodyAgeHistoryEntry]
     var habits: [BodyAge.HabitRow] = []
     var activity: BodyAge.ActivityIndex?
+    /// Workouts counted in today's activity window (the 7 complete days before today), after merging
+    /// overlaps, and how many of those no OpenCircuit workout overlaps (logged only by other apps).
+    var workoutsCounted = 0
+    var otherAppWorkoutsCounted = 0
 
     static let chartDays = 90
 
@@ -67,7 +71,40 @@ enum BodyAgeLoader {
         /// Nightly average RMSSD keyed by the night's start of day.
         var nightlyHRV: [Date: Double]
         var activityIntervals: [DateInterval]
+        /// Every app's workouts, overlaps merged (`BodyAge.mergedWorkouts`, decision 105k).
         var workouts: [DateInterval]
+        /// The merged workouts no OpenCircuit workout overlaps: the ones only another app logged.
+        var otherAppWorkouts: [DateInterval] = []
+    }
+
+    /// The workouts Body age counts (decision 105k): OpenCircuit's own and every other app's in Apple
+    /// Health, read only, with overlaps merged so one session two apps logged counts once.
+    struct WorkoutSet: Equatable, Sendable {
+        var merged: [DateInterval]
+        var otherAppOnly: [DateInterval]
+    }
+
+    static func workoutSet(own: [DateInterval], others: [DateInterval]) -> WorkoutSet {
+        let merged = BodyAge.mergedWorkouts(own + others)
+        let ownMerged = BodyAge.mergedWorkouts(own)
+        let otherOnly = merged.filter { m in !ownMerged.contains { $0.start < m.end && $0.end > m.start } }
+        return WorkoutSet(merged: merged, otherAppOnly: otherOnly)
+    }
+
+    /// Every app's workouts overlapping `span` (decision 105k). Uses the strap inbox's Health read
+    /// (`StrapDetectedWorkouts.healthHistory`, #424), whose read permission is already in the app's one
+    /// Health request; nothing is written. When Health can't be read now (locked phone, a failed query)
+    /// it falls back to the app's own workouts, as Body age read them before. A person who declined the
+    /// workout read gets only OpenCircuit's own: HealthKit hides other apps' rows without an error.
+    static func healthWorkouts(_ span: DateInterval) async -> WorkoutSet {
+        let valid: (DateInterval) -> Bool = { $0.end > span.start && $0.end > $0.start }
+        if let read = await StrapDetectedWorkouts.healthHistory(span) {
+            return workoutSet(own: read.own.filter(valid), others: read.otherSources.filter(valid))
+        }
+        let own = await WorkoutHistoryReader().workouts(startingBefore: nil, limit: 120)
+            .map { DateInterval(start: $0.start, end: max($0.start, $0.end)) }
+            .filter(valid)
+        return workoutSet(own: own, others: [])
     }
 
     struct Profile: Sendable {
@@ -102,11 +139,11 @@ enum BodyAgeLoader {
         let profile = await MainActor.run { profileFromDefaults(now: now) }
         let ownership = await MainActor.run { LocalStore.ownershipLog() }
         let from = Calendar.current.date(byAdding: .day, value: -lookbackDays, to: Calendar.current.startOfDay(for: now)) ?? now
-        let workouts = await WorkoutHistoryReader().workouts(startingBefore: nil, limit: 120)
-            .filter { $0.end > from && $0.end > $0.start }
-            .map { DateInterval(start: $0.start, end: $0.end) }
+        let workouts = await healthWorkouts(DateInterval(start: from, end: max(from, now)))
         let inputs = await Task.detached {
-            fetch(container: container, from: from, now: now, ownership: ownership, workouts: workouts)
+            var i = fetch(container: container, from: from, now: now, ownership: ownership, workouts: workouts.merged)
+            i.otherAppWorkouts = workouts.otherAppOnly
+            return i
         }.value
         return await Task.detached {
             let result = compute(inputs, profile: profile, history: store.load(), now: now)
@@ -213,9 +250,13 @@ enum BodyAgeLoader {
         case .estimate:          state = .normal
         case .gated(let gate):   state = .gated(gate)
         }
+        let window = BodyAge.activityWindow(before: today, calendar: cal)
+        let inWindow: (DateInterval) -> Bool = { window.contains($0.start) && $0.start < window.end }
         let summary = BodyAgeSummary(state: state, realAge: p.age, entries: merged,
                                      habits: habits(i, profile: p, pa: todayIndex?.value, now: now, calendar: cal),
-                                     activity: todayIndex)
+                                     activity: todayIndex,
+                                     workoutsCounted: i.workouts.filter(inWindow).count,
+                                     otherAppWorkoutsCounted: i.otherAppWorkouts.filter(inWindow).count)
         return Computed(summary: summary, changed: merged != history)
     }
 
