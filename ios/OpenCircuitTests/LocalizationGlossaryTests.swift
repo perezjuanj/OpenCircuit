@@ -24,6 +24,11 @@ final class LocalizationGlossaryTests: XCTestCase {
         // An uppercase card header: "SYNCHRONISIERUNG" is wider than the screen at the largest
         // accessibility size and would truncate mid-word, so German uses its common short form "Sync".
         "SLEEP FOCUS SYNC | de | sync": "AX5 header; short form",
+        // A bordered button with an icon holds about six letters a line at the largest accessibility size,
+        // so pt-BR/it/fr say the verb alone; the card's title right above names the app (decision 112d).
+        "Authorize Apple Health | pt-BR | Apple Health": "AX5 button; the card title names Saúde",
+        "Authorize Apple Health | it | Apple Health": "AX5 button; the card title names Salute",
+        "Authorize Apple Health | fr | Apple Health": "AX5 button; the card title names Santé",
         // The goal rings on the Goals chart and the dashboard, not the device: French "anneau", where
         // "bague" is the worn ring.
         "All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for a time-of-day breakdown. | fr | ring": "goal rings, not the device",

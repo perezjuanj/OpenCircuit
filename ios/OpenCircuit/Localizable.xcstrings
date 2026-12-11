@@ -16134,19 +16134,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autoriser l’app Santé"
+            "value" : "Autoriser"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorizza l’app Salute"
+            "value" : "Autorizza"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorizar o app Saúde"
+            "value" : "Autorizar"
           }
         }
       }
