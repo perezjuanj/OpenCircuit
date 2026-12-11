@@ -74,4 +74,96 @@ final class CountSentenceTranslationTests: XCTestCase {
             }
         }
     }
+
+    /// Decision 112e: the same sentences in Brazilian Portuguese, Italian and French, at 1, 2 and 5.
+    private struct NewCase {
+        let name, lang: String
+        let render: (Int, Bundle) -> String
+        let one, many: String
+    }
+
+    private let newLanguageCases: [NewCase] = [
+        NewCase(name: "headaches with no score", lang: "pt-BR", render: { PluralCopy.headachesFellOnUnscoredDays($0, bundle: $1) },
+                one: "1 dor de cabeça caiu em um dia que o OpenCircuit não tinha pontuado — de antes de você ativar este recurso, importada do app Saúde ou de uma noite em que seu dispositivo não foi usado ou não tinha sincronizado.",
+                many: "{n} dores de cabeça caíram em um dia que o OpenCircuit não tinha pontuado — de antes de você ativar este recurso, importadas do app Saúde ou de uma noite em que seu dispositivo não foi usado ou não tinha sincronizado."),
+        NewCase(name: "headaches with no score", lang: "it", render: { PluralCopy.headachesFellOnUnscoredDays($0, bundle: $1) },
+                one: "1 mal di testa è capitato in un giorno a cui OpenCircuit non aveva dato un punteggio — da prima che attivassi questa funzione, importato dall’app Salute, o in una notte in cui il tuo dispositivo non era indossato o non si era sincronizzato.",
+                many: "{n} mal di testa sono capitati in un giorno a cui OpenCircuit non aveva dato un punteggio — da prima che attivassi questa funzione, importati dall’app Salute, o in una notte in cui il tuo dispositivo non era indossato o non si era sincronizzato."),
+        NewCase(name: "headaches with no score", lang: "fr", render: { PluralCopy.headachesFellOnUnscoredDays($0, bundle: $1) },
+                one: "1 mal de tête est tombé un jour qu’OpenCircuit n’avait pas évalué — d’avant l’activation de cette fonction, importé depuis l’app Santé, ou une nuit où votre appareil n’était pas porté ou ne s’était pas synchronisé.",
+                many: "{n} maux de tête sont tombés un jour qu’OpenCircuit n’avait pas évalué — d’avant l’activation de cette fonction, importés depuis l’app Santé, ou une nuit où votre appareil n’était pas porté ou ne s’était pas synchronisé."),
+        NewCase(name: "mornings during a headache", lang: "pt-BR", render: { PluralCopy.morningsScoredDuringAHeadache($0, bundle: $1) },
+                one: "1 manhã foi pontuada quando uma dor de cabeça já estava em curso. Essas não contam nem a favor nem contra — não previmos algo que já tinha começado.",
+                many: "{n} manhãs foram pontuadas quando uma dor de cabeça já estava em curso. Essas não contam nem a favor nem contra — não previmos algo que já tinha começado."),
+        NewCase(name: "mornings during a headache", lang: "it", render: { PluralCopy.morningsScoredDuringAHeadache($0, bundle: $1) },
+                one: "1 mattina è stata valutata mentre un mal di testa era già in corso. Queste non possono contare in nessun senso — non abbiamo previsto qualcosa che era già iniziato.",
+                many: "{n} mattine sono state valutate mentre un mal di testa era già in corso. Queste non possono contare in nessun senso — non abbiamo previsto qualcosa che era già iniziato."),
+        NewCase(name: "mornings during a headache", lang: "fr", render: { PluralCopy.morningsScoredDuringAHeadache($0, bundle: $1) },
+                one: "1 matin a été évalué alors qu’un mal de tête était déjà en cours. Ces matins ne peuvent compter ni dans un sens ni dans l’autre — nous n’avons pas prédit quelque chose qui avait déjà commencé.",
+                many: "{n} matins ont été évalués alors qu’un mal de tête était déjà en cours. Ces matins ne peuvent compter ni dans un sens ni dans l’autre — nous n’avons pas prédit quelque chose qui avait déjà commencé."),
+        NewCase(name: "mornings re-staged", lang: "pt-BR", render: { PluralCopy.morningsRestagedAfterScoring($0, bundle: $1) },
+                one: "1 manhã teve as fases do sono recalculadas depois que a pontuação foi salva, então a pontuação já não descreve a noite que foi mantida.",
+                many: "{n} manhãs tiveram as fases do sono recalculadas depois que a pontuação foi salva, então a pontuação já não descreve a noite que foi mantida."),
+        NewCase(name: "mornings re-staged", lang: "it", render: { PluralCopy.morningsRestagedAfterScoring($0, bundle: $1) },
+                one: "1 mattina ha avuto le fasi del sonno ricalcolate dopo il salvataggio del punteggio, quindi il punteggio non descrive più la notte conservata.",
+                many: "{n} mattine hanno avuto le fasi del sonno ricalcolate dopo il salvataggio del punteggio, quindi il punteggio non descrive più la notte conservata."),
+        NewCase(name: "mornings re-staged", lang: "fr", render: { PluralCopy.morningsRestagedAfterScoring($0, bundle: $1) },
+                one: "1 matin a vu ses phases de sommeil recalculées après l’enregistrement du score : le score ne décrit donc plus la nuit conservée.",
+                many: "{n} matins ont vu leurs phases de sommeil recalculées après l’enregistrement du score : le score ne décrit donc plus la nuit conservée."),
+        NewCase(name: "mornings too recent", lang: "pt-BR", render: { PluralCopy.scoredMorningsTooRecent($0, bundle: $1) },
+                one: "1 manhã pontuada ainda é recente demais — o dia seguinte ainda não terminou.",
+                many: "{n} manhãs pontuadas ainda são recentes demais — o dia seguinte ainda não terminou."),
+        NewCase(name: "mornings too recent", lang: "it", render: { PluralCopy.scoredMorningsTooRecent($0, bundle: $1) },
+                one: "1 mattina valutata è ancora troppo recente — il giorno successivo non è ancora finito.",
+                many: "{n} mattine valutate sono ancora troppo recenti — il giorno successivo non è ancora finito."),
+        NewCase(name: "mornings too recent", lang: "fr", render: { PluralCopy.scoredMorningsTooRecent($0, bundle: $1) },
+                one: "1 matin évalué est encore trop récent — le jour suivant n’est pas encore terminé.",
+                many: "{n} matins évalués sont encore trop récents — le jour suivant n’est pas encore terminé."),
+        NewCase(name: "scores from a newer version", lang: "pt-BR", render: { PluralCopy.scoresFromANewerVersion($0, bundle: $1) },
+                one: "1 pontuação foi gravada por uma versão mais recente do OpenCircuit e não pode ser lida por esta.",
+                many: "{n} pontuações foram gravadas por uma versão mais recente do OpenCircuit e não podem ser lidas por esta."),
+        NewCase(name: "scores from a newer version", lang: "it", render: { PluralCopy.scoresFromANewerVersion($0, bundle: $1) },
+                one: "1 punteggio è stato scritto da una versione più recente di OpenCircuit e non può essere letto da questa.",
+                many: "{n} punteggi sono stati scritti da una versione più recente di OpenCircuit e non possono essere letti da questa."),
+        NewCase(name: "scores from a newer version", lang: "fr", render: { PluralCopy.scoresFromANewerVersion($0, bundle: $1) },
+                one: "1 score a été écrit par une version plus récente d’OpenCircuit et ne peut pas être lu par celle-ci.",
+                many: "{n} scores ont été écrits par une version plus récente d’OpenCircuit et ne peuvent pas être lus par celle-ci."),
+        NewCase(name: "ring workout readings lost", lang: "pt-BR", render: { PluralCopy.recoveredReadingsLost($0, bundle: $1) },
+                one: " Sua 1 leitura de frequência cardíaca foi perdida com o app, então só é possível salvar o horário.",
+                many: " Suas {n} leituras de frequência cardíaca foram perdidas com o app, então só é possível salvar o horário."),
+        NewCase(name: "ring workout readings lost", lang: "it", render: { PluralCopy.recoveredReadingsLost($0, bundle: $1) },
+                one: " La sua 1 lettura della frequenza cardiaca è andata persa con l’app, quindi si può salvare solo l’orario.",
+                many: " Le sue {n} letture della frequenza cardiaca sono andate perse con l’app, quindi si può salvare solo l’orario."),
+        NewCase(name: "ring workout readings lost", lang: "fr", render: { PluralCopy.recoveredReadingsLost($0, bundle: $1) },
+                one: " Sa 1 mesure de fréquence cardiaque a été perdue avec l’app : seul l’horaire peut être enregistré.",
+                many: " Ses {n} mesures de fréquence cardiaque ont été perdues avec l’app : seul l’horaire peut être enregistré."),
+        NewCase(name: "ring workout readings lost, with calories", lang: "pt-BR", render: { PluralCopy.recoveredReadingsLostWithCalories($0, bundle: $1) },
+                one: " Sua 1 leitura de frequência cardíaca foi perdida com o app, então só é possível salvar o horário e um total estimado de calorias.",
+                many: " Suas {n} leituras de frequência cardíaca foram perdidas com o app, então só é possível salvar o horário e um total estimado de calorias."),
+        NewCase(name: "ring workout readings lost, with calories", lang: "it", render: { PluralCopy.recoveredReadingsLostWithCalories($0, bundle: $1) },
+                one: " La sua 1 lettura della frequenza cardiaca è andata persa con l’app, quindi si possono salvare solo l’orario e un totale stimato delle calorie.",
+                many: " Le sue {n} letture della frequenza cardiaca sono andate perse con l’app, quindi si possono salvare solo l’orario e un totale stimato delle calorie."),
+        NewCase(name: "ring workout readings lost, with calories", lang: "fr", render: { PluralCopy.recoveredReadingsLostWithCalories($0, bundle: $1) },
+                one: " Sa 1 mesure de fréquence cardiaque a été perdue avec l’app : seuls l’horaire et un total estimé de calories peuvent être enregistrés.",
+                many: " Ses {n} mesures de fréquence cardiaque ont été perdues avec l’app : seuls l’horaire et un total estimé de calories peuvent être enregistrés."),
+        NewCase(name: "workout deletion", lang: "pt-BR", render: { PluralCopy.healthReadingsRemoved($0, bundle: $1) },
+                one: "O treino foi apagado, mas o app Saúde também removeu 1 leitura de frequência cardíaca ou de passos salva com ele, e não foi possível salvá-la de volta. Ela ainda está no OpenCircuit.",
+                many: "O treino foi apagado, mas o app Saúde também removeu {n} leituras de frequência cardíaca ou de passos salvas com ele, e não foi possível salvá-las de volta. Elas ainda estão no OpenCircuit."),
+        NewCase(name: "workout deletion", lang: "it", render: { PluralCopy.healthReadingsRemoved($0, bundle: $1) },
+                one: "L’allenamento è stato eliminato, ma Salute ha rimosso anche 1 lettura di frequenza cardiaca o passi salvata con esso, e non è stato possibile salvarla di nuovo. È ancora in OpenCircuit.",
+                many: "L’allenamento è stato eliminato, ma Salute ha rimosso anche {n} letture di frequenza cardiaca o passi salvate con esso, e non è stato possibile salvarle di nuovo. Sono ancora in OpenCircuit."),
+        NewCase(name: "workout deletion", lang: "fr", render: { PluralCopy.healthReadingsRemoved($0, bundle: $1) },
+                one: "L’entraînement a été supprimé, mais l’app Santé a aussi retiré 1 mesure de fréquence cardiaque ou de pas enregistrée avec lui, et elle n’a pas pu être réenregistrée. Elle est toujours dans OpenCircuit.",
+                many: "L’entraînement a été supprimé, mais l’app Santé a aussi retiré {n} mesures de fréquence cardiaque ou de pas enregistrées avec lui, et elles n’ont pas pu être réenregistrées. Elles sont toujours dans OpenCircuit."),
+    ]
+
+    func testEveryCountSentenceAgreesWithItsCountInPortugueseItalianAndFrench() throws {
+        for c in newLanguageCases {
+            let b = try bundle(c.lang)
+            XCTAssertEqual(c.render(1, b), c.one, "\(c.lang) \(c.name) at 1")
+            for n in [2, 5] {
+                XCTAssertEqual(c.render(n, b), c.many.replacingOccurrences(of: "{n}", with: String(n)), "\(c.lang) \(c.name) at \(n)")
+            }
+        }
+    }
 }
