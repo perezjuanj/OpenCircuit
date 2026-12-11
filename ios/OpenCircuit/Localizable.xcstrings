@@ -36639,19 +36639,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la nuit dernière"
+            "value" : "cette nuit"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "la notte scorsa"
+            "value" : "ieri notte"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "noite passada"
+            "value" : "esta noite"
           }
         }
       }
@@ -42134,7 +42134,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Besoin cette nuit"
+            "value" : "Besoin ce soir"
           }
         },
         "it" : {
@@ -42168,7 +42168,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Besoin cette nuit %@"
+            "value" : "Besoin ce soir %@"
           }
         },
         "it" : {
@@ -56588,7 +56588,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FC au repos"
+            "value" : "FC repos"
           }
         },
         "it" : {
@@ -58811,7 +58811,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechercher et connecter"
+            "value" : "Chercher et connecter"
           }
         },
         "it" : {
@@ -61441,19 +61441,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp. cutanée"
+            "value" : "Temp. peau"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp. cutanea"
+            "value" : "Temp. cute"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp. da pele"
+            "value" : "Temp. pele"
           }
         }
       }
@@ -61475,19 +61475,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp. cutanée"
+            "value" : "Temp. peau"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp. cutanea"
+            "value" : "Temp. cute"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp. da pele"
+            "value" : "Temp. pele"
           }
         }
       }
