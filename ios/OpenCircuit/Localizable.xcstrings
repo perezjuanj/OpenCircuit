@@ -4593,7 +4593,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ non mesurée : aucune mesure de fréquence cardiaque à moins de 10 secondes du repère de %2$@ après Terminer"
+            "value" : "%1$@ non mesurée : aucune mesure de fréquence cardiaque à moins de 10 secondes du repère de %2$@ après « Fin »"
           }
         },
         "it" : {
@@ -25214,13 +25214,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La distanza è una stima approssimativa via Bluetooth: muri, la tua mano e l’orientamento dell’anello la influenzano. Usa “Illumina l’anello” per individuarlo quando sei vicino."
+            "value" : "La distanza è una stima approssimativa via Bluetooth: muri, la tua mano e l’orientamento dell’anello la influenzano. Usa “Illumina anello” per individuarlo quando sei vicino."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A distância é uma estimativa aproximada via Bluetooth — paredes, sua mão e a posição do anel influenciam. Use “Acender o Anel” para encontrá-lo quando estiver perto."
+            "value" : "A distância é uma estimativa aproximada via Bluetooth — paredes, sua mão e a posição do anel influenciam. Use “Acender anel” para encontrá-lo quando estiver perto."
           }
         }
       }
@@ -45634,7 +45634,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucune"
+            "value" : "Aucun"
           }
         },
         "it" : {
@@ -60073,7 +60073,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sévère"
+            "value" : "intense"
           }
         },
         "it" : {
@@ -65632,7 +65632,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’ajout de jours s’est arrêté après %@ jours. Utilisez le bouton Terminer, ou Modifier pour choisir un autre dernier jour."
+            "value" : "L’ajout de jours s’est arrêté après %@ jours. Utilisez le bouton Fin, ou Modifier pour choisir un autre dernier jour."
           }
         },
         "it" : {
@@ -70330,7 +70330,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque après Terminer n’est pas arrivée dans Santé."
+            "value" : "La fréquence cardiaque après « Fin » n’est pas arrivée dans Santé."
           }
         },
         "it" : {
@@ -70364,7 +70364,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque après Terminer n’est pas dans Santé : Santé n’est pas connectée."
+            "value" : "La fréquence cardiaque après « Fin » n’est pas dans Santé : Santé n’est pas connectée."
           }
         },
         "it" : {
@@ -73901,7 +73901,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet entraînement est enregistré dans Santé quand vous enregistrez ou ignorez la distance du tapis de course, fermez ce résumé, ou 10 minutes après Terminer."
+            "value" : "Cet entraînement est enregistré dans Santé quand vous enregistrez ou ignorez la distance du tapis de course, fermez ce résumé, ou 10 minutes après « Fin »."
           }
         },
         "it" : {
@@ -76760,7 +76760,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non précisé"
+            "value" : "Non spécifié"
           }
         },
         "it" : {
