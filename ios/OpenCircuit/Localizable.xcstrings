@@ -1388,7 +1388,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " Cette heure de fin correspond au dernier moment où l’app a vu l’entraînement en cours, elle peut donc être trop tôt."
+            "value" : " Cette heure de fin correspond au dernier moment où l’app a vu l’entraînement en cours : l’entraînement peut donc être plus court."
           }
         },
         "it" : {
@@ -9959,6 +9959,24 @@
             "state" : "translated",
             "value" : "%1$lldh %2$lldm total · est."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min au total · estim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min in totale · stim."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld h %2$lld min no total · est."
+          }
         }
       }
     },
@@ -12771,6 +12789,24 @@
             "state" : "translated",
             "value" : "Añadir siesta"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une sieste"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi pisolino"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar soneca"
+          }
         }
       }
     },
@@ -13976,6 +14012,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TODAS LAS SIESTAS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TOUTES LES SIESTES"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TUTTI I PISOLINI"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TODAS AS SONECAS"
           }
         }
       }
@@ -15698,19 +15752,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "mis à jour à %@"
+            "value" : "mis à jour : %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aggiornato alle %@"
+            "value" : "aggiornato: %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "atualizado às %@"
+            "value" : "atualizado: %@"
           }
         }
       }
@@ -19296,6 +19350,24 @@
             "state" : "translated",
             "value" : "Explora y edita cada siesta en un solo lugar"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourez et modifiez toutes vos siestes au même endroit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfoglia e modifica tutti i pisolini in un unico posto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja e edite todas as sonecas em um só lugar"
+          }
         }
       }
     },
@@ -19345,6 +19417,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Explora cada siesta en un solo lugar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourez toutes vos siestes au même endroit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfoglia tutti i pisolini in un unico posto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja todas as sonecas em um só lugar"
           }
         }
       }
@@ -19468,7 +19558,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibrer pour les alertes"
+            "value" : "Vibrer pour les alertes de l’app"
           }
         },
         "it" : {
@@ -36737,7 +36827,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "esta noite"
+            "value" : "ontem"
           }
         }
       }
@@ -42148,6 +42238,24 @@
             "state" : "translated",
             "value" : "Siestas"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siestes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pisolini"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonecas"
+          }
         }
       }
     },
@@ -42163,6 +42271,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SIESTAS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SIESTES"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PISOLINI"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SONECAS"
           }
         }
       }
@@ -42248,6 +42374,24 @@
             "state" : "translated",
             "value" : "Las siestas que tu dispositivo detecte durante el día aparecerán aquí."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les siestes détectées par votre appareil pendant la journée apparaîtront ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I pisolini che il tuo dispositivo rileva durante il giorno appariranno qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As sonecas que seu dispositivo detectar durante o dia aparecerão aqui."
+          }
         }
       }
     },
@@ -42263,6 +42407,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las siestas que tu anillo detecte durante el día aparecerán aquí, o añade una tú mismo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les siestes détectées par votre bague pendant la journée apparaîtront ici, ou ajoutez-en une vous-même."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I pisolini che il tuo anello rileva durante il giorno appariranno qui, oppure aggiungine uno tu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As sonecas que seu anel detectar durante o dia aparecerão aqui, ou adicione uma você mesmo."
           }
         }
       }
@@ -44427,6 +44589,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay siestas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune sieste pour l’instant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancora nessun pisolino"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma soneca ainda"
           }
         }
       }
@@ -69302,7 +69482,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "É uma diferença medida, não uma previsão. A maioria das manhãs que ele sinaliza ainda não é seguida de nada."
+            "value" : "É uma diferença medida, não uma previsão. Mesmo assim, a maioria das manhãs que ele sinaliza não é seguida de nada."
           }
         }
       }
@@ -74861,6 +75041,24 @@
             "state" : "translated",
             "value" : "HOY"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AUJOURD’HUI"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OGGI"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HOJE"
+          }
         }
       }
     },
@@ -79394,7 +79592,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous vérifierons à nouveau dans environ un mois, et les désactiverons encore s’ils ne reflètent toujours rien pour vous."
+            "value" : "Nous vérifierons à nouveau dans environ un mois, et les désactiverons encore si elles ne reflètent toujours rien pour vous."
           }
         },
         "it" : {
@@ -81800,6 +81998,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AYER"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIER"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IERI"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ONTEM"
           }
         }
       }
