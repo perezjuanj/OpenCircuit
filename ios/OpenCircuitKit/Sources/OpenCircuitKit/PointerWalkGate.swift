@@ -192,7 +192,8 @@ public struct PointerQuietHolds: Codable, Equatable, Sendable {
             let previous = counts[key]
             counts[key] = (previous ?? 0) + 1
             guard previous == nil else { return nil }
-            return "hold \(key) " + (clockQuiet ? "floor=\(lieIn ? "lie-in" : "overnight")" : "window")
+            let gate = clockQuiet ? "floor=\(lieIn ? "lie-in" : "overnight")" : "window"
+            return "hold \(key) \(gate)"   // i18n: machine (pointer-quiet breadcrumb)
         }
         guard let count = counts.removeValue(forKey: key) else { return nil }
         return "end \(key) held=\(count) by=release"
