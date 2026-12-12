@@ -5987,6 +5987,9 @@ extension RingSession: CBPeripheralDelegate {
         var ledger = RingActivityEventLedger.load()
         ledger.shift(ring: peripheral.identifier.uuidString, by: delta)
         ledger.save()
+        var sleepMarkers = RingSleepMarkerLedger.load()
+        sleepMarkers.shift(ring: peripheral.identifier.uuidString, by: delta)
+        sleepMarkers.save()
         let line = ringClock.diagnosticsLine(now: Date())
         ringLog.notice("ring clock: correction moved by \(delta, privacy: .public) s, held epochs shifted — \(line, privacy: .public)")
         observability.recordMetricEvent(source: "ring-clock", detail: "shift=\(delta)s \(line)")
@@ -6021,6 +6024,12 @@ extension RingSession: CBPeripheralDelegate {
     private func recordRingActivityEvents(_ bytes: [UInt8]) {
         guard let frame = RingEventLog.decodeFrame(bytes) else { return }
         let ring = peripheral.identifier.uuidString
+        // The overnight 07/08 markers (meaning unconfirmed), banked for the diagnostics export only:
+        // nothing reads them for a decision (`RingSleepMarkers`).
+        let storedMarkers = RingSleepMarkerLedger.load()
+        var markers = storedMarkers
+        markers.merge(frame, ring: ring, now: Date())
+        if markers != storedMarkers { markers.save() }
         let stored = RingActivityEventLedger.load()
         var ledger = stored
         ledger.merge(frame, ring: ring, now: Date())
