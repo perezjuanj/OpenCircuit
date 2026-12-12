@@ -194,6 +194,11 @@ enum DiagnosticsReport {
         }
         s.append("")
 
+        // 5b) The ring's overnight 07 -> 08 event-log markers beside the stored nights. Their meaning
+        // (sleep start / wake?) is unconfirmed; this section exists so tester exports can settle it.
+        s.append(contentsOf: sleepMarkerSection(store: store, defaults: defaults, ringActivity: ringActivity, format: t))
+        s.append("")
+
         // 6) Raw-frame capture — only present if the tester enabled it (protocol RE).
         if session.diagnosticsFrameCount > 0 {
             s.append("# Raw-frame capture")
@@ -201,6 +206,22 @@ enum DiagnosticsReport {
         }
 
         return s.joined(separator: "\n")
+    }
+
+    /// Section 5b: `RingSleepMarkers.diagnosticsSection` over the last 14 stored nights (the user's
+    /// edited window alongside the recorded one when a night was edited).
+    static func sleepMarkerSection(store: LocalStore?, defaults: UserDefaults,
+                                   ringActivity: RingActivityEventLedger,
+                                   format: (Date) -> String) -> [String] {
+        let rows = (try? store?.recentSleepSummaries(limit: 14)) ?? []
+        let nights = rows.map { n in
+            RingSleepMarkers.NightRef(start: n.inBedStart, end: n.inBedEnd,
+                                      editedStart: n.isManuallyEdited ? n.sleepEditCurrentInBedStart : nil,
+                                      editedEnd: n.isManuallyEdited ? n.sleepEditCurrentInBedEnd : nil)
+        }
+        let overflow = ringActivity.overflow.mapValues(\.hidden)
+        return RingSleepMarkers.diagnosticsSection(ledger: RingSleepMarkerLedger.load(defaults), nights: nights,
+                                                   overflowHidden: overflow, format: { format($0) })
     }
 
     /// Decision 109e: the ring's clock against the phone's, from this ring's persisted estimator
