@@ -3779,6 +3779,23 @@ final class RingSession: NSObject {
         syncHistory(request: .sleepFocusEnded)
     }
 
+    /// The app-open auto-sync (`ContentView.maybeAutoSyncOnReady`, its only caller; #454, decision
+    /// 113b). An open is at least as strong a "the wearer is up" signal as Sleep Focus ending, so it
+    /// skips the session's learned window the same way, but not the clock floor (an open in the lie-in
+    /// releases the floor through `RingPointerQuiet.noteMorningOpen`). Once through, it is the
+    /// automatic drain. Only while the app is in the foreground at this call (113j-1); fired in the
+    /// background it is the `.automatic` request, as before #454. Returns whether a drain is running
+    /// (not held), for the foreground throttle.
+    @discardableResult
+    func syncHistoryOnAppOpen(appInForeground: Bool) -> Bool {
+        syncHistory(request: HistoryDrainCadence.foregroundAutoSyncRequest(appInForeground: appInForeground))
+        return syncTask != nil
+    }
+
+    /// When the last history drain finished (`EpochArchiveStore.lastDrainAt`): stamped by a drain that
+    /// ran, never by one the overnight-quiet gate held (decision 113c's throttle reads it).
+    var lastHistoryDrainAt: Date? { epochArchiveStore.lastDrainAt }
+
     private func syncHistory(request: HistoryDrainCadence.Request) {
         // OVERNIGHT-QUIET gate (#111/#119): an AUTOMATIC drain inside the sleep window is suppressed.
         // Cadenced overnight drains were thought "safe and additive" (only the old 60 s `0x07` temp
@@ -3787,10 +3804,14 @@ final class RingSession: NSObject {
         // So we drain NOTHING inside the window (the keepalive keeps the link warm with statusQuery and
         // the night accumulates untouched on the ring) and pull the whole night in ONE pass at wake.
         // A user-initiated sync (`manual`) always bypasses the gate. (See HistoryDrainCadence header.)
-        // The clock floor (`drainClockQuiet`, #280) holds automatic and Sleep Focus drains even when
-        // the session window reads awake mid-sleep.
-        guard HistoryDrainCadence.shouldDrain(request, inSleepWindow: isInSleepWindow,
-                                              clockQuiet: drainClockQuiet, isDue: true)
+        // The clock floor (`drainClockQuiet`, #280) holds automatic, Sleep Focus and app-open drains
+        // even when the session window reads awake mid-sleep. Each non-manual decision is noted, so a
+        // held drain is one `pointer-quiet:` line per transition plus a count (113d-2).
+        let inWindow = isInSleepWindow
+        let floor = drainClockQuiet
+        pointerQuiet.noteDrain(request, inSleepWindow: inWindow, clockQuiet: floor)
+        guard HistoryDrainCadence.shouldDrain(request, inSleepWindow: inWindow,
+                                              clockQuiet: floor, isDue: true)
         else {
             ringLog.notice("sync: SKIP (overnight-quiet — drain deferred to wake, request=\(String(describing: request), privacy: .public))")
             return
@@ -3799,8 +3820,11 @@ final class RingSession: NSObject {
         switch request {
         case .manual: historySyncTrigger = "manual"
         case .sleepFocusEnded: historySyncTrigger = "sleep-focus"
+        case .appOpen: historySyncTrigger = "app-open"
         case .automatic: historySyncTrigger = "auto"
         }
+        // Past the gate the open's drain is the automatic drain (113b): same backlog rules, same retry.
+        let request = request.drainsAs
         stopLiveMonitoring(scheduleStatusRefresh: false)   // live polling would fight the drain
         syncTask = Task { [weak self] in
             await self?.performHistoryDrain(request: request)

@@ -17,6 +17,9 @@ final class RingPointerQuiet {
 
     /// When the lie-in walk was seen (decision 60). The key predates this type; keep it.
     static let lieInWalkAtKey = "drainGate.lieInWalkAt"
+    /// When the app was opened in the lie-in (#454, decision 113a). Its own key, so the release line
+    /// can name which of the two ended the hold.
+    static let morningOpenAtKey = "drainGate.morningOpenAt"
     /// `PointerQuietHolds`, persisted so a background reconnect inside a hold doesn't log it again.
     static let holdsKey = "pointerQuiet.holds.v1"
     /// The last `isInSleepWindow` value a `sleep-window:` line recorded.
@@ -60,9 +63,18 @@ final class RingPointerQuiet {
         set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.lieInWalkAtKey) }
     }
 
-    /// The wall-clock floor: 21:00–07:00 always, 07:00–11:00 until `lieInWalkAt`.
+    var morningOpenAt: Date? {
+        get {
+            let t = defaults.double(forKey: Self.morningOpenAtKey)
+            return t > 0 ? Date(timeIntervalSince1970: t) : nil
+        }
+        set { defaults.set(newValue?.timeIntervalSince1970 ?? 0, forKey: Self.morningOpenAtKey) }
+    }
+
+    /// The wall-clock floor: 21:00–07:00 always, 07:00–11:00 until this morning's walk or open.
     var clockQuiet: Bool {
-        OvernightQuiet.suppressAutomaticHistoryOpen(now: now, morningWalkAt: lieInWalkAt, calendar: calendar)
+        OvernightQuiet.suppressAutomaticHistoryOpen(now: now, morningWalkAt: lieInWalkAt, morningOpenAt: morningOpenAt,
+                                                    calendar: calendar)
     }
 
     /// Whether the automatic `emitter` must hold now (102a), given the session's own window read.
@@ -134,14 +146,39 @@ final class RingPointerQuiet {
         var after = before
         if let line = after.record(emitter, inSleepWindow: inSleepWindow, clockQuiet: floor,
                                    lieIn: OvernightQuiet.isLieIn(t, calendar: calendar)) {
-            observability.recordMetricEvent(source: Self.pointerQuietSource, detail: line, at: t)
-            ringLog.notice("pointer-quiet: \(line, privacy: .public)")
+            recordPointerQuietLine(line, at: t)
         }
+        saveHolds(after, ifChangedFrom: before)
+    }
+
+    private func recordPointerQuietLine(_ line: String, at t: Date) {
+        observability.recordMetricEvent(source: Self.pointerQuietSource, detail: line, at: t)
+        ringLog.notice("pointer-quiet: \(line, privacy: .public)")
+    }
+
+    private func saveHolds(_ after: PointerQuietHolds, ifChangedFrom before: PointerQuietHolds) {
         if after != before, let data = try? JSONEncoder().encode(after) { defaults.set(data, forKey: Self.holdsKey) }
     }
 
     /// Requests the floor's running hold of `emitter` has held (0 when none).
     func heldCount(_ emitter: PointerWalkGate.Emitter) -> Int { loadHolds().heldCount(emitter) }
+
+    /// Requests the floor's running hold of history drains has held (0 when none).
+    var heldDrainCount: Int { loadHolds().heldDrainCount }
+
+    /// Folds one gate decision on a history drain into the persisted holds (113d-2, 113j-3), so held
+    /// drains are one `pointer-quiet:` line per hold plus a count, not one per wake. Called by
+    /// `RingSession.syncHistory(request:)` with the values its gate read.
+    func noteDrain(_ request: HistoryDrainCadence.Request, inSleepWindow: Bool, clockQuiet floor: Bool) {
+        let t = now
+        let before = loadHolds()
+        var after = before
+        if let line = after.recordDrain(request, inSleepWindow: inSleepWindow, clockQuiet: floor,
+                                        lieIn: OvernightQuiet.isLieIn(t, calendar: calendar)) {
+            recordPointerQuietLine(line, at: t)
+        }
+        saveHolds(after, ifChangedFrom: before)
+    }
 
     private func loadHolds() -> PointerQuietHolds {
         guard let data = defaults.data(forKey: Self.holdsKey),
@@ -168,7 +205,30 @@ final class RingPointerQuiet {
         guard isRealIncrement, stepDelta >= threshold,
               OvernightQuiet.isLieIn(t, calendar: calendar),
               !OvernightQuiet.hasMorningWalk(lieInWalkAt, now: t, calendar: calendar) else { return false }
-        lieInWalkAt = t
+        stampLieInRelease(at: t) { $0.lieInWalkAt = t }
         return true
+    }
+
+    /// The morning open (#454, decision 113a): the app's scene became `.active` with a ring as the
+    /// active device. Stamped once per morning, and only in the lie-in (07:00-11:00), so an open
+    /// before 07:00 stamps and releases nothing, and a flap stamps nothing a real open didn't.
+    /// Returns whether this open stamped.
+    @discardableResult
+    func noteMorningOpen() -> Bool {
+        let t = now
+        guard OvernightQuiet.stampsMorningOpen(now: t, openAt: morningOpenAt, calendar: calendar) else { return false }
+        stampLieInRelease(at: t) { $0.morningOpenAt = t }
+        return true
+    }
+
+    /// Applies a walk or open stamp and records `lie-in released by=…` (113d-1) when it is the one that
+    /// ended this morning's lie-in hold.
+    private func stampLieInRelease(at t: Date, _ stamp: (RingPointerQuiet) -> Void) {
+        let cal = calendar
+        let wasReleased = OvernightQuiet.lieInRelease(walkAt: lieInWalkAt, openAt: morningOpenAt, now: t, calendar: cal) != nil
+        stamp(self)
+        guard !wasReleased,
+              let by = OvernightQuiet.lieInRelease(walkAt: lieInWalkAt, openAt: morningOpenAt, now: t, calendar: cal) else { return }
+        recordPointerQuietLine(OvernightQuiet.lieInReleaseLine(by), at: t)
     }
 }

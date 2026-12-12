@@ -154,6 +154,13 @@ public struct PointerQuietHolds: Codable, Equatable, Sendable {
     /// Requests held in `emitter`'s running hold (0 when none is running).
     public func heldCount(_ emitter: PointerWalkGate.Emitter) -> Int { counts[emitter.rawValue] ?? 0 }
 
+    /// The held history drain's kind (#454, decision 113d-2). The drain is decision 60's own gate, not
+    /// one of 102a's emitters, so it is kept as its own kind here rather than a `PointerWalkGate.Emitter`.
+    public static let drainKind = "drain"
+
+    /// Requests held in the drain's running hold (0 when none is running).
+    public var heldDrainCount: Int { counts[Self.drainKind] ?? 0 }
+
     /// Notes one decision for `emitter` and returns the breadcrumb line to record, if any.
     /// - Parameter lieIn: `OvernightQuiet.isLieIn(now)`, naming which part of the floor held it.
     public mutating func record(_ emitter: PointerWalkGate.Emitter, inSleepWindow: Bool, clockQuiet: Bool,
@@ -167,5 +174,28 @@ public struct PointerQuietHolds: Codable, Equatable, Sendable {
         }
         guard let held = counts.removeValue(forKey: key) else { return nil }
         return "end \(key) held=\(held) by=\(inSleepWindow ? "window" : "release")"
+    }
+
+    /// Notes one gate decision on a history drain (`RingSession.syncHistory(request:)`) and returns the
+    /// breadcrumb line to record, if any. Unlike an emitter's hold, a drain hold is ONE hold while any
+    /// held request keeps arriving, whichever gate held it (113j-3): background wakes (`.automatic`,
+    /// held by the window or the floor) interleave with Sleep Focus and app-open requests (held by the
+    /// floor only), and a window-vs-floor change mid-hold is not an end. The start line names the gate
+    /// that held the first request; the hold ends, with its count, at the first drain that runs. A
+    /// manual sync is never held and neither starts nor ends it.
+    public mutating func recordDrain(_ request: HistoryDrainCadence.Request, inSleepWindow: Bool, clockQuiet: Bool,
+                                     lieIn: Bool) -> String? {
+        guard request != .manual else { return nil }
+        let key = Self.drainKind
+        let held = !HistoryDrainCadence.shouldDrain(request, inSleepWindow: inSleepWindow, clockQuiet: clockQuiet, isDue: true)
+        if held {
+            let previous = counts[key]
+            counts[key] = (previous ?? 0) + 1
+            guard previous == nil else { return nil }
+            let gate = clockQuiet ? "floor=\(lieIn ? "lie-in" : "overnight")" : "window"
+            return "hold \(key) \(gate)"   // i18n: machine (pointer-quiet breadcrumb)
+        }
+        guard let count = counts.removeValue(forKey: key) else { return nil }
+        return "end \(key) held=\(count) by=release"
     }
 }

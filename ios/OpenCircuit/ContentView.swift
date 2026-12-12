@@ -428,6 +428,11 @@ struct ContentView: View {
             // without a manual Scan/Sync.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
+                    // Decision 113a: the scene coming to the front in the lie-in with a ring chosen is
+                    // wake evidence (`.active` only on an unlocked phone with the app on screen, never a
+                    // background launch). Stamped before the foreground sync is asked, so the open's own
+                    // drain sees the floor released; once per morning, so a flap adds nothing.
+                    if ringActive { RingPointerQuiet().noteMorningOpen() }
                     handleForegroundActivation()
                     // Decision 81: after the foreground sync was asked for, never before it.
                     autoLiveHR.sceneChanged(to: phase, choice: deviceChoice.current, driver: autoLiveDriver)
@@ -1780,19 +1785,22 @@ struct ContentView: View {
         guard pendingAutoSync, let session, session.ready,
               !session.monitoring, !session.syncing, !session.workoutHolding,
               !WorkoutSessionManager.isWorkoutInProgressPersisted else { return }
-        // Throttle off the most recent of the in-memory OR the PERSISTED last successful sync (#churn):
+        // Throttle off the most recent of the in-memory open drain OR the PERSISTED last drain (#churn):
         // `lastForegroundSync` alone RESET on every app relaunch, so a fresh launch (or a background
         // relaunch on a ring reconnect) always re-synced — the "open the app → wait ~30 s before I can
-        // start a workout" churn. `observability.lastSuccessfulSync` survives relaunch, so a reconnect/
-        // relaunch within the interval of the last real sync is skipped.
-        let lastSync = [lastForegroundSync, observability.lastSuccessfulSync].compactMap { $0 }.max()
-        if let last = lastSync, Date().timeIntervalSince(last) < Self.autoSyncInterval {
-            pendingAutoSync = false   // synced recently (this session OR a prior one) — skip the re-sync
+        // start a workout" churn. The archive's `lastDrainAt` survives relaunch, so a reconnect/
+        // relaunch within the interval of the last real drain is skipped. Decision 113c: only a drain
+        // that really ran counts. `lastSuccessfulSync` is not read here: a background run whose drain
+        // the overnight gate held still records one, and that held the morning's open back.
+        if HistoryDrainCadence.foregroundSyncThrottled(lastDrainAt: session.lastHistoryDrainAt, lastOpenDrainAt: lastForegroundSync, now: Date(), interval: Self.autoSyncInterval) {
+            pendingAutoSync = false   // drained recently (this session OR a prior one) — skip the re-sync
             return
         }
         pendingAutoSync = false
-        lastForegroundSync = Date()
-        session.syncHistory()
+        // Decision 113j-1: the window-bypassing open request only while the app is on screen right now;
+        // a pending arm fired in the background (a background `ready`, the T6 launch task, a workout
+        // ending while backgrounded) asks `.automatic` as before. The live state, never a cached one.
+        if session.syncHistoryOnAppOpen(appInForeground: UIApplication.shared.applicationState != .background) { lastForegroundSync = Date() }
     }
 
     // MARK: Observability (#44)
