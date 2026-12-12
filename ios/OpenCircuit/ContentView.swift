@@ -8,6 +8,8 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isWideSplit) private var isWide
+    /// The system's minimum list row height, read outside Today's list (which lowers it to 0).
+    @Environment(\.defaultMinListRowHeight) private var systemMinRowHeight
     /// Which wearable the app drives (#215, decision 1). The ring's scanner is read only while the
     /// ring is chosen, and the strap's connection only while the strap is, so the inactive driver is
     /// never constructed by this view.
@@ -742,24 +744,34 @@ struct ContentView: View {
                 // The date, then Sleep · Recovery · Strain with the day's sentence (decision 93), first.
                 TodayDateRow()
                 todayScoresCard
-                // The connection card only while it needs the user; otherwise the top bar's device
-                // pill stands in for it, and a tap there opens this same card.
-                if deviceCardInline {
-                    if ringActive {
-                        connectionCard
-                    } else {
-                        HelioConnectionCard(connection: helio, onSetUp: { showHelioSetup = true })
-                    }
+            }
+            .modifier(TodayRowStyle(minRowHeight: systemMinRowHeight))
+            // The cards below come and go with sync, link, Health and live-measure state. Each one is
+            // a row that is always there and collapses to nothing, never an `if` at the list level:
+            // inserting or removing a row above the viewport throws the list's scroll position (a
+            // tester's Today snapped to the top mid-scroll). See `TodayCollapsibleRow`.
+            //
+            // The connection card only while it needs the user; otherwise the top bar's device
+            // pill stands in for it, and a tap there opens this same card.
+            TodayCollapsibleRow(isShown: deviceCardInline) {
+                if ringActive {
+                    connectionCard
+                } else {
+                    HelioConnectionCard(connection: helio, onSetUp: { showHelioSetup = true })
                 }
-                // First-run Health authorization banner (#143) — right under the connection card.
-                if !healthAuthorized, HealthKitWriter.isAvailable {
-                    healthAuthBanner
-                }
-                // Birthday and sex (decision 105j): until both are set, or "Not now".
-                if showsProfilePromptCard {
-                    profilePromptCard
-                }
+            }
+            // First-run Health authorization banner (#143) — right under the connection card.
+            TodayCollapsibleRow(isShown: !healthAuthorized && HealthKitWriter.isAvailable) {
+                healthAuthBanner
+            }
+            // Birthday and sex (decision 105j): until both are set, or "Not now".
+            TodayCollapsibleRow(isShown: showsProfilePromptCard) {
+                profilePromptCard
+            }
+            TodayCollapsibleRow(isShown: liveMeasureShown) {
                 liveMeasureCard
+            }
+            Group {
                 ForEach(visibleSections) { section in
                     sectionView(section)
                 }
@@ -768,10 +780,11 @@ struct ContentView: View {
                 HealthSourcesButton(title: String(localized: "How these numbers are worked out: sources & methods"))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .modifier(TodayRowStyle(minRowHeight: systemMinRowHeight))
         }
+        // A collapsed row is 0 pt tall, not the list's minimum row height of blank space; the fixed
+        // rows keep the system minimum themselves (`TodayRowStyle`).
+        .environment(\.defaultMinListRowHeight, 0)
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Theme.pageBackground)
@@ -791,6 +804,11 @@ struct ContentView: View {
                 .onAppear { todayScores = scores; ScoresWidgetPublisher.publish(scores) }
                 .onChange(of: scores) { _, new in todayScores = new; ScoresWidgetPublisher.publish(new) }
         }
+    }
+
+    /// Whether `liveMeasureCard` has anything to show: the same two branches it draws.
+    private var liveMeasureShown: Bool {
+        session?.monitoring == true || strapLive?.measuring == true
     }
 
     /// The liveline live-vitals hero — shown ONLY during an on-demand HR/SpO₂ measurement, when the

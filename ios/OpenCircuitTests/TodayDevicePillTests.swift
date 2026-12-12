@@ -82,8 +82,8 @@ final class TodayDevicePillTests: XCTestCase {
         XCTAssertTrue(bar.contains("TodayDevicePill(summary: deviceSummary)"))
         XCTAssertTrue(bar.contains(".popover(isPresented: $showDeviceDetails"))
         let list = try XCTUnwrap(content.range(of: "private var todayList: some View {"))
-        let body = String(content[list.upperBound...].prefix(1_500))
-        let gate = try XCTUnwrap(body.range(of: "if deviceCardInline {")).lowerBound
+        let body = String(content[list.upperBound...].prefix(3_000))
+        let gate = try XCTUnwrap(body.range(of: "TodayCollapsibleRow(isShown: deviceCardInline) {")).lowerBound
         let card = try XCTUnwrap(body.range(of: "connectionCard")).lowerBound
         XCTAssertLessThan(gate, card)
     }
