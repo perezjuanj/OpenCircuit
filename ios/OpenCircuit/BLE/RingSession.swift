@@ -3783,10 +3783,12 @@ final class RingSession: NSObject {
     /// 113b). An open is at least as strong a "the wearer is up" signal as Sleep Focus ending, so it
     /// skips the session's learned window the same way, but not the clock floor (an open in the lie-in
     /// releases the floor through `RingPointerQuiet.noteMorningOpen`). Once through, it is the
-    /// automatic drain. Returns whether a drain is running (not held), for the foreground throttle.
+    /// automatic drain. Only while the app is in the foreground at this call (113j-1); fired in the
+    /// background it is the `.automatic` request, as before #454. Returns whether a drain is running
+    /// (not held), for the foreground throttle.
     @discardableResult
-    func syncHistoryOnAppOpen() -> Bool {
-        syncHistory(request: .appOpen)
+    func syncHistoryOnAppOpen(appInForeground: Bool) -> Bool {
+        syncHistory(request: HistoryDrainCadence.foregroundAutoSyncRequest(appInForeground: appInForeground))
         return syncTask != nil
     }
 

@@ -1797,7 +1797,10 @@ struct ContentView: View {
             return
         }
         pendingAutoSync = false
-        if session.syncHistoryOnAppOpen() { lastForegroundSync = Date() }
+        // Decision 113j-1: the window-bypassing open request only while the app is on screen right now;
+        // a pending arm fired in the background (a background `ready`, the T6 launch task, a workout
+        // ending while backgrounded) asks `.automatic` as before. The live state, never a cached one.
+        if session.syncHistoryOnAppOpen(appInForeground: UIApplication.shared.applicationState != .background) { lastForegroundSync = Date() }
     }
 
     // MARK: Observability (#44)

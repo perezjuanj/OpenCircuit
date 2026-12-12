@@ -113,9 +113,6 @@ public enum HistoryDrainCadence {
         /// automatic drain (113b: same plan, same decision-103 backlog rules, same commit gate, and
         /// decision 110's all-day retry as before); only its gate differs.
         public var drainsAs: Request { self == .appOpen ? .automatic : self }
-
-        /// Whether the session's sleep window holds this request (only the automatic one does).
-        public var answersToSessionWindow: Bool { self == .automatic }
     }
 
     /// The overnight-quiet gate with the clock floor folded in (#280, decision 60).
@@ -130,6 +127,16 @@ public enum HistoryDrainCadence {
         case .automatic:
             return shouldDrain(manual: false, inSleepWindow: inSleepWindow || clockQuiet, isDue: isDue)
         }
+    }
+
+    /// Which request `ContentView.maybeAutoSyncOnReady` asks for (#454, decision 113j-1). The
+    /// window-bypassing `.appOpen` only while the app is in the foreground AT THE MOMENT of the request
+    /// (`.active`, or `.inactive`, which happens only in the foreground, e.g. mid-activation). A pending
+    /// arm fired in the background (a `ready` on a background reconnect, the crash-orphan launch task, a
+    /// workout ending while backgrounded) asks `.automatic`, exactly as before #454.
+    /// - Parameter appInForeground: the LIVE `UIApplication.shared.applicationState != .background`.
+    public static func foregroundAutoSyncRequest(appInForeground: Bool) -> Request {
+        appInForeground ? .appOpen : .automatic
     }
 
     /// The foreground auto-sync throttle (#454, decision 113c): skip the open's sync only when a history

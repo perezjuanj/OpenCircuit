@@ -166,15 +166,14 @@ final class RingPointerQuiet {
     /// Requests the floor's running hold of history drains has held (0 when none).
     var heldDrainCount: Int { loadHolds().heldDrainCount }
 
-    /// Folds one gate decision on a non-manual history drain into the persisted holds (113d-2), so a
-    /// held drain is one `pointer-quiet:` line per transition plus a count, not one per wake. Called by
+    /// Folds one gate decision on a history drain into the persisted holds (113d-2, 113j-3), so held
+    /// drains are one `pointer-quiet:` line per hold plus a count, not one per wake. Called by
     /// `RingSession.syncHistory(request:)` with the values its gate read.
     func noteDrain(_ request: HistoryDrainCadence.Request, inSleepWindow: Bool, clockQuiet floor: Bool) {
-        guard request != .manual else { return }
         let t = now
         let before = loadHolds()
         var after = before
-        if let line = after.recordDrain(inSleepWindow: request.answersToSessionWindow && inSleepWindow, clockQuiet: floor,
+        if let line = after.recordDrain(request, inSleepWindow: inSleepWindow, clockQuiet: floor,
                                         lieIn: OvernightQuiet.isLieIn(t, calendar: calendar)) {
             recordPointerQuietLine(line, at: t)
         }

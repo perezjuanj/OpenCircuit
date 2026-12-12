@@ -165,18 +165,7 @@ public struct PointerQuietHolds: Codable, Equatable, Sendable {
     /// - Parameter lieIn: `OvernightQuiet.isLieIn(now)`, naming which part of the floor held it.
     public mutating func record(_ emitter: PointerWalkGate.Emitter, inSleepWindow: Bool, clockQuiet: Bool,
                                 lieIn: Bool) -> String? {
-        record(key: emitter.rawValue, inSleepWindow: inSleepWindow, clockQuiet: clockQuiet, lieIn: lieIn)
-    }
-
-    /// Notes one gate decision on a non-manual history drain (`RingSession.syncHistory(request:)`), the
-    /// same way: one line when the floor starts holding drains, one with the count when it stops.
-    /// - Parameter inSleepWindow: the window as it applied to that request (false for a request that
-    ///   bypasses it, `HistoryDrainCadence.Request.answersToSessionWindow`).
-    public mutating func recordDrain(inSleepWindow: Bool, clockQuiet: Bool, lieIn: Bool) -> String? {
-        record(key: Self.drainKind, inSleepWindow: inSleepWindow, clockQuiet: clockQuiet, lieIn: lieIn)
-    }
-
-    private mutating func record(key: String, inSleepWindow: Bool, clockQuiet: Bool, lieIn: Bool) -> String? {
+        let key = emitter.rawValue
         if PointerWalkGate.heldByFloorOnly(inSleepWindow: inSleepWindow, clockQuiet: clockQuiet) {
             let previous = counts[key]
             counts[key] = (previous ?? 0) + 1
@@ -185,5 +174,27 @@ public struct PointerQuietHolds: Codable, Equatable, Sendable {
         }
         guard let held = counts.removeValue(forKey: key) else { return nil }
         return "end \(key) held=\(held) by=\(inSleepWindow ? "window" : "release")"
+    }
+
+    /// Notes one gate decision on a history drain (`RingSession.syncHistory(request:)`) and returns the
+    /// breadcrumb line to record, if any. Unlike an emitter's hold, a drain hold is ONE hold while any
+    /// held request keeps arriving, whichever gate held it (113j-3): background wakes (`.automatic`,
+    /// held by the window or the floor) interleave with Sleep Focus and app-open requests (held by the
+    /// floor only), and a window-vs-floor change mid-hold is not an end. The start line names the gate
+    /// that held the first request; the hold ends, with its count, at the first drain that runs. A
+    /// manual sync is never held and neither starts nor ends it.
+    public mutating func recordDrain(_ request: HistoryDrainCadence.Request, inSleepWindow: Bool, clockQuiet: Bool,
+                                     lieIn: Bool) -> String? {
+        guard request != .manual else { return nil }
+        let key = Self.drainKind
+        let held = !HistoryDrainCadence.shouldDrain(request, inSleepWindow: inSleepWindow, clockQuiet: clockQuiet, isDue: true)
+        if held {
+            let previous = counts[key]
+            counts[key] = (previous ?? 0) + 1
+            guard previous == nil else { return nil }
+            return "hold \(key) " + (clockQuiet ? "floor=\(lieIn ? "lie-in" : "overnight")" : "window")
+        }
+        guard let count = counts.removeValue(forKey: key) else { return nil }
+        return "end \(key) held=\(count) by=release"
     }
 }
