@@ -95,14 +95,27 @@ public enum HistoryDrainCadence {
     /// Who asked for a drain (#280). The session's sleep window can read "awake" mid-sleep (see
     /// `OvernightQuiet`), so automatic requests also answer to the wall-clock floor.
     public enum Request: Sendable, Equatable {
-        /// Cadence, background wake, app-open auto-sync: held by the session window AND the clock floor.
+        /// Cadence, background wake: held by the session window AND the clock floor.
         case automatic
         /// Sleep Focus turned off. It bypasses the session's (learned) window, as it always has — Focus
         /// ending is the "sleep is over" signal — but not the clock floor: Focus can end on its own
         /// schedule while the wearer is still asleep, and it used to drain then as if it were manual.
         case sleepFocusEnded
+        /// The app-open auto-sync (#454, decision 113b): the same rule as `sleepFocusEnded`. An open is at
+        /// least as strong a "the wearer is up" signal as Focus ending, and the learned window's
+        /// past-earliest-wake hold otherwise kept the open held until its +6 h ceiling. The floor still
+        /// holds it 21:00-07:00, and in the lie-in until a walk or this morning's open is stamped.
+        case appOpen
         /// Pull-to-refresh / Sync tap: never held.
         case manual
+
+        /// What the drain runs as once the gate let it through. The open's drain is the existing
+        /// automatic drain (113b: same plan, same decision-103 backlog rules, same commit gate, and
+        /// decision 110's all-day retry as before); only its gate differs.
+        public var drainsAs: Request { self == .appOpen ? .automatic : self }
+
+        /// Whether the session's sleep window holds this request (only the automatic one does).
+        public var answersToSessionWindow: Bool { self == .automatic }
     }
 
     /// The overnight-quiet gate with the clock floor folded in (#280, decision 60).
@@ -112,10 +125,25 @@ public enum HistoryDrainCadence {
         switch request {
         case .manual:
             return true
-        case .sleepFocusEnded:
+        case .sleepFocusEnded, .appOpen:
             return !clockQuiet
         case .automatic:
             return shouldDrain(manual: false, inSleepWindow: inSleepWindow || clockQuiet, isDue: isDue)
         }
+    }
+
+    /// The foreground auto-sync throttle (#454, decision 113c): skip the open's sync only when a history
+    /// drain REALLY ran within `interval`. A background run whose drain the gate held still records a
+    /// successful sync (`lastSuccessfulSync`), so that time is deliberately not an input here: it held
+    /// the open back all morning while the night sat on the ring.
+    /// - Parameters:
+    ///   - lastDrainAt: when the last drain finished (`EpochArchiveStore.lastDrainAt`, stamped only by a
+    ///     drain that ran, persisted so a relaunch on a reconnect still sees it).
+    ///   - lastOpenDrainAt: when this process last started an open's drain (in memory; set only when
+    ///     the drain started, never for a held one).
+    public static func foregroundSyncThrottled(lastDrainAt: Date?, lastOpenDrainAt: Date?,
+                                               now: Date, interval: TimeInterval) -> Bool {
+        guard let last = [lastDrainAt, lastOpenDrainAt].compactMap({ $0 }).max() else { return false }
+        return now.timeIntervalSince(last) < interval
     }
 }

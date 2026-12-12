@@ -154,11 +154,29 @@ public struct PointerQuietHolds: Codable, Equatable, Sendable {
     /// Requests held in `emitter`'s running hold (0 when none is running).
     public func heldCount(_ emitter: PointerWalkGate.Emitter) -> Int { counts[emitter.rawValue] ?? 0 }
 
+    /// The held history drain's kind (#454, decision 113d-2). The drain is decision 60's own gate, not
+    /// one of 102a's emitters, so it is kept as its own kind here rather than a `PointerWalkGate.Emitter`.
+    public static let drainKind = "drain"
+
+    /// Requests held in the drain's running hold (0 when none is running).
+    public var heldDrainCount: Int { counts[Self.drainKind] ?? 0 }
+
     /// Notes one decision for `emitter` and returns the breadcrumb line to record, if any.
     /// - Parameter lieIn: `OvernightQuiet.isLieIn(now)`, naming which part of the floor held it.
     public mutating func record(_ emitter: PointerWalkGate.Emitter, inSleepWindow: Bool, clockQuiet: Bool,
                                 lieIn: Bool) -> String? {
-        let key = emitter.rawValue
+        record(key: emitter.rawValue, inSleepWindow: inSleepWindow, clockQuiet: clockQuiet, lieIn: lieIn)
+    }
+
+    /// Notes one gate decision on a non-manual history drain (`RingSession.syncHistory(request:)`), the
+    /// same way: one line when the floor starts holding drains, one with the count when it stops.
+    /// - Parameter inSleepWindow: the window as it applied to that request (false for a request that
+    ///   bypasses it, `HistoryDrainCadence.Request.answersToSessionWindow`).
+    public mutating func recordDrain(inSleepWindow: Bool, clockQuiet: Bool, lieIn: Bool) -> String? {
+        record(key: Self.drainKind, inSleepWindow: inSleepWindow, clockQuiet: clockQuiet, lieIn: lieIn)
+    }
+
+    private mutating func record(key: String, inSleepWindow: Bool, clockQuiet: Bool, lieIn: Bool) -> String? {
         if PointerWalkGate.heldByFloorOnly(inSleepWindow: inSleepWindow, clockQuiet: clockQuiet) {
             let previous = counts[key]
             counts[key] = (previous ?? 0) + 1
