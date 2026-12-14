@@ -51,17 +51,49 @@ enum BodyAgeHistory {
             firstChange = min(firstChange ?? day.date, day.date)
         }
         var entries = byDay.values.sorted { $0.date < $1.date }
-        if let firstChange, let start = entries.firstIndex(where: { $0.date >= firstChange }) {
-            for i in start..<entries.count {
-                let e = entries[i]
-                let prev = i > 0 ? entries[i - 1] : nil
-                let previous = prev?.sex == e.sex ? prev?.shown : nil
-                entries[i] = BodyAgeHistoryEntry(date: e.date, rawEstimate: e.rawEstimate,
-                                                 shown: BodyAge.smoothed(previous: previous, raw: e.rawEstimate, age: e.age),
-                                                 rhr: e.rhr, pa: e.pa, sex: e.sex, age: e.age)
-            }
-        }
+        if let firstChange { rechain(&entries, from: firstChange) }
         return Array(entries.suffix(cap))
+    }
+
+    /// Decision 114d: `entries` after a time-zone change, each moved to the NEAREST local midnight in
+    /// `calendar` (the step rollups' rule, `DayKeyReconcile.nearestMidnight`), so a day computed in the
+    /// new zone finds the entry the old zone stored for the same date instead of adding a second one
+    /// (which would step the 12%-a-day chain twice in one day). On a collision the entry computed in
+    /// the CURRENT zone is kept (its key was already a midnight here); if neither was, the later key.
+    /// The chain is worked again from the first collision, so it steps once per date. No collision:
+    /// keys move, values stay.
+    static func rekeyed(_ entries: [BodyAgeHistoryEntry], calendar: Calendar) -> [BodyAgeHistoryEntry] {
+        var byDay: [Date: (original: Date, entry: BodyAgeHistoryEntry)] = [:]
+        var firstCollision: Date?
+        for e in entries.sorted(by: { $0.date < $1.date }) {
+            let key = DayKeyReconcile.nearestMidnight(to: e.date, calendar: calendar)
+            let moved = BodyAgeHistoryEntry(date: key, rawEstimate: e.rawEstimate, shown: e.shown,
+                                            rhr: e.rhr, pa: e.pa, sex: e.sex, age: e.age)
+            if let held = byDay[key] {
+                firstCollision = min(firstCollision ?? key, key)
+                // Sorted ascending, so `e` has the later key. The held entry stays only when it was
+                // already this zone's midnight (then `e` can't be: two entries never share a date).
+                if held.original == key { continue }
+            }
+            byDay[key] = (e.date, moved)
+        }
+        var out = byDay.values.map(\.entry).sorted { $0.date < $1.date }
+        if let firstCollision { rechain(&out, from: firstCollision) }
+        return out
+    }
+
+    /// Works the shown value again for every entry from `date` on: each from the entry before it, and
+    /// from its own estimate when the sex differs from that entry's.
+    private static func rechain(_ entries: inout [BodyAgeHistoryEntry], from date: Date) {
+        guard let start = entries.firstIndex(where: { $0.date >= date }) else { return }
+        for i in start..<entries.count {
+            let e = entries[i]
+            let prev = i > 0 ? entries[i - 1] : nil
+            let previous = prev?.sex == e.sex ? prev?.shown : nil
+            entries[i] = BodyAgeHistoryEntry(date: e.date, rawEstimate: e.rawEstimate,
+                                             shown: BodyAge.smoothed(previous: previous, raw: e.rawEstimate, age: e.age),
+                                             rhr: e.rhr, pa: e.pa, sex: e.sex, age: e.age)
+        }
     }
 
     static func sameInputs(_ e: BodyAgeHistoryEntry, _ d: BodyAgeComputedDay) -> Bool {

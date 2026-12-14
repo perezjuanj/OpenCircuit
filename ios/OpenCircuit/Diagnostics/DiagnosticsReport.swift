@@ -266,11 +266,12 @@ enum DiagnosticsReport {
         return s
     }
 
-    /// Section 4c: the history drains, orphan banks, archive repairs, OSA burst decodes and (decision
-    /// 103d) the `backlog` breadcrumbs, latest 40 first.
+    /// Section 4c: the history drains, orphan banks, archive repairs, OSA burst decodes, (decision
+    /// 103d) the `backlog` breadcrumbs and (decision 114f) the `day-keys` re-keys, latest 40 first.
     static func historyDrainSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String] {
         let drainSources: Set<String> = ["history-drain", "history-orphan", "archive-repair", "osa",
-                                         RingBacklogBreadcrumbs.source, RingStreamWatchdogBreadcrumbs.source]
+                                         RingBacklogBreadcrumbs.source, RingStreamWatchdogBreadcrumbs.source,
+                                         LocalStore.dayKeyBreadcrumbSource]
         let drainLog = records
             .filter { drainSources.contains($0.source) }
             .sorted { $0.date > $1.date }

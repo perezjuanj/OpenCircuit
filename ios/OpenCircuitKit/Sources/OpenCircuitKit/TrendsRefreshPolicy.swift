@@ -28,6 +28,9 @@ public enum TrendsRefreshPolicy {
         case foregrounded
         /// A history sync just finished (`syncing → false`) — new rows may have landed.
         case syncFinished
+        /// A time-zone reconcile re-keyed the day rows (decision 114k(4)). The store's contents moved,
+        /// so it is never debounced, but no sync finished: the caller must not announce one.
+        case storeRekeyed
     }
 
     /// How stale a snapshot must be before a navigation event (appear / foreground) re-reads it.
@@ -49,9 +52,9 @@ public enum TrendsRefreshPolicy {
                                     now: Date = Date()) -> Bool {
         // Nothing on screen yet — always load, whatever asked.
         guard let lastLoadedAt else { return true }
-        // A finished sync is the only trigger that carries information about the STORE rather than
-        // about navigation, so it is never debounced.
-        if reason == .syncFinished { return true }
+        // A finished sync and a day-key re-key are the triggers that carry information about the
+        // STORE rather than about navigation, so neither is debounced.
+        if reason == .syncFinished || reason == .storeRekeyed { return true }
         // A clock that moved backwards (timezone/NTP correction) must not latch the snapshot
         // stale forever: treat any non-forward interval as "due".
         let elapsed = now.timeIntervalSince(lastLoadedAt)

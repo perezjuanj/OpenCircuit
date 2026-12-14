@@ -353,6 +353,7 @@ struct ContentView: View {
                 }) {
                 OnboardingView { onboardingCompleted = true }
             }
+            .modifier(DayKeyZoneChangeObserver { Task { await loadTrends(.storeRekeyed) } })   // decision 114b/114j(1)/114k(4)
             .task {
                 // Register the headache-feature defaults once per launch, so a raw
                 // `UserDefaults.bool(forKey:)`/`integer(forKey:)` read outside an `@AppStorage`
@@ -400,6 +401,19 @@ struct ContentView: View {
                 if healthAuthorized { observability.markHealthEverAuthorized() }
                 refreshHealthShareState()   // partial-grant (#132) + persisted write failures (#135)
                 refreshObservability()
+                // Decision 114b: day keys follow the phone's time zone. BEFORE the sentinel repair below,
+                // in this same task, so the two can't interleave: the reconcile is synchronous on the main
+                // actor, and the repair then subtracts each sentinel minute from the day
+                // `startOfDay(row.start)` names in the zone in force now, which is exactly the row the
+                // reconcile filed that minute under. The other way round, a sentinel minute on a row keyed
+                // in the old zone would be deleted without being subtracted, and the reconcile would then
+                // find more steps in the rows than in the samples and could only move them.
+                // 114j(1): a reconcile that changed anything reloads the trends behind the Today tiles,
+                // which may have been read before it saved. `.storeRekeyed` passes the debounce without
+                // announcing a finished sync to open day charts (114k(4)).
+                if LocalStore(modelContext).reconcileDayKeysIfZoneChanged() == .reconciled(changed: true) {
+                    Task { await loadTrends(.storeRekeyed) }
+                }
                 // One-time repair: the strap's `ff` "no reading" step minutes used to be stored
                 // and mirrored as 255 real steps (see StrapStepSentinelRepair). Runs BEFORE the
                 // flush below, so a sentinel row still pending its mirror is removed rather than

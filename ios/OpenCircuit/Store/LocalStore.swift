@@ -3891,6 +3891,9 @@ struct LocalStore {
     /// own bucket so a delta is never smeared back over hours it cannot cover.
     func addDailySteps(_ delta: Int, day: Date = Date(), windowStart: Date? = nil) throws {
         guard delta > 0 else { return }
+        // Decision 114b: after a time-zone change, re-key the day rows before adding to one. One
+        // defaults read when the zone is unchanged.
+        reconcileDayKeysIfZoneChanged()
         // Decision 28 (defensive): the ring's steps for time the strap owned stay out of the day's
         // totals and Apple Health. No-op for a ring-only install.
         let ownership = Self.ownershipLog()
