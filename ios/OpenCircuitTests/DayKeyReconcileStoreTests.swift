@@ -17,7 +17,8 @@ final class DayKeyReconcileStoreTests: XCTestCase {
     private var historyDir: URL!
     private var history: BodyAgeHistoryStore!
     private var savedZone: TimeZone!
-    private var savedEnvironment: (@MainActor () -> (defaults: UserDefaults, bodyAgeHistory: BodyAgeHistoryStore))!
+    private var savedDefaults: (@MainActor () -> UserDefaults)!
+    private var savedHistory: (@MainActor () -> BodyAgeHistoryStore)!
     private let ownership = OwnershipOverride()
 
     private let west = DayKeyReconcileStoreTests.calendar("America/Regina")   // UTC-6
@@ -43,14 +44,17 @@ final class DayKeyReconcileStoreTests: XCTestCase {
         historyDir = FileManager.default.temporaryDirectory.appendingPathComponent(suiteName)
         history = BodyAgeHistoryStore(url: historyDir.appendingPathComponent(BodyAgeHistoryStore.fileName))
         savedZone = NSTimeZone.default
-        savedEnvironment = LocalStore.dayKeyEnvironment
+        savedDefaults = LocalStore.dayKeyDefaults
+        savedHistory = LocalStore.dayKeyBodyAgeHistory
         let d = defaults!, h = history!
-        LocalStore.dayKeyEnvironment = { (d, h) }
+        LocalStore.dayKeyDefaults = { d }
+        LocalStore.dayKeyBodyAgeHistory = { h }
     }
 
     override func tearDownWithError() throws {
         NSTimeZone.default = savedZone
-        LocalStore.dayKeyEnvironment = savedEnvironment
+        LocalStore.dayKeyDefaults = savedDefaults
+        LocalStore.dayKeyBodyAgeHistory = savedHistory
         ownership.restore()
         defaults.removePersistentDomain(forName: suiteName)
         try? FileManager.default.removeItem(at: historyDir)
@@ -151,6 +155,28 @@ final class DayKeyReconcileStoreTests: XCTestCase {
         XCTAssertEqual(try dailies().count, 1)
         XCTAssertEqual(try store.todaySteps(day: evening), 8_400)
         XCTAssertEqual(try dailies().first?.day, east.startOfDay(for: evening))
+    }
+
+    // MARK: The trends read behind the Today tiles (114j(1))
+
+    /// A trends load issued before any reconcile ran (the launch race): the load reconciles first, so
+    /// its points show the whole day, not one zone's part. The day sits a few days back because the
+    /// trends load reads the real clock.
+    func testATrendsReadBeforeTheReconcileShowsTheWholeDay() async throws {
+        useZone(east)
+        recordZone(west)
+        let day = east.date(byAdding: .day, value: -3, to: east.startOfDay(for: Date()))!
+        let oldMidnight = west.startOfDay(for: day.addingTimeInterval(12 * 3_600))   // day + 1 h
+        insertSample(oldMidnight.addingTimeInterval(8 * 3_600), 7_200)
+        insertSample(day.addingTimeInterval(18 * 3_600), 1_200)
+        insertRow(oldMidnight, 7_200)
+        insertRow(day, 1_200)
+        try store.context.save()
+
+        let trends = await TrendsData.loadAsync(container: container, tempUnitRaw: TemperatureUnit.celsius.rawValue)
+        XCTAssertEqual(trends.points.first { $0.date == day }?.steps, 8_400)
+        XCTAssertEqual(defaults.string(forKey: DayKeyDefaults.timeZoneIdentifierKey), "America/Bogota")
+        XCTAssertEqual(try dailies().map(\.day), [day])
     }
 
     // MARK: The trigger (114b)
@@ -357,4 +383,15 @@ final class DayKeyReconcileStoreTests: XCTestCase {
 @MainActor
 private final class NoHealth: StrapStepSentinelHealthDeleting {
     func deleteSentinelStepSample(start: Date, end: Date) async -> Bool { true }
+}
+
+/// Decision 114j(3): with no test installing its own, the day-key trigger never reaches the host
+/// app's standard defaults or its real body-age history.
+@MainActor
+final class DayKeyTestHostDefaultsTests: XCTestCase {
+    func testTheTestHostStubsTheDayKeyEnvironment() {
+        XCTAssertFalse(LocalStore.dayKeyDefaults() === UserDefaults.standard)
+        XCTAssertEqual(LocalStore.dayKeyBodyAgeHistory().url, TestHostDefaults.historyURL)
+        XCTAssertNotEqual(LocalStore.dayKeyBodyAgeHistory().url, BodyAgeHistoryStore.standard.url)
+    }
 }

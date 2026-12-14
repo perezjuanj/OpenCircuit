@@ -282,6 +282,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.standardsoftwaresolutions.opencircuit.tests
         SWIFT_VERSION: "5.9"
         GENERATE_INFOPLIST_FILE: YES
+        # Decision 114j(3): stubs app-wide test defaults before any test runs (TestHostDefaults.swift).
+        INFOPLIST_KEY_NSPrincipalClass: OCTestHostDefaults
 
 # Shared scheme for the app target so `xcodebuild -scheme OpenCircuit` (CLI device
 # build/run) works after `xcodegen generate` — XcodeGen does not auto-create one.

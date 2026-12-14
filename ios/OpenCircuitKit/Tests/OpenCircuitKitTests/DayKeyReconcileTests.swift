@@ -136,6 +136,56 @@ final class DayKeyReconcileTests: XCTestCase {
         XCTAssertEqual(steps(on: at(east, 2025, 12, 9), plan.rows), 800)
     }
 
+    // MARK: A full window keyed in the old zone (114j(2))
+
+    /// Decision 114j(2): a phone holding a whole retention window of rows keyed in the old zone, with
+    /// steps in the hour between the two midnights every day, then the zone change. The first window
+    /// date is move-only, so neither the edge hour nor samples already pruned there can fail the
+    /// coverage check: the rest of the window is recomputed, and today is exactly its samples.
+    func testAFullOldZoneWindowWithStepsInTheEdgeHourIsRecomputed() {
+        // West to east, the reported shape; east to west at a time of day when the edge hour of the
+        // first window date has already been pruned.
+        let cases: [(old: Calendar, new: Calendar, now: Date, edgeHour: Int, edgeMinute: Int)] = [
+            (west, east, at(east, 2025, 12, 10, 20), 23, 30),
+            (east, west, at(west, 2025, 12, 10, 23, 30), 0, 15),
+        ]
+        for c in cases {
+            var parts: [(DayKeyReconcile.Sample, Calendar)] = []
+            for back in 0...40 {
+                let day = c.old.date(byAdding: .day, value: -back, to: c.old.startOfDay(for: c.now))!
+                let morning = minute(day.addingTimeInterval(9 * 3_600), 800)
+                let edge = minute(day.addingTimeInterval(Double(c.edgeHour * 3_600 + c.edgeMinute * 60)), 200)
+                for s in [morning, edge] where s.end <= c.now.addingTimeInterval(-3_600 * 4) { parts.append((s, c.old)) }
+            }
+            // After the change, in the new zone: today's evening.
+            parts.append((minute(c.now.addingTimeInterval(-3_600), 1_200), c.new))
+            let before = rowsAsIngested(parts, updatedAt: c.now)
+            // What `pruneExpiredSamples` leaves: nothing that starts before now - 30 days.
+            let cutoff = c.new.date(byAdding: .day, value: -retention, to: c.now)!
+            let samples = parts.map(\.0).filter { $0.start >= cutoff }
+
+            let plan = DayKeyReconcile.plan(rows: before, samples: samples, now: c.now,
+                                            retentionDays: retention, calendar: c.new)
+            let label = c.new.timeZone.identifier
+            assertInvariant(plan, before: before, calendar: c.new)
+            XCTAssertFalse(plan.fallback, label)
+            let today = c.new.startOfDay(for: c.now)
+            let tomorrow = DayRollover.nextDayStart(after: c.now, calendar: c.new)
+            let truth = samples.filter { $0.lastInstant >= today && $0.lastInstant < tomorrow }.reduce(0) { $0 + $1.delta }
+            XCTAssertEqual(steps(on: today, plan.rows), truth, label)
+            // Every recomputed date after the window's first two is exactly its samples by last instant.
+            let firstRecomputed = DayRollover.nextDayStart(
+                after: DayKeyReconcile.windowStart(now: c.now, retentionDays: retention, calendar: c.new), calendar: c.new)
+            var day = DayRollover.nextDayStart(after: firstRecomputed, calendar: c.new)
+            while day <= today {
+                let next = DayRollover.nextDayStart(after: day, calendar: c.new)
+                let expected = samples.filter { $0.lastInstant >= day && $0.lastInstant < next }.reduce(0) { $0 + $1.delta }
+                XCTAssertEqual(steps(on: day, plan.rows) ?? 0, expected, "\(label) \(day)")
+                day = next
+            }
+        }
+    }
+
     // MARK: Nothing to do
 
     func testTwoZonesWithEqualOffsetsMoveNothing() {
@@ -291,15 +341,28 @@ final class DayKeyReconcileTests: XCTestCase {
                        at(east, 2025, 11, 10))
     }
 
-    func testARowAtTheWindowEdgeWhoseSamplesWerePrunedFallsBack() {
-        // Retention trimmed the first day's early samples; its row still holds them.
+    func testTheFirstWindowDateIsMoveOnlyEvenWhenItsSamplesWerePruned() {
+        // Retention trimmed the first day's early samples; its row still holds them. 114j(2): that date
+        // is moved, not checked, so it can't force the rest of the window to fall back.
         let now = at(east, 2025, 12, 10, 20)
         let edge = minute(at(east, 2025, 11, 11, 18), 1_200)
         let before = [DayKeyReconcile.Row(day: at(west, 2025, 11, 11), steps: 2_000, updatedAt: now)]
         let plan = DayKeyReconcile.plan(rows: before, samples: [edge], now: now, retentionDays: retention, calendar: east)
         assertInvariant(plan, before: before, calendar: east)
-        XCTAssertTrue(plan.fallback)
+        XCTAssertFalse(plan.fallback)
         XCTAssertEqual(steps(on: at(east, 2025, 11, 11), plan.rows), 2_000)
+        XCTAssertEqual(plan.movedRows, 1)
+    }
+
+    func testARowOnTheFirstRecomputedDateWhoseSamplesAreMissingFallsBack() {
+        // The second window date onward must still be accounted for by its samples.
+        let now = at(east, 2025, 12, 10, 20)
+        let edge = minute(at(east, 2025, 11, 12, 18), 1_200)
+        let before = [DayKeyReconcile.Row(day: at(west, 2025, 11, 12), steps: 2_000, updatedAt: now)]
+        let plan = DayKeyReconcile.plan(rows: before, samples: [edge], now: now, retentionDays: retention, calendar: east)
+        assertInvariant(plan, before: before, calendar: east)
+        XCTAssertTrue(plan.fallback)
+        XCTAssertEqual(steps(on: at(east, 2025, 11, 12), plan.rows), 2_000)
     }
 
     func testNearestMidnightOfAKeyWithinHalfADay() {

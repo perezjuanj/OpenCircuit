@@ -9,12 +9,16 @@
 // Nothing is lost: every step is also a timestamped `StoredStepSample`, and the rollups are kept
 // forever while the samples are kept for `LocalStore.sampleRetentionDays`.
 //
-// HOW (114c), in one pass:
+// HOW (114c, amended by 114j(2)), in one pass:
 //   1. Inside the retention window (local days whose whole span is after `now - retentionDays`), a
 //      day's total is the sum of the samples whose LAST INSTANT falls in it — the attribution both
 //      producers already use (the strap buckets a minute by its start, the ring by its arrival).
-//   2. Only when those samples account for every step in the rows being replaced: the rows inside
-//      the window sum to exactly what the samples inside it sum to. A wipe-restore (rollups back,
+//      The window's FIRST local date is left out (move-only): its row can hold the hour between two
+//      zones' midnights, and samples there may already be pruned.
+//   2. Only when those samples account for every step in the rows being replaced: the rows of the
+//      remaining window dates sum to exactly what the samples they were built from sum to, counted
+//      from the earliest of those rows' own keys (a row only ever holds samples from its key on), so
+//      the hour between two midnights at the edge can't unbalance it. A wipe-restore (rollups back,
 //      no samples) or any other gap fails this, and the window falls back to 3.
 //   3. Every other row, or every row on a fallback, moves to the NEAREST local midnight with its
 //      steps unchanged; rows that land on one key are summed.
@@ -73,8 +77,9 @@ public enum DayKeyReconcile {
         public var rowsAfter: Int { rows.count }
     }
 
-    /// The local midnight nearest `key` in `calendar`. A key written in another zone is a midnight
-    /// there, at most 14 hours from this zone's midnight of the same date, so this names the same date.
+    /// The local midnight nearest `key` in `calendar`: the day the old key's day overlaps most. For two
+    /// zones less than 12 hours apart that is the same date; further apart it can be the date before
+    /// or after (a UTC+14 key moves to the previous date in UTC-11).
     public static func nearestMidnight(to key: Date, calendar: Calendar) -> Date {
         calendar.startOfDay(for: key.addingTimeInterval(12 * 3_600))
     }
@@ -95,10 +100,17 @@ public enum DayKeyReconcile {
                              fallback: false, changed: false)
         guard !input.isEmpty else { return unchanged }
 
-        let window = windowStart(now: now, retentionDays: retentionDays, calendar: calendar)
-        let windowSamples = samples.filter { $0.lastInstant >= window }
+        // 114j(2): the window's first date is move-only; the check and the recompute start a day later.
+        let window = DayRollover.nextDayStart(
+            after: windowStart(now: now, retentionDays: retentionDays, calendar: calendar), calendar: calendar)
         let inWindow: (Row) -> Bool = { nearestMidnight(to: $0.day, calendar: calendar) >= window }
-        let rowsInWindowTotal = input.filter(inWindow).reduce(0) { $0 + $1.steps }
+        let windowRows = input.filter(inWindow)
+        // A row holds only samples from its own key on, so the window's rows were built from the
+        // samples from the earliest of their keys: an old zone's midnight, up to half a day either side
+        // of `window`. Samples before it belong to the move-only date and stay in its row.
+        let sampleFloor = windowRows.map(\.day).min() ?? window
+        let windowSamples = samples.filter { $0.lastInstant >= sampleFloor }
+        let rowsInWindowTotal = windowRows.reduce(0) { $0 + $1.steps }
         let samplesInWindowTotal = windowSamples.reduce(0) { $0 + $1.delta }
         let recompute = rowsInWindowTotal == samplesInWindowTotal
 
@@ -116,7 +128,7 @@ public enum DayKeyReconcile {
         var recomputed = 0
         if recompute {
             var days: [Date: Row] = [:]
-            for row in input where inWindow(row) {
+            for row in windowRows {
                 let key = nearestMidnight(to: row.day, calendar: calendar)
                 let carried = days[key]
                 days[key] = Row(day: key, steps: 0,
@@ -125,7 +137,9 @@ public enum DayKeyReconcile {
             }
             var lastEnd: [Date: Date] = [:]
             for sample in windowSamples {
-                let key = calendar.startOfDay(for: sample.lastInstant)
+                // A sample between an earlier floor and `window` (east to west) goes to the first
+                // recomputed day, so the move-only date takes nothing beyond its own row.
+                let key = max(window, calendar.startOfDay(for: sample.lastInstant))
                 days[key, default: Row(day: key, steps: 0, updatedAt: .distantPast)].steps += sample.delta
                 lastEnd[key] = max(lastEnd[key] ?? .distantPast, sample.end)
             }

@@ -130,6 +130,9 @@ struct TrendsData {
     /// detail chart (#216) passes 30 for its longer range.
     static func loadAsync(container: ModelContainer, tempUnitRaw: String,
                           lookbackDays: Int = TrendsData.lookbackDays) async -> TrendsData {
+        // Decision 114j(1): after a time-zone change the day rows are re-keyed BEFORE this read, so the
+        // Today tiles never show one zone's part of a split day.
+        await MainActor.run { _ = LocalStore(container: container).reconcileDayKeysIfZoneChanged() }
         let profile = await MainActor.run { HealthKitWriter.storedUserProfile() }
         let ownership = await MainActor.run { LocalStore.ownershipLog() }
         // Goals live in UserDefaults, which `@AppStorage` also binds on the main actor; snapshot

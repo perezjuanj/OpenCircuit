@@ -23,7 +23,9 @@ import SwiftUI
 // Called from: the launch task in `ContentView` (BEFORE `StrapStepSentinelRepair`, see there), the top
 // of both step-ingest paths (`addDailySteps`, `ingestHelioStepMinutes`) so a process that only ever
 // runs in the background reconciles before it writes a row, the `NSSystemTimeZoneDidChange` observer
-// in `ContentView`, and `BodyAgeLoader.load` so the body-age history is re-keyed before new days merge.
+// in `ContentView`, `BodyAgeLoader.load` so the body-age history is re-keyed before new days merge,
+// and `TrendsData.loadAsync` so the Today tiles never read rows the reconcile is about to merge
+// (114j(1)). The launch and observer calls reload the trends when they changed something.
 
 enum DayKeyDefaults {
     /// The `TimeZone.identifier` the day keys were last reconciled in.
@@ -35,11 +37,12 @@ extension LocalStore {
     /// The `ObservabilityStore` metric-log source of the 114f breadcrumb.
     static let dayKeyBreadcrumbSource = "day-keys"
 
-    /// Where the trigger keeps its identifier, breadcrumb and body-age history when a caller passes
-    /// none (the ingest paths). Replaceable only by tests.
-    static var dayKeyEnvironment: @MainActor () -> (defaults: UserDefaults, bodyAgeHistory: BodyAgeHistoryStore) = {
-        (.standard, .standard)
-    }
+    /// Where the trigger keeps its identifier and breadcrumb when a caller passes none (the ingest
+    /// paths, the trends load). Replaceable only by tests (the test host stubs it, decision 114j(3)).
+    static var dayKeyDefaults: @MainActor () -> UserDefaults = { .standard }
+    /// The body-age history the trigger re-keys when a caller passes none. Read only after the zone
+    /// guard, so the per-write fast path never builds it (114j(4)). Replaceable only by tests.
+    static var dayKeyBodyAgeHistory: @MainActor () -> BodyAgeHistoryStore = { .standard }
 
     enum DayKeyReconcileOutcome: Equatable {
         /// The keys were last reconciled in this zone: nothing was read or written.
@@ -58,8 +61,7 @@ extension LocalStore {
                                        defaults: UserDefaults? = nil,
                                        bodyAgeHistory: BodyAgeHistoryStore? = nil,
                                        save: ((ModelContext) throws -> Void)? = nil) -> DayKeyReconcileOutcome {
-        let environment = Self.dayKeyEnvironment()
-        let defaults = defaults ?? environment.defaults
+        let defaults = defaults ?? Self.dayKeyDefaults()
         let zone = calendar.timeZone.identifier
         guard defaults.string(forKey: DayKeyDefaults.timeZoneIdentifierKey) != zone else { return .sameZone }
 
@@ -111,7 +113,7 @@ extension LocalStore {
         }
 
         // 114d: the body-age history, same trigger, same nearest-midnight rule.
-        let history = bodyAgeHistory ?? environment.bodyAgeHistory
+        let history = bodyAgeHistory ?? Self.dayKeyBodyAgeHistory()
         let entries = history.load()
         let rekeyed = BodyAgeHistory.rekeyed(entries, calendar: calendar)
         let bodyAgeMoved = rekeyed == entries ? 0
@@ -134,14 +136,18 @@ extension LocalStore {
 }
 
 /// Decision 114b (3): a time-zone change while the app runs re-keys the day rows at once, then asks
-/// every `CurrentDayView` to look at the day again so the Steps tile reads the merged row.
+/// every `CurrentDayView` to look at the day again so the Steps tile reads the merged row. 114j(1):
+/// when the reconcile changed anything, `reloadTrends` runs too, since the Today tiles read a trends
+/// snapshot that a save doesn't refresh.
 struct DayKeyZoneChangeObserver: ViewModifier {
+    let reloadTrends: () -> Void
     @Environment(\.modelContext) private var modelContext
 
     func body(content: Content) -> some View {
         content.onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
-            LocalStore(modelContext).reconcileDayKeysIfZoneChanged()
+            let outcome = LocalStore(modelContext).reconcileDayKeysIfZoneChanged()
             NotificationCenter.default.post(name: .currentDayMayHaveChanged, object: nil)
+            if outcome == .reconciled(changed: true) { reloadTrends() }
         }
     }
 }
