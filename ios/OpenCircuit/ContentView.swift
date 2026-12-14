@@ -353,7 +353,7 @@ struct ContentView: View {
                 }) {
                 OnboardingView { onboardingCompleted = true }
             }
-            .modifier(DayKeyZoneChangeObserver { Task { await loadTrends(.syncFinished) } })   // decision 114b/114j(1)
+            .modifier(DayKeyZoneChangeObserver { Task { await loadTrends(.storeRekeyed) } })   // decision 114b/114j(1)/114k(4)
             .task {
                 // Register the headache-feature defaults once per launch, so a raw
                 // `UserDefaults.bool(forKey:)`/`integer(forKey:)` read outside an `@AppStorage`
@@ -409,9 +409,10 @@ struct ContentView: View {
                 // in the old zone would be deleted without being subtracted, and the reconcile would then
                 // find more steps in the rows than in the samples and could only move them.
                 // 114j(1): a reconcile that changed anything reloads the trends behind the Today tiles,
-                // which may have been read before it saved (`.syncFinished` passes the debounce).
+                // which may have been read before it saved. `.storeRekeyed` passes the debounce without
+                // announcing a finished sync to open day charts (114k(4)).
                 if LocalStore(modelContext).reconcileDayKeysIfZoneChanged() == .reconciled(changed: true) {
-                    Task { await loadTrends(.syncFinished) }
+                    Task { await loadTrends(.storeRekeyed) }
                 }
                 // One-time repair: the strap's `ff` "no reading" step minutes used to be stored
                 // and mirrored as 255 real steps (see StrapStepSentinelRepair). Runs BEFORE the

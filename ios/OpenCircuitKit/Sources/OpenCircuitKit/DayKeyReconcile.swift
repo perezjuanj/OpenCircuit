@@ -9,19 +9,27 @@
 // Nothing is lost: every step is also a timestamped `StoredStepSample`, and the rollups are kept
 // forever while the samples are kept for `LocalStore.sampleRetentionDays`.
 //
-// HOW (114c, amended by 114j(2)), in one pass:
+// HOW (114c, amended by 114j(2) and 114k(1)), in one pass, or two (4):
 //   1. Inside the retention window (local days whose whole span is after `now - retentionDays`), a
 //      day's total is the sum of the samples whose LAST INSTANT falls in it — the attribution both
 //      producers already use (the strap buckets a minute by its start, the ring by its arrival).
 //      The window's FIRST local date is left out (move-only): its row can hold the hour between two
 //      zones' midnights, and samples there may already be pruned.
 //   2. Only when those samples account for every step in the rows being replaced: the rows of the
-//      remaining window dates sum to exactly what the samples they were built from sum to, counted
-//      from the earliest of those rows' own keys (a row only ever holds samples from its key on), so
-//      the hour between two midnights at the edge can't unbalance it. A wipe-restore (rollups back,
-//      no samples) or any other gap fails this, and the window falls back to 3.
+//      remaining window dates sum to exactly what the samples sum to, counted from the earliest of
+//      those rows' own keys. A row a producer just wrote holds samples only from its key on, so for
+//      such rows the hour between two midnights at the edge can't unbalance the check. A row an
+//      EARLIER reconcile rewrote can hold samples from before its key (an east-to-west move puts its
+//      key an hour after its first sample; an east-to-west recompute files the edge hour on the first
+//      recomputed date). Then the sums disagree and the check fails safe: it falls back, it never
+//      recomputes over samples that don't account for the rows. A wipe-restore (rollups back, no
+//      samples) or any other gap fails it the same way, and the window falls back to 3.
 //   3. Every other row, or every row on a fallback, moves to the NEAREST local midnight with its
 //      steps unchanged; rows that land on one key are summed.
+//   4. 114k(1): a fallback changes the keys, and so the floor in 2. The plan runs ONCE more over its
+//      own output and keeps that second pass only if it recomputes and conserves; otherwise the
+//      first stands. Never more than two passes. This keeps plan(plan(x)) == plan(x) for the states a
+//      fallback leaves.
 // Conservation is the invariant everything else bends to: the grand total of steps is identical
 // before and after. The plan refuses (changes nothing) rather than return a table that breaks it.
 
@@ -95,6 +103,26 @@ public enum DayKeyReconcile {
 
     public static func plan(rows: [Row], samples: [Sample], now: Date, retentionDays: Int,
                             calendar: Calendar) -> Plan {
+        let first = pass(rows: rows, samples: samples, now: now, retentionDays: retentionDays, calendar: calendar)
+        guard first.changed, first.fallback else { return first }
+        // 114k(1): re-plan once over the fallback's own output. Kept only if it recomputes and the
+        // grand total is still the input's (the same guard every pass runs); otherwise the first stands.
+        let second = pass(rows: first.rows, samples: samples, now: now, retentionDays: retentionDays,
+                          calendar: calendar)
+        let total: ([Row]) -> Int = { $0.reduce(0) { $0 + $1.steps } }
+        guard second.changed, !second.fallback, total(second.rows) == total(rows) else { return first }
+        let input = rows.sorted { $0.day < $1.day }
+        let before = Dictionary(input.map { ($0.day, $0.steps) }, uniquingKeysWith: +)
+        let window = DayRollover.nextDayStart(
+            after: windowStart(now: now, retentionDays: retentionDays, calendar: calendar), calendar: calendar)
+        let recomputed = second.rows.filter { $0.day >= window && $0.steps != before[$0.day] }.count
+        return Plan(rows: second.rows, rowsBefore: input.count, recomputedDays: recomputed,
+                    movedRows: first.movedRows, fallback: false, changed: second.rows != input)
+    }
+
+    /// One pass of 1–3.
+    private static func pass(rows: [Row], samples: [Sample], now: Date, retentionDays: Int,
+                             calendar: Calendar) -> Plan {
         let input = rows.sorted { $0.day < $1.day }
         let unchanged = Plan(rows: input, rowsBefore: input.count, recomputedDays: 0, movedRows: 0,
                              fallback: false, changed: false)
@@ -105,9 +133,11 @@ public enum DayKeyReconcile {
             after: windowStart(now: now, retentionDays: retentionDays, calendar: calendar), calendar: calendar)
         let inWindow: (Row) -> Bool = { nearestMidnight(to: $0.day, calendar: calendar) >= window }
         let windowRows = input.filter(inWindow)
-        // A row holds only samples from its own key on, so the window's rows were built from the
-        // samples from the earliest of their keys: an old zone's midnight, up to half a day either side
-        // of `window`. Samples before it belong to the move-only date and stay in its row.
+        // A row a producer wrote holds only samples from its own key on, so the window's rows were
+        // built from the samples from the earliest of their keys: an old zone's midnight, up to half a
+        // day either side of `window`. Samples before it belong to the move-only date and stay in its
+        // row. A row an earlier reconcile rewrote can hold samples from before its key; the sums then
+        // disagree and this pass falls back (fails safe), and `plan` re-plans once (114k(1)).
         let sampleFloor = windowRows.map(\.day).min() ?? window
         let windowSamples = samples.filter { $0.lastInstant >= sampleFloor }
         let rowsInWindowTotal = windowRows.reduce(0) { $0 + $1.steps }
