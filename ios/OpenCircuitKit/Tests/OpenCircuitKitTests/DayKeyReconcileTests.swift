@@ -219,6 +219,20 @@ final class DayKeyReconcileTests: XCTestCase {
         XCTAssertEqual(plan.movedRows, 2)
     }
 
+    func testRestoredRowsMovedEastToWestKeepTheirDate() {
+        // East to west, the old midnight is an hour BEFORE the new one: the start of ITS day here would
+        // be the evening before. The nearest midnight keeps the date.
+        let now = at(west, 2025, 12, 10, 20)
+        let before = [DayKeyReconcile.Row(day: at(east, 2025, 12, 9), steps: 800, updatedAt: now),
+                      DayKeyReconcile.Row(day: at(east, 2025, 12, 10), steps: 7_200, updatedAt: now),
+                      DayKeyReconcile.Row(day: at(west, 2025, 12, 10), steps: 1_200, updatedAt: now)]
+        let plan = DayKeyReconcile.plan(rows: before, samples: [], now: now, retentionDays: retention, calendar: west)
+        assertInvariant(plan, before: before, calendar: west)
+        XCTAssertTrue(plan.fallback)
+        XCTAssertEqual(plan.rows.map(\.day), [at(west, 2025, 12, 9), at(west, 2025, 12, 10)])
+        XCTAssertEqual(plan.rows.map(\.steps), [800, 8_400])
+    }
+
     func testSamplesThatCoverOnlyPartOfTheWindowFallBackForTheWholeWindow() {
         // The 9th's samples are gone (say, never stored); the 10th's are all there.
         let now = at(east, 2025, 12, 10, 20)
