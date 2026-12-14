@@ -512,9 +512,10 @@ final class RingClockOffsetAppTests: XCTestCase {
         if valueLines != ["guard let value = characteristic.value else { return }", "let wire = [UInt8](value)"] {
             out.append("value read beyond making wire: \(valueLines)")
         }
+        let pairedArchive = "let reception = try self.pairedHistoryStore.receive(wire, receivedAt: receivedAt,"
         let wireAllowed = ["let wire = [UInt8](value)", "if let mac = RingAuth.macFromSystemID(wire) {",
                            "ringLog.notice(\"System ID unparsed (\\(wire.count", "if let s = String(bytes: wire, encoding: .utf8)",
-                           arrival, "self.lastFrame = wire.map", "self.recordDiagnosticFrameIfEnabled(wire)"]
+                           arrival, "self.lastFrame = wire.map", "self.recordDiagnosticFrameIfEnabled(wire)", pairedArchive]
         let wireLines = lines.filter { $0.range(of: #"\bwire\b"#, options: .regularExpression) != nil }
             .map { $0.trimmingCharacters(in: .whitespaces) }
         for line in wireLines where !wireAllowed.contains(where: { line.hasPrefix($0) }) {
@@ -531,7 +532,9 @@ final class RingClockOffsetAppTests: XCTestCase {
         let rawAfter = lines[(arrivalLine + 1)...].filter { $0.range(of: #"\bwire\b"#, options: .regularExpression) != nil }
             .map { $0.components(separatedBy: " //")[0].trimmingCharacters(in: .whitespaces) }
         if rawAfter != ["self.lastFrame = wire.map { String(format: \"%02x\", $0) }.joined(separator: \" \")",
-                        "self.recordDiagnosticFrameIfEnabled(wire)"] { out.append("raw frame read after the arrival: \(rawAfter)") }
+                        "self.recordDiagnosticFrameIfEnabled(wire)", pairedArchive] {
+            out.append("raw frame read after the arrival: \(rawAfter)")
+        }
 
         // Every decoder NAME in the handler, whatever it is given, then the corrected form.
         let names: [(String, Int)] = [
