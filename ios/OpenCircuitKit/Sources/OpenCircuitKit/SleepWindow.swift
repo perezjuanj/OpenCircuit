@@ -21,10 +21,11 @@ public enum SleepWindow {
     ///   - bedMinutes: bedtime as minutes since local midnight (e.g. 22:30 → 1350).
     ///   - wakeMinutes: wake time as minutes since local midnight (e.g. 06:30 → 390).
     ///   - date: the reference instant; the night *ending near* this is chosen.
-    ///   - calendar: calendar used to resolve local midnight (default `.current`).
+    ///   - calendar: calendar used to resolve local times (default `.current`).
     /// - Returns: a `DateInterval` from bedtime to wake. When the schedule crosses
-    ///   midnight (`bedMinutes >= wakeMinutes`) the bedtime lands on the previous day.
-    ///   Returns `nil` only for a degenerate zero-length schedule (`bed == wake`).
+    ///   midnight, bedtime lands on the previous local day. A skipped time moves to the
+    ///   next valid time on that day; a repeated time uses its first occurrence.
+    ///   Returns `nil` if the boundaries cannot form a positive interval.
     public static func interval(bedMinutes: Int,
                                 wakeMinutes: Int,
                                 nightEndingNear date: Date,
@@ -32,21 +33,29 @@ public enum SleepWindow {
         let bed = ((bedMinutes % minutesPerDay) + minutesPerDay) % minutesPerDay
         let wake = ((wakeMinutes % minutesPerDay) + minutesPerDay) % minutesPerDay
 
-        // Sleep duration, wrapping across midnight. bed==wake → 0 (degenerate; no window).
-        let duration = ((wake - bed) + minutesPerDay) % minutesPerDay
-        guard duration > 0 else { return nil }
+        guard bed != wake else { return nil }
+
+        func boundary(_ minutes: Int, on day: Date) -> Date? {
+            guard let time = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60,
+                                           second: 0, of: day, matchingPolicy: .nextTime,
+                                           repeatedTimePolicy: .first),
+                  calendar.isDate(time, inSameDayAs: day) else { return nil }
+            return time
+        }
 
         // Candidate wake instants on the day before / of / after `date`; pick the nearest.
         let midnight = calendar.startOfDay(for: date)
         let candidates: [Date] = (-1...1).compactMap { dayOffset in
             calendar.date(byAdding: .day, value: dayOffset, to: midnight)
-                .map { $0.addingTimeInterval(TimeInterval(wake * 60)) }
+                .flatMap { boundary(wake, on: $0) }
         }
         guard let wakeDate = candidates.min(by: {
             abs($0.timeIntervalSince(date)) < abs($1.timeIntervalSince(date))
         }) else { return nil }
 
-        let bedDate = wakeDate.addingTimeInterval(TimeInterval(-duration * 60))
+        let wakeDay = calendar.startOfDay(for: wakeDate)
+        guard let bedDay = calendar.date(byAdding: .day, value: bed > wake ? -1 : 0, to: wakeDay),
+              let bedDate = boundary(bed, on: bedDay), bedDate < wakeDate else { return nil }
         return DateInterval(start: bedDate, end: wakeDate)
     }
 
