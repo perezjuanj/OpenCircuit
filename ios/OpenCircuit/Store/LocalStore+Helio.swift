@@ -75,6 +75,9 @@ extension LocalStore {
     /// cursor commit in one save; nothing is kept on failure. Returns the rows added.
     @discardableResult
     func ingestHelioStepMinutes(_ minutes: [QuantitySample], device: SyncDeviceID, now: Date = Date()) throws -> Int {
+        // Decision 114b: after a time-zone change, re-key the day rows before adding to them, so a
+        // background-only process never writes beside a row keyed in the old zone.
+        reconcileDayKeysIfZoneChanged(now: now)
         let last = helioCursor(Self.helioStepCursorName, device: device) ?? .distantPast
         let ceiling = now.addingTimeInterval(86_400)
         let log = Self.ownershipLog()

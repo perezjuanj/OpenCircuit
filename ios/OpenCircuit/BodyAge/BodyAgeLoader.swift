@@ -136,6 +136,9 @@ enum BodyAgeLoader {
 
     static func load(container: ModelContainer, store: BodyAgeHistoryStore = .standard,
                      now: Date = Date()) async -> BodyAgeSummary {
+        // Decision 114d: after a time-zone change the history (and the step rows read below) is re-keyed
+        // to this zone's midnights BEFORE new days merge, so a date never gets a second entry.
+        await MainActor.run { _ = LocalStore(container: container).reconcileDayKeysIfZoneChanged(now: now, bodyAgeHistory: store) }
         let profile = await MainActor.run { profileFromDefaults(now: now) }
         let ownership = await MainActor.run { LocalStore.ownershipLog() }
         let from = Calendar.current.date(byAdding: .day, value: -lookbackDays, to: Calendar.current.startOfDay(for: now)) ?? now

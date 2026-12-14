@@ -147,10 +147,13 @@ public enum DayKeyReconcile {
     }
 
     /// Decision 114f: one line of counts when a reconcile changed something, never a step value.
-    public static func breadcrumb(_ plan: Plan) -> String? {
-        guard plan.changed else { return nil }
+    /// `bodyAgeEntriesMoved` (114d, the body-age history re-keyed on the same trigger) is appended only
+    /// when it is not zero.
+    public static func breadcrumb(_ plan: Plan, bodyAgeEntriesMoved: Int = 0) -> String? {
+        guard plan.changed || bodyAgeEntriesMoved > 0 else { return nil }
         return "day-keys: zone change rows=\(plan.rowsBefore)->\(plan.rowsAfter) "
             + "recomputed=\(plan.recomputedDays) moved=\(plan.movedRows) fallback=\(plan.fallback ? "yes" : "no")"
+            + (bodyAgeEntriesMoved > 0 ? " body-age=\(bodyAgeEntriesMoved)" : "")
     }
 
     private static func merge(_ row: Row, into out: inout [Date: Row]) {

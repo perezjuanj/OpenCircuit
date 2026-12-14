@@ -369,6 +369,8 @@ final class DayKeyReconcileTests: XCTestCase {
         let noop = DayKeyReconcile.plan(rows: plan.rows, samples: [morning, evening], now: now,
                                         retentionDays: retention, calendar: east)
         XCTAssertNil(DayKeyReconcile.breadcrumb(noop))
+        XCTAssertEqual(DayKeyReconcile.breadcrumb(noop, bodyAgeEntriesMoved: 3),
+                       "day-keys: zone change rows=1->1 recomputed=0 moved=0 fallback=no body-age=3")
     }
 }
 
