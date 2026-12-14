@@ -21,9 +21,11 @@
 //      such rows the hour between two midnights at the edge can't unbalance the check. A row an
 //      EARLIER reconcile rewrote can hold samples from before its key (an east-to-west move puts its
 //      key an hour after its first sample; an east-to-west recompute files the edge hour on the first
-//      recomputed date). Then the sums disagree and the check fails safe: it falls back, it never
-//      recomputes over samples that don't account for the rows. A wipe-restore (rollups back, no
-//      samples) or any other gap fails it the same way, and the window falls back to 3.
+//      recomputed date). Then the sums usually disagree and the pass falls back. A wipe-restore
+//      (rollups back, no samples) or any other gap fails a single pass the same way, and the window
+//      falls back to 3. The check is a sum equality, so an exact coincidence (a deficit offset by an
+//      equal excess) passes it; the re-plan in 4 counts the edge hour the first pass left out, so it
+//      can accept such a coincidence. Conservation holds either way.
 //   3. Every other row, or every row on a fallback, moves to the NEAREST local midnight with its
 //      steps unchanged; rows that land on one key are summed.
 //   4. 114k(1): a fallback changes the keys, and so the floor in 2. The plan runs ONCE more over its

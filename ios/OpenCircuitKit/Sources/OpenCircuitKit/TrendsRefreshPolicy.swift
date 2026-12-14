@@ -52,8 +52,8 @@ public enum TrendsRefreshPolicy {
                                     now: Date = Date()) -> Bool {
         // Nothing on screen yet — always load, whatever asked.
         guard let lastLoadedAt else { return true }
-        // A finished sync is the only trigger that carries information about the STORE rather than
-        // about navigation, so it is never debounced.
+        // A finished sync and a day-key re-key are the triggers that carry information about the
+        // STORE rather than about navigation, so neither is debounced.
         if reason == .syncFinished || reason == .storeRekeyed { return true }
         // A clock that moved backwards (timezone/NTP correction) must not latch the snapshot
         // stale forever: treat any non-forward interval as "due".
