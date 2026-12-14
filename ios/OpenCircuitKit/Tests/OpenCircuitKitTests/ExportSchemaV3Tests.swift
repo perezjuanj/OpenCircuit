@@ -138,7 +138,7 @@ final class ExportSchemaV3Tests: XCTestCase {
             daytimeTemperatures: [ExportEngine.DaytimeTemperatureRow(time: t0, celsius: 34.2)],
             historySyncEvidence: [evidenceRow], now: t0))
 
-        // The one deliberate change from v2. Everything else below must be identical.
+        // Legacy keys below keep their values, alongside additive fields.
         XCTAssertEqual(obj["schemaVersion"] as? Int, 3)
         XCTAssertEqual(obj["exportedAt"] as? String, "2023-11-14T22:13:20.000Z")
 
@@ -163,7 +163,7 @@ final class ExportSchemaV3Tests: XCTestCase {
             "skinTempC": 36.5,
             "sleepScore": 82, "stressScore": 40, "feelScore": 7,
             "hrDeep": 55, "hrLight": 60, "hrRem": 64, "hrAwake": 68,
-            "movementLevels": [0, 1, 2]
+            "movementLevels": [0, 1, 2], "unavailableFields": [String]()
         ])
         assertElement(obj, "daily", equals: ["day": dayLabel, "steps": 8_000])
         assertElement(obj, "stepSamples", equals: [
