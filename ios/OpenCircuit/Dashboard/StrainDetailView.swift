@@ -24,6 +24,7 @@ struct StrainDetailView: View {
     var target: TargetStrain.State? = nil
 
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 150
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     static let defaultAgeNote = String(localized: "Your age isn't set in Profile, so this maximum uses a default age of 35. Set your age in Profile for zones that fit you.")
 
@@ -104,12 +105,18 @@ struct StrainDetailView: View {
         Section {
             if case let .range(range) = target {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline) {
+                    // Side by side, or one under the other at accessibility sizes so neither line breaks mid-word.
+                    let stacked = dynamicTypeSize.isAccessibilitySize
+                    let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                         : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                    layout {
                         Text(StrainTargetCopy.rangeLine(range)).font(.headline)
-                        Spacer(minLength: 8)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !stacked { Spacer(minLength: 8) }
                         if let position = StrainTargetCopy.positionLine(range, reading: reading) {
                             Text(position).font(.subheadline).foregroundStyle(.secondary)
-                                .multilineTextAlignment(.trailing)
+                                .multilineTextAlignment(stacked ? .leading : .trailing)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     StrainRangeBar(range: range, strain: reading?.strain)
