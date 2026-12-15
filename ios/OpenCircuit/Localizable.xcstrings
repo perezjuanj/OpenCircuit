@@ -34106,6 +34106,40 @@
         }
       }
     },
+    "If syncing seems stuck, this clears the short waits and flags that decide when the next sync runs. Your data, your settings and what's already in Apple Health stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die Synchronisierung zu hängen scheint, löscht dies die kurzen Wartezeiten und Markierungen, die bestimmen, wann die nächste Synchronisierung läuft. Deine Daten, deine Einstellungen und was schon in Health ist, bleiben unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la sincronización parece atascada, esto borra las esperas cortas y los indicadores que deciden cuándo se ejecuta la próxima sincronización. Tus datos, tus ajustes y lo que ya está en Salud se quedan como están."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la synchronisation semble bloquée, cette option efface les courtes attentes et les indicateurs qui décident du moment de la prochaine synchronisation. Vos données, vos réglages et ce qui est déjà dans l’app Santé restent inchangés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la sincronizzazione sembra bloccata, questa opzione cancella le brevi attese e gli indicatori che decidono quando parte la prossima sincronizzazione. I tuoi dati, le tue impostazioni e ciò che è già nell’app Salute restano come sono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sincronização parecer travada, isto limpa as esperas curtas e os indicadores que decidem quando a próxima sincronização acontece. Seus dados, seus ajustes e o que já está no app Saúde ficam como estão."
+          }
+        }
+      }
+    },
     "If the official RingConn app is installed, fully close it (swipe it away) before using OpenCircuit — only one app can talk to the ring at a time." : {
       "localizations" : {
         "de" : {
@@ -47100,6 +47134,74 @@
         }
       }
     },
+    "Not now: a sync is running. Try again when it finishes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade nicht: Eine Synchronisierung läuft. Versuche es erneut, wenn sie fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no: hay una sincronización en curso. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant : une synchronisation est en cours. Réessayez quand elle sera terminée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora: è in corso una sincronizzazione. Riprova quando è finita."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não: uma sincronização está em andamento. Tente de novo quando ela terminar."
+          }
+        }
+      }
+    },
+    "Not now: a workout is running. Try again when it ends." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade nicht: Ein Training läuft. Versuche es erneut, wenn es beendet ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no: hay un entrenamiento en curso. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant : un entraînement est en cours. Réessayez quand il sera terminé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora: è in corso un allenamento. Riprova quando è finito."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não: um treino está em andamento. Tente de novo quando ele terminar."
+          }
+        }
+      }
+    },
     "Not offered on this model" : {
       "localizations" : {
         "de" : {
@@ -56567,6 +56669,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesquisas mostram que a restrição de sono se acumula e leva várias noites para ser compensada. A meta em si segue a recomendação publicada de duração do sono para adultos."
+          }
+        }
+      }
+    },
+    "Reset sync state" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierungsstatus zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer el estado de sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser l’état de synchronisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reimposta lo stato di sincronizzazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir o estado da sincronização"
           }
         }
       }
@@ -68043,6 +68179,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizar agora"
+          }
+        }
+      }
+    },
+    "Sync state reset. The next sync starts as usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierungsstatus zurückgesetzt. Die nächste Synchronisierung startet wie gewohnt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado de sincronización restablecido. La próxima sincronización empieza como siempre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État de synchronisation réinitialisé. La prochaine synchronisation démarre normalement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stato di sincronizzazione reimpostato. La prossima sincronizzazione parte come sempre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado da sincronização redefinido. A próxima sincronização começa normalmente."
           }
         }
       }

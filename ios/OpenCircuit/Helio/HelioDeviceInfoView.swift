@@ -145,6 +145,8 @@ struct HelioDeviceInfoView: View {
             } footer: {
                 Text("History stays on this phone either way.")
             }
+
+            TroubleshootingSection()
         }
         .navigationTitle("Helio Strap")
         .onAppear { refreshKeyState() }
