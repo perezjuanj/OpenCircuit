@@ -11,7 +11,7 @@ The Today dashboard's and onboarding's icons (`ios/OpenCircuit/Assets.xcassets/K
 commit `2dc0f0c`): `activity`, `arrow-down-right`, `arrow-up-right`, `battery` and `plug` (added for
 Today's device pill), `bluetooth`, `calendar`, `check`, `chevron-left`, `chevron-right`, `circle`, `circle-alert`,
 `circle-check`, `droplet`, `heart`, `info`, `minus`, `lock` (added for the Edit Today sheet, #394), `route`,
-`sparkles`, `thermometer`, `wind`.
+`share` (added for the share card, #464; from the `@iconify-json/keyline-icons` 1.2.29 npm package), `sparkles`, `thermometer`, `wind`.
 
 ```
 MIT License
