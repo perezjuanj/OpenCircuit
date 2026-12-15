@@ -581,6 +581,98 @@ above are not stored samples, so each carries its own high-water mark in `UserDe
 a confirmed save and are shared across the foreground + background writer instances, so
 repeated foreground/background syncs never double-write.
 
+### Algorithm version on derived samples (#466, decision 118)
+
+Every sample whose value OpenCircuit **derived or estimated** carries
+`HKMetadataKeyAlgorithmVersion` (iOS 15+, an `NSNumber` holding an `NSInteger`) from ONE
+registry, `HealthAlgorithmVersion` (`ios/OpenCircuit/Health/HealthAlgorithmVersion.swift`).
+Values from different calculation revisions can then be told apart, and a later migration can
+find the samples an older revision wrote (`predicateForObjects(withMetadataKey:allowedValues:)`).
+
+- A value the wearable **reported** (decoded or unit-converted only) gets no key. Neither does
+  anything the person **entered** (`HKMetadataKeyWasUserEntered: true`).
+- Every existing metadata key stays as it was; the version is added beside them.
+- Samples already in Health are never rewritten. Older samples simply have no key.
+- Only the registry names the key; the write sites call it
+  (`HealthAlgorithmVersionSourceScanTests` fails on a hand-written key).
+
+**Rule (118f): any change to an algorithm's OUTPUT bumps its registry number in the same PR.**
+A refactor that leaves every output identical does not. Numbers only go up, and a case is never
+reused for another algorithm. A new write site is classified in the table below AND in
+`HealthAlgorithmVersionSourceScanTests.inventory`, or that test fails.
+
+| Registry case | Version | What it versions |
+|---|---|---|
+| `sleepStaging` | 1 | On-device staging of the ring's nights and naps (`SleepStaging`, `NapDetection`) |
+| `restingHeartRate` | 1 | Derived daily resting HR (`RestingHR`) |
+| `basalEnergy` | 1 | Hourly basal energy (BMR nudged by resting HR) |
+| `activeEnergy` | 1 | Daily active-energy estimate |
+| `workoutActiveEnergy` | 1 | A workout's active energy estimated by OpenCircuit |
+| `distanceEstimate` | 1 | Daily walking + running distance, steps × per-step constant |
+| `indoorWorkoutDistance` | 1 | An indoor run or walk's distance from its steps (#339) |
+| `indoorRunSpeedAndStride` | 1 | An indoor run's per-minute speed and stride (84f) |
+| `workoutGPSDistance` | 1 | An outdoor workout's distance from the phone's GPS track, fitted (#365) |
+| `vo2Max` | 1 | VO₂ max estimate (ACSM + Swain, docs/TRAINING_METRICS.md) |
+| `cardioRecovery` | 1 | Cardio Recovery, the one-minute heart-rate drop (decision 82) |
+| `bloodPressure` | 1 | The blood-pressure estimate from the ring's PPG calibration |
+
+**Write-site inventory (118c).** 30 rows, the same list `HealthAlgorithmVersionSourceScanTests`
+pins. "Conditional" means the site is derived or not
+depending on the data; both branches are tested in `HealthAlgorithmVersionTests`.
+
+| # | Site | Writes | Class | Version |
+|---|---|---|---|---|
+| 1 | `Health/HealthKitWriter.swift:1086` (`menstrualFlowSamples`) | `.menstrualFlow` from the cycle log | user-entered | none |
+| 2 | `Health/HealthKitWriter.swift:1227` (`headacheSamples`) | `.headache` | user-entered | none |
+| 3 | `Health/HealthKitWriter.swift:1410` (`quantitySample`, the scalar flush) | heart rate, HRV, SpO₂, respiratory rate, temperature, steps: device; distance: steps × constant | conditional (by kind) | `distanceEstimate` for `.distance` only |
+| 4 | `Health/HealthKitWriter.swift:1466` (`writePassiveCalories`) | `.basalEnergyBurned` | derived | `basalEnergy` |
+| 5 | `Health/HealthKitWriter.swift:1491` (`activeEnergySample`) | `.activeEnergyBurned` | derived | `activeEnergy` |
+| 6 | `Health/HealthKitWriter.swift:1553` (`restingHRSample`) | `.restingHeartRate` | conditional: derived, or the strap's reported day (decision 92) | `restingHeartRate`, none for a reported day |
+| 7 | `Health/HealthKitWriter.swift:2747` (`sleepSamples`) | `.sleepAnalysis` | conditional: the ring's staging; the strap's own staging (decision 13); the wearer's asserted spans and typed naps | `sleepStaging` on the ring's measured spans only |
+| 8 | `Health/HealthKitWriter.swift:3294` (`writeBPEstimate`) | systolic | derived | `bloodPressure` |
+| 9 | `Health/HealthKitWriter.swift:3302` | diastolic | derived | `bloodPressure` |
+| 10 | `Health/HealthKitWriter.swift:3310` | the BP correlation | derived | `bloodPressure` |
+| 11 | `Health/HealthKitWriter+RecoveryHRV.swift:91` | Recovery HRV (iOS 27) | device (the wearable's RMSSD) | none |
+| 12 | `Health/VO2MaxHealthWriter.swift:97` | `.vo2Max` | derived | `vo2Max` |
+| 13 | `Health/WorkoutRouteDetail.swift:47` (`distanceSamples`) | GPS distance, ~15 s samples | derived | `workoutGPSDistance` |
+| 14 | `Health/WorkoutRouteDetail.swift:96` (`addDistance`) | GPS distance, one whole-workout sample | derived | `workoutGPSDistance` |
+| 15 | `WorkoutHistory/WorkoutDeletion.swift:220` | kept samples re-saved after a workout delete | copy: metadata verbatim | whatever the original had |
+| 16 | `IndoorRun/IndoorRunHealthWriter.swift:50` | `.runningSpeed` | derived | `indoorRunSpeedAndStride` |
+| 17 | `IndoorRun/IndoorRunHealthWriter.swift:57` | `.runningStrideLength` | derived | `indoorRunSpeedAndStride` |
+| 18 | `IndoorRun/IndoorRunHealthWriter.swift:113` | typed treadmill distance | user-entered | none |
+| 19 | `WorkoutSessionManager.swift:1259` | ring workout `HKWorkoutBuilder` | workout | none |
+| 20 | `WorkoutSessionManager.swift:1285` | ring workout heart rate | device | none |
+| 21 | `WorkoutSessionManager.swift:1298` | ring workout steps | device | none |
+| 22 | `WorkoutSessionManager.swift:1318` | ring workout active energy | derived | `workoutActiveEnergy` |
+| 23 | `WorkoutSessionManager.swift:1352` | ring indoor distance | conditional: typed (user-entered) or step estimate | `indoorWorkoutDistance` for the estimate |
+| 24 | `Helio/StrapWorkoutSupport.swift:32` | builder `addMetadata` forwarding (test seam) | workout | none |
+| 25 | `Helio/StrapWorkoutSupport.swift:69` (`energySamples`) | strap workout active energy | conditional: OpenCircuit's estimate, or the strap's own kcal on a workout the strap detected (decision 91d) | `workoutActiveEnergy` for the estimate |
+| 26 | `Helio/StrapWorkoutSupport.swift:91` | strap workout `HKWorkoutBuilder` | workout | none |
+| 27 | `Helio/StrapWorkoutSupport.swift:108` | strap workout heart rate | device | none |
+| 28 | `Helio/StrapWorkoutSupport.swift:144` | strap indoor distance | conditional: typed or step estimate | `indoorWorkoutDistance` for the estimate |
+| 29 | `Helio/StrapWorkoutSupport.swift:158` | strap workout-mode extras (`StrapWorkoutMetadata`, the strap's swings and kcal) | workout | none |
+| 30 | `Helio/StrapWorkoutSupport.swift:230` (`saveCardioRecovery`) | Cardio Recovery | derived | `cardioRecovery` |
+
+(30 rows: the 29 constructor and builder sites plus the forwarding seam at row 24. The recovery
+heart-rate readings after a strap workout go through row 3 as `.heartRate`, so they are device
+readings with no key.)
+
+**Readers of Health metadata (118e).** Each behaves the same for a sample with or without the key:
+
+- `HealthKitIndoorRunSamples.estimatePredicate` (`IndoorRunHealthWriter.swift`) is the ONLY path
+  that matches samples by metadata (`OpenCircuitEstimated = true`). An extra key doesn't change a
+  `withMetadataKey:allowedValues:` match. Signed simulator test: an old (no key) and a keyed estimate
+  are both found and deleted (`HealthAlgorithmVersionHealthStoreTests`).
+- `WorkoutDeletion.deleteWorkout` re-saves kept samples with `metadata: $0.metadata`, verbatim, so a
+  key is kept and none is added.
+- `StrapWorkoutMetadata.extras(from:)` reads its own keys from the workout's metadata. Workouts carry
+  no version, and the extras read the same with one present (`HealthAlgorithmVersionTests`).
+- Every other delete, own-record and dedupe path matches by UUID, by source, by time or by value,
+  never by metadata. That covers the menstrual, headache, sleep night, nap and pruned-nap deletes,
+  `deleteRestingHR` (signed test: an old and a keyed sample are both deleted), the step-sentinel
+  repair, and the workout history, weekly read and training-load queries. The sleep mirror's
+  signature hashes the segments, not Health's metadata.
+
 ### Headache log → `HKCategoryType(.headache)`
 
 The headache log is a **label series the user writes**, not a measurement. It exists so a
