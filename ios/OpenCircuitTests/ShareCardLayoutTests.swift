@@ -90,7 +90,9 @@ final class ShareCardLayoutTests: XCTestCase {
         for lang in languages {
             let content = longest(lang)
             for layout in ShareCardLayout.allCases {
-                let h = fitSize(ShareCardBody(content: content, layout: layout), width: layout.pixelSize.width).height
+                // Spacers shrink to their minimum under an ideal-height proposal: the content's least height.
+                let body = ShareCardBody(content: content, layout: layout).fixedSize(horizontal: false, vertical: true)
+                let h = fitSize(body, width: layout.pixelSize.width).height
                 XCTAssertLessThanOrEqual(h, layout.pixelSize.height, "\(lang) \(layout): content is \(h) pt, canvas \(layout.pixelSize.height)")
             }
         }
