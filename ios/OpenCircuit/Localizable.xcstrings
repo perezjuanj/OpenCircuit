@@ -34106,36 +34106,36 @@
         }
       }
     },
-    "If syncing seems stuck, this clears the short waits and flags that decide when the next sync runs. Your data, your settings and what's already in Apple Health stay as they are." : {
+    "If syncing seems stuck, this clears the waits and flags that decide when the next sync runs. Your data, your settings and what's already in Apple Health stay as they are." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn die Synchronisierung zu hängen scheint, löscht dies die kurzen Wartezeiten und Markierungen, die bestimmen, wann die nächste Synchronisierung läuft. Deine Daten, deine Einstellungen und was schon in Health ist, bleiben unverändert."
+            "value" : "Wenn die Synchronisierung zu hängen scheint, löscht dies die Wartezeiten und Markierungen, die bestimmen, wann die nächste Synchronisierung läuft. Deine Daten, deine Einstellungen und was schon in Health ist, bleiben unverändert."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si la sincronización parece atascada, esto borra las esperas cortas y los indicadores que deciden cuándo se ejecuta la próxima sincronización. Tus datos, tus ajustes y lo que ya está en Salud se quedan como están."
+            "value" : "Si la sincronización parece atascada, esto borra las esperas y los indicadores que deciden cuándo se ejecuta la próxima sincronización. Tus datos, tus ajustes y lo que ya está en Salud se quedan como están."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si la synchronisation semble bloquée, cette option efface les courtes attentes et les indicateurs qui décident du moment de la prochaine synchronisation. Vos données, vos réglages et ce qui est déjà dans l’app Santé restent inchangés."
+            "value" : "Si la synchronisation semble bloquée, cette option efface les attentes et les indicateurs qui décident du moment de la prochaine synchronisation. Vos données, vos réglages et ce qui est déjà dans l’app Santé restent inchangés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se la sincronizzazione sembra bloccata, questa opzione cancella le brevi attese e gli indicatori che decidono quando parte la prossima sincronizzazione. I tuoi dati, le tue impostazioni e ciò che è già nell’app Salute restano come sono."
+            "value" : "Se la sincronizzazione sembra bloccata, questa opzione cancella le attese e gli indicatori che decidono quando parte la prossima sincronizzazione. I tuoi dati, le tue impostazioni e ciò che è già nell’app Salute restano come sono."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se a sincronização parecer travada, isto limpa as esperas curtas e os indicadores que decidem quando a próxima sincronização acontece. Seus dados, seus ajustes e o que já está no app Saúde ficam como estão."
+            "value" : "Se a sincronização parecer travada, isto limpa as esperas e os indicadores que decidem quando a próxima sincronização acontece. Seus dados, seus ajustes e o que já está no app Saúde ficam como estão."
           }
         }
       }

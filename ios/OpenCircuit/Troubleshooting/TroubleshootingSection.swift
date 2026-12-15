@@ -21,7 +21,7 @@ struct TroubleshootingSection: View {
         } header: {
             Text("Troubleshooting")
         } footer: {
-            Text("If syncing seems stuck, this clears the short waits and flags that decide when the next sync runs. Your data, your settings and what's already in Apple Health stay as they are.")
+            Text("If syncing seems stuck, this clears the waits and flags that decide when the next sync runs. Your data, your settings and what's already in Apple Health stay as they are.")
         }
     }
 
