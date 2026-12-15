@@ -223,11 +223,11 @@ enum StrainTargetCopy {
         let days = String(r.days)
         switch r.tier {
         case .excellent:
-            return String(localized: "Recovery is excellent, so the range runs from your typical day (\(typical), the middle of your last \(days) days) to 2 above it.")
+            return String(localized: "Recovery is excellent, so the range runs from your typical day (\(typical), the median of \(days) recent days) to 2 above it.")
         case .good:
-            return String(localized: "Recovery is good, so the range sits around your typical day (\(typical), the middle of your last \(days) days).")
+            return String(localized: "Recovery is good, so the range sits around your typical day (\(typical), the median of \(days) recent days).")
         case .needsImprovement:
-            return String(localized: "Recovery needs improvement, so the range sits below your typical day (\(typical), the middle of your last \(days) days).")
+            return String(localized: "Recovery needs improvement, so the range sits below your typical day (\(typical), the median of \(days) recent days).")
         }
     }
 
