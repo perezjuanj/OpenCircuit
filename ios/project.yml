@@ -151,6 +151,9 @@ targets:
         # any other time. The `location` background mode is REQUIRED before setting
         # allowsBackgroundLocationUpdates=true at runtime, or CoreLocation throws.
         NSLocationWhenInUseUsageDescription: "OpenCircuit uses your location during an active workout to map outdoor routes and to keep recording your heart rate while your phone is locked. It is never used outside of a workout."
+        # Share card (#464, decision 116d): the share sheet's "Save Image" adds ONE picture to Photos. Add-only:
+        # the app never reads the library, and this is the only permission the feature asks for.
+        NSPhotoLibraryAddUsageDescription: "OpenCircuit saves the score image you choose to share into your photo library. It never reads your photos."
         # Background sync while suspended (docs/HANDOFF_MACOS_IOS.md). `processing` enables the
         # BGProcessingTask (longer runtime) so the optical-HR poll can clear its ~60 s warm-up in
         # the background (#45/#50 follow-up). iOS still runs it at its discretion, so this is

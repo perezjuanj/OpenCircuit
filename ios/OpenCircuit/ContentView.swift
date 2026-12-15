@@ -107,6 +107,8 @@ struct ContentView: View {
     @AppStorage(TodayLayout.Keys.hiddenTiles) private var hiddenTilesRaw = ""
     /// The Edit Today sheet.
     @State private var showEditToday = false
+    /// The share-card sheet (#464): today's three scores as an image.
+    @State private var showShareCard = false
     /// The device pill's popover: the full connection card (see `TodayDevicePill.swift`).
     @State private var showDeviceDetails = false
     // Release builds hide the ring RE surfaces until unlocked from the Profile footer (DeveloperTools).
@@ -639,7 +641,13 @@ struct ContentView: View {
             EditTodaySheet(layout: todayLayout, gates: todayGates, tiles: todayTileAvailability,
                            onFinish: saveTodayLayout)
         }
+        .sheet(isPresented: $showShareCard) {
+            if let todayScores { ShareCardSheet(scores: todayScores) }
+        }
     }
+
+    /// The share button waits for settled scores: a still-loading dial has no reason to draw yet.
+    private var shareCardReady: Bool { todayScores.map(ShareCardContent.isReady) ?? false }
 
     /// Today's trailing items: the device pill (link + battery; a tap opens the full connection card)
     /// and the Edit button (decision 94), which opens the Edit Today sheet.
@@ -666,6 +674,13 @@ struct ContentView: View {
         // Its own glass capsule, not one shared with Edit.
         if #available(iOS 26.0, *) {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { showShareCard = true } label: { KeylineGlyph(.share, size: 20, relativeTo: .body) }
+                .disabled(!shareCardReady)
+                .accessibilityLabel("Share today's scores")
+                .accessibilityHint(shareCardReady ? String(localized: "Makes an image of Sleep, Recovery and Strain")
+                                                 : String(localized: "Available once today's scores have loaded"))
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button("Edit") { showEditToday = true }
