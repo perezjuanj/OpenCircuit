@@ -195,6 +195,9 @@ struct StrapWorkoutWrite {
     /// What the strap's workout mode added (89e, 89h): stored as `HKWorkout` metadata. Never changes
     /// the energy or heart rate written.
     var workoutMode = StrapWorkoutModeExtras()
+    /// The energy is the strap's own kcal (a workout the strap detected, decision 91d), not OpenCircuit's
+    /// estimate, so it carries no algorithm version (decision 118b).
+    var energyIsStrapReported = false
 }
 
 @MainActor

@@ -1407,8 +1407,15 @@ final class HealthKitWriter {
     static func quantitySample(_ s: QuantitySample, device: HKDevice?) -> HKQuantitySample? {
         guard let type = quantityType(for: s.kind) else { return nil }
         let q = HKQuantity(unit: unit(for: s.kind), doubleValue: s.value)
-        return HKQuantitySample(type: type, quantity: q, start: s.start, end: s.end,
-                                device: device, metadata: metadata(for: s.kind))
+        return HKQuantitySample(type: type, quantity: q, start: s.start, end: s.end, device: device,
+                                metadata: HealthAlgorithmVersion.tagging(metadata(for: s.kind), with: algorithm(for: s.kind)))
+    }
+
+    /// The algorithm a scalar row's value comes from (decision 118), or nil for a value the wearable
+    /// reported. Only the distance is OpenCircuit's own (steps × a per-step constant); heart rate, HRV,
+    /// SpO₂, respiratory rate, temperature and steps are the device's numbers, decoded.
+    static func algorithm(for kind: MetricKind) -> HealthAlgorithmVersion? {
+        kind == .distance ? .distanceEstimate : nil
     }
 
     /// Metadata key on HRV samples flagging which statistic the value actually is.
@@ -1462,9 +1469,9 @@ final class HealthKitWriter {
             start: date,
             end: date.addingTimeInterval(3600),
             device: wearableDevice(ownerAt: date),
-            metadata: [Self.basalEnergyEstimateMetadataKey: true,
-                       Self.basalEnergyRHRAdjustedMetadataKey: adjusted,
-                       HKMetadataKeyWasUserEntered: false]
+            metadata: HealthAlgorithmVersion.basalEnergy.tagging([Self.basalEnergyEstimateMetadataKey: true,
+                                                                  Self.basalEnergyRHRAdjustedMetadataKey: adjusted,
+                                                                  HKMetadataKeyWasUserEntered: false])
         )
         try await store.save(sample)
     }
@@ -1487,8 +1494,8 @@ final class HealthKitWriter {
             start: start,
             end: end,
             device: device,
-            metadata: [Self.activeEnergyEstimateMetadataKey: true,
-                       HKMetadataKeyWasUserEntered: false]
+            metadata: HealthAlgorithmVersion.activeEnergy.tagging([Self.activeEnergyEstimateMetadataKey: true,
+                                                                   HKMetadataKeyWasUserEntered: false])
         )
     }
 
@@ -1530,14 +1537,28 @@ final class HealthKitWriter {
     /// One derived resting-HR sample for a day (anchored at start-of-day; HealthKit buckets it
     /// onto that calendar day). Value comes from `RestingHR` (sleep mean → low-activity floor).
     /// Returns the saved sample's UUID: a provisional day's sample is replaced by it (decision 96).
+    /// `reported`: the day's value is the strap's own record (decision 92), so it carries no algorithm
+    /// version (decision 118b).
     @discardableResult
-    func writeRestingHR(bpm: Double, day: Date) async throws -> UUID {
-        let q = HKQuantity(unit: Self.unit(for: .restingHeartRate), doubleValue: bpm)
-        let sample = HKQuantitySample(type: HKQuantityType(.restingHeartRate),
-                                      quantity: q, start: day, end: day,
-                                      device: wearableDevice(ownerAt: day), metadata: nil)
+    func writeRestingHR(bpm: Double, day: Date, reported: Bool = false) async throws -> UUID {
+        let sample = Self.restingHRSample(bpm: bpm, day: day, device: wearableDevice(ownerAt: day),
+                                          reported: reported)
         try await store.save(sample)
         return sample.uuid
+    }
+
+    /// The resting-HR sample `writeRestingHR` saves. Static so tests check what a write carries.
+    static func restingHRSample(bpm: Double, day: Date, device: HKDevice?, reported: Bool) -> HKQuantitySample {
+        let q = HKQuantity(unit: unit(for: .restingHeartRate), doubleValue: bpm)
+        return HKQuantitySample(type: HKQuantityType(.restingHeartRate),
+                                quantity: q, start: day, end: day, device: device,
+                                metadata: HealthAlgorithmVersion.tagging(nil, with: reported ? nil : .restingHeartRate))
+    }
+
+    /// The days whose resting HR the device reported (decision 92): `RestingHR.dailyValues` prefers the
+    /// reported value for exactly these, so a write for one of them is the device's number.
+    static func restingHRReportedDays(_ reported: [HRSample], calendar: Calendar) -> Set<Date> {
+        Set(RestingHR.reportedDailyValues(reported, calendar: calendar).map(\.day))
     }
 
     /// Delete ONE resting-HR sample this app wrote, by the UUID it recorded (decision 96c). Never by
@@ -1861,10 +1882,11 @@ final class HealthKitWriter {
         let today = cal.startOfDay(for: now)
         // The stored night whose key is today (night keys are the wake day, `SleepNightKey`).
         let mirrored: Set<Date> = MirroredNightOverlay.hasRecord(storedNight: today) ? [today] : []
+        let reportedDays = Self.restingHRReportedDays(reported, calendar: cal)
         let outcome = await Self.runRestingHRFlush(
             hr: prefetchedHR, reported: reported, sleepSegments: sleepSegments,
             state: Self.loadRestingHRState(defaults), now: now, calendar: cal, mirroredNights: mirrored,
-            save: { try await self.writeRestingHR(bpm: $0, day: $1) },
+            save: { try await self.writeRestingHR(bpm: $0, day: $1, reported: reportedDays.contains($1)) },
             delete: { try await self.deleteRestingHR(uuid: $0) },
             persist: { Self.saveRestingHRState($0, defaults) })
         if outcome.failed { pendingFlushFailures.insert(.restingHeartRate) }  // surface
@@ -2631,7 +2653,8 @@ final class HealthKitWriter {
 
     /// Write a night as contiguous sleepAnalysis category samples (mapping notes).
     func write(sleep segments: [SleepSegment]) async throws {
-        let samples = Self.sleepSamples(segments, device: nightDevice(segments), site: "write(sleep:)")
+        let samples = Self.sleepSamples(segments, device: nightDevice(segments), algorithm: nightAlgorithm(segments),
+                                        site: "write(sleep:)")
         guard !samples.isEmpty else { return }
         try await store.save(samples)
     }
@@ -2649,6 +2672,7 @@ final class HealthKitWriter {
                                   userEntered: Bool = false) async throws -> [String] {
         let samples = Self.sleepSamples(segments, allUserEntered: userEntered,
                                         device: nightDevice(segments),
+                                        algorithm: nightAlgorithm(segments),
                                         site: "writeReturningSleepUUIDs")
         guard !samples.isEmpty else { return [] }
         try await store.save(samples)
@@ -2661,6 +2685,21 @@ final class HealthKitWriter {
     private func nightDevice(_ segments: [SleepSegment]) -> HKDevice? {
         guard let start = segments.map(\.start).min() else { return wearableDevice(ownerAt: Date()) }
         return wearableDevice(ownerAt: start)
+    }
+
+    /// The staging a night's measured samples come from (decision 118b), by the same owner
+    /// `nightDevice` names: the ring's nights and naps are staged on the phone (`SleepStaging`,
+    /// `NapDetection`); the strap's are its own staging (decision 13) and carry no version.
+    private func nightAlgorithm(_ segments: [SleepSegment]) -> HealthAlgorithmVersion? {
+        Self.sleepAlgorithm(owner: LocalStore.ownershipLog().owner(at: segments.map(\.start).min() ?? Date()))
+    }
+
+    /// The algorithm version for a night owned by `owner`: the ring's on-device staging, or nil.
+    static func sleepAlgorithm(owner: DeviceOwnershipLog.Family) -> HealthAlgorithmVersion? {
+        switch owner {
+        case .ringConn: return .sleepStaging
+        case .zeppOS: return nil
+        }
     }
 
     /// Whose device the distance estimate names: the ring's, always. It is the ring's per-step constant
@@ -2688,8 +2727,12 @@ final class HealthKitWriter {
     /// `device` names the wearable on the MEASURED spans only. A user-entered span names no device
     /// (`HealthDeviceAttribution.Origin.userEntered`): the wearable did not record it. Internal (not
     /// private) for the app-target test of that rule, like `menstrualFlowSamples`.
+    ///
+    /// `algorithm` (decision 118b) is stamped on the MEASURED spans only: a user-entered span is the
+    /// wearer's claim, never an algorithm's output. nil (the strap's own staging) writes them as before.
     static func sleepSamples(_ segments: [SleepSegment], allUserEntered: Bool = false,
-                             device: HKDevice?, site: String) -> [HKCategorySample] {
+                             device: HKDevice?, algorithm: HealthAlgorithmVersion? = nil,
+                             site: String) -> [HKCategorySample] {
         let type = HKCategoryType(.sleepAnalysis)
         let split = segments.healthPublication
         let publication = allUserEntered
@@ -2697,17 +2740,17 @@ final class HealthKitWriter {
                                      withheld: split.withheld, published: split.published)
             : split
         logUserEnteredSleep(segments, publication, site: site)
-        func sample(_ seg: SleepSegment, device: HKDevice?, metadata: [String: Any]?) -> HKCategorySample {
+        // `HKMetadataKeyWasUserEntered` is Apple's own flag for "a person typed this", which is
+        // exactly what an asserted span is. It does NOT exclude the sample from any total — see
+        // `SleepHealthPublication` — it only lets a reader (and us, later) tell the two apart.
+        func sample(_ seg: SleepSegment, device: HKDevice?, userEntered: Bool) -> HKCategorySample {
             HKCategorySample(type: type, value: Self.sleepValue(seg.stage).rawValue,
-                             start: seg.start, end: seg.end, device: device, metadata: metadata)
+                             start: seg.start, end: seg.end, device: device,
+                             metadata: userEntered ? [HKMetadataKeyWasUserEntered: true]
+                                                   : HealthAlgorithmVersion.tagging(nil, with: algorithm))
         }
-        return publication.measured.map { sample($0, device: device, metadata: nil) }
-            // `HKMetadataKeyWasUserEntered` is Apple's own flag for "a person typed this", which is
-            // exactly what an asserted span is. It does NOT exclude the sample from any total — see
-            // `SleepHealthPublication` — it only lets a reader (and us, later) tell the two apart.
-            + publication.userEntered.map {
-                sample($0, device: nil, metadata: [HKMetadataKeyWasUserEntered: true])
-            }
+        return publication.measured.map { sample($0, device: device, userEntered: false) }
+            + publication.userEntered.map { sample($0, device: nil, userEntered: true) }
     }
 
     /// Breadcrumb how much of a night reached Health as the wearer's own entry, so the effect is
@@ -3243,6 +3286,7 @@ final class HealthKitWriter {
     @discardableResult
     func writeBPEstimate(sbp: Double, dbp: Double, at date: Date) async -> Bool {
         let metadata: [String: Any] = ["OpenCircuitBPSource": "RingPPGCalibration"]
+        // Every object of the correlation carries the estimate's version (decision 118b).
         let mmHg = HKUnit.millimeterOfMercury()
         // BP is ring-only (its PPG calibration): name the ring, never the owner at the estimate's date
         // (review-224b N-2). A ring-only install: exactly the connected ring, as before.
@@ -3253,7 +3297,7 @@ final class HealthKitWriter {
             start: date,
             end: date,
             device: device,
-            metadata: metadata
+            metadata: HealthAlgorithmVersion.bloodPressure.tagging(metadata)
         )
         let diastolic = HKQuantitySample(
             type: Self.diastolicType,
@@ -3261,7 +3305,7 @@ final class HealthKitWriter {
             start: date,
             end: date,
             device: device,
-            metadata: metadata
+            metadata: HealthAlgorithmVersion.bloodPressure.tagging(metadata)
         )
         let correlation = HKCorrelation(
             type: Self.bloodPressureType,
@@ -3269,7 +3313,7 @@ final class HealthKitWriter {
             end: date,
             objects: [systolic, diastolic],
             device: device,
-            metadata: metadata
+            metadata: HealthAlgorithmVersion.bloodPressure.tagging(metadata)
         )
         do {
             try await store.save(correlation)
