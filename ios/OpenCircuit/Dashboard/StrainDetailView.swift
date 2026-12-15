@@ -2,7 +2,9 @@
 // absorbs the old "About Strain" sheet (its bullets, the zones it used and the default-age note move
 // here verbatim) and adds the score itself, with its band and freshness, and a way to today's heart rate.
 //
-// It shows `TrendsData.todayStrain`, the reading the dial shows (invariant I3).
+// It shows `TrendsData.todayStrain`, the reading the dial shows (invariant I3). Decision 115 adds today's
+// suggested range (`TodayScores.target`, the same state the dial's line shows): today's strain against it,
+// why it sits where it does, and its sources; or what the range is still waiting for.
 
 import SwiftUI
 import OpenCircuitKit
@@ -18,6 +20,8 @@ struct StrainDetailView: View {
     var ageIsDefault: Bool = ProfileDefaultsStatus.current().age
     /// Opens today's heart-rate chart. No row when nil.
     var onHeartRate: (() -> Void)?
+    /// Today's suggested range state, from Today's scores model. No section when nil.
+    var target: TargetStrain.State? = nil
 
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 150
 
@@ -38,6 +42,7 @@ struct StrainDetailView: View {
         List {
             Section { hero }
                 .listRowBackground(Color.clear)
+            if let target { suggestedRange(target) }
             zones
             Section("About strain") {
                 ForEach(Self.bullets, id: \.self) { Text($0).font(.subheadline) }
@@ -94,6 +99,44 @@ struct StrainDetailView: View {
         .accessibilityLabel(StrainTileText.accessibilityLabel(reading))
     }
 
+    /// Decision 115f: today's strain against the suggested range, the one-line why, and the sources.
+    private func suggestedRange(_ target: TargetStrain.State) -> some View {
+        Section {
+            if case let .range(range) = target {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(StrainTargetCopy.rangeLine(range)).font(.headline)
+                        Spacer(minLength: 8)
+                        if let position = StrainTargetCopy.positionLine(range, reading: reading) {
+                            Text(position).font(.subheadline).foregroundStyle(.secondary)
+                                .multilineTextAlignment(.trailing)
+                        }
+                    }
+                    StrainRangeBar(range: range, strain: reading?.strain)
+                        .frame(height: 14)
+                        .accessibilityHidden(true)
+                    Text(StrainTargetCopy.why(range)).font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(StrainTargetCopy.accessibility(range, reading: reading))
+            } else {
+                Text(StrainTargetCopy.waiting(target) ?? "").font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            NavigationLink {
+                HealthSourcesView(focus: .targetStrain)
+            } label: {
+                linkRow(StrainTargetCopy.sourcesLink, icon: .info, tint: Theme.accent, chevron: false)
+            }
+        } header: {
+            Text("Suggested range")
+        } footer: {
+            Text(StrainTargetCopy.footer)
+        }
+    }
+
     /// The zones today's score was built on, and the default-age note whenever the maximum rests on it.
     @ViewBuilder
     private var zones: some View {
@@ -122,5 +165,85 @@ struct StrainDetailView: View {
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+    }
+}
+
+/// The 0…21 scale with the suggested range shaded and today's strain marked. Decorative: the section's
+/// words carry the same facts for VoiceOver.
+private struct StrainRangeBar: View {
+    let range: TargetStrain.Range
+    let strain: Double?
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let x = { (v: Double) in CGFloat(min(max(v / DailyStrain.scaleMax, 0), 1)) * w }
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.secondary.opacity(0.18)).frame(height: h * 0.5)
+                Capsule().fill(Theme.energy.opacity(0.45))
+                    .frame(width: max(x(range.high) - x(range.low), h * 0.5), height: h * 0.5)
+                    .offset(x: x(range.low))
+                if let strain {
+                    Circle().fill(Theme.energy)
+                        .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                        .frame(width: h, height: h)
+                        .offset(x: min(max(x(strain) - h / 2, 0), w - h))
+                }
+            }
+            .frame(height: h)
+        }
+    }
+}
+
+/// The suggested range's words on the Strain detail (decision 115), kept out of the view so a test pins them.
+/// "Suggested" only; no injury-risk wording.
+enum StrainTargetCopy {
+    static let footer = String(localized: "A suggestion for today, built from your own days. It's an OpenCircuit estimate, not medical advice.")
+    static let sourcesLink = String(localized: "How the range is worked out")
+
+    /// "Suggested 10.5–13.0"
+    static func rangeLine(_ r: TargetStrain.Range) -> String {
+        String(localized: "Suggested \(TodayScoresCopy.targetRangeText(r))")
+    }
+
+    /// Today's strain so far against the range; nil while today has no strain.
+    static func positionLine(_ r: TargetStrain.Range, reading: DailyStrain.Reading?) -> String? {
+        guard let strain = reading?.strain else { return nil }
+        let value = OnScreenFormat.string(format: "%.1f", strain)
+        switch r.position(of: strain) {
+        case .below:  return String(localized: "\(value) so far, below it")
+        case .within: return String(localized: "\(value) so far, within it")
+        case .above:  return String(localized: "\(value) so far, above it")
+        }
+    }
+
+    /// The one-line why: the Recovery tier, and where that puts the range against the typical day.
+    static func why(_ r: TargetStrain.Range) -> String {
+        let typical = OnScreenFormat.string(format: "%.1f", r.typical)
+        let days = String(r.days)
+        switch r.tier {
+        case .excellent:
+            return String(localized: "Recovery is excellent, so the range runs from your typical day (\(typical), the middle of your last \(days) days) to 2 above it.")
+        case .good:
+            return String(localized: "Recovery is good, so the range sits around your typical day (\(typical), the middle of your last \(days) days).")
+        case .needsImprovement:
+            return String(localized: "Recovery needs improvement, so the range sits below your typical day (\(typical), the middle of your last \(days) days).")
+        }
+    }
+
+    /// What a range that isn't there yet is waiting for; nil for a range.
+    static func waiting(_ t: TargetStrain.State) -> String? {
+        switch t {
+        case .range: return nil
+        case let .needsDays(have, need):
+            return String(localized: "The suggested range needs \(String(need)) days with a strain score in the last 14. So far: \(String(have)).")
+        case .waitingForRecovery:
+            return String(localized: "Waiting for last night's recovery. The range follows this morning's Recovery, so it appears once last night has a sleep score.")
+        }
+    }
+
+    static func accessibility(_ r: TargetStrain.Range, reading: DailyStrain.Reading?) -> String {
+        [TodayScoresCopy.strainTargetAccessibility(.range(r)), positionLine(r, reading: reading), why(r)]
+            .compactMap { $0 }.joined(separator: ". ")
     }
 }

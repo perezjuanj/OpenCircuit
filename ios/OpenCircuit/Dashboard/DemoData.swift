@@ -569,7 +569,13 @@ private struct DemoTodayScoresDetail: View {
     var body: some View {
         Group {
             if showsStrain {
-                StrainDetailView(reading: loaded ? trends.todayStrain : nil, onHeartRate: {})
+                // Decision 115: the suggested range from the same scores model Today builds.
+                TodayScoresSource(strain: trends.todayStrain, trendsLoaded: loaded, vitals: vitals,
+                                  strainHistory: trends.strainHistory) { scores in
+                    StrainDetailView(reading: loaded ? trends.todayStrain : nil, onHeartRate: {},
+                                     target: scores.target)
+                }
+                .background { TodayVitalsRunner(onChange: { vitals = $0 }) }
             } else {
                 // Today's one Vitals Status computation, as on Today, for Recovery's verdict.
                 TodayScoresSource(strain: trends.todayStrain, trendsLoaded: loaded, vitals: vitals) { scores in

@@ -809,7 +809,8 @@ struct ContentView: View {
     /// Today's scores card (decision 93): one model from the newest night and today's strain. The
     /// sentence is built from that same model's Recovery, and the model is kept for the Recovery detail.
     private var todayScoresCard: some View {
-        TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals) { scores in
+        TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
+                          strainHistory: trends.strainHistory) { scores in
             TodayScoresCard(scores: scores, sentence: synthesisSentence(scores.report),
                             briefFacts: synthesisInput(scores.report).flatMap(TodaySynthesis.briefFacts),
                             onSleep: { selectedTab = .sleep },
@@ -1368,12 +1369,14 @@ struct ContentView: View {
                 RecoveryDetailView(scores: todayScores, tiles: todayTiles,
                                    onMetric: { path.append(.metric($0)) })
             } else {
-                TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals) {
+                TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
+                                  strainHistory: trends.strainHistory) {
                     RecoveryDetailView(scores: $0, tiles: todayTiles, onMetric: { path.append(.metric($0)) })
                 }
             }
         case .strain:
-            StrainDetailView(reading: trends.todayStrain, onHeartRate: { path.append(.metric(.restingHR)) })
+            StrainDetailView(reading: trends.todayStrain, onHeartRate: { path.append(.metric(.restingHR)) },
+                             target: todayScores?.target)
         case .sources:
             HealthSourcesView()
         case .bodyAge:

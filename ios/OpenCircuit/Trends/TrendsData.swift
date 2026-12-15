@@ -38,6 +38,9 @@ struct TrendsData {
     /// through `DailyStrain` (→ `Strain.calculate`), against today's resting HR from `restingHR` above,
     /// so it never disagrees with the Resting HR tile. nil only before the first load lands.
     var todayStrain: DailyStrain.Reading?
+    /// Each complete past day's final strain by `yyyy-MM-dd` (decision 115e, `StrainHistoryStore`), scored
+    /// days only: the typical day behind today's suggested range. Empty before the first load lands.
+    var strainHistory: [String: Double] = [:]
 
     /// The device a night point (`date` = its start of day) belongs to; the ring with an empty log.
     func nightOwner(_ date: Date) -> DeviceOwnershipLog.Family {
@@ -150,10 +153,15 @@ struct TrendsData {
             ownership.owner(ofNightFrom: $0.inBedStart, to: $0.inBedEnd)
         }
         let todayStrain = await Task.detached { computeTodayStrain(inputs, restingHR: restingHR) }.value
+        let strainHistory = await Task.detached {
+            StrainHistory.scored(StrainHistoryStore.standard.refresh(container: container, profile: profile,
+                                                                     ownership: ownership))
+        }.value
         return TrendsData(points: points, recentRows: recentRows,
                           goalDays: goalDays, goalSummary: GoalHistory.summarize(goalDays, now: Date()),
                           restingHR: restingHR, newestSampleAt: newestSample(inputs),
-                          ownership: ownership, nightOwners: nightOwners, todayStrain: todayStrain)
+                          ownership: ownership, nightOwners: nightOwners, todayStrain: todayStrain,
+                          strainHistory: strainHistory)
     }
 
     /// The per-day resting-HR series (`restingHR` above) from the window's HR rows. #298: a day below
