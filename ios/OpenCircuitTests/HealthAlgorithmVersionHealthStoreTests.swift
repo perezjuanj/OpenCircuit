@@ -141,7 +141,7 @@ final class HealthAlgorithmVersionHealthStoreTests: XCTestCase {
         XCTAssertTrue(saved, "the correlation, its members and their metadata validate")
         let correlations = try await samples(HKCorrelationType(.bloodPressure), NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForObjects(from: .default()),
-            HKQuery.predicateForSamples(withStart: when, end: when, options: []),
+            HKQuery.predicateForSamples(withStart: when.addingTimeInterval(-1), end: when.addingTimeInterval(1), options: []),
         ]))
         cleanup += correlations
         let correlation = try XCTUnwrap(correlations.first as? HKCorrelation)
@@ -154,7 +154,7 @@ final class HealthAlgorithmVersionHealthStoreTests: XCTestCase {
         try requireSharing([recovery, VO2MaxHealthWriter.vo2MaxType, HKQuantityType(.heartRate)])
         let status = await HeartRateRecoveryHealthWriter().saveCardioRecovery(24, at: at(10 * 3600), timeline: .ringConn)
         XCTAssertEqual(status, .saved)
-        let recoverySaved = try await own(recovery, from: at(10 * 3600), to: at(10 * 3600))
+        let recoverySaved = try await own(recovery, from: at(10 * 3600 - 1), to: at(10 * 3600 + 1))
         cleanup += recoverySaved
         assertVersion(recoverySaved.first, .cardioRecovery, "Cardio Recovery (saveCardioRecovery)")
 
@@ -226,11 +226,13 @@ final class HealthAlgorithmVersionHealthStoreTests: XCTestCase {
         let distance = HKQuantityType(.distanceWalkingRunning)
         try requireSharing([distance])
         let span = DateInterval(start: at(14 * 3600), duration: 1800)
+        // Both strictly inside the span: the predicate's `.strictEndDate` leaves out a sample that ends
+        // exactly at the span's end, keyed or not, so the edge is kept out of this comparison.
         let old = HKQuantitySample(type: distance, quantity: HKQuantity(unit: .meter(), doubleValue: 1200),
                                    start: span.start, end: span.start.addingTimeInterval(900),
                                    metadata: [HKMetadataKeyWasUserEntered: false, IndoorRunMetadata.estimatedKey: true])
         let keyed = HKQuantitySample(type: distance, quantity: HKQuantity(unit: .meter(), doubleValue: 1300),
-                                     start: span.start.addingTimeInterval(900), end: span.end,
+                                     start: span.start.addingTimeInterval(900), end: span.end.addingTimeInterval(-60),
                                      metadata: HealthAlgorithmVersion.indoorDistanceMetadata(typed: false))
         try await store.save([old, keyed])
         cleanup += [old, keyed]
