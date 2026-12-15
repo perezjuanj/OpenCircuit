@@ -48,7 +48,7 @@ enum BatteryWidgetSavedDevices {
 
     /// The snapshot family of a device the app drives. Exhaustive: a new device doesn't compile until
     /// it says which family label the widget uses.
-    static func family(_ choice: ActiveDeviceChoice) -> BatteryWidgetFamily {
+    nonisolated static func family(_ choice: ActiveDeviceChoice) -> BatteryWidgetFamily {
         switch choice {
         case .ringConn:   return .ring
         case .helioStrap: return .strap

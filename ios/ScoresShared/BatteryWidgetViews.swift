@@ -162,11 +162,14 @@ private struct BatteryWidgetLevel: View {
     let row: BatteryWidgetRow
     var fontSize: CGFloat = 15
     var glyphSize: CGFloat = 22
+    var showsGlyph = true
 
     var body: some View {
         HStack(spacing: 4) {
             if let percent = row.percent {
-                BatteryLevelGlyph(percent: percent, fill: BatteryWidgetStyle.fill(row), size: glyphSize)
+                if showsGlyph {
+                    BatteryLevelGlyph(percent: percent, fill: BatteryWidgetStyle.fill(row), size: glyphSize)
+                }
                 Text(BatteryWidgetDisplay.percentText(percent))
                     .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
                     .foregroundStyle(row.isLow ? AnyShapeStyle(Color.red) : AnyShapeStyle(.primary))
@@ -268,7 +271,8 @@ struct BatteryWidgetRectangularView: View {
                             if row.isDimmed, let asOf = row.asOf {
                                 Text(asOf).font(.system(size: 9)).lineLimit(1).minimumScaleFactor(0.6)
                             }
-                            BatteryWidgetLevel(row: row, fontSize: 13, glyphSize: 16)
+                            // The "as of" time needs the room the glyph takes: the percent text still carries the level.
+                            BatteryWidgetLevel(row: row, fontSize: 13, glyphSize: 16, showsGlyph: !(row.isDimmed && row.asOf != nil))
                         }
                         .opacity(row.isDimmed ? 0.6 : 1)
                         .accessibilityElement(children: .ignore)
