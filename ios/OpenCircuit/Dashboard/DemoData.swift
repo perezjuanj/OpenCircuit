@@ -582,8 +582,10 @@ private struct DemoTodayScoresDetail: View {
         Group {
             if showsStrain {
                 // Decision 115: the suggested range from the same scores model Today builds.
+                // `-OCDemoStrainBasis waiting` (decision 115h): the state before yesterday's final strain is in.
                 TodayScoresSource(strain: trends.todayStrain, trendsLoaded: loaded, vitals: vitals,
-                                  strainBasis: trends.strainBasis) { scores in
+                                  strainBasis: UserDefaults.standard.string(forKey: "OCDemoStrainBasis") == "waiting"
+                                      ? .waitingForYesterday(have: 13) : trends.strainBasis) { scores in
                     StrainDetailView(reading: loaded ? trends.todayStrain : nil, onHeartRate: {},
                                      target: scores.target)
                 }
