@@ -87,6 +87,8 @@ final class ShareCardRoundBTests: XCTestCase {
         func verbatim(_ any: Any) -> String? {
             let m = Mirror(reflecting: any)
             if m.displayStyle == .enum, m.children.first?.label == "verbatim" { return m.children.first?.value as? String }
+            // A literal `Text("...")` keeps its `LocalizedStringKey`, whose `key` is the text.
+            if let key = m.children.first(where: { $0.label == "key" })?.value as? String { return key }
             for c in m.children { if let s = verbatim(c.value) { return s } }
             return nil
         }
@@ -94,7 +96,7 @@ final class ShareCardRoundBTests: XCTestCase {
             // Values only: reference types (colours, environments, key paths) are not part of what is drawn
             // and can loop back on themselves.
             guard depth < 60, Mirror(reflecting: any).displayStyle != .class else { return }
-            if let text = any as? Text { if let s = verbatim(text) { out.append(s) }; return }
+            if let text = any as? Text { out.append(verbatim(text) ?? "<unreadable Text>"); return }
             if let v = any as? any View, let inner = bodyOfCustomView(v) {
                 walk(inner, depth + 1)
                 return
