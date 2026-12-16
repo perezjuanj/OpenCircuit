@@ -318,7 +318,7 @@ import SwiftUI
 
 /// DEBUG-only: `-OCDemoScreen metric-hrv | trend-hrv | timeline | day-stress | pastNights | naps | liveHR |
 /// sources | sources-<topic> | helio-setup | helio-setup-full | zepp-signin | recovery | recovery-stale | strain |
-/// today-scores-states | today-edit | widgets`
+/// today-scores-states | today-edit | widgets | share-card`
 /// presents that screen full-screen on launch, so a screenshot run can reach it without UI
 /// automation. `liveHR` renders the live-measure card's composition over a SYNTHETIC buffer — a
 /// simulator has no ring to measure.
@@ -392,6 +392,8 @@ struct DemoScreenModifier: ViewModifier {
             DemoScoresWidgets()
         } else if id == "recovery" || id == "recovery-stale" || id == "strain" {
             DemoTodayScoresDetail(showsStrain: id == "strain", staleVitals: id == "recovery-stale")
+        } else if id == "share-card" {
+            DemoShareCard()   // #464, `-OCDemoShareLayout portrait|square|story`, `-OCDemoShareState scored|missing`
         } else if id == "today-scores-states" {
             DemoTodayScoresStates()
         } else if id == "bodyAge" || id == "bodyAge-tile" {
@@ -474,6 +476,23 @@ enum DemoNaps {
 private struct DemoNapsScreen: View {
     var body: some View {
         NapsBrowserView(onNap: DemoNaps.isReadOnly ? nil : { _, _ in true })
+    }
+}
+
+/// `-OCDemoScreen share-card` (#464, decision 116e): the share sheet over SYNTHETIC scores. `-OCDemoShareLayout`
+/// picks the layout; `-OCDemoShareState low` a low Recovery, `missing` shows the empty dials with their reasons instead.
+private struct DemoShareCard: View {
+    var body: some View {
+        let d = UserDefaults.standard
+        let layout = d.string(forKey: "OCDemoShareLayout").flatMap(ShareCardLayout.init(rawValue:)) ?? .portrait
+        let now = Date()
+        let night = TodayScores.Night(nightKey: Calendar.current.startOfDay(for: now),
+                                      inBedStart: now.addingTimeInterval(-9 * 3_600),
+                                      inBedEnd: now.addingTimeInterval(-3_600),
+                                      sleepScore: d.string(forKey: "OCDemoShareState") == "low" ? 38 : 84, stressScore: 40, asleepMin: 432)
+        let missing = d.string(forKey: "OCDemoShareState") == "missing"
+        let scores = TodayScores.build(night: missing ? nil : night, strain: nil, trendsLoaded: true, now: now)
+        ShareCardSheet(scores: scores, date: now, layout: layout)
     }
 }
 
