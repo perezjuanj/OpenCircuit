@@ -233,15 +233,16 @@ public enum TargetStrain {
         }
     }
 
-    /// The local day `key` names in `calendar`'s time zone, midnight to midnight (23 or 25 h on a DST change).
+    /// The local day `key` names in `calendar`'s time zone, from its first moment to the next day's (23 or
+    /// 25 h on a DST change). The real day's bounds (decision 115k): where a DST change skips midnight the
+    /// day starts at 01:00, and adding a day to that would run an hour into the next one.
     public static func interval(of key: String, calendar: Calendar) -> DateInterval? {
         let calendar = gregorian(calendar)
         guard let p = parts(key),
               let start = calendar.date(from: DateComponents(year: p.year, month: p.month, day: p.day)),
-              let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: start))
+              let day = calendar.dateInterval(of: .day, for: start), day.duration > 0
         else { return nil }
-        let s = calendar.startOfDay(for: start)
-        return end > s ? DateInterval(start: s, end: end) : nil
+        return day
     }
 
     // MARK: - Back-fill plan
