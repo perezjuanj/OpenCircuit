@@ -51,16 +51,24 @@ final class SyncStateResetTests: XCTestCase {
         "helio.sleepFocusSeenActiveAt.v1", "helio.keyRejected.v1", "helio.findStopOwed.v1",
         // Settings.
         "helio.healthDeliveryWake.enabled.v1", "keepalive.batterySaver", "onboarding.completed.v2",
+        // Decision 119g(2): the keys round b added to the KEEP table (reasons in the report).
+        "pointerQuiet.holds.v1", "pointerQuiet.lastSleepWindowIn.v1", "sleep.pendingCoarseSegments.R1",
+        "sleep.pendingStagedSegments.R1", "sleep.hrvPoolingVerdict.R1", "sleep.unmovedCompletedDrainsWithEndSignal.R1",
+        "ring.clockOffset.R1", "helio.breadcrumbBudget.v1", "helio.healthDeliveryWake.deliveryOn.v1",
+        "helio.sleepFocusEndedAt.logged.v1", "helio.sleepFocusReadShape.v1", "strapWorkout.stepStreamOn.v1",
+        "strapWorkout.stepStreamOffOwed.v1", "battery.inferredCharging", "localHistoryResetAt", "localHistoryWasReset",
+        "hk.workoutCredits.revision", "obs.lastSuccessfulSync", "obs.bgLastRun", "reminder.lastRingDataAt",
+        "diagnostics.captureHistoryFrames", "autoMeasure.enabled", "liveHeartRate.onOpen.v1.helioStrap",
     ]
 
-    private func reset(syncing: Bool = false, workout: Bool = false,
+    private func reset(syncing: Bool = false, workout: Bool = false, now: Date = Date(timeIntervalSince1970: 3_000_000),
                        latchCleared: @escaping () -> Void = {}) -> SyncStateReset {
         SyncStateReset(defaults: defaults, syncRunning: { syncing }, workoutRunning: { workout },
-                       clearStrapBusyLatch: latchCleared)
+                       clearStrapBusyLatch: latchCleared, now: { now })
     }
 
     private func fill() {
-        for (index, key) in (Self.keptKeys + SyncStateReset.clearedKeys).enumerated() {
+        for (index, key) in (Self.keptKeys + SyncStateReset.clearedKeys + SyncStateReset.staleOnlyKeys).enumerated() {
             defaults.set("synthetic-\(index)", forKey: key)
         }
     }
@@ -74,7 +82,8 @@ final class SyncStateResetTests: XCTestCase {
     func testClearsTheGatesAndLeavesEveryOtherKeyAsItWas() {
         fill()
         var expected = contents
-        for key in SyncStateReset.clearedKeys { expected.removeValue(forKey: key) }
+        // A non-date aim is no pending request at all (`scheduleProcessing` reads it as none): stale.
+        for key in SyncStateReset.clearedKeys + SyncStateReset.staleOnlyKeys { expected.removeValue(forKey: key) }
         var latch = 0
 
         XCTAssertEqual(reset(latchCleared: { latch += 1 }).run(), .done)
@@ -85,12 +94,11 @@ final class SyncStateResetTests: XCTestCase {
     }
 
     func testTheClearListIsExactlyTheInventorysClearSide() {
-        XCTAssertEqual(SyncStateReset.clearedKeys, [
-            "helio.lastCompletedSync.v1", "helio.lastBackgroundRunStart.v1",
-            "bg.processing.pendingAim.v1", "bg.processing.pendingAimBuild.v1",
-        ])
-        XCTAssertTrue(Set(SyncStateReset.clearedKeys).isDisjoint(with: Self.keptKeys))
-        for key in SyncStateReset.clearedKeys {
+        XCTAssertEqual(SyncStateReset.clearedKeys, ["helio.lastCompletedSync.v1", "helio.lastBackgroundRunStart.v1"])
+        XCTAssertEqual(SyncStateReset.staleOnlyKeys, ["bg.processing.pendingAim.v1", "bg.processing.pendingAimBuild.v1"])
+        let all = SyncStateReset.clearedKeys + SyncStateReset.staleOnlyKeys
+        XCTAssertTrue(Set(all).isDisjoint(with: Self.keptKeys))
+        for key in all {
             for kept in ["hk", "zepp.", "device.", "sleep.", "nap.", "workout.", "strapWorkout", "alerts.", "steps."] {
                 XCTAssertFalse(key.hasPrefix(kept), "\(key) looks like a cursor, ledger or marker")
             }
@@ -149,19 +157,123 @@ final class SyncStateResetTests: XCTestCase {
         XCTAssertEqual(action(), .catchUp)
     }
 
-    func testAfterTheResetTheProcessingRequestIsSubmittedAgain() {
+    /// Decision 119g(1), the review's postponement probe: a request about to come due must not be
+    /// moved an hour later by the reset (the next `scheduleProcessing` used to resubmit it).
+    func testTheResetNeverPostponesAPendingProcessingRequest() throws {
         let recording = ResetRecordingScheduler()
-        let now = Date(timeIntervalSince1970: 3_000_000)
+        var now = Date(timeIntervalSince1970: 3_000_000)
         let scheduler = BackgroundRefreshScheduler(scheduler: recording, now: { now }, window: { _ in nil },
                                                    pendingDefaults: defaults)
         XCTAssertTrue(scheduler.scheduleProcessing())
+        let firstAim = try XCTUnwrap(recording.lastAim)
+        now = now.addingTimeInterval(55 * 60)   // five minutes before it comes due
         XCTAssertTrue(scheduler.scheduleProcessing())
-        XCTAssertEqual(recording.submitCount, 1, "a request the app believes pending is kept")
+        XCTAssertEqual(recording.submitCount, 1)
 
-        XCTAssertEqual(reset().run(), .done)
+        XCTAssertEqual(reset(now: now).run(), .done)
+        XCTAssertTrue(scheduler.scheduleProcessing())   // e.g. the app leaving the front
 
-        XCTAssertTrue(scheduler.scheduleProcessing())
-        XCTAssertEqual(recording.submitCount, 2, "after the reset it is submitted again")
+        XCTAssertEqual(recording.submitCount, 1, "the pending request is kept, not resubmitted")
+        XCTAssertEqual(recording.lastAim, firstAim, "the reset never moves it later")
+    }
+
+    func testAStaleProcessingAimIsClearedAndAFutureOneKept() {
+        let now = Date(timeIntervalSince1970: 3_000_000)
+        defaults.set(now.addingTimeInterval(60), forKey: BackgroundRefreshScheduler.pendingProcessingAimKey)
+        defaults.set("build", forKey: BackgroundRefreshScheduler.pendingProcessingBuildKey)
+        XCTAssertEqual(reset(now: now).run(), .done)
+        XCTAssertEqual(defaults.object(forKey: BackgroundRefreshScheduler.pendingProcessingAimKey) as? Date, now.addingTimeInterval(60))
+        XCTAssertEqual(defaults.string(forKey: BackgroundRefreshScheduler.pendingProcessingBuildKey), "build")
+
+        defaults.set(now, forKey: BackgroundRefreshScheduler.pendingProcessingAimKey)   // at now: passed
+        XCTAssertEqual(reset(now: now).run(), .done)
+        XCTAssertNil(defaults.object(forKey: BackgroundRefreshScheduler.pendingProcessingAimKey))
+        XCTAssertNil(defaults.object(forKey: BackgroundRefreshScheduler.pendingProcessingBuildKey))
+    }
+
+    // MARK: The live blocker wiring (decision 119g(3))
+
+    func testABackgroundRunOrAWakeCatchUpBlocksTheResetWithTheStrapChosen() {
+        XCTAssertFalse(SyncStateReset.Activity(choice: .helioStrap).syncRunning)
+        XCTAssertTrue(SyncStateReset.Activity(choice: .helioStrap, strapSyncing: true).syncRunning)
+        XCTAssertTrue(SyncStateReset.Activity(choice: .helioStrap, strapBackgroundRuns: 1).syncRunning)
+        XCTAssertTrue(SyncStateReset.Activity(choice: .helioStrap, strapWakeCatchUpRunning: true).syncRunning)
+        XCTAssertTrue(SyncStateReset.Activity(choice: .ringConn, ringSyncing: true).syncRunning)
+    }
+
+    func testThePersistedWorkoutFlagBlocksTheResetForEitherDevice() {
+        for choice in ActiveDeviceChoice.allCases {
+            XCTAssertFalse(SyncStateReset.Activity(choice: choice).workoutRunning)
+            XCTAssertTrue(SyncStateReset.Activity(choice: choice, workoutInProgressPersisted: true).workoutRunning)
+        }
+        XCTAssertTrue(SyncStateReset.Activity(choice: .ringConn, ringWorkoutHolding: true).workoutRunning)
+        XCTAssertTrue(SyncStateReset.Activity(choice: .helioStrap, strapWorkoutHoldsLink: true).workoutRunning)
+    }
+
+    /// Drives the REAL state `.live` reads (the chosen device, the strap connection's run count, the
+    /// persisted workout flag) and puts every value back.
+    func testTheLiveResetIsBlockedByARealBackgroundRunAndARealWorkoutFlag() {
+        let standard = UserDefaults.standard
+        let savedChoice = standard.object(forKey: ActiveDeviceChoiceStore.key)
+        let savedWorkout = standard.object(forKey: WorkoutSessionManager.workoutInProgressKey)
+        let connection = HelioConnection.shared
+        let savedRuns = connection.activeBackgroundRuns
+        defer {
+            connection.activeBackgroundRuns = savedRuns
+            if let savedChoice { standard.set(savedChoice, forKey: ActiveDeviceChoiceStore.key) } else { standard.removeObject(forKey: ActiveDeviceChoiceStore.key) }
+            if let savedWorkout { standard.set(savedWorkout, forKey: WorkoutSessionManager.workoutInProgressKey) } else { standard.removeObject(forKey: WorkoutSessionManager.workoutInProgressKey) }
+        }
+        standard.set(ActiveDeviceChoice.helioStrap.rawValue, forKey: ActiveDeviceChoiceStore.key)
+        standard.set(false, forKey: WorkoutSessionManager.workoutInProgressKey)
+        connection.activeBackgroundRuns = 0
+        XCTAssertEqual(SyncStateReset.Activity.current().strapBackgroundRuns, 0)
+
+        connection.activeBackgroundRuns = 1
+        XCTAssertEqual(SyncStateReset.Activity.current().strapBackgroundRuns, 1)
+        XCTAssertEqual(SyncStateReset.live.blocker(), .syncing)
+
+        connection.activeBackgroundRuns = 0
+        standard.set(true, forKey: WorkoutSessionManager.workoutInProgressKey)
+        XCTAssertTrue(SyncStateReset.Activity.current().workoutInProgressPersisted)
+        XCTAssertEqual(SyncStateReset.live.blocker(), .workout)
+    }
+
+    /// The wake coordinator's `isRunning` can't be set from outside, so its read is pinned in the source.
+    func testTheLiveActivityReadsTheWakeCoordinatorAndTheRunCount() throws {
+        let code = try troubleshootingCode("SyncStateReset.swift")
+        XCTAssertTrue(code.contains("activity.strapWakeCatchUpRunning = HelioWakeCoordinator.shared.isRunning"))
+        XCTAssertTrue(code.contains("activity.strapBackgroundRuns = connection.activeBackgroundRuns"))
+        XCTAssertTrue(code.contains("activity.workoutInProgressPersisted = WorkoutSessionManager.isWorkoutInProgressPersisted"))
+        XCTAssertTrue(code.contains("syncRunning: { Activity.current().syncRunning }"))
+        XCTAssertTrue(code.contains("workoutRunning: { Activity.current().workoutRunning }"))
+    }
+
+    // MARK: The footnote, per device (decision 119g(1)) and the result line (119g(4))
+
+    func testTheFootnoteSaysWhatTheResetDoesForTheChosenDevice() throws {
+        try XCTSkipUnless(Locale.preferredLanguages.first?.hasPrefix("en") ?? true)
+        let strap = TroubleshootingSection.footnote(for: .helioStrap)
+        let ring = TroubleshootingSection.footnote(for: .ringConn)
+        XCTAssertNotEqual(strap, ring)
+        XCTAssertTrue(strap.contains("busy") && strap.contains("timers"), "the strap's names what it clears")
+        XCTAssertTrue(ring.contains("mainly for the strap"), "the ring's says plainly it does little there")
+        for text in [strap, ring] {
+            XCTAssertFalse(text.contains("clears the waits"))
+            XCTAssertTrue(text.contains("Apple Health stay as they are"))
+        }
+    }
+
+    func testTheResultLineIsAnnouncedAndClearedWhenTheScreenGoes() throws {
+        let code = try troubleshootingCode("TroubleshootingSection.swift")
+        XCTAssertTrue(code.contains("UIAccessibility.post(notification: .announcement, argument: Self.message(for: result))"))
+        XCTAssertTrue(code.contains(".onDisappear { outcome = nil }"))
+    }
+
+    private func troubleshootingCode(_ name: String) throws -> String {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../OpenCircuit/Troubleshooting/\(name)").standardized
+        return try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
     }
 
     // MARK: Source scan: no path into data
@@ -188,9 +300,10 @@ final class SyncStateResetTests: XCTestCase {
 
 private final class ResetRecordingScheduler: BGTaskScheduling {
     private(set) var submitCount = 0
+    private(set) var lastAim: Date?
 
     func register(forTaskWithIdentifier identifier: String, using queue: DispatchQueue?,
                   launchHandler: @escaping (BGTask) -> Void) -> Bool { true }
     func cancel(taskRequestWithIdentifier identifier: String) {}
-    func submit(_ taskRequest: BGTaskRequest) throws { submitCount += 1 }
+    func submit(_ taskRequest: BGTaskRequest) throws { submitCount += 1; lastAim = taskRequest.earliestBeginDate }
 }
