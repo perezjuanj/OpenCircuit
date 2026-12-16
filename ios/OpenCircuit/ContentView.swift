@@ -627,6 +627,9 @@ struct ContentView: View {
         // Today's one Vitals Status computation, behind the whole tab and outside the lazy list, so the
         // verdict exists whether its card is shown, hidden, below the fold or moved (decision 95a).
         .background { TodayVitalsRunner(onChange: { todayVitals = $0 }) }
+        // The wearable battery widget's snapshot (#465, decision 117b): both devices' levels, and a device saved or
+        // forgotten. Here and not on `body`'s chain, which is already at the type-checker's limit.
+        .background { Color.clear.batteryWidgetFeed(ring: session, strap: helioSession, choice: deviceChoice.current) }
         // What PAI is, from the strap's PAI tile (decision 49): a sheet, as there is nothing to chart.
         .sheet(isPresented: $showPAIInfo) { StrapPAIInfoSheet() }
         .sheet(isPresented: $showProfilePrompt) {
