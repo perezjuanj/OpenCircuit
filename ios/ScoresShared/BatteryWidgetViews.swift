@@ -227,6 +227,8 @@ private struct BatteryWidgetLevel: View {
                     .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
                     .foregroundStyle(row.isLow ? AnyShapeStyle(Color.red) : AnyShapeStyle(.primary))
                     .lineLimit(1).minimumScaleFactor(0.7)
+                    // The level is what the widget is for: it keeps its width before the glyph or the label do.
+                    .layoutPriority(2)
                 if row.charging { KeylineMark(name: "plug", size: fontSize * 0.8).foregroundStyle(.green) }
                 if row.isLow { KeylineMark(name: "circle-alert", size: fontSize * 0.8).foregroundStyle(.red) }
             } else {
@@ -280,7 +282,7 @@ struct BatteryWidgetSmallView: View {
                                     .font(.system(size: 12, weight: .medium))
                                     .lineLimit(1).minimumScaleFactor(0.7)
                                 Spacer(minLength: 0)
-                                BatteryWidgetLevel(row: row, fontSize: 14, glyphSize: 18)
+                                BatteryWidgetLevel(row: row, fontSize: 14, glyphSize: 18).layoutPriority(1)
                             }
                             Text(row.asOf ?? BatteryWidgetDisplay.notReadText)
                                 .font(.system(size: 10))
@@ -301,7 +303,7 @@ struct BatteryWidgetSmallView: View {
 }
 
 /// Lock screen, rectangular: a line per device (family, reading time, level). A current reading shows
-/// its time; a stale one shows "As of <time>" and drops the glyph to make room (the level text stays).
+/// its time; a stale one shows "As of <time>". No battery glyph: the level is text.
 struct BatteryWidgetRectangularView: View {
     let display: BatteryWidgetDisplay
 
@@ -323,8 +325,8 @@ struct BatteryWidgetRectangularView: View {
                                 Text(time).font(.system(size: 9)).foregroundStyle(.secondary)
                                     .lineLimit(1).minimumScaleFactor(0.6)
                             }
-                            // The "As of" time needs the room the glyph takes: the level text still carries the level.
-                            BatteryWidgetLevel(row: row, fontSize: 13, glyphSize: 14, showsGlyph: !row.isDimmed)
+                            // No glyph here: the time and the plug or alert mark need the room, and the level text carries the level.
+                            BatteryWidgetLevel(row: row, fontSize: 13, glyphSize: 14, showsGlyph: false)
                         }
                         .opacity(row.isDimmed ? 0.6 : 1)
                         .accessibilityElement(children: .ignore)

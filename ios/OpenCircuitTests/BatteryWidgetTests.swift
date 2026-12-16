@@ -559,7 +559,7 @@ final class BatteryWidgetTests: XCTestCase {
             .environment(\.colorScheme, dark ? .dark : .light)
             .environment(\.widgetRenderingMode, mode)
             // The lock screen flattens vibrant and accented widgets to one tone: drop the colour too.
-            .saturation(mode == .fullColor ? 1 : 0)
+            .grayscale(mode == .fullColor ? 0 : 1)
             .padding(8)
             .background(dark ? Color.black : Color.white)
         let renderer = ImageRenderer(content: framed)
