@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import WidgetKit
 import XCTest
 @testable import OpenCircuit
 
@@ -317,16 +318,19 @@ final class BatteryWidgetTests: XCTestCase {
     }
 
     @MainActor
-    func testTheSameLevelOnlyRefreshesAsOfAfterAQuarterHour() throws {
+    func testAFreshReadWithAnUnchangedLevelRestampsTheTimeWithoutAnExtraReload() throws {
         let h = Harness(saved: [ring])
         h.publisher.reconcile(now: noon, force: true)
         h.publisher.record(deviceID: "ring-A", family: .ring, percent: 60, charging: false, now: noon)
-        h.publisher.record(deviceID: "ring-A", family: .ring, percent: 60, charging: false, now: noon.addingTimeInterval(10 * 60))
-        XCTAssertEqual(h.decoded?.devices.first?.readAt, noon)
+        let reloads = h.reloads
+        h.publisher.record(deviceID: "ring-A", family: .ring, percent: 60, charging: false, now: noon.addingTimeInterval(5 * 60))
+        XCTAssertEqual(h.decoded?.devices.first?.readAt, noon.addingTimeInterval(5 * 60), "the time is re-stamped")
+        XCTAssertEqual(h.reloads, reloads, "the reload throttle still applies")
         h.publisher.record(deviceID: "ring-A", family: .ring, percent: 60, charging: false, now: noon.addingTimeInterval(16 * 60))
         XCTAssertEqual(h.decoded?.devices.first?.readAt, noon.addingTimeInterval(16 * 60))
+        XCTAssertEqual(h.reloads, reloads + 1)
         h.publisher.record(deviceID: "ring-A", family: .ring, percent: 60, charging: true, now: noon.addingTimeInterval(17 * 60))
-        XCTAssertEqual(h.decoded?.devices.first?.charging, true, "a charging change is written at once")
+        XCTAssertEqual(h.decoded?.devices.first?.charging, true)
     }
 
     @MainActor
@@ -351,6 +355,130 @@ final class BatteryWidgetTests: XCTestCase {
         for choice in ActiveDeviceChoice.allCases {
             let family = BatteryWidgetSavedDevices.family(choice)
             XCTAssertEqual(family == .ring, choice == .ringConn)
+        }
+    }
+
+    // MARK: Round b (decision 117f)
+
+    func testLowIsNeverDrawnForAReadingTakenWhileCharging() throws {
+        for ago: TimeInterval in [60, 8 * 3600] {
+            let row = try XCTUnwrap(display(snapshot([device(ring, pct: 10, charging: true, ago: ago)])).rows.first)
+            XCTAssertFalse(row.isLow, "10 % on the charger, \(ago) s ago")
+            XCTAssertFalse(row.spoken.contains("low"))
+        }
+        let stale = try XCTUnwrap(display(snapshot([device(ring, pct: 10, charging: false, ago: 8 * 3600)])).rows.first)
+        XCTAssertTrue(stale.isLow, "a stale low reading that was not charging is still low")
+        XCTAssertTrue(try XCTUnwrap(display(snapshot([device(ring, pct: 10, charging: nil)])).rows.first).isLow)
+    }
+
+    func testUnreadShowsTheDashInEveryFamilyNeverZero() throws {
+        let d = display(snapshot([device(ring, pct: nil), device(strap, pct: nil)]))
+        for layout in [BatteryWidgetDisplay.Layout.small, .rectangular, .circular] {
+            let rows = d.shownRows(layout)
+            XCTAssertEqual(rows.count, 2)
+            for row in rows {
+                XCTAssertNil(row.percent)
+                XCTAssertEqual(BatteryWidgetDisplay.levelText(row), TodayScoresWords.missing, "\(layout)")
+                XCTAssertFalse(BatteryWidgetDisplay.levelText(row).contains("0"))
+            }
+        }
+        XCTAssertEqual(BatteryWidgetDisplay.levelText(try XCTUnwrap(display(snapshot([device(ring, pct: 0)])).rows.first)),
+                       BatteryWidgetDisplay.percentText(0), "a real 0 % reading still reads 0 %")
+    }
+
+    func testViewsDrawLevelsOnlyThroughTheStaticLevelText() throws {
+        let views = try code("ScoresShared/BatteryWidgetViews.swift")
+        XCTAssertEqual(views.components(separatedBy: "percentText(").count - 1, 2, "its definition and levelText")
+        XCTAssertGreaterThanOrEqual(views.components(separatedBy: "BatteryWidgetDisplay.levelText(").count - 1, 3)
+        XCTAssertFalse(views.contains("?? 0"))
+    }
+
+    func testCircleShowsTheTwoMostRecentlyReadDevices() {
+        let third = BatteryWidgetSnapshot.SavedDevice(id: "ring-3", family: .ring)
+        let s = snapshot([device(ring, pct: 50, ago: 5000), device(strap, pct: 40, ago: 100), device(third, pct: 30, ago: 900)])
+        XCTAssertEqual(display(s).shownRows(.circular).map(\.id), ["strap-B", "ring-3"], "kept in the snapshot's order")
+        XCTAssertEqual(display(s).shownRows(.small).count, 3)
+        let withUnread = snapshot([device(ring, pct: nil), device(strap, pct: 40, ago: 100), device(third, pct: 30, ago: 900)])
+        XCTAssertEqual(display(withUnread).shownRows(.circular).map(\.id), ["strap-B", "ring-3"], "a never-read device ranks last")
+        let one = snapshot([device(ring, pct: nil), device(strap, pct: nil)])
+        XCTAssertEqual(display(one).shownRows(.circular).map(\.id), ["ring-A", "strap-B"])
+        XCTAssertEqual(display(nil).shownRows(.circular), [])
+    }
+
+    func testCurrentReadingsCarryTheirTimeForRectangularAndSmall() throws {
+        let row = try XCTUnwrap(display(snapshot([device(ring, pct: 76, ago: 3600)])).rows.first)
+        XCTAssertEqual(row.reading, .current)
+        XCTAssertTrue(try XCTUnwrap(row.readTime).contains("11:00"))
+        XCTAssertNotNil(row.asOf)
+        let views = try code("ScoresShared/BatteryWidgetViews.swift")
+        XCTAssertTrue(views.contains("row.readTime"), "the rectangular view draws the time of a current reading")
+        XCTAssertTrue(views.contains("row.asOf ?? BatteryWidgetDisplay.notReadText"), "the small view draws it for every read row")
+    }
+
+    func testChargingAndLowAreMarkedByShapesNotOnlyColour() throws {
+        let views = try code("ScoresShared/BatteryWidgetViews.swift")
+        XCTAssertGreaterThanOrEqual(views.components(separatedBy: "KeylineMark(name: \"plug\"").count - 1, 2, "plug in level and circle")
+        XCTAssertGreaterThanOrEqual(views.components(separatedBy: "KeylineMark(name: \"circle-alert\"").count - 1, 2, "alert in level and circle")
+        let yml = FileManager.default.fileExists(atPath: iosDir.appendingPathComponent("ScoresWidget/Assets.xcassets/Keyline/circle-alert.imageset/circle-alert.svg").path)
+        XCTAssertTrue(yml, "the extension carries the alert glyph")
+    }
+
+    // MARK: The live saved list and the feed's mapping
+
+    private static let ringKey = "com.opencircuit.ring.activePeripheralID"
+    private static let strapKey = HelioConnection.savedPeripheralKey
+
+    /// Runs `body` with the two saved-device defaults keys set as given, then restores whatever was there.
+    @MainActor
+    private func withSavedKeys(ring: String?, strap: String?, _ body: () throws -> Void) rethrows {
+        let d = UserDefaults.standard
+        let keys = [Self.ringKey, Self.strapKey]
+        let before = keys.map { d.object(forKey: $0) }
+        defer { for (k, v) in zip(keys, before) { if let v { d.set(v, forKey: k) } else { d.removeObject(forKey: k) } } }
+        for (k, v) in zip(keys, [ring, strap]) { if let v { d.set(v, forKey: k) } else { d.removeObject(forKey: k) } }
+        try body()
+    }
+
+    @MainActor
+    func testLiveSavedDevicesListsRingAndStrapAndForgettingDropsIt() {
+        withSavedKeys(ring: "RING-UUID", strap: "STRAP-UUID") {
+            XCTAssertEqual(BatteryWidgetSavedDevices.current(),
+                           [.init(id: "RING-UUID", family: .ring), .init(id: "STRAP-UUID", family: .strap)])
+            UserDefaults.standard.removeObject(forKey: Self.strapKey)
+            XCTAssertEqual(BatteryWidgetSavedDevices.current(), [.init(id: "RING-UUID", family: .ring)])
+            UserDefaults.standard.removeObject(forKey: Self.ringKey)
+            XCTAssertEqual(BatteryWidgetSavedDevices.current(), [])
+        }
+        withSavedKeys(ring: nil, strap: "STRAP-UUID") {
+            XCTAssertEqual(BatteryWidgetSavedDevices.current(), [.init(id: "STRAP-UUID", family: .strap)])
+        }
+        withSavedKeys(ring: "", strap: "") {
+            XCTAssertEqual(BatteryWidgetSavedDevices.current(), [], "an empty id is no device")
+        }
+    }
+
+    @MainActor
+    func testFeedFilesEachSessionUnderItsOwnSavedDevice() throws {
+        try withSavedKeys(ring: "RING-UUID", strap: "STRAP-UUID") {
+            var file: Data?
+            let publisher = BatteryWidgetPublisher(environment: .init(
+                read: { file }, write: { file = $0; return true },
+                saved: { BatteryWidgetSavedDevices.current() }, reload: {}))
+            publisher.reconcile(now: noon, force: true)
+            publisher.recordRing(percent: 71, charging: false, now: noon)
+            publisher.recordStrap(percent: 33, charging: true, now: noon)
+            var snap = try XCTUnwrap(file.flatMap(BatteryWidgetCodec.decode))
+            XCTAssertEqual(snap.devices.map(\.id), ["RING-UUID", "STRAP-UUID"])
+            XCTAssertEqual(snap.devices.map(\.family), [.ring, .strap])
+            XCTAssertEqual(snap.devices.map(\.percent), [71, 33])
+            // The strap is forgotten: its next reading is ignored and the list drops it.
+            UserDefaults.standard.removeObject(forKey: Self.strapKey)
+            publisher.recordStrap(percent: 32, charging: nil, now: noon.addingTimeInterval(60))
+            snap = try XCTUnwrap(file.flatMap(BatteryWidgetCodec.decode))
+            XCTAssertEqual(snap.devices.map(\.percent), [71, 33], "a forgotten strap gets no new reading")
+            publisher.reconcile(now: noon.addingTimeInterval(120), force: true)
+            snap = try XCTUnwrap(file.flatMap(BatteryWidgetCodec.decode))
+            XCTAssertEqual(snap.devices.map(\.id), ["RING-UUID"])
         }
     }
 
@@ -416,7 +544,8 @@ final class BatteryWidgetTests: XCTestCase {
     ]
 
     @MainActor
-    private func render(_ display: BatteryWidgetDisplay, family: String, size: CGSize, dark: Bool) -> UIImage? {
+    private func render(_ display: BatteryWidgetDisplay, family: String, size: CGSize, dark: Bool,
+                        mode: WidgetRenderingMode = .fullColor) -> UIImage? {
         let content: AnyView
         switch family {
         case "small": content = AnyView(BatteryWidgetSmallView(display: display).padding(16))
@@ -428,6 +557,9 @@ final class BatteryWidgetTests: XCTestCase {
             .background(family == "small" ? Color(.secondarySystemBackground) : Color.gray.opacity(0.35))
             .clipShape(RoundedRectangle(cornerRadius: family == "circ" ? size.width / 2 : 22))
             .environment(\.colorScheme, dark ? .dark : .light)
+            .environment(\.widgetRenderingMode, mode)
+            // The lock screen flattens vibrant and accented widgets to one tone: drop the colour too.
+            .saturation(mode == .fullColor ? 1 : 0)
             .padding(8)
             .background(dark ? Color.black : Color.white)
         let renderer = ImageRenderer(content: framed)
@@ -449,6 +581,8 @@ final class BatteryWidgetTests: XCTestCase {
             ("charging", snapshot([device(ring, pct: 63, charging: true, ago: 120), device(strap, pct: 88, charging: true, ago: 60)])),
             ("mixed", snapshot([device(ring, pct: 100, ago: 60), device(strap, pct: nil)])),
             ("one-ring", snapshot([device(ring, pct: 76, ago: 600)])),
+            ("low-stale-charging", snapshot([device(ring, pct: 12, charging: true, ago: 9 * 3600), device(strap, pct: 12, ago: 9 * 3600)])),
+            ("three", snapshot([device(ring, pct: 50, ago: 5000), device(strap, pct: 40, ago: 100), device(.init(id: "r3", family: .ring), pct: 30, ago: 900)])),
         ]
         let dir = ProcessInfo.processInfo.environment["OC_BATTERY_SHOTS_DIR"]
         if let dir { try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true) }
@@ -456,16 +590,17 @@ final class BatteryWidgetTests: XCTestCase {
         for (name, snap) in states {
             let d = display(snap)
             for (sizeName, family, size) in sizes {
-                for dark in [false, true] {
-                    let image = try XCTUnwrap(render(d, family: family, size: size, dark: dark), "\(name) \(sizeName)")
+                for (dark, mode, modeName) in [(false, WidgetRenderingMode.fullColor, "light"), (true, .fullColor, "dark"),
+                                                (true, .vibrant, "vibrant"), (true, .accented, "accented")] {
+                    let image = try XCTUnwrap(render(d, family: family, size: size, dark: dark, mode: mode), "\(name) \(sizeName)")
                     XCTAssertGreaterThan(image.size.width, 0)
                     drawn += 1
                     if let dir, let png = image.pngData() {
-                        try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(sizeName)-\(name)-\(dark ? "dark" : "light").png"))
+                        try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(sizeName)-\(name)-\(modeName).png"))
                     }
                 }
             }
         }
-        XCTAssertEqual(drawn, states.count * sizes.count * 2)
+        XCTAssertEqual(drawn, states.count * sizes.count * 4)
     }
 }

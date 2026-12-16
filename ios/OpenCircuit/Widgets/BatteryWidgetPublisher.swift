@@ -37,14 +37,13 @@ enum BatteryWidgetSavedDevices {
     /// session: the active ring, then the strap. A forgotten device is no longer in either record.
     static func current() -> [BatteryWidgetSnapshot.SavedDevice] {
         var devices: [BatteryWidgetSnapshot.SavedDevice] = []
-        if let ring = RingScanner.persistedActiveRingID, !ring.isEmpty {
-            devices.append(.init(id: ring, family: .ring))
-        }
-        if let strap = HelioConnection.savedPeripheralID, !strap.isEmpty {
-            devices.append(.init(id: strap, family: .strap))
-        }
+        if let ring = ringID() { devices.append(.init(id: ring, family: .ring)) }
+        if let strap = strapID() { devices.append(.init(id: strap, family: .strap)) }
         return devices
     }
+
+    static func ringID() -> String? { RingScanner.persistedActiveRingID.flatMap { $0.isEmpty ? nil : $0 } }
+    static func strapID() -> String? { HelioConnection.savedPeripheralID.flatMap { $0.isEmpty ? nil : $0 } }
 
     /// The snapshot family of a device the app drives. Exhaustive: a new device doesn't compile until
     /// it says which family label the widget uses.
@@ -62,8 +61,6 @@ final class BatteryWidgetPublisher {
 
     /// The timeline is reloaded at most this often, unless the saved-device list changed.
     static let reloadInterval: TimeInterval = 15 * 60
-    /// A level that hasn't changed still refreshes its "as of" time this often while the app sees it.
-    static let refreshInterval: TimeInterval = 15 * 60
 
     private let environment: BatteryWidgetEnvironment
     private var lastReload: Date?
@@ -73,19 +70,29 @@ final class BatteryWidgetPublisher {
 
     init(environment: BatteryWidgetEnvironment) { self.environment = environment }
 
+    /// A fresh read stamps its time even when the level is unchanged (a file write only; the reload
+    /// throttle below still applies), so a device that is read all day never goes stale.
+    ///
     /// A saved device's battery level was read (or changed). `charging` is nil when the device doesn't say.
     func record(deviceID: String, family: BatteryWidgetFamily, percent: Int, charging: Bool?, now: Date = Date()) {
         let saved = environment.saved()
         guard saved.contains(.init(id: deviceID, family: family)) else { return }
         let previous = environment.read().flatMap(BatteryWidgetCodec.decode)
         let base = BatteryWidgetSnapshot.reconciled(previous: previous, saved: saved, now: now)
-        // The same level read again only refreshes "as of" once the stored time is a quarter hour old.
-        if let old = base.devices.first(where: { $0.id == deviceID }), old.percent == percent,
-           old.charging == charging, let at = old.readAt,
-           now.timeIntervalSince(at) >= 0, now.timeIntervalSince(at) < Self.refreshInterval,
-           previous?.sameDeviceList(as: base) == true { return }
         guard let updated = base.recording(id: deviceID, percent: percent, charging: charging, at: now, now: now) else { return }
         commit(updated, previous: previous, now: now)
+    }
+
+    /// The ring session's reading, filed under the saved ring it came from.
+    func recordRing(percent: Int, charging: Bool?, now: Date = Date()) {
+        guard let id = BatteryWidgetSavedDevices.ringID() else { return }
+        record(deviceID: id, family: .ring, percent: percent, charging: charging, now: now)
+    }
+
+    /// The strap session's reading, filed under the saved strap.
+    func recordStrap(percent: Int, charging: Bool?, now: Date = Date()) {
+        guard let id = BatteryWidgetSavedDevices.strapID() else { return }
+        record(deviceID: id, family: .strap, percent: percent, charging: charging, now: now)
     }
 
     /// A device may have been saved or forgotten: make the snapshot's device list match what is saved.
@@ -133,13 +140,13 @@ struct BatteryWidgetFeed: ViewModifier {
     }
 
     private func publishRing() {
-        guard let ring, let percent = ring.batteryPercent, let id = RingScanner.persistedActiveRingID else { return }
-        BatteryWidgetPublisher.shared.record(deviceID: id, family: .ring, percent: percent, charging: ring.charging)
+        guard let ring, let percent = ring.batteryPercent else { return }
+        BatteryWidgetPublisher.shared.recordRing(percent: percent, charging: ring.charging)
     }
 
     private func publishStrap() {
-        guard let strap, let percent = strap.batteryPercent, let id = HelioConnection.savedPeripheralID else { return }
-        BatteryWidgetPublisher.shared.record(deviceID: id, family: .strap, percent: percent, charging: strap.charging)
+        guard let strap, let percent = strap.batteryPercent else { return }
+        BatteryWidgetPublisher.shared.recordStrap(percent: percent, charging: strap.charging)
     }
 }
 

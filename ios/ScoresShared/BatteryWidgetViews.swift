@@ -23,12 +23,16 @@ struct BatteryWidgetRow: Equatable, Identifiable {
     let id: String
     let label: String
     let percent: Int?
+    let readAt: Date?
     let reading: Reading
     /// Known only for a current reading: a stale one doesn't claim the device is still charging.
     let charging: Bool
+    /// At or under the low line, and the reading wasn't taken on the charger (same rule as Today's pill).
     let isLow: Bool
     /// "As of 9:41"; nil while unread.
     let asOf: String?
+    /// The reading time alone ("9:41"), for the rows with no room for "As of"; nil while unread.
+    let readTime: String?
     let spoken: String
 
     var isDimmed: Bool { reading == .stale }
@@ -59,6 +63,36 @@ struct BatteryWidgetDisplay: Equatable {
     /// The row to show where only one fits (the lock-screen circle): the first device with a level, else the first.
     var primary: BatteryWidgetRow? { rows.first { $0.percent != nil } ?? rows.first }
 
+    enum Layout { case small, rectangular, circular }
+
+    static let circularMaxDevices = 2
+    static let rectangularMaxDevices = 3
+
+    /// The rows a family draws. The lock-screen circle fits two: with more saved, the two most recently
+    /// read (a never-read device ranks last), kept in the snapshot's order.
+    func shownRows(_ layout: Layout) -> [BatteryWidgetRow] {
+        switch layout {
+        case .small:       return rows
+        case .rectangular: return Array(rows.prefix(Self.rectangularMaxDevices))
+        case .circular:
+            let newest = rows.enumerated().sorted { lhs, rhs in
+                switch (lhs.element.readAt, rhs.element.readAt) {
+                case let (a?, b?): return a != b ? a > b : lhs.offset < rhs.offset
+                case (.some, nil): return true
+                case (nil, .some): return false
+                case (nil, nil):   return lhs.offset < rhs.offset
+                }
+            }.prefix(Self.circularMaxDevices).map(\.offset)
+            return rows.enumerated().filter { newest.contains($0.offset) }.map(\.element)
+        }
+    }
+
+    /// The level text every view draws: "76%", or a dash for a device never read. Never "0%" for unknown.
+    static func levelText(_ row: BatteryWidgetRow) -> String {
+        guard let percent = row.percent else { return TodayScoresWords.missing }
+        return percentText(percent)
+    }
+
     static func make(_ snapshot: BatteryWidgetSnapshot?, now: Date, calendar: Calendar = .current,
                      locale: Locale = .current) -> BatteryWidgetDisplay {
         guard let snapshot else { return BatteryWidgetDisplay(state: .notWritten, rows: []) }
@@ -84,21 +118,30 @@ struct BatteryWidgetDisplay: Equatable {
                             locale: Locale) -> BatteryWidgetRow {
         let label = device.family.label
         guard let percent = device.percent, let readAt = device.readAt else {
-            return BatteryWidgetRow(id: device.id, label: label, percent: nil, reading: .unread, charging: false,
-                                    isLow: false, asOf: nil, spoken: "\(label), \(notReadText)")
+            return BatteryWidgetRow(id: device.id, label: label, percent: nil, readAt: nil, reading: .unread, charging: false,
+                                    isLow: false, asOf: nil, readTime: nil, spoken: "\(label), \(notReadText)")
         }
         let stale = isStale(readAt: readAt, now: now)
         let charging = !stale && device.charging == true
+        // Low is never drawn for a reading taken on the charger, stale or not.
+        let low = BatteryLevelThreshold.isLow(percent: percent, charging: device.charging == true)
         let asOf = asOfText(readAt, now: now, calendar: calendar, locale: locale)
         var parts = [label, String(localized: "batteryWidget.spoken.percent", defaultValue: "battery \(percent) percent", comment: "VoiceOver, battery widget row")]
         if charging { parts.append(String(localized: "batteryWidget.spoken.charging", defaultValue: "charging", comment: "VoiceOver, battery widget row")) }
-        if !charging, BatteryLevelThreshold.isLow(percent: percent, charging: false), !stale {
-            parts.append(String(localized: "batteryWidget.spoken.low", defaultValue: "low", comment: "VoiceOver, battery widget row: the level is at or under the low line"))
-        }
+        if low { parts.append(String(localized: "batteryWidget.spoken.low", defaultValue: "low", comment: "VoiceOver, battery widget row: the level is at or under the low line")) }
         parts.append(asOf)
-        return BatteryWidgetRow(id: device.id, label: label, percent: percent, reading: stale ? .stale : .current,
-                                charging: charging, isLow: BatteryLevelThreshold.isLow(percent: percent, charging: charging),
-                                asOf: asOf, spoken: parts.joined(separator: ", "))
+        return BatteryWidgetRow(id: device.id, label: label, percent: percent, readAt: readAt,
+                                reading: stale ? .stale : .current, charging: charging, isLow: low,
+                                asOf: asOf, readTime: timeText(readAt, calendar: calendar, locale: locale),
+                                spoken: parts.joined(separator: ", "))
+    }
+
+    private static func timeText(_ date: Date, calendar: Calendar, locale: Locale) -> String {
+        var style = Date.FormatStyle(date: .omitted, time: .shortened)
+        style.calendar = calendar
+        style.timeZone = calendar.timeZone
+        style.locale = locale
+        return date.formatted(style)
     }
 
     private static func asOfText(_ date: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
@@ -156,8 +199,18 @@ private enum BatteryWidgetStyle {
     }
 }
 
-/// "76%" with the glyph, or a dash while unread. The percent text carries the level itself, so a
-/// tinted lock screen loses nothing.
+private struct KeylineMark: View {
+    let name: String
+    let size: CGFloat
+    var body: some View {
+        Image("Keyline/\(name)").resizable().renderingMode(.template).scaledToFit()
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Glyph, "76%" (or a dash while unread), then the plug when charging and an alert mark when low. The
+/// marks are shapes, not colours, so they survive the lock screen's monochrome and vibrant rendering.
 private struct BatteryWidgetLevel: View {
     let row: BatteryWidgetRow
     var fontSize: CGFloat = 15
@@ -165,22 +218,19 @@ private struct BatteryWidgetLevel: View {
     var showsGlyph = true
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3) {
             if let percent = row.percent {
                 if showsGlyph {
                     BatteryLevelGlyph(percent: percent, fill: BatteryWidgetStyle.fill(row), size: glyphSize)
                 }
-                Text(BatteryWidgetDisplay.percentText(percent))
+                Text(BatteryWidgetDisplay.levelText(row))
                     .font(.system(size: fontSize, weight: .semibold).monospacedDigit())
                     .foregroundStyle(row.isLow ? AnyShapeStyle(Color.red) : AnyShapeStyle(.primary))
                     .lineLimit(1).minimumScaleFactor(0.7)
-                if row.charging {
-                    Image("Keyline/plug").resizable().renderingMode(.template).scaledToFit()
-                        .frame(width: fontSize * 0.8, height: fontSize * 0.8)
-                        .foregroundStyle(.green)
-                }
+                if row.charging { KeylineMark(name: "plug", size: fontSize * 0.8).foregroundStyle(.green) }
+                if row.isLow { KeylineMark(name: "circle-alert", size: fontSize * 0.8).foregroundStyle(.red) }
             } else {
-                Text(TodayScoresWords.missing)
+                Text(BatteryWidgetDisplay.levelText(row))
                     .font(.system(size: fontSize, weight: .semibold))
                     .foregroundStyle(.tertiary)
             }
@@ -196,9 +246,7 @@ private struct BatteryWidgetEmpty: View {
     var body: some View {
         let text = display.state == .noDevices ? BatteryWidgetDisplay.noDevicesText : BatteryWidgetDisplay.notWrittenText
         VStack(spacing: 4) {
-            Image("Keyline/battery").resizable().renderingMode(.template).scaledToFit()
-                .frame(width: compact ? 16 : 24, height: compact ? 16 : 24)
-                .foregroundStyle(.tertiary)
+            KeylineMark(name: "battery", size: compact ? 16 : 24).foregroundStyle(.tertiary)
             Text(text)
                 .font(.system(size: compact ? 10 : 12, weight: .medium))
                 .foregroundStyle(.secondary)
@@ -225,7 +273,7 @@ struct BatteryWidgetSmallView: View {
                         .font(.system(size: 10, weight: .semibold)).tracking(0.4)
                         .foregroundStyle(.secondary)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                    ForEach(display.rows) { row in
+                    ForEach(display.shownRows(.small)) { row in
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 6) {
                                 Text(row.label)
@@ -252,7 +300,8 @@ struct BatteryWidgetSmallView: View {
     }
 }
 
-/// Lock screen, rectangular: a line per device (family, level), with the "as of" time when stale.
+/// Lock screen, rectangular: a line per device (family, reading time, level). A current reading shows
+/// its time; a stale one shows "As of <time>" and drops the glyph to make room (the level text stays).
 struct BatteryWidgetRectangularView: View {
     let display: BatteryWidgetDisplay
 
@@ -262,7 +311,7 @@ struct BatteryWidgetRectangularView: View {
                 BatteryWidgetEmpty(display: display, compact: true)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    ForEach(display.rows.prefix(3)) { row in
+                    ForEach(display.shownRows(.rectangular)) { row in
                         HStack(spacing: 4) {
                             Text(row.label)
                                 .font(.system(size: 12, weight: .semibold))
@@ -270,9 +319,12 @@ struct BatteryWidgetRectangularView: View {
                             Spacer(minLength: 0)
                             if row.isDimmed, let asOf = row.asOf {
                                 Text(asOf).font(.system(size: 9)).lineLimit(1).minimumScaleFactor(0.6)
+                            } else if let time = row.readTime {
+                                Text(time).font(.system(size: 9)).foregroundStyle(.secondary)
+                                    .lineLimit(1).minimumScaleFactor(0.6)
                             }
-                            // The "as of" time needs the room the glyph takes: the percent text still carries the level.
-                            BatteryWidgetLevel(row: row, fontSize: 13, glyphSize: 16, showsGlyph: !(row.isDimmed && row.asOf != nil))
+                            // The "As of" time needs the room the glyph takes: the level text still carries the level.
+                            BatteryWidgetLevel(row: row, fontSize: 13, glyphSize: 14, showsGlyph: !row.isDimmed)
                         }
                         .opacity(row.isDimmed ? 0.6 : 1)
                         .accessibilityElement(children: .ignore)
@@ -286,32 +338,40 @@ struct BatteryWidgetRectangularView: View {
     }
 }
 
-/// Lock screen, circular: one device, the level and the family's initial under it.
+/// Lock screen, circular: up to two devices, each "R 76%" (family initial and level, a dash while
+/// unread). Charging is a plug, low an alert mark, stale is dimmed with its time under it.
 struct BatteryWidgetCircularView: View {
     let display: BatteryWidgetDisplay
 
     var body: some View {
         Group {
-            if let row = display.primary {
-                VStack(spacing: 1) {
-                    if let percent = row.percent {
-                        BatteryLevelGlyph(percent: percent, fill: BatteryWidgetStyle.fill(row), size: 22)
-                        Text(BatteryWidgetDisplay.percentText(percent))
-                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                    } else {
-                        Text(TodayScoresWords.missing)
-                            .font(.system(size: 16, weight: .semibold)).foregroundStyle(.tertiary)
-                    }
-                    Text(row.label)
-                        .font(.system(size: 8, weight: .medium))
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                }
-                .opacity(row.isDimmed ? 0.6 : 1)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(row.spoken)
-            } else {
+            let rows = display.shownRows(.circular)
+            if rows.isEmpty {
                 BatteryWidgetEmpty(display: display, compact: true)
+            } else {
+                VStack(spacing: 2) {
+                    ForEach(rows) { row in
+                        VStack(spacing: 0) {
+                            HStack(spacing: 2) {
+                                Text(String(row.label.prefix(1)))
+                                    .font(.system(size: 10, weight: .bold))
+                                Text(BatteryWidgetDisplay.levelText(row))
+                                    .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                                    .lineLimit(1).minimumScaleFactor(0.5)
+                                if row.charging { KeylineMark(name: "plug", size: 9) }
+                                if row.isLow { KeylineMark(name: "circle-alert", size: 9) }
+                            }
+                            if row.isDimmed, let time = row.readTime {
+                                Text(time).font(.system(size: 7))
+                                    .lineLimit(1).minimumScaleFactor(0.5)
+                            }
+                        }
+                        .opacity(row.isDimmed ? 0.55 : 1)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(row.spoken)
+                    }
+                }
+                .padding(.horizontal, 6)
             }
         }
         .widgetURL(ScoresQuickLink.url(.today))
