@@ -218,6 +218,8 @@ struct DeviceInfoView: View {
             }
 
             diagnosticsSection
+
+            TroubleshootingSection(device: .ringConn)
         }
         .navigationTitle("Device Info")
         .navigationBarTitleDisplayMode(.inline)

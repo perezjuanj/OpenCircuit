@@ -34174,6 +34174,40 @@
         }
       }
     },
+    "If the strap's syncing seems stuck, this clears the note that the strap was busy and the timers that space out its syncs, so they don't hold back the next one. Your data, your settings and what's already in Apple Health stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die Synchronisierung des Armbands zu hängen scheint, löscht dies den Hinweis, dass das Armband belegt war, und die Timer, die seine Synchronisierungen zeitlich verteilen, damit sie die nächste nicht aufhalten. Deine Daten, deine Einstellungen und was schon in Health ist, bleiben unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la sincronización de la banda parece atascada, esto borra la nota de que la banda estaba ocupada y los temporizadores que espacian sus sincronizaciones, para que no retrasen la próxima. Tus datos, tus ajustes y lo que ya está en Salud se quedan como están."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la synchronisation du bracelet semble bloquée, cette option efface l’indication que le bracelet était occupé et les minuteurs qui espacent ses synchronisations, pour qu’ils ne retardent pas la prochaine. Vos données, vos réglages et ce qui est déjà dans l’app Santé restent inchangés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la sincronizzazione della fascia sembra bloccata, questa opzione cancella l’indicazione che la fascia era occupata e i timer che distanziano le sue sincronizzazioni, così non ritardano la prossima. I tuoi dati, le tue impostazioni e ciò che è già nell’app Salute restano come sono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sincronização da pulseira parecer travada, isto limpa o aviso de que a pulseira estava ocupada e os temporizadores que espaçam as sincronizações dela, para que não atrasem a próxima. Seus dados, seus ajustes e o que já está no app Saúde ficam como estão."
+          }
+        }
+      }
+    },
     "If your sleep, HRV, or other data isn't showing up, tap Export diagnostics and send us the file — it tells us exactly what your ring synced. The optional frame capture records raw bytes to help support new ring models; turn it on, wear the ring overnight, then export in the morning. The file contains your overnight HR/HRV/SpO₂ data — share it only with someone you trust.\n\nRepair reads an older diagnostics file from this ring and restores any sleep epochs it contains that are missing from the app. It only ever adds data." : {
       "localizations" : {
         "de" : {
@@ -47100,6 +47134,74 @@
         }
       }
     },
+    "Not now: a sync is running. Try again when it finishes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade nicht: Eine Synchronisierung läuft. Versuche es erneut, wenn sie fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no: hay una sincronización en curso. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant : une synchronisation est en cours. Réessayez quand elle sera terminée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora: è in corso una sincronizzazione. Riprova quando è finita."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não: uma sincronização está em andamento. Tente de novo quando ela terminar."
+          }
+        }
+      }
+    },
+    "Not now: a workout is running. Try again when it ends." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade nicht: Ein Training läuft. Versuche es erneut, wenn es beendet ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no: hay un entrenamiento en curso. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant : un entraînement est en cours. Réessayez quand il sera terminé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora: è in corso un allenamento. Riprova quando è finito."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não: um treino está em andamento. Tente de novo quando ele terminar."
+          }
+        }
+      }
+    },
     "Not offered on this model" : {
       "localizations" : {
         "de" : {
@@ -56567,6 +56669,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesquisas mostram que a restrição de sono se acumula e leva várias noites para ser compensada. A meta em si segue a recomendação publicada de duração do sono para adultos."
+          }
+        }
+      }
+    },
+    "Reset sync state" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierungsstatus zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer el estado de sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser l’état de synchronisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reimposta lo stato di sincronizzazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir o estado da sincronização"
           }
         }
       }
@@ -68047,6 +68183,40 @@
         }
       }
     },
+    "Sync state reset. The next sync starts as usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierungsstatus zurückgesetzt. Die nächste Synchronisierung startet wie gewohnt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado de sincronización restablecido. La próxima sincronización empieza como siempre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État de synchronisation réinitialisé. La prochaine synchronisation démarre normalement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stato di sincronizzazione reimpostato. La prossima sincronizzazione parte come sempre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado da sincronização redefinido. A próxima sincronização começa normalmente."
+          }
+        }
+      }
+    },
     "Sync to Apple Health" : {
       "localizations" : {
         "de" : {
@@ -74064,6 +74234,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isso remove o treino do OpenCircuit e do app Saúde, junto com a estimativa de calorias, a distância e o trajeto salvos com ele. As leituras de frequência cardíaca e os passos são mantidos. Não é possível desfazer."
+          }
+        }
+      }
+    },
+    "This reset is mainly for the strap. The ring has nothing here for it to clear, so the ring's syncing carries on as before. Your data, your settings and what's already in Apple Health stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Zurücksetzen ist vor allem für das Armband gedacht. Beim Ring gibt es hier nichts zu löschen, daher synchronisiert der Ring weiter wie bisher. Deine Daten, deine Einstellungen und was schon in Health ist, bleiben unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este restablecimiento es sobre todo para la banda. En el anillo no hay nada que borrar aquí, así que el anillo sigue sincronizando como antes. Tus datos, tus ajustes y lo que ya está en Salud se quedan como están."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réinitialisation concerne surtout le bracelet. Pour la bague, il n’y a rien à effacer ici, donc la bague continue de se synchroniser comme avant. Vos données, vos réglages et ce qui est déjà dans l’app Santé restent inchangés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa reimpostazione serve soprattutto per la fascia. Per l’anello qui non c’è niente da cancellare, quindi l’anello continua a sincronizzarsi come prima. I tuoi dati, le tue impostazioni e ciò che è già nell’app Salute restano come sono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta redefinição é principalmente para a pulseira. No anel não há nada para limpar aqui, então o anel continua sincronizando como antes. Seus dados, seus ajustes e o que já está no app Saúde ficam como estão."
           }
         }
       }
