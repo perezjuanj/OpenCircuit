@@ -252,6 +252,48 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Share card: Save Image adds one picture to Photos (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit speichert das Score-Bild, das du teilst, in deiner Fotomediathek. Deine Fotos werden nie gelesen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "OpenCircuit saves the score image you choose to share into your photo library. It never reads your photos."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit guarda en tu fototeca la imagen de puntuaciones que elijas compartir. Nunca lee tus fotos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit enregistre dans votre photothèque l’image des scores que vous choisissez de partager. Il ne lit jamais vos photos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit salva nella tua libreria foto l’immagine dei punteggi che scegli di condividere. Non legge mai le tue foto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit salva na sua biblioteca de fotos a imagem das pontuações que você escolher compartilhar. Ele nunca lê as suas fotos."
+          }
+        }
+      },
+      "extractionState" : "extracted_with_value"
     }
   },
   "version" : "1.0"

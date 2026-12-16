@@ -107,6 +107,8 @@ struct ContentView: View {
     @AppStorage(TodayLayout.Keys.hiddenTiles) private var hiddenTilesRaw = ""
     /// The Edit Today sheet.
     @State private var showEditToday = false
+    /// The share-card sheet (#464): today's three scores as an image.
+    @State private var showShareCard = false
     /// The device pill's popover: the full connection card (see `TodayDevicePill.swift`).
     @State private var showDeviceDetails = false
     // Release builds hide the ring RE surfaces until unlocked from the Profile footer (DeveloperTools).
@@ -627,6 +629,9 @@ struct ContentView: View {
         // Today's one Vitals Status computation, behind the whole tab and outside the lazy list, so the
         // verdict exists whether its card is shown, hidden, below the fold or moved (decision 95a).
         .background { TodayVitalsRunner(onChange: { todayVitals = $0 }) }
+        // The wearable battery widget's snapshot (#465, decision 117b): both devices' levels, and a device saved or
+        // forgotten. Here and not on `body`'s chain, which is already at the type-checker's limit.
+        .background { Color.clear.batteryWidgetFeed(ring: session, strap: helioSession, choice: deviceChoice.current) }
         // What PAI is, from the strap's PAI tile (decision 49): a sheet, as there is nothing to chart.
         .sheet(isPresented: $showPAIInfo) { StrapPAIInfoSheet() }
         .sheet(isPresented: $showProfilePrompt) {
@@ -639,7 +644,13 @@ struct ContentView: View {
             EditTodaySheet(layout: todayLayout, gates: todayGates, tiles: todayTileAvailability,
                            onFinish: saveTodayLayout)
         }
+        .sheet(isPresented: $showShareCard) {
+            if let todayScores { ShareCardSheet(scores: todayScores) }
+        }
     }
+
+    /// The share button waits for settled scores: a still-loading dial has no reason to draw yet.
+    private var shareCardReady: Bool { todayScores.map(ShareCardContent.isReady) ?? false }
 
     /// Today's trailing items: the device pill (link + battery; a tap opens the full connection card)
     /// and the Edit button (decision 94), which opens the Edit Today sheet.
@@ -666,6 +677,13 @@ struct ContentView: View {
         // Its own glass capsule, not one shared with Edit.
         if #available(iOS 26.0, *) {
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { showShareCard = true } label: { KeylineGlyph(.share, size: 20, relativeTo: .body) }
+                .disabled(!shareCardReady)
+                .accessibilityLabel("Share today's scores")
+                .accessibilityHint(shareCardReady ? String(localized: "Makes an image of Sleep, Recovery and Strain")
+                                                 : String(localized: "Available once today's scores have loaded"))
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button("Edit") { showEditToday = true }

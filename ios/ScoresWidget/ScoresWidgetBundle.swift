@@ -1,4 +1,4 @@
-// The Today scores widgets (#398, decision 95c): Sleep, Recovery and Strain on the home and lock
+// The Today scores widgets (#398, decision 95c) and the wearable battery widget (#465): Sleep, Recovery and Strain on the home and lock
 // screens, drawn from the snapshot the app wrote (`ScoresShared/`). This extension READS a file and
 // draws it; it never computes a score and does not link OpenCircuitKit (a test checks both).
 
@@ -12,6 +12,7 @@ struct ScoresWidgetBundle: WidgetBundle {
         SleepDialWidget()
         RecoveryDialWidget()
         StrainDialWidget()
+        WearableBatteryWidget()
     }
 }
 
@@ -113,5 +114,63 @@ private enum ScoreDial {
         .configurationDisplayName(name)
         .description(description)
         .supportedFamilies([.accessoryCircular])
+    }
+}
+
+// MARK: - Wearable battery (#465, decision 117)
+
+struct BatteryEntry: TimelineEntry {
+    let date: Date
+    let display: BatteryWidgetDisplay
+}
+
+/// Reads the battery snapshot and schedules a redraw as each reading turns stale. The app asks for a
+/// reload when it writes a new snapshot. It never reads a device.
+struct BatteryProvider: TimelineProvider {
+    func placeholder(in context: Context) -> BatteryEntry {
+        BatteryEntry(date: Date(), display: .make(nil, now: Date()))
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (BatteryEntry) -> Void) {
+        let now = Date()
+        completion(BatteryEntry(date: now, display: .make(Self.read(), now: now)))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<BatteryEntry>) -> Void) {
+        let now = Date()
+        let snapshot = Self.read()
+        let dates = [now] + (snapshot.map { BatteryWidgetDisplay.changeDates($0, after: now) } ?? [])
+        completion(Timeline(entries: dates.map { BatteryEntry(date: $0, display: .make(snapshot, now: $0)) },
+                            policy: .never))
+    }
+
+    static func read() -> BatteryWidgetSnapshot? {
+        guard let url = ScoresWidgetAppGroup.batterySnapshotURL, let data = try? Data(contentsOf: url) else { return nil }
+        return BatteryWidgetCodec.decode(data)
+    }
+}
+
+struct WearableBatteryWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: BatteryWidgetKind.battery, provider: BatteryProvider()) { entry in
+            WearableBatteryWidgetView(entry: entry)
+                .containerBackground(.fill.tertiary, for: .widget)
+        }
+        .configurationDisplayName(Text("batteryWidget.displayName"))
+        .description(Text("batteryWidget.description"))
+        .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
+    }
+}
+
+private struct WearableBatteryWidgetView: View {
+    let entry: BatteryEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        switch family {
+        case .accessoryCircular:    BatteryWidgetCircularView(display: entry.display)
+        case .accessoryRectangular: BatteryWidgetRectangularView(display: entry.display)
+        default:                    BatteryWidgetSmallView(display: entry.display)
+        }
     }
 }

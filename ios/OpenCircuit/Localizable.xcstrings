@@ -16599,6 +16599,41 @@
         }
       }
     },
+    "Available once today's scores have loaded" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfügbar, sobald die heutigen Werte geladen sind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible cuando se carguen las puntuaciones de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponible une fois les scores du jour chargés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibile quando i punteggi di oggi sono caricati"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponível quando as pontuações de hoje forem carregadas"
+          }
+        }
+      }
+    },
     "Average" : {
       "localizations" : {
         "de" : {
@@ -17656,6 +17691,468 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bateria, chave, ajustes, Buscar Minha Pulseira, alarmes"
+          }
+        }
+      }
+    },
+    "batteryWidget.description" : {
+      "comment" : "Widget gallery: the battery widget's description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der zuletzt bekannte Akkustand jedes gespeicherten Wearables und wann er gelesen wurde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Each saved wearable's last known battery level and when it was read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El último nivel de batería conocido de cada dispositivo guardado y cuándo se leyó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dernier niveau de batterie connu de chaque appareil enregistré et l’heure de lecture."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ultimo livello di batteria noto di ogni dispositivo salvato e quando è stato letto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O último nível de bateria conhecido de cada dispositivo salvo e quando foi lido."
+          }
+        }
+      }
+    },
+    "batteryWidget.displayName" : {
+      "comment" : "Widget gallery: the battery widget's name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wearable-Akku"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wearable battery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batería del dispositivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie de l’appareil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteria del dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bateria do dispositivo"
+          }
+        }
+      }
+    },
+    "batteryWidget.family.ring" : {
+      "comment" : "Battery widget: the wearable ring's family name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bague"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anello"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anel"
+          }
+        }
+      }
+    },
+    "batteryWidget.family.strap" : {
+      "comment" : "Battery widget: the wearable strap's family name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Strap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fascia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulseira"
+          }
+        }
+      }
+    },
+    "batteryWidget.noDevices" : {
+      "comment" : "Battery widget: no wearable is saved in the app",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Wearable gespeichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No wearable saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún dispositivo guardado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun appareil enregistré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun dispositivo salvato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum dispositivo salvo"
+          }
+        }
+      }
+    },
+    "batteryWidget.notRead" : {
+      "comment" : "Battery widget: the wearable is saved but its battery level hasn't been read",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht gelesen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not read yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin leer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore lu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora letto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não lido"
+          }
+        }
+      }
+    },
+    "batteryWidget.notWritten" : {
+      "comment" : "Battery widget: no data has been written yet",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri l’app"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra o app"
+          }
+        }
+      }
+    },
+    "batteryWidget.spoken.charging" : {
+      "comment" : "VoiceOver, battery widget row",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lädt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "charging"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cargando"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en charge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in carica"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carregando"
+          }
+        }
+      }
+    },
+    "batteryWidget.spoken.low" : {
+      "comment" : "VoiceOver, battery widget row: the level is at or under the low line",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "niedrig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "low"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "baja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "faible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bassa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "baixa"
+          }
+        }
+      }
+    },
+    "batteryWidget.spoken.percent" : {
+      "comment" : "VoiceOver, battery widget row",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akku %lld Prozent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "battery %lld percent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "batería %lld por ciento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "batterie %lld pour cent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "batteria %lld per cento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bateria %lld por cento"
+          }
+        }
+      }
+    },
+    "batteryWidget.title" : {
+      "comment" : "Battery widget: the small widget's heading",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akku"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Battery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batería"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteria"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bateria"
           }
         }
       }
@@ -27712,6 +28209,41 @@
         }
       }
     },
+    "Estimates, not medical advice" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzwerte, keine medizinische Beratung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimaciones, no consejo médico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimations, pas un avis médical"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stime, non un parere medico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimativas, não aconselhamento médico"
+          }
+        }
+      }
+    },
     "estimating time left…" : {
       "localizations" : {
         "de" : {
@@ -34344,6 +34876,40 @@
         }
       }
     },
+    "If the strap's syncing seems stuck, this clears the note that the strap was busy and the timers that space out its syncs, so they don't hold back the next one. Your data, your settings and what's already in Apple Health stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die Synchronisierung des Armbands zu hängen scheint, löscht dies den Hinweis, dass das Armband belegt war, und die Timer, die seine Synchronisierungen zeitlich verteilen, damit sie die nächste nicht aufhalten. Deine Daten, deine Einstellungen und was schon in Health ist, bleiben unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la sincronización de la banda parece atascada, esto borra la nota de que la banda estaba ocupada y los temporizadores que espacian sus sincronizaciones, para que no retrasen la próxima. Tus datos, tus ajustes y lo que ya está en Salud se quedan como están."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la synchronisation du bracelet semble bloquée, cette option efface l’indication que le bracelet était occupé et les minuteurs qui espacent ses synchronisations, pour qu’ils ne retardent pas la prochaine. Vos données, vos réglages et ce qui est déjà dans l’app Santé restent inchangés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la sincronizzazione della fascia sembra bloccata, questa opzione cancella l’indicazione che la fascia era occupata e i timer che distanziano le sue sincronizzazioni, così non ritardano la prossima. I tuoi dati, le tue impostazioni e ciò che è già nell’app Salute restano come sono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sincronização da pulseira parecer travada, isto limpa o aviso de que a pulseira estava ocupada e os temporizadores que espaçam as sincronizações dela, para que não atrasem a próxima. Seus dados, seus ajustes e o que já está no app Saúde ficam como estão."
+          }
+        }
+      }
+    },
     "If your sleep, HRV, or other data isn't showing up, tap Export diagnostics and send us the file — it tells us exactly what your ring synced. The optional frame capture records raw bytes to help support new ring models; turn it on, wear the ring overnight, then export in the morning. The file contains your overnight HR/HRV/SpO₂ data — share it only with someone you trust.\n\nRepair reads an older diagnostics file from this ring and restores any sleep epochs it contains that are missing from the app. It only ever adds data." : {
       "localizations" : {
         "de" : {
@@ -37546,6 +38112,41 @@
         }
       }
     },
+    "Layout" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Format"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formato"
+          }
+        }
+      }
+    },
     "lb" : {
       "localizations" : {
         "de" : {
@@ -39573,6 +40174,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verifique se o outro anel está ativo (no dedo ou recém-tirado do carregador) e não conectado a outro app. Ao trocar, os dados dos dois anéis ficam em uma só linha do tempo."
+          }
+        }
+      }
+    },
+    "Makes an image of Sleep, Recovery and Strain" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstellt ein Bild von Schlaf, Erholung und Belastung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea una imagen de sueño, recuperación y esfuerzo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crée une image du sommeil, de la récupération et de l’effort"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un’immagine di sonno, recupero e sforzo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cria uma imagem de sono, recuperação e esforço"
           }
         }
       }
@@ -47270,6 +47906,74 @@
         }
       }
     },
+    "Not now: a sync is running. Try again when it finishes." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade nicht: Eine Synchronisierung läuft. Versuche es erneut, wenn sie fertig ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no: hay una sincronización en curso. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant : une synchronisation est en cours. Réessayez quand elle sera terminée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora: è in corso una sincronizzazione. Riprova quando è finita."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não: uma sincronização está em andamento. Tente de novo quando ela terminar."
+          }
+        }
+      }
+    },
+    "Not now: a workout is running. Try again when it ends." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade nicht: Ein Training läuft. Versuche es erneut, wenn es beendet ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no: hay un entrenamiento en curso. Vuelve a intentarlo cuando termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas maintenant : un entraînement est en cours. Réessayez quand il sera terminé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora: è in corso un allenamento. Riprova quando è finito."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não: um treino está em andamento. Tente de novo quando ele terminar."
+          }
+        }
+      }
+    },
     "Not offered on this model" : {
       "localizations" : {
         "de" : {
@@ -48089,6 +48793,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada sai deste aparelho a menos que você mesmo compartilhe ou salve o arquivo, e o endereço Bluetooth do seu dispositivo e o nome do seu celular nunca são incluídos."
+          }
+        }
+      }
+    },
+    "Nothing leaves your phone unless you share it." : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts verlässt dein iPhone, solange du es nicht teilst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada sale de tu teléfono a menos que lo compartas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne quitte votre téléphone sans que vous le partagiez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nulla lascia il tuo telefono se non lo condividi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada sai do seu celular a menos que você compartilhe."
           }
         }
       }
@@ -53622,6 +54361,41 @@
         }
       }
     },
+    "Portrait" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hochformat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertical"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portrait"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verticale"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrato"
+          }
+        }
+      }
+    },
     "Possible fever signs" : {
       "localizations" : {
         "de" : {
@@ -54128,6 +54902,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparando…"
+          }
+        }
+      }
+    },
+    "Preview of the image" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau des Bildes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vista previa de la imagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu de l’image"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteprima dell’immagine"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévia da imagem"
           }
         }
       }
@@ -56941,6 +57750,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesquisas mostram que a restrição de sono se acumula e leva várias noites para ser compensada. A meta em si segue a recomendação publicada de duração do sono para adultos."
+          }
+        }
+      }
+    },
+    "Reset sync state" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierungsstatus zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer el estado de sincronización"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser l’état de synchronisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reimposta lo stato di sincronizzazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinir o estado da sincronização"
           }
         }
       }
@@ -61022,6 +61865,41 @@
         }
       }
     },
+    "Share" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar"
+          }
+        }
+      }
+    },
     "Share sheet" : {
       "localizations" : {
         "de" : {
@@ -61052,6 +61930,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planilha de compartilhamento"
+          }
+        }
+      }
+    },
+    "Share today's scores" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heutige Werte teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir las puntuaciones de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager les scores du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi i punteggi di oggi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar as pontuações de hoje"
           }
         }
       }
@@ -64993,6 +65906,41 @@
         }
       }
     },
+    "Square" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadrat"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuadrado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carré"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadrato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quadrado"
+          }
+        }
+      }
+    },
     "Stage" : {
       "localizations" : {
         "de" : {
@@ -66543,6 +67491,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Armazenada só nas Chaves deste celular. Ela nunca é mostrada de novo, registrada nem exportada."
+          }
+        }
+      }
+    },
+    "Story" : {
+      "comment" : "Share card (#464)",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story"
           }
         }
       }
@@ -68723,6 +69706,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronizar agora"
+          }
+        }
+      }
+    },
+    "Sync state reset. The next sync starts as usual." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronisierungsstatus zurückgesetzt. Die nächste Synchronisierung startet wie gewohnt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado de sincronización restablecido. La próxima sincronización empieza como siempre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "État de synchronisation réinitialisé. La prochaine synchronisation démarre normalement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stato di sincronizzazione reimpostato. La prossima sincronizzazione parte come sempre."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado da sincronização redefinido. A próxima sincronização começa normalmente."
           }
         }
       }
@@ -74778,6 +75795,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isso remove o treino do OpenCircuit e do app Saúde, junto com a estimativa de calorias, a distância e o trajeto salvos com ele. As leituras de frequência cardíaca e os passos são mantidos. Não é possível desfazer."
+          }
+        }
+      }
+    },
+    "This reset is mainly for the strap. The ring has nothing here for it to clear, so the ring's syncing carries on as before. Your data, your settings and what's already in Apple Health stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Zurücksetzen ist vor allem für das Armband gedacht. Beim Ring gibt es hier nichts zu löschen, daher synchronisiert der Ring weiter wie bisher. Deine Daten, deine Einstellungen und was schon in Health ist, bleiben unverändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este restablecimiento es sobre todo para la banda. En el anillo no hay nada que borrar aquí, así que el anillo sigue sincronizando como antes. Tus datos, tus ajustes y lo que ya está en Salud se quedan como están."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réinitialisation concerne surtout le bracelet. Pour la bague, il n’y a rien à effacer ici, donc la bague continue de se synchroniser comme avant. Vos données, vos réglages et ce qui est déjà dans l’app Santé restent inchangés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa reimpostazione serve soprattutto per la fascia. Per l’anello qui non c’è niente da cancellare, quindi l’anello continua a sincronizzarsi come prima. I tuoi dati, le tue impostazioni e ciò che è già nell’app Salute restano come sono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta redefinição é principalmente para a pulseira. No anel não há nada para limpar aqui, então o anel continua sincronizando como antes. Seus dados, seus ajustes e o que já está no app Saúde ficam como estão."
           }
         }
       }
