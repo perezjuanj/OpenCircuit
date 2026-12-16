@@ -667,11 +667,20 @@ readings with no key.)
   key is kept and none is added.
 - `StrapWorkoutMetadata.extras(from:)` reads its own keys from the workout's metadata. Workouts carry
   no version, and the extras read the same with one present (`HealthAlgorithmVersionTests`).
+- `estimatePredicate` itself is pinned without HealthKit: exactly its three subpredicates (source,
+  span, the estimate flag) and none on `HKMetadataKeyAlgorithmVersion`
+  (`HealthAlgorithmVersionProductionPathTests`, runs in every signed or unsigned run).
 - Every other delete, own-record and dedupe path matches by UUID, by source, by time or by value,
   never by metadata. That covers the menstrual, headache, sleep night, nap and pruned-nap deletes,
   `deleteRestingHR` (signed test: an old and a keyed sample are both deleted), the step-sentinel
   repair, and the workout history, weekly read and training-load queries. The sleep mirror's
   signature hashes the segments, not Health's metadata.
+
+**The Health-store tests skip without a share grant.** `HealthAlgorithmVersionHealthStoreTests` saves to
+the simulator's real Health store, so it needs a SIGNED host and a granted share for each type. It never
+asks (a permission sheet would hang an unattended run): without the grant each test is SKIPPED, and a
+skipped run is NOT a pass. Quote its executed and skipped counts; only an executed, green run proves
+118d. The pure tests and the source scans run everywhere.
 
 ### Headache log → `HKCategoryType(.headache)`
 

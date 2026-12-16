@@ -35,9 +35,10 @@ enum WorkoutRouteDetail {
         return WorkoutTrack(fixes: fixes, pauses: pauses)
     }
 
-    /// The fitted track as distance samples about 15 s each, none across a pause. Each carries the GPS
-    /// distance's algorithm version (decision 118b): OpenCircuit filters the phone's fixes and fits them. nil when there are
+    /// The fitted track as distance samples about 15 s each, none across a pause. nil when there are
     /// fewer than two (nothing finer than the whole workout) or they don't add up to the fitted total.
+    /// Each carries the GPS distance's algorithm version (decision 118b): OpenCircuit filters the
+    /// phone's fixes and fits them.
     static func distanceSamples(type: HKQuantityType, fitted: WorkoutTrack,
                                 metadata: [String: Any]) -> [HKQuantitySample]? {
         let intervals = WorkoutSplits.distanceIntervals(fitted)

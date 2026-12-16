@@ -1555,6 +1555,20 @@ final class HealthKitWriter {
                                 metadata: HealthAlgorithmVersion.tagging(nil, with: reported ? nil : .restingHeartRate))
     }
 
+    /// The flush's save: each day's sample as `writeRestingHR` builds it, untagged for a day the device
+    /// reported (decision 92) and tagged for a derived one (decision 118b). The per-day decision lives
+    /// here so a test can drive `runRestingHRFlush` through it.
+    static func restingHRSave(reported: [HRSample], calendar: Calendar,
+                              device: @escaping (Date) -> HKDevice?,
+                              store: @escaping (HKQuantitySample) async throws -> Void) -> (Double, Date) async throws -> UUID {
+        let reportedDays = restingHRReportedDays(reported, calendar: calendar)
+        return { bpm, day in
+            let sample = restingHRSample(bpm: bpm, day: day, device: device(day), reported: reportedDays.contains(day))
+            try await store(sample)
+            return sample.uuid
+        }
+    }
+
     /// The days whose resting HR the device reported (decision 92): `RestingHR.dailyValues` prefers the
     /// reported value for exactly these, so a write for one of them is the device's number.
     static func restingHRReportedDays(_ reported: [HRSample], calendar: Calendar) -> Set<Date> {
@@ -1882,11 +1896,11 @@ final class HealthKitWriter {
         let today = cal.startOfDay(for: now)
         // The stored night whose key is today (night keys are the wake day, `SleepNightKey`).
         let mirrored: Set<Date> = MirroredNightOverlay.hasRecord(storedNight: today) ? [today] : []
-        let reportedDays = Self.restingHRReportedDays(reported, calendar: cal)
         let outcome = await Self.runRestingHRFlush(
             hr: prefetchedHR, reported: reported, sleepSegments: sleepSegments,
             state: Self.loadRestingHRState(defaults), now: now, calendar: cal, mirroredNights: mirrored,
-            save: { try await self.writeRestingHR(bpm: $0, day: $1, reported: reportedDays.contains($1)) },
+            save: Self.restingHRSave(reported: reported, calendar: cal, device: { self.wearableDevice(ownerAt: $0) },
+                                     store: { try await self.store.save($0) }),
             delete: { try await self.deleteRestingHR(uuid: $0) },
             persist: { Self.saveRestingHRState($0, defaults) })
         if outcome.failed { pendingFlushFailures.insert(.restingHeartRate) }  // surface
