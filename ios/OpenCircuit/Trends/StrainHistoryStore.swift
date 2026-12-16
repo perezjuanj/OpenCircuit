@@ -13,7 +13,8 @@
 //
 // Today's typical day (decision 115h) is worked out once yesterday's final value is in the history and
 // saved next to it (`StrainTypicalToday.json`), then reused for the rest of the day, so a sync later in
-// the day can't move today's range.
+// the day can't move today's range. The Recovery tier is added to it the first time Recovery exists that
+// day (decision 115i, `saveTier`), so a later re-score of last night can't move it either.
 // A small Codable file, not a `@Model`: no SwiftData schema change, no Apple Health write, not in the
 // export. Atomic write, capped. A corrupt or missing file reads as empty: the history starts again.
 
@@ -129,7 +130,7 @@ struct StrainHistoryStore: Sendable {
     /// one, else worked out from `entries` once yesterday has an entry and saved for the rest of the day.
     func todayBasis(entries: [StrainHistoryEntry], now: Date = Date(),
                     calendar: Calendar = .current) -> TargetStrain.Basis {
-        let saved = (try? Data(contentsOf: typicalURL)).flatMap { try? JSONDecoder().decode(TargetStrain.Typical.self, from: $0) }
+        let saved = savedTypical()
         let basis = TargetStrain.basis(scored: StrainHistory.scored(entries), storedKeys: Set(entries.map(\.day)),
                                        todayKey: TargetStrain.dayKey(now, calendar: calendar), saved: saved)
         if case let .settled(typical) = basis, typical != saved, let data = try? JSONEncoder().encode(typical) {
@@ -137,6 +138,23 @@ struct StrainHistoryStore: Sendable {
             try? data.write(to: typicalURL, options: .atomic)
         }
         return basis
+    }
+
+    /// Today's saved typical day, or nil when there is none or it can't be read.
+    func savedTypical() -> TargetStrain.Typical? {
+        (try? Data(contentsOf: typicalURL)).flatMap { try? JSONDecoder().decode(TargetStrain.Typical.self, from: $0) }
+    }
+
+    /// Saves `typical` (today's typical day with the tier Recovery first gave it, `TargetStrain.tierToSave`)
+    /// unless a tier is already saved for that day, and returns what is saved: the first tier of the day wins.
+    @discardableResult
+    func saveTier(_ typical: TargetStrain.Typical) -> TargetStrain.Typical {
+        if let saved = savedTypical(), saved.day == typical.day, saved.tier != nil { return saved }
+        if let data = try? JSONEncoder().encode(typical) {
+            try? FileManager.default.createDirectory(at: typicalURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: typicalURL, options: .atomic)
+        }
+        return typical
     }
 
     /// Loads, back-fills the missing complete days from `container`'s stored heart rate, and writes only

@@ -135,6 +135,9 @@ struct TodayScores: Equatable {
     /// Today's suggested strain range (decision 115), or what it waits for. Nil before the first trends
     /// load, or when the caller has no strain history or basis.
     var target: TargetStrain.State? = nil
+    /// Today's typical day with the tier the range was just placed by, when none is saved yet (decision
+    /// 115i): the caller saves it (`StrainHistoryStore.saveTier`) so the range keeps that tier all day.
+    var tierToSave: TargetStrain.Typical? = nil
 
     /// `vitals` is Today's Vitals Status report (nil: no verdict) and `vitalsNights` the nights its values
     /// come from; it counts only when they are all the night's (decision 98, `RecoveryVitalsAge.match`), so an
@@ -193,21 +196,25 @@ struct TodayScores: Equatable {
 
         // Decision 115h: the app passes `strainBasis` (today's typical day, settled once yesterday is in and
         // kept all day); `strainHistory` alone is the unsettled rule over a history, for callers without one.
+        // Decision 115i: a basis for another day waits, and the first tier of the day is handed back to save.
         let target: TargetStrain.State?
+        var tierToSave: TargetStrain.Typical?
+        let todayKey = TargetStrain.dayKey(now, calendar: calendar)
         if !trendsLoaded {
             target = nil
         } else if let strainBasis {
-            target = TargetStrain.state(basis: strainBasis, recovery: recoveryInput)
+            target = TargetStrain.state(basis: strainBasis, todayKey: todayKey, recovery: recoveryInput)
+            tierToSave = TargetStrain.tierToSave(basis: strainBasis, todayKey: todayKey, recovery: recoveryInput)
         } else {
             target = strainHistory.map {
-                TargetStrain.state(history: $0, todayKey: TargetStrain.dayKey(now, calendar: calendar), recovery: recoveryInput)
+                TargetStrain.state(history: $0, todayKey: todayKey, recovery: recoveryInput)
             }
         }
         return TodayScores(sleep: sleep, recovery: recovery,
                            strain: strainState(reading, trendsLoaded: trendsLoaded), report: report,
                            vitals: recovery.result?.factors[.vitals] == nil ? nil : vitals,
                            vitalsLeftOut: recovery.result == nil ? nil : leftOut,
-                           target: target)
+                           target: target, tierToSave: tierToSave)
     }
 
     /// The same order of reasons as `StrainTileText.status`.
@@ -331,6 +338,13 @@ enum TodayScoresCopy {
     /// "10.5–13.0", one decimal each end.
     static func targetRangeText(_ r: TargetStrain.Range) -> String {
         OnScreenFormat.string(format: "%.1f–%.1f", r.low, r.high)
+    }
+
+    /// `text` with the range's dash joined to the numbers either side (U+2060 WORD JOINER), so a narrow
+    /// column wraps before the range rather than inside it ("Vorschlag: 10,5–" / "13,0"). Display only:
+    /// the copy and VoiceOver keep the plain text.
+    static func keepingRangeTogether(_ text: String) -> String {
+        text.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}")
     }
 
     /// The line under the Strain dial: the range, or what it is still waiting for. Nil: no line.
@@ -481,12 +495,15 @@ struct TodayScoresSource<Content: View>: View {
     var vitals: TodayVitals = .noVerdict
     /// What the suggested range rests on (`TrendsData.strainBasis`, decision 115h); nil: no range line.
     var strainBasis: TargetStrain.Basis? = nil
+    /// Decision 115i: called with today's basis once the first tier of the day is saved
+    /// (`StrainHistoryStore.saveTier`), for the caller to keep. Nil: nothing is saved.
+    var onStrainBasis: ((TargetStrain.Basis) -> Void)? = nil
     @ViewBuilder let content: (TodayScores) -> Content
 
     var body: some View {
         CurrentDayView("todayScores") { _ in
             TodayScoresQuery(strain: strain, trendsLoaded: trendsLoaded, vitals: vitals,
-                             strainBasis: strainBasis, content: content)
+                             strainBasis: strainBasis, onStrainBasis: onStrainBasis, content: content)
         }
     }
 }
@@ -496,17 +513,19 @@ private struct TodayScoresQuery<Content: View>: View {
     let trendsLoaded: Bool
     let vitals: TodayVitals
     let strainBasis: TargetStrain.Basis?
+    let onStrainBasis: ((TargetStrain.Basis) -> Void)?
     let content: (TodayScores) -> Content
 
     @Query private var latestSleep: [StoredSleepSummary]
     @Environment(\.dayClock) private var clock
 
     init(strain: DailyStrain.Reading?, trendsLoaded: Bool, vitals: TodayVitals, strainBasis: TargetStrain.Basis?,
-         content: @escaping (TodayScores) -> Content) {
+         onStrainBasis: ((TargetStrain.Basis) -> Void)?, content: @escaping (TodayScores) -> Content) {
         self.strain = strain
         self.trendsLoaded = trendsLoaded
         self.vitals = vitals
         self.strainBasis = strainBasis
+        self.onStrainBasis = onStrainBasis
         self.content = content
         var d = FetchDescriptor<StoredSleepSummary>(sortBy: [SortDescriptor(\.night, order: .reverse)])
         d.fetchLimit = 1
@@ -514,10 +533,18 @@ private struct TodayScoresQuery<Content: View>: View {
     }
 
     var body: some View {
-        content(TodayScores.build(night: latestSleep.first.map(TodayScores.Night.init), strain: strain,
-                                  trendsLoaded: trendsLoaded, vitals: vitals.report, vitalsNights: vitals.nights,
-                                  vitalsPending: !vitals.settled, strainBasis: strainBasis,
-                                  now: clock.now(), calendar: clock.calendar()))
+        let scores = TodayScores.build(night: latestSleep.first.map(TodayScores.Night.init), strain: strain,
+                                       trendsLoaded: trendsLoaded, vitals: vitals.report, vitalsNights: vitals.nights,
+                                       vitalsPending: !vitals.settled, strainBasis: strainBasis,
+                                       now: clock.now(), calendar: clock.calendar())
+        content(scores)
+            .task(id: scores.tierToSave) {
+                // Decision 115i: the first tier of the day is saved with the typical day; a tier already saved
+                // for today wins, and the caller keeps whichever it is.
+                guard let typical = scores.tierToSave, let onStrainBasis else { return }
+                let saved = await Task.detached { StrainHistoryStore.standard.saveTier(typical) }.value
+                onStrainBasis(.settled(saved))
+            }
     }
 }
 
@@ -560,7 +587,7 @@ struct TodayScoresCard: View {
                 column(stacked: stacked, label: TodayScoresCopy.strainLabel,
                        value: TodayScoresCopy.strainValue(scores.strain),
                        status: TodayScoresCopy.strainStatus(scores.strain),
-                       note: TodayScoresCopy.strainTarget(scores.target),
+                       note: TodayScoresCopy.strainTarget(scores.target).map(TodayScoresCopy.keepingRangeTogether),
                        progress: strainProgress, tint: Theme.energy, lowConfidence: false,
                        accessibility: [TodayScoresCopy.strainAccessibility(scores.strain),
                                        TodayScoresCopy.strainTargetAccessibility(scores.target)]
@@ -649,18 +676,23 @@ private struct ScoreDial: View {
 
     var body: some View {
         if stacked {
-            HStack(spacing: 14) {
-                dial(size: 64)
-                VStack(alignment: .leading, spacing: 4) {
-                    labelText
-                    Text(status).font(.callout).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let note {
-                        Text(note).font(.callout.weight(.medium)).foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 14) {
+                    dial(size: 64)
+                    VStack(alignment: .leading, spacing: 4) {
+                        labelText
+                        Text(status).font(.callout).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                // The card's full width, not the column beside the dial: a long word ("yesterday's",
+                // "endgültige") would break mid-word there.
+                if let note {
+                    Text(note).font(.callout.weight(.medium)).foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         } else {
             VStack(spacing: 0) {

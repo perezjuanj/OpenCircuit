@@ -810,7 +810,7 @@ struct ContentView: View {
     /// sentence is built from that same model's Recovery, and the model is kept for the Recovery detail.
     private var todayScoresCard: some View {
         TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
-                          strainBasis: trends.strainBasis) { scores in
+                          strainBasis: trends.strainBasis, onStrainBasis: { trends.strainBasis = $0 }) { scores in
             TodayScoresCard(scores: scores, sentence: synthesisSentence(scores.report),
                             briefFacts: synthesisInput(scores.report).flatMap(TodaySynthesis.briefFacts),
                             onSleep: { selectedTab = .sleep },
@@ -1370,7 +1370,7 @@ struct ContentView: View {
                                    onMetric: { path.append(.metric($0)) })
             } else {
                 TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
-                                  strainBasis: trends.strainBasis) {
+                                  strainBasis: trends.strainBasis, onStrainBasis: { trends.strainBasis = $0 }) {
                     RecoveryDetailView(scores: $0, tiles: todayTiles, onMetric: { path.append(.metric($0)) })
                 }
             }

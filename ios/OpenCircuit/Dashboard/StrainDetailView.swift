@@ -30,7 +30,7 @@ struct StrainDetailView: View {
 
     static let bullets = [
         String(localized: "Strain is how hard your heart has worked today, on a 0 to 21 scale. It adds up the time your heart rate spends in the upper zones of your heart-rate reserve, and harder zones count more."),
-        String(localized: "It starts again at midnight and only goes up through the day. There's no usual range here: a running total would always look low next to whole past days."),
+        String(localized: "It starts again at midnight and only goes up through the day. The suggested range is for the whole day, so early on today's total usually sits below it."),
         String(localized: "Light is under 10, moderate 10 to 14, high 14 to 18, and all out 18 or more."),
         String(localized: "Your zones come from your resting heart rate (the same one the Resting HR tile shows) and an estimated maximum of 220 minus the age in your profile, or the maximum you set in Heart Rate Zones."),
         String(localized: "It's an estimate from your wearable's heart-rate readings, which come every minute or few minutes, not every beat. It needs at least 10 minutes of them to score."),
@@ -110,7 +110,7 @@ struct StrainDetailView: View {
                     let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                          : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
                     layout {
-                        Text(StrainTargetCopy.rangeLine(range)).font(.headline)
+                        Text(TodayScoresCopy.keepingRangeTogether(StrainTargetCopy.rangeLine(range))).font(.headline)
                             .fixedSize(horizontal: false, vertical: true)
                         if !stacked { Spacer(minLength: 8) }
                         if let position = StrainTargetCopy.positionLine(range, reading: reading) {

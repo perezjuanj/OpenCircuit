@@ -35914,36 +35914,36 @@
         }
       }
     },
-    "It starts again at midnight and only goes up through the day. There's no usual range here: a running total would always look low next to whole past days." : {
+    "It starts again at midnight and only goes up through the day. The suggested range is for the whole day, so early on today's total usually sits below it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er beginnt um Mitternacht neu und steigt im Tagesverlauf nur an. Hier gibt es keinen üblichen Bereich: Eine laufende Summe sähe neben ganzen vergangenen Tagen immer niedrig aus."
+            "value" : "Er beginnt um Mitternacht neu und steigt im Tagesverlauf nur an. Der vorgeschlagene Bereich gilt für den ganzen Tag, daher liegt die heutige Summe am Anfang meist darunter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se reinicia a medianoche y solo sube a lo largo del día. Aquí no hay rango habitual: un total acumulado siempre se vería bajo junto a días pasados completos."
+            "value" : "Se reinicia a medianoche y solo sube a lo largo del día. El rango sugerido es para el día completo, así que al principio el total de hoy suele quedar por debajo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il repart de zéro à minuit et ne fait qu’augmenter au fil de la journée. Il n’y a pas de plage habituelle ici : un total en cours paraîtrait toujours bas à côté de journées passées complètes."
+            "value" : "Il repart de zéro à minuit et ne fait qu’augmenter au fil de la journée. La plage suggérée vaut pour la journée entière, donc tôt dans la journée le total du jour reste en général en dessous."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riparte da zero a mezzanotte e durante il giorno può solo salire. Qui non c’è un intervallo abituale: un totale parziale sembrerebbe sempre basso accanto a giornate passate complete."
+            "value" : "Riparte da zero a mezzanotte e durante il giorno può solo salire. L’intervallo suggerito vale per l’intera giornata, quindi all’inizio il totale di oggi di solito resta sotto."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ele recomeça à meia-noite e só sobe ao longo do dia. Aqui não há faixa habitual: um total parcial sempre pareceria baixo ao lado de dias passados completos."
+            "value" : "Ele recomeça à meia-noite e só sobe ao longo do dia. A faixa sugerida vale para o dia inteiro, então no começo o total de hoje costuma ficar abaixo dela."
           }
         }
       }

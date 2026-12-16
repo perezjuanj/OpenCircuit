@@ -10,10 +10,12 @@
 //   range     = excellent [T, T + 2], good [T − 1, T + 1], needs improvement [T − 3, T − 1], both ends
 //               clamped to 0…21. The offsets are OpenCircuit assumptions, not published figures.
 //
-// The range is settled for the day (decisions 115d, 115h): the tier comes from Recovery's inputs with the
-// day's Activity factor dropped, and the typical day is worked out only once yesterday's final value is in
-// the history (scored, or stored as having none), then kept for the rest of the day (`basis`). Before that
-// the state waits for yesterday, so nothing that syncs during the day can move the range.
+// The range is settled for the day (decisions 115d, 115h, 115i): the typical day is worked out only once
+// yesterday's final value is in the history (scored, or stored as having none), then kept for the rest of
+// the day (`basis`). Before that the state waits for yesterday. The tier comes from Recovery's inputs with
+// the day's Activity factor dropped, and is saved with the typical day the first time Recovery exists
+// (`tierToSave`), so a later re-score of last night can't move the range either. A basis saved for
+// another day is never drawn as today's: today waits until its own exists.
 //
 // History days are `yyyy-MM-dd` Gregorian dates in the time zone the day was recorded in (decisions 114,
 // 115h), whatever calendar the phone is set to: a time-zone change never splits, merges or shifts a
@@ -93,11 +95,14 @@ public enum TargetStrain {
         public let value: Double?
         /// Days counted.
         public let days: Int
+        /// The tier the range was first placed by today (decision 115i), kept all day; nil until Recovery exists.
+        public let tier: WellnessBalance.Tier?
 
-        public init(day: String, value: Double?, days: Int) {
+        public init(day: String, value: Double?, days: Int, tier: WellnessBalance.Tier? = nil) {
             self.day = day
             self.value = value
             self.days = days
+            self.tier = tier
         }
     }
 
@@ -124,15 +129,33 @@ public enum TargetStrain {
 
     /// Today's state from its basis and Recovery's inputs (nil: no Recovery yet). While yesterday is still
     /// missing, a window that can't reach `minDays` even with it says how many days it has; any other waits.
+    /// A saved tier places the range; without one, Recovery's tier does.
     public static func state(basis: Basis, recovery: WellnessBalance.Input?) -> State {
         switch basis {
         case let .waitingForYesterday(have):
             return have + 1 < minDays ? .needsDays(have: have, need: minDays) : .waitingForYesterday
         case let .settled(t):
             guard let value = t.value, t.days >= minDays else { return .needsDays(have: t.days, need: minDays) }
-            guard let tier = settledTier(recovery) else { return .waitingForRecovery }
+            guard let tier = t.tier ?? settledTier(recovery) else { return .waitingForRecovery }
             return .range(range(typical: value, tier: tier, days: t.days))
         }
+    }
+
+    /// Today's state, as above, for the day `todayKey` names (decision 115i): a basis settled for another
+    /// day (the last load before midnight, still on screen) is never drawn as today's range; today waits
+    /// for yesterday's final value until its own basis exists.
+    public static func state(basis: Basis, todayKey: String, recovery: WellnessBalance.Input?) -> State {
+        if case let .settled(t) = basis, t.day != todayKey { return .waitingForYesterday }
+        return state(basis: basis, recovery: recovery)
+    }
+
+    /// The typical day to save once Recovery first exists today (decision 115i): today's settled typical
+    /// day with no tier yet, carrying the tier the range is placed by now. Nil when there is nothing to
+    /// save: no settled basis for today, a tier already saved, no range to place, or no Recovery yet.
+    public static func tierToSave(basis: Basis, todayKey: String, recovery: WellnessBalance.Input?) -> Typical? {
+        guard case let .settled(t) = basis, t.day == todayKey, t.tier == nil,
+              t.value != nil, t.days >= minDays, let tier = settledTier(recovery) else { return nil }
+        return Typical(day: t.day, value: t.value, days: t.days, tier: tier)
     }
 
     // MARK: - Rule
