@@ -33,6 +33,9 @@ struct BatteryWidgetRow: Equatable, Identifiable {
     let asOf: String?
     /// The reading time alone ("9:41"), for the rows with no room for "As of"; nil while unread.
     let readTime: String?
+    /// The lock-screen circle's mark under a stale entry: the time when read today, else the date ("Mar 7"),
+    /// so a reading days old never reads as this morning's. Nil while unread.
+    let staleMark: String?
     let spoken: String
 
     var isDimmed: Bool { reading == .stale }
@@ -60,7 +63,8 @@ struct BatteryWidgetDisplay: Equatable {
         (Double(percent) * 0.01).formatted(.percent.precision(.fractionLength(0)))
     }
 
-    /// The row to show where only one fits (the lock-screen circle): the first device with a level, else the first.
+    /// The first device with a level, else the first. No view draws from it since decision 117f (the circle
+    /// uses `shownRows(.circular)`); kept for the round-a test that pins it.
     var primary: BatteryWidgetRow? { rows.first { $0.percent != nil } ?? rows.first }
 
     enum Layout { case small, rectangular, circular }
@@ -86,6 +90,10 @@ struct BatteryWidgetDisplay: Equatable {
             return rows.enumerated().filter { newest.contains($0.offset) }.map(\.element)
         }
     }
+
+    /// The level the battery glyph is filled to: nil for a device never read, so no view can draw an empty
+    /// (0 %) battery for an unknown level.
+    static func glyphPercent(_ row: BatteryWidgetRow) -> Int? { row.percent }
 
     /// The level text every view draws: "76%", or a dash for a device never read. Never "0%" for unknown.
     static func levelText(_ row: BatteryWidgetRow) -> String {
@@ -119,7 +127,7 @@ struct BatteryWidgetDisplay: Equatable {
         let label = device.family.label
         guard let percent = device.percent, let readAt = device.readAt else {
             return BatteryWidgetRow(id: device.id, label: label, percent: nil, readAt: nil, reading: .unread, charging: false,
-                                    isLow: false, asOf: nil, readTime: nil, spoken: "\(label), \(notReadText)")
+                                    isLow: false, asOf: nil, readTime: nil, staleMark: nil, spoken: "\(label), \(notReadText)")
         }
         let stale = isStale(readAt: readAt, now: now)
         let charging = !stale && device.charging == true
@@ -133,7 +141,17 @@ struct BatteryWidgetDisplay: Equatable {
         return BatteryWidgetRow(id: device.id, label: label, percent: percent, readAt: readAt,
                                 reading: stale ? .stale : .current, charging: charging, isLow: low,
                                 asOf: asOf, readTime: timeText(readAt, calendar: calendar, locale: locale),
+                                staleMark: staleMarkText(readAt, now: now, calendar: calendar, locale: locale),
                                 spoken: parts.joined(separator: ", "))
+    }
+
+    private static func staleMarkText(_ date: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
+        guard !calendar.isDate(date, inSameDayAs: now) else { return timeText(date, calendar: calendar, locale: locale) }
+        var style = Date.FormatStyle().month(.abbreviated).day()
+        style.calendar = calendar
+        style.timeZone = calendar.timeZone
+        style.locale = locale
+        return date.formatted(style)
     }
 
     private static func timeText(_ date: Date, calendar: Calendar, locale: Locale) -> String {
@@ -219,7 +237,7 @@ private struct BatteryWidgetLevel: View {
 
     var body: some View {
         HStack(spacing: 3) {
-            if let percent = row.percent {
+            if let percent = BatteryWidgetDisplay.glyphPercent(row) {
                 if showsGlyph {
                     BatteryLevelGlyph(percent: percent, fill: BatteryWidgetStyle.fill(row), size: glyphSize)
                 }
@@ -363,7 +381,7 @@ struct BatteryWidgetCircularView: View {
                                 if row.charging { KeylineMark(name: "plug", size: 9) }
                                 if row.isLow { KeylineMark(name: "circle-alert", size: 9) }
                             }
-                            if row.isDimmed, let time = row.readTime {
+                            if row.isDimmed, let time = row.staleMark {
                                 Text(time).font(.system(size: 7))
                                     .lineLimit(1).minimumScaleFactor(0.5)
                             }

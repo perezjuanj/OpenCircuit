@@ -130,6 +130,7 @@ struct BatteryWidgetFeed: ViewModifier {
             .onChange(of: ring?.batteryFetchedAt) { _, _ in publishRing() }
             .onChange(of: ring?.charging) { _, _ in publishRing() }
             .onChange(of: strap?.batteryPercent) { _, _ in publishStrap() }
+            .onChange(of: strap?.batteryReadAt) { _, _ in publishStrap() }
             .onChange(of: strap?.charging) { _, _ in publishStrap() }
             .onChange(of: choice) { _, _ in BatteryWidgetPublisher.shared.reconcile(force: true) }
             .onChange(of: scenePhase) { _, phase in if phase == .active { BatteryWidgetPublisher.shared.reconcile(force: true) } }
