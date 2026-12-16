@@ -161,7 +161,10 @@ uses its own Recovery tier (`WellnessBalance.Tier`) in its place, and the copy s
   that grows and is re-scored in a later sync, or a vitals verdict that lands late, moves Recovery but not
   the range. Today's other Recovery numbers still follow the re-score. A Recovery that exists before
   the range can show (yesterday not yet in) saves nothing: the tier is the one the range first shows. A
-  trends load that read the day before its tier was saved keeps the saved tier (`Basis.keepingTier`).
+  trends load that read the day before its tier was saved keeps the saved tier (`Basis.keepingTier`,
+  applied through `TrendsData.adopting` / `adopt(strainBasis:)`). After such a re-score the Strain detail's
+  why-line says what Recovery WAS when today's range was set ("Recovery was good when today's range was
+  set, so…"), never a tier Today no longer shows (decision 115k, `StrainWhyLineTenseTests`).
 - **Only today's basis** (decision 115i). Today keeps the last load's basis until the next one lands, so
   just after midnight it holds the previous day's. A basis for another day is never drawn as today's
   range: the dial waits for yesterday's final strain until today's own exists (or shows "N of 7 days"
@@ -178,7 +181,9 @@ isn't frozen with half its readings; once stored it is never recomputed, so a tr
 value. Days are keyed `yyyy-MM-dd`, the GREGORIAN date in the time zone they were recorded in
 (decisions 114, 115h), whatever calendar the phone is set to (Hebrew, Islamic, Persian and Buddhist
 phones are tested): a time-zone
-change never splits, merges or shifts a stored day, and key arithmetic is date-only. A day that had no
+change never splits, merges or shifts a stored day, and key arithmetic is date-only. Each day's window is
+the real day (`dateInterval(of: .day)`, decision 115k), so where DST skips midnight (the day starts at
+01:00, as in Santiago or Beirut) it still ends where the next day begins (`TargetStrainDayBoundaryTests`). A day that had no
 strain is stored as such, so it isn't computed again.
 
 **Not in scope.** No Apple Health write, no notification, no widget change, no injury-risk wording and

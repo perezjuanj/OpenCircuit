@@ -45,6 +45,21 @@ struct TrendsData {
     /// history, kept all day, or still waiting for yesterday. Nil before the first load lands.
     var strainBasis: TargetStrain.Basis?
 
+    /// `loaded` taking over from `current` on Today (decision 115j): a load that read today's typical day before
+    /// its tier was saved keeps the tier `current` already has for that day, so the range never shows a
+    /// re-scored Recovery tier, even for one frame. Everything else is `loaded` as it is.
+    static func adopting(_ loaded: TrendsData, over current: TrendsData) -> TrendsData {
+        var adopted = loaded
+        adopted.strainBasis = loaded.strainBasis?.keepingTier(of: current.strainBasis)
+        return adopted
+    }
+
+    /// Today's basis as the scores source hands it back once the tier is saved (decision 115i), keeping a tier
+    /// already held for the same day (115j).
+    mutating func adopt(strainBasis basis: TargetStrain.Basis) {
+        strainBasis = basis.keepingTier(of: strainBasis)
+    }
+
     /// The device a night point (`date` = its start of day) belongs to; the ring with an empty log.
     func nightOwner(_ date: Date) -> DeviceOwnershipLog.Family {
         nightOwners[Calendar.current.startOfDay(for: date)] ?? ownership.owner(at: dayMidpoint(date))
