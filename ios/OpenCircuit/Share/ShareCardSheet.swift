@@ -11,11 +11,23 @@ struct ShareCardSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var image: ShareCardImage?
+    /// Called with every picture the sheet renders for sharing; the tests watch it.
+    private let onRendered: ((ShareCardImage) -> Void)?
 
-    init(scores: TodayScores, date: Date = Date(), layout: ShareCardLayout = .portrait) {
+    init(scores: TodayScores, date: Date = Date(), layout: ShareCardLayout = .portrait,
+         onRendered: ((ShareCardImage) -> Void)? = nil) {
         self.scores = scores
         self.date = date
+        self.onRendered = onRendered
         _layout = State(initialValue: layout)
+    }
+
+    /// What the shared picture depends on. The preview is drawn live from the same three things, so the
+    /// render is redone whenever any of them changes and the shared PNG is always the previewed picture.
+    struct RenderKey: Equatable {
+        let layout: ShareCardLayout
+        let dark: Bool
+        let content: ShareCardContent
     }
 
     var body: some View {
@@ -52,8 +64,11 @@ struct ShareCardSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
-            .task(id: "\(layout.rawValue)-\(colorScheme == .dark)") {
-                image = ShareCardImage.render(content, layout: layout, colorScheme: colorScheme)
+            .task(id: RenderKey(layout: layout, dark: colorScheme == .dark, content: content)) {
+                image = nil   // never leave the previous picture shareable under a new preview
+                guard let rendered = ShareCardImage.render(content, layout: layout, colorScheme: colorScheme) else { return }
+                image = rendered
+                onRendered?(rendered)
             }
         }
     }

@@ -11,7 +11,7 @@ enum ShareCardMetrics {
     static let dateSize: CGFloat = 56
     static let footerSize: CGFloat = 32
     static let labelSize: CGFloat = 30
-    static let statusSize: CGFloat = 34
+    static let statusSize: CGFloat = 30
     /// The stacked (Story) layout's text sits beside a 300 pt dial.
     static let stackedLabelSize: CGFloat = 36
     static let stackedStatusSize: CGFloat = 42
@@ -61,16 +61,16 @@ struct ShareCardBody: View {
             Spacer(minLength: 40)
             if layout.stacksDials {
                 VStack(alignment: .leading, spacing: 72) {
-                    ForEach(Array(content.dials.enumerated()), id: \.offset) { _, dial in
-                        stackedRow(dial)
-                    }
+                    stackedRow(content.sleep)
+                    stackedRow(content.recovery)
+                    stackedRow(content.strain)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 HStack(alignment: .top, spacing: 12) {
-                    ForEach(Array(content.dials.enumerated()), id: \.offset) { _, dial in
-                        column(dial)
-                    }
+                    column(content.sleep)
+                    column(content.recovery)
+                    column(content.strain)
                 }
             }
             Spacer(minLength: 40)
