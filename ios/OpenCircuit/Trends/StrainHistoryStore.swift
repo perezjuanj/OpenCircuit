@@ -23,7 +23,7 @@ import SwiftData
 import OpenCircuitKit
 
 struct StrainHistoryEntry: Codable, Equatable, Sendable {
-    /// `yyyy-MM-dd` in the calendar the day was recorded in.
+    /// `yyyy-MM-dd`, the Gregorian date in the time zone the day was recorded in (decisions 114, 115h).
     let day: String
     /// The day's strain, or nil when it couldn't be scored (no heart rate, too little, no resting HR).
     /// Stored anyway, so the day isn't computed again.
