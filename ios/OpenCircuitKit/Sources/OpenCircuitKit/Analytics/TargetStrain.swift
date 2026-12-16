@@ -13,8 +13,8 @@
 // The range is settled for the day (decisions 115d, 115h, 115i): the typical day is worked out only once
 // yesterday's final value is in the history (scored, or stored as having none), then kept for the rest of
 // the day (`basis`). Before that the state waits for yesterday. The tier comes from Recovery's inputs with
-// the day's Activity factor dropped, and is saved with the typical day the first time Recovery exists
-// (`tierToSave`), so a later re-score of last night can't move the range either. A basis saved for
+// the day's Activity factor dropped, and is saved with the typical day the first time the range is shown
+// that day (`tierToSave`, decision 115j), so a later re-score of last night can't move the range either. A basis saved for
 // another day is never drawn as today's: today waits until its own exists.
 //
 // History days are `yyyy-MM-dd` Gregorian dates in the time zone the day was recorded in (decisions 114,
@@ -112,6 +112,14 @@ public enum TargetStrain {
         case settled(Typical)
         /// Yesterday's final value isn't stored yet; `have` counts the days already in the window.
         case waitingForYesterday(have: Int)
+
+        /// This basis, keeping the tier `current` already saved for the same day (decision 115j): a load that
+        /// read the saved day before its tier was written must not drop the tier, even for one frame.
+        public func keepingTier(of current: Basis?) -> Basis {
+            guard case let .settled(new) = self, new.tier == nil,
+                  case let .settled(old)? = current, old.day == new.day, old.tier != nil else { return self }
+            return .settled(old)
+        }
     }
 
     /// Today's basis. `saved` (the typical day already worked out today) is reused as it is. Otherwise the
@@ -143,14 +151,17 @@ public enum TargetStrain {
 
     /// Today's state, as above, for the day `todayKey` names (decision 115i): a basis settled for another
     /// day (the last load before midnight, still on screen) is never drawn as today's range; today waits
-    /// for yesterday's final value until its own basis exists.
+    /// for yesterday's final value until its own basis exists, or says how many days it has when even that
+    /// can't reach `minDays` (decision 115j; its count is the window ending the day before, near enough).
     public static func state(basis: Basis, todayKey: String, recovery: WellnessBalance.Input?) -> State {
-        if case let .settled(t) = basis, t.day != todayKey { return .waitingForYesterday }
+        if case let .settled(t) = basis, t.day != todayKey {
+            return state(basis: .waitingForYesterday(have: t.days), recovery: recovery)
+        }
         return state(basis: basis, recovery: recovery)
     }
 
-    /// The typical day to save once Recovery first exists today (decision 115i): today's settled typical
-    /// day with no tier yet, carrying the tier the range is placed by now. Nil when there is nothing to
+    /// The typical day to save the first time the range is shown today (decisions 115i, 115j): today's
+    /// settled typical day with no tier yet, carrying the tier the range is placed by now. Nil when there is nothing to
     /// save: no settled basis for today, a tier already saved, no range to place, or no Recovery yet.
     public static func tierToSave(basis: Basis, todayKey: String, recovery: WellnessBalance.Input?) -> Typical? {
         guard case let .settled(t) = basis, t.day == todayKey, t.tier == nil,

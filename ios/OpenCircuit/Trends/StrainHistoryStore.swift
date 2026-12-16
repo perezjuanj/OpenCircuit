@@ -13,8 +13,8 @@
 //
 // Today's typical day (decision 115h) is worked out once yesterday's final value is in the history and
 // saved next to it (`StrainTypicalToday.json`), then reused for the rest of the day, so a sync later in
-// the day can't move today's range. The Recovery tier is added to it the first time Recovery exists that
-// day (decision 115i, `saveTier`), so a later re-score of last night can't move it either.
+// the day can't move today's range. The Recovery tier is added to it the first time the range is shown
+// that day (decisions 115i, 115j, `saveTier`), so a later re-score of last night can't move it either.
 // A small Codable file, not a `@Model`: no SwiftData schema change, no Apple Health write, not in the
 // export. Atomic write, capped. A corrupt or missing file reads as empty: the history starts again.
 

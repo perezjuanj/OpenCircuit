@@ -810,7 +810,7 @@ struct ContentView: View {
     /// sentence is built from that same model's Recovery, and the model is kept for the Recovery detail.
     private var todayScoresCard: some View {
         TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
-                          strainBasis: trends.strainBasis, onStrainBasis: { trends.strainBasis = $0 }) { scores in
+                          strainBasis: trends.strainBasis, onStrainBasis: { trends.strainBasis = $0.keepingTier(of: trends.strainBasis) }) { scores in
             TodayScoresCard(scores: scores, sentence: synthesisSentence(scores.report),
                             briefFacts: synthesisInput(scores.report).flatMap(TodaySynthesis.briefFacts),
                             onSleep: { selectedTab = .sleep },
@@ -1191,7 +1191,10 @@ struct ContentView: View {
         // Body age (#426, decision 105d): reads the same store off the main actor and back-fills its own
         // history file. Awaited last, so the tiles never wait for it.
         async let loadedBodyAge = BodyAgeLoader.load(container: container)
-        trends = await loadedTrends
+        // Decision 115j: a load that read today's typical day before its tier was saved keeps the saved tier.
+        var loaded = await loadedTrends
+        loaded.strainBasis = loaded.strainBasis?.keepingTier(of: trends.strainBasis)
+        trends = loaded
         strapStress = await loadedStress
         strapPAI = await loadedPAI
         trendsHaveLoaded = true
@@ -1370,7 +1373,7 @@ struct ContentView: View {
                                    onMetric: { path.append(.metric($0)) })
             } else {
                 TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
-                                  strainBasis: trends.strainBasis, onStrainBasis: { trends.strainBasis = $0 }) {
+                                  strainBasis: trends.strainBasis, onStrainBasis: { trends.strainBasis = $0.keepingTier(of: trends.strainBasis) }) {
                     RecoveryDetailView(scores: $0, tiles: todayTiles, onMetric: { path.append(.metric($0)) })
                 }
             }
