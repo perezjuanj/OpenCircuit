@@ -29,7 +29,7 @@ struct HealthCitation: Hashable {
 }
 
 enum HealthSourceTopic: String, CaseIterable, Identifiable, Hashable {
-    case heartRate, restingHR, hrv, sleep, sleepScore, sleepNeed, readiness, strain, calories, activity, vo2Max,
+    case heartRate, restingHR, hrv, sleep, sleepScore, sleepNeed, readiness, strain, targetStrain, calories, activity, vo2Max,
          heartRateRecovery, skinTemperature, illness, cycle, headache, pai, bodyAge
 
     var id: String { rawValue }
@@ -146,6 +146,18 @@ enum HealthSources {
             topic: .strain, title: String(localized: "Strain and training load"),
             method: String(localized: "Both use Edwards' training impulse (TRIMP): minutes in each heart-rate zone times the zone number (1 to 5). Training load is that sum for one workout. Strain sums it over the day using heart-rate-reserve zones and puts it on a 0–21 scale (OpenCircuit's own scaling)."),
             citations: [borresen, karvonen, fox]),
+        // TargetStrain.swift (decision 115)
+        HealthSource(
+            topic: .targetStrain, title: String(localized: "Suggested strain range"),
+            method: String(localized: "Studies of training guided by heart rate variability had people train harder on well-recovered days and easier when recovery was low. OpenCircuit applies that idea with its own Recovery tier in place of a raw HRV reading. Your typical day is the median strain of your last 14 complete days (today left out), and it needs 7 days with a strain score. With excellent recovery the range runs from your typical day to 2 above it, with good recovery from 1 below to 1 above, and when recovery needs improvement from 3 below to 1 below, kept within 0 to 21. These offsets are OpenCircuit assumptions, not published figures. The range is set for the day: today's own activity doesn't move it."),
+            citations: [
+                HealthCitation(
+                    "Kiviniemi AM, Hautala AJ, Kinnunen H, Tulppo MP (2007). Endurance training guided individually by daily heart rate variability measurements. European Journal of Applied Physiology 101(6):743–751.",
+                    doi: "10.1007/s00421-007-0552-2"),
+                HealthCitation(
+                    "Vesterinen V, Nummela A, Heikura I, et al. (2016). Individual endurance training prescription with heart rate variability. Medicine & Science in Sports & Exercise 48(7):1347–1354.",
+                    doi: "10.1249/MSS.0000000000000910"),
+            ]),
         // Calories.swift, WorkoutSession.swift
         HealthSource(
             topic: .calories, title: String(localized: "Calories (resting and active energy)"),

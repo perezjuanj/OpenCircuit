@@ -211,6 +211,18 @@ enum DemoData {
                     context.insert(StoredSample(kindRaw: MetricKind.heartRate.rawValue, start: t,
                                                 end: t.addingTimeInterval(300), value: bpm))
                 }
+            } else {
+                // Decision 115g: an evening session on every past day, harder on some days than others, so
+                // the strain history has a typical day and the suggested range shows. The same spacing rule
+                // as the walk above: 5-minute readings on the marks between the quarter-hour readings.
+                let marks: [Double] = [5, 10, 20, 25, 35, 40, 50, 55]
+                let count = 5 + Int((2.5 + 2.5 * wiggle(i * 7, 0.9)).rounded())
+                for (k, minute) in marks.prefix(count).enumerated() {
+                    let t = wakeDay.addingTimeInterval(17 * 3600 + minute * 60)
+                    let bpm = (138 + 8 * wiggle(i * 11 + k, 1.3)).rounded()
+                    context.insert(StoredSample(kindRaw: MetricKind.heartRate.rawValue, start: t,
+                                                end: t.addingTimeInterval(300), value: bpm))
+                }
             }
         }
         try? context.save()
@@ -588,7 +600,15 @@ private struct DemoTodayScoresDetail: View {
     var body: some View {
         Group {
             if showsStrain {
-                StrainDetailView(reading: loaded ? trends.todayStrain : nil, onHeartRate: {})
+                // Decision 115: the suggested range from the same scores model Today builds.
+                // `-OCDemoStrainBasis waiting` (decision 115h): the state before yesterday's final strain is in.
+                TodayScoresSource(strain: trends.todayStrain, trendsLoaded: loaded, vitals: vitals,
+                                  strainBasis: UserDefaults.standard.string(forKey: "OCDemoStrainBasis") == "waiting"
+                                      ? .waitingForYesterday(have: 13) : trends.strainBasis) { scores in
+                    StrainDetailView(reading: loaded ? trends.todayStrain : nil, onHeartRate: {},
+                                     target: scores.target, recoveryTier: scores.recovery.result?.tier)
+                }
+                .background { TodayVitalsRunner(onChange: { vitals = $0 }) }
             } else {
                 // Today's one Vitals Status computation, as on Today, for Recovery's verdict.
                 TodayScoresSource(strain: trends.todayStrain, trendsLoaded: loaded, vitals: vitals) { scores in

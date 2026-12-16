@@ -13,7 +13,9 @@
 //     then it settles, on the two-factor score if no verdict has landed (a later verdict replaces it).
 //     Leaving Today before then doesn't settle it. Computed here synchronously and handed up (`ReadinessReport`, for the sentence) and down (the
 //     Recovery detail), so the ring, the sentence and the detail can never disagree.
-//   - Strain is `TrendsData.todayStrain`, the reading the Strain detail shows.
+//   - Strain is `TrendsData.todayStrain`, the reading the Strain detail shows. Under it, today's suggested
+//     range (decision 115, `TargetStrain`) from the stored strain history and Recovery's own inputs, or what
+//     the range is still waiting for.
 //
 // A missing value is an empty ring and a reason, never a 0. Only "No night yet" may lead anywhere near
 // a sync, and the ring captions stay neutral: the sentence carries that advice. Copy names no device.
@@ -130,6 +132,12 @@ struct TodayScores: Equatable {
     /// Why a verdict that exists was left out of a scored Recovery (decision 98); nil when it was counted,
     /// or when there is none.
     var vitalsLeftOut: RecoveryVitalsAge.Match? = nil
+    /// Today's suggested strain range (decision 115), or what it waits for. Nil before the first trends
+    /// load, or when the caller has no strain history or basis.
+    var target: TargetStrain.State? = nil
+    /// Today's typical day with the tier the range was just placed by, when none is saved yet (decision
+    /// 115i): the caller saves it (`StrainHistoryStore.saveTier`) so the range keeps that tier all day.
+    var tierToSave: TargetStrain.Typical? = nil
 
     /// `vitals` is Today's Vitals Status report (nil: no verdict) and `vitalsNights` the nights its values
     /// come from; it counts only when they are all the night's (decision 98, `RecoveryVitalsAge.match`), so an
@@ -137,7 +145,8 @@ struct TodayScores: Equatable {
     /// scored night's Recovery waits rather than show a number that changes.
     static func build(night: Night?, strain reading: DailyStrain.Reading?, trendsLoaded: Bool,
                       vitals: VitalsBaseline.Report? = nil, vitalsNights: VitalsVerdictNights? = nil,
-                      vitalsPending: Bool = false,
+                      vitalsPending: Bool = false, strainHistory: [String: Double]? = nil,
+                      strainBasis: TargetStrain.Basis? = nil,
                       now: Date = Date(), calendar: Calendar = .current) -> TodayScores {
         let credited = night.map {
             LastNight.isCredited(nightKey: $0.nightKey, inBedStart: $0.inBedStart, inBedEnd: $0.inBedEnd,
@@ -149,6 +158,8 @@ struct TodayScores: Equatable {
         let recovery: Recovery
         let report: ReadinessReport
         var leftOut: RecoveryVitalsAge.Match?
+        /// The inputs Recovery was scored from, for the suggested range's tier; nil without a Recovery.
+        var recoveryInput: WellnessBalance.Input?
         if let night, credited {
             if let score = LastNight.score(night.sleepScore), vitalsPending {
                 sleep = .scored(score: score, asleepMin: night.asleepMin)
@@ -162,6 +173,10 @@ struct TodayScores: Equatable {
                 let r = WellnessBalance.recoveryScore(sleepScore: score,
                                                       overnightStress: night.stressScore > 0 ? night.stressScore : nil,
                                                       vitalsStatus: age?.isCounted == true ? vitals?.status : nil)
+                recoveryInput = r == nil ? nil
+                    : WellnessBalance.Input(sleepScore: score,
+                                            overnightStress: night.stressScore > 0 ? night.stressScore : nil,
+                                            vitalsStatus: age?.isCounted == true ? vitals?.status : nil)
                 // Never nil with a sleep score; the fallback only keeps the type honest.
                 recovery = r.map(Recovery.scored) ?? .noScore
                 report = ReadinessReport(readiness: r.map { .scored(score: $0.score, tier: $0.tier,
@@ -179,10 +194,27 @@ struct TodayScores: Equatable {
             report = ReadinessReport(readiness: .noNight, lastNightAsleepMin: nil)
         }
 
+        // Decision 115h: the app passes `strainBasis` (today's typical day, settled once yesterday is in and
+        // kept all day); `strainHistory` alone is the unsettled rule over a history, for callers without one.
+        // Decision 115i: a basis for another day waits, and the first tier of the day is handed back to save.
+        let target: TargetStrain.State?
+        var tierToSave: TargetStrain.Typical?
+        let todayKey = TargetStrain.dayKey(now, calendar: calendar)
+        if !trendsLoaded {
+            target = nil
+        } else if let strainBasis {
+            target = TargetStrain.state(basis: strainBasis, todayKey: todayKey, recovery: recoveryInput)
+            tierToSave = TargetStrain.tierToSave(basis: strainBasis, todayKey: todayKey, recovery: recoveryInput)
+        } else {
+            target = strainHistory.map {
+                TargetStrain.state(history: $0, todayKey: todayKey, recovery: recoveryInput)
+            }
+        }
         return TodayScores(sleep: sleep, recovery: recovery,
                            strain: strainState(reading, trendsLoaded: trendsLoaded), report: report,
                            vitals: recovery.result?.factors[.vitals] == nil ? nil : vitals,
-                           vitalsLeftOut: recovery.result == nil ? nil : leftOut)
+                           vitalsLeftOut: recovery.result == nil ? nil : leftOut,
+                           target: target, tierToSave: tierToSave)
     }
 
     /// The same order of reasons as `StrainTileText.status`.
@@ -298,6 +330,46 @@ enum TodayScoresCopy {
         case let .needsMinutes(soFar):
             return String(localized: "Strain needs \(String(DailyStrain.minCoveredSeconds / 60)) minutes of heart rate, \(String(soFar)) so far.")
         case .needsRestingHR:      return String(localized: "Strain needs a resting heart rate first.")
+        }
+    }
+
+    // Suggested strain range (decision 115): "Suggested", never a target to hit.
+
+    /// "10.5–13.0", one decimal each end.
+    static func targetRangeText(_ r: TargetStrain.Range) -> String {
+        OnScreenFormat.string(format: "%.1f–%.1f", r.low, r.high)
+    }
+
+    /// `text` with the range's dash joined to the numbers either side (U+2060 WORD JOINER), so a narrow
+    /// column wraps before the range rather than inside it ("Vorschlag: 10,5–" / "13,0"). Display only:
+    /// the copy and VoiceOver keep the plain text.
+    static func keepingRangeTogether(_ text: String) -> String {
+        text.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}")
+    }
+
+    /// The line under the Strain dial: the range, or what it is still waiting for. Nil: no line.
+    static func strainTarget(_ t: TargetStrain.State?) -> String? {
+        switch t {
+        case nil:                       return nil
+        case let .range(r)?:            return String(localized: "Suggested \(targetRangeText(r))")
+        case let .needsDays(have, need)?:
+            return String(localized: "Suggested range: \(String(have)) of \(String(need)) days")
+        case .waitingForRecovery?:      return String(localized: "Waiting for last night's recovery")
+        case .waitingForYesterday?:     return String(localized: "Waiting for yesterday's final strain")
+        }
+    }
+
+    static func strainTargetAccessibility(_ t: TargetStrain.State?) -> String? {
+        switch t {
+        case nil: return nil
+        case let .range(r)?:
+            return String(localized: "Suggested range today, \(OnScreenFormat.string(format: "%.1f", r.low)) to \(OnScreenFormat.string(format: "%.1f", r.high))")
+        case let .needsDays(have, need)?:
+            return String(localized: "Suggested range needs \(String(need)) days of strain, \(String(have)) so far")
+        case .waitingForRecovery?:
+            return String(localized: "Suggested range is waiting for last night's recovery")
+        case .waitingForYesterday?:
+            return String(localized: "Suggested range is waiting for yesterday's final strain")
         }
     }
 
@@ -421,11 +493,17 @@ struct TodayScoresSource<Content: View>: View {
     let trendsLoaded: Bool
     /// Today's one Vitals Status check (decision 95a). Callers without a runner pass none: no verdict.
     var vitals: TodayVitals = .noVerdict
+    /// What the suggested range rests on (`TrendsData.strainBasis`, decision 115h); nil: no range line.
+    var strainBasis: TargetStrain.Basis? = nil
+    /// Decision 115i: called with today's basis once the first tier of the day is saved
+    /// (`StrainHistoryStore.saveTier`), for the caller to keep. Nil: nothing is saved.
+    var onStrainBasis: ((TargetStrain.Basis) -> Void)? = nil
     @ViewBuilder let content: (TodayScores) -> Content
 
     var body: some View {
         CurrentDayView("todayScores") { _ in
-            TodayScoresQuery(strain: strain, trendsLoaded: trendsLoaded, vitals: vitals, content: content)
+            TodayScoresQuery(strain: strain, trendsLoaded: trendsLoaded, vitals: vitals,
+                             strainBasis: strainBasis, onStrainBasis: onStrainBasis, content: content)
         }
     }
 }
@@ -434,16 +512,20 @@ private struct TodayScoresQuery<Content: View>: View {
     let strain: DailyStrain.Reading?
     let trendsLoaded: Bool
     let vitals: TodayVitals
+    let strainBasis: TargetStrain.Basis?
+    let onStrainBasis: ((TargetStrain.Basis) -> Void)?
     let content: (TodayScores) -> Content
 
     @Query private var latestSleep: [StoredSleepSummary]
     @Environment(\.dayClock) private var clock
 
-    init(strain: DailyStrain.Reading?, trendsLoaded: Bool, vitals: TodayVitals,
-         content: @escaping (TodayScores) -> Content) {
+    init(strain: DailyStrain.Reading?, trendsLoaded: Bool, vitals: TodayVitals, strainBasis: TargetStrain.Basis?,
+         onStrainBasis: ((TargetStrain.Basis) -> Void)?, content: @escaping (TodayScores) -> Content) {
         self.strain = strain
         self.trendsLoaded = trendsLoaded
         self.vitals = vitals
+        self.strainBasis = strainBasis
+        self.onStrainBasis = onStrainBasis
         self.content = content
         var d = FetchDescriptor<StoredSleepSummary>(sortBy: [SortDescriptor(\.night, order: .reverse)])
         d.fetchLimit = 1
@@ -451,9 +533,18 @@ private struct TodayScoresQuery<Content: View>: View {
     }
 
     var body: some View {
-        content(TodayScores.build(night: latestSleep.first.map(TodayScores.Night.init), strain: strain,
-                                  trendsLoaded: trendsLoaded, vitals: vitals.report, vitalsNights: vitals.nights,
-                                  vitalsPending: !vitals.settled, now: clock.now(), calendar: clock.calendar()))
+        let scores = TodayScores.build(night: latestSleep.first.map(TodayScores.Night.init), strain: strain,
+                                       trendsLoaded: trendsLoaded, vitals: vitals.report, vitalsNights: vitals.nights,
+                                       vitalsPending: !vitals.settled, strainBasis: strainBasis,
+                                       now: clock.now(), calendar: clock.calendar())
+        content(scores)
+            .task(id: scores.tierToSave) {
+                // Decision 115i: the first tier of the day is saved with the typical day; a tier already saved
+                // for today wins, and the caller keeps whichever it is.
+                guard let typical = scores.tierToSave, let onStrainBasis else { return }
+                let saved = await Task.detached { StrainHistoryStore.standard.saveTier(typical) }.value
+                onStrainBasis(.settled(saved))
+            }
     }
 }
 
@@ -496,8 +587,11 @@ struct TodayScoresCard: View {
                 column(stacked: stacked, label: TodayScoresCopy.strainLabel,
                        value: TodayScoresCopy.strainValue(scores.strain),
                        status: TodayScoresCopy.strainStatus(scores.strain),
+                       note: TodayScoresCopy.strainTarget(scores.target).map(TodayScoresCopy.keepingRangeTogether),
                        progress: strainProgress, tint: Theme.energy, lowConfidence: false,
-                       accessibility: TodayScoresCopy.strainAccessibility(scores.strain),
+                       accessibility: [TodayScoresCopy.strainAccessibility(scores.strain),
+                                       TodayScoresCopy.strainTargetAccessibility(scores.target)]
+                                        .compactMap { $0 }.joined(separator: ". "),
                        hint: TodayScoresCopy.strainHint, action: onStrain)
                     .redacted(reason: scores.strain == .loading ? .placeholder : [])
             }
@@ -547,11 +641,11 @@ struct TodayScoresCard: View {
 
     private var strainProgress: Double? { scores.strainFill }
 
-    private func column(stacked: Bool, label: String, value: String, status: String,
+    private func column(stacked: Bool, label: String, value: String, status: String, note: String? = nil,
                         progress: Double?, tint: Color, lowConfidence: Bool,
                         accessibility: String, hint: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            ScoreDial(stacked: stacked, label: label, value: value, status: status,
+            ScoreDial(stacked: stacked, label: label, value: value, status: status, note: note,
                       progress: progress, tint: tint, lowConfidence: lowConfidence)
                 .contentShape(Rectangle())
         }
@@ -570,6 +664,8 @@ private struct ScoreDial: View {
     let label: String
     let value: String
     let status: String
+    /// One more line under the status (the Strain dial's suggested range), or nil.
+    var note: String? = nil
     let progress: Double?
     let tint: Color
     let lowConfidence: Bool
@@ -580,14 +676,23 @@ private struct ScoreDial: View {
 
     var body: some View {
         if stacked {
-            HStack(spacing: 14) {
-                dial(size: 64)
-                VStack(alignment: .leading, spacing: 4) {
-                    labelText
-                    Text(status).font(.callout).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 14) {
+                    dial(size: 64)
+                    VStack(alignment: .leading, spacing: 4) {
+                        labelText
+                        Text(status).font(.callout).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                // The card's full width, not the column beside the dial: a long word ("yesterday's",
+                // "endgültige") would break mid-word there.
+                if let note {
+                    Text(note).font(.callout.weight(.medium)).foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         } else {
             VStack(spacing: 0) {
@@ -599,6 +704,13 @@ private struct ScoreDial: View {
                     .lineLimit(2, reservesSpace: true)
                     .minimumScaleFactor(0.8)
                     .padding(.top, 4)
+                if let note {
+                    Text(note)
+                        .font(.caption.weight(.medium)).foregroundStyle(.primary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                }
             }
             .frame(maxWidth: .infinity)
         }

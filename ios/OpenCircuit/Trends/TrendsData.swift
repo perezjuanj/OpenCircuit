@@ -38,6 +38,27 @@ struct TrendsData {
     /// through `DailyStrain` (→ `Strain.calculate`), against today's resting HR from `restingHR` above,
     /// so it never disagrees with the Resting HR tile. nil only before the first load lands.
     var todayStrain: DailyStrain.Reading?
+    /// Each complete past day's final strain by `yyyy-MM-dd` (decision 115e, `StrainHistoryStore`), scored
+    /// days only: the typical day behind today's suggested range. Empty before the first load lands.
+    var strainHistory: [String: Double] = [:]
+    /// What today's suggested range rests on (decision 115h): today's typical day once yesterday is in the
+    /// history, kept all day, or still waiting for yesterday. Nil before the first load lands.
+    var strainBasis: TargetStrain.Basis?
+
+    /// `loaded` taking over from `current` on Today (decision 115j): a load that read today's typical day before
+    /// its tier was saved keeps the tier `current` already has for that day, so the range never shows a
+    /// re-scored Recovery tier, even for one frame. Everything else is `loaded` as it is.
+    static func adopting(_ loaded: TrendsData, over current: TrendsData) -> TrendsData {
+        var adopted = loaded
+        adopted.strainBasis = loaded.strainBasis?.keepingTier(of: current.strainBasis)
+        return adopted
+    }
+
+    /// Today's basis as the scores source hands it back once the tier is saved (decision 115i), keeping a tier
+    /// already held for the same day (115j).
+    mutating func adopt(strainBasis basis: TargetStrain.Basis) {
+        strainBasis = basis.keepingTier(of: strainBasis)
+    }
 
     /// The device a night point (`date` = its start of day) belongs to; the ring with an empty log.
     func nightOwner(_ date: Date) -> DeviceOwnershipLog.Family {
@@ -150,10 +171,16 @@ struct TrendsData {
             ownership.owner(ofNightFrom: $0.inBedStart, to: $0.inBedEnd)
         }
         let todayStrain = await Task.detached { computeTodayStrain(inputs, restingHR: restingHR) }.value
+        let (strainHistory, strainBasis) = await Task.detached {
+            let store = StrainHistoryStore.standard, now = Date()
+            let entries = store.refresh(container: container, profile: profile, ownership: ownership, now: now)
+            return (StrainHistory.scored(entries), store.todayBasis(entries: entries, now: now))
+        }.value
         return TrendsData(points: points, recentRows: recentRows,
                           goalDays: goalDays, goalSummary: GoalHistory.summarize(goalDays, now: Date()),
                           restingHR: restingHR, newestSampleAt: newestSample(inputs),
-                          ownership: ownership, nightOwners: nightOwners, todayStrain: todayStrain)
+                          ownership: ownership, nightOwners: nightOwners, todayStrain: todayStrain,
+                          strainHistory: strainHistory, strainBasis: strainBasis)
     }
 
     /// The per-day resting-HR series (`restingHR` above) from the window's HR rows. #298: a day below

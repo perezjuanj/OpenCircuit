@@ -827,7 +827,8 @@ struct ContentView: View {
     /// Today's scores card (decision 93): one model from the newest night and today's strain. The
     /// sentence is built from that same model's Recovery, and the model is kept for the Recovery detail.
     private var todayScoresCard: some View {
-        TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals) { scores in
+        TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
+                          strainBasis: trends.strainBasis, onStrainBasis: { trends.adopt(strainBasis: $0) }) { scores in
             TodayScoresCard(scores: scores, sentence: synthesisSentence(scores.report),
                             briefFacts: synthesisInput(scores.report).flatMap(TodaySynthesis.briefFacts),
                             onSleep: { selectedTab = .sleep },
@@ -1208,7 +1209,8 @@ struct ContentView: View {
         // Body age (#426, decision 105d): reads the same store off the main actor and back-fills its own
         // history file. Awaited last, so the tiles never wait for it.
         async let loadedBodyAge = BodyAgeLoader.load(container: container)
-        trends = await loadedTrends
+        // Decision 115j: a load that read today's typical day before its tier was saved keeps the saved tier.
+        trends = TrendsData.adopting(await loadedTrends, over: trends)
         strapStress = await loadedStress
         strapPAI = await loadedPAI
         trendsHaveLoaded = true
@@ -1386,12 +1388,14 @@ struct ContentView: View {
                 RecoveryDetailView(scores: todayScores, tiles: todayTiles,
                                    onMetric: { path.append(.metric($0)) })
             } else {
-                TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals) {
+                TodayScoresSource(strain: trends.todayStrain, trendsLoaded: trendsHaveLoaded, vitals: todayVitals,
+                                  strainBasis: trends.strainBasis, onStrainBasis: { trends.adopt(strainBasis: $0) }) {
                     RecoveryDetailView(scores: $0, tiles: todayTiles, onMetric: { path.append(.metric($0)) })
                 }
             }
         case .strain:
-            StrainDetailView(reading: trends.todayStrain, onHeartRate: { path.append(.metric(.restingHR)) })
+            StrainDetailView(reading: trends.todayStrain, onHeartRate: { path.append(.metric(.restingHR)) },
+                             target: todayScores?.target, recoveryTier: todayScores?.recovery.result?.tier)
         case .sources:
             HealthSourcesView()
         case .bodyAge:

@@ -5332,6 +5332,108 @@
         }
       }
     },
+    "%@ so far, above it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher %@, darüber"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasta ahora, por encima"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pour l’instant, au-dessus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finora, al di sopra"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ até agora, acima"
+          }
+        }
+      }
+    },
+    "%@ so far, below it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher %@, darunter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasta ahora, por debajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pour l’instant, en dessous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finora, al di sotto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ até agora, abaixo"
+          }
+        }
+      }
+    },
+    "%@ so far, within it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher %@, im Bereich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasta ahora, dentro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pour l’instant, dans la plage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finora, nell’intervallo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ até agora, dentro"
+          }
+        }
+      }
+    },
     "%@ spm" : {
       "localizations" : {
         "de" : {
@@ -11586,6 +11688,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uma caminhada curta em mais dias pode levar você à sua meta de passos."
+          }
+        }
+      }
+    },
+    "A suggestion for today, built from your own days. It's an OpenCircuit estimate, not medical advice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Vorschlag für heute, aus deinen eigenen Tagen. Es ist eine Schätzung von OpenCircuit, keine medizinische Beratung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sugerencia para hoy, basada en tus propios días. Es una estimación de OpenCircuit, no un consejo médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une suggestion pour aujourd’hui, établie à partir de vos propres journées. C’est une estimation d’OpenCircuit, pas un avis médical."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un suggerimento per oggi, basato sui tuoi giorni. È una stima di OpenCircuit, non un consiglio medico."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma sugestão para hoje, baseada nos seus próprios dias. É uma estimativa do OpenCircuit, não um conselho médico."
           }
         }
       }
@@ -34230,6 +34366,40 @@
         }
       }
     },
+    "How the range is worked out" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie der Bereich berechnet wird"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calcula el rango"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment la plage est calculée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come viene calcolato l’intervallo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como a faixa é calculada"
+          }
+        }
+      }
+    },
     "How These Are Estimated" : {
       "localizations" : {
         "de" : {
@@ -36310,36 +36480,36 @@
         }
       }
     },
-    "It starts again at midnight and only goes up through the day. There's no usual range here: a running total would always look low next to whole past days." : {
+    "It starts again at midnight and only goes up through the day. The suggested range is for the whole day, so early on today's total usually sits below it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er beginnt um Mitternacht neu und steigt im Tagesverlauf nur an. Hier gibt es keinen üblichen Bereich: Eine laufende Summe sähe neben ganzen vergangenen Tagen immer niedrig aus."
+            "value" : "Er beginnt um Mitternacht neu und steigt im Tagesverlauf nur an. Der vorgeschlagene Bereich gilt für den ganzen Tag, daher liegt die heutige Summe am Anfang meist darunter."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se reinicia a medianoche y solo sube a lo largo del día. Aquí no hay rango habitual: un total acumulado siempre se vería bajo junto a días pasados completos."
+            "value" : "Se reinicia a medianoche y solo sube a lo largo del día. El rango sugerido es para el día completo, así que al principio el total de hoy suele quedar por debajo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il repart de zéro à minuit et ne fait qu’augmenter au fil de la journée. Il n’y a pas de plage habituelle ici : un total en cours paraîtrait toujours bas à côté de journées passées complètes."
+            "value" : "Il repart de zéro à minuit et ne fait qu’augmenter au fil de la journée. La plage suggérée vaut pour la journée entière, donc tôt dans la journée le total du jour reste en général en dessous."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riparte da zero a mezzanotte e durante il giorno può solo salire. Qui non c’è un intervallo abituale: un totale parziale sembrerebbe sempre basso accanto a giornate passate complete."
+            "value" : "Riparte da zero a mezzanotte e durante il giorno può solo salire. L’intervallo suggerito vale per l’intera giornata, quindi all’inizio il totale di oggi di solito resta sotto."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ele recomeça à meia-noite e só sobe ao longo do dia. Aqui não há faixa habitual: um total parcial sempre pareceria baixo ao lado de dias passados completos."
+            "value" : "Ele recomeça à meia-noite e só sobe ao longo do dia. A faixa sugerida vale para o dia inteiro, então no começo o total de hoje costuma ficar abaixo dela."
           }
         }
       }
@@ -56524,6 +56694,142 @@
         }
       }
     },
+    "Recovery is excellent, so the range runs from your typical day (%@, the median of %@ recent days) to 2 above it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist ausgezeichnet, daher reicht der Bereich von deinem typischen Tag (%@, der Median von %@ letzten Tagen) bis 2 darüber."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es excelente, así que el rango va de tu día típico (%@, la mediana de %@ días recientes) a 2 por encima."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est excellente : la plage va de votre journée type (%@, la médiane de %@ journées récentes) à 2 au-dessus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è eccellente, quindi l’intervallo va dal tuo giorno tipico (%@, la mediana di %@ giorni recenti) a 2 sopra."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está excelente, então a faixa vai do seu dia típico (%@, a mediana de %@ dias recentes) até 2 acima."
+          }
+        }
+      }
+    },
+    "Recovery is good, so the range sits around your typical day (%@, the median of %@ recent days)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist gut, daher liegt der Bereich um deinen typischen Tag (%@, der Median von %@ letzten Tagen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación es buena, así que el rango está alrededor de tu día típico (%@, la mediana de %@ días recientes)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est bonne : la plage se situe autour de votre journée type (%@, la médiane de %@ journées récentes)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è buono, quindi l’intervallo è intorno al tuo giorno tipico (%@, la mediana di %@ giorni recenti)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação está boa, então a faixa fica em torno do seu dia típico (%@, a mediana de %@ dias recentes)."
+          }
+        }
+      }
+    },
+    "Recovery needed improvement when today's range was set, so it sits below your typical day (%@, the median of %@ recent days)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung war verbesserungswürdig, als der heutige Bereich festgelegt wurde, daher liegt er unter deinem typischen Tag (%@, der Median von %@ letzten Tagen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación necesitaba mejorar cuando se fijó el rango de hoy, así que está por debajo de tu día típico (%@, la mediana de %@ días recientes)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération était à améliorer quand la plage du jour a été fixée : elle se situe sous votre journée type (%@, la médiane de %@ journées récentes)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero era da migliorare quando è stato fissato l’intervallo di oggi, quindi è sotto il tuo giorno tipico (%@, la mediana di %@ giorni recenti)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação precisava melhorar quando a faixa de hoje foi definida, então ela fica abaixo do seu dia típico (%@, a mediana de %@ dias recentes)."
+          }
+        }
+      }
+    },
+    "Recovery needs improvement, so the range sits below your typical day (%@, the median of %@ recent days)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung ist verbesserungswürdig, daher liegt der Bereich unter deinem typischen Tag (%@, der Median von %@ letzten Tagen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación necesita mejorar, así que el rango está por debajo de tu día típico (%@, la mediana de %@ días recientes)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération est à améliorer : la plage se situe sous votre journée type (%@, la médiane de %@ journées récentes)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero è da migliorare, quindi l’intervallo è sotto il tuo giorno tipico (%@, la mediana di %@ giorni recenti)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação precisa melhorar, então a faixa fica abaixo do seu dia típico (%@, a mediana de %@ dias recentes)."
+          }
+        }
+      }
+    },
     "Recovery unavailable. Last night has no score." : {
       "localizations" : {
         "de" : {
@@ -56588,6 +56894,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperação indisponível. A última noite ainda não foi sincronizada."
+          }
+        }
+      }
+    },
+    "Recovery was excellent when today's range was set, so it runs from your typical day (%@, the median of %@ recent days) to 2 above it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung war ausgezeichnet, als der heutige Bereich festgelegt wurde, daher reicht er von deinem typischen Tag (%@, der Median von %@ letzten Tagen) bis 2 darüber."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación era excelente cuando se fijó el rango de hoy, así que va de tu día típico (%@, la mediana de %@ días recientes) a 2 por encima."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération était excellente quand la plage du jour a été fixée : elle va de votre journée type (%@, la médiane de %@ journées récentes) à 2 au-dessus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero era eccellente quando è stato fissato l’intervallo di oggi, quindi va dal tuo giorno tipico (%@, la mediana di %@ giorni recenti) a 2 sopra."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação estava excelente quando a faixa de hoje foi definida, então ela vai do seu dia típico (%@, a mediana de %@ dias recentes) até 2 acima."
+          }
+        }
+      }
+    },
+    "Recovery was good when today's range was set, so it sits around your typical day (%@, the median of %@ recent days)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung war gut, als der heutige Bereich festgelegt wurde, daher liegt er um deinen typischen Tag (%@, der Median von %@ letzten Tagen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación era buena cuando se fijó el rango de hoy, así que está alrededor de tu día típico (%@, la mediana de %@ días recientes)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération était bonne quand la plage du jour a été fixée : elle se situe autour de votre journée type (%@, la médiane de %@ journées récentes)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero era buono quando è stato fissato l’intervallo di oggi, quindi è intorno al tuo giorno tipico (%@, la mediana di %@ giorni recenti)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação estava boa quando a faixa de hoje foi definida, então ela fica em torno do seu dia típico (%@, a mediana de %@ dias recentes)."
           }
         }
       }
@@ -68418,6 +68792,312 @@
         }
       }
     },
+    "Studies of training guided by heart rate variability had people train harder on well-recovered days and easier when recovery was low. OpenCircuit applies that idea with its own Recovery tier in place of a raw HRV reading. Your typical day is the median strain of your last 14 complete days (today left out), and it needs 7 days with a strain score. With excellent recovery the range runs from your typical day to 2 above it, with good recovery from 1 below to 1 above, and when recovery needs improvement from 3 below to 1 below, kept within 0 to 21. These offsets are OpenCircuit assumptions, not published figures. The range is set for the day: today's own activity doesn't move it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Studien zu Training, das von der Herzfrequenzvariabilität (HRV) gesteuert wird, ließen Menschen an gut erholten Tagen härter und bei geringer Erholung leichter trainieren. OpenCircuit wendet diese Idee mit seiner eigenen Erholungsstufe statt eines rohen HRV-Werts an. Dein typischer Tag ist der Median der Belastung deiner letzten 14 vollständigen Tage (heute nicht mitgezählt), und dafür braucht es 7 Tage mit einem Belastungswert. Bei ausgezeichneter Erholung reicht der Bereich von deinem typischen Tag bis 2 darüber, bei guter Erholung von 1 darunter bis 1 darüber und bei verbesserungswürdiger Erholung von 3 darunter bis 1 darunter, stets innerhalb von 0 bis 21. Diese Abstände sind Annahmen von OpenCircuit, keine veröffentlichten Werte. Der Bereich steht für den Tag fest: deine heutige Aktivität verschiebt ihn nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los estudios sobre entrenamiento guiado por la variabilidad de la frecuencia cardiaca (VFC) hacían entrenar más fuerte en los días bien recuperados y más suave cuando la recuperación era baja. OpenCircuit aplica esa idea con su propio nivel de Recuperación en lugar de una lectura directa de VFC. Tu día típico es la mediana del esfuerzo de tus últimos 14 días completos (sin contar hoy) y necesita 7 días con puntuación de esfuerzo. Con recuperación excelente, el rango va de tu día típico a 2 por encima; con recuperación buena, de 1 por debajo a 1 por encima; y cuando la recuperación necesita mejorar, de 3 por debajo a 1 por debajo, siempre entre 0 y 21. Estos márgenes son supuestos de OpenCircuit, no cifras publicadas. El rango queda fijo para el día: tu actividad de hoy no lo mueve."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les études sur l’entraînement guidé par la variabilité de la fréquence cardiaque (VFC) faisaient s’entraîner plus dur les jours de bonne récupération et plus légèrement quand la récupération était faible. OpenCircuit applique cette idée avec son propre niveau de Récupération au lieu d’une mesure brute de la VFC. Votre journée type est la médiane de l’effort de vos 14 dernières journées complètes (aujourd’hui exclu), et il faut 7 jours avec un score d’effort. Avec une récupération excellente, la plage va de votre journée type à 2 au-dessus ; avec une bonne récupération, de 1 en dessous à 1 au-dessus ; et quand la récupération est à améliorer, de 3 en dessous à 1 en dessous, toujours entre 0 et 21. Ces écarts sont des hypothèses d’OpenCircuit, pas des valeurs publiées. La plage est fixée pour la journée : votre activité du jour ne la déplace pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli studi sull’allenamento guidato dalla variabilità della frequenza cardiaca (HRV) facevano allenare di più nei giorni di buon recupero e di meno quando il recupero era basso. OpenCircuit applica questa idea con il proprio livello di Recupero al posto di una lettura diretta dell’HRV. Il tuo giorno tipico è la mediana dello sforzo dei tuoi ultimi 14 giorni completi (oggi escluso) e servono 7 giorni con un punteggio di sforzo. Con un recupero eccellente l’intervallo va dal tuo giorno tipico a 2 sopra; con un recupero buono da 1 sotto a 1 sopra; e quando il recupero è da migliorare da 3 sotto a 1 sotto, sempre tra 0 e 21. Questi scostamenti sono ipotesi di OpenCircuit, non valori pubblicati. L’intervallo è fissato per la giornata: la tua attività di oggi non lo sposta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os estudos sobre treino guiado pela variabilidade da frequência cardíaca (VFC) faziam treinar mais forte nos dias bem recuperados e mais leve quando a recuperação estava baixa. O OpenCircuit aplica essa ideia com o próprio nível de Recuperação no lugar de uma leitura bruta da VFC. Seu dia típico é a mediana do esforço dos seus últimos 14 dias completos (sem contar hoje), e são necessários 7 dias com pontuação de esforço. Com recuperação excelente, a faixa vai do seu dia típico até 2 acima; com recuperação boa, de 1 abaixo até 1 acima; e quando a recuperação precisa melhorar, de 3 abaixo até 1 abaixo, sempre entre 0 e 21. Esses deslocamentos são suposições do OpenCircuit, não valores publicados. A faixa fica fixa para o dia: sua atividade de hoje não a move."
+          }
+        }
+      }
+    },
+    "Suggested %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerido: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggéré : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggerito: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerido: %@"
+          }
+        }
+      }
+    },
+    "Suggested range" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorgeschlagener Bereich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango sugerido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage suggérée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo suggerito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faixa sugerida"
+          }
+        }
+      }
+    },
+    "Suggested range is waiting for last night's recovery" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der vorgeschlagene Bereich wartet auf die Erholung der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango sugerido espera la recuperación de anoche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plage suggérée attend la récupération de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’intervallo suggerito attende il recupero della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sugerida aguarda a recuperação da noite passada"
+          }
+        }
+      }
+    },
+    "Suggested range is waiting for yesterday's final strain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der vorgeschlagene Bereich wartet auf die endgültige Belastung von gestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango sugerido espera el esfuerzo final de ayer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plage suggérée attend l’effort final d’hier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’intervallo suggerito attende lo sforzo finale di ieri"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sugerida aguarda o esforço final de ontem"
+          }
+        }
+      }
+    },
+    "Suggested range needs %@ days of strain, %@ so far" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der vorgeschlagene Bereich braucht %@ Tage mit Belastung, bisher %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango sugerido necesita %@ días de esfuerzo, %@ hasta ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plage suggérée nécessite %@ jours d’effort, %@ pour l’instant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’intervallo suggerito richiede %@ giorni di sforzo, %@ finora"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sugerida precisa de %@ dias de esforço, %@ até agora"
+          }
+        }
+      }
+    },
+    "Suggested range today, %@ to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorgeschlagener Bereich heute, %@ bis %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango sugerido hoy, de %@ a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage suggérée aujourd’hui, de %@ à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo suggerito oggi, da %@ a %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faixa sugerida hoje, de %@ a %@"
+          }
+        }
+      }
+    },
+    "Suggested range: %@ of %@ days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschlag: %@ von %@ Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango sugerido: %@ de %@ días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage suggérée : %@ sur %@ jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo suggerito: %@ di %@ giorni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faixa sugerida: %@ de %@ dias"
+          }
+        }
+      }
+    },
+    "Suggested strain range" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorgeschlagener Belastungsbereich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rango de esfuerzo sugerido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage d’effort suggérée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallo di sforzo suggerito"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faixa de esforço sugerida"
+          }
+        }
+      }
+    },
     "Summarize" : {
       "localizations" : {
         "de" : {
@@ -74026,6 +74706,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O OpenCircuit não conhece a versão destes ajustes da pulseira, então eles ficam somente leitura."
+          }
+        }
+      }
+    },
+    "The suggested range needs %@ days with a strain score in the last 14. So far: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der vorgeschlagene Bereich braucht %@ Tage mit Belastungswert in den letzten 14. Bisher: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango sugerido necesita %@ días con puntuación de esfuerzo en los últimos 14. Hasta ahora: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plage suggérée nécessite %@ jours avec un score d’effort sur les 14 derniers. Pour l’instant : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’intervallo suggerito richiede %@ giorni con un punteggio di sforzo negli ultimi 14. Finora: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sugerida precisa de %@ dias com pontuação de esforço nos últimos 14. Até agora: %@."
           }
         }
       }
@@ -79980,6 +80694,74 @@
         }
       }
     },
+    "Waiting for last night's recovery" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf die Erholung der letzten Nacht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando la recuperación de anoche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la récupération de la nuit dernière"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa del recupero della notte scorsa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando a recuperação da noite passada"
+          }
+        }
+      }
+    },
+    "Waiting for last night's recovery. The range follows this morning's Recovery, so it appears once last night has a sleep score." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf die Erholung der letzten Nacht. Der Bereich folgt der heutigen Erholung und erscheint, sobald die letzte Nacht einen Schlafwert hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando la recuperación de anoche. El rango sigue la Recuperación de esta mañana, así que aparece cuando anoche tenga una puntuación de sueño."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la récupération de la nuit dernière. La plage suit la Récupération de ce matin : elle apparaît dès que la nuit dernière a un score de sommeil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa del recupero della notte scorsa. L’intervallo segue il Recupero di stamattina, quindi compare quando la notte scorsa ha un punteggio del sonno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando a recuperação da noite passada. A faixa segue a Recuperação desta manhã, então aparece quando a noite passada tiver uma pontuação do sono."
+          }
+        }
+      }
+    },
     "Waiting for the strap's sync to finish…" : {
       "localizations" : {
         "de" : {
@@ -80010,6 +80792,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando a sincronização da pulseira terminar…"
+          }
+        }
+      }
+    },
+    "Waiting for yesterday's final strain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf die endgültige Belastung von gestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el esfuerzo final de ayer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l’effort final d’hier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa dello sforzo finale di ieri"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando o esforço final de ontem"
+          }
+        }
+      }
+    },
+    "Waiting for yesterday's final strain. The range is set once yesterday's readings have synced, and then it stays the same all day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf die endgültige Belastung von gestern. Der Bereich wird festgelegt, sobald die Messwerte von gestern synchronisiert sind, und bleibt dann den ganzen Tag gleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el esfuerzo final de ayer. El rango se fija cuando se sincronizan las lecturas de ayer y luego se mantiene igual todo el día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l’effort final d’hier. La plage est fixée dès que les mesures d’hier sont synchronisées, puis elle reste la même toute la journée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa dello sforzo finale di ieri. L’intervallo viene fissato quando le letture di ieri sono sincronizzate e poi resta lo stesso per tutto il giorno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando o esforço final de ontem. A faixa é definida quando as leituras de ontem forem sincronizadas e depois fica a mesma o dia todo."
           }
         }
       }

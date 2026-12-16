@@ -23,6 +23,7 @@ of filling it in.
 | Training load per workout | yes | workout summary | no type exists; app only |
 | Weekly load trend | yes | one line under Recent Workouts | app only |
 | VO₂ max estimate | yes, outdoor runs ≥ 10 min with GPS | workout summary | `vo2Max`, submaximal prediction |
+| Suggested strain range for today (§1.2) | yes | Today's Strain dial, Strain detail | no; app only |
 | Recovery time | **no** (§3) | — | — |
 | Training effect | **no** (§3) | — | — |
 
@@ -118,6 +119,75 @@ zones as the summary, so the two agree (pinned by
 so editing them, or a birthday, re-scores older workouts: a workout's stored heart-rate readings are
 re-read, not a stored zone breakdown. This needs no new authorization: workouts
 come from our own source, and heart rate is already in the main request's read set.
+
+### 1.2 Suggested strain range for today (#463, decision 115)
+
+A suggestion of how hard today could be, from the person's own typical day and this morning's
+Recovery. Daily strain, not training load: the input is `DailyStrain` (0–21, the number the Strain
+dial shows), not a workout's TRIMP.
+
+**Basis.** HRV-guided training: harder on well-recovered days, easier when recovery is low.
+
+- Kiviniemi AM, Hautala AJ, Kinnunen H, Tulppo MP (2007). Endurance training guided individually by
+  daily heart rate variability measurements. Eur J Appl Physiol 101(6):743–751.
+  doi:10.1007/s00421-007-0552-2
+- Vesterinen V, Nummela A, Heikura I, et al. (2016). Individual endurance training prescription with
+  heart rate variability. Med Sci Sports Exerc 48(7):1347–1354. doi:10.1249/MSS.0000000000000910
+
+Both DOIs were checked on Crossref on 2026-12-15. The studies used a morning HRV reading; OpenCircuit
+uses its own Recovery tier (`WellnessBalance.Tier`) in its place, and the copy says so.
+
+**Rule** (`OpenCircuitKit/Analytics/TargetStrain.swift`, pure, `TargetStrainTests`):
+
+- **Typical day** T = the median daily strain of the last 14 COMPLETE local days, today excluded. A day
+  counts only when `DailyStrain.reading` gave it a strain. Fewer than 7 counted days: no range, and the
+  dial says how many days it has ("Suggested range: 4 of 7 days").
+- **Range by tier:** excellent [T, T + 2], good [T − 1, T + 1], needs improvement [T − 3, T − 1]; both
+  ends clamped to 0–21, low ≤ high, shown with one decimal. **These offsets are OpenCircuit assumptions,
+  not published figures**; Sources & Methods says so in those words.
+- **No Recovery yet** (no night, an unscored night, or Recovery still checking vitals): "Waiting for last
+  night's recovery".
+- **Settled for the day** (decisions 115d, 115h). The tier is Recovery over its own inputs with the
+  Activity factor dropped (`TargetStrain.settledTier`), so nothing done today moves it, and today's own
+  strain is never in the window. The typical day is worked out only once YESTERDAY has an entry in the
+  history (scored, or stored as having no strain); before that the dial says "Waiting for yesterday's
+  final strain" (or "N of 7 days" when even yesterday couldn't reach 7). Once worked out it is saved for
+  that day (`Application Support/StrainTypicalToday.json`) and reused until the day ends, so a sync later
+  in the day can't move the range. Pinned through the real loader (`StrainHistoryLoaderTests`).
+- **The tier is saved too** (decisions 115i, 115j). The first time the range is shown that day (today's
+  typical day settled and Recovery scored, not still checking vitals), Recovery's tier is saved with the
+  typical day (`TargetStrain.tierToSave`,
+  `StrainHistoryStore.saveTier`; the first tier of the day wins) and places the range all day, so a night
+  that grows and is re-scored in a later sync, or a vitals verdict that lands late, moves Recovery but not
+  the range. Today's other Recovery numbers still follow the re-score. A Recovery that exists before
+  the range can show (yesterday not yet in) saves nothing: the tier is the one the range first shows. A
+  trends load that read the day before its tier was saved keeps the saved tier (`Basis.keepingTier`,
+  applied through `TrendsData.adopting` / `adopt(strainBasis:)`). After such a re-score the Strain detail's
+  why-line says what Recovery WAS when today's range was set ("Recovery was good when today's range was
+  set, so…"), never a tier Today no longer shows (decision 115k, `StrainWhyLineTenseTests`).
+- **Only today's basis** (decision 115i). Today keeps the last load's basis until the next one lands, so
+  just after midnight it holds the previous day's. A basis for another day is never drawn as today's
+  range: the dial waits for yesterday's final strain until today's own exists (or shows "N of 7 days"
+  when that basis had under 7)
+  (`TargetStrain.state(basis:todayKey:recovery:)`). Both pinned in `StrainRangeSettledTierTests`.
+
+**History** (`OpenCircuit/Trends/StrainHistoryStore.swift`, `StrainHistoryStoreTests`). Raw heart
+rate is kept 30 days (`LocalStore.sampleRetentionDays`), so each complete day's final strain is saved
+in `Application Support/StrainHistory.json` (Codable, no `@Model` change, no Health write, not in the
+export). On each trends load, off the main actor, the missing days among the last 29 are computed once
+from stored heart rate, with that day's resting HR or the newest earlier day's (the Strain dial's
+rule). A day is computed only once a stored reading is past its end, so a day still waiting on a sync
+isn't frozen with half its readings; once stored it is never recomputed, so a trimmed day keeps its
+value. Days are keyed `yyyy-MM-dd`, the GREGORIAN date in the time zone they were recorded in
+(decisions 114, 115h), whatever calendar the phone is set to (Hebrew, Islamic, Persian and Buddhist
+phones are tested): a time-zone
+change never splits, merges or shifts a stored day, and key arithmetic is date-only. Each day's window is
+the real day (`dateInterval(of: .day)`, decision 115k), so where DST skips midnight (the day starts at
+01:00, as in Santiago or Beirut) it still ends where the next day begins (`TargetStrainDayBoundaryTests`). A day that had no
+strain is stored as such, so it isn't computed again.
+
+**Not in scope.** No Apple Health write, no notification, no widget change, no injury-risk wording and
+no acute:chronic thresholds (the same stance as §1.1). The copy says "Suggested", never a target to hit.
 
 ---
 

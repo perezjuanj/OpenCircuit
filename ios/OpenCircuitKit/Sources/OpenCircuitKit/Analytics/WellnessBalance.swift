@@ -19,7 +19,7 @@ public enum WellnessBalance {
     /// The "good" floor is 60 — intentionally more lenient than SleepScore/ActivityScore's 70 —
     /// because readiness has no direct RingConn-app equivalent to match, and one low sub-score
     /// shouldn't tip an otherwise-recovered day into "needs improvement".
-    public enum Tier: String, Equatable, Sendable {
+    public enum Tier: String, Codable, Equatable, Sendable {
         case excellent          // ≥ 85
         case good               // 60–84
         case needsImprovement   // < 60
