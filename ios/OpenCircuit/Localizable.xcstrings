@@ -55953,6 +55953,40 @@
         }
       }
     },
+    "Recovery needed improvement when today's range was set, so it sits below your typical day (%@, the median of %@ recent days)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung war verbesserungswürdig, als der heutige Bereich festgelegt wurde, daher liegt er unter deinem typischen Tag (%@, der Median von %@ letzten Tagen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación necesitaba mejorar cuando se fijó el rango de hoy, así que está por debajo de tu día típico (%@, la mediana de %@ días recientes)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération était à améliorer quand la plage du jour a été fixée : elle se situe sous votre journée type (%@, la médiane de %@ journées récentes)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero era da migliorare quando è stato fissato l’intervallo di oggi, quindi è sotto il tuo giorno tipico (%@, la mediana di %@ giorni recenti)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação precisava melhorar quando a faixa de hoje foi definida, então ela fica abaixo do seu dia típico (%@, a mediana de %@ dias recentes)."
+          }
+        }
+      }
+    },
     "Recovery needs improvement, so the range sits below your typical day (%@, the median of %@ recent days)." : {
       "localizations" : {
         "de" : {
@@ -56051,6 +56085,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperação indisponível. A última noite ainda não foi sincronizada."
+          }
+        }
+      }
+    },
+    "Recovery was excellent when today's range was set, so it runs from your typical day (%@, the median of %@ recent days) to 2 above it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung war ausgezeichnet, als der heutige Bereich festgelegt wurde, daher reicht er von deinem typischen Tag (%@, der Median von %@ letzten Tagen) bis 2 darüber."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación era excelente cuando se fijó el rango de hoy, así que va de tu día típico (%@, la mediana de %@ días recientes) a 2 por encima."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération était excellente quand la plage du jour a été fixée : elle va de votre journée type (%@, la médiane de %@ journées récentes) à 2 au-dessus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero era eccellente quando è stato fissato l’intervallo di oggi, quindi va dal tuo giorno tipico (%@, la mediana di %@ giorni recenti) a 2 sopra."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação estava excelente quando a faixa de hoje foi definida, então ela vai do seu dia típico (%@, a mediana de %@ dias recentes) até 2 acima."
+          }
+        }
+      }
+    },
+    "Recovery was good when today's range was set, so it sits around your typical day (%@, the median of %@ recent days)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erholung war gut, als der heutige Bereich festgelegt wurde, daher liegt er um deinen typischen Tag (%@, der Median von %@ letzten Tagen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recuperación era buena cuando se fijó el rango de hoy, así que está alrededor de tu día típico (%@, la mediana de %@ días recientes)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La récupération était bonne quand la plage du jour a été fixée : elle se situe autour de votre journée type (%@, la médiane de %@ journées récentes)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il recupero era buono quando è stato fissato l’intervallo di oggi, quindi è intorno al tuo giorno tipico (%@, la mediana di %@ giorni recenti)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A recuperação estava boa quando a faixa de hoje foi definida, então ela fica em torno do seu dia típico (%@, a mediana de %@ dias recentes)."
           }
         }
       }

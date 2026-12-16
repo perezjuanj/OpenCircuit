@@ -587,7 +587,7 @@ private struct DemoTodayScoresDetail: View {
                                   strainBasis: UserDefaults.standard.string(forKey: "OCDemoStrainBasis") == "waiting"
                                       ? .waitingForYesterday(have: 13) : trends.strainBasis) { scores in
                     StrainDetailView(reading: loaded ? trends.todayStrain : nil, onHeartRate: {},
-                                     target: scores.target)
+                                     target: scores.target, recoveryTier: scores.recovery.result?.tier)
                 }
                 .background { TodayVitalsRunner(onChange: { vitals = $0 }) }
             } else {

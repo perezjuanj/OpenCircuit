@@ -1379,7 +1379,7 @@ struct ContentView: View {
             }
         case .strain:
             StrainDetailView(reading: trends.todayStrain, onHeartRate: { path.append(.metric(.restingHR)) },
-                             target: todayScores?.target)
+                             target: todayScores?.target, recoveryTier: todayScores?.recovery.result?.tier)
         case .sources:
             HealthSourcesView()
         case .bodyAge:

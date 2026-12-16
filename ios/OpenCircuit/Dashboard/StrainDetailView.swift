@@ -22,6 +22,8 @@ struct StrainDetailView: View {
     var onHeartRate: (() -> Void)?
     /// Today's suggested range state, from Today's scores model. No section when nil.
     var target: TargetStrain.State? = nil
+    /// The Recovery tier Today shows now (nil: not scored), so the why-line never states another (115k).
+    var recoveryTier: WellnessBalance.Tier? = nil
 
     @ScaledMetric(relativeTo: .largeTitle) private var ringSize: CGFloat = 150
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -122,12 +124,12 @@ struct StrainDetailView: View {
                     StrainRangeBar(range: range, strain: reading?.strain)
                         .frame(height: 14)
                         .accessibilityHidden(true)
-                    Text(StrainTargetCopy.why(range)).font(.subheadline)
+                    Text(StrainTargetCopy.why(range, recoveryTier: recoveryTier)).font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 4)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(StrainTargetCopy.accessibility(range, reading: reading))
+                .accessibilityLabel(StrainTargetCopy.accessibility(range, reading: reading, recoveryTier: recoveryTier))
             } else {
                 Text(StrainTargetCopy.waiting(target) ?? "").font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
@@ -238,6 +240,23 @@ enum StrainTargetCopy {
         }
     }
 
+    /// The why-line against the Recovery tier Today shows now (decision 115k). The range keeps the tier it was
+    /// set with (115i), so when Recovery has since been re-scored to another tier, or isn't scored right now,
+    /// the line says what Recovery WAS when the range was set, never a tier Today no longer shows.
+    static func why(_ r: TargetStrain.Range, recoveryTier: WellnessBalance.Tier?) -> String {
+        guard recoveryTier != r.tier else { return why(r) }
+        let typical = OnScreenFormat.string(format: "%.1f", r.typical)
+        let days = String(r.days)
+        switch r.tier {
+        case .excellent:
+            return String(localized: "Recovery was excellent when today's range was set, so it runs from your typical day (\(typical), the median of \(days) recent days) to 2 above it.")
+        case .good:
+            return String(localized: "Recovery was good when today's range was set, so it sits around your typical day (\(typical), the median of \(days) recent days).")
+        case .needsImprovement:
+            return String(localized: "Recovery needed improvement when today's range was set, so it sits below your typical day (\(typical), the median of \(days) recent days).")
+        }
+    }
+
     /// What a range that isn't there yet is waiting for; nil for a range.
     static func waiting(_ t: TargetStrain.State) -> String? {
         switch t {
@@ -253,6 +272,14 @@ enum StrainTargetCopy {
 
     static func accessibility(_ r: TargetStrain.Range, reading: DailyStrain.Reading?) -> String {
         [TodayScoresCopy.strainTargetAccessibility(.range(r)), positionLine(r, reading: reading), why(r)]
+            .compactMap { $0 }.joined(separator: ". ")
+    }
+
+    /// As above, with the why-line against the Recovery tier Today shows now.
+    static func accessibility(_ r: TargetStrain.Range, reading: DailyStrain.Reading?,
+                              recoveryTier: WellnessBalance.Tier?) -> String {
+        [TodayScoresCopy.strainTargetAccessibility(.range(r)), positionLine(r, reading: reading),
+         why(r, recoveryTier: recoveryTier)]
             .compactMap { $0 }.joined(separator: ". ")
     }
 }
