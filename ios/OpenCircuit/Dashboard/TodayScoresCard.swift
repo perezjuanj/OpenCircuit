@@ -133,7 +133,7 @@ struct TodayScores: Equatable {
     /// or when there is none.
     var vitalsLeftOut: RecoveryVitalsAge.Match? = nil
     /// Today's suggested strain range (decision 115), or what it waits for. Nil before the first trends
-    /// load, or when the caller has no strain history.
+    /// load, or when the caller has no strain history or basis.
     var target: TargetStrain.State? = nil
 
     /// `vitals` is Today's Vitals Status report (nil: no verdict) and `vitalsNights` the nights its values
@@ -143,6 +143,7 @@ struct TodayScores: Equatable {
     static func build(night: Night?, strain reading: DailyStrain.Reading?, trendsLoaded: Bool,
                       vitals: VitalsBaseline.Report? = nil, vitalsNights: VitalsVerdictNights? = nil,
                       vitalsPending: Bool = false, strainHistory: [String: Double]? = nil,
+                      strainBasis: TargetStrain.Basis? = nil,
                       now: Date = Date(), calendar: Calendar = .current) -> TodayScores {
         let credited = night.map {
             LastNight.isCredited(nightKey: $0.nightKey, inBedStart: $0.inBedStart, inBedEnd: $0.inBedEnd,
@@ -190,9 +191,18 @@ struct TodayScores: Equatable {
             report = ReadinessReport(readiness: .noNight, lastNightAsleepMin: nil)
         }
 
-        let target = trendsLoaded ? strainHistory.map {
-            TargetStrain.state(history: $0, todayKey: TargetStrain.dayKey(now, calendar: calendar), recovery: recoveryInput)
-        } : nil
+        // Decision 115h: the app passes `strainBasis` (today's typical day, settled once yesterday is in and
+        // kept all day); `strainHistory` alone is the unsettled rule over a history, for callers without one.
+        let target: TargetStrain.State?
+        if !trendsLoaded {
+            target = nil
+        } else if let strainBasis {
+            target = TargetStrain.state(basis: strainBasis, recovery: recoveryInput)
+        } else {
+            target = strainHistory.map {
+                TargetStrain.state(history: $0, todayKey: TargetStrain.dayKey(now, calendar: calendar), recovery: recoveryInput)
+            }
+        }
         return TodayScores(sleep: sleep, recovery: recovery,
                            strain: strainState(reading, trendsLoaded: trendsLoaded), report: report,
                            vitals: recovery.result?.factors[.vitals] == nil ? nil : vitals,
@@ -331,6 +341,7 @@ enum TodayScoresCopy {
         case let .needsDays(have, need)?:
             return String(localized: "Suggested range: \(String(have)) of \(String(need)) days")
         case .waitingForRecovery?:      return String(localized: "Waiting for last night's recovery")
+        case .waitingForYesterday?:     return String(localized: "Waiting for yesterday's final strain")
         }
     }
 
@@ -343,6 +354,8 @@ enum TodayScoresCopy {
             return String(localized: "Suggested range needs \(String(need)) days of strain, \(String(have)) so far")
         case .waitingForRecovery?:
             return String(localized: "Suggested range is waiting for last night's recovery")
+        case .waitingForYesterday?:
+            return String(localized: "Suggested range is waiting for yesterday's final strain")
         }
     }
 
@@ -466,14 +479,14 @@ struct TodayScoresSource<Content: View>: View {
     let trendsLoaded: Bool
     /// Today's one Vitals Status check (decision 95a). Callers without a runner pass none: no verdict.
     var vitals: TodayVitals = .noVerdict
-    /// The stored strain history (`TrendsData.strainHistory`) for the suggested range; nil: no range line.
-    var strainHistory: [String: Double]? = nil
+    /// What the suggested range rests on (`TrendsData.strainBasis`, decision 115h); nil: no range line.
+    var strainBasis: TargetStrain.Basis? = nil
     @ViewBuilder let content: (TodayScores) -> Content
 
     var body: some View {
         CurrentDayView("todayScores") { _ in
             TodayScoresQuery(strain: strain, trendsLoaded: trendsLoaded, vitals: vitals,
-                             strainHistory: strainHistory, content: content)
+                             strainBasis: strainBasis, content: content)
         }
     }
 }
@@ -482,18 +495,18 @@ private struct TodayScoresQuery<Content: View>: View {
     let strain: DailyStrain.Reading?
     let trendsLoaded: Bool
     let vitals: TodayVitals
-    let strainHistory: [String: Double]?
+    let strainBasis: TargetStrain.Basis?
     let content: (TodayScores) -> Content
 
     @Query private var latestSleep: [StoredSleepSummary]
     @Environment(\.dayClock) private var clock
 
-    init(strain: DailyStrain.Reading?, trendsLoaded: Bool, vitals: TodayVitals, strainHistory: [String: Double]?,
+    init(strain: DailyStrain.Reading?, trendsLoaded: Bool, vitals: TodayVitals, strainBasis: TargetStrain.Basis?,
          content: @escaping (TodayScores) -> Content) {
         self.strain = strain
         self.trendsLoaded = trendsLoaded
         self.vitals = vitals
-        self.strainHistory = strainHistory
+        self.strainBasis = strainBasis
         self.content = content
         var d = FetchDescriptor<StoredSleepSummary>(sortBy: [SortDescriptor(\.night, order: .reverse)])
         d.fetchLimit = 1
@@ -503,7 +516,7 @@ private struct TodayScoresQuery<Content: View>: View {
     var body: some View {
         content(TodayScores.build(night: latestSleep.first.map(TodayScores.Night.init), strain: strain,
                                   trendsLoaded: trendsLoaded, vitals: vitals.report, vitalsNights: vitals.nights,
-                                  vitalsPending: !vitals.settled, strainHistory: strainHistory,
+                                  vitalsPending: !vitals.settled, strainBasis: strainBasis,
                                   now: clock.now(), calendar: clock.calendar()))
     }
 }

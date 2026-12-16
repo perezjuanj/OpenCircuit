@@ -67843,6 +67843,40 @@
         }
       }
     },
+    "Suggested range is waiting for yesterday's final strain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der vorgeschlagene Bereich wartet auf die endgültige Belastung von gestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango sugerido espera el esfuerzo final de ayer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plage suggérée attend l’effort final d’hier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’intervallo suggerito attende lo sforzo finale di ieri"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A faixa sugerida aguarda o esforço final de ontem"
+          }
+        }
+      }
+    },
     "Suggested range needs %@ days of strain, %@ so far" : {
       "localizations" : {
         "de" : {
@@ -79605,6 +79639,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando a sincronização da pulseira terminar…"
+          }
+        }
+      }
+    },
+    "Waiting for yesterday's final strain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf die endgültige Belastung von gestern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el esfuerzo final de ayer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l’effort final d’hier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa dello sforzo finale di ieri"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando o esforço final de ontem"
+          }
+        }
+      }
+    },
+    "Waiting for yesterday's final strain. The range is set once yesterday's readings have synced, and then it stays the same all day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf die endgültige Belastung von gestern. Der Bereich wird festgelegt, sobald die Messwerte von gestern synchronisiert sind, und bleibt dann den ganzen Tag gleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el esfuerzo final de ayer. El rango se fija cuando se sincronizan las lecturas de ayer y luego se mantiene igual todo el día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l’effort final d’hier. La plage est fixée dès que les mesures d’hier sont synchronisées, puis elle reste la même toute la journée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa dello sforzo finale di ieri. L’intervallo viene fissato quando le letture di ieri sono sincronizzate e poi resta lo stesso per tutto il giorno."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando o esforço final de ontem. A faixa é definida quando as leituras de ontem forem sincronizadas e depois fica a mesma o dia todo."
           }
         }
       }

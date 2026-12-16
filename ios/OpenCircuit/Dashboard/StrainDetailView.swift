@@ -246,6 +246,8 @@ enum StrainTargetCopy {
             return String(localized: "The suggested range needs \(String(need)) days with a strain score in the last 14. So far: \(String(have)).")
         case .waitingForRecovery:
             return String(localized: "Waiting for last night's recovery. The range follows this morning's Recovery, so it appears once last night has a sleep score.")
+        case .waitingForYesterday:
+            return String(localized: "Waiting for yesterday's final strain. The range is set once yesterday's readings have synced, and then it stays the same all day.")
         }
     }
 

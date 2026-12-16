@@ -583,7 +583,7 @@ private struct DemoTodayScoresDetail: View {
             if showsStrain {
                 // Decision 115: the suggested range from the same scores model Today builds.
                 TodayScoresSource(strain: trends.todayStrain, trendsLoaded: loaded, vitals: vitals,
-                                  strainHistory: trends.strainHistory) { scores in
+                                  strainBasis: trends.strainBasis) { scores in
                     StrainDetailView(reading: loaded ? trends.todayStrain : nil, onHeartRate: {},
                                      target: scores.target)
                 }

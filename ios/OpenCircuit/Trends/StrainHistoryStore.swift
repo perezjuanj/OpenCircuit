@@ -7,8 +7,13 @@
 // off the main actor, the way `TrendsData` works out today's strain. A day counts as complete only once
 // a stored reading is past its end, so a day still waiting on a sync isn't frozen early.
 //
-// Each day is keyed by its `yyyy-MM-dd` date in the calendar it was recorded in (decision 114): a
-// time-zone change never splits, merges or shifts a stored day, so this file needs no re-keying.
+// Each day is keyed by its `yyyy-MM-dd` Gregorian date in the time zone it was recorded in (decisions 114,
+// 115h), whatever calendar the phone is set to: a time-zone change never splits, merges or shifts a
+// stored day, so this file needs no re-keying.
+//
+// Today's typical day (decision 115h) is worked out once yesterday's final value is in the history and
+// saved next to it (`StrainTypicalToday.json`), then reused for the rest of the day, so a sync later in
+// the day can't move today's range.
 // A small Codable file, not a `@Model`: no SwiftData schema change, no Apple Health write, not in the
 // export. Atomic write, capped. A corrupt or missing file reads as empty: the history starts again.
 
@@ -54,6 +59,7 @@ enum StrainHistory {
     /// that day can borrow an earlier resting HR) to `now`.
     static func backfill(stored: [StrainHistoryEntry], now: Date, calendar: Calendar, profile: UserProfile,
                          fetch: (DateInterval) -> HeartRate) -> (entries: [StrainHistoryEntry], computed: [String]) {
+        let calendar = TargetStrain.gregorian(calendar)
         let storedKeys = Set(stored.map(\.day))
         guard let earliest = TargetStrain.missingKeys(storedKeys: storedKeys, now: now, calendar: calendar).first,
               let first = TargetStrain.interval(of: earliest, calendar: calendar) else { return (stored, []) }
@@ -92,6 +98,10 @@ struct StrainHistoryStore: Sendable {
     let url: URL
 
     static let fileName = "StrainHistory.json"
+    static let typicalFileName = "StrainTypicalToday.json"
+
+    /// Today's saved typical day, beside the history file.
+    var typicalURL: URL { url.deletingLastPathComponent().appendingPathComponent(Self.typicalFileName) }
 
     static var standard: StrainHistoryStore {
         let dir = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
@@ -113,6 +123,20 @@ struct StrainHistoryStore: Sendable {
         let data = try JSONEncoder().encode(capped)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url, options: .atomic)
+    }
+
+    /// Today's basis for the suggested range (decision 115h): the typical day saved for today if there is
+    /// one, else worked out from `entries` once yesterday has an entry and saved for the rest of the day.
+    func todayBasis(entries: [StrainHistoryEntry], now: Date = Date(),
+                    calendar: Calendar = .current) -> TargetStrain.Basis {
+        let saved = (try? Data(contentsOf: typicalURL)).flatMap { try? JSONDecoder().decode(TargetStrain.Typical.self, from: $0) }
+        let basis = TargetStrain.basis(scored: StrainHistory.scored(entries), storedKeys: Set(entries.map(\.day)),
+                                       todayKey: TargetStrain.dayKey(now, calendar: calendar), saved: saved)
+        if case let .settled(typical) = basis, typical != saved, let data = try? JSONEncoder().encode(typical) {
+            try? FileManager.default.createDirectory(at: typicalURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: typicalURL, options: .atomic)
+        }
+        return basis
     }
 
     /// Loads, back-fills the missing complete days from `container`'s stored heart rate, and writes only

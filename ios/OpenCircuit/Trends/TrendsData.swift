@@ -41,6 +41,9 @@ struct TrendsData {
     /// Each complete past day's final strain by `yyyy-MM-dd` (decision 115e, `StrainHistoryStore`), scored
     /// days only: the typical day behind today's suggested range. Empty before the first load lands.
     var strainHistory: [String: Double] = [:]
+    /// What today's suggested range rests on (decision 115h): today's typical day once yesterday is in the
+    /// history, kept all day, or still waiting for yesterday. Nil before the first load lands.
+    var strainBasis: TargetStrain.Basis?
 
     /// The device a night point (`date` = its start of day) belongs to; the ring with an empty log.
     func nightOwner(_ date: Date) -> DeviceOwnershipLog.Family {
@@ -153,15 +156,16 @@ struct TrendsData {
             ownership.owner(ofNightFrom: $0.inBedStart, to: $0.inBedEnd)
         }
         let todayStrain = await Task.detached { computeTodayStrain(inputs, restingHR: restingHR) }.value
-        let strainHistory = await Task.detached {
-            StrainHistory.scored(StrainHistoryStore.standard.refresh(container: container, profile: profile,
-                                                                     ownership: ownership))
+        let (strainHistory, strainBasis) = await Task.detached {
+            let store = StrainHistoryStore.standard, now = Date()
+            let entries = store.refresh(container: container, profile: profile, ownership: ownership, now: now)
+            return (StrainHistory.scored(entries), store.todayBasis(entries: entries, now: now))
         }.value
         return TrendsData(points: points, recentRows: recentRows,
                           goalDays: goalDays, goalSummary: GoalHistory.summarize(goalDays, now: Date()),
                           restingHR: restingHR, newestSampleAt: newestSample(inputs),
                           ownership: ownership, nightOwners: nightOwners, todayStrain: todayStrain,
-                          strainHistory: strainHistory)
+                          strainHistory: strainHistory, strainBasis: strainBasis)
     }
 
     /// The per-day resting-HR series (`restingHR` above) from the window's HR rows. #298: a day below

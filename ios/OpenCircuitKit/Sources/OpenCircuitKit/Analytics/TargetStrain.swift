@@ -10,12 +10,15 @@
 //   range     = excellent [T, T + 2], good [T − 1, T + 1], needs improvement [T − 3, T − 1], both ends
 //               clamped to 0…21. The offsets are OpenCircuit assumptions, not published figures.
 //
-// The range is settled for the day: the tier comes from Recovery's inputs with the day's Activity factor
-// dropped, so today's own activity can never move it.
+// The range is settled for the day (decisions 115d, 115h): the tier comes from Recovery's inputs with the
+// day's Activity factor dropped, and the typical day is worked out only once yesterday's final value is in
+// the history (scored, or stored as having none), then kept for the rest of the day (`basis`). Before that
+// the state waits for yesterday, so nothing that syncs during the day can move the range.
 //
-// History days are `yyyy-MM-dd` strings in the calendar the day was recorded in (decision 114): a
-// time-zone change never splits, merges or shifts a stored day. Day arithmetic on keys is calendar
-// arithmetic on the date alone, so it can't depend on the zone either.
+// History days are `yyyy-MM-dd` Gregorian dates in the time zone the day was recorded in (decisions 114,
+// 115h), whatever calendar the phone is set to: a time-zone change never splits, merges or shifts a
+// stored day. Day arithmetic on keys is calendar arithmetic on the date alone, so it can't depend on the
+// zone either.
 //
 // Pure value-type math (no HealthKit / device / SwiftUI types) so it unit-tests on macOS.
 
@@ -75,6 +78,61 @@ public enum TargetStrain {
         case needsDays(have: Int, need: Int)
         /// No Recovery result for today yet.
         case waitingForRecovery
+        /// Yesterday's final strain isn't in the history yet (it still waits on a sync): no range until it is,
+        /// so the range never moves once shown (decision 115h).
+        case waitingForYesterday
+    }
+
+    // MARK: - Settled for the day (decision 115h)
+
+    /// Today's typical day, worked out once yesterday is in the history and then kept all day.
+    public struct Typical: Codable, Equatable, Sendable {
+        /// The day it is for (`dayKey`).
+        public let day: String
+        /// The median, or nil when no day in the window has a strain.
+        public let value: Double?
+        /// Days counted.
+        public let days: Int
+
+        public init(day: String, value: Double?, days: Int) {
+            self.day = day
+            self.value = value
+            self.days = days
+        }
+    }
+
+    /// What today's range rests on.
+    public enum Basis: Equatable, Sendable {
+        /// Yesterday is in: the typical day for today, fixed for the rest of the day.
+        case settled(Typical)
+        /// Yesterday's final value isn't stored yet; `have` counts the days already in the window.
+        case waitingForYesterday(have: Int)
+    }
+
+    /// Today's basis. `saved` (the typical day already worked out today) is reused as it is. Otherwise the
+    /// typical day is worked out only when yesterday has an entry in the history (`storedKeys`, scored or
+    /// not); before that, today waits for it.
+    public static func basis(scored: [String: Double], storedKeys: Set<String>, todayKey: String,
+                             saved: Typical?) -> Basis {
+        if let saved, saved.day == todayKey { return .settled(saved) }
+        let t = typical(history: scored, todayKey: todayKey)
+        guard let yesterday = keys(before: todayKey, count: 1).first, storedKeys.contains(yesterday) else {
+            return .waitingForYesterday(have: t.days)
+        }
+        return .settled(Typical(day: todayKey, value: t.value, days: t.days))
+    }
+
+    /// Today's state from its basis and Recovery's inputs (nil: no Recovery yet). While yesterday is still
+    /// missing, a window that can't reach `minDays` even with it says how many days it has; any other waits.
+    public static func state(basis: Basis, recovery: WellnessBalance.Input?) -> State {
+        switch basis {
+        case let .waitingForYesterday(have):
+            return have + 1 < minDays ? .needsDays(have: have, need: minDays) : .waitingForYesterday
+        case let .settled(t):
+            guard let value = t.value, t.days >= minDays else { return .needsDays(have: t.days, need: minDays) }
+            guard let tier = settledTier(recovery) else { return .waitingForRecovery }
+            return .range(range(typical: value, tier: tier, days: t.days))
+        }
     }
 
     // MARK: - Rule
@@ -119,9 +177,17 @@ public enum TargetStrain {
 
     // MARK: - Day keys
 
-    /// `yyyy-MM-dd` of `date` in `calendar` (the calendar the day is recorded in).
+    /// The Gregorian calendar in `calendar`'s time zone: the one every key and day window is worked out in,
+    /// whatever calendar the phone is set to (Hebrew, Islamic, Persian, Buddhist… would name other dates).
+    public static func gregorian(_ calendar: Calendar) -> Calendar {
+        var g = Calendar(identifier: .gregorian)
+        g.timeZone = calendar.timeZone
+        return g
+    }
+
+    /// `yyyy-MM-dd`, the Gregorian date of `date` in `calendar`'s time zone (the zone the day is recorded in).
     public static func dayKey(_ date: Date, calendar: Calendar) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        let c = gregorian(calendar).dateComponents([.year, .month, .day], from: date)
         return key(year: c.year ?? 0, month: c.month ?? 0, day: c.day ?? 0)
     }
 
@@ -133,8 +199,9 @@ public enum TargetStrain {
         }
     }
 
-    /// The local day `key` names in `calendar`, midnight to midnight (23 or 25 h on a DST change).
+    /// The local day `key` names in `calendar`'s time zone, midnight to midnight (23 or 25 h on a DST change).
     public static func interval(of key: String, calendar: Calendar) -> DateInterval? {
+        let calendar = gregorian(calendar)
         guard let p = parts(key),
               let start = calendar.date(from: DateComponents(year: p.year, month: p.month, day: p.day)),
               let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: start))
