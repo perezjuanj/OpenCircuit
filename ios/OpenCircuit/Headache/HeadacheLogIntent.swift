@@ -234,8 +234,9 @@ enum HeadacheQuickLogError: Error, CustomLocalizedStringResourceConvertible {
 /// `makeContainerOrThrow()`, whose container is then published for later sites to reuse.
 /// `makeContainer()` is never called here: its wipe-and-recover path would delete un-resyncable
 /// history on a transient open failure, with no UI present to tell the user (#40/#131).
+/// Also used by the period intents (`PeriodLogIntent.swift`), so both logs open the store one way.
 @MainActor
-private func quickLogStore() throws -> LocalStore {
+func quickLogStore() throws -> LocalStore {
     guard let container = try? OpenCircuitApp.sharedOrFallbackContainer() else {
         throw HeadacheQuickLogError.storeUnavailable
     }
@@ -438,5 +439,27 @@ struct OpenCircuitAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Start Workout",
             systemImageName: "figure.run")
+
+        // Cycle log (PeriodLogIntent.swift). The drop symbols are the ones the cycle calendar uses
+        // for a logged day. 9 of Apple's 10 slots are now used.
+        AppShortcut(
+            intent: LogPeriodIntent(),
+            phrases: [
+                "Log my period in \(.applicationName)",
+                "Log a period day in \(.applicationName)",
+                "My period started, \(.applicationName)",
+                "I have my period, \(.applicationName)",
+            ],
+            shortTitle: "Log Period",
+            systemImageName: "drop.fill")
+
+        AppShortcut(
+            intent: EndPeriodIntent(),
+            phrases: [
+                "End my period in \(.applicationName)",
+                "My period ended, \(.applicationName)",
+            ],
+            shortTitle: "End Period",
+            systemImageName: "drop")
     }
 }
