@@ -37,6 +37,8 @@ enum WorkoutRouteDetail {
 
     /// The fitted track as distance samples about 15 s each, none across a pause. nil when there are
     /// fewer than two (nothing finer than the whole workout) or they don't add up to the fitted total.
+    /// Each carries the GPS distance's algorithm version (decision 118b): OpenCircuit filters the
+    /// phone's fixes and fits them.
     static func distanceSamples(type: HKQuantityType, fitted: WorkoutTrack,
                                 metadata: [String: Any]) -> [HKQuantitySample]? {
         let intervals = WorkoutSplits.distanceIntervals(fitted)
@@ -44,7 +46,8 @@ enum WorkoutRouteDetail {
         guard intervals.count >= 2, abs(sum - fitted.totalMeters) <= 1e-6 * max(1, fitted.totalMeters) else { return nil }
         return intervals.map {
             HKQuantitySample(type: type, quantity: HKQuantity(unit: .meter(), doubleValue: $0.meters),
-                             start: $0.start, end: $0.end, metadata: metadata)
+                             start: $0.start, end: $0.end,
+                             metadata: HealthAlgorithmVersion.workoutGPSDistance.tagging(metadata))
         }
     }
 
@@ -92,7 +95,8 @@ enum WorkoutRouteDetail {
             }
         }
         let wholeWorkout = HKQuantitySample(type: type, quantity: HKQuantity(unit: .meter(), doubleValue: meters),
-                                            start: start, end: end, metadata: metadata)
+                                            start: start, end: end,
+                                            metadata: HealthAlgorithmVersion.workoutGPSDistance.tagging(metadata))
         do {
             try await addSamples([wholeWorkout])
             return true

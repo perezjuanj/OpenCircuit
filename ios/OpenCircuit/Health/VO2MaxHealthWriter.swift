@@ -97,7 +97,7 @@ struct VO2MaxHealthWriter {
         let sample = HKQuantitySample(type: Self.vo2MaxType, quantity: quantity,
                                       start: workoutEnd, end: workoutEnd,
                                       device: HealthKitWriter.wearableDevice(forTimeline: timeline, wearable: .shared),
-                                      metadata: metadata)
+                                      metadata: HealthAlgorithmVersion.vo2Max.tagging(metadata))
         do {
             try await store.save(sample)
             return .saved

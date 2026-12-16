@@ -1318,8 +1318,8 @@ final class WorkoutSessionManager: NSObject {
             let energySample = HKQuantitySample(
                 type: energyType, quantity: q,
                 start: summary.startDate, end: summary.endDate,
-                metadata: [HealthKitWriter.activeEnergyEstimateMetadataKey: true,
-                           HKMetadataKeyWasUserEntered: false])
+                metadata: HealthAlgorithmVersion.workoutActiveEnergy.tagging([HealthKitWriter.activeEnergyEstimateMetadataKey: true,
+                                                                              HKMetadataKeyWasUserEntered: false]))
             do {
                 try await builder.addSamples([energySample])
                 energySampleWritten = true
@@ -1353,9 +1353,7 @@ final class WorkoutSessionManager: NSObject {
                 type: HKQuantityType(.distanceWalkingRunning),
                 quantity: HKQuantity(unit: .meter(), doubleValue: indoor),
                 start: summary.startDate, end: summary.endDate,
-                metadata: indoorDistanceTyped
-                    ? [HKMetadataKeyWasUserEntered: true]
-                    : [HKMetadataKeyWasUserEntered: false, IndoorRunMetadata.estimatedKey: true])
+                metadata: HealthAlgorithmVersion.indoorDistanceMetadata(typed: indoorDistanceTyped))
             do {
                 try await builder.addSamples([distSample])
                 walkRunDistanceToCredit = indoor
