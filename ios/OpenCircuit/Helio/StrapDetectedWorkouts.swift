@@ -301,8 +301,9 @@ final class StrapDetectedWorkouts {
         let record = item.record
         // The ring's import uses the user's current zones too (`importDetectedWorkout`).
         let zones = await zones()
-        let write = StrapWorkoutWrite(summary: HelioStrapWorkoutImport.summary(record, sport: sport, zones: zones),
+        var write = StrapWorkoutWrite(summary: HelioStrapWorkoutImport.summary(record, sport: sport, zones: zones),
                                       samples: HelioStrapWorkoutImport.samples(record), route: [], timeline: item.timeline)
+        write.energyIsStrapReported = true
         guard await writer.save(write) else {
             saveError = Self.saveFailedCopy
             return false

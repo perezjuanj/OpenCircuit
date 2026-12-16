@@ -314,6 +314,9 @@ final class HelioSession: WearableSession {
     private(set) var isLinkConnected = true
     private(set) var lastFrameAt: Date?
     private(set) var batteryPercent: Int?
+    /// When the battery endpoint last answered, even with an unchanged level: the battery widget re-stamps
+    /// its reading time on it (#465, decision 117g), as it does on the ring's `batteryFetchedAt`.
+    private(set) var batteryReadAt: Date?
     private(set) var charging = false
     private(set) var liveHR: Int?
     private(set) var liveHRAt: Date?
@@ -1078,6 +1081,7 @@ final class HelioSession: WearableSession {
             if let battery = ZeppBatteryStatus.parse(payload) {
                 batteryPercent = battery.level
                 charging = battery.isCharging ?? false
+                batteryReadAt = clock()
             }
             advance(from: .battery)
         case ZeppEndpoint.time:

@@ -20,8 +20,9 @@ struct TodayDeviceSummary: Equatable {
     /// The full card is on the Today list because something needs the user (`TodayDeviceCard`).
     var needsAttention = false
 
-    /// Same threshold as the ring card's red battery (≤ 20 %), never while charging.
-    var isLow: Bool { !charging && (battery.map { $0 <= 20 } ?? false) }
+    /// Same threshold as the ring card's red battery (≤ 20 %, `BatteryLevelThreshold`, shared with the
+    /// battery widget), never while charging.
+    var isLow: Bool { battery.map { BatteryLevelThreshold.isLow(percent: $0, charging: charging) } ?? false }
 
     var linkPhrase: String {
         switch link {
@@ -128,32 +129,5 @@ struct TodayDevicePill: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(summary.accessibilityLabel)
         .accessibilityHint(TodayDeviceSummary.accessibilityHint)
-    }
-}
-
-/// Keyline's battery outline with the level drawn inside it. The outline is the unmodified Keyline
-/// glyph; only the fill bar is ours (inside its 24-unit body: x 4.5–15.5, y 8.5–15.5).
-struct BatteryLevelGlyph: View {
-    let percent: Int
-    var fill: Color = Color(.label)
-    var size: CGFloat = 22
-
-    @ScaledMetric(relativeTo: .subheadline) private var scale: CGFloat = 1
-
-    var body: some View {
-        let side = size * scale
-        let unit = side / 24
-        let level = CGFloat(min(max(percent, 0), 100)) / 100
-        ZStack(alignment: .topLeading) {
-            KeylineGlyph(.battery, size: size).foregroundStyle(Color(.secondaryLabel))
-            if level > 0 {
-                RoundedRectangle(cornerRadius: unit * 1.2)
-                    .fill(fill)
-                    .frame(width: max(unit * 1.5, unit * 11 * level), height: unit * 7)
-                    .offset(x: unit * 4.5, y: unit * 8.5)
-            }
-        }
-        .frame(width: side, height: side)
-        .accessibilityHidden(true)
     }
 }

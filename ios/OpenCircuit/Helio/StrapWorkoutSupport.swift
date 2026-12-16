@@ -59,6 +59,9 @@ final class StrapWorkoutHealthWriter: StrapWorkoutHealthWriting {
 
     /// 89p (e): the workout's active-energy samples, built here only. `save` adds exactly these and
     /// reads no other energy (the daily credit is their sum).
+    ///
+    /// Decision 118b: OpenCircuit's estimate carries its algorithm version; the strap's own kcal on a
+    /// workout the strap detected (`energyIsStrapReported`, decision 91d) is the device's and carries none.
     static func energySamples(_ write: StrapWorkoutWrite, device: HKDevice?) -> [HKQuantitySample] {
         let summary = write.summary.summary
         let content = energyAndMetadata(write)
@@ -66,7 +69,9 @@ final class StrapWorkoutHealthWriter: StrapWorkoutHealthWriting {
             return [HKQuantitySample(
                 type: HKQuantityType(.activeEnergyBurned), quantity: HKQuantity(unit: .kilocalorie(), doubleValue: kcal),
                 start: summary.startDate, end: summary.endDate, device: device,
-                metadata: [HealthKitWriter.activeEnergyEstimateMetadataKey: true, HKMetadataKeyWasUserEntered: false])]
+                metadata: HealthAlgorithmVersion.tagging([HealthKitWriter.activeEnergyEstimateMetadataKey: true,
+                                                          HKMetadataKeyWasUserEntered: false],
+                                                         with: write.energyIsStrapReported ? nil : .workoutActiveEnergy))]
         }
         return []
     }
@@ -140,9 +145,7 @@ final class StrapWorkoutHealthWriter: StrapWorkoutHealthWriting {
                 type: HKQuantityType(.distanceWalkingRunning),
                 quantity: HKQuantity(unit: .meter(), doubleValue: indoor.meters),
                 start: summary.startDate, end: summary.endDate, device: indoor.typed ? nil : strap,
-                metadata: indoor.typed
-                    ? [HKMetadataKeyWasUserEntered: true]
-                    : [HKMetadataKeyWasUserEntered: false, IndoorRunMetadata.estimatedKey: true])
+                metadata: HealthAlgorithmVersion.indoorDistanceMetadata(typed: indoor.typed))
             do {
                 try await builder.addSamples([sample])
                 walkRunDistanceToCredit = indoor.meters
@@ -229,7 +232,7 @@ final class HeartRateRecoveryHealthWriter: HeartRateRecoveryHealthWriting {
             quantity: HKQuantity(unit: HKUnit.count().unitDivided(by: .minute()), doubleValue: Double(bpm)),
             start: date, end: date,
             device: HealthKitWriter.wearableDevice(forTimeline: timeline, wearable: .shared),
-            metadata: [HKMetadataKeyWasUserEntered: false])
+            metadata: HealthAlgorithmVersion.cardioRecovery.tagging([HKMetadataKeyWasUserEntered: false]))
         do {
             try await hkStore.save(sample)
             return .saved

@@ -43,18 +43,22 @@ final class IndoorRunHealthWriter: IndoorRunHealthWriting {
         var metadata: [String: Any] = [HKMetadataKeyWasUserEntered: false]
         if estimated { metadata[IndoorRunMetadata.estimatedKey] = true }
         var samples: [HKQuantitySample] = []
+        // Derived either way (decision 118b): a minute's speed and stride are OpenCircuit's split of the
+        // distance over the steps, whether that distance was typed or estimated.
         for minute in minutes {
             if speedAllowed {
                 samples.append(HKQuantitySample(
                     type: Self.runningSpeedType,
                     quantity: HKQuantity(unit: HKUnit.meter().unitDivided(by: .second()), doubleValue: minute.speed),
-                    start: minute.start, end: minute.end, device: device, metadata: metadata))
+                    start: minute.start, end: minute.end, device: device,
+                    metadata: HealthAlgorithmVersion.indoorRunSpeedAndStride.tagging(metadata)))
             }
             if strideAllowed {
                 samples.append(HKQuantitySample(
                     type: Self.runningStrideLengthType,
                     quantity: HKQuantity(unit: .meter(), doubleValue: minute.strideLength),
-                    start: minute.start, end: minute.end, device: device, metadata: metadata))
+                    start: minute.start, end: minute.end, device: device,
+                    metadata: HealthAlgorithmVersion.indoorRunSpeedAndStride.tagging(metadata)))
             }
         }
         do {
