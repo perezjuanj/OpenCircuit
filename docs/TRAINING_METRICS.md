@@ -147,9 +147,13 @@ uses its own Recovery tier (`WellnessBalance.Tier`) in its place, and the copy s
   not published figures**; Sources & Methods says so in those words.
 - **No Recovery yet** (no night, an unscored night, or Recovery still checking vitals): "Waiting for last
   night's recovery".
-- **Settled for the day.** The tier is Recovery over its own inputs with the Activity factor dropped
-  (`TargetStrain.settledTier`), so nothing done today moves it; today's own strain is never in the
-  history window either. Pinned: more activity or more strain later today leaves the range unchanged.
+- **Settled for the day** (decisions 115d, 115h). The tier is Recovery over its own inputs with the
+  Activity factor dropped (`TargetStrain.settledTier`), so nothing done today moves it, and today's own
+  strain is never in the window. The typical day is worked out only once YESTERDAY has an entry in the
+  history (scored, or stored as having no strain); before that the dial says "Waiting for yesterday's
+  final strain" (or "N of 7 days" when even yesterday couldn't reach 7). Once worked out it is saved for
+  that day (`Application Support/StrainTypicalToday.json`) and reused until the day ends, so a sync later
+  in the day can't move the range. Pinned through the real loader (`StrainHistoryLoaderTests`).
 
 **History** (`OpenCircuit/Trends/StrainHistoryStore.swift`, `StrainHistoryStoreTests`). Raw heart
 rate is kept 30 days (`LocalStore.sampleRetentionDays`), so each complete day's final strain is saved
@@ -158,7 +162,9 @@ export). On each trends load, off the main actor, the missing days among the las
 from stored heart rate, with that day's resting HR or the newest earlier day's (the Strain dial's
 rule). A day is computed only once a stored reading is past its end, so a day still waiting on a sync
 isn't frozen with half its readings; once stored it is never recomputed, so a trimmed day keeps its
-value. Days are keyed `yyyy-MM-dd` in the calendar they were recorded in (decision 114): a time-zone
+value. Days are keyed `yyyy-MM-dd`, the GREGORIAN date in the time zone they were recorded in
+(decisions 114, 115h), whatever calendar the phone is set to (Hebrew, Islamic, Persian and Buddhist
+phones are tested): a time-zone
 change never splits, merges or shifts a stored day, and key arithmetic is date-only. A day that had no
 strain is stored as such, so it isn't computed again.
 
