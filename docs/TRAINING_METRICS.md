@@ -154,6 +154,15 @@ uses its own Recovery tier (`WellnessBalance.Tier`) in its place, and the copy s
   final strain" (or "N of 7 days" when even yesterday couldn't reach 7). Once worked out it is saved for
   that day (`Application Support/StrainTypicalToday.json`) and reused until the day ends, so a sync later
   in the day can't move the range. Pinned through the real loader (`StrainHistoryLoaderTests`).
+- **The tier is saved too** (decision 115i). The first time Recovery exists that day (not while it is
+  still checking vitals), its tier is saved with the typical day (`TargetStrain.tierToSave`,
+  `StrainHistoryStore.saveTier`; the first tier of the day wins) and places the range all day, so a night
+  that grows and is re-scored in a later sync, or a vitals verdict that lands late, moves Recovery but not
+  the range. Today's other Recovery numbers still follow the re-score.
+- **Only today's basis** (decision 115i). Today keeps the last load's basis until the next one lands, so
+  just after midnight it holds the previous day's. A basis for another day is never drawn as today's
+  range: the dial waits for yesterday's final strain until today's own exists
+  (`TargetStrain.state(basis:todayKey:recovery:)`). Both pinned in `StrainRangeSettledTierTests`.
 
 **History** (`OpenCircuit/Trends/StrainHistoryStore.swift`, `StrainHistoryStoreTests`). Raw heart
 rate is kept 30 days (`LocalStore.sampleRetentionDays`), so each complete day's final strain is saved
