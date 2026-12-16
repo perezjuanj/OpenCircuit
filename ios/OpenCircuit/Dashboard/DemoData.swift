@@ -480,7 +480,7 @@ private struct DemoNapsScreen: View {
 }
 
 /// `-OCDemoScreen share-card` (#464, decision 116e): the share sheet over SYNTHETIC scores. `-OCDemoShareLayout`
-/// picks the layout; `-OCDemoShareState missing` shows the empty dials with their reasons instead.
+/// picks the layout; `-OCDemoShareState low` a low Recovery, `missing` shows the empty dials with their reasons instead.
 private struct DemoShareCard: View {
     var body: some View {
         let d = UserDefaults.standard
@@ -489,7 +489,7 @@ private struct DemoShareCard: View {
         let night = TodayScores.Night(nightKey: Calendar.current.startOfDay(for: now),
                                       inBedStart: now.addingTimeInterval(-9 * 3_600),
                                       inBedEnd: now.addingTimeInterval(-3_600),
-                                      sleepScore: 84, stressScore: 40, asleepMin: 432)
+                                      sleepScore: d.string(forKey: "OCDemoShareState") == "low" ? 38 : 84, stressScore: 40, asleepMin: 432)
         let missing = d.string(forKey: "OCDemoShareState") == "missing"
         let scores = TodayScores.build(night: missing ? nil : night, strain: nil, trendsLoaded: true, now: now)
         ShareCardSheet(scores: scores, date: now, layout: layout)
