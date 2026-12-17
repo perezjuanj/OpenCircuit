@@ -4,6 +4,8 @@
 // (estimate), and heart-rate BPM. Two surfaces:
 //   • Lock Screen / banner — `ActivityConfiguration`'s content closure.
 //   • Dynamic Island — compact (icon+timer / heart), minimal (heart), and expanded (all three).
+//     When the island is width-limited (iOS 27: iPhone Duo's vertical pill, landscape), compact
+//     stacks each glyph above its number instead (`IslandWidthAdaptive`).
 //
 // The elapsed clock uses `Text(timerInterval:)` seeded from the immutable `startDate`, so it ticks
 // every second ON ITS OWN — no `Activity.update` needed just to advance the clock. Calories and BPM
@@ -92,16 +94,34 @@ struct WorkoutLiveActivity: Widget {
                     .widgetURL(WorkoutQuickLink.activeSession)
                 }
             } compactLeading: {
-                // Sport icon + ticking timer.
-                HStack(spacing: 3) {
-                    Image(systemName: context.attributes.sportSymbolName)
-                        .foregroundStyle(.blue)
-                    ElapsedText(startDate: context.attributes.startDate, state: context.state)
-                        .monospacedDigit()
+                // Sport icon + ticking timer. In a width-limited island (iPhone Duo's vertical pill,
+                // any iPhone in landscape on iOS 27) the side-by-side row clipped to "1…", so the
+                // glyph stacks above a smaller, hours-free clock instead.
+                IslandWidthAdaptive {
+                    HStack(spacing: 3) {
+                        Image(systemName: context.attributes.sportSymbolName)
+                            .foregroundStyle(.blue)
+                        ElapsedText(startDate: context.attributes.startDate, state: context.state)
+                            .monospacedDigit()
+                    }
+                } narrow: {
+                    NarrowIslandStack(symbol: context.attributes.sportSymbolName, tint: AnyShapeStyle(.blue)) {
+                        ElapsedText(startDate: context.attributes.startDate, state: context.state,
+                                    showsHours: false)
+                    }
                 }
             } compactTrailing: {
-                // Heart rate (or -- when not locked).
-                HeartRateLabel(bpm: context.state.bpm, isStale: context.state.hrIsStale || context.isStale)
+                // Heart rate (or -- when not locked); stacked the same way when the island is narrow.
+                let hrStale = context.state.hrIsStale || context.isStale
+                IslandWidthAdaptive {
+                    HeartRateLabel(bpm: context.state.bpm, isStale: hrStale)
+                } narrow: {
+                    NarrowIslandStack(symbol: "heart.fill",
+                                      tint: context.state.bpm == nil || hrStale
+                                          ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red)) {
+                        HeartRateNumber(bpm: context.state.bpm, isStale: hrStale)
+                    }
+                }
             } minimal: {
                 Image(systemName: "heart.fill")
                     .foregroundStyle((context.state.hrIsStale || context.isStale) ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
@@ -256,11 +276,14 @@ private struct ElapsedText: View {
     /// The strap's workout can pause (#227): `clockStart`/`pausedElapsed` are nil for the ring's, so
     /// its clock is exactly the `startDate` timer it always was.
     var state: WorkoutActivityAttributes.ContentState? = nil
+    /// false = whole minutes instead of an hour field ("72:15", not "1:12:15"): the narrow Dynamic
+    /// Island has room for five digits, not seven.
+    var showsHours: Bool = true
 
     var body: some View {
         if let paused = state?.pausedElapsed {
             // Paused: the clock stands still at the running time, in the timer's own H:MM:SS / M:SS shape.
-            Text(Self.clockText(paused))
+            Text(Self.clockText(paused, showsHours: showsHours))
                 .lineLimit(1)
                 .multilineTextAlignment(.center)
         } else {
@@ -269,16 +292,90 @@ private struct ElapsedText: View {
             // widest H:MM:SS) and LEFT-aligns the digits inside it by default, so "0:22" drifted to the
             // left of the centered "TIME" label. Centering the digits within that reserved frame lines the
             // value up under its label, matching the calories/heart columns.
-            Text(timerInterval: (state?.clockStart ?? startDate)...Date.distantFuture, countsDown: false)
+            Text(timerInterval: (state?.clockStart ?? startDate)...Date.distantFuture, countsDown: false,
+                 showsHours: showsHours)
                 .lineLimit(1)
                 .multilineTextAlignment(.center)
         }
     }
 
-    static func clockText(_ seconds: TimeInterval) -> String {
+    static func clockText(_ seconds: TimeInterval, showsHours: Bool = true) -> String {
         let t = max(Int(seconds), 0)
+        guard showsHours else { return String(format: "%d:%02d", t / 60, t % 60) }
         let h = t / 3600, m = (t % 3600) / 60, s = t % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+}
+
+// MARK: - Width-limited Dynamic Island (iOS 27: iPhone Duo, landscape, two activities)
+
+/// Picks `narrow` when the system renders the compact/minimal island with limited width. On iPhone
+/// Duo that island is a VERTICAL pill beside the status bar, so a side-by-side glyph + number row
+/// clipped to "1…" / "13…". iOS 27 exposes `isDynamicIslandLimitedInWidth` for exactly this (WWDC26
+/// "Live Activities essentials"); before iOS 27 the island is never narrow, so `wide` always shows.
+@available(iOS 16.1, *)
+private struct IslandWidthAdaptive<Wide: View, Narrow: View>: View {
+    @ViewBuilder var wide: Wide
+    @ViewBuilder var narrow: Narrow
+
+    var body: some View {
+        if #available(iOS 27.0, *) {
+            LimitedWidthSwitch(wide: wide, narrow: narrow)
+        } else {
+            wide
+        }
+    }
+}
+
+@available(iOS 27.0, *)
+private struct LimitedWidthSwitch<Wide: View, Narrow: View>: View {
+    @Environment(\.isDynamicIslandLimitedInWidth) private var isLimited
+    let wide: Wide
+    let narrow: Narrow
+
+    var body: some View {
+        if isLimited { narrow } else { wide }
+    }
+}
+
+/// Narrow-island layout: the glyph sits ABOVE its value, using the pill's height instead of its
+/// width. The value uses a compact rounded face and may shrink (never truncate) so a 5-digit clock
+/// ("72:15") still fits; widget text sizes are fixed, so this is the only lever.
+@available(iOS 16.1, *)
+private struct NarrowIslandStack<Value: View>: View {
+    let symbol: String
+    let tint: AnyShapeStyle
+    @ViewBuilder var value: Value
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(tint)
+            value
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+    }
+}
+
+/// The bpm number alone (the narrow island draws the heart glyph itself). Same honesty rules as
+/// `HeartRateLabel`: "--" until a genuine reading locks, dimmed when stale (#45).
+@available(iOS 16.1, *)
+private struct HeartRateNumber: View {
+    let bpm: Int?
+    let isStale: Bool
+
+    var body: some View {
+        if let bpm {
+            Text("\(bpm)")
+                .foregroundStyle(isStale ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+        } else {
+            Text("--")
+                .foregroundStyle(.secondary)
+        }
     }
 }
 
