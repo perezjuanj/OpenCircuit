@@ -350,11 +350,11 @@ final class StrapWakeAlarmPlannerTests: XCTestCase {
     /// Workout (the one-type-per-run workout shortcut).
     func testTheProviderListsEveryShortcutInOrder() {
         let shortcuts = OpenCircuitAppShortcuts.appShortcuts
-        XCTAssertEqual(shortcuts.count, 7)
+        XCTAssertEqual(shortcuts.count, 9)
         let described = shortcuts.map { Self.describe($0) }
         let expected = ["LogHeadacheIntent", "LogHeadacheYesterdayIntent", "ExportRingDataIntent",
                         "VibrateWearableIntent", "SetWakeAlarmOnWearableIntent", "ClearWakeAlarmOnWearableIntent",
-                        "StartWorkoutIntent"]
+                        "StartWorkoutIntent", "LogPeriodIntent", "EndPeriodIntent"]
         for (index, name) in expected.enumerated() {
             XCTAssertTrue(described[index].contains(name), "shortcut \(index) is \(name)")
         }

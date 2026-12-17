@@ -54,6 +54,65 @@
         }
       }
     },
+    "End my period in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Beende meine Periode in ${applicationName}",
+              "Meine Periode ist vorbei, ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "End my period in ${applicationName}",
+              "My period ended, ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Termina mi periodo en ${applicationName}",
+              "Se me acabó el periodo, ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Termine mes règles dans ${applicationName}",
+              "Mes règles sont finies, ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Termina le mestruazioni in ${applicationName}",
+              "Le mestruazioni sono finite, ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Encerre minha menstruação no ${applicationName}",
+              "Minha menstruação acabou, ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Export my ${applicationName} data" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -185,6 +244,75 @@
               "Registre uma dor de cabeça no ${applicationName}",
               "Anote uma dor de cabeça no ${applicationName}",
               "Estou com dor de cabeça, ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Log my period in ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Erfasse meine Periode in ${applicationName}",
+              "Erfasse einen Periodentag in ${applicationName}",
+              "Meine Periode hat angefangen, ${applicationName}",
+              "Ich habe meine Periode, ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Log my period in ${applicationName}",
+              "Log a period day in ${applicationName}",
+              "My period started, ${applicationName}",
+              "I have my period, ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registra mi periodo en ${applicationName}",
+              "Registra un día de periodo en ${applicationName}",
+              "Me bajó el periodo, ${applicationName}",
+              "Tengo el periodo, ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Enregistre mes règles dans ${applicationName}",
+              "Enregistre un jour de règles dans ${applicationName}",
+              "J’ai mes règles, ${applicationName}"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registra le mestruazioni in ${applicationName}",
+              "Registra un giorno di mestruazioni in ${applicationName}",
+              "Ho le mestruazioni, ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Registre minha menstruação no ${applicationName}",
+              "Registre um dia de menstruação no ${applicationName}",
+              "Minha menstruação começou, ${applicationName}",
+              "Estou menstruada, ${applicationName}"
             ]
           }
         }

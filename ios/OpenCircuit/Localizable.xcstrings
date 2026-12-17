@@ -13456,6 +13456,40 @@
         }
       }
     },
+    "Added today to your period from %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute zu deiner Periode ab %@ hinzugefügt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añadió hoy a tu periodo desde el %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui ajouté à vos règles depuis le %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi aggiunto alle mestruazioni dal %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje foi adicionado à sua menstruação desde %@."
+          }
+        }
+      }
+    },
     "Adding a nap records it as sleep in Apple Health." : {
       "localizations" : {
         "de" : {
@@ -23576,6 +23610,40 @@
         }
       }
     },
+    "cycle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ciclo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cycle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ciclo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ciclo"
+          }
+        }
+      }
+    },
     "Cycle" : {
       "localizations" : {
         "de" : {
@@ -27476,6 +27544,40 @@
         }
       }
     },
+    "end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminare"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "encerrar"
+          }
+        }
+      }
+    },
     "End" : {
       "localizations" : {
         "de" : {
@@ -27612,6 +27714,40 @@
         }
       }
     },
+    "End Period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar periodo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer les règles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina mestruazioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar menstruação"
+          }
+        }
+      }
+    },
     "End this workout?" : {
       "localizations" : {
         "de" : {
@@ -27710,6 +27846,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminar hoje"
+          }
+        }
+      }
+    },
+    "ended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "beendet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminó"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "finite"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "terminou"
           }
         }
       }
@@ -30132,6 +30302,40 @@
         }
       }
     },
+    "flow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blutung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flujo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flusso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fluxo"
+          }
+        }
+      }
+    },
     "Flow" : {
       "localizations" : {
         "de" : {
@@ -30196,6 +30400,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nível de fluxo"
+          }
+        }
+      }
+    },
+    "Flow: %@ (the default). You can change it in OpenCircuit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blutung: %@ (Standard). Du kannst sie in OpenCircuit ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flujo: %@ (predeterminado). Puedes cambiarlo en OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flux : %@ (par défaut). Vous pouvez le modifier dans OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flusso: %@ (predefinito). Puoi cambiarlo in OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluxo: %@ (padrão). Você pode alterá-lo no OpenCircuit."
+          }
+        }
+      }
+    },
+    "Flow: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blutung: %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flujo: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flux : %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flusso: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluxo: %@."
           }
         }
       }
@@ -39560,6 +39832,40 @@
         }
       }
     },
+    "Logged the start of your period on %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginn deiner Periode am %@ erfasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se registró el inicio de tu periodo el %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début de vos règles enregistré le %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizio delle mestruazioni registrato il %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início da menstruação registrado em %@."
+          }
+        }
+      }
+    },
     "Looking for nearby rings…" : {
       "localizations" : {
         "de" : {
@@ -41315,6 +41621,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Médio"
+          }
+        }
+      }
+    },
+    "menstruation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menstruation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menstruación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menstruation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mestruazioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menstruação"
           }
         }
       }
@@ -52064,6 +52404,40 @@
         }
       }
     },
+    "Optional. Leave this empty to use Medium for a new period, or keep the flow already logged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Leer lassen, um bei einer neuen Periode Mittel zu verwenden oder die bereits erfasste Blutung zu behalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Déjalo vacío para usar Moderado en un periodo nuevo o mantener el flujo ya registrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Laissez vide pour utiliser Moyen pour de nouvelles règles, ou garder le flux déjà enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo. Lascia vuoto per usare Medio per un nuovo ciclo mestruale o mantenere il flusso già registrato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Deixe em branco para usar Médio em uma nova menstruação ou manter o fluxo já registrado."
+          }
+        }
+      }
+    },
     "Optional. Type what the treadmill shows to replace the estimate. It also calibrates your stride for the next indoor running." : {
       "localizations" : {
         "de" : {
@@ -54153,6 +54527,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pontos percentuais"
+          }
+        }
+      }
+    },
+    "period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "periodo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "règles"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mestruazioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menstruação"
           }
         }
       }
@@ -56547,6 +56955,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra uma dor de cabeça começando agora no seu registro de dores de cabeça do OpenCircuit."
+          }
+        }
+      }
+    },
+    "Records today as a period day in your OpenCircuit cycle log. Starts a new period, or continues the one you already logged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasst heute als Periodentag in deinem OpenCircuit-Zyklusprotokoll. Beginnt eine neue Periode oder setzt die bereits erfasste fort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra hoy como día de periodo en tu registro del ciclo de OpenCircuit. Inicia un periodo nuevo o continúa el que ya registraste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistre aujourd’hui comme jour de règles dans votre suivi du cycle OpenCircuit. Commence de nouvelles règles ou prolonge celles déjà enregistrées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra oggi come giorno di mestruazioni nel registro del ciclo di OpenCircuit. Avvia un nuovo ciclo mestruale o continua quello già registrato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra hoje como dia de menstruação no seu registro do ciclo do OpenCircuit. Inicia uma nova menstruação ou continua a que você já registrou."
           }
         }
       }
@@ -61521,6 +61963,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Define um alarme para despertar no seu dispositivo para um horário do dia. Escolha Uma vez, Todos os dias, Dias úteis ou Fins de semana. Se o horário de um alarme Uma vez já passou hoje, ele toca nesse horário amanhã. Alarmes que se repetem nunca expiram."
+          }
+        }
+      }
+    },
+    "Sets today as the last day of the period in progress in your OpenCircuit cycle log." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt heute als letzten Tag der laufenden Periode in deinem OpenCircuit-Zyklusprotokoll fest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establece hoy como el último día del periodo en curso en tu registro del ciclo de OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définit aujourd’hui comme dernier jour des règles en cours dans votre suivi du cycle OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta oggi come ultimo giorno delle mestruazioni in corso nel registro del ciclo di OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Define hoje como o último dia da menstruação em andamento no seu registro do ciclo do OpenCircuit."
           }
         }
       }
@@ -75085,6 +75561,40 @@
         }
       }
     },
+    "There’s no period in progress to end." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine laufende Periode zum Beenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún periodo en curso que terminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucunes règles en cours à terminer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ci sono mestruazioni in corso da terminare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há menstruação em andamento para encerrar."
+          }
+        }
+      }
+    },
     "There’s no recorded night to export yet." : {
       "localizations" : {
         "de" : {
@@ -86687,6 +87197,148 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suas próprias intuições sobre o dia. O OpenCircuit não as compara com nada."
+          }
+        }
+      }
+    },
+    "Your period already ends today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Periode endet bereits heute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu periodo ya termina hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles se terminent déjà aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mestruazioni finiscono già oggi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua menstruação já termina hoje."
+          }
+        }
+      }
+    },
+    "Your period from %@ is already logged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Periode ab %@ ist bereits erfasst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu periodo desde el %@ ya está registrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles depuis le %@ sont déjà enregistrées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mestruazioni dal %@ sono già registrate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua menstruação desde %@ já está registrada."
+          }
+        }
+      }
+    },
+    "Your period from %@ now ends on %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Periode ab %1$@ endet jetzt am %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your period from %1$@ now ends on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu periodo desde el %1$@ ahora termina el %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles depuis le %1$@ se terminent maintenant le %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mestruazioni dal %1$@ ora finiscono il %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua menstruação desde %1$@ agora termina em %2$@."
+          }
+        }
+      }
+    },
+    "Your period from %@ started too long ago to end from here. Set its last day in OpenCircuit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Periode ab %@ hat vor zu langer Zeit begonnen, um sie hier zu beenden. Lege ihren letzten Tag in OpenCircuit fest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu periodo desde el %@ empezó hace demasiado tiempo para terminarlo desde aquí. Indica su último día en OpenCircuit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos règles depuis le %@ ont commencé il y a trop longtemps pour les terminer ici. Indiquez leur dernier jour dans OpenCircuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mestruazioni dal %@ sono iniziate troppo tempo fa per terminarle da qui. Imposta l’ultimo giorno in OpenCircuit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua menstruação desde %@ começou há muito tempo para encerrá-la por aqui. Defina o último dia no OpenCircuit."
           }
         }
       }
