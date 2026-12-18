@@ -1472,3 +1472,35 @@ extension WorkoutSessionManager: CLLocationManagerDelegate {
         }
     }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+extension WorkoutSessionManager {
+    /// `-OCDemoScreen workout-active` (DEBUG simulator only): seat this manager in the ACTIVE
+    /// recording state over SYNTHETIC values, so the live workout screen can be reviewed by
+    /// screenshot. A simulator has no ring, so no real session can ever reach that screen.
+    ///
+    /// Display state only: it starts no timer, no HR poll, no location session and no HealthKit
+    /// write, and `aggregator` is seated purely so the zone bars know their bpm ranges.
+    func demoSeatActive(sport: WorkoutSportType,
+                        elapsed: TimeInterval,
+                        bpm: Int?,
+                        readings: Int,
+                        breakdown: WorkoutZoneBreakdown,
+                        distanceMeters: Double?,
+                        keepAliveUnavailable: Bool) {
+        selectedSport = sport
+        elapsedSeconds = elapsed
+        currentHR = bpm
+        currentHRAt = bpm == nil ? nil : Date()
+        hrSampleCount = readings
+        liveZoneBreakdown = breakdown
+        self.distanceMeters = distanceMeters
+        gpsActive = distanceMeters != nil
+        self.keepAliveUnavailable = keepAliveUnavailable
+        aggregator = WorkoutSessionAggregator(startDate: Date().addingTimeInterval(-elapsed),
+                                              userAge: 41,
+                                              zones: HeartRateZones(percentOfMax: 179))
+        recordingState = .active
+    }
+}
+#endif
