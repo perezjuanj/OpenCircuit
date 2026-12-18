@@ -87,11 +87,31 @@ enum HelioSessionEvent: Equatable {
     /// An outcome of the strap's workout mode (decision 89c, 89f): control bytes and outcome words only,
     /// never a value, for the breadcrumb.
     case workoutMode(String)
+    /// A Measure stream ended with no valid reading (triage 2026-12-18): counts and control bytes
+    /// only, for the breadcrumb — the one place a bundle can tell a refused start from a stream of
+    /// no-reading placeholders.
+    case liveMeasureNoReading(StrapLiveMeasureReport)
     /// The strap accepted the key (`10 05 01`).
     case authenticated
     /// The strap answered `10 05 25` on a session that passes a wrong key on (`passesWrongKeyOn`,
     /// #372): this strap isn't the key's strap, and the key was NOT marked rejected.
     case keyRefusedByStrap
+}
+
+/// What a Measure stream that ended with no valid reading saw (triage 2026-12-18): counts and
+/// control bytes only, never a heart-rate value, so the diagnostics line can say whether frames
+/// arrived at all, how many were the `00`/`ff` no-reading placeholders (§9 row 5), and what the
+/// strap answered to the `04 01` start (§7.1's `05 <status>`, SPEC-GAP: statuses beyond `00`).
+struct StrapLiveMeasureReport: Equatable {
+    /// Frames inside `LiveHR.validBPM` (always 0 when this report is emitted; kept explicit so the
+    /// line is self-describing).
+    var validFrames = 0
+    /// Frames parsed but outside 30…220 bpm — the strap's "no reading" placeholders.
+    var droppedFrames = 0
+    /// The status byte of the last `05` reply on `0x001D` during this measurement; nil when none came.
+    var controlStatus: UInt8?
+    /// Seconds from the start to the no-reading stop.
+    var elapsed: TimeInterval = 0
 }
 
 /// What one connection's realtime step stream did (decision 84c): counts only, so a diagnostics bundle
@@ -295,6 +315,10 @@ final class HelioSession: WearableSession {
     static let stepTimeout: TimeInterval = 5
     /// A sync with no fetch traffic for this long is aborted (with `03 09`).
     static let syncStallTimeout: TimeInterval = 90
+    /// A Measure stream with no valid frame for this long since its start is stopped and reported
+    /// (triage 2026-12-18): the strap streams 1/s when it measures (§7.1 🟢), so 30 s with nothing
+    /// valid means this measurement is not going to lock. Never applied to a workout's stream.
+    static let measureNoReadingTimeout: TimeInterval = 30
     /// Decision 11's name for the strap in Apple Health and on screen.
     static let displayName = "Helio Strap"
 
@@ -329,6 +353,10 @@ final class HelioSession: WearableSession {
     private(set) var liveHeartRateRunning = false
     /// Who started the running stream: the Measure control (90 s), or a workout (until it ends, #227).
     private(set) var liveHeartRateOwner: LiveHeartRateOwner?
+    /// The last Measure stream ended with no valid reading (triage 2026-12-18): the UI shows an
+    /// actionable notice instead of the card silently reverting. Cleared by the next stream and by
+    /// leaving the foreground; never set by a manual stop or a workout's stream.
+    private(set) var measureEndedWithoutReading = false
     /// Standard heart-rate notifications arrived without auth (Tier 0) on this connection.
     private(set) var tierZeroHeartRateSeen = false
     private(set) var steps: Int?
@@ -459,6 +487,11 @@ final class HelioSession: WearableSession {
     /// How many Measure streams this session has started: lets "live heart rate on open" tell its own stream
     /// from one the person started right after stopping it (decision 81g, N2).
     @ObservationIgnored private(set) var liveMeasureStarts = 0
+    /// When the running Measure stream started, for the no-reading cutoff (nil for a workout's).
+    @ObservationIgnored private var liveMeasureStartedAt: Date?
+    /// What the running Measure stream has seen so far: frame counts and the `05` status, for the
+    /// no-reading breadcrumb (counts and control bytes only).
+    @ObservationIgnored private var liveMeasureReport = StrapLiveMeasureReport()
     /// §16.5's fail-safes, each sent at most once per connection.
     @ObservationIgnored private var heartRateFailSafeSent = false
     @ObservationIgnored private var realtimeStepsOffSent = false
@@ -665,8 +698,13 @@ final class HelioSession: WearableSession {
                 heartRateFailSafe()
                 return
             }
-            guard let measurement = ZeppHeartRateMeasurement.parse(bytes),
-                  LiveHR.validBPM.contains(measurement.beatsPerMinute) else { return }
+            guard let measurement = ZeppHeartRateMeasurement.parse(bytes) else { return }
+            guard LiveHR.validBPM.contains(measurement.beatsPerMinute) else {
+                // §9 row 5: `00`/`ff` are "no reading", never shown. Counted for the no-reading line.
+                if liveHeartRateOwner == .measure { liveMeasureReport.droppedFrames += 1 }
+                return
+            }
+            if liveHeartRateOwner == .measure { liveMeasureReport.validFrames += 1 }
             liveHR = measurement.beatsPerMinute
             liveHRAt = now
             rrIntervalsReceived += measurement.rrIntervals.count
@@ -772,6 +810,8 @@ final class HelioSession: WearableSession {
         activationSyncSettled = false
         stopFind()
         if liveHeartRateOwner != .workout { stopLiveHeartRate() }
+        // The no-reading notice doesn't outlive the foreground that saw it (like the stream itself).
+        measureEndedWithoutReading = false
         stopTierZero()
     }
 
@@ -833,8 +873,17 @@ final class HelioSession: WearableSession {
             nextSetupStep()
         }
         if liveHeartRateRunning {
-            if let end = liveHREndsAt, now >= end {
-                stopLiveHeartRate()
+            if liveHeartRateOwner == .measure, liveHR == nil, let started = liveMeasureStartedAt,
+               now.timeIntervalSince(started) >= Self.measureNoReadingTimeout {
+                // Triage 2026-12-18: a measurement that got nothing valid is over; say so instead
+                // of holding "measuring…" on screen to the 90 s end and silently reverting.
+                endMeasureWithoutReading(now: now, started: started)
+            } else if let end = liveHREndsAt, now >= end {
+                if liveHeartRateOwner == .measure, liveHR == nil, let started = liveMeasureStartedAt {
+                    endMeasureWithoutReading(now: now, started: started)   // a duration under the cutoff
+                } else {
+                    stopLiveHeartRate()
+                }
             } else if liveHeartRateOwner == .workout, let started = liveHRStartedAt,
                       now.timeIntervalSince(max(liveHRAt ?? started, started)) >= Self.workoutStreamRestartAfter {
                 helioLog.notice("helio: workout heart rate stalled; sending start again")
@@ -1127,7 +1176,11 @@ final class HelioSession: WearableSession {
             switch ZeppHeartRateControl.parse(payload) {
             case .fellAsleep?: onEvent(.fellAsleep)
             case .wokeUp?: onEvent(.wokeUp)
-            case .controlReply?, nil: break
+            case .controlReply(let status)?:
+                // §7.1's `05 <status>`: recorded for the no-reading line, nothing else (SPEC-GAP:
+                // only `00` was ever observed, so no behaviour hangs off the value).
+                if liveHeartRateOwner == .measure { liveMeasureReport.controlStatus = status }
+            case nil: break
             }
         case ZeppEndpoint.realtimeSteps where payload.first == 0x07 && workoutStepsOn:
             // Decision 84b/84c: the workout's own stream. The counter goes to the recorder; only the
@@ -1459,9 +1512,12 @@ final class HelioSession: WearableSession {
         // A new measurement shows only its own readings (decision 30), never the last one's.
         liveHR = nil
         liveHRAt = nil
+        measureEndedWithoutReading = false
+        liveMeasureReport = StrapLiveMeasureReport()
         transport.setNotify(.heartRateMeasurement, enabled: true)
         send(ZeppEndpoint.heartRate, ZeppHeartRateControl.start)
         let now = clock()
+        liveMeasureStartedAt = now
         liveHRKeepAliveAt = now.addingTimeInterval(1)
         liveHREndsAt = now.addingTimeInterval(duration)
         liveHeartRateRunning = true
@@ -1474,6 +1530,7 @@ final class HelioSession: WearableSession {
     // `workoutStreamRestartAfter` for a strap that stops by itself).
     func startWorkoutHeartRate() {
         guard canStreamHeartRate, let transport else { return }
+        measureEndedWithoutReading = false
         let now = clock()
         if liveHeartRateRunning {
             liveHeartRateOwner = .workout
@@ -1678,8 +1735,19 @@ final class HelioSession: WearableSession {
         liveHRKeepAliveAt = nil
         liveHREndsAt = nil
         liveHRStartedAt = nil
+        liveMeasureStartedAt = nil
         send(ZeppEndpoint.heartRate, ZeppHeartRateControl.stop)
         transport?.setNotify(.heartRateMeasurement, enabled: false)
+    }
+
+    /// The running Measure got no valid frame (triage 2026-12-18): stop it, flag the UI notice, and
+    /// emit the counts-only report for the breadcrumb (what arrived, what was dropped, the `05` status).
+    private func endMeasureWithoutReading(now: Date, started: Date) {
+        var report = liveMeasureReport
+        report.elapsed = now.timeIntervalSince(started)
+        measureEndedWithoutReading = true
+        stopLiveHeartRate()
+        onEvent(.liveMeasureNoReading(report))
     }
 
     // MARK: Find my strap and buzz (§11, §13.2), decisions 18, 19, 22

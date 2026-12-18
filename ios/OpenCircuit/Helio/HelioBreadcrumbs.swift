@@ -312,6 +312,28 @@ final class HelioBreadcrumbs {
         }
     }
 
+    /// Triage 2026-12-18: a Measure stream (§7.1) ended with no valid reading. Counts and control
+    /// bytes only — whether any frame arrived, how many were the `00`/`ff` no-reading placeholders,
+    /// and the `04 01` start's `05` reply — so a bundle can tell a refused start (a non-`00` status,
+    /// or none) from a stream of placeholders (dropped > 0: worn loosely, or not worn). At most 4
+    /// lines per 12 h window, like the other message lines.
+    func liveMeasureNoReading(_ report: StrapLiveMeasureReport) {
+        keyed("live-hr-no-reading", .message, perWindow: HelioBreadcrumbBudget.messageLinesPerKey) {
+            Self.liveMeasureNoReadingText(report)
+        }
+    }
+
+    nonisolated static func liveMeasureNoReadingText(_ report: StrapLiveMeasureReport) -> String {
+        var parts = [String(format: "live HR measure: no reading after %.0f s", report.elapsed)]
+        parts.append("frames=\(report.validFrames) dropped=\(report.droppedFrames)")
+        if let status = report.controlStatus {
+            parts.append(String(format: "start reply 05 %02x", status))
+        } else {
+            parts.append("no 05 reply")
+        }
+        return parts.joined(separator: ", ")
+    }
+
     // MARK: Plumbing
 
     /// A rate-limited line: at most one per `key` per 10 minutes, with the count since the key's last

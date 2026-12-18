@@ -23,6 +23,17 @@ final class HelioBreadcrumbsTests: XCTestCase {
 
     // MARK: Budget
 
+    /// Triage 2026-12-18: the no-reading line carries counts and control bytes only, and tells a
+    /// refused or unanswered start apart from a stream of `00`/`ff` placeholders.
+    func testTheLiveMeasureNoReadingLineSaysCountsAndTheControlReply() {
+        var report = StrapLiveMeasureReport(validFrames: 0, droppedFrames: 0, controlStatus: nil, elapsed: 30.4)
+        XCTAssertEqual(HelioBreadcrumbs.liveMeasureNoReadingText(report),
+                       "live HR measure: no reading after 30 s, frames=0 dropped=0, no 05 reply")
+        report = StrapLiveMeasureReport(validFrames: 0, droppedFrames: 31, controlStatus: 0x01, elapsed: 31)
+        XCTAssertEqual(HelioBreadcrumbs.liveMeasureNoReadingText(report),
+                       "live HR measure: no reading after 31 s, frames=0 dropped=31, start reply 05 01")
+    }
+
     /// One 12 h window holds at most 20 link lines; the last one says the budget is spent, the rest are
     /// counted, and the count is reported on the next window's first line. Each category has its own
     /// budget: a spent link budget leaves the sync lines alone.

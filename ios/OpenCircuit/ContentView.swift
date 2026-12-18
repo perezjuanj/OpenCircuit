@@ -839,9 +839,9 @@ struct ContentView: View {
         }
     }
 
-    /// Whether `liveMeasureCard` has anything to show: the same two branches it draws.
+    /// Whether `liveMeasureCard` has anything to show: the same three branches it draws.
     private var liveMeasureShown: Bool {
-        session?.monitoring == true || strapLive?.measuring == true
+        session?.monitoring == true || strapLive?.measuring == true || strapLive?.noReading == true
     }
 
     /// The liveline live-vitals hero — shown ONLY during an on-demand HR/SpO₂ measurement, when the
@@ -863,6 +863,12 @@ struct ContentView: View {
             LiveMeasureStrip(title: String(localized: "Live heart rate"), value: strapLive.liveHR, unit: .beatsPerMinute, tint: Theme.hr,
                              pulses: true, sessionRange: liveRange, buffer: liveBuffer)
             .modifier(OpensMeasureDetail { path.append(.metric(MeasuredVital.heartRate.detailMetric)) })
+        } else if let strapLive, strapLive.noReading {
+            // Triage 2026-12-18: a Measure that got nothing used to end silently and the strip just
+            // vanished, which a tester read as "stuck on measuring at 0 bpm". Say what happened and
+            // what to do; a tap still opens the detail, whose Measure card can try again.
+            LiveMeasureNoReadingStrip()
+                .modifier(OpensMeasureDetail { path.append(.metric(MeasuredVital.heartRate.detailMetric)) })
         }
     }
 

@@ -109,6 +109,28 @@ struct LiveMeasureStrip: View {
     }
 }
 
+/// Today's live measurement that ended with nothing (triage 2026-12-18): shown in the live strip's
+/// place when a strap Measure got no valid reading, instead of the card silently vanishing. Says
+/// what happened and the one action; a tap opens the metric detail, like the strip itself.
+struct LiveMeasureNoReadingStrip: View {
+    var body: some View {
+        OCCard(spacing: 6, padding: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "Live heart rate").uppercased())
+                        .font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(StrapLiveHeartRate.noReadingCopy)
+                        .font(.subheadline).foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                KeylineGlyph(.chevronRight, size: 12, relativeTo: .caption).foregroundStyle(.tertiary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// The low and high of EVERY reading in the current measurement. The chart's `LiveBuffer` keeps only
 /// its last 120 points, so a low–high taken from it would quietly become "over the last 120
 /// readings" on a long measurement. Nothing here is trimmed. Reset it wherever the buffer is reset.

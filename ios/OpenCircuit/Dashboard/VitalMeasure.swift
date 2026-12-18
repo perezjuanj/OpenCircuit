@@ -154,6 +154,8 @@ struct StrapMeasureFacts: Equatable {
     var measuring = false
     /// A reading from THIS measurement only, nil while warming up.
     var liveHR: Int?
+    /// `StrapLiveHeartRate.noReading` — the last measurement ended with no valid reading.
+    var noReading = false
 }
 
 /// What the Measure card draws, decided from the device facts alone. The view adds the latest
@@ -214,6 +216,11 @@ struct VitalMeasureState: Equatable {
         state.streaming = strap.measuring
         state.latestFrame = strap.liveHR
         if strap.measuring && strap.liveHR == nil { state.statusText = String(localized: "measuring…") }
+        else if strap.noReading {
+            // Triage 2026-12-18: the measurement ended with nothing valid; say so where the
+            // "measuring…" was, instead of quietly going back to the stored reading's age.
+            state.statusText = StrapLiveHeartRate.noReadingShortCopy
+        }
         else { state.liveValue = strap.liveHR }
         return state
     }

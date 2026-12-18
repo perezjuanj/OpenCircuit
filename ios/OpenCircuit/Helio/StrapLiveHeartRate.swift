@@ -14,6 +14,12 @@ struct StrapLiveHeartRate {
     nonisolated static let duration: TimeInterval = 90
     /// Said on the live card, so the stop is never a surprise.
     static let durationCopy = String(localized: "Stops by itself after 90 seconds.")
+    /// Today's notice when a measurement ends with no valid reading (triage 2026-12-18): what
+    /// happened and the one action, instead of the live card silently vanishing.
+    nonisolated static let noReadingCopy = String(localized: "No reading from the strap. Make sure it's snug, then try again.")
+    /// The Measure card's short form, shown where "measuring…" was (read by the nonisolated
+    /// `VitalMeasureState.resolve`, so not actor-isolated).
+    nonisolated static let noReadingShortCopy = String(localized: "no reading — try again")
 
     /// The control appears only when this connection can start a stream: authenticated, with the
     /// heart-rate endpoint and characteristic present (a keyless strap has nothing to start).
@@ -22,6 +28,10 @@ struct StrapLiveHeartRate {
     var measuring: Bool { session.liveHeartRateRunning && session.liveHeartRateOwner == .measure }
     /// A reading from THIS measurement only (the start clears the previous one), nil while warming up.
     var liveHR: Int? { measuring ? session.liveHR : nil }
+    /// The last measurement ended with no valid reading (triage 2026-12-18): the strap sent nothing,
+    /// or only the `00`/`ff` "no reading" placeholders, until the cutoff. Shown as an actionable
+    /// notice; cleared by the next start and by leaving the foreground.
+    var noReading: Bool { session.measureEndedWithoutReading && !measuring }
     /// Like the ring's, not while a history sync or a workout holds the link.
     var disabled: Bool { session.syncing || session.liveHeartRateOwner == .workout }
 

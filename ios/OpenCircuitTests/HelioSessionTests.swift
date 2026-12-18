@@ -3559,3 +3559,154 @@ extension HelioBackgroundSyncTests {
         }
     }
 }
+
+// MARK: - Live measure: a stream with no valid reading ends itself (triage 2026-12-18)
+
+/// A connected, authenticated session with a hand-driven clock, shared by the live-measure classes
+/// below (their file-private sibling, like `FakeStrapTransport`).
+@MainActor
+private final class LiveMeasureRig {
+    var clock = Date(timeIntervalSince1970: 1_760_000_000)
+    var events: [HelioSessionEvent] = []
+    private(set) var session: HelioSession!
+    private(set) var transport: FakeStrapTransport!
+
+    init() {
+        let device = makeStrap()
+        let transport = FakeStrapTransport(device: device)
+        let keys = MemoryKeyStore(keyHex)
+        let session = HelioSession(transport: transport, identityID: "5B1E4C2A-0000-4000-8000-0000000000B2",
+                                   key: keys.load(), keyStore: keys,
+                                   sink: nil, findState: HelioFindState(),
+                                   onSyncFinished: { _, _ in }, onEvent: { [weak self] in self?.events.append($0) },
+                                   clock: { [unowned self] in self.clock }, autoTick: false, autoSyncOnConnect: false)
+        transport.session = session
+        self.session = session
+        self.transport = transport
+        session.start()
+        transport.drain()
+    }
+
+    func advance(_ seconds: TimeInterval) {
+        clock = clock.addingTimeInterval(seconds)
+        session.tick(now: clock)
+    }
+}
+
+/// The no-reading cutoff, written against session API that exists on master too, so this class runs
+/// unchanged on master's code and shows the defect there: a Measure that got nothing used to hold
+/// "measuring…" for the full 90 s and then revert with nothing said.
+@MainActor
+final class StrapLiveMeasureTimeoutTests: XCTestCase {
+
+    /// A Measure that gets nothing ends itself at the cutoff, not at the 90 s end.
+    func testAMeasureWithNoFramesEndsItselfAtTheCutoff() {
+        let rig = LiveMeasureRig()
+        XCTAssertTrue(rig.session.canStreamHeartRate)
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        XCTAssertTrue(rig.session.liveHeartRateRunning)
+        rig.advance(29)
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "before the cutoff the measurement is still waiting")
+        rig.advance(2)
+        XCTAssertFalse(rig.session.liveHeartRateRunning, "31 s with no valid frame is over, not 'measuring…'")
+    }
+
+    /// The strap's 0-bpm placeholders (§9 row 5) are not readings: a stream of them ends the same way.
+    func testZeroBpmPlaceholderFramesDoNotCountAsReadings() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        for _ in 0..<31 {
+            rig.clock = rig.clock.addingTimeInterval(1)
+            rig.transport.push(.heartRateMeasurement, [0x00, 0x00])
+            rig.transport.drain()
+            rig.session.tick(now: rig.clock)
+        }
+        XCTAssertNil(rig.session.liveHR, "0 bpm is never a reading")
+        XCTAssertFalse(rig.session.liveHeartRateRunning, "a stream of placeholders ends like silence")
+    }
+
+    /// One valid frame keeps the measurement alive to its normal end — the cutoff never cuts a
+    /// working measurement short.
+    func testAValidFrameKeepsTheMeasureRunningToItsNormalEnd() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.clock = rig.clock.addingTimeInterval(5)
+        rig.transport.push(.heartRateMeasurement, [0x00, 62])
+        rig.transport.drain()
+        XCTAssertEqual(rig.session.liveHR, 62)
+        rig.advance(40)   // 45 s in, past the cutoff
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "a measurement with a reading runs its full 90 s")
+        rig.advance(46)   // 91 s in
+        XCTAssertFalse(rig.session.liveHeartRateRunning)
+    }
+}
+
+/// The notice and the counts-only report around the cutoff (the new surface of this fix).
+@MainActor
+final class StrapLiveMeasureNoticeTests: XCTestCase {
+
+    private func noReadingReports(_ rig: LiveMeasureRig) -> [StrapLiveMeasureReport] {
+        rig.events.compactMap { if case .liveMeasureNoReading(let report) = $0 { return report } else { return nil } }
+    }
+
+    /// The timeout flags the notice and reports the counts: what arrived, what was dropped, and the
+    /// strap's `05` reply to the start.
+    func testANoReadingEndFlagsTheNoticeAndReportsTheCounts() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        // The strap acks the start (`05 00` on 0x001D, §7.1) and then streams only placeholders,
+        // one per second until the cutoff ends the measurement at 30 s.
+        rig.transport.push(rig.transport.device.unsolicited(endpoint: 0x001D, [0x05, 0x00]))
+        rig.transport.drain()
+        for _ in 0..<30 {
+            rig.transport.push(.heartRateMeasurement, [0x00, 0x00])
+            rig.transport.drain()
+            rig.advance(1)
+        }
+        XCTAssertFalse(rig.session.liveHeartRateRunning)
+        XCTAssertTrue(rig.session.measureEndedWithoutReading)
+        XCTAssertTrue(StrapLiveHeartRate(session: rig.session).noReading)
+        let reports = noReadingReports(rig)
+        XCTAssertEqual(reports.count, 1, "one report per no-reading end")
+        XCTAssertEqual(reports.first?.validFrames, 0)
+        XCTAssertEqual(reports.first?.droppedFrames, 30)
+        XCTAssertEqual(reports.first?.controlStatus, 0x00)
+        XCTAssertEqual(reports.first.map(\.elapsed) ?? 0, 30, accuracy: 1.5)
+    }
+
+    /// The notice is the timeout's alone: a manual stop mid-measurement doesn't raise it, the next
+    /// start clears it, and leaving the foreground clears it too.
+    func testTheNoticeIsRaisedOnlyByTheTimeoutAndClearedByTheNextStartOrBackground() {
+        let rig = LiveMeasureRig()
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.advance(10)
+        rig.session.stopLiveHeartRate()
+        XCTAssertFalse(rig.session.measureEndedWithoutReading, "the person stopped it; nothing to explain")
+        XCTAssertTrue(noReadingReports(rig).isEmpty)
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.advance(31)
+        XCTAssertTrue(rig.session.measureEndedWithoutReading)
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        XCTAssertFalse(rig.session.measureEndedWithoutReading, "a new attempt clears the notice")
+
+        rig.advance(31)
+        XCTAssertTrue(rig.session.measureEndedWithoutReading)
+        rig.session.appDidEnterBackground()
+        XCTAssertFalse(rig.session.measureEndedWithoutReading, "the notice doesn't outlive the foreground")
+    }
+
+    /// A workout's stream is never cut by the cutoff and never raises the notice: its stall handling
+    /// is the existing restart watchdog (#227).
+    func testAWorkoutStreamIsNeverCutOrFlaggedByTheCutoff() {
+        let rig = LiveMeasureRig()
+        rig.session.startWorkoutHeartRate()
+        XCTAssertTrue(rig.session.liveHeartRateRunning)
+        for _ in 0..<5 { rig.advance(10) }   // 50 s, no frames at all
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "the workout stream restarts, it doesn't end")
+        XCTAssertFalse(rig.session.measureEndedWithoutReading)
+        XCTAssertTrue(noReadingReports(rig).isEmpty)
+    }
+}
