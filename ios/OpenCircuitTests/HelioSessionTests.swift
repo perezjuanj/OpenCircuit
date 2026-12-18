@@ -165,6 +165,12 @@ private final class FakeStrapTransport: HelioTransport {
         for n in notifications { inbox.append((n.characteristic, n.bytes, false)) }
     }
 
+    /// As `push`, but delivered BEFORE everything already queued: another app's traffic that iOS
+    /// hands over ahead of the reply this session is waiting for.
+    func pushFront(_ notifications: [FakeZeppDevice.Notification]) {
+        for n in notifications.reversed() { inbox.insert((n.characteristic, n.bytes, false), at: 0) }
+    }
+
     /// A raw notification on a standard characteristic (e.g. `0x2A37`).
     func push(_ characteristic: ZeppCharacteristic, _ bytes: [UInt8]) {
         inbox.append((characteristic, bytes, false))
@@ -335,6 +341,85 @@ final class HelioSessionTests: XCTestCase {
         XCTAssertTrue(pending.contains { $0.kind == .heartRate })
         XCTAssertTrue(pending.contains { $0.kind == .temperature })
         XCTAssertTrue(try store.pendingHealthSamples().isEmpty, "the ring's timeline is untouched")
+    }
+
+    // MARK: another app's Path B fetch on the shared link (build-114 tester, 2026-12-17)
+
+    /// A valid-looking 16-byte Path B start reply on endpoint `0x004B`, as the strap answers the Zepp
+    /// app's own sync on the same iOS link (§6.1; plaintext on the Helio, §3.5). It announces one
+    /// activity record, nothing like the round this session asked for.
+    private func foreignPathBStartReply() -> [UInt8] {
+        [0x10, 0x01, 0x01] + le32(1) + stamp(midnight - 3600) + [0x00]
+    }
+
+    /// Drives a manual sync so the foreign message lands while this session awaits its own start
+    /// reply: syncs, injects `foreign` ahead of the queued real reply, and drains to the end.
+    private func syncWithForeignPathBTraffic(_ device: FakeZeppDevice, store: LocalStore,
+                                             foreign: [[UInt8]]) async throws -> HelioSyncResult {
+        var results: [HelioSyncResult] = []
+        let rig = connect(device, store: store, autoSync: false, finished: { results.append($0) })
+        XCTAssertEqual(rig.session.phase, .ready)
+        rig.session.syncHistory(manual: true)
+        // The two notify confirmations start the fetch and queue the strap's first real start reply.
+        rig.transport.drainSteps(2)
+        rig.transport.pushFront(foreign.flatMap { device.unsolicited(endpoint: 0x004B, $0) })
+        rig.transport.drain()
+        for _ in 0..<200 where results.isEmpty { await Task.yield() }
+        return try XCTUnwrap(results.first)
+    }
+
+    /// Another app's Path B start reply arriving first must not poison this session's round: before
+    /// the fix it was fed into the fetch machine as OUR start reply (HelioSession's `activityFetch`
+    /// case), announced 8 bytes, and the real 480-byte round failed `dataOverflow` — the tester's
+    /// every-sync "2 failed" while Zepp synced alongside.
+    func testAForeignPathBStartReplyDuringTheFetchPoisonsNoRound() async throws {
+        // Baseline: the same strap and sync with no foreign traffic.
+        var baseline: [HelioSyncResult] = []
+        _ = connect(makeStrap(), store: try makeStore(), finished: { baseline.append($0) })
+        for _ in 0..<200 where baseline.isEmpty { await Task.yield() }
+        let expected = try XCTUnwrap(baseline.first)
+        XCTAssertEqual(expected.roundsFailed, 0)
+
+        let store = try makeStore()
+        let device = makeStrap()
+        let result = try await syncWithForeignPathBTraffic(device, store: store,
+                                                           foreign: [foreignPathBStartReply()])
+        XCTAssertEqual(result.roundsFailed, 0, "a foreign 0x004B reply is never this session's round")
+        XCTAssertEqual(result.roundsStored, expected.roundsStored, "every real round still stores")
+        XCTAssertEqual(Set(device.fetchAcks), [0x09], "decision 8: still keep-acked, nothing deleted")
+        let timeline = SyncDeviceID.timeline(for: .zeppOS(model: "Helio Strap"), identityID: strapID)
+        let samples = try store.context.fetch(FetchDescriptor<StoredSample>())
+        XCTAssertEqual(samples.filter { $0.kindRaw == "heartRate" && $0.deviceID == timeline.rawValue }.count, 50,
+                       "the activity round arrived whole despite the foreign reply")
+    }
+
+    /// The sync line counts the foreign traffic (evidence another app is syncing the strap) instead
+    /// of parsing it: `unasked fetch message(s)=N (another app syncing this strap)`.
+    func testForeignPathBMessagesAreCountedForTheSyncLine() async throws {
+        let device = makeStrap()
+        let result = try await syncWithForeignPathBTraffic(device, store: try makeStore(),
+                                                           foreign: [foreignPathBStartReply(),
+                                                                     [0x10, 0x03, 0x01]])
+        XCTAssertEqual(result.foreignFetchMessages, 2)
+        XCTAssertEqual(result.roundsFailed, 0)
+        XCTAssertTrue(result.roundsDetail.contains("unasked fetch message(s)=2 (another app syncing this strap)"),
+                      "got: \(result.roundsDetail)")
+    }
+
+    /// A round that really fails names its type code and failure word on the sync line, so a
+    /// diagnostics bundle says WHICH types fail and why ("2 failed" alone cost a triage this data).
+    func testAFailedRoundNamesItsTypeAndFailureInTheSyncLine() async throws {
+        let device = makeStrap()
+        device.refuseTypes = [.pai]
+        var results: [HelioSyncResult] = []
+        _ = connect(device, store: try makeStore(), finished: { results.append($0) })
+        for _ in 0..<200 where results.isEmpty { await Task.yield() }
+        let result = try XCTUnwrap(results.first)
+        XCTAssertEqual(result.roundsFailed, 1)
+        XCTAssertEqual(result.roundsFailedDetails, ["0d refused"])
+        XCTAssertTrue(result.roundsDetail.contains("1 failed (0d refused)"), "got: \(result.roundsDetail)")
+        XCTAssertEqual(result.foreignFetchMessages, 0)
+        XCTAssertFalse(result.roundsDetail.contains("unasked"), "no foreign traffic, no foreign note")
     }
 
     // MARK: the night is scored on the phone (#246, decision 48)
