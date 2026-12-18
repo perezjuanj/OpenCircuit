@@ -562,7 +562,7 @@ struct HelioBackgroundRun: Equatable {
         }
         var parts = ["helio strap: \(head)"]
         if let result {
-            parts.append("\(result.roundsStored) round(s) stored, \(result.roundsFailed) failed, \(result.nights.count) night(s)")
+            parts.append(result.roundsDetail)
         }
         if let flush { parts.append("Health samples=\(flush.samples) sleep=\(flush.sleepSegments) steps=\(flush.steps)"
             + flush.recoveryHRVLogSuffix) }

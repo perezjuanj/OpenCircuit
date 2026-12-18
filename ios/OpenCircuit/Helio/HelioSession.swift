@@ -66,6 +66,33 @@ struct HelioSyncResult: Equatable {
     /// Decision 72: counts for the diagnostics line when this sync fetched a sleep-session round; nil
     /// otherwise.
     var sleepRound: StrapSleepRoundSummary?
+    /// Each failed round's type code and a short failure word (`"01 ctrgap"`), in order, for the sync
+    /// line. Counts and codes only, never a value, so the diagnostics privacy header stays true.
+    var roundsFailedDetails: [String] = []
+    /// Endpoint-`0x004B` fetch-control messages that arrived while this sync's fetch or walk ran.
+    /// The app drives Path A (§6.1) and never writes to `0x004B`, and no unsolicited fetch message
+    /// exists (§16.2 row 16), so these are another app's concurrent sync of the same strap over the
+    /// shared iOS link — the Zepp app still installed and signed in, usually.
+    var foreignFetchMessages = 0
+}
+
+extension HelioSyncResult {
+    /// The sync line's counts (machine text), shared by the foreground and the background run's log
+    /// lines so the two can't drift: rounds stored and failed (each failure with its type code and
+    /// failure word), nights, and any foreign fetch traffic seen during the sync.
+    var roundsDetail: String {
+        var out = "\(roundsStored) round(s) stored, \(roundsFailed) failed"   // i18n: machine (the activity log line)
+        if !roundsFailedDetails.isEmpty {
+            let shown = roundsFailedDetails.prefix(9)
+            let more = roundsFailedDetails.count - shown.count
+            out += " (" + shown.joined(separator: ", ") + (more > 0 ? ", +\(more) more" : "") + ")"
+        }
+        out += ", \(nights.count) night(s)"
+        if foreignFetchMessages > 0 {
+            out += "; unasked fetch message(s)=\(foreignFetchMessages) (another app syncing this strap)"
+        }
+        return out
+    }
 }
 
 /// What a session reports to its connection beyond a finished sync (#233): breadcrumbs and wakes.
@@ -465,6 +492,10 @@ final class HelioSession: WearableSession {
     @ObservationIgnored private var stepDeadline: Date?
     @ObservationIgnored private var lastFetchProgressAt: Date?
     @ObservationIgnored private var syncCounts = (stored: 0, failed: 0, empty: 0)
+    /// Each failed round's `"<type code> <failure word>"` this sync, in order (`HelioSyncResult`).
+    @ObservationIgnored private var syncFailedDetails: [String] = []
+    /// Endpoint-`0x004B` messages that arrived while this sync's fetch or walk ran (`HelioSyncResult`).
+    @ObservationIgnored private var syncForeignFetchMessages = 0
     @ObservationIgnored private var liveHRKeepAliveAt: Date?
     @ObservationIgnored private var liveHREndsAt: Date?
     /// When the workout stream was last (re)started, for its restart watchdog.
@@ -1217,19 +1248,15 @@ final class HelioSession: WearableSession {
             workoutMode.noteCurrent(marker: workoutModeMarker.marker, owner: workoutModeOwner())
             performWorkoutMode(workoutMode.receive(payload, now: clock()))
         case ZeppEndpoint.activityFetch:
-            // Path B replies (§6.1). The app drives Path A, so this only arrives if the strap answers there.
-            if var walk = workoutWalk {
-                lastFetchProgressAt = clock()
-                let actions = walk.receiveControl(payload)
-                workoutWalk = walk
-                performWalk(actions)
-                return
-            }
-            guard var fetch else { return }
-            lastFetchProgressAt = clock()
-            let actions = fetch.receiveControl(payload)
-            self.fetch = fetch
-            perform(actions)
+            // Path B fetch control (§6.1). This app drives Path A only (writes to `…0004`, replies
+            // notified there; every stored round rides it, 🟢 §6.1 HW), it never writes to `0x004B`,
+            // and no unsolicited fetch message exists (§16.2 row 16). So a message here is another
+            // app's Path B sync of the same strap over the shared iOS link (plaintext on the Helio,
+            // §3.5) — usually the Zepp app still installed and signed in. Feeding it into this
+            // session's machines poisoned rounds with foreign announces, lengths and CRCs (a build
+            // 114 tester: every sync "2 failed" while Zepp synced alongside). It is counted for the
+            // sync line, logged above as strap-initiated, and never parsed.
+            if fetch != nil || workoutWalk != nil { syncForeignFetchMessages += 1 }
         default:
             break
         }
@@ -1275,6 +1302,8 @@ final class HelioSession: WearableSession {
                                        notBefore: sink.notBefore(timeline: timeline, now: now))
         sink.beginSync(timeline: timeline, now: now)
         syncCounts = (0, 0, 0)
+        syncFailedDetails = []
+        syncForeignFetchMessages = 0
         historyFetchFinished = false
         var machine = ZeppHistoryFetch(plan: plan, now: now, configuration: .init(ackPolicy: Self.ackPolicy))
         let actions = machine.start()
@@ -1291,7 +1320,10 @@ final class HelioSession: WearableSession {
                 transport?.write(ZeppWrite(.activityControl, bytes))
             case .roundReady(let round):
                 let durable = sink?.persist(round, timeline: timeline, now: clock()) ?? false
-                if durable { syncCounts.stored += 1 } else { syncCounts.failed += 1 }
+                if durable { syncCounts.stored += 1 } else {
+                    syncCounts.failed += 1
+                    syncFailedDetails.append("\(Self.fetchTypeCode(round.type.rawValue)) notstored")
+                }
                 helioLog.notice("helio: round \(round.type.displayName, privacy: .public) \(round.parsed.records.count) record(s) \(durable ? "stored" : "NOT stored", privacy: .public); ack 03 09")
                 guard var machine = fetch else { continue }
                 let next = machine.commit(roundID: round.id, durable: durable)
@@ -1299,6 +1331,7 @@ final class HelioSession: WearableSession {
                 perform(next)
             case .roundFailed(let type, let failure):
                 syncCounts.failed += 1
+                syncFailedDetails.append("\(Self.fetchTypeCode(type.rawValue)) \(failure.logWord)")
                 helioLog.error("helio: round \(type.displayName, privacy: .public) failed (\(String(describing: failure), privacy: .public))")
             case .noData:
                 syncCounts.empty += 1
@@ -1360,7 +1393,10 @@ final class HelioSession: WearableSession {
                 workoutWalk = walk
                 performWalk(next)
             case .roundFailed(let type, let failure, let recordStart):
-                if !walkStoppedForBackgroundRun { syncCounts.failed += 1 }
+                if !walkStoppedForBackgroundRun {
+                    syncCounts.failed += 1
+                    syncFailedDetails.append("\(Self.fetchTypeCode(type.rawValue)) \(failure.logWord)")
+                }
                 sink?.workoutRoundFailed(recordStart: recordStart, timeline: timeline, now: clock())
                 helioLog.error("helio: round \(type.displayName, privacy: .public) failed (\(String(describing: failure), privacy: .public)); kept on the strap")
             case .finished(let end):
@@ -1389,6 +1425,8 @@ final class HelioSession: WearableSession {
         var result = sink?.finishSync(timeline: timeline, now: clock()) ?? HelioSyncResult()
         result.roundsStored = syncCounts.stored
         result.roundsFailed = syncCounts.failed
+        result.roundsFailedDetails = syncFailedDetails
+        result.foreignFetchMessages = syncForeignFetchMessages
         result.typesEmpty = syncCounts.empty
         result.interrupted = interrupted
         result.endedInBackgroundRun = backgroundRunOwnsSyncs
@@ -1433,6 +1471,10 @@ final class HelioSession: WearableSession {
 
     /// A finished sync with nothing to report beyond "Synced" / "Up to date".
     static func isRoutine(_ result: HelioSyncResult) -> Bool { !result.interrupted && result.roundsFailed == 0 }
+
+    /// A fetch type's two-hex code for the sync line (`0x01` → `"01"`): codes, never names, so the
+    /// line stays short and greppable against §6.5 / §22.
+    static func fetchTypeCode(_ raw: UInt8) -> String { String(format: "%02x", raw) }   // i18n: machine
 
     static func status(for result: HelioSyncResult) -> String {
         if result.interrupted { return String(localized: "Sync interrupted: what arrived is saved, the rest stays on the strap") }
@@ -2073,6 +2115,41 @@ final class HelioSession: WearableSession {
             }
         default:
             return String(localized: "That didn't work.")
+        }
+    }
+}
+
+// MARK: - Failure words for the sync line
+
+extension ZeppRoundFailure {
+    /// A short machine word for the diagnostics sync line; the full description is os_log only.
+    var logWord: String {   // i18n: machine (the activity log line)
+        switch self {
+        case .startRefused: return "refused"
+        case .malformedStartReply: return "badstart"
+        case .announcedLengthTooLarge: return "toolong"
+        case .tooManyRecords: return "toomany"
+        case .packetCounterGap: return "ctrgap"
+        case .dataOverflow: return "overflow"
+        case .lengthMismatch: return "lenmiss"
+        case .transferFailed: return "xferfail"
+        case .malformedTransferDone: return "baddone"
+        case .crcMismatch: return "crc"
+        case .parseFailed: return "parse"
+        case .aborted: return "aborted"
+        }
+    }
+}
+
+extension ZeppWorkoutWalk.Failure {
+    /// As `ZeppRoundFailure.logWord`, for the walk's rounds (§22).
+    var logWord: String {   // i18n: machine (the activity log line)
+        switch self {
+        case .round(let failure): return failure.logWord
+        case .noCRC: return "nocrc"
+        case .parse: return "parse"
+        case .detailStartMismatch: return "startmiss"
+        case .emptyDetail: return "nodetail"
         }
     }
 }
