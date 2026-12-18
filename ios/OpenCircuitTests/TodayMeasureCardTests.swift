@@ -175,6 +175,22 @@ final class VitalMeasureStateTests: XCTestCase {
         XCTAssertTrue(s.isLive)
     }
 
+    /// Triage 2026-12-18: a measurement that ended with nothing valid says so where "measuring…"
+    /// was, instead of quietly going back to the stored reading's age. A running attempt wins again.
+    func testTheStrapSaysNoReadingAfterAMeasurementGotNothing() {
+        var strap = StrapMeasureFacts(canMeasure: true, measuring: false, liveHR: nil, noReading: true)
+        var s = VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap)
+        XCTAssertEqual(s.statusText, StrapLiveHeartRate.noReadingShortCopy)
+        XCTAssertNil(s.liveValue)
+        XCTAssertFalse(s.streaming)
+        XCTAssertFalse(s.isLive, "the stored reading still shows, with the notice in the age's place")
+        XCTAssertEqual(s.control, .strap, "the button stays, so trying again is one tap")
+
+        strap.measuring = true   // the next attempt is running: back to "measuring…"
+        s = VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap)
+        XCTAssertEqual(s.statusText, "measuring…")
+    }
+
     // MARK: Whether the card is drawn (#259)
 
     /// With no device ready the card still shows the latest recorded reading and its age; only the

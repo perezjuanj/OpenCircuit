@@ -46029,6 +46029,74 @@
         }
       }
     },
+    "no reading — try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Messwert — noch mal versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin lectura — inténtalo de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune mesure — réessayez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nessuna lettura — riprova"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sem leitura — tente de novo"
+          }
+        }
+      }
+    },
+    "No reading from the strap. Make sure it's snug, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Messwert vom Armband. Achte darauf, dass es eng sitzt, und versuch es dann noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin lectura de la banda. Asegúrate de que esté bien ajustada y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune mesure du bracelet. Assurez-vous qu’il est bien ajusté, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna lettura dalla fascia. Assicurati che sia ben aderente, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem leitura da pulseira. Verifique se ela está bem ajustada e tente de novo."
+          }
+        }
+      }
+    },
     "no reading last night" : {
       "localizations" : {
         "de" : {

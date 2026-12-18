@@ -663,6 +663,9 @@ extension HelioConnection {
             breadcrumbs.stepStream(report)
         case .workoutMode(let line):
             breadcrumbs.workoutMode(line)
+        case .liveMeasureNoReading(let report):
+            // Foreground-only by construction (a Measure stream stops on backgrounding), so no wake.
+            breadcrumbs.liveMeasureNoReading(report)
         case .authenticated:
             keyAccepted()
         case .keyRefusedByStrap:

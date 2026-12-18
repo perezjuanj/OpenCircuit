@@ -65,7 +65,8 @@ struct VitalMeasureSource {
 
     @MainActor
     private static func facts(of live: StrapLiveHeartRate) -> StrapMeasureFacts {
-        StrapMeasureFacts(canMeasure: live.canMeasure, measuring: live.measuring, liveHR: live.liveHR)
+        StrapMeasureFacts(canMeasure: live.canMeasure, measuring: live.measuring, liveHR: live.liveHR,
+                          noReading: live.noReading)
     }
 }
 
