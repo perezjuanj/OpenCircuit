@@ -112,3 +112,30 @@ public enum BoundedLog {
         return out
     }
 }
+
+/// Whether a `session?.syncing` change observed by the dashboard means A HISTORY SYNC CONCLUDED —
+/// the only transition the sync-activity recorder may treat as an outcome.
+///
+/// The dashboard observes the OPTIONAL projection `session?.syncing`, which also changes whenever
+/// the session OBJECT under it is swapped. `RingScanner` rebuilds the session on every
+/// connect/restore and nils it at every teardown — including the end of EVERY background read
+/// (`endBackgroundReadRearming`), which re-arms a standing reconnect. So nil → false is the
+/// ordinary "a fresh session was installed" lifecycle step, not a sync result. Recording it wrote
+/// one failed "session replaced — no drain ran" row per healthy background connect, and overnight
+/// — where the quiet gate holds the drain before `syncing` ever flips (decisions 102/113) — those
+/// were the ONLY rows, so a build-114 tester export read as "every background attempt fails"
+/// while the link was provably fine (same-minute ok rows, stream-watchdog probes answered).
+///
+/// true → false still concludes: either the drain finished on the live session, or a session that
+/// WAS syncing got torn down and replaced inside one main-actor turn (`didConnect` /
+/// `willRestoreState`) — the genuine mid-sync swap #188 built the "session replaced" row for,
+/// which the replacement session's empty `lastDrainTraces` still reports. Supersedes decision
+/// 113d(3), which kept the nil → false rows as a churn tell; the churn evidence lives in the
+/// drain traces (`HistoryChannelOutcome.cancelled`/`.linkDown`), the `history-drain` lines and
+/// the `bgphase` breadcrumbs, none of which can fire on a healthy idle reconnect.
+public enum SyncConclusionRule {
+    /// `previous`/`current` are the `onChange`'s old and new `session?.syncing` values.
+    public static func concluded(previous: Bool?, current: Bool?) -> Bool {
+        previous == true && current == false
+    }
+}
