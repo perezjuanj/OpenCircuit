@@ -290,7 +290,28 @@ frames. **`06 01 00` = HR mode** (short `15 00 <hr>` frames); **`06 02 00` = SpO
 → long **`15 01 … <spo2> …`** frames where **byte[14] = SpO2 %** 🟡 (matches `0x60`/`0x61`
 = 96/97 in the live capture; byte[2] is `00`, so don't read HR from these).
 
-### 5.2 `0x47` — bulk PPG / waveform page (ACK each with `c7 00 00`)
+### 5.2 `0x47` — bulk PPG / waveform page (page ACK `c7 00 00`)
+
+**App preservation policy.** On the existing RingConn `0x47` route, a supported frame has a valid XOR
+and `4 + 47 × N` bytes for positive `N`. The two leading context bytes are stored verbatim and do not
+determine the record count. The preservation view reads the full four-byte counter, keeps bytes 4 to 8,
+and exposes the 30 packed codes as 15 adjacent A/B pairs plus the final low nibble. A/B describes
+order only. The counter has no inferred date. Receive-time firmware and clock correction do not
+identify the historical clock writer. The diagnostic parser below keeps its legacy assumptions.
+
+The app stores original frames in a SQLite archive under Application Support, one per CoreBluetooth
+ring identifier. Identical wire bytes and source context share a page; every arrival gets an ordered
+receipt, even at the same timestamp. The existing `c7 00 00` is submitted only after a successful
+transaction and a fresh read that verifies the receipt and its exact page. Malformed or explicitly
+unrecognized layouts are stored as quarantine and do not get an ACK. A failed ACK submission leaves the
+receipt stored but does not count as drain progress. The ring can stop sending subsequent history if
+the app withholds the ACK; a submission does not prove the ring accepted it or will reoffer a page.
+This does not change the corrected diagnostic input or enable HealthKit export for `0x47`.
+
+Run `bash ios/scripts/check_paired_history_persistence.sh` on macOS for a synthetic writer/reader
+check across separate processes. It verifies a clean reopen after writer exit, not a power-loss or
+phone file-protection guarantee.
+
 Page: `[0]`=`0x47` · `[1]`=`00` · **`[2]`=remaining-RECORD countdown** (−5/full page,
 0 on last; e.g. `1c 17 12 0d 08 03 00`) · body = N×**47-byte records** · `[last]`=XOR
 (valid 11/11). 🟢

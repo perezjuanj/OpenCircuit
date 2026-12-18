@@ -16,9 +16,8 @@ let ringLog = Logger(subsystem: "com.standardsoftwaresolutions.opencircuit", cat
 // OpenCircuitKit's confirmed codec. Spec-supported behavior implemented:
 //   • live-HR poll (0x95 → 0x15, LiveHR.decode 🟡)
 //   • history sync: drain 0x4c activity/sleep pages → BulkSleep → HR/HRV/SpO2
-//     samples (PROTOCOL.md §5.3, 🟢 fields). 0x47 PPG pages are acked and decoded
-//     diagnostically-only: 0x47 is a sparse ~15-min perfusion trend, not a
-//     pulse-resolution waveform (PROTOCOL.md §5.2), so it never feeds HealthKit.
+//     samples (PROTOCOL.md §5.3, 🟢 fields). 0x47 PPG pages are preserved before ACK
+//     submission. The legacy decode is diagnostic-only and never feeds HealthKit (PROTOCOL.md §5.2).
 //   • Layer-A epoch page routing (0x47/0x4c/0x50) also feeds EpochSyncSession in
 //     parallel, gated behind `epochDecodingEnabled` (intentionally false — 0x47 is
 //     diagnostic-only, so no epoch stream is routed into samples; see PPGTrend.swift).
@@ -521,7 +520,7 @@ final class RingSession: NSObject {
     private var syncTask: Task<Void, Never>?
     private var syncDone = false        // 0x50 end-of-history seen
     @ObservationIgnored private var syncQuietTicks = 0      // seconds since the last page arrived
-    @ObservationIgnored private var drainSawPage = false    // a 0x47/0x4c page arrived since last check (live-enter drain)
+    @ObservationIgnored private var drainSawPage = false    // a page advanced the live-enter drain since last check
     private var drainDone = false       // 0x50 end-of-history seen during live-enter drain
 
     // MARK: Unattributed history pages (#188) — "if we ACK it, we KEEP it"
@@ -861,6 +860,7 @@ final class RingSession: NSObject {
     /// Namespaced by the ring's identifier (#multi-ring) so two rings' epoch archives can't collide on
     /// the UInt32 epoch counter (which would corrupt overnight stitching).
     let epochArchiveStore: EpochArchiveStore
+    private let pairedHistoryStore: PairedHistoryStore
     /// This ring's clock estimator and correction (decision 109), persisted by `epochArchiveStore`.
     /// Read and moved only by `arriveRingFrame`.
     @ObservationIgnored private var ringClock = RingClockOffset()
@@ -982,6 +982,7 @@ final class RingSession: NSObject {
         self.localStore = localStore
         // Scope the per-ring epoch archive to this ring's identifier (#multi-ring).
         self.epochArchiveStore = EpochArchiveStore(namespace: peripheral.identifier.uuidString)
+        self.pairedHistoryStore = PairedHistoryStore(namespace: peripheral.identifier.uuidString)
         self.ringClock = epochArchiveStore.loadRingClock()
         super.init()
         // Restore this ring's persisted battery history so the TTE estimate is available
@@ -4513,8 +4514,8 @@ final class RingSession: NSObject {
                 finishActiveDrainTrace(.linkUnusable)
                 break
             }
-            // Count seconds since the last page (the frame handler zeroes `syncQuietTicks` on every
-            // 0x47/0x4c). The quiet-exit only applies once pages have actually started this channel,
+            // Count seconds since the last page that advanced the drain. The quiet-exit only
+            // applies once pages have actually started this channel,
             // so a slow open can't cut the drain off before the stream begins — an empty channel
             // exits on its 0x50 (`syncDone`); only a lost 0x50 falls through to the tick backstop.
             // Exception: when the ring's 0x82 ACK carries byte[1]==0xff (pointer-at-end signal, 🟡),
@@ -5141,8 +5142,6 @@ final class RingSession: NSObject {
             // history pointer is already at end — nothing to stream on this channel. Distinct
             // from byte[1]==0x00 which preceded real page streams in every prior capture.
             if bytes.count > 1, bytes[1] == 0xff { trace.sawEmptyHistorySignal = true }
-        case 0x47:
-            trace.page47Count += 1
         case 0x4C:
             trace.page4CCount += 1
         case 0x4D:
@@ -5260,7 +5259,7 @@ final class RingSession: NSObject {
     /// drain's sync-open) must check this: silently dropping the open and then waiting out the full
     /// timeout for a reply that can never come is exactly how the all-day channel was being
     /// mis-reported as `noAck` for a whole day (see `HistoryDrainPlan`). Discardable because the
-    /// fire-and-forget callers (keepalive, page acks) genuinely don't care.
+    /// callers without a submission policy (such as keepalives) can ignore the result.
     @discardableResult
     private func write(_ bytes: [UInt8]) -> Bool {
         guard let writeChar else {
@@ -5405,7 +5404,7 @@ extension RingSession: CBPeripheralDelegate {
             // reads it: a `0x4c` page is an estimator sample, a correction that engages, changes or is
             // removed shifts the archive (in the store) and what this session holds (below) in the
             // same step, and every counter-bearing frame comes back with its ring counters corrected.
-            // Everything after this line reads `bytes`/`data`, never `wire`, except the raw captures.
+            // Legacy consumers read the corrected frame; captures and paired history preserve the raw one.
             // With no correction engaged `bytes == wire`, byte for byte.
             let bytes = self.arriveRingFrame(wire, receivedAt: receivedAt)
             let data = Data(bytes)
@@ -5691,13 +5690,30 @@ extension RingSession: CBPeripheralDelegate {
             // Bulk history pages: accumulate + ack to continue draining (47→c7, 4c→cc).
             switch bytes.first {
             case 0x47:
-                self.drainSawPage = true
-                if self.syncing {
-                    self.syncQuietTicks = 0
-                    self.activeDrainPageCount += 1
+                let firmware = self.firmwareInfo
+                let context = PairedHistoryStore.Context(
+                    firmware: firmware.version.isEmpty ? nil : firmware.version,
+                    generation: firmware.generation == .unknown ? nil : firmware.generation.rawValue,
+                    correctionSeconds: self.ringClock.correction,
+                    openChannel: self.activeDrainTrace?.channel)
+                do {
+                    let reception = try self.pairedHistoryStore.receive(wire, receivedAt: receivedAt,
+                                                                        context: context, submitACK: self.write)
+                    if reception.ackSubmitted {
+                        self.drainSawPage = true
+                        if self.syncing {
+                            self.syncQuietTicks = 0
+                            self.activeDrainPageCount += 1
+                            self.activeDrainTrace?.page47Count += 1
+                        }
+                    } else if case .quarantined(let reason) = reception {
+                        ringLog.warning("0x47 paired history quarantined: \(reason.rawValue, privacy: .public)")
+                    } else {
+                        ringLog.warning("0x47 paired history retained; ACK was not submitted")
+                    }
+                } catch {
+                    ringLog.error("0x47 paired history could not be verified; ACK withheld: \(String(describing: error), privacy: .private)")
                 }
-                ringLog.debug("← 0x47 PPG page (\(bytes.count)B), ack")
-                self.write(Command.pageAck47)
                 self.handlePPGPage(data)   // Layer-A epoch decode, gated off (epochDecodingEnabled=false)
                 self.logPPGTrend(bytes)    // diagnostic-only optical-trend decode (PROTOCOL.md §5.2)
                 return
