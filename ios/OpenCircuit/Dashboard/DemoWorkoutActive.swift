@@ -35,6 +35,16 @@ struct DemoRingWorkoutActive: View {
     }
 }
 
+/// `-OCDemoScreen workout-idle`: the ring's pre-start sport picker, the other half of the workout
+/// sheet. Already inside a `ScrollView`, so Start stays reachable in landscape; shot to prove it.
+struct DemoRingWorkoutIdle: View {
+    @State private var manager = WorkoutSessionManager()
+
+    var body: some View {
+        WorkoutView(session: nil, manager: manager)
+    }
+}
+
 /// `-OCDemoScreen strap-workout-active`: the strap's live workout screen, recording an outdoor run
 /// with the strap's own workout mode running (so its swings and kcal row is on screen too).
 struct DemoStrapWorkoutActive: View {
