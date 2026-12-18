@@ -131,7 +131,9 @@ struct StrapWorkoutView: View {
     // MARK: Active
 
     private var activeView: some View {
-        VStack(spacing: 20) {
+        // The readouts scroll when the viewport is too short for them; Pause and End stay pinned
+        // below (see `LiveWorkoutScaffold` — they used to be laid out off-screen in landscape).
+        LiveWorkoutScaffold {
             VStack(spacing: 4) {
                 Text(Self.clock(recorder.activeSeconds))
                     .font(.system(size: timerSize, weight: .bold, design: .monospaced))
@@ -257,6 +259,7 @@ struct StrapWorkoutView: View {
             }
 
             // Pause asks first, End needs a hold and then asks (#283): one mis-tap must not do either.
+        } controls: {
             HStack(spacing: 12) {
                 Button {
                     if recorder.isPaused { recorder.resume() } else { confirmPause = true }

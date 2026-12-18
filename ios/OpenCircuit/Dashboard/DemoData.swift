@@ -330,7 +330,7 @@ import SwiftUI
 
 /// DEBUG-only: `-OCDemoScreen metric-hrv | trend-hrv | timeline | day-stress | pastNights | naps | liveHR |
 /// sources | sources-<topic> | helio-setup | helio-setup-full | zepp-signin | recovery | recovery-stale | strain |
-/// today-scores-states | today-edit | widgets | share-card`
+/// today-scores-states | today-edit | widgets | share-card | workout-active | strap-workout-active`
 /// presents that screen full-screen on launch, so a screenshot run can reach it without UI
 /// automation. `liveHR` renders the live-measure card's composition over a SYNTHETIC buffer — a
 /// simulator has no ring to measure.
@@ -344,9 +344,9 @@ struct DemoScreenModifier: ViewModifier {
                                            set: { screen = $0?.id })) { id in
                 if id.id == "today-edit" {
                     // The sheet brings its own NavigationStack.
-                    DemoEditToday()
+                    DemoEditToday().demoViewport()
                 } else {
-                    NavigationStack { destination(id.id) }
+                    NavigationStack { destination(id.id) }.demoViewport()
                 }
             }
             .task {
@@ -374,6 +374,12 @@ struct DemoScreenModifier: ViewModifier {
             DemoNapsScreen()
         } else if id == "workout-detail" {
             DemoWorkoutDetail.view
+        } else if id == "workout-active" {
+            DemoRingWorkoutActive()        // the ring's LIVE workout screen (a simulator has no ring)
+        } else if id == "workout-idle" {
+            DemoRingWorkoutIdle()          // the pre-start sport picker
+        } else if id == "strap-workout-active" {
+            DemoStrapWorkoutActive()       // the strap's LIVE workout screen
         } else if id == "export" {
             ExportView()   // #397: the export screen's copy in the doubled-string screenshots
         } else if id == "sources" {

@@ -319,7 +319,9 @@ struct WorkoutView: View {
     // MARK: - Active
 
     private var activeView: some View {
-        VStack(spacing: 20) {
+        // The readouts scroll when the viewport is too short for them; Pause and End stay pinned
+        // below (see `LiveWorkoutScaffold` — they used to be laid out off-screen in landscape).
+        LiveWorkoutScaffold {
             // Duration
             VStack(spacing: 4) {
                 Text(formattedElapsed)
@@ -442,6 +444,7 @@ struct WorkoutView: View {
             }
 
             // Pause / Resume, and a hold-to-end (the confirmations are below).
+        } controls: {
             HStack(spacing: 12) {
                 Button {
                     if manager.isPaused { manager.resume() } else { confirmPause = true }

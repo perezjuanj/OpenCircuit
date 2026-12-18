@@ -7,6 +7,52 @@ import CallKit
 import Observation
 import OpenCircuitKit
 
+// MARK: - Live workout layout
+
+/// The frame both live workout screens use: while everything fits it is the single `VStack` the
+/// screen has always been, and when it doesn't the readouts scroll with the controls pinned under
+/// them — so Pause and End can never be laid out off-screen.
+///
+/// The bug this fixes (a tester on build 114, iPhone Duo): `activeView` was one plain `VStack`.
+/// A `VStack` whose children are taller than the height proposed to it does not clip and does not
+/// scroll — it lays them out past the bottom edge. In landscape the 56 pt timer, the heart-rate
+/// row, the five zone bars and the honesty notes are taller than the screen, so the Pause / End row
+/// was simply drawn off-screen with no gesture that could bring it back. Only portrait was tall
+/// enough, which is exactly what the report said. Every short viewport has it: the Duo's inner
+/// display in landscape, its outer display in either orientation, a standard iPhone in landscape,
+/// and any viewport at an accessibility text size.
+///
+/// `ViewThatFits` makes the choice, so nothing is measured by hand: the first branch is the old
+/// layout verbatim and is picked whenever its ideal height fits, which keeps portrait unchanged
+/// (including the trailing `Spacer()` that pushes the honesty notes down to the controls). Hand
+/// arithmetic over a `GeometryReader` was tried first and silently ate the last line of the notes
+/// in portrait, because a `ScrollView` under an inline navigation bar carries content insets the
+/// reader's height knows nothing about — the same class of mistake as #374's width pin.
+struct LiveWorkoutScaffold<Readouts: View, Controls: View>: View {
+    var spacing: CGFloat = 20
+    @ViewBuilder var readouts: () -> Readouts
+    @ViewBuilder var controls: () -> Controls
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            // Tall enough: one stack, laid out exactly as it always was.
+            VStack(spacing: spacing) {
+                readouts()
+                controls()
+            }
+            // Too short: the readouts scroll, the controls stay pinned and fully visible.
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: spacing) { readouts() }
+                }
+                // Opaque, so nothing from the scroll area shows through the bar at the sizes where
+                // the readouts run right up to it (an accessibility text size in landscape).
+                controls().background(Color(.systemBackground))
+            }
+        }
+    }
+}
+
 // MARK: - Hold to end
 
 /// End button that needs a deliberate hold: a plain tap does nothing but explain, and a fill grows

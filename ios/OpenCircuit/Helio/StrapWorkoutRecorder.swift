@@ -1692,3 +1692,34 @@ struct StrapRecoveryAlert {
 
     func notNow() { recorder.postponeRecovered() }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+extension StrapWorkoutRecorder {
+    /// `-OCDemoScreen strap-workout-active` (DEBUG simulator only): seat this recorder in the
+    /// ACTIVE state over SYNTHETIC values, so the strap's live workout screen can be reviewed by
+    /// screenshot. A simulator has no strap, so no real session can ever reach that screen.
+    ///
+    /// Display state only: no tick loop, no stream, no journal write, no workout mode and no
+    /// HealthKit write. `zonesSnapshot` is seated so `activeZones` never reads the profile.
+    func demoSeatActive(sport: WorkoutSportType,
+                        activeSeconds: TimeInterval,
+                        bpm: Int?,
+                        readings: Int,
+                        breakdown: WorkoutZoneBreakdown,
+                        swings: Int?,
+                        kilocalories: Int?,
+                        modeStatus: StrapWorkoutModeStatus) {
+        selectedSport = sport
+        self.activeSeconds = activeSeconds
+        currentHR = bpm
+        currentHRAt = bpm == nil ? nil : Date()
+        hrSampleCount = readings
+        liveZoneBreakdown = breakdown
+        strapSwings = swings
+        strapKilocalories = kilocalories
+        workoutModeStatus = modeStatus
+        zonesSnapshot = HeartRateZones(percentOfMax: 179)
+        state = .active
+    }
+}
+#endif
