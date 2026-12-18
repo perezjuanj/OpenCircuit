@@ -27,6 +27,9 @@ protocol HelioTransport: AnyObject {
     func has(_ characteristic: ZeppCharacteristic) -> Bool
     /// The characteristic supports notifications.
     func canNotify(_ characteristic: ZeppCharacteristic) -> Bool
+    /// The standard Heart Rate service (`0x180D`, §2) was discovered on this connection. Only read
+    /// when `0x2A37` is missing, to say whether the whole service or just the characteristic is gone.
+    var heartRateServiceDiscovered: Bool { get }
     /// The "(MTU − 3)" term for chunking (§3.2): the OS-negotiated value, never a hard-coded one.
     var maxWriteLength: Int { get }
     func write(_ write: ZeppWrite)
@@ -38,6 +41,12 @@ protocol HelioTransport: AnyObject {
 struct HelioReading: Equatable {
     let value: Double
     let at: Date
+}
+
+/// Test transports model a full strap: the service is there unless a test says otherwise.
+/// `HelioConnection` provides the real answer from its discovery.
+extension HelioTransport {
+    var heartRateServiceDiscovered: Bool { true }
 }
 
 /// What one history sync delivered.
@@ -85,11 +94,11 @@ extension HelioSyncResult {
         if !roundsFailedDetails.isEmpty {
             let shown = roundsFailedDetails.prefix(9)
             let more = roundsFailedDetails.count - shown.count
-            out += " (" + shown.joined(separator: ", ") + (more > 0 ? ", +\(more) more" : "") + ")"
+            out += " (" + shown.joined(separator: ", ") + (more > 0 ? ", +\(more) more" : "") + ")"   // i18n: machine
         }
-        out += ", \(nights.count) night(s)"
+        out += ", \(nights.count) night(s)"   // i18n: machine
         if foreignFetchMessages > 0 {
-            out += "; unasked fetch message(s)=\(foreignFetchMessages) (another app syncing this strap)"
+            out += "; unasked fetch message(s)=\(foreignFetchMessages) (another app syncing this strap)"   // i18n: machine
         }
         return out
     }
@@ -118,6 +127,13 @@ enum HelioSessionEvent: Equatable {
     /// only, for the breadcrumb — the one place a bundle can tell a refused start from a stream of
     /// no-reading placeholders.
     case liveMeasureNoReading(StrapLiveMeasureReport)
+    /// A workout's stream saw no valid reading in its first 30 s, its notify enable failed, or it
+    /// ended with none (triage 2026-12-18): the same counts-only report, at most once per workout stream.
+    case workoutHeartRateNoReading(StrapLiveMeasureReport)
+    /// Authenticated setup finished and the standard heart-rate stream can't run on this connection
+    /// (triage 2026-12-18): `0x2A37` was never discovered, or the live-HR control endpoint `0x001D`
+    /// isn't in the services list. Flags only, so the bundle says which. Once per connection.
+    case heartRateStreamUnavailable(characteristicDiscovered: Bool, serviceDiscovered: Bool, endpointListed: Bool)
     /// The strap accepted the key (`10 05 01`).
     case authenticated
     /// The strap answered `10 05 25` on a session that passes a wrong key on (`passesWrongKeyOn`,
@@ -139,6 +155,38 @@ struct StrapLiveMeasureReport: Equatable {
     var controlStatus: UInt8?
     /// Seconds from the start to the no-reading stop.
     var elapsed: TimeInterval = 0
+    /// The `0x2A37` notify enable's fate on this connection (triage 2026-12-18): confirmed by iOS,
+    /// failed (with the `CBError`/`CBATTError` code when one was given), or never confirmed. Before
+    /// this, a failed enable was dropped on the floor and the bundle couldn't tell dead air (notify
+    /// off, e.g. a declined pairing prompt) from a strap that sent nothing.
+    var notify = NotifyOutcome.unconfirmed
+    /// `0x2A37` was discovered on this connection. false: the start was refused and nothing was sent.
+    var characteristicDiscovered = true
+    /// The standard Heart Rate service (`0x180D`) was discovered (read when the characteristic wasn't).
+    var serviceDiscovered = true
+    /// The live-HR control endpoint (`0x001D`, §7.1) is in the services list.
+    var endpointListed = true
+
+    enum NotifyOutcome: Equatable {
+        /// iOS never confirmed the enable (within the stream's lifetime).
+        case unconfirmed
+        /// iOS confirmed notifications are on.
+        case confirmed
+        /// The enable failed; `code` is the `CBError`/`CBATTError` code number, when iOS gave one
+        /// (15 = insufficient encryption, e.g. a declined pairing prompt).
+        case failed(code: Int?)
+    }
+}
+
+/// Why a Measure ended with the no-reading notice (triage 2026-12-18), so the notice can say
+/// something actionable and TRUE for each cause, never claiming one the data doesn't prove.
+enum StrapMeasureNoReadingCause: Equatable {
+    /// Frames never arrived (or only placeholders) with nothing else wrong that we can see.
+    case silence
+    /// iOS reported the `0x2A37` notify enable failed (e.g. a declined pairing prompt).
+    case notifyFailed
+    /// The stream can't run on this connection: `0x2A37` not discovered, or `0x001D` not listed.
+    case streamUnavailable
 }
 
 /// What one connection's realtime step stream did (decision 84c): counts only, so a diagnostics bundle
@@ -384,6 +432,19 @@ final class HelioSession: WearableSession {
     /// actionable notice instead of the card silently reverting. Cleared by the next stream and by
     /// leaving the foreground; never set by a manual stop or a workout's stream.
     private(set) var measureEndedWithoutReading = false
+    /// Why (`measureEndedWithoutReading`'s companion): silence, a failed notify enable, or a stream
+    /// this connection can't run at all. Set and cleared with it.
+    private(set) var measureNoReadingCause: StrapMeasureNoReadingCause?
+    /// The running (or last) workout stream has produced no valid reading (triage 2026-12-18): set
+    /// when the workout's counts-only report is emitted, cleared by the first valid frame and by the
+    /// next workout stream, so the workout screen can say the strap's heart rate isn't arriving.
+    private(set) var workoutHeartRateNoReading = false
+    /// Authenticated and set up, but the standard heart-rate stream can't run on this connection
+    /// (`0x2A37` never discovered, or `0x001D` not in the services list): live HR is impossible
+    /// until a reconnect, and the Measure card says so instead of silently hiding its control.
+    var heartRateStreamUnavailable: Bool {
+        (phase == .ready || phase == .syncing) && isAuthenticated && services != nil && !canStreamHeartRate
+    }
     /// Standard heart-rate notifications arrived without auth (Tier 0) on this connection.
     private(set) var tierZeroHeartRateSeen = false
     private(set) var steps: Int?
@@ -520,9 +581,24 @@ final class HelioSession: WearableSession {
     @ObservationIgnored private(set) var liveMeasureStarts = 0
     /// When the running Measure stream started, for the no-reading cutoff (nil for a workout's).
     @ObservationIgnored private var liveMeasureStartedAt: Date?
-    /// What the running Measure stream has seen so far: frame counts and the `05` status, for the
-    /// no-reading breadcrumb (counts and control bytes only).
+    /// What the running stream has seen so far: frame counts and the `05` status, for the
+    /// no-reading breadcrumbs (counts and control bytes only). Reset at each stream start; counted
+    /// for a Measure's owner AND a workout's (triage 2026-12-18), never for Tier 0.
     @ObservationIgnored private var liveMeasureReport = StrapLiveMeasureReport()
+    /// The `0x2A37` notify enable's fate on this connection, recorded from CoreBluetooth's
+    /// `didUpdateNotificationState` (triage 2026-12-18). Before this, an enable that failed — iOS
+    /// "Encryption is insufficient", a declined pairing prompt — was silently dropped, because only
+    /// `pendingNotify` characteristics were handled, and live HR never goes through `pendingNotify`.
+    @ObservationIgnored private var hrNotify: HRNotifyState = .idle
+    /// When the current workout stream was FIRST started (`liveHRStartedAt` moves on every restart
+    /// watchdog resend, so it can't time the 30 s no-reading check).
+    @ObservationIgnored private var workoutStreamBeganAt: Date?
+    /// The workout stream's no-reading report was emitted (at most one per workout stream).
+    @ObservationIgnored private var workoutHRReportSent = false
+    /// The per-connection "stream can't run" line was emitted (once per connection).
+    @ObservationIgnored private var hrUnavailableReported = false
+
+    private enum HRNotifyState: Equatable { case idle, requested, confirmed, failed(Int?) }
     /// §16.5's fail-safes, each sent at most once per connection.
     @ObservationIgnored private var heartRateFailSafeSent = false
     @ObservationIgnored private var realtimeStepsOffSent = false
@@ -678,8 +754,17 @@ final class HelioSession: WearableSession {
         for characteristic in pendingNotify { transport.setNotify(characteristic, enabled: true) }
     }
 
-    /// CoreBluetooth reported a notification state change.
-    func notificationStateChanged(_ characteristic: ZeppCharacteristic, enabled: Bool, failed: Bool) {
+    /// CoreBluetooth reported a notification state change. `errorCode` is the `CBError`/`CBATTError`
+    /// code number when the change failed (triage 2026-12-18); nil when none was given.
+    func notificationStateChanged(_ characteristic: ZeppCharacteristic, enabled: Bool, failed: Bool,
+                                  errorCode: Int? = nil) {
+        // Triage 2026-12-18: the `0x2A37` enable from a Measure, a workout or Tier 0 never goes
+        // through `pendingNotify`, so a FAILED enable — iOS "Encryption is insufficient", a declined
+        // pairing prompt — used to be dropped on the floor and the stream ran as dead air to its end.
+        // Recorded (and acted on) here, before the pendingNotify guard, which never holds `0x2A37`.
+        if characteristic == .heartRateMeasurement {
+            heartRateNotifyChanged(enabled: enabled, failed: failed, errorCode: errorCode)
+        }
         // Only an ENABLE (or a failure) settles a pending entry: a late "off" from the previous
         // sync's teardown must not start the next fetch before notify is back on.
         guard pendingNotify.contains(characteristic), enabled || failed else { return }
@@ -731,11 +816,15 @@ final class HelioSession: WearableSession {
             }
             guard let measurement = ZeppHeartRateMeasurement.parse(bytes) else { return }
             guard LiveHR.validBPM.contains(measurement.beatsPerMinute) else {
-                // §9 row 5: `00`/`ff` are "no reading", never shown. Counted for the no-reading line.
-                if liveHeartRateOwner == .measure { liveMeasureReport.droppedFrames += 1 }
+                // §9 row 5: `00`/`ff` are "no reading", never shown. Counted for the no-reading lines
+                // (a Measure's AND a workout's since triage 2026-12-18; never Tier 0's).
+                if liveHeartRateOwner != nil { liveMeasureReport.droppedFrames += 1 }
                 return
             }
-            if liveHeartRateOwner == .measure { liveMeasureReport.validFrames += 1 }
+            if liveHeartRateOwner != nil { liveMeasureReport.validFrames += 1 }
+            // A valid frame proves the workout's stream works: the "no heart rate arriving" notice
+            // (if the first 30 s were silent) comes down.
+            if liveHeartRateOwner == .workout { workoutHeartRateNoReading = false }
             liveHR = measurement.beatsPerMinute
             liveHRAt = now
             rrIntervalsReceived += measurement.rrIntervals.count
@@ -798,8 +887,14 @@ final class HelioSession: WearableSession {
         // carries it to the next connection's reconciliation.
         workoutMode.linkLost()
         if fetch != nil || phase == .syncing { finishFetch(interrupted: true) }
+        // Triage 2026-12-18: a workout stream the link took down with nothing valid leaves its one
+        // report too (the event still reaches the connection before the session is dropped).
+        if liveHeartRateOwner == .workout, !workoutHRReportSent, liveMeasureReport.validFrames == 0 {
+            reportWorkoutNoReading(now: clock())
+        }
         liveHeartRateRunning = false
         liveHeartRateOwner = nil
+        workoutStreamBeganAt = nil
         liveHRKeepAliveAt = nil
         liveHREndsAt = nil
         liveHRStartedAt = nil
@@ -843,6 +938,7 @@ final class HelioSession: WearableSession {
         if liveHeartRateOwner != .workout { stopLiveHeartRate() }
         // The no-reading notice doesn't outlive the foreground that saw it (like the stream itself).
         measureEndedWithoutReading = false
+        measureNoReadingCause = nil
         stopTierZero()
     }
 
@@ -904,6 +1000,13 @@ final class HelioSession: WearableSession {
             nextSetupStep()
         }
         if liveHeartRateRunning {
+            // Triage 2026-12-18: a workout stream with nothing valid in its first 30 s leaves ONE
+            // counts-only report (the Measure cutoff below never covers workouts). The stream is NOT
+            // stopped: the restart watchdog keeps trying, and a late first frame clears the notice.
+            if liveHeartRateOwner == .workout, !workoutHRReportSent, liveMeasureReport.validFrames == 0,
+               let began = workoutStreamBeganAt, now.timeIntervalSince(began) >= Self.measureNoReadingTimeout {
+                reportWorkoutNoReading(now: now)
+            }
             if liveHeartRateOwner == .measure, liveHR == nil, let started = liveMeasureStartedAt,
                now.timeIntervalSince(started) >= Self.measureNoReadingTimeout {
                 // Triage 2026-12-18: a measurement that got nothing valid is over; say so instead
@@ -1116,6 +1219,17 @@ final class HelioSession: WearableSession {
     private func setupFinished() {
         phase = .ready
         helioLog.notice("helio: ready (clock \(self.clockSet ? "set" : "NOT set", privacy: .public), controls: find \(self.controlCapabilities.isSupported(.findDevice), privacy: .public), alarms \(self.controlCapabilities.isSupported(.alarms), privacy: .public))")
+        // Triage 2026-12-18: an authenticated connection that can't run the standard heart-rate
+        // stream says so once, flags only — the tester's hardware revision differs from the one the
+        // GATT table was verified on (§2), so "0x2A37 was never discovered" must be visible in a
+        // bundle even when no Measure or workout ran on this connection.
+        if !canStreamHeartRate, !hrUnavailableReported {
+            hrUnavailableReported = true
+            onEvent(.heartRateStreamUnavailable(
+                characteristicDiscovered: transport?.has(.heartRateMeasurement) == true,
+                serviceDiscovered: transport?.heartRateServiceDiscovered == true,
+                endpointListed: services?.contains(ZeppEndpoint.heartRate) == true))
+        }
         sendOwedOrphanStop()   // before any stream or sync (review-238 SF2)
         sendOwedStepsOff()     // decision 84b: a step stream left on is turned off at every connect
         reconcileWorkoutMode() // decision 89f: a strap workout OpenCircuit started may still be running
@@ -1208,9 +1322,10 @@ final class HelioSession: WearableSession {
             case .fellAsleep?: onEvent(.fellAsleep)
             case .wokeUp?: onEvent(.wokeUp)
             case .controlReply(let status)?:
-                // §7.1's `05 <status>`: recorded for the no-reading line, nothing else (SPEC-GAP:
-                // only `00` was ever observed, so no behaviour hangs off the value).
-                if liveHeartRateOwner == .measure { liveMeasureReport.controlStatus = status }
+                // §7.1's `05 <status>`: recorded for the no-reading lines, nothing else (SPEC-GAP:
+                // only `00` was ever observed, so no behaviour hangs off the value). For a Measure's
+                // stream AND a workout's (triage 2026-12-18).
+                if liveHeartRateOwner != nil { liveMeasureReport.controlStatus = status }
             case nil: break
             }
         case ZeppEndpoint.realtimeSteps where payload.first == 0x07 && workoutStepsOn:
@@ -1537,6 +1652,7 @@ final class HelioSession: WearableSession {
         guard !appInBackground, !tierZeroSubscribed, let transport, transport.has(.heartRateMeasurement),
               transport.canNotify(.heartRateMeasurement) else { return }
         tierZeroSubscribed = true
+        noteHeartRateNotifyRequested()
         transport.setNotify(.heartRateMeasurement, enabled: true)
     }
 
@@ -1549,13 +1665,27 @@ final class HelioSession: WearableSession {
 
     /// The authenticated stream: start, then `04 02` every second, stop after `duration`.
     func startLiveHeartRate(duration: TimeInterval = 60) {
-        guard canStreamHeartRate, !liveHeartRateRunning, let transport else { return }
+        guard !liveHeartRateRunning, let transport else { return }
+        guard canStreamHeartRate else {
+            // Triage 2026-12-18: an authenticated connection that can't run the stream (`0x2A37`
+            // never discovered on this hardware, or `0x001D` not listed) used to refuse silently —
+            // "live HR start silently does nothing". Nothing is sent (the wire is unchanged); the
+            // notice and one counts-only report say what's missing.
+            if isAuthenticated, services != nil {
+                measureEndedWithoutReading = true
+                measureNoReadingCause = .streamUnavailable
+                onEvent(.liveMeasureNoReading(unavailableReport()))
+            }
+            return
+        }
         liveMeasureStarts += 1
         // A new measurement shows only its own readings (decision 30), never the last one's.
         liveHR = nil
         liveHRAt = nil
         measureEndedWithoutReading = false
+        measureNoReadingCause = nil
         liveMeasureReport = StrapLiveMeasureReport()
+        noteHeartRateNotifyRequested()
         transport.setNotify(.heartRateMeasurement, enabled: true)
         send(ZeppEndpoint.heartRate, ZeppHeartRateControl.start)
         let now = clock()
@@ -1571,15 +1701,31 @@ final class HelioSession: WearableSession {
     // SPEC-GAP: §7.1 gives no maximum stream duration; none is applied here (see
     // `workoutStreamRestartAfter` for a strap that stops by itself).
     func startWorkoutHeartRate() {
-        guard canStreamHeartRate, let transport else { return }
+        guard let transport else { return }
+        guard canStreamHeartRate else {
+            // Triage 2026-12-18: a workout on a connection that can't run the stream recorded
+            // 0 HR with nothing said. One counts-only report; nothing is sent.
+            if isAuthenticated, services != nil, !workoutHRReportSent {
+                workoutHRReportSent = true
+                workoutHeartRateNoReading = true
+                onEvent(.workoutHeartRateNoReading(unavailableReport()))
+            }
+            return
+        }
         measureEndedWithoutReading = false
+        measureNoReadingCause = nil
+        workoutHeartRateNoReading = false
+        workoutHRReportSent = false
         let now = clock()
+        workoutStreamBeganAt = now
         if liveHeartRateRunning {
             liveHeartRateOwner = .workout
             liveHREndsAt = nil
             liveHRStartedAt = now
             return
         }
+        liveMeasureReport = StrapLiveMeasureReport()
+        noteHeartRateNotifyRequested()
         transport.setNotify(.heartRateMeasurement, enabled: true)
         send(ZeppEndpoint.heartRate, ZeppHeartRateControl.start)
         liveHRKeepAliveAt = now.addingTimeInterval(1)
@@ -1771,8 +1917,14 @@ final class HelioSession: WearableSession {
 
     func stopLiveHeartRate() {
         guard liveHeartRateRunning else { return }
+        // Triage 2026-12-18: a workout stream that ends before the 30 s check with nothing valid
+        // still leaves its one report (End, cancel, a disconnect's teardown).
+        if liveHeartRateOwner == .workout, !workoutHRReportSent, liveMeasureReport.validFrames == 0 {
+            reportWorkoutNoReading(now: clock())
+        }
         liveHeartRateRunning = false
         liveHeartRateOwner = nil
+        workoutStreamBeganAt = nil
         liveHRStoppedAt = clock()
         liveHRKeepAliveAt = nil
         liveHREndsAt = nil
@@ -1783,13 +1935,79 @@ final class HelioSession: WearableSession {
     }
 
     /// The running Measure got no valid frame (triage 2026-12-18): stop it, flag the UI notice, and
-    /// emit the counts-only report for the breadcrumb (what arrived, what was dropped, the `05` status).
-    private func endMeasureWithoutReading(now: Date, started: Date) {
+    /// emit the counts-only report for the breadcrumb (what arrived, what was dropped, the `05`
+    /// status, and the `0x2A37` notify enable's fate).
+    private func endMeasureWithoutReading(now: Date, started: Date,
+                                          cause: StrapMeasureNoReadingCause = .silence) {
         var report = liveMeasureReport
         report.elapsed = now.timeIntervalSince(started)
+        report.notify = notifyOutcome
         measureEndedWithoutReading = true
+        measureNoReadingCause = cause
         stopLiveHeartRate()
         onEvent(.liveMeasureNoReading(report))
+    }
+
+    // MARK: The 0x2A37 subscription's fate (triage 2026-12-18)
+
+    /// An enable is about to be sent for a stream this session starts. A connection that already
+    /// confirmed notifications stays confirmed (iOS re-confirms an enable on an already-notifying
+    /// characteristic; a missing re-confirm must not read as "never confirmed").
+    private func noteHeartRateNotifyRequested() {
+        if hrNotify != .confirmed { hrNotify = .requested }
+    }
+
+    /// CoreBluetooth's verdict on a `0x2A37` notify change. A FAILED enable means no frame can ever
+    /// arrive: a running Measure is over now (with the code in its report), a workout's stream leaves
+    /// its one report and the screen notice, and keeps its restart watchdog (nothing else is sent).
+    private func heartRateNotifyChanged(enabled: Bool, failed: Bool, errorCode: Int?) {
+        if failed {
+            hrNotify = .failed(errorCode)
+            helioLog.error("helio: 0x2A37 notify change failed (code \(errorCode.map(String.init) ?? "none", privacy: .public))")
+            guard liveHeartRateRunning else { return }
+            if liveHeartRateOwner == .measure, let started = liveMeasureStartedAt {
+                endMeasureWithoutReading(now: clock(), started: started, cause: .notifyFailed)
+            } else if liveHeartRateOwner == .workout {
+                reportWorkoutNoReading(now: clock())
+            }
+        } else if enabled {
+            hrNotify = .confirmed
+        } else {
+            hrNotify = .idle
+        }
+    }
+
+    /// The report's notify field, from this connection's record.
+    private var notifyOutcome: StrapLiveMeasureReport.NotifyOutcome {
+        switch hrNotify {
+        case .confirmed: return .confirmed
+        case .failed(let code): return .failed(code: code)
+        case .idle, .requested: return .unconfirmed
+        }
+    }
+
+    /// One counts-only report per workout stream with no valid reading (the 30 s check, a failed
+    /// notify enable, or an end with none), and the workout screen's notice flag. Never stops the
+    /// stream and never sends anything.
+    private func reportWorkoutNoReading(now: Date) {
+        guard !workoutHRReportSent else { return }
+        workoutHRReportSent = true
+        workoutHeartRateNoReading = true
+        var report = liveMeasureReport
+        report.elapsed = workoutStreamBeganAt.map { max(0, now.timeIntervalSince($0)) } ?? 0
+        report.notify = notifyOutcome
+        onEvent(.workoutHeartRateNoReading(report))
+    }
+
+    /// A report for a start the connection refused outright (`canStreamHeartRate` false while
+    /// authenticated): which piece is missing, with nothing sent and no elapsed time.
+    private func unavailableReport() -> StrapLiveMeasureReport {
+        var report = StrapLiveMeasureReport()
+        report.characteristicDiscovered = transport?.has(.heartRateMeasurement) == true
+        report.serviceDiscovered = transport?.heartRateServiceDiscovered == true
+        report.endpointListed = services?.contains(ZeppEndpoint.heartRate) == true
+        report.notify = notifyOutcome
+        return report
     }
 
     // MARK: Find my strap and buzz (§11, §13.2), decisions 18, 19, 22

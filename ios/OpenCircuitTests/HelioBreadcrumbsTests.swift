@@ -24,14 +24,60 @@ final class HelioBreadcrumbsTests: XCTestCase {
     // MARK: Budget
 
     /// Triage 2026-12-18: the no-reading line carries counts and control bytes only, and tells a
-    /// refused or unanswered start apart from a stream of `00`/`ff` placeholders.
+    /// refused or unanswered start apart from a stream of `00`/`ff` placeholders — and, since the
+    /// notify fate was added, from dead air iOS never delivered.
     func testTheLiveMeasureNoReadingLineSaysCountsAndTheControlReply() {
         var report = StrapLiveMeasureReport(validFrames: 0, droppedFrames: 0, controlStatus: nil, elapsed: 30.4)
         XCTAssertEqual(HelioBreadcrumbs.liveMeasureNoReadingText(report),
-                       "live HR measure: no reading after 30 s, frames=0 dropped=0, no 05 reply")
+                       "live HR measure: no reading after 30 s, frames=0 dropped=0, no 05 reply, notify=unconfirmed")
         report = StrapLiveMeasureReport(validFrames: 0, droppedFrames: 31, controlStatus: 0x01, elapsed: 31)
+        report.notify = .confirmed
         XCTAssertEqual(HelioBreadcrumbs.liveMeasureNoReadingText(report),
-                       "live HR measure: no reading after 31 s, frames=0 dropped=31, start reply 05 01")
+                       "live HR measure: no reading after 31 s, frames=0 dropped=31, start reply 05 01, notify=confirmed")
+    }
+
+    /// Triage 2026-12-18: a failed `0x2A37` enable carries its CBError/CBATTError code number (15 =
+    /// insufficient encryption, the declined-pairing-prompt case), and a start the connection refused
+    /// outright says which GATT piece is missing instead of a meaningless elapsed time.
+    func testTheNoReadingLineSaysTheNotifyFateAndWhatIsMissing() {
+        var report = StrapLiveMeasureReport(validFrames: 0, droppedFrames: 0, controlStatus: 0x00, elapsed: 30)
+        report.notify = .failed(code: 15)
+        XCTAssertEqual(HelioBreadcrumbs.liveMeasureNoReadingText(report),
+                       "live HR measure: no reading after 30 s, frames=0 dropped=0, start reply 05 00, notify=failed code=15")
+        report.notify = .failed(code: nil)
+        XCTAssertTrue(HelioBreadcrumbs.liveMeasureNoReadingText(report).hasSuffix("notify=failed"))
+
+        var missing = StrapLiveMeasureReport()
+        missing.characteristicDiscovered = false
+        missing.serviceDiscovered = false
+        XCTAssertEqual(HelioBreadcrumbs.liveMeasureNoReadingText(missing),
+                       "live HR measure: not started, 0x2A37 not discovered (service 0x180D absent)")
+        missing.serviceDiscovered = true
+        XCTAssertEqual(HelioBreadcrumbs.workoutHRNoReadingText(missing),
+                       "workout HR: not started, 0x2A37 not discovered (service 0x180D present)")
+        var noEndpoint = StrapLiveMeasureReport()
+        noEndpoint.endpointListed = false
+        XCTAssertEqual(HelioBreadcrumbs.liveMeasureNoReadingText(noEndpoint),
+                       "live HR measure: not started, live HR control (0x001D) not in the services list")
+    }
+
+    /// Triage 2026-12-18: the workout line shares the measure line's body under its own label, so
+    /// one short workout with zero readings leaves the same decisive counts.
+    func testTheWorkoutNoReadingLineSharesTheBodyUnderItsOwnLabel() {
+        var report = StrapLiveMeasureReport(validFrames: 0, droppedFrames: 0, controlStatus: 0x00, elapsed: 741)
+        report.notify = .confirmed
+        XCTAssertEqual(HelioBreadcrumbs.workoutHRNoReadingText(report),
+                       "workout HR: no reading after 741 s, frames=0 dropped=0, start reply 05 00, notify=confirmed")
+    }
+
+    /// Triage 2026-12-18: the once-per-connection line for a connection that can't stream at all.
+    func testTheStreamUnavailableLineSaysWhichPieceIsMissing() {
+        XCTAssertEqual(HelioBreadcrumbs.heartRateStreamUnavailableText(characteristicDiscovered: false,
+                                                                       serviceDiscovered: false, endpointListed: true),
+                       "live HR can't run on this connection: 0x2A37 not discovered (service 0x180D absent)")
+        XCTAssertEqual(HelioBreadcrumbs.heartRateStreamUnavailableText(characteristicDiscovered: true,
+                                                                       serviceDiscovered: true, endpointListed: false),
+                       "live HR can't run on this connection: control endpoint 0x001D not in the services list")
     }
 
     /// One 12 h window holds at most 20 link lines; the last one says the budget is spent, the rest are

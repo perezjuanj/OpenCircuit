@@ -45383,6 +45383,40 @@
         }
       }
     },
+    "No heart rate is arriving from the strap. Time, steps and distance still count." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Armband kommt keine Herzfrequenz an. Zeit, Schritte und Distanz zählen weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llega frecuencia cardiaca de la banda. El tiempo, los pasos y la distancia se siguen contando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune fréquence cardiaque n’arrive du bracelet. Le temps, les pas et la distance comptent toujours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalla fascia non arriva la frequenza cardiaca. Tempo, passi e distanza continuano a contare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma frequência cardíaca está chegando da pulseira. Tempo, passos e distância continuam contando."
+          }
+        }
+      }
+    },
     "No heart rate was recorded, so this workout has no training load." : {
       "localizations" : {
         "de" : {
@@ -68659,6 +68693,74 @@
         }
       }
     },
+    "stream not allowed — check pairing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream nicht zugelassen — Kopplung prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmisión no permitida — revisa el enlace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flux non autorisé — vérifiez le jumelage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flusso non consentito — controlla l’abbinamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmissão não permitida — verifique o pareamento"
+          }
+        }
+      }
+    },
+    "stream not offered — reconnect strap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream nicht angeboten — Armband neu verbinden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmisión no ofrecida — reconecta la banda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flux non proposé — reconnectez le bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flusso non offerto — ricollega la fascia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmissão não oferecida — reconecte a pulseira"
+          }
+        }
+      }
+    },
     "Strength" : {
       "localizations" : {
         "de" : {
@@ -73928,6 +74030,40 @@
         }
       }
     },
+    "The strap didn't allow the heart-rate stream. Look for a Bluetooth pairing request in iPhone Settings, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband hat den Herzfrequenz-Stream nicht zugelassen. Sieh in den iPhone-Einstellungen nach einer Bluetooth-Kopplungsanfrage und versuch es dann noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda no permitió la transmisión de frecuencia cardiaca. Busca una solicitud de enlace Bluetooth en los ajustes del iPhone y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet n’a pas autorisé le flux de fréquence cardiaque. Cherchez une demande de jumelage Bluetooth dans les réglages de l’iPhone, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non ha consentito il flusso della frequenza cardiaca. Controlla se c’è una richiesta di abbinamento Bluetooth nelle impostazioni dell’iPhone, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira não permitiu a transmissão da frequência cardíaca. Procure uma solicitação de emparelhamento Bluetooth nos ajustes do iPhone e tente de novo."
+          }
+        }
+      }
+    },
     "The strap didn't confirm the change, and the setting couldn't be read back. Reopen this screen to check." : {
       "localizations" : {
         "de" : {
@@ -76475,6 +76611,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este ajuste mudou na pulseira desde que você abriu a tela. Nada foi salvo; confira e tente de novo."
+          }
+        }
+      }
+    },
+    "This strap didn't offer the heart-rate stream on this connection. Reconnect the strap and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Armband hat den Herzfrequenz-Stream auf dieser Verbindung nicht angeboten. Verbinde das Armband neu und versuch es noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda no ofreció la transmisión de frecuencia cardiaca en esta conexión. Vuelve a conectar la banda e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet n’a pas proposé le flux de fréquence cardiaque sur cette connexion. Reconnectez le bracelet, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non ha offerto il flusso della frequenza cardiaca su questa connessione. Ricollega la fascia e riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira não ofereceu a transmissão de frequência cardíaca nesta conexão. Reconecte a pulseira e tente de novo."
           }
         }
       }

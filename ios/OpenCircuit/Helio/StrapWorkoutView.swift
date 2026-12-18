@@ -251,6 +251,11 @@ struct StrapWorkoutView: View {
                 }
                 .padding(.horizontal)
             }
+            if recorder.strapHRSilent {
+                // Triage 2026-12-18: heart rate isn't arriving (the diagnostics line says why);
+                // say so instead of a silent "--" for the whole workout.
+                notice("heart.slash", StrapWorkoutCopy.heartRateSilent)
+            }
             if recorder.location.keepAliveUnavailable {
                 notice("exclamationmark.triangle.fill",
                        String(localized: "Location is off, so tracking will pause when the screen locks. Keep the app open, or enable location for OpenCircuit in Settings."))
@@ -631,6 +636,10 @@ enum StrapWorkoutCopy {
 
     /// 89c, verbatim: the one quiet line of a fallback.
     static let workoutModeUnavailable = String(localized: "Strap workout mode unavailable for this sport; recording continues.")
+
+    /// Triage 2026-12-18: the stream is on but nothing valid has arrived (or it couldn't be turned
+    /// on). True whatever the cause; the diagnostics bundle carries the counts and codes.
+    static let heartRateSilent = String(localized: "No heart rate is arriving from the strap. Time, steps and distance still count.")
 
     /// 89e: the strap's own kcal, live and on the summary's line.
     static func strapEstimate(_ kcal: Int) -> String { String(localized: "Strap estimate · \(String(kcal)) kcal") }

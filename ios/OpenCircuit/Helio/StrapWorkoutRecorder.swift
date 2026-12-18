@@ -62,6 +62,9 @@ protocol StrapWorkoutHeartRateSource: AnyObject {
     var ready: Bool { get }
     var syncing: Bool { get }
     var canStreamHeartRate: Bool { get }
+    /// The running workout stream has produced no valid reading (triage 2026-12-18): the workout
+    /// screen says heart rate isn't arriving instead of showing "--" with no explanation.
+    var workoutHeartRateNoReading: Bool { get }
     var heartRateObserver: (@MainActor (Int, Date) -> Void)? { get set }
     /// Beat-to-beat (RR) intervals received on this connection so far (a running total).
     var rrIntervalsReceived: Int { get }
@@ -74,6 +77,11 @@ protocol StrapWorkoutHeartRateSource: AnyObject {
 }
 
 extension HelioSession: StrapWorkoutHeartRateSource {}
+
+/// Test sources model a stream that reads; `HelioSession`'s own flag is the real answer.
+extension StrapWorkoutHeartRateSource {
+    var workoutHeartRateNoReading: Bool { false }
+}
 
 /// An indoor run or walk's steps from the strap (#339, decision 84b): the realtime step stream. Apart
 /// from `StrapWorkoutHeartRateSource` so a source without it simply has no steps. `HelioSession` conforms.
@@ -398,6 +406,10 @@ final class StrapWorkoutRecorder {
     var isPaused: Bool { ledger?.isPaused == true }
     /// The strap's link is down right now (a gap is being recorded).
     var linkDown: Bool { ledger?.isInGap == true }
+    /// The strap's stream has produced no valid reading this workout (triage 2026-12-18): the
+    /// session recorded why (its counts-only report); the screen says it plainly. Comes down by
+    /// itself on the first valid frame. Not shown over the link-down notice, which explains itself.
+    var strapHRSilent: Bool { attached?.workoutHeartRateNoReading == true && !linkDown }
 
     /// The reading is too old to show as live (the strap streams once a second).
     var currentHRIsStale: Bool {

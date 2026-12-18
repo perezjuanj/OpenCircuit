@@ -54,6 +54,9 @@ final class HelioConnection: NSObject {
     @ObservationIgnored private var central: CBCentralManager?
     @ObservationIgnored private var peripheral: CBPeripheral?
     @ObservationIgnored private var characteristics: [ZeppCharacteristic: CBCharacteristic] = [:]
+    /// The services this connection discovered (triage 2026-12-18): read only to say whether the
+    /// standard Heart Rate service (`0x180D`) was there when `0x2A37` wasn't.
+    @ObservationIgnored private var discoveredServiceUUIDs: Set<CBUUID> = []
     @ObservationIgnored private var pendingServices = 0
     @ObservationIgnored private var writeQueue: [ZeppWrite] = []
     @ObservationIgnored private var localStore: LocalStore?
@@ -666,6 +669,14 @@ extension HelioConnection {
         case .liveMeasureNoReading(let report):
             // Foreground-only by construction (a Measure stream stops on backgrounding), so no wake.
             breadcrumbs.liveMeasureNoReading(report)
+        case .workoutHeartRateNoReading(let report):
+            // A workout's stream saw nothing valid (triage 2026-12-18): counts and codes only.
+            breadcrumbs.workoutHRNoReading(report)
+        case .heartRateStreamUnavailable(let characteristicDiscovered, let serviceDiscovered, let endpointListed):
+            // Once per connection: the stream can't run here at all (0x2A37 or 0x001D missing).
+            breadcrumbs.heartRateStreamUnavailable(characteristicDiscovered: characteristicDiscovered,
+                                                   serviceDiscovered: serviceDiscovered,
+                                                   endpointListed: endpointListed)
         case .authenticated:
             keyAccepted()
         case .keyRefusedByStrap:
@@ -783,6 +794,10 @@ extension HelioConnection: HelioTransport {
     func canNotify(_ characteristic: ZeppCharacteristic) -> Bool {
         guard let c = characteristics[characteristic] else { return false }
         return c.properties.contains(.notify) || c.properties.contains(.indicate)
+    }
+
+    var heartRateServiceDiscovered: Bool {
+        discoveredServiceUUIDs.contains(CBUUID(string: ZeppGATT.heartRateServiceUUID))
     }
 
     var maxWriteLength: Int { peripheral?.maximumWriteValueLength(for: .withoutResponse) ?? 20 }
@@ -990,6 +1005,7 @@ extension HelioConnection: CBPeripheralDelegate {
                 return
             }
             pendingServices = services.count
+            discoveredServiceUUIDs = Set(services.map(\.uuid))
             for service in services { peripheral.discoverCharacteristics(nil, for: service) }
         }
     }
@@ -1014,7 +1030,10 @@ extension HelioConnection: CBPeripheralDelegate {
                                 error: Error?) {
         MainActor.assumeIsolated {
             guard let which = known(characteristic) else { return }
-            session?.notificationStateChanged(which, enabled: characteristic.isNotifying, failed: error != nil)
+            // Triage 2026-12-18: the CBError/CBATTError code rides along (it was lost before, so a
+            // failed 0x2A37 enable couldn't be told from a strap that sent nothing).
+            session?.notificationStateChanged(which, enabled: characteristic.isNotifying, failed: error != nil,
+                                              errorCode: Self.errorCode(error))
         }
     }
 
