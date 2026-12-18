@@ -156,6 +156,11 @@ struct StrapMeasureFacts: Equatable {
     var liveHR: Int?
     /// `StrapLiveHeartRate.noReading` — the last measurement ended with no valid reading.
     var noReading = false
+    /// `StrapLiveHeartRate.noReadingCause` — why, so the status says something true per cause.
+    var noReadingCause: StrapMeasureNoReadingCause?
+    /// `StrapLiveHeartRate.streamUnavailable` — authenticated, but this connection can't stream at
+    /// all (triage 2026-12-18): the card says so instead of silently showing no button.
+    var streamUnavailable = false
 }
 
 /// What the Measure card draws, decided from the device facts alone. The view adds the latest
@@ -218,8 +223,19 @@ struct VitalMeasureState: Equatable {
         if strap.measuring && strap.liveHR == nil { state.statusText = String(localized: "measuring…") }
         else if strap.noReading {
             // Triage 2026-12-18: the measurement ended with nothing valid; say so where the
-            // "measuring…" was, instead of quietly going back to the stored reading's age.
-            state.statusText = StrapLiveHeartRate.noReadingShortCopy
+            // "measuring…" was, instead of quietly going back to the stored reading's age — and say
+            // the TRUE thing per cause (a failed subscription or an impossible stream isn't a fit
+            // problem, so "make sure it's snug" would mislead).
+            switch strap.noReadingCause {
+            case .notifyFailed: state.statusText = StrapLiveHeartRate.notAllowedShortCopy
+            case .streamUnavailable: state.statusText = StrapLiveHeartRate.unavailableShortCopy
+            case .silence, nil: state.statusText = StrapLiveHeartRate.noReadingShortCopy
+            }
+        }
+        else if strap.streamUnavailable {
+            // No measurement ran (the control is hidden: `canMeasure` is false), but silence here
+            // left live HR looking broken with no trace. Say the stream isn't available.
+            state.statusText = StrapLiveHeartRate.unavailableShortCopy
         }
         else { state.liveValue = strap.liveHR }
         return state

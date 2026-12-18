@@ -314,9 +314,10 @@ final class HelioBreadcrumbs {
 
     /// Triage 2026-12-18: a Measure stream (§7.1) ended with no valid reading. Counts and control
     /// bytes only — whether any frame arrived, how many were the `00`/`ff` no-reading placeholders,
-    /// and the `04 01` start's `05` reply — so a bundle can tell a refused start (a non-`00` status,
-    /// or none) from a stream of placeholders (dropped > 0: worn loosely, or not worn). At most 4
-    /// lines per 12 h window, like the other message lines.
+    /// the `04 01` start's `05` reply, and the `0x2A37` notify enable's fate — so a bundle can tell
+    /// a refused start (a non-`00` status, or none) from a stream of placeholders (dropped > 0:
+    /// worn loosely, or not worn) from dead air iOS never delivered (notify failed or unconfirmed).
+    /// At most 4 lines per 12 h window, like the other message lines.
     func liveMeasureNoReading(_ report: StrapLiveMeasureReport) {
         keyed("live-hr-no-reading", .message, perWindow: HelioBreadcrumbBudget.messageLinesPerKey) {
             Self.liveMeasureNoReadingText(report)
@@ -324,14 +325,69 @@ final class HelioBreadcrumbs {
     }
 
     nonisolated static func liveMeasureNoReadingText(_ report: StrapLiveMeasureReport) -> String {
-        var parts = [String(format: "live HR measure: no reading after %.0f s", report.elapsed)]
+        noReadingText(report, label: "live HR measure")
+    }
+
+    /// Triage 2026-12-18: a workout's stream saw no valid reading (its first 30 s, a failed notify
+    /// enable, or its end with none): the same counts-only line, so one short workout settles where
+    /// the workout's heart rate dies. At most once per workout stream (the session guards it).
+    func workoutHRNoReading(_ report: StrapLiveMeasureReport) {
+        keyed("workout-hr-no-reading", .message, perWindow: HelioBreadcrumbBudget.messageLinesPerKey) {
+            Self.workoutHRNoReadingText(report)
+        }
+    }
+
+    nonisolated static func workoutHRNoReadingText(_ report: StrapLiveMeasureReport) -> String {
+        noReadingText(report, label: "workout HR")
+    }
+
+    /// One no-reading line (measure or workout): what arrived, the `05` reply, and the `0x2A37`
+    /// notify fate; a start the connection refused outright says which piece is missing instead.
+    private nonisolated static func noReadingText(_ report: StrapLiveMeasureReport, label: String) -> String {
+        guard report.characteristicDiscovered else {
+            return "\(label): not started, 0x2A37 not discovered (service 0x180D \(report.serviceDiscovered ? "present" : "absent"))"
+        }
+        guard report.endpointListed else {
+            return "\(label): not started, live HR control (0x001D) not in the services list"
+        }
+        var parts = [String(format: "\(label): no reading after %.0f s", report.elapsed)]
         parts.append("frames=\(report.validFrames) dropped=\(report.droppedFrames)")
         if let status = report.controlStatus {
             parts.append(String(format: "start reply 05 %02x", status))
         } else {
             parts.append("no 05 reply")
         }
+        parts.append("notify=" + Self.notifyWord(report.notify))
         return parts.joined(separator: ", ")
+    }
+
+    private nonisolated static func notifyWord(_ outcome: StrapLiveMeasureReport.NotifyOutcome) -> String {
+        switch outcome {
+        case .confirmed: return "confirmed"
+        case .unconfirmed: return "unconfirmed"
+        case .failed(let code): return code.map { "failed code=\($0)" } ?? "failed"
+        }
+    }
+
+    /// Triage 2026-12-18, once per connection: authenticated setup finished but the standard
+    /// heart-rate stream can't run here (`0x2A37` never discovered on this hardware revision, or
+    /// `0x001D` not in the services list). Flags only.
+    func heartRateStreamUnavailable(characteristicDiscovered: Bool, serviceDiscovered: Bool, endpointListed: Bool) {
+        keyed("live-hr-unavailable", .message, perWindow: 2) {
+            Self.heartRateStreamUnavailableText(characteristicDiscovered: characteristicDiscovered,
+                                                serviceDiscovered: serviceDiscovered, endpointListed: endpointListed)
+        }
+    }
+
+    nonisolated static func heartRateStreamUnavailableText(characteristicDiscovered: Bool, serviceDiscovered: Bool,
+                                                           endpointListed: Bool) -> String {
+        if !characteristicDiscovered {
+            return "live HR can't run on this connection: 0x2A37 not discovered (service 0x180D \(serviceDiscovered ? "present" : "absent"))"
+        }
+        if !endpointListed {
+            return "live HR can't run on this connection: control endpoint 0x001D not in the services list"
+        }
+        return "live HR can't run on this connection"
     }
 
     // MARK: Plumbing

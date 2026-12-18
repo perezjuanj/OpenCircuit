@@ -866,8 +866,9 @@ struct ContentView: View {
         } else if let strapLive, strapLive.noReading {
             // Triage 2026-12-18: a Measure that got nothing used to end silently and the strip just
             // vanished, which a tester read as "stuck on measuring at 0 bpm". Say what happened and
-            // what to do; a tap still opens the detail, whose Measure card can try again.
-            LiveMeasureNoReadingStrip()
+            // what to do — matched to the recorded cause — and a tap still opens the detail, whose
+            // Measure card can try again.
+            LiveMeasureNoReadingStrip(text: strapLive.noReadingText)
                 .modifier(OpensMeasureDetail { path.append(.metric(MeasuredVital.heartRate.detailMetric)) })
         }
     }

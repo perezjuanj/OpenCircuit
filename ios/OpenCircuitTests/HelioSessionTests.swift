@@ -3656,9 +3656,10 @@ private final class LiveMeasureRig {
     private(set) var session: HelioSession!
     private(set) var transport: FakeStrapTransport!
 
-    init() {
+    init(withoutHeartRateCharacteristic: Bool = false) {
         let device = makeStrap()
         let transport = FakeStrapTransport(device: device)
+        if withoutHeartRateCharacteristic { transport.available.remove(.heartRateMeasurement) }
         let keys = MemoryKeyStore(keyHex)
         let session = HelioSession(transport: transport, identityID: "5B1E4C2A-0000-4000-8000-0000000000B2",
                                    key: keys.load(), keyStore: keys,
@@ -3793,5 +3794,119 @@ final class StrapLiveMeasureNoticeTests: XCTestCase {
         XCTAssertTrue(rig.session.liveHeartRateRunning, "the workout stream restarts, it doesn't end")
         XCTAssertFalse(rig.session.measureEndedWithoutReading)
         XCTAssertTrue(noReadingReports(rig).isEmpty)
+    }
+}
+
+// MARK: - The 0x2A37 subscription's fate in the reports (triage 2026-12-18)
+
+/// Branch-side specifics of the stream diagnostics: the recorded notify fate (with its error code),
+/// the report payloads, and the causes the UI differentiates. The master-red proof lives in
+/// `StrapHRStreamDiagnosticsTests`, which uses master-era API only.
+@MainActor
+final class StrapHRStreamReportDetailTests: XCTestCase {
+
+    private func measureReports(_ rig: LiveMeasureRig) -> [StrapLiveMeasureReport] {
+        rig.events.compactMap { if case .liveMeasureNoReading(let report) = $0 { return report } else { return nil } }
+    }
+
+    private func workoutReports(_ rig: LiveMeasureRig) -> [StrapLiveMeasureReport] {
+        rig.events.compactMap { if case .workoutHeartRateNoReading(let report) = $0 { return report } else { return nil } }
+    }
+
+    /// A failed enable's CBError/CBATTError code number reaches the report (it was lost before), the
+    /// Measure ends at once, and the notice names the cause so the copy can be true to it.
+    func testAFailedEnableRecordsTheErrorCodeAndTheCause() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.advance(5)
+        rig.session.notificationStateChanged(.heartRateMeasurement, enabled: false, failed: true, errorCode: 15)
+
+        XCTAssertFalse(rig.session.liveHeartRateRunning)
+        XCTAssertEqual(rig.session.measureNoReadingCause, .notifyFailed)
+        let reports = measureReports(rig)
+        XCTAssertEqual(reports.count, 1)
+        XCTAssertEqual(reports.first?.notify, .failed(code: 15))
+        XCTAssertEqual(reports.first.map(\.elapsed) ?? 0, 5, accuracy: 1.5)
+        XCTAssertTrue(HelioBreadcrumbs.liveMeasureNoReadingText(reports[0]).contains("notify=failed code=15"))
+    }
+
+    /// A confirmed enable reads `confirmed` in the 30 s timeout's report; one that never confirmed
+    /// reads `unconfirmed` — the "no confirmation within N s" record.
+    func testTheTimeoutReportCarriesTheNotifyFate() {
+        let confirmed = LiveMeasureRig()
+        confirmed.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        confirmed.transport.drain()   // the enable's confirmation arrives
+        confirmed.advance(31)
+        XCTAssertEqual(measureReports(confirmed).first?.notify, .confirmed)
+
+        let unconfirmed = LiveMeasureRig()
+        unconfirmed.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        unconfirmed.advance(31)   // nothing delivered: no confirmation within the stream's 30 s
+        XCTAssertEqual(measureReports(unconfirmed).first?.notify, .unconfirmed)
+    }
+
+    /// The workout report carries the counts, the notify fate and the stream's own elapsed time
+    /// (which the restart watchdog must not reset).
+    func testTheWorkoutReportCarriesCountsAndNotifyFate() {
+        let rig = LiveMeasureRig()
+        rig.session.startWorkoutHeartRate()
+        rig.transport.drain()   // notify confirmed; the start's 05 reply arrives
+        for _ in 0..<6 {
+            rig.transport.push(.heartRateMeasurement, [0x00, 0x00])   // placeholders only
+            rig.transport.drain()
+            rig.advance(5)
+        }
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "reported, never stopped")
+        XCTAssertTrue(rig.session.workoutHeartRateNoReading)
+        let reports = workoutReports(rig)
+        XCTAssertEqual(reports.count, 1)
+        XCTAssertEqual(reports.first?.validFrames, 0)
+        XCTAssertEqual(reports.first?.droppedFrames, 6)
+        XCTAssertEqual(reports.first?.notify, .confirmed)
+        XCTAssertEqual(reports.first.map(\.elapsed) ?? 0, 30, accuracy: 1.5)
+
+        // The first valid frame brings the screen notice down (the record itself stays in the log).
+        rig.transport.push(.heartRateMeasurement, [0x00, 88])
+        rig.transport.drain()
+        XCTAssertFalse(rig.session.workoutHeartRateNoReading)
+    }
+
+    /// A start refused outright says which GATT piece is missing, and the per-connection setup
+    /// record carries the same flags.
+    func testARefusedStartAndTheSetupRecordSayWhatIsMissing() {
+        let rig = LiveMeasureRig(withoutHeartRateCharacteristic: true)
+        let setupRecords: [(Bool, Bool, Bool)] = rig.events.compactMap {
+            if case .heartRateStreamUnavailable(let characteristic, let service, let endpoint) = $0 {
+                return (characteristic, service, endpoint)
+            }
+            return nil
+        }
+        XCTAssertEqual(setupRecords.count, 1, "once per connection, at authenticated ready")
+        XCTAssertEqual(setupRecords.first?.0, false, "0x2A37 was not discovered")
+        XCTAssertEqual(setupRecords.first?.2, true, "the 0x001D endpoint is still listed")
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        XCTAssertEqual(rig.session.measureNoReadingCause, .streamUnavailable)
+        let report = measureReports(rig).first
+        XCTAssertEqual(report?.characteristicDiscovered, false)
+        XCTAssertEqual(report?.endpointListed, true)
+        XCTAssertEqual(report.map { HelioBreadcrumbs.liveMeasureNoReadingText($0) },
+                       "live HR measure: not started, 0x2A37 not discovered (service 0x180D present)")
+    }
+
+    /// The silence timeout keeps its plain cause, so the snug-fit copy stays for the one case where
+    /// it is true, and the cause-matched Today text follows the session's record.
+    func testTheSilenceTimeoutKeepsThePlainCauseAndTheTodayTextFollows() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.transport.drain()
+        rig.advance(31)
+        XCTAssertEqual(rig.session.measureNoReadingCause, .silence)
+        XCTAssertEqual(StrapLiveHeartRate(session: rig.session).noReadingText, StrapLiveHeartRate.noReadingCopy)
+
+        let refused = LiveMeasureRig()
+        refused.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        refused.session.notificationStateChanged(.heartRateMeasurement, enabled: false, failed: true, errorCode: 15)
+        XCTAssertEqual(StrapLiveHeartRate(session: refused.session).noReadingText, StrapLiveHeartRate.notAllowedCopy)
     }
 }

@@ -20,6 +20,14 @@ struct StrapLiveHeartRate {
     /// The Measure card's short form, shown where "measuring…" was (read by the nonisolated
     /// `VitalMeasureState.resolve`, so not actor-isolated).
     nonisolated static let noReadingShortCopy = String(localized: "no reading — try again")
+    /// iOS reported the heart-rate subscription failed (triage 2026-12-18): dead air, not a loose
+    /// strap, so the notice points at the one user-visible cause (a Bluetooth pairing request).
+    nonisolated static let notAllowedCopy = String(localized: "The strap didn't allow the heart-rate stream. Look for a Bluetooth pairing request in iPhone Settings, then try again.")
+    nonisolated static let notAllowedShortCopy = String(localized: "stream not allowed — check pairing")
+    /// This connection can't stream at all (0x2A37 never discovered): only a fresh connection can
+    /// change that, so the next step is reconnecting, not re-trying.
+    nonisolated static let unavailableCopy = String(localized: "This strap didn't offer the heart-rate stream on this connection. Reconnect the strap and try again.")
+    nonisolated static let unavailableShortCopy = String(localized: "stream not offered — reconnect strap")
 
     /// The control appears only when this connection can start a stream: authenticated, with the
     /// heart-rate endpoint and characteristic present (a keyless strap has nothing to start).
@@ -29,9 +37,23 @@ struct StrapLiveHeartRate {
     /// A reading from THIS measurement only (the start clears the previous one), nil while warming up.
     var liveHR: Int? { measuring ? session.liveHR : nil }
     /// The last measurement ended with no valid reading (triage 2026-12-18): the strap sent nothing,
-    /// or only the `00`/`ff` "no reading" placeholders, until the cutoff. Shown as an actionable
-    /// notice; cleared by the next start and by leaving the foreground.
+    /// or only the `00`/`ff` "no reading" placeholders, until the cutoff — or the stream never could
+    /// run (`noReadingCause` says which). Shown as an actionable notice; cleared by the next start
+    /// and by leaving the foreground.
     var noReading: Bool { session.measureEndedWithoutReading && !measuring }
+    /// Why, so the notice says something true for each cause (never one the data doesn't prove).
+    var noReadingCause: StrapMeasureNoReadingCause? { session.measureNoReadingCause }
+    /// The cause-matched notice for Today's strip.
+    var noReadingText: String {
+        switch noReadingCause {
+        case .notifyFailed: return Self.notAllowedCopy
+        case .streamUnavailable: return Self.unavailableCopy
+        case .silence, nil: return Self.noReadingCopy
+        }
+    }
+    /// Authenticated but this connection can't stream (0x2A37 or 0x001D missing): the Measure card
+    /// says so instead of silently hiding its control (triage 2026-12-18).
+    var streamUnavailable: Bool { session.heartRateStreamUnavailable }
     /// Like the ring's, not while a history sync or a workout holds the link.
     var disabled: Bool { session.syncing || session.liveHeartRateOwner == .workout }
 
