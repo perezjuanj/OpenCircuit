@@ -205,6 +205,9 @@ final class HRGateVetoNightTests: XCTestCase {
         let four = with([35, 38, 41, 44])
         let distinctFloor = Array(Set(four.map(\.bpm))).sorted()[2]
         XCTAssertEqual(distinctFloor, 41, "fixture")
+        let nightLevels = Array(Set(hr.map(\.bpm))).sorted()
+        XCTAssertEqual(ActivityPeriod.sleepHRFloor(four), ([44] + nightLevels)[2],
+                       "the stray above the distinct-level floor counts; the three at or below it don't")
         XCTAssertGreaterThanOrEqual(ActivityPeriod.sleepHRFloor(four) ?? 0, (reference ?? 0) - 1,
                                     "four strays move the floor by at most one level")
     }
