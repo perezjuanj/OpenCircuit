@@ -11,11 +11,12 @@
 // date-only fields (sleep night, daily rollup day) to keep the file readable.
 //
 // SCHEMA v3 (rich export). v3 is a strict SUPERSET of v2: every key v2 emitted is still
-// emitted, at the same JSON path, with byte-identical bytes — there is no dual emitter and no
-// compatibility mode, so a consumer written against v2 keeps working and `ExportSchemaV3Tests`
-// is what stops that promise from rotting. New material (per-session sleep with its hypnogram,
-// export metadata, sampling coverage, provenance/units/notes) lands in new JSON keys, new CSV
-// sections or appended CSV columns.
+// emitted, at the same JSON path, with the same value, and every v2 CSV column keeps its name and
+// position (an object or row may gain additions, so the bytes are not identical) — there is no
+// dual emitter and no compatibility mode, so a consumer written against v2 keeps working and
+// `ExportSchemaV3Tests` is what stops that promise from rotting. New material (per-session
+// sleep with its hypnogram, export metadata, sampling coverage, provenance/units/notes) lands
+// in new JSON keys, new CSV sections or appended CSV columns.
 //
 // Two timestamp policies, deliberately: the v2 sections keep printing UTC ("…Z") because
 // changing them would break the superset promise, while every NEW section prints the device's
@@ -27,8 +28,10 @@ import Foundation
 
 public enum ExportEngine {
 
-    /// Bumped from 2 unconditionally: v3 is a byte-superset of v2, so there is no variant to
-    /// select between and nothing for a v2 consumer to fall back to.
+    /// Bumped from 2 unconditionally: v3 is a superset of v2 (same keys, values and column
+    /// positions; additions only), so there is no variant to select between and nothing for a v2
+    /// consumer to fall back to. A reader that requires an exact CSV column count must accept
+    /// appended columns.
     public static let schemaVersion = 3
 
     // MARK: - Row types
@@ -528,12 +531,23 @@ public enum ExportEngine {
         value ?? NSNull()
     }
 
-    // These three stored zeros mean no value. Preserve their legacy numeric fields on the wire.
-    private static func unavailableSummaryFields(_ row: SleepRow) -> [String] {
+    /// The summary fields whose stored 0 means "no value", in column order. The store writes a
+    /// score only when it is > 0 and per-stage heart rate only from the ring's own staging (a
+    /// strap night never sets it), so 0 is never a measurement for any of these. Their legacy
+    /// numeric fields keep the 0 on the wire; the list is how a reader tells the difference.
+    static let unavailableCandidateFields = ["skinTempC", "sleepScore", "stressScore", "feelScore",
+                                             "hrDeep", "hrLight", "hrRem", "hrAwake"]
+
+    static func unavailableSummaryFields(_ row: SleepRow) -> [String] {
         var fields: [String] = []
-        if row.skinTempC == 0 { fields.append("skinTempC") }
-        if row.hrAwake == 0 { fields.append("hrAwake") }
-        if row.feelScore == 0 { fields.append("feelScore") }
+        if row.skinTempC <= 0 { fields.append("skinTempC") }
+        if row.sleepScore <= 0 { fields.append("sleepScore") }
+        if row.stressScore <= 0 { fields.append("stressScore") }
+        if row.feelScore <= 0 { fields.append("feelScore") }
+        if row.hrDeep <= 0 { fields.append("hrDeep") }
+        if row.hrLight <= 0 { fields.append("hrLight") }
+        if row.hrRem <= 0 { fields.append("hrRem") }
+        if row.hrAwake <= 0 { fields.append("hrAwake") }
         return fields
     }
 
@@ -1372,10 +1386,11 @@ public enum ExportEngine {
     /// be making silently by exporting the number at all.
     private static var notes: [String: String] { [
         "unavailableFields":
-            "Lists which of skinTempC, hrAwake and feelScore have no stored value for this night. " +
+            "Lists which of skinTempC, sleepScore, stressScore, feelScore, hrDeep, hrLight, hrRem " +
+            "and hrAwake have no stored value for this night. " +
             "Their numeric fields retain 0 for compatibility; ignore those values when listed. " +
             "The list is an array in JSON and uses | separators in the nightly sleep CSV. " +
-            "An empty list means none of these three fields is unavailable.",
+            "An empty list means all eight have a value.",
         "hrvSDNN":
             "The hrvSDNN sample kind carries RMSSD, not SDNN. The ring reports RMSSD and " +
             "HealthKit offers only an SDNN field; no fixed RMSSD→SDNN conversion exists, so the " +

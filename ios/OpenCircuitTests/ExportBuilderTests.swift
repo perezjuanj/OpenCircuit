@@ -396,6 +396,11 @@ final class ExportBuilderTests: XCTestCase {
         let rated = try save(night(from: 26, to: 32), to: store)
         rated.skinTempC = 33.25
         rated.hrAwake = 64
+        rated.sleepScore = 81
+        rated.stressScore = 30
+        rated.hrDeep = 52
+        rated.hrLight = 58
+        rated.hrRem = 61
         rated.osaAvgSpO2 = 97
         rated.osaMinSpO2 = 94
         rated.osaValidWindows = 12
@@ -423,7 +428,8 @@ final class ExportBuilderTests: XCTestCase {
         let sleep = try XCTUnwrap(root["sleep"] as? [[String: Any]])
         let sessions = try XCTUnwrap(root["sleepSessions"] as? [[String: Any]])
         let summaries = try sessions.map { try XCTUnwrap($0["summary"] as? [String: Any]) }
-        let unavailable = ["skinTempC", "hrAwake", "feelScore"]
+        let unavailable = ["skinTempC", "sleepScore", "stressScore", "feelScore",
+                           "hrDeep", "hrLight", "hrRem", "hrAwake"]
         for rows in [sleep, summaries] {
             XCTAssertEqual(rows.map { $0["unavailableFields"] as? [String] }, [unavailable, []])
         }

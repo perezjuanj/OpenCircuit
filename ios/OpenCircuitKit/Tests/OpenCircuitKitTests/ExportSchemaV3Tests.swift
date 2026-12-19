@@ -129,6 +129,45 @@ final class ExportSchemaV3Tests: XCTestCase {
 
     // MARK: - 1. Superset lock
 
+    /// A strap-shaped night: no skin temperature, no scores, no per-stage heart rate, but a
+    /// rating. Every zero sentinel is named, in column order, in BOTH JSON locations and the CSV,
+    /// while the legacy numbers keep their 0.
+    func testUnavailableFieldsNameEveryZeroSentinelInBothJSONLocationsAndTheCSV() throws {
+        let strapShaped = ExportEngine.SleepRow(
+            night: night, asleepMin: 420, deepMin: 80, lightMin: 220,
+            remMin: 100, awakeMin: 0, efficiency: 0.9,
+            inBedStart: t0, inBedEnd: t1, skinTempC: 0, sleepScore: 0, stressScore: 0,
+            feelScore: 6, hrDeep: 0, hrLight: 0, hrRem: 0, hrAwake: 0, movementLevels: [])
+        let expected = ["skinTempC", "sleepScore", "stressScore", "hrDeep", "hrLight", "hrRem", "hrAwake"]
+        XCTAssertEqual(ExportEngine.unavailableSummaryFields(strapShaped), expected)
+        XCTAssertEqual(ExportEngine.unavailableSummaryFields(sleepRow), [])
+        XCTAssertEqual(ExportEngine.unavailableCandidateFields,
+                       ["skinTempC", "sleepScore", "stressScore", "feelScore", "hrDeep", "hrLight", "hrRem", "hrAwake"])
+
+        let session = ExportEngine.SleepSessionRow(
+            sessionID: ExportEngine.sessionID(night: night), night: night,
+            inBedStart: t0, inBedEnd: t1, sleepOnset: t0.addingTimeInterval(600),
+            sleepWake: t1, isManuallyEdited: false,
+            hypnogram: [], summary: strapShaped, osa: nil, coverage: nil, edgeProvenance: nil)
+        let obj = parsed(ExportEngine.toJSON(samples: [], sleep: [strapShaped], daily: [],
+                                             now: t0, sleepSessions: [session]))
+        let sleep = try XCTUnwrap((obj["sleep"] as? [[String: Any]])?.first)
+        let summary = try XCTUnwrap(((obj["sleepSessions"] as? [[String: Any]])?.first)?["summary"] as? [String: Any])
+        for row in [sleep, summary] {
+            XCTAssertEqual(row["unavailableFields"] as? [String], expected)
+            XCTAssertEqual(row["hrDeep"] as? Int, 0)
+            XCTAssertEqual(row["sleepScore"] as? Int, 0)
+            XCTAssertEqual(row["feelScore"] as? Int, 6)
+        }
+
+        let lines = ExportEngine.sleepCSV([strapShaped]).split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines.count, 2)
+        let fields = lines[1].components(separatedBy: ",")
+        XCTAssertEqual(fields.count, 19)
+        XCTAssertEqual(fields[18], expected.joined(separator: "|"))
+        XCTAssertEqual(fields[12], "6")
+    }
+
     func testSchemaV3IsAStrictSupersetOfSchemaV2() {
         let obj = parsed(ExportEngine.toJSON(
             samples: [sampleRow], sleep: [sleepRow],
