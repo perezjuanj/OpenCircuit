@@ -58,8 +58,6 @@ struct VitalsStatusCardView: View {
                     Text("All tracked vitals are within your personal baseline.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
-                Text("Compared to your personal 7–30 day baseline. On-device estimate — not a medical device.")
-                    .font(.caption2).foregroundStyle(.tertiary)
             } else {
                 Text("Building your baseline")
                     .font(.subheadline.weight(.medium))

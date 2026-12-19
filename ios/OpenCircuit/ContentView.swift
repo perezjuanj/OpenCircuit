@@ -2827,15 +2827,6 @@ struct ContentView: View {
                     .font(.caption)
             }
 #endif
-            if ringActive {
-            Text("Use OpenCircuit as the sole sync app for this ring. Overnight sleep and heart-rate history are written after the morning history sync rather than as a live overnight stream on the home screen.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-            } else {
-                Text("History comes from the strap's own memory each time it connects and syncs. The strap keeps everything, so a missed sync catches up next time.")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
 #if DEBUG
             // #152: these two captions describe the DEBUG-only RE capture tools ("raw BLE exchange" /
             // "probes the unresolved channel selectors … for Mac-side reverse engineering"). Gated with
@@ -3486,12 +3477,7 @@ private struct CaloriesCardBody: View {
             }
             Text("Resting \(Int(restingToday.rounded())) · Active (est.) \(Int(cachedActiveKcal.rounded()))")
                 .font(.caption).foregroundStyle(.secondary)
-            // "max HR" here is the 220-age zone/calorie reference, NOT an observed peak.
             let defaultsNow = ProfileDefaultsStatus.current()
-            Text(CaloriesReferenceLine.text(bmr: Int(Calories.bmrKcalPerDay(profile: profile).rounded()),
-                                            maxHR: maxHR, age: age, status: defaultsNow,
-                                            manualMaxHR: manualMaxHR))
-                .font(.caption2).foregroundStyle(.secondary)
             HStack(spacing: 12) {
                 // Buttons, never a NavigationLink: inside the Today List a link is hoisted to the
                 // whole row and a tap anywhere on the card would open Profile.

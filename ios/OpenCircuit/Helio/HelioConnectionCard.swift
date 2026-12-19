@@ -11,6 +11,7 @@ struct HelioConnectionCard: View {
     /// appear and whenever the link or session phase moves, not on every render.
     @State private var hasKey = HelioKeyStore.shared.hasKey
     @State private var keyRejected = HelioKeyStore.shared.isRejected
+    @State private var showRecordingWarnings = false
 
     private var session: HelioSession? { connection.session }
 
@@ -43,12 +44,26 @@ struct HelioConnectionCard: View {
             liveHeartRate
             if let warnings = session?.recordingWarnings, !warnings.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("The strap isn't recording everything").font(.caption.weight(.semibold))
-                    ForEach(warnings, id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary) }
-                    // Point at Measurement only when it can change them now (review-240 N3).
-                    Text(session?.canFixRecordingWarningsHere == true
-                         ? String(localized: "Turn these on in Helio Strap ▸ Measurement.")
-                         : String(localized: "Turn these on in the Zepp app's health monitoring settings.")).font(.caption2).foregroundStyle(.secondary)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) { showRecordingWarnings.toggle() }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("The strap isn't recording everything").font(.caption.weight(.semibold))
+                            Spacer(minLength: 4)
+                            Image(systemName: showRecordingWarnings ? "chevron.up" : "chevron.down")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if showRecordingWarnings {
+                        ForEach(warnings, id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary) }
+                        // Point at Measurement only when it can change them now (review-240 N3).
+                        Text(session?.canFixRecordingWarningsHere == true
+                             ? String(localized: "Turn these on in Helio Strap ▸ Measurement.")
+                             : String(localized: "Turn these on in the Zepp app's health monitoring settings.")).font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
             }
         }

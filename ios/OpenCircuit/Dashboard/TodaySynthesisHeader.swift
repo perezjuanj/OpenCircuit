@@ -116,20 +116,13 @@ struct TodayBriefSentence: View {
     private var shown: String { currentBrief ?? sentence }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(shown)
-                .font(.callout.weight(.medium))
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-            if currentBrief != nil {
-                Text(TodayBriefCopy.byline)
-                    .font(.caption2).foregroundStyle(.tertiary)
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut(duration: 0.35), value: shown)
-        .task(id: briefFacts?.prompt) { await refreshBrief() }
+        Text(shown)
+            .font(.callout.weight(.medium))
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .contentTransition(.opacity)
+            .animation(.easeInOut(duration: 0.35), value: shown)
+            .task(id: briefFacts?.prompt) { await refreshBrief() }
     }
 
     /// Writes the brief for the current facts, off the render path. Waits a moment first: readiness,

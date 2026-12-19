@@ -12668,6 +12668,40 @@
         }
       }
     },
+    "Activity Score" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitätswert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación de actividad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score d’activité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punteggio di attività"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pontuação de atividade"
+          }
+        }
+      }
+    },
     "Activity Score, estimate, %lld out of 100, %@" : {
       "localizations" : {
         "de" : {
@@ -12704,40 +12738,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pontuação de atividade, estimativa, %1$lld de 100, %2$@"
-          }
-        }
-      }
-    },
-    "Activity Score¹" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktivitätswert¹"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntuación de actividad¹"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Score d’activité¹"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punteggio di attività¹"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pontuação de atividade¹"
           }
         }
       }
@@ -14476,40 +14476,6 @@
         }
       }
     },
-    "All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for a time-of-day breakdown." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ganztägige Vitalwerte nutzen die gesamte Zeit, in der du dein Wearable getragen hast. Jeder Tag zeigt seine vier Zielringe — tippe für eine Aufschlüsselung nach Tageszeit."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los signos vitales de todo el día usan todo el tiempo que llevaste puesto tu dispositivo. Cada día muestra sus cuatro anillos de objetivos — toca para ver el desglose por hora del día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les signes vitaux sur la journée utilisent tout le temps où vous avez porté votre appareil. Chaque jour affiche ses quatre anneaux d’objectifs — touchez pour le détail par moment de la journée."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I parametri vitali nell’arco della giornata usano tutto il tempo in cui hai indossato il dispositivo. Ogni giorno mostra i suoi quattro anelli degli obiettivi — tocca per la suddivisione per fascia oraria."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os sinais vitais ao longo do dia usam todo o tempo em que você usou seu dispositivo. Cada dia mostra seus quatro anéis de metas — toque para ver o detalhamento por hora do dia."
-          }
-        }
-      }
-    },
     "Allow Bluetooth in Settings" : {
       "localizations" : {
         "de" : {
@@ -14846,74 +14812,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amazfit Helio Strap"
-          }
-        }
-      }
-    },
-    "Amazfit's own score · no usual range" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigener Wert von Amazfit · kein üblicher Bereich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntuación propia de Amazfit · sin rango habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Score propre à Amazfit · pas de plage habituelle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punteggio di Amazfit · nessun intervallo abituale"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pontuação própria da Amazfit · sem faixa habitual"
-          }
-        }
-      }
-    },
-    "Amazfit's own score, with no usual range" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigener Wert von Amazfit, ohne üblichen Bereich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puntuación propia de Amazfit, sin rango habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Score propre à Amazfit, sans plage habituelle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Punteggio di Amazfit, senza intervallo abituale"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pontuação própria da Amazfit, sem faixa habitual"
           }
         }
       }
@@ -22136,40 +22034,6 @@
         }
       }
     },
-    "Compared to your personal 7–30 day baseline. On-device estimate — not a medical device." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verglichen mit deinem persönlichen Basiswert über 7–30 Tage. Schätzung auf dem Gerät — kein Medizinprodukt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparado con tu valor de referencia personal de 7–30 días. Estimación en el dispositivo — no es un dispositivo médico."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparé à votre valeur de référence personnelle sur 7–30 jours. Estimation sur l’appareil — ce n’est pas un dispositif médical."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confrontato con il tuo valore di riferimento personale di 7–30 giorni. Stima sul dispositivo — non è un dispositivo medico."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comparado ao seu valor de referência pessoal de 7–30 dias. Estimativa feita no aparelho — não é um dispositivo médico."
-          }
-        }
-      }
-    },
     "Compared with the week before. Not medical advice." : {
       "localizations" : {
         "de" : {
@@ -26450,40 +26314,6 @@
         }
       }
     },
-    "Drag to reorder. A hidden card stays here, so you can turn it back on." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ziehe zum Neuordnen. Eine ausgeblendete Karte bleibt hier, damit du sie wieder einschalten kannst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrastra para reordenar. Una tarjeta oculta se queda aquí, para que puedas volver a activarla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faites glisser pour réorganiser. Une carte masquée reste ici, pour que vous puissiez la réactiver."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina per riordinare. Una scheda nascosta resta qui, così puoi riattivarla."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arraste para reordenar. Um cartão oculto continua aqui, para que você possa ativá-lo de novo."
-          }
-        }
-      }
-    },
     "Duration" : {
       "localizations" : {
         "de" : {
@@ -27306,6 +27136,40 @@
         }
       }
     },
+    "Elevated HR" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erhöhte HF"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC elevada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC elevata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC elevada"
+          }
+        }
+      }
+    },
     "Elevated HR est." : {
       "localizations" : {
         "de" : {
@@ -27370,40 +27234,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FC elevada em inatividade"
-          }
-        }
-      }
-    },
-    "Elevated HR¹" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erhöhte HF¹"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FC elevada¹"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FC élevée¹"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FC elevata¹"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "FC elevada¹"
           }
         }
       }
@@ -28614,40 +28444,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos os dias. Toque nos dias para limitar a alguns deles."
-          }
-        }
-      }
-    },
-    "Every metric through the day" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jede Messgröße im Tagesverlauf"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada métrica a lo largo del día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque mesure au fil de la journée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni metrica nell’arco della giornata"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada métrica ao longo do dia"
           }
         }
       }
@@ -33852,40 +33648,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Histórico e sono"
-          }
-        }
-      }
-    },
-    "History comes from the strap's own memory each time it connects and syncs. The strap keeps everything, so a missed sync catches up next time." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Verlauf kommt bei jeder Verbindung und Synchronisierung aus dem Speicher des Armbands. Das Armband behält alles, daher wird eine verpasste Synchronisierung beim nächsten Mal nachgeholt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El historial viene de la memoria de la banda cada vez que se conecta y sincroniza. La banda lo guarda todo, así que una sincronización perdida se recupera la próxima vez."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’historique provient de la mémoire du bracelet à chaque connexion et synchronisation. Le bracelet conserve tout, donc une synchronisation manquée est rattrapée la fois suivante."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La cronologia arriva dalla memoria della fascia ogni volta che si collega e si sincronizza. La fascia conserva tutto, quindi una sincronizzazione mancata viene recuperata la volta successiva."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O histórico vem da memória da própria pulseira sempre que ela se conecta e sincroniza. A pulseira guarda tudo, então uma sincronização perdida é recuperada na próxima vez."
           }
         }
       }
@@ -62785,40 +62547,6 @@
         }
       }
     },
-    "Shown while Your Numbers is on. Hiding a tile never changes a score or the sentence." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird angezeigt, solange Deine Werte aktiviert ist. Das Ausblenden einer Kachel ändert nie einen Wert oder den Satz."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se muestran mientras Tus números esté activado. Ocultar un mosaico nunca cambia una puntuación ni la frase."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Affichées lorsque Vos chiffres est activé. Masquer une vignette ne modifie jamais un score ni la phrase."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrati quando I tuoi numeri è attivo. Nascondere un riquadro non cambia mai un punteggio né la frase."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exibidos enquanto Seus números estiver ativado. Ocultar um bloco nunca altera uma pontuação nem a frase."
-          }
-        }
-      }
-    },
     "Shows and edits where each zone starts" : {
       "localizations" : {
         "de" : {
@@ -71178,40 +70906,6 @@
         }
       }
     },
-    "Tap a day to see its time-of-day breakdown." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe auf einen Tag, um seine Aufschlüsselung nach Tageszeit zu sehen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca un día para ver su desglose por hora del día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez un jour pour voir sa répartition selon l’heure."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tocca un giorno per vederne la suddivisione per fascia oraria."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toque em um dia para ver o detalhamento por hora do dia."
-          }
-        }
-      }
-    },
     "tap a night" : {
       "localizations" : {
         "de" : {
@@ -75216,74 +74910,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A contagem da própria pulseira no modo de treino dela. O app Saúde tem a estimativa do OpenCircuit."
-          }
-        }
-      }
-    },
-    "The strap's own scale · no usual range" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene Skala des Armbands · kein üblicher Bereich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escala propia de la banda · sin rango habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échelle propre au bracelet · pas de plage habituelle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scala propria della fascia · nessun intervallo abituale"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escala própria da pulseira · sem faixa habitual"
-          }
-        }
-      }
-    },
-    "The strap's own scale, with no usual range" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigene Skala des Armbands, ohne üblichen Bereich"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escala propia de la banda, sin rango habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Échelle propre au bracelet, sans plage habituelle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scala propria della fascia, senza intervallo abituale"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escala própria da pulseira, sem faixa habitual"
           }
         }
       }
@@ -80122,40 +79748,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar horário de sono manual"
-          }
-        }
-      }
-    },
-    "Use OpenCircuit as the sole sync app for this ring. Overnight sleep and heart-rate history are written after the morning history sync rather than as a live overnight stream on the home screen." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutze OpenCircuit als einzige Synchronisierungs-App für diesen Ring. Nächtlicher Schlaf und Herzfrequenzverlauf werden nach der morgendlichen Verlaufssynchronisierung geschrieben, nicht als nächtlicher Live-Stream auf dem Startbildschirm."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa OpenCircuit como la única app de sincronización para este anillo. El sueño nocturno y el historial de frecuencia cardiaca se escriben después de la sincronización del historial por la mañana, no como una transmisión en vivo durante la noche en la pantalla de inicio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilisez OpenCircuit comme seule app de synchronisation pour cette bague. Le sommeil de la nuit et l’historique de fréquence cardiaque sont écrits après la synchronisation de l’historique du matin, et non en flux direct pendant la nuit sur l’écran d’accueil."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa OpenCircuit come unica app di sincronizzazione per questo anello. Il sonno notturno e la cronologia della frequenza cardiaca vengono scritti dopo la sincronizzazione della cronologia al mattino, anziché come flusso in tempo reale durante la notte nella schermata Home."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use o OpenCircuit como o único app de sincronização deste anel. O sono noturno e o histórico de frequência cardíaca são gravados após a sincronização do histórico pela manhã, e não como uma transmissão ao vivo durante a noite na tela de início."
           }
         }
       }

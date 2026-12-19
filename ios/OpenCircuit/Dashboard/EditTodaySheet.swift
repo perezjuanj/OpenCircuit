@@ -41,8 +41,6 @@ struct EditTodaySheet: View {
                     .onMove { edit.draft.moveSections(from: $0, to: $1, gates: gates) }
                 } header: {
                     Text("Cards")
-                } footer: {
-                    Text("Drag to reorder. A hidden card stays here, so you can turn it back on.")
                 }
 
                 Section {
@@ -58,8 +56,6 @@ struct EditTodaySheet: View {
                     .onMove { edit.draft.moveTiles(from: $0, to: $1, available: tiles) }
                 } header: {
                     Text("Your Numbers tiles")
-                } footer: {
-                    Text("Shown while Your Numbers is on. Hiding a tile never changes a score or the sentence.")
                 }
 
                 Section {
