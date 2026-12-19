@@ -1021,6 +1021,9 @@ final class DeviceOwnershipAppTests: XCTestCase {
         XCTAssertNil(live.liveHR)
         live.toggle()
         XCTAssertTrue(live.measuring, "and restart")
+        // A reading, so only the 90 s budget can end this run (the 30 s no-reading stop has its
+        // own tests in HelioSessionTests).
+        session.received(.heartRateMeasurement, [0x00, 70])
 
         XCTAssertEqual(StrapLiveHeartRate.duration, 90, "the ring's heart-rate Measure budget")
         clock = clock.addingTimeInterval(StrapLiveHeartRate.duration - 1)
