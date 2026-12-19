@@ -1308,10 +1308,12 @@ public enum BulkSleep {
                                           morningContinuationGap: TimeInterval = morningContinuationMaxGap,
                                           observedGapCoverageCut: Double = observedGapAbsorbCoverageCut,
                                           declinedBridgeMayReanchor: Bool = declinedBridgeMayReanchor,
-                                          motionPolicy: MotionChannelPolicy = .default) -> [BulkRecord] {
+                                          motionPolicy: MotionChannelPolicy = .default,
+                                          declinesStaleRemnant: Bool = true) -> [BulkRecord] {
         latestNight(from: records, temperatures: temperatures, epoch: epoch,
                     morningContinuationGap: morningContinuationGap, observedGapCoverageCut: observedGapCoverageCut,
-                    declinedBridgeMayReanchor: declinedBridgeMayReanchor, motionPolicy: motionPolicy).records
+                    declinedBridgeMayReanchor: declinedBridgeMayReanchor, motionPolicy: motionPolicy,
+                    declinesStaleRemnant: declinesStaleRemnant).records
     }
 
     /// What `latestNight` decided: the night-scoped `records` (exactly `latestNightRecords`), every
@@ -1330,13 +1332,19 @@ public enum BulkSleep {
     }
 
     /// `latestNightRecords` with its diagnostics (`NightScope`). Same parameters, same records.
+    ///
+    /// `declinesStaleRemnant == false` switches off the stale-remnant backstop (decision 120c), so the
+    /// anchor is chosen exactly as before it. Only the sleep-edit recompute passes it (decision
+    /// 120i(4)): an edit re-stages ONE stored night inside a scope cut around it, and must get the
+    /// base it always got.
     public static func latestNight(from records: [BulkRecord],
                                    temperatures: [TemperatureSample] = [],
                                    epoch: Int = Command.syncEpoch,
                                    morningContinuationGap: TimeInterval = morningContinuationMaxGap,
                                    observedGapCoverageCut: Double = observedGapAbsorbCoverageCut,
                                    declinedBridgeMayReanchor: Bool = declinedBridgeMayReanchor,
-                                   motionPolicy: MotionChannelPolicy = .default) -> NightScope {
+                                   motionPolicy: MotionChannelPolicy = .default,
+                                   declinesStaleRemnant: Bool = true) -> NightScope {
         // Motion detection needs a time-ordered timeline; sort defensively so the helper is correct
         // for any caller, not only the pre-sorted EpochArchive union.
         let records = records.sorted { $0.counter < $1.counter }
@@ -1459,7 +1467,7 @@ public enum BulkSleep {
         // the whole union back, and staging the whole union picks the remnant again (it is the only
         // sleep block in it), so `records` would not decline anything. Every staging caller treats an
         // empty slice as "nothing to stage" (`noStagedSegments`); naps are judged on the archive.
-        if let floor = records.first?.date(epoch: epoch),
+        if declinesStaleRemnant, let floor = records.first?.date(epoch: epoch),
            anchor.start.timeIntervalSince(floor) <= remnantFloorTolerance,
            laterSleepVitalsNight(after: anchor.end, in: vitalTimes) != nil {
             return NightScope(records: [], vetoes: detection.vetoes, declinedRemnantStart: anchor.start)

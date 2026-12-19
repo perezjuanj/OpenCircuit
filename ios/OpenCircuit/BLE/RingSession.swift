@@ -2182,8 +2182,11 @@ final class RingSession: NSObject {
             return date >= editBounds.earliest.addingTimeInterval(-archiveMargin)
                 && date <= editBounds.latest.addingTimeInterval(archiveMargin)
         }
+        // `declinesStaleRemnant: false` (decision 120i(4)): the edit keeps the base it always got. The
+        // scope is cut around ONE stored night, and the 120c backstop would hand `recompute` nothing.
         let nightRecords = BulkSleep.latestNightRecords(from: scopedArchive,
-                                                        temperatures: wearTemperatureSamples())
+                                                        temperatures: wearTemperatureSamples(),
+                                                        declinesStaleRemnant: false)
         let base = overnightStagedSegments(from: nightRecords, archive: scopedArchive)
 
         // WHICH MINUTES THE RING ACTUALLY RECORDED — the input `recompute` never had.

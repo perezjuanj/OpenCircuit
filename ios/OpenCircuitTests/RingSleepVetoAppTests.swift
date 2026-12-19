@@ -75,5 +75,8 @@ final class RingSleepVetoAppTests: XCTestCase {
             XCTAssertTrue(body.contains("RingSleepVetoBreadcrumbs.record(nightScope, into: observability)"), function)
             XCTAssertTrue(body.contains("let nightRecords = nightScope.records"), function)
         }
+        // Decision 120i(4): the sleep-edit recompute keeps master's base, with the backstop off.
+        let edit = try XCTUnwrap(PointerWalkTripwire.body(of: "applySleepEdit", in: source))
+        XCTAssertTrue(edit.contains("declinesStaleRemnant: false"), "applySleepEdit")
     }
 }

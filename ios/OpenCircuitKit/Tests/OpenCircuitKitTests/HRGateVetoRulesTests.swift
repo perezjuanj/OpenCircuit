@@ -215,4 +215,21 @@ final class HRGateVetoRulesTests: XCTestCase {
         XCTAssertTrue(details.first?.hasSuffix("kept=no") ?? false, "\(details)")
         XCTAssertEqual(details.last, "remnant declined start=03:30")
     }
+
+    /// Decision 120i(4): with the backstop switched off (the sleep-edit recompute), the same union
+    /// scopes to the remnant exactly as master did, instead of to nothing.
+    func testSwitchingTheBackstopOffScopesAsBeforeIt() {
+        func temps(_ from: Date, _ to: Date, _ c: Double) -> [TemperatureSample] {
+            stride(from: 0, to: to.timeIntervalSince(from), by: 600).map { TemperatureSample(time: from.addingTimeInterval($0), celsius: c) }
+        }
+        let u = union(freshHR: 52)
+        let t = temps(local(0, 3, 30), local(0, 7, 30), 34) + temps(local(0, 21), local(1, 9, 30), 22)
+        XCTAssertTrue(BulkSleep.latestNightRecords(from: u, temperatures: t).isEmpty, "the backstop declines")
+        let off = BulkSleep.latestNight(from: u, temperatures: t, declinesStaleRemnant: false)
+        XCTAssertNil(off.declinedRemnantStart)
+        let times = off.records.map { $0.date() }
+        XCTAssertFalse(times.isEmpty, "switched off, the remnant is scoped as before")
+        XCTAssertLessThanOrEqual(times.min() ?? .distantFuture, local(0, 3, 30))
+        XCTAssertLessThanOrEqual(times.max() ?? .distantFuture, local(0, 8, 30), "the remnant's night only")
+    }
 }

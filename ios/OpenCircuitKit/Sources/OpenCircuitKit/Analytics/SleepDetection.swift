@@ -169,8 +169,11 @@ public struct ActivityPeriod: Equatable, Sendable {
     /// stray reading the same weight as a level the body held for an hour: a few 35–45 bpm artefacts
     /// (`LiveHR.validBPM` admits 30) pulled the floor down and made the gate flip a real night. Three
     /// readings is three 150 s epochs (7.5 min) at that exact level, which every level a sleeper holds
-    /// reaches over a night and a lone artefact does not. When NO level recurs this often (only a
-    /// handful of readings), the floor falls back to every distinct level, which is master's estimate.
+    /// reaches over a night and a lone artefact does not. Only levels AT OR BELOW the distinct-level
+    /// floor are ever dropped, and the result is clamped to it (#482, decision 120i(1)): dropping
+    /// rare HIGH levels (a workout ramp visits each level once) would shrink the level count and move
+    /// the percentile index DOWN into the sleeping levels, lowering the floor and making the gate flip
+    /// more. So the floor is never below the distinct-level estimate, for any input.
     static let hrFloorMinLevelRepeats = 3
 
     /// HR-gate exemption on dense sleep vitals (#482, decision 120a): the gate does not veto a night
@@ -183,13 +186,16 @@ public struct ActivityPeriod: Equatable, Sendable {
     /// The cadence numbers (PROTOCOL.md §5.3, "The SpO2 DUTY CYCLE", 🟢 5650 records / 4 rings): while
     /// the ring runs its sleep program it takes a reading every 300 s on 150 s epochs, so sleep-vitals
     /// and activity epochs alternate 1:1 and a 30-min window holds 6 sleep-vitals epochs. Requiring 3
-    /// (half the cadence) tolerates HRV missing on half of them (the 2026-07-04 night had HRV on about
-    /// half) and the cadence's measured jitter; outside the sleep program the ring essentially never
-    /// emits two sleep-vitals epochs in a row (43.6 % same-template steps outside the sleep window are
-    /// activity-activity), so an awake evening has none to speak of — the gate's grounding case (the
-    /// 97–120 bpm evening block, `awakeHRMarginBPM`) had no sleep-vitals cadence and is still flipped.
-    /// 75 % of windows lets a night with a short gap in the cadence (a stir, a lost SpO2 read) keep
-    /// its exemption. ⚠️ Known limit: a ring with continuous SpO2 enabled holds the cadence for
+    /// of them per window, over 75 % of windows, tolerates about 40 % of the HRV-bearing epochs
+    /// dropping out at random, not half: with 60 % retained a window holds 3 or more of its 6 with
+    /// probability 0.82, with 50 % only 0.66, below the 75 % coverage (decision 120i(2); a night
+    /// keeping 70 % is pinned exempt by test). The 75 % also lets a night with a short gap in the
+    /// cadence (a stir, a lost reading) keep its exemption.
+    ///
+    /// The rule counts HRV-bearing epochs (`hrvRMSSD`), not the SpO2 template the duty cycle is
+    /// measured on. Whether an awake-still evening carries HRV-bearing epochs is UNMEASURED. The gate's
+    /// grounding case (the 97–120 bpm evening block, `awakeHRMarginBPM`) is still flipped because it
+    /// had no HRV cadence; an awake-still evening that does carry one would now be kept. ⚠️ Known limit: a ring with continuous SpO2 enabled holds the cadence for
     /// 12 h (PROTOCOL.md, ring `u4`), so on it an awake-still evening is no longer vetoed by HR.
     static let hrGateVitalsWindow: TimeInterval = 30 * 60
     /// Sleep-vitals epochs a window needs to count as dense (see `hrGateVitalsWindow`).
@@ -455,18 +461,23 @@ public struct ActivityPeriod: Equatable, Sendable {
 
     /// The night's resting-floor HR estimate: `sleepHRFloorPercentile` over the DISTINCT HR levels
     /// seen tonight (deduped so a long high-HR stretch can't drag the floor up by sheer count — see
-    /// `heartRateGate`), counting only SUSTAINED levels — those seen at least `hrFloorMinLevelRepeats`
-    /// times — so a few stray low readings can't drag it down either (#482, decision 120b). Falls back
-    /// to every distinct level when none recurs that often. `nil` when there aren't enough readings
-    /// to judge.
+    /// `heartRateGate`). A level at or below that distinct-level floor counts only if it is SUSTAINED
+    /// (seen at least `hrFloorMinLevelRepeats` times), so a few stray low readings can't drag the
+    /// floor down (#482, decision 120b); levels above it all count; and the result is never below the
+    /// distinct-level floor (decision 120i(1)). `nil` when there aren't enough readings to judge.
     static func sleepHRFloor(_ hr: [HeartRateSample]) -> Int? {
         guard hr.count >= minHRSamplesForGate else { return nil }
         var counts: [Int: Int] = [:]
         for s in hr { counts[s.bpm, default: 0] += 1 }
-        let sustained = counts.filter { $0.value >= hrFloorMinLevelRepeats }.keys.sorted()
-        let levels = sustained.isEmpty ? counts.keys.sorted() : sustained
-        guard !levels.isEmpty else { return nil }
-        return levels[Int((Double(levels.count - 1) * sleepHRFloorPercentile).rounded())]
+        func p10(_ levels: [Int]) -> Int {
+            levels[Int((Double(levels.count - 1) * sleepHRFloorPercentile).rounded())]
+        }
+        let distinct = counts.keys.sorted()
+        guard !distinct.isEmpty else { return nil }
+        let distinctFloor = p10(distinct)
+        let kept = distinct.filter { $0 > distinctFloor || counts[$0, default: 0] >= hrFloorMinLevelRepeats }
+        let sustainedFloor = kept.isEmpty ? distinctFloor : p10(kept)
+        return max(distinctFloor, sustainedFloor)
     }
 
     /// Whether the ring measured `[start, end]` as sleep (#482, decision 120a): at least

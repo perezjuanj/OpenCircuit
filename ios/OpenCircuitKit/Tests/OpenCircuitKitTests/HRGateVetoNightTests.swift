@@ -39,11 +39,12 @@ final class HRGateVetoNightTests: XCTestCase {
     /// `hrBase`), and — when `vitals` — HRV on every second epoch, the ring's 300 s sleep-vitals cadence
     /// (PROTOCOL.md §5.3 duty cycle). Without `vitals` the epochs carry no HRV, so the strict
     /// `sleepVitalTimeline` holds none of them.
-    private func night(_ from: Date, _ to: Date, hrBase: Int, vitals: Bool = true) -> [BulkRecord] {
+    private func night(_ from: Date, _ to: Date, hrBase: Int, vitals: Bool = true,
+                       keepsHRV: (Int) -> Bool = { _ in true }) -> [BulkRecord] {
         var out: [BulkRecord] = []
         var t = from, i = 0
         while t < to {
-            let hrv = vitals && i % 2 == 0 ? 40 + i % 10 : 0
+            let hrv = vitals && i % 2 == 0 && keepsHRV(i / 2) ? 40 + i % 10 : 0
             out.append(record(at: t, hr: hrBase + i % 5 - 2, hrv: hrv, motion: [1, 1, 1, 1, 1], spo2OrTag: 96))
             t = t.addingTimeInterval(150); i += 1
         }
@@ -135,6 +136,26 @@ final class HRGateVetoNightTests: XCTestCase {
         assertStagesFreshNight(staged(union), freshStart: at(0, 21), freshEnd: at(1, 9, 30), "shape B")
     }
 
+    /// Decision 120i(2): the exemption tolerates about 40 % of the HRV-bearing epochs dropping out at
+    /// random. A night keeping 70 % of them (five seeds) is still exempt and stages.
+    func testNightKeepingSeventyPercentOfItsHRVIsStillExempt() {
+        for seed in 1 ... 5 {
+            var state = UInt32(seed * 7919)
+            let keep: [Bool] = (0 ..< 400).map { _ in
+                state = state &* 1_103_515_245 &+ 12_345
+                return (state >> 16) % 100 < 70
+            }
+            let fresh = night(at(0, 21), at(1, 9, 30), hrBase: 80, keepsHRV: { keep[$0] })
+            let kept = Double(BulkSleep.sleepVitalTimeline(from: fresh).count) / Double((fresh.count + 1) / 2)
+            XCTAssertEqual(kept, 0.7, accuracy: 0.08, "fixture: seed \(seed) keeps about 70 %")
+            let union = night(at(0, 3, 30), at(0, 7, 30), hrBase: remnantHR) + day(at(0, 7, 30), at(0, 21))
+                + fresh + day(at(1, 9, 30), at(1, 9, 45))
+            XCTAssertTrue(gateWouldFlip(freshHR: 80, union), "fixture: the HR gate's own rule flips it")
+            assertStagesFreshNight(staged(union), freshStart: at(0, 21), freshEnd: at(1, 9, 30),
+                                   "70 % HRV, seed \(seed)")
+        }
+    }
+
     // MARK: 120e(2) the gate's grounding case is still flipped
 
     /// The awake-but-still evening (HR ~108, no sleep-vitals cadence) is still removed from sleep, even
@@ -171,12 +192,21 @@ final class HRGateVetoNightTests: XCTestCase {
         let start = at(0, 23)
         let hr = steadyNightHR(from: start)
         let reference = ActivityPeriod.sleepHRFloor(hr)
-        let one = hr + [HeartRateSample(time: start.addingTimeInterval(3600 + 75), bpm: 35)]
-        let few = hr + [35, 38, 41, 44].enumerated().map {
-            HeartRateSample(time: start.addingTimeInterval(Double($0.offset) * 3600 + 75), bpm: $0.element)
+        func with(_ strays: [Int]) -> [HeartRateSample] {
+            hr + strays.enumerated().map {
+                HeartRateSample(time: start.addingTimeInterval(Double($0.offset) * 3600 + 75), bpm: $0.element)
+            }
         }
-        XCTAssertEqual(ActivityPeriod.sleepHRFloor(one), reference, "one stray low reading")
-        XCTAssertEqual(ActivityPeriod.sleepHRFloor(few), reference, "a few stray low readings")
+        XCTAssertEqual(ActivityPeriod.sleepHRFloor(with([35])), reference, "one stray low reading")
+        XCTAssertEqual(ActivityPeriod.sleepHRFloor(with([35, 40, 45])), reference, "a few stray low readings")
+        // Four strays: the distinct-level floor lands on the third (41), so the fourth (44) sits ABOVE
+        // it and counts (decision 120i(1): only levels at or below that floor are ever dropped). The
+        // floor still stays at the night's own levels, far above the distinct-level estimate.
+        let four = with([35, 38, 41, 44])
+        let distinctFloor = Array(Set(four.map(\.bpm))).sorted()[2]
+        XCTAssertEqual(distinctFloor, 41, "fixture")
+        XCTAssertGreaterThanOrEqual(ActivityPeriod.sleepHRFloor(four) ?? 0, (reference ?? 0) - 1,
+                                    "four strays move the floor by at most one level")
     }
 
     /// The same strays must not flip the still night they sit in (no sleep vitals passed, so only the
