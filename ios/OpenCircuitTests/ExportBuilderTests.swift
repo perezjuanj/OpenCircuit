@@ -380,6 +380,69 @@ final class ExportBuilderTests: XCTestCase {
         XCTAssertTrue(sections[6].hasPrefix("capturedAt,ringID,trigger"))
     }
 
+    func testSummaryAvailabilityPreservesLegacyValuesAndMeasuredZeros() throws {
+        struct LegacySummary: Decodable, Equatable {
+            let skinTempC: Double
+            let hrAwake: Int
+            let feelScore: Int
+            let awakeMin: Int
+        }
+        struct LegacyExport: Decodable {
+            let sleep: [LegacySummary]
+        }
+
+        let store = try makeStore()
+        try save(night(from: 2, to: 8), to: store)
+        let rated = try save(night(from: 26, to: 32), to: store)
+        rated.skinTempC = 33.25
+        rated.hrAwake = 64
+        rated.osaAvgSpO2 = 97
+        rated.osaMinSpO2 = 94
+        rated.osaValidWindows = 12
+        try store.setFeelScore(7, night: rated.night)
+        store.context.insert(StoredDaily(day: rated.night, steps: 0))
+        try store.context.save()
+
+        let mode = ExportBuilder.Mode.dateRange(start: at(-24), end: at(48))
+        guard case .file(let json) = try ExportBuilder.build(store: store, mode: mode,
+                                                             format: .json, now: at(48)),
+              case .file(let csv) = try ExportBuilder.build(store: store, mode: mode,
+                                                            format: .csv, now: at(48)) else {
+            return XCTFail("expected both export formats")
+        }
+
+        let data = Data(json.content.utf8)
+        let legacy = try JSONDecoder().decode(LegacyExport.self, from: data)
+        let expected = [LegacySummary(skinTempC: 0, hrAwake: 0, feelScore: 0, awakeMin: 0),
+                        LegacySummary(skinTempC: 33.25, hrAwake: 64, feelScore: 7, awakeMin: 0)]
+        XCTAssertEqual(legacy.sleep, expected)
+
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(root["schemaVersion"] as? Int, 3)
+        XCTAssertEqual((root["daily"] as? [[String: Any]])?.first?["steps"] as? Int, 0)
+        let sleep = try XCTUnwrap(root["sleep"] as? [[String: Any]])
+        let sessions = try XCTUnwrap(root["sleepSessions"] as? [[String: Any]])
+        let summaries = try sessions.map { try XCTUnwrap($0["summary"] as? [String: Any]) }
+        let unavailable = ["skinTempC", "hrAwake", "feelScore"]
+        for rows in [sleep, summaries] {
+            XCTAssertEqual(rows.map { $0["unavailableFields"] as? [String] }, [unavailable, []])
+        }
+        XCTAssertNil(sessions.first?["osa"])
+        XCTAssertEqual((sessions.last?["osa"] as? [String: Any])?["odi"] as? Double, 0)
+
+        let sections = csv.content.components(separatedBy: "\n\n")
+        let sleepCSV = try XCTUnwrap(sections.first { $0.hasPrefix("night,asleepMin,") })
+        let rows = sleepCSV.split(separator: "\n").map { $0.components(separatedBy: ",") }
+        XCTAssertEqual(rows.map { [$0[5], $0[9], $0[12], $0[16]] }, [
+            ["awakeMin", "skinTempC", "feelScore", "hrAwake"],
+            ["0", "0.00", "0", "0"], ["0", "33.25", "7", "64"]
+        ])
+        XCTAssertEqual(rows.map { $0.dropFirst(18).first },
+                       ["unavailableFields", unavailable.joined(separator: "|"), ""])
+        XCTAssertTrue(sections.contains { $0.hasPrefix("day,steps\n") && $0.hasSuffix(",0") })
+        XCTAssertEqual(sessionRows(csv.content).map { $0[19] }, ["", "0.00"])
+    }
+
     // MARK: - 5. The main-actor work is BOUNDED
     //
     // `ExportBuilder` and `LocalStore` are both `@MainActor` and the build is synchronous. The raw

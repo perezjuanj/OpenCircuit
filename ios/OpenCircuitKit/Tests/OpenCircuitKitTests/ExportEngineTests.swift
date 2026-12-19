@@ -283,7 +283,7 @@ final class ExportEngineTests: XCTestCase {
         XCTAssertFalse(csv.contains(":sport="))
     }
 
-    func testSleepCSVBytesUnchanged() {
+    func testSleepCSVAppendsAvailabilityAfterUnchangedLegacyColumns() {
         // `night` is formatted in the DEVICE's local calendar (that is the calendar it was
         // bucketed with), so the expected label is built independently here rather than pinned
         // to whatever timezone the test machine happens to be in.
@@ -294,8 +294,8 @@ final class ExportEngineTests: XCTestCase {
             feelScore: 7, hrDeep: 55, hrLight: 60, hrRem: 64, hrAwake: 68,
             movementLevels: [0, 1, 2])
         XCTAssertEqual(ExportEngine.sleepCSV([row]), """
-        night,asleepMin,deepMin,lightMin,remMin,awakeMin,efficiency,inBedStart,inBedEnd,skinTempC,sleepScore,stressScore,feelScore,hrDeep,hrLight,hrRem,hrAwake,movementLevels
-        \(localDayLabel(night)),450,90,180,120,30,0.9375,2023-11-14T22:13:20.000Z,2023-11-14T23:13:20.000Z,36.50,82,40,7,55,60,64,68,0|1|2
+        night,asleepMin,deepMin,lightMin,remMin,awakeMin,efficiency,inBedStart,inBedEnd,skinTempC,sleepScore,stressScore,feelScore,hrDeep,hrLight,hrRem,hrAwake,movementLevels,unavailableFields
+        \(localDayLabel(night)),450,90,180,120,30,0.9375,2023-11-14T22:13:20.000Z,2023-11-14T23:13:20.000Z,36.50,82,40,7,55,60,64,68,0|1|2,
         """)
     }
 

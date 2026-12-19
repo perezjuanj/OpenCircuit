@@ -14,8 +14,8 @@
 // emitted, at the same JSON path, with byte-identical bytes — there is no dual emitter and no
 // compatibility mode, so a consumer written against v2 keeps working and `ExportSchemaV3Tests`
 // is what stops that promise from rotting. New material (per-session sleep with its hypnogram,
-// export metadata, sampling coverage, provenance/units/notes) lands only in NEW keys and NEW
-// CSV sections.
+// export metadata, sampling coverage, provenance/units/notes) lands in new JSON keys, new CSV
+// sections or appended CSV columns.
 //
 // Two timestamp policies, deliberately: the v2 sections keep printing UTC ("…Z") because
 // changing them would break the superset promise, while every NEW section prints the device's
@@ -528,6 +528,15 @@ public enum ExportEngine {
         value ?? NSNull()
     }
 
+    // These three stored zeros mean no value. Preserve their legacy numeric fields on the wire.
+    private static func unavailableSummaryFields(_ row: SleepRow) -> [String] {
+        var fields: [String] = []
+        if row.skinTempC == 0 { fields.append("skinTempC") }
+        if row.hrAwake == 0 { fields.append("hrAwake") }
+        if row.feelScore == 0 { fields.append("feelScore") }
+        return fields
+    }
+
     // MARK: - CSV
 
     /// RFC-4180 field escaper. Every CSV field goes through this.
@@ -576,9 +585,9 @@ public enum ExportEngine {
         return lines.joined(separator: "\n")
     }
 
-    /// CSV for nightly sleep summaries. Header includes all stored columns.
+    /// CSV for nightly sleep summaries. `unavailableFields` is appended after the legacy columns.
     public static func sleepCSV(_ rows: [SleepRow]) -> String {
-        var lines = ["night,asleepMin,deepMin,lightMin,remMin,awakeMin,efficiency,inBedStart,inBedEnd,skinTempC,sleepScore,stressScore,feelScore,hrDeep,hrLight,hrRem,hrAwake,movementLevels"]
+        var lines = ["night,asleepMin,deepMin,lightMin,remMin,awakeMin,efficiency,inBedStart,inBedEnd,skinTempC,sleepScore,stressScore,feelScore,hrDeep,hrLight,hrRem,hrAwake,movementLevels,unavailableFields"]
         for r in rows {
             lines.append(csvLine([
                 dateOnly.string(from: r.night),
@@ -591,7 +600,8 @@ public enum ExportEngine {
                 "\(r.sleepScore)", "\(r.stressScore)",
                 "\(r.feelScore)",
                 "\(r.hrDeep)", "\(r.hrLight)", "\(r.hrRem)", "\(r.hrAwake)",
-                r.movementLevels.map(String.init).joined(separator: "|")
+                r.movementLevels.map(String.init).joined(separator: "|"),
+                unavailableSummaryFields(r).joined(separator: "|")
             ]))
         }
         return lines.joined(separator: "\n")
@@ -936,15 +946,16 @@ public enum ExportEngine {
             "hrLight": r.hrLight,
             "hrRem": r.hrRem,
             "hrAwake": r.hrAwake,
-            "movementLevels": r.movementLevels
+            "movementLevels": r.movementLevels,
+            "unavailableFields": unavailableSummaryFields(r)
         ]
     }
 
     /// All three tables as a single JSON blob with an `exportedAt` timestamp.
     /// Returns nil only if JSON serialization fails (should never happen in practice).
     ///
-    /// `metadata` and `sleepSessions` are the schema-v3 additions; both are defaulted so every
-    /// v2-era call site and test compiles and emits the same bytes it always did.
+    /// `metadata` and `sleepSessions` are defaulted so v2-era call sites still work and their
+    /// existing fields retain the same values.
     public static func toJSON(samples: [SampleRow], sleep: [SleepRow],
                               daily: [DailyRow], stepSamples: [StepSampleRow] = [],
                               naps: [NapRow] = [],
@@ -1360,6 +1371,11 @@ public enum ExportEngine {
     /// Honest caveats shipped inside the file. Every one of these is a claim we would otherwise
     /// be making silently by exporting the number at all.
     private static var notes: [String: String] { [
+        "unavailableFields":
+            "Lists which of skinTempC, hrAwake and feelScore have no stored value for this night. " +
+            "Their numeric fields retain 0 for compatibility; ignore those values when listed. " +
+            "The list is an array in JSON and uses | separators in the nightly sleep CSV. " +
+            "An empty list means none of these three fields is unavailable.",
         "hrvSDNN":
             "The hrvSDNN sample kind carries RMSSD, not SDNN. The ring reports RMSSD and " +
             "HealthKit offers only an SDNN field; no fixed RMSSD→SDNN conversion exists, so the " +
