@@ -1321,6 +1321,12 @@ public enum BulkSleep {
         public let records: [BulkRecord]
         public let vetoes: [SleepVeto]
         public let declinedRemnantStart: Date?
+
+        public init(records: [BulkRecord], vetoes: [SleepVeto], declinedRemnantStart: Date?) {
+            self.records = records
+            self.vetoes = vetoes
+            self.declinedRemnantStart = declinedRemnantStart
+        }
     }
 
     /// `latestNightRecords` with its diagnostics (`NightScope`). Same parameters, same records.

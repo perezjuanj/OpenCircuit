@@ -71,6 +71,14 @@ public struct SleepVeto: Equatable, Sendable {
     public let end: Date
     public let vitals: Int
     public let kept: Bool
+
+    public init(gate: Gate, start: Date, end: Date, vitals: Int, kept: Bool) {
+        self.gate = gate
+        self.start = start
+        self.end = end
+        self.vitals = vitals
+        self.kept = kept
+    }
 }
 
 public struct ActivityPeriod: Equatable, Sendable {
