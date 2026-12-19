@@ -103,7 +103,8 @@ public enum ExportReferenceCoverage {
         public static let noManualSleepSchedule = "noManualSleepSchedule"
         /// A schedule exists but resolved to a wake at or before the night's reported start, so
         /// there is no window to measure. (`SleepWindow.interval` also returns nil for a degenerate
-        /// bed == wake schedule, which lands here; so does a night still in progress whose schedule
+        /// bed == wake schedule or a night whose bed and wake collapse inside a skipped clock-change
+        /// gap, which land here; so does a night still in progress whose schedule
         /// wake has not arrived and whose bedtime is already past the export instant.)
         public static let referenceNotAfterBedtime = "referenceNotAfterBedtime"
     }

@@ -48,7 +48,8 @@ public enum MissedNight {
     /// mid-sleep (wake still ahead → `now <= wake`, no miss claimed) or during the day after the
     /// window ended — the nearest window's wake is the right reference.
     ///
-    /// - Returns: `nil` only for a degenerate zero-length schedule (`bed == wake`).
+    /// - Returns: `nil` when `SleepWindow.interval` has no window: a zero-length schedule
+    ///   (`bed == wake`), or a night whose bed and wake collapse inside a skipped clock-change gap.
     public static func morningWake(now: Date, bedMinutes: Int, wakeMinutes: Int,
                                    calendar: Calendar = .current) -> Date? {
         guard let near = SleepWindow.interval(bedMinutes: bedMinutes, wakeMinutes: wakeMinutes,

@@ -38,9 +38,23 @@ public enum SleepWindow {
         func boundary(_ minutes: Int, on day: Date) -> Date? {
             guard let time = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60,
                                            second: 0, of: day, matchingPolicy: .nextTime,
-                                           repeatedTimePolicy: .first),
-                  calendar.isDate(time, inSameDayAs: day) else { return nil }
-            return time
+                                           repeatedTimePolicy: .first) else { return nil }
+            if calendar.isDate(time, inSameDayAs: day) { return time }
+            return gapEnd(containing: minutes, on: day)
+        }
+
+        // Foundation resolves a time inside some skipped gaps (Lord Howe's 30-minute one) to the
+        // NEXT day instead of the gap's end. When `minutes` lies inside a forward clock change on
+        // `day`, the first valid instant after the gap is the boundary.
+        func gapEnd(containing minutes: Int, on day: Date) -> Date? {
+            let zone = calendar.timeZone
+            guard let change = zone.nextDaylightSavingTimeTransition(after: day.addingTimeInterval(-1)),
+                  calendar.isDate(change, inSameDayAs: day) else { return nil }
+            let jump = (zone.secondsFromGMT(for: change) - zone.secondsFromGMT(for: change.addingTimeInterval(-1))) / 60
+            let wall = calendar.dateComponents([.hour, .minute], from: change)
+            guard jump > 0, let hour = wall.hour, let minute = wall.minute else { return nil }
+            let gapEndMinutes = hour * 60 + minute
+            return (gapEndMinutes - jump..<gapEndMinutes).contains(minutes) ? change : nil
         }
 
         // Candidate wake instants on the day before / of / after `date`; pick the nearest.

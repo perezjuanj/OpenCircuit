@@ -80,6 +80,37 @@ final class SleepWindowTests: XCTestCase {
         XCTAssertEqual(window?.end, firstWake)
     }
 
+    // Lord Howe skips 02:00-02:29 (a 30-minute change). A boundary inside that gap is the gap's
+    // end on the SAME day, never the next day's 02:xx or no window at all.
+    func testThirtyMinuteGapMovesToTheGapEndOnTheSameDay() {
+        var calendar = utc
+        calendar.timeZone = TimeZone(identifier: "Australia/Lord_Howe")!
+        let gapEnd = date("2026-10-04T02:30:00+11:00")
+        let inGap = 2 * 60 + 15
+
+        let wakeInGap = SleepWindow.interval(bedMinutes: 18 * 60, wakeMinutes: inGap,
+                                             nightEndingNear: date("2026-10-04T01:00:00+10:30"),
+                                             calendar: calendar)
+        XCTAssertEqual(wakeInGap?.start, date("2026-10-03T18:00:00+10:30"))
+        XCTAssertEqual(wakeInGap?.end, gapEnd)
+
+        let bedInGap = SleepWindow.interval(bedMinutes: inGap, wakeMinutes: 9 * 60,
+                                            nightEndingNear: date("2026-10-04T05:00:00+11:00"),
+                                            calendar: calendar)
+        XCTAssertEqual(bedInGap?.start, gapEnd)
+        XCTAssertEqual(bedInGap?.end, date("2026-10-04T09:00:00+11:00"))
+
+        // Just outside the gap resolves normally.
+        let afterGap = SleepWindow.interval(bedMinutes: 18 * 60, wakeMinutes: 2 * 60 + 30,
+                                            nightEndingNear: date("2026-10-04T01:00:00+10:30"),
+                                            calendar: calendar)
+        XCTAssertEqual(afterGap?.end, gapEnd)
+        let beforeGap = SleepWindow.interval(bedMinutes: 18 * 60, wakeMinutes: 60 + 59,
+                                             nightEndingNear: date("2026-10-04T01:00:00+10:30"),
+                                             calendar: calendar)
+        XCTAssertEqual(beforeGap?.end, date("2026-10-04T01:59:00+10:30"))
+    }
+
     // bed 01:00 → wake 06:30: a same-day (no midnight cross) window.
     func testSameDayWindow() {
         let ref = date("2026-06-15T14:00:00Z")
