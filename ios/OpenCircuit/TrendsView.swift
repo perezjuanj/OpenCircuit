@@ -38,12 +38,8 @@ struct TrendsView: View {
                     // Historical day picker pinned at the top — tap a day to drill into its
                     // time-of-day breakdown (DayDetailView).
                     OCSectionHeader(String(localized: "Daily Breakdown"), systemImage: "calendar", tint: Theme.accent)
-                    Text("Tap a day to see its time-of-day breakdown.")
-                        .font(.caption2).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     dayPicker
                     hero
-                    availableMetricsNote
                     OCSectionHeader(String(localized: "All-Day Vitals"), systemImage: "waveform.path.ecg", tint: Theme.hr)
                     AllDayVitalsSection(points: data.points, tempUnitRaw: tempUnitRaw)
                     OCSectionHeader(String(localized: "Recent Readings"), systemImage: "list.bullet.rectangle", tint: .secondary)
@@ -88,16 +84,6 @@ struct TrendsView: View {
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 40)
-    }
-
-    private var availableMetricsNote: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "info.circle").foregroundStyle(.secondary)
-            Text("All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for a time-of-day breakdown.")
-                .font(.caption2).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
     }
 
     /// Tap a day to drill into its time-of-day breakdown (`DayDetailView`).

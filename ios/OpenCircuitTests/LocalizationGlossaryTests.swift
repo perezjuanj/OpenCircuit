@@ -31,7 +31,6 @@ final class LocalizationGlossaryTests: XCTestCase {
         "Authorize Apple Health | fr | Apple Health": "AX5 button; the card title names Santé",
         // The goal rings on the Goals chart and the dashboard, not the device: French "anneau", where
         // "bague" is the worn ring.
-        "All-day vitals use all the time you wore your device. Each day shows its four goal rings — tap for a time-of-day breakdown. | fr | ring": "goal rings, not the device",
         "Rings are scored against your current goals (weekday/weekend split follows each day's own date) — earlier goal settings were never stored, so changing a goal re-scores this history. A dashed ring means that metric has no retained data for that day; it is not counted as a missed goal. Active calories and elevated-HR minutes are on-device estimates. | fr | ring": "goal rings, not the device",
         // The dashboard's progress rings, not the device: French "anneaux de progression" (Apple's word).
         "Progress rings on the dashboard show today's goal vs. actual. Elevated-HR minutes are an estimate, not detected workout duration: they count time at or above half your age-estimated maximum heart rate while you are moving (steps around it, or a recorded workout), so a raised pulse while sitting still doesn't count. Active calories use those same periods, count only energy above resting, and fall back to steps. Record non-walking exercise (cycling, weights, rowing) as a workout so it is counted in full. | fr | ring": "progress rings, not the device",

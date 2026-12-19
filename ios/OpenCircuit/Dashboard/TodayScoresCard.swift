@@ -604,25 +604,17 @@ struct TodayScoresCard: View {
                     .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 }
                     .accessibilityHidden(true)
                 TodayBriefSentence(sentence: sentence, briefFacts: briefFacts)
-            }
-
-            Button { showSources = true } label: {
-                HStack(spacing: 6) {
-                    Text(TodayScoresCopy.footer)
-                        .font(.caption2).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    KeylineGlyph(.info, size: 14, relativeTo: .caption2).foregroundStyle(.secondary)
+                Spacer(minLength: 4)
+                Button { showSources = true } label: {
+                    KeylineGlyph(.info, size: 14, relativeTo: .caption2)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 32, minHeight: 32, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .accessibilityLabel(TodayScoresCopy.footerAccessibility)
+                .accessibilityHint("Opens how these numbers are worked out")
             }
-            .buttonStyle(.plain)
-            .padding(.vertical, -10)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(TodayScoresCopy.footerAccessibility)
-            .accessibilityHint("Opens how these numbers are worked out")
-            .accessibilityAddTraits(.isButton)
         }
         .ocCardSurface()
         .sheet(isPresented: $showSources) {

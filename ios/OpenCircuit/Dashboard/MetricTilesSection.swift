@@ -116,10 +116,7 @@ struct TodayTimelineRow: View {
     var body: some View {
         HStack(spacing: 10) {
             KeylineGlyph(.activity, size: 16).foregroundStyle(Theme.accent)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Today's timeline").font(.subheadline.weight(.semibold))
-                Text("Every metric through the day").font(.caption).foregroundStyle(.secondary)
-            }
+            Text("Today's timeline").font(.subheadline.weight(.semibold))
             Spacer()
             KeylineGlyph(.chevronRight, size: 14).foregroundStyle(.tertiary)
         }
@@ -237,9 +234,6 @@ struct StrapStressTileView: View {
             }
             .lineLimit(1)
             StrapStressSparkline(tile: tile).frame(height: 34)
-            Text("The strap's own scale · no usual range")
-                .font(.caption2).foregroundStyle(.secondary)
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
         // Fills the grid row like `MetricTileView`, so a Steps tile beside it stays level.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -255,7 +249,6 @@ struct StrapStressTileView: View {
         var parts = [String(localized: "Stress, from the Helio Strap"), String(localized: "\(String(level)) out of 100")]
         if let band = tile.band { parts.append(band.word) }
         parts.append(StrapStressTile.spokenTime(tile.latest.at, now: Date()))
-        parts.append(String(localized: "The strap's own scale, with no usual range"))
         return parts.joined(separator: ". ")
     }
 }
@@ -293,9 +286,6 @@ struct StrapPAITileView: View {
                 .lineLimit(1)
             // The sparkline's slot, kept empty so the tile is the same height as the others.
             Color.clear.frame(height: 34)
-            Text("Amazfit's own score · no usual range")
-                .font(.caption2).foregroundStyle(.secondary)
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
         // Fills the grid row like `MetricTileView`, so a Steps tile beside it stays level.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -309,8 +299,7 @@ struct StrapPAITileView: View {
 
     private var accessibilityLabel: String {
         [String(localized: "PAI, from the Helio Strap"), "\(score)",
-         StrapStressTile.spokenTime(reading.latest.at, now: Date()),
-         String(localized: "Amazfit's own score, with no usual range")].joined(separator: ". ")
+         StrapStressTile.spokenTime(reading.latest.at, now: Date())].joined(separator: ". ")
     }
 }
 

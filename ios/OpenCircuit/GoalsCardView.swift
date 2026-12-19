@@ -204,7 +204,7 @@ private struct GoalsCardBody: View {
                         .contentTransition(.numericText())
                         .foregroundStyle(activityTierColor(s.tier))
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Activity Score\u{B9}").font(.caption.weight(.semibold))
+                        Text("Activity Score").font(.caption.weight(.semibold))
                         Text(activityTierLabel(s.tier)).font(.caption2).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -224,7 +224,7 @@ private struct GoalsCardBody: View {
                          goal: "\(Int(activeKcalGoal))",
                          color: .orange)
                 goalRing(progress: progress.activityMinutes,
-                         label: String(localized: "Elevated HR\u{B9}"),
+                         label: String(localized: "Elevated HR"),
                          current: "\(Int(cachedActivityMin))",
                          goal: "\(Int(actMinGoal))",
                          color: .blue)
@@ -236,9 +236,6 @@ private struct GoalsCardBody: View {
                          goal: formatDuration(sleepGoalMin),
                          color: .purple)
             }
-            // Device copy is the device's (#257): the ring-only accuracy line shows only with the ring in use.
-            Text(SharedScreenCopy.goalsFootnote(ActiveDeviceChoiceStore.shared.current))
-                .font(.caption2).foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Recompute the two HR-derived estimates OFF the main actor (0x8BADF00D fix). d338484 moved
