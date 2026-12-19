@@ -2182,8 +2182,11 @@ final class RingSession: NSObject {
             return date >= editBounds.earliest.addingTimeInterval(-archiveMargin)
                 && date <= editBounds.latest.addingTimeInterval(archiveMargin)
         }
+        // `declinesStaleRemnant: false` (decision 120i(4)): the edit keeps the base it always got. The
+        // scope is cut around ONE stored night, and the 120c backstop would hand `recompute` nothing.
         let nightRecords = BulkSleep.latestNightRecords(from: scopedArchive,
-                                                        temperatures: wearTemperatureSamples())
+                                                        temperatures: wearTemperatureSamples(),
+                                                        declinesStaleRemnant: false)
         let base = overnightStagedSegments(from: nightRecords, archive: scopedArchive)
 
         // WHICH MINUTES THE RING ACTUALLY RECORDED — the input `recompute` never had.
@@ -4662,7 +4665,9 @@ final class RingSession: NSObject {
         }
         let temps = wearTemperatureSamples()
         let union = epochArchiveStore.merge(bulkRecords)
-        let nightRecords = BulkSleep.latestNightRecords(from: union, temperatures: temps)
+        let nightScope = BulkSleep.latestNight(from: union, temperatures: temps)
+        RingSleepVetoBreadcrumbs.record(nightScope, into: observability)   // decision 120d
+        let nightRecords = nightScope.records
         let sleepTrace = drainTraces.first { $0.label == "sleep" }
         let sleepOutcome = sleepTrace?.outcome
         // The staging decision lives in `OpenCircuitKit.HistoryCommitGate` so its two rules — the
@@ -4951,7 +4956,9 @@ final class RingSession: NSObject {
         let union = epochArchiveStore.load()
         guard !union.isEmpty else { return nil }
         let temps = wearTemperatureSamples()
-        let nightRecords = BulkSleep.latestNightRecords(from: union, temperatures: temps)
+        let nightScope = BulkSleep.latestNight(from: union, temperatures: temps)
+        RingSleepVetoBreadcrumbs.record(nightScope, into: observability)   // decision 120d
+        let nightRecords = nightScope.records
         sleepSegments = BulkSleep.sleepSegments(from: nightRecords, temperatures: temps)
         stagedSegments = overnightStagedSegments(from: nightRecords, archive: union)
         persistSleepAndSteps(nightRecords: nightRecords, archive: union)
