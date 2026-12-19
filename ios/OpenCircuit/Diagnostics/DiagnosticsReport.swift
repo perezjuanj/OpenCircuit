@@ -147,6 +147,8 @@ enum DiagnosticsReport {
         // (`probe-answered`, `still-silent`, `suppressed-activity`).
         // `backlog` (decision 103d) is the sleep-backlog driver's set/clear and ask summaries: they
         // explain a drain that kept asking past its `0x50`, or a sync that pulled before it opened.
+        // `sleep-veto` (decision 120d) says when a gate flipped (or the sleep-vitals exemption kept) an
+        // overnight block during staging, and when a stale remnant was declined.
         s.append(contentsOf: historyDrainSection(observability.metricRecords(), format: t))
         s.append("")
 
@@ -271,7 +273,7 @@ enum DiagnosticsReport {
     static func historyDrainSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String] {
         let drainSources: Set<String> = ["history-drain", "history-orphan", "archive-repair", "osa",
                                          RingBacklogBreadcrumbs.source, RingStreamWatchdogBreadcrumbs.source,
-                                         LocalStore.dayKeyBreadcrumbSource]
+                                         LocalStore.dayKeyBreadcrumbSource, RingSleepVetoBreadcrumbs.source]
         let drainLog = records
             .filter { drainSources.contains($0.source) }
             .sorted { $0.date > $1.date }

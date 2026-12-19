@@ -60,6 +60,19 @@ public struct HeartRateSample: Sendable, Equatable {
 
 public enum Activity: Equatable, Sendable { case sleep, active }
 
+/// A `.sleep` block one of `detectFromMotion`'s removing post-filters judged (#482, decision 120d):
+/// which gate, the block's bounds, how many sleep-vitals epochs it held, and whether it was KEPT
+/// (the HR gate would have flipped it but the dense-sleep-vitals exemption saved it). Diagnostics
+/// only; carries no HR value.
+public struct SleepVeto: Equatable, Sendable {
+    public enum Gate: String, Sendable { case hr, wear }
+    public let gate: Gate
+    public let start: Date
+    public let end: Date
+    public let vitals: Int
+    public let kept: Bool
+}
+
 public struct ActivityPeriod: Equatable, Sendable {
     public let activity: Activity
     public let start: Date
@@ -143,6 +156,38 @@ public struct ActivityPeriod: Equatable, Sendable {
     /// Minimum HR readings (globally, and inside a block) before the gate will act, so a single
     /// stray reading can neither set a bogus floor nor flip a block.
     static let minHRSamplesForGate = 3
+    /// How many times an HR level must recur before `sleepHRFloor` counts it (#482, decision 120b).
+    /// The floor takes a low percentile of DISTINCT levels (see `heartRateGate`), which gives one
+    /// stray reading the same weight as a level the body held for an hour: a few 35–45 bpm artefacts
+    /// (`LiveHR.validBPM` admits 30) pulled the floor down and made the gate flip a real night. Three
+    /// readings is three 150 s epochs (7.5 min) at that exact level, which every level a sleeper holds
+    /// reaches over a night and a lone artefact does not. When NO level recurs this often (only a
+    /// handful of readings), the floor falls back to every distinct level, which is master's estimate.
+    static let hrFloorMinLevelRepeats = 3
+
+    /// HR-gate exemption on dense sleep vitals (#482, decision 120a): the gate does not veto a night
+    /// the ring itself measured as sleep. A `.sleep` block is left as detected when at least
+    /// `hrGateVitalsCoverage` of its consecutive `hrGateVitalsWindow`-long windows each hold at least
+    /// `hrGateVitalsMinPerWindow` sleep-vitals epochs (the strict `BulkSleep.sleepVitalTimeline`, the
+    /// evidence `sleepVitalsRescue` also trusts). These are deliberately NOT `rescueWindow` /
+    /// `rescueMinHRVInWindow`: a shared knob would couple two behaviours a later fit would move together.
+    ///
+    /// The cadence numbers (PROTOCOL.md §5.3, "The SpO2 DUTY CYCLE", 🟢 5650 records / 4 rings): while
+    /// the ring runs its sleep program it takes a reading every 300 s on 150 s epochs, so sleep-vitals
+    /// and activity epochs alternate 1:1 and a 30-min window holds 6 sleep-vitals epochs. Requiring 3
+    /// (half the cadence) tolerates HRV missing on half of them (the 2026-07-04 night had HRV on about
+    /// half) and the cadence's measured jitter; outside the sleep program the ring essentially never
+    /// emits two sleep-vitals epochs in a row (43.6 % same-template steps outside the sleep window are
+    /// activity-activity), so an awake evening has none to speak of — the gate's grounding case (the
+    /// 97–120 bpm evening block, `awakeHRMarginBPM`) had no sleep-vitals cadence and is still flipped.
+    /// 75 % of windows lets a night with a short gap in the cadence (a stir, a lost SpO2 read) keep
+    /// its exemption. ⚠️ Known limit: a ring with continuous SpO2 enabled holds the cadence for
+    /// 12 h (PROTOCOL.md, ring `u4`), so on it an awake-still evening is no longer vetoed by HR.
+    static let hrGateVitalsWindow: TimeInterval = 30 * 60
+    /// Sleep-vitals epochs a window needs to count as dense (see `hrGateVitalsWindow`).
+    static let hrGateVitalsMinPerWindow = 3
+    /// Share of a block's windows that must be dense (see `hrGateVitalsWindow`).
+    static let hrGateVitalsCoverage: Double = 0.75
 
     /// Sleep-vitals rescue (the SYMMETRIC counterpart to the HR gate). The motion detector is blind
     /// to a still-but-AWAKE period (→ HR gate). It is EQUALLY blind the other way: a MOVING-but-ASLEEP
@@ -368,6 +413,8 @@ public struct ActivityPeriod: Equatable, Sendable {
     ///   • HR GATE: a still block whose median HR runs well above the night's resting floor (an
     ///     awake-but-still period — sitting out late, a long sedentary evening) is reclassified
     ///     `.active`. The ring is WORN here, so the wear gate can't catch it; HR is the discriminator.
+    ///     A block the ring itself measured as sleep (dense `sleepVitalTimes`, `hrGateVitalsWindow`)
+    ///     is exempt (#482).
     /// `temperatureSamples` / `heartRateSamples` may be unordered and sparse; only readings inside a
     /// block are considered, and an empty set makes that gate a no-op.
     public static func detectFromMotion(_ history: [MotionSample],
@@ -376,28 +423,71 @@ public struct ActivityPeriod: Equatable, Sendable {
                                         sleepVitalTimes: [Date] = [],
                                         wornMinC: Double = wornMinTemperatureC,
                                         awakeHRMargin: Int = awakeHRMarginBPM) -> [ActivityPeriod] {
+        detectFromMotionReportingVetoes(history, temperatureSamples: temperatureSamples,
+                                        heartRateSamples: heartRateSamples, sleepVitalTimes: sleepVitalTimes,
+                                        wornMinC: wornMinC, awakeHRMargin: awakeHRMargin).periods
+    }
+
+    /// `detectFromMotion`, also returning every block the wear and HR gates judged (decision 120d's
+    /// breadcrumb). The periods are exactly `detectFromMotion`'s.
+    static func detectFromMotionReportingVetoes(_ history: [MotionSample],
+                                                temperatureSamples: [TemperatureSample],
+                                                heartRateSamples: [HeartRateSample] = [],
+                                                sleepVitalTimes: [Date] = [],
+                                                wornMinC: Double = wornMinTemperatureC,
+                                                awakeHRMargin: Int = awakeHRMarginBPM)
+        -> (periods: [ActivityPeriod], vetoes: [SleepVeto]) {
         let base = detectFromMotion(history)
-        let wearGated = wearGate(base, temperatureSamples, wornMinC: wornMinC)
-        let hrGated = heartRateGate(wearGated, heartRateSamples, marginBPM: awakeHRMargin)
-        return sleepVitalsRescue(hrGated, heartRateSamples, sleepVitalTimes, marginBPM: awakeHRMargin)
+        let vitals = sleepVitalTimes.sorted()
+        let wear = wearGate(base, temperatureSamples, wornMinC: wornMinC, sleepVitalTimes: vitals)
+        let hr = heartRateGate(wear.periods, heartRateSamples, marginBPM: awakeHRMargin, sleepVitalTimes: vitals)
+        let periods = sleepVitalsRescue(hr.periods, heartRateSamples, sleepVitalTimes, marginBPM: awakeHRMargin)
+        return (periods, wear.vetoes + hr.vetoes)
     }
 
     /// The night's resting-floor HR estimate: `sleepHRFloorPercentile` over the DISTINCT HR levels
     /// seen tonight (deduped so a long high-HR stretch can't drag the floor up by sheer count — see
-    /// `heartRateGate`). `nil` when there aren't enough readings to judge.
+    /// `heartRateGate`), counting only SUSTAINED levels — those seen at least `hrFloorMinLevelRepeats`
+    /// times — so a few stray low readings can't drag it down either (#482, decision 120b). Falls back
+    /// to every distinct level when none recurs that often. `nil` when there aren't enough readings
+    /// to judge.
     static func sleepHRFloor(_ hr: [HeartRateSample]) -> Int? {
         guard hr.count >= minHRSamplesForGate else { return nil }
-        let levels = Array(Set(hr.map(\.bpm))).sorted()
+        var counts: [Int: Int] = [:]
+        for s in hr { counts[s.bpm, default: 0] += 1 }
+        let sustained = counts.filter { $0.value >= hrFloorMinLevelRepeats }.keys.sorted()
+        let levels = sustained.isEmpty ? counts.keys.sorted() : sustained
         guard !levels.isEmpty else { return nil }
         return levels[Int((Double(levels.count - 1) * sleepHRFloorPercentile).rounded())]
     }
 
+    /// Whether the ring measured `[start, end]` as sleep (#482, decision 120a): at least
+    /// `hrGateVitalsCoverage` of the span's consecutive `hrGateVitalsWindow`-long windows hold at
+    /// least `hrGateVitalsMinPerWindow` of `sleepVitalTimes` each. A span shorter than one window is
+    /// judged as one window; the last window runs to `end`. No sleep-vitals times → `false`.
+    static func sleepVitalsAreDense(from start: Date, to end: Date, _ sleepVitalTimes: [Date]) -> Bool {
+        guard !sleepVitalTimes.isEmpty, end > start else { return false }
+        let windows = max(1, Int(end.timeIntervalSince(start) / hrGateVitalsWindow))
+        var dense = 0
+        for k in 0 ..< windows {
+            let lo = start.addingTimeInterval(Double(k) * hrGateVitalsWindow)
+            let last = k == windows - 1
+            let hi = last ? end : lo.addingTimeInterval(hrGateVitalsWindow)
+            let count = sleepVitalTimes.filter { $0 >= lo && (last ? $0 <= hi : $0 < hi) }.count
+            if count >= hrGateVitalsMinPerWindow { dense += 1 }
+        }
+        return Double(dense) >= hrGateVitalsCoverage * Double(windows)
+    }
+
     /// Reclassify a `.sleep` block whose median skin temperature reads unworn (< `wornMinC`) as
-    /// `.active` (#41). A block with no temperature coverage is left as detected.
+    /// `.active` (#41). A block with no temperature coverage is left as detected. Every flip is
+    /// reported (decision 120d); the wear gate has no exemption, so none is kept.
     private static func wearGate(_ periods: [ActivityPeriod], _ temperatureSamples: [TemperatureSample],
-                                 wornMinC: Double) -> [ActivityPeriod] {
-        guard !temperatureSamples.isEmpty else { return periods }
-        return periods.map { p in
+                                 wornMinC: Double, sleepVitalTimes: [Date])
+        -> (periods: [ActivityPeriod], vetoes: [SleepVeto]) {
+        guard !temperatureSamples.isEmpty else { return (periods, []) }
+        var vetoes: [SleepVeto] = []
+        let out = periods.map { p in
             guard p.activity == .sleep else { return p }
             let inside = temperatureSamples
                 .filter { $0.time >= p.start && $0.time <= p.end }
@@ -405,10 +495,13 @@ public struct ActivityPeriod: Equatable, Sendable {
                 .sorted()
             guard !inside.isEmpty else { return p }   // no coverage → trust the motion verdict
             let median = inside[inside.count / 2]
-            return median < wornMinC
-                ? ActivityPeriod(activity: .active, start: p.start, end: p.end)
-                : p
+            guard median < wornMinC else { return p }
+            vetoes.append(SleepVeto(gate: .wear, start: p.start, end: p.end,
+                                    vitals: sleepVitalTimes.filter { $0 >= p.start && $0 <= p.end }.count,
+                                    kept: false))
+            return ActivityPeriod(activity: .active, start: p.start, end: p.end)
         }
+        return (out, vetoes)
     }
 
     /// Reclassify an awake-but-still `.sleep` block (median HR ≫ the night's resting floor) as
@@ -416,9 +509,12 @@ public struct ActivityPeriod: Equatable, Sendable {
     /// every 0x4c epoch, 🟢). A block with fewer than `minHRSamplesForGate` readings inside it is
     /// left as detected — too little HR to judge — mirroring the wear gate's "absence ≠ awake". No
     /// HR at all → no-op (motion-only result unchanged), so this never regresses a night the ring
-    /// reported with sparse/zero HR.
+    /// reported with sparse/zero HR. A block over which the ring kept its sleep-vitals cadence
+    /// (`sleepVitalsAreDense`) is left as detected and reported as kept (#482, decision 120a); with
+    /// no `sleepVitalTimes` the gate is exactly what it was before the exemption.
     private static func heartRateGate(_ periods: [ActivityPeriod], _ hr: [HeartRateSample],
-                                      marginBPM: Int) -> [ActivityPeriod] {
+                                      marginBPM: Int, sleepVitalTimes: [Date])
+        -> (periods: [ActivityPeriod], vetoes: [SleepVeto]) {
         // Resting-floor estimate over the DISTINCT HR levels seen tonight, NOT the raw samples: a long
         // awake-still stretch contributes many high readings that would drag a count-weighted percentile
         // up and so hide itself. Deduping to levels gives the night's few low readings equal weight, so
@@ -426,17 +522,22 @@ public struct ActivityPeriod: Equatable, Sendable {
         // 2026-06-23 night this yields ~74 bpm vs ~102 for a raw p10 — the difference between catching
         // the 108 bpm evening block and missing it.) Block medians below stay count-weighted: "typical
         // HR in this block" is the right question there, "lowest level reached tonight" the right one here.
-        guard let floor = sleepHRFloor(hr) else { return periods }
+        guard let floor = sleepHRFloor(hr) else { return (periods, []) }
         let threshold = floor + marginBPM
-        return periods.map { p in
+        var vetoes: [SleepVeto] = []
+        let out = periods.map { p in
             guard p.activity == .sleep else { return p }
             let inside = hr.filter { $0.time >= p.start && $0.time <= p.end }.map(\.bpm).sorted()
             guard inside.count >= minHRSamplesForGate else { return p }
             let median = inside[inside.count / 2]
-            return median > threshold
-                ? ActivityPeriod(activity: .active, start: p.start, end: p.end)
-                : p
+            guard median > threshold else { return p }
+            let kept = sleepVitalsAreDense(from: p.start, to: p.end, sleepVitalTimes)
+            vetoes.append(SleepVeto(gate: .hr, start: p.start, end: p.end,
+                                    vitals: sleepVitalTimes.filter { $0 >= p.start && $0 <= p.end }.count,
+                                    kept: kept))
+            return kept ? p : ActivityPeriod(activity: .active, start: p.start, end: p.end)
         }
+        return (out, vetoes)
     }
 
     /// Extend the detected night's TAIL forward through a moving-but-asleep morning (see `rescueWindow`
