@@ -530,7 +530,7 @@ public struct ActivityPeriod: Equatable, Sendable {
     /// HR at all → no-op (motion-only result unchanged), so this never regresses a night the ring
     /// reported with sparse/zero HR. A block over which the ring kept its sleep-vitals cadence
     /// (`sleepVitalsAreDense`) is left as detected and reported as kept (#482, decision 120a); with
-    /// no `sleepVitalTimes` the gate is exactly what it was before the exemption.
+    /// no `sleepVitalTimes` the exemption never applies (the floor, `sleepHRFloor`, is the same for all).
     private static func heartRateGate(_ periods: [ActivityPeriod], _ hr: [HeartRateSample],
                                       marginBPM: Int, sleepVitalTimes: [Date])
         -> (periods: [ActivityPeriod], vetoes: [SleepVeto]) {
