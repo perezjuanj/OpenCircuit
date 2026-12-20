@@ -116,6 +116,8 @@ struct ContentView: View {
     /// First-run onboarding gate (#103): false until the user finishes/skips the welcome flow, then
     /// it never auto-shows again. Re-openable from the profile screen's About section.
     @AppStorage(OnboardingView.completedKey) private var onboardingCompleted = false
+    /// Live-observes the ring alarm config so the Sleep tab card updates immediately after edits.
+    @AppStorage(RingAlarmController.Key.alarm) private var storedRingAlarmData = Data()
     /// Typed navigation-stack path for the Today tab. Reorderable cards push by appending a `Route`
     /// instead of wrapping in a `NavigationLink`, so the enclosing `List` doesn't draw its own row
     /// chevron on top of each card's custom one.
@@ -886,6 +888,9 @@ struct ContentView: View {
                                  metricUnit: "h", metricDecimals: 1)
                     }
                     sleepCard
+                    if showsSmartAlarmSleepCard {
+                        smartAlarmSleepCard
+                    }
                     // Browse any of the last 30 nights with its stage chart (#216).
                     DetailLink { SleepNightsBrowserView() } label: {
                         card {
@@ -968,6 +973,54 @@ struct ContentView: View {
                 sleepTrendsPane
             }
         }
+    }
+
+    private var showsSmartAlarmSleepCard: Bool {
+        guard ringActive else { return false }
+#if DEBUG && targetEnvironment(simulator)
+        return true
+#else
+        if let gen = session?.firmwareInfo.generation, RingVibration.isSupported(gen) {
+            return true
+        }
+        return RingMetadataStore().load().generation == RingGeneration.gen3.rawValue
+#endif
+    }
+
+    private var smartAlarmSleepCard: some View {
+        let alarm = (try? JSONDecoder().decode(RingAlarm.self, from: storedRingAlarmData)) ?? RingAlarm()
+        let window = alarm.clampedSmartWindowMinutes
+        let formattedTime = Calendar.current
+            .date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date())
+            .map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
+        return DetailLink { RingVibrationView(session: session) } label: {
+            card {
+                HStack(spacing: 8) {
+                    Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
+                    Text("SMART WAKE ALARM").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    if alarm.isEnabled {
+                        Text(window > 0 ? "\(formattedTime) · \(String(window)) min" : formattedTime)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Off").font(.caption).foregroundStyle(.tertiary)
+                    }
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                }
+                if alarm.isEnabled, window > 0 {
+                    Text("Wakes you in light sleep up to \(String(window)) min before your alarm")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                } else if alarm.isEnabled {
+                    Text("Silent ring buzz at your scheduled wake time")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                } else {
+                    Text("Wake up during light sleep with a silent buzz on your ring")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     /// The wide right pane's default, and what the "Sleep Trends" row reopens.
