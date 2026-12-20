@@ -378,22 +378,25 @@ public enum RingAlarmSchedule {
                                    deepHRBaseline: Double?,
                                    grace: TimeInterval = defaultGrace,
                                    calendar: Calendar = .current) -> RingSmartWakeDecision {
-        switch decide(alarm: alarm, now: now, lastHandledAt: lastHandledAt, grace: grace, calendar: calendar) {
-        case .fire(let scheduled, let lateBy):
+        let base = decide(alarm: alarm, now: now, lastHandledAt: lastHandledAt, grace: grace, calendar: calendar)
+        if case .fire(let scheduled, let lateBy) = base {
             return .fire(scheduled: scheduled, lateBy: lateBy)
-        case .missed(let scheduled):
+        }
+        // Prioritize an active upcoming smart wake window over a stale prior-day `.missed` so
+        // yesterday's unhandled occurrence never swallows today's monitoring window.
+        if let target = smartWindowTarget(alarm: alarm, now: now, calendar: calendar),
+           lastHandledAt == nil || lastHandledAt! < target {
+            let windowStart = target.addingTimeInterval(-alarm.smartWindow)
+            if let reason = RingSmartWakeDetector.detectLightSleep(samples: samples,
+                                                                   windowStart: windowStart,
+                                                                   deepHRBaseline: deepHRBaseline) {
+                return .fireEarly(scheduled: target, earlyBy: target.timeIntervalSince(now), reason: reason)
+            }
+            return .monitoring(scheduled: target)
+        }
+        if case .missed(let scheduled) = base {
             return .missed(scheduled: scheduled)
-        case .idle:
-            break
         }
-        guard let target = smartWindowTarget(alarm: alarm, now: now, calendar: calendar) else { return .idle }
-        if let lastHandledAt, lastHandledAt >= target { return .idle }
-        let windowStart = target.addingTimeInterval(-alarm.smartWindow)
-        if let reason = RingSmartWakeDetector.detectLightSleep(samples: samples,
-                                                               windowStart: windowStart,
-                                                               deepHRBaseline: deepHRBaseline) {
-            return .fireEarly(scheduled: target, earlyBy: target.timeIntervalSince(now), reason: reason)
-        }
-        return .monitoring(scheduled: target)
+        return .idle
     }
 }
