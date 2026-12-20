@@ -453,5 +453,69 @@ let m = s.minutes
 print("    => constructed night (min): inBed \(m.inBed), asleep \(m.asleep), "
       + "awake \(m.awake), light \(m.light), deep \(m.deep), rem \(m.rem), eff \(Int(s.efficiency * 100))%")
 
+// Smart wake alarm checks (mirrors RingSmartWakeTests).
+var swCal = Calendar(identifier: .gregorian)
+swCal.timeZone = TimeZone(identifier: "UTC")!
+func swDate(_ y: Int, _ mo: Int, _ d: Int, _ h: Int, _ mi: Int) -> Date {
+    swCal.date(from: DateComponents(year: y, month: mo, day: d, hour: h, minute: mi))!
+}
+let legacyJSON = #"{"isEnabled":true,"hour":6,"minute":45,"weekdays":[2,3,4,5,6],"pattern":2,"burstCount":5,"burstSpacing":6,"backupNotification":false}"#
+let legacyAlarm = try! JSONDecoder().decode(RingAlarm.self, from: Data(legacyJSON.utf8))
+check(legacyAlarm.smartWindowMinutes == 0 && legacyAlarm.smartWindow == 0,
+      "smart wake: legacy JSON decodes smartWindowMinutes = 0")
+let swAlarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+let swRoundTrip = try! JSONDecoder().decode(RingAlarm.self, from: JSONEncoder().encode(swAlarm))
+check(swRoundTrip == swAlarm, "smart wake: JSON round-trip preserves smartWindowMinutes")
+check(RingAlarm(smartWindowMinutes: -5).clampedSmartWindowMinutes == 0
+      && RingAlarm(smartWindowMinutes: 5).clampedSmartWindowMinutes == 15
+      && RingAlarm(smartWindowMinutes: 90).clampedSmartWindowMinutes == 60,
+      "smart wake: window clamps to 0 or 15...60 min")
+let swTarget = swDate(2026, 9, 1, 7, 0)
+let swPrior = swDate(2026, 8, 31, 7, 0)
+check(RingAlarmSchedule.smartWindowTarget(alarm: swAlarm, now: swDate(2026, 9, 1, 5, 59), calendar: swCal) == nil
+      && RingAlarmSchedule.smartWindowTarget(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 0), calendar: swCal) == swTarget
+      && RingAlarmSchedule.smartWindowTarget(alarm: swAlarm, now: swDate(2026, 9, 1, 7, 0), calendar: swCal) == nil,
+      "smart wake: smartWindowTarget respects [deadline-window, deadline)")
+let deepOnly = [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 10), hr: 51),
+                RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 15), hr: 52)]
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 16),
+                                    lastHandledAt: swPrior, samples: deepOnly,
+                                    deepHRBaseline: 52, calendar: swCal) == .monitoring(scheduled: swTarget),
+      "smart wake: deep sleep keeps monitoring")
+let motionHit = deepOnly + [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 20), stepDelta: 2)]
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 20),
+                                    lastHandledAt: swPrior, samples: motionHit,
+                                    deepHRBaseline: 52, calendar: swCal)
+      == .fireEarly(scheduled: swTarget, earlyBy: 40 * 60, reason: .motionStir),
+      "smart wake: step increment fires early (.motionStir)")
+let oneSpike = [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 10), hr: 52),
+                RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 12), hr: 60)]
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 12),
+                                    lastHandledAt: swPrior, samples: oneSpike,
+                                    deepHRBaseline: 52, calendar: swCal) == .monitoring(scheduled: swTarget),
+      "smart wake: single noisy HR spike does not trigger")
+let twoHigh = [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 10), hr: 58),
+               RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 13), hr: 59)]
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 13),
+                                    lastHandledAt: swPrior, samples: twoHigh,
+                                    deepHRBaseline: 52, calendar: swCal)
+      == .fireEarly(scheduled: swTarget, earlyBy: 47 * 60, reason: .heartRateRise),
+      "smart wake: baseline + 2 elevated HR readings fires early (.heartRateRise)")
+let coldStart = [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 10), hr: 50),
+                 RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 12), hr: 52),
+                 RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 15), hr: 56)]
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 15),
+                                    lastHandledAt: swPrior, samples: coldStart,
+                                    deepHRBaseline: nil, calendar: swCal)
+      == .fireEarly(scheduled: swTarget, earlyBy: 45 * 60, reason: .heartRateRise),
+      "smart wake: cold-start 3-sample HR rise fires early")
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 30),
+                                    lastHandledAt: swTarget, samples: motionHit,
+                                    deepHRBaseline: 52, calendar: swCal) == .idle
+      && RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 7, 2),
+                                       lastHandledAt: swPrior, samples: deepOnly,
+                                       deepHRBaseline: 52, calendar: swCal) == .fire(scheduled: swTarget, lateBy: 120),
+      "smart wake: idempotent after early fire and falls back to deadline")
+
 print(failures == 0 ? "\nALL CHECKS PASSED" : "\n\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)
