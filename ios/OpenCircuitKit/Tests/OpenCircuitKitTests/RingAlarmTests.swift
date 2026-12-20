@@ -423,4 +423,25 @@ struct RingSmartWakeTests {
             #expect(target.timeIntervalSince(now) == 30 * 60)
         }
     }
+
+    @Test func staleMissedPriorDayDoesNotSwallowActiveSmartWindow() {
+        let cal = Self.calendar()
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let target = Self.date(2026, 9, 1, 7, 0)
+        let deep = [
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 10), hr: 51),
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 15), hr: 52),
+        ]
+        // `lastHandledAt: nil` makes `decide(...)` return `.missed` for yesterday's 07:00, which
+        // must NOT mask today's active smart wake window.
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 30),
+                                              lastHandledAt: nil, samples: deep,
+                                              deepHRBaseline: 52, calendar: cal)
+                == .monitoring(scheduled: target))
+        let stir = deep + [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 30), stepDelta: 2)]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 30),
+                                              lastHandledAt: nil, samples: stir,
+                                              deepHRBaseline: 52, calendar: cal)
+                == .fireEarly(scheduled: target, earlyBy: 30 * 60, reason: .motionStir))
+    }
 }

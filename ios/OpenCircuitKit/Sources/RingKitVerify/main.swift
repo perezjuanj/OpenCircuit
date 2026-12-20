@@ -516,6 +516,14 @@ check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 3
                                        lastHandledAt: swPrior, samples: deepOnly,
                                        deepHRBaseline: 52, calendar: swCal) == .fire(scheduled: swTarget, lateBy: 120),
       "smart wake: idempotent after early fire and falls back to deadline")
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 30),
+                                    lastHandledAt: nil, samples: deepOnly,
+                                    deepHRBaseline: 52, calendar: swCal) == .monitoring(scheduled: swTarget)
+      && RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 30),
+                                       lastHandledAt: nil, samples: motionHit,
+                                       deepHRBaseline: 52, calendar: swCal)
+         == .fireEarly(scheduled: swTarget, earlyBy: 30 * 60, reason: .motionStir),
+      "smart wake: stale prior-day miss does not swallow active smart window")
 
 print(failures == 0 ? "\nALL CHECKS PASSED" : "\n\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)
