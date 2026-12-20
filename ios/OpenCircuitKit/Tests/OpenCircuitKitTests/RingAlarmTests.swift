@@ -238,3 +238,189 @@ struct RingAlarmWarmUpTests {
                                                calendar: cal) == nil)
     }
 }
+
+/// Dynamic light-sleep wake window rules (`RingSmartWakeDetector` & `RingAlarmSchedule.decideSmart`).
+struct RingSmartWakeTests {
+
+    private static func calendar(_ identifier: String = "UTC") -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: identifier)!
+        return c
+    }
+
+    private static func date(_ y: Int, _ m: Int, _ d: Int, _ hh: Int, _ mm: Int,
+                             calendar: Calendar = calendar()) -> Date {
+        calendar.date(from: DateComponents(year: y, month: m, day: d, hour: hh, minute: mm))!
+    }
+
+    @Test func legacyJSONDefaultsSmartWindowToZero() throws {
+        let json = #"{"isEnabled":true,"hour":6,"minute":45,"weekdays":[2,3,4,5,6],"pattern":2,"burstCount":5,"burstSpacing":6,"backupNotification":false}"#
+        let decoded = try JSONDecoder().decode(RingAlarm.self, from: Data(json.utf8))
+        #expect(decoded.smartWindowMinutes == 0)
+        #expect(decoded.clampedSmartWindowMinutes == 0)
+        #expect(decoded.smartWindow == 0)
+    }
+
+    @Test func smartWindowRoundTripsThroughJSON() throws {
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let data = try JSONEncoder().encode(alarm)
+        #expect(try JSONDecoder().decode(RingAlarm.self, from: data) == alarm)
+    }
+
+    @Test func smartWindowMinutesAreClamped() {
+        #expect(RingAlarm(smartWindowMinutes: 0).clampedSmartWindowMinutes == 0)
+        #expect(RingAlarm(smartWindowMinutes: -10).clampedSmartWindowMinutes == 0)
+        #expect(RingAlarm(smartWindowMinutes: 5).clampedSmartWindowMinutes == 15)
+        #expect(RingAlarm(smartWindowMinutes: 30).clampedSmartWindowMinutes == 30)
+        #expect(RingAlarm(smartWindowMinutes: 90).clampedSmartWindowMinutes == 60)
+    }
+
+    @Test func smartWindowTargetHonorsBoundariesWeekdaysAndEnabledState() {
+        let cal = Self.calendar()
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let target = Self.date(2026, 9, 1, 7, 0)
+
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: Self.date(2026, 9, 1, 5, 59), calendar: cal) == nil)
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: Self.date(2026, 9, 1, 6, 0), calendar: cal) == target)
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: Self.date(2026, 9, 1, 6, 30), calendar: cal) == target)
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: Self.date(2026, 9, 1, 7, 0), calendar: cal) == nil)
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: Self.date(2026, 9, 1, 7, 5), calendar: cal) == nil)
+
+        let disabled = RingAlarm(isEnabled: false, hour: 7, minute: 0, smartWindowMinutes: 60)
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: disabled, now: Self.date(2026, 9, 1, 6, 30), calendar: cal) == nil)
+
+        // 2026-09-01 is Tuesday (weekday 3); Monday-only (2) must not arm.
+        let mondayOnly = RingAlarm(isEnabled: true, hour: 7, minute: 0, weekdays: [2], smartWindowMinutes: 60)
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: mondayOnly, now: Self.date(2026, 9, 1, 6, 30), calendar: cal) == nil)
+        #expect(RingAlarmSchedule.smartWindowTarget(alarm: mondayOnly, now: Self.date(2026, 9, 7, 6, 30), calendar: cal) == Self.date(2026, 9, 7, 7, 0))
+    }
+
+    @Test func fixedModeMatchesStandardDecide() {
+        let cal = Self.calendar()
+        let fixed = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 0)
+        let samples = [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 30), hr: 75, stepDelta: 10)]
+        #expect(RingAlarmSchedule.decideSmart(alarm: fixed,
+                                              now: Self.date(2026, 9, 1, 6, 35),
+                                              lastHandledAt: Self.date(2026, 8, 31, 7, 0),
+                                              samples: samples,
+                                              deepHRBaseline: 52,
+                                              calendar: cal) == .idle)
+        #expect(RingAlarmSchedule.decideSmart(alarm: fixed,
+                                              now: Self.date(2026, 9, 1, 7, 2),
+                                              lastHandledAt: Self.date(2026, 8, 31, 7, 0),
+                                              samples: samples,
+                                              deepHRBaseline: 52,
+                                              calendar: cal) == .fire(scheduled: Self.date(2026, 9, 1, 7, 0), lateBy: 120))
+    }
+
+    @Test func deepSleepStaysMonitoringAndMotionTriggersEarly() {
+        let cal = Self.calendar()
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let target = Self.date(2026, 9, 1, 7, 0)
+        let prior = Self.date(2026, 8, 31, 7, 0)
+
+        let deepSamples = [
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 10), hr: 51),
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 15), hr: 52),
+        ]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 16),
+                                              lastHandledAt: prior, samples: deepSamples,
+                                              deepHRBaseline: 52, calendar: cal) == .monitoring(scheduled: target))
+
+        let stir = deepSamples + [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), stepDelta: 2)]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 20),
+                                              lastHandledAt: prior, samples: stir,
+                                              deepHRBaseline: 52, calendar: cal)
+                == .fireEarly(scheduled: target, earlyBy: 40 * 60, reason: .motionStir))
+    }
+
+    @Test func baselineHeartRateRiseRequiresTwoElevatedReadings() {
+        let cal = Self.calendar()
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let target = Self.date(2026, 9, 1, 7, 0)
+        let prior = Self.date(2026, 8, 31, 7, 0)
+
+        // Single noisy spike stays monitoring.
+        let oneSpike = [
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 10), hr: 52),
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 12), hr: 60),
+        ]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 12),
+                                              lastHandledAt: prior, samples: oneSpike,
+                                              deepHRBaseline: 52, calendar: cal)
+                == .monitoring(scheduled: target))
+
+        // Two elevated readings spaced >= 60 s trigger early wake.
+        let twoElevated = [
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 10), hr: 58),
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 13), hr: 59),
+        ]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 13),
+                                              lastHandledAt: prior, samples: twoElevated,
+                                              deepHRBaseline: 52, calendar: cal)
+                == .fireEarly(scheduled: target, earlyBy: 47 * 60, reason: .heartRateRise))
+    }
+
+    @Test func coldStartHeartRateRiseNeedsThreeReadingsOverTwoMinutes() {
+        let cal = Self.calendar()
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let target = Self.date(2026, 9, 1, 7, 0)
+        let prior = Self.date(2026, 8, 31, 7, 0)
+
+        let tooShort = [
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 10), hr: 50),
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 11), hr: 56),
+        ]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 11),
+                                              lastHandledAt: prior, samples: tooShort,
+                                              deepHRBaseline: nil, calendar: cal)
+                == .monitoring(scheduled: target))
+
+        let rising = [
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 10), hr: 50),
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 12), hr: 52),
+            RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 15), hr: 56),
+        ]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 15),
+                                              lastHandledAt: prior, samples: rising,
+                                              deepHRBaseline: nil, calendar: cal)
+                == .fireEarly(scheduled: target, earlyBy: 45 * 60, reason: .heartRateRise))
+    }
+
+    @Test func earlyFireIsIdempotentAndQuietNightFallsBackToDeadline() {
+        let cal = Self.calendar()
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let target = Self.date(2026, 9, 1, 7, 0)
+        let stir = [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), stepDelta: 1)]
+
+        // Already fired early for today's target -> idle through deadline and grace.
+        for minute in [25, 59] {
+            #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, minute),
+                                                  lastHandledAt: target, samples: stir,
+                                                  deepHRBaseline: 52, calendar: cal) == .idle)
+        }
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 7, 5),
+                                              lastHandledAt: target, samples: stir,
+                                              deepHRBaseline: 52, calendar: cal) == .idle)
+
+        // No light-sleep signal -> falls back cleanly to fixed fire at deadline.
+        let deep = [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), hr: 50)]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 7, 1),
+                                              lastHandledAt: Self.date(2026, 8, 31, 7, 0),
+                                              samples: deep, deepHRBaseline: 52, calendar: cal)
+                == .fire(scheduled: target, lateBy: 60))
+    }
+
+    @Test func smartWindowSurvivesFallBackDSTTransition() {
+        let cal = Self.calendar("America/New_York")
+        let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
+        let now = Self.date(2026, 11, 1, 6, 30, calendar: cal)
+        let target = RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: now, calendar: cal)
+        #expect(target != nil)
+        if let target {
+            let parts = cal.dateComponents([.hour, .minute], from: target)
+            #expect(parts.hour == 7 && parts.minute == 0)
+            #expect(target.timeIntervalSince(now) == 30 * 60)
+        }
+    }
+}

@@ -70,6 +70,12 @@ struct RingVibrationView: View {
                 DatePicker("Time",
                            selection: Binding(get: { alarmDate }, set: { setAlarmDate($0) }),
                            displayedComponents: .hourAndMinute)
+                Picker("Smart wake window", selection: $alarm.smartWindowMinutes) {
+                    Text("Off").tag(0)
+                    ForEach([15, 30, 45, 60], id: \.self) { minutes in
+                        Text("\(String(minutes)) min").tag(minutes)
+                    }
+                }
                 // Shortcuts' Set Wake Alarm (#260, decision 52g): "Once" for a one-shot, "Set by
                 // Shortcuts" while the alarm still holds what it set.
                 if let note = ShortcutRingAlarmStore().note(alarm: alarm, oneShot: controller.oneShotOccurrence) {
@@ -79,7 +85,9 @@ struct RingVibrationView: View {
         } header: {
             Text("Alarm")
         } footer: {
-            if alarm.isEnabled, let next = controller.nextFireDate() {
+            if alarm.isEnabled, alarm.clampedSmartWindowMinutes > 0 {
+                Text("Checks heart rate and movement starting \(String(alarm.clampedSmartWindowMinutes)) min before your alarm to wake you during light sleep. Your set time remains the hard deadline.")
+            } else if alarm.isEnabled, let next = controller.nextFireDate() {
                 Text("Next alarm \(next.formatted(date: .abbreviated, time: .shortened)).")
             } else {
                 Text("The ring buzzes to wake you without making a sound — useful if someone else is asleep next to you.")
