@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · %@ min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ Min."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
+          }
+        }
+      }
+    },
     " · " : {
       "localizations" : {
         "de" : {
@@ -64974,6 +65014,40 @@
         }
       }
     },
+    "Silent ring buzz at your scheduled wake time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leises Vibrieren am Ring zur eingestellten Weckzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración silenciosa en el anillo a la hora fijada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration silencieuse sur la bague à l’heure prévue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrazione silenziosa sull’anello all’ora impostata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibração silenciosa no anel no horário definido"
+          }
+        }
+      }
+    },
     "SLEEP FOCUS SYNC" : {
       "localizations" : {
         "de" : {
@@ -66152,6 +66226,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alarme inteligente"
+          }
+        }
+      }
+    },
+    "SMART WAKE ALARM" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "INTELLIGENTER WECKER"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALARMA INTELIGENTE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RÉVEIL INTELLIGENT"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SVEGLIA INTELLIGENTE"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALARME INTELIGENTE"
           }
         }
       }
@@ -82232,6 +82340,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "acordar"
+          }
+        }
+      }
+    },
+    "Wake up during light sleep with a silent buzz on your ring" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckt dich im Leichtschlaf mit einem leisen Vibrieren am Ring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despierta en sueño ligero con una vibración silenciosa en tu anillo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réveille en sommeil léger par une vibration silencieuse sur votre bague"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti sveglia nel sonno leggero con una vibrazione silenziosa sull’anello"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorda você no sono leve com uma vibração silenciosa no anel"
+          }
+        }
+      }
+    },
+    "Wakes you in light sleep up to %@ min before your alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckt dich im Leichtschlaf bis zu %@ Min. vor dem Wecker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te despierta en sueño ligero hasta %@ min antes de tu alarma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous réveille en sommeil léger jusqu’à %@ min avant votre alarme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti sveglia nel sonno leggero fino a %@ min prima della sveglia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorda você no sono leve até %@ min antes do alarme"
           }
         }
       }
