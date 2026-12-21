@@ -323,6 +323,24 @@ struct RingSmartWakeTests {
         #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (0, 30, 45))
     }
 
+    @Test func wakeModeAndDelayRoundTripAndLegacyDefaults() throws {
+        let legacyJSON = #"{"isEnabled":true,"hour":6,"minute":45,"weekdays":[],"pattern":2,"burstCount":5,"burstSpacing":6,"backupNotification":false}"#
+        let legacy = try JSONDecoder().decode(RingAlarm.self, from: Data(legacyJSON.utf8))
+        #expect(legacy.wakeMode == .both)
+        #expect(legacy.alarmDelayMinutes == 5)
+        #expect(legacy.clampedAlarmDelayMinutes == 5)
+        #expect(legacy.alarmDelay == 300)
+
+        let custom = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 30,
+                               wakeMode: .buzz, alarmDelayMinutes: 10)
+        let roundTrip = try JSONDecoder().decode(RingAlarm.self, from: JSONEncoder().encode(custom))
+        #expect(roundTrip == custom)
+
+        #expect(RingAlarm(alarmDelayMinutes: -3).clampedAlarmDelayMinutes == 0)
+        #expect(RingAlarm(alarmDelayMinutes: 5).clampedAlarmDelayMinutes == 5)
+        #expect(RingAlarm(alarmDelayMinutes: 45).clampedAlarmDelayMinutes == 15)
+    }
+
     @Test func smartWindowTargetHonorsBoundariesWeekdaysAndEnabledState() {
         let cal = Self.calendar()
         let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)

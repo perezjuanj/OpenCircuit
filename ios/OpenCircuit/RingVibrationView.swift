@@ -20,6 +20,7 @@ struct RingVibrationView: View {
     @State private var alarm = RingAlarmController.shared.alarm
     @State private var testMessage: String?
     @State private var testFailed = false
+    @State private var alarmRefreshTick = 0
 
     private static let weekdaySymbols: [(index: Int, label: String)] = {
         let symbols = Calendar.current.shortWeekdaySymbols  // index 0 == Sunday == weekday 1
@@ -32,7 +33,9 @@ struct RingVibrationView: View {
             alarmSection
             if alarm.isEnabled {
                 repeatSection
-                patternSection
+                if alarm.wakeMode != .alarm {
+                    patternSection
+                }
                 reliabilitySection
             }
             testSection
@@ -67,7 +70,46 @@ struct RingVibrationView: View {
             Toggle(isOn: $alarm.isEnabled) {
                 Label("Wake-up alarm", systemImage: "alarm")
             }
+            let _ = alarmRefreshTick
+            if let pending = controller.pendingPhoneAlarmAt {
+                HStack {
+                    Label {
+                        Text(verbatim: "Phone alarm at \(pending.formatted(date: .omitted, time: .shortened))")
+                    } icon: {
+                        Image(systemName: "alarm.waves.left.and.right")
+                            .foregroundStyle(.orange)
+                    }
+                    .font(.subheadline)
+                    Spacer()
+                    Button(role: .destructive) {
+                        controller.cancelPendingPhoneAlarm()
+                        alarmRefreshTick += 1
+                    } label: {
+                        Text(verbatim: "I'm awake — cancel")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            }
             if alarm.isEnabled {
+                Picker(selection: $alarm.wakeMode) {
+                    Text(verbatim: "Buzz").tag(RingWakeMode.buzz)
+                    Text("Alarm").tag(RingWakeMode.alarm)
+                    Text(verbatim: "Both").tag(RingWakeMode.both)
+                } label: {
+                    Text(verbatim: "Wake mode")
+                }
+                .pickerStyle(.segmented)
+                if alarm.wakeMode == .both {
+                    Picker(selection: $alarm.alarmDelayMinutes) {
+                        Text(verbatim: "At same time").tag(0)
+                        ForEach([1, 2, 3, 5, 10], id: \.self) { minutes in
+                            Text("\(String(minutes)) min").tag(minutes)
+                        }
+                    } label: {
+                        Text(verbatim: "Alarm after buzz")
+                    }
+                }
                 Toggle("Smart wake window",
                        isOn: Binding(
                         get: { alarm.clampedSmartWindowMinutes > 0 },

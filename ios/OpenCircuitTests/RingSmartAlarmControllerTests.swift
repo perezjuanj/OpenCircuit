@@ -227,4 +227,56 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         XCTAssertEqual(buzzer.bursts, [])
         XCTAssertTrue(controller.smartSensorSummary?.contains("1 sample") == true, controller.smartSensorSummary ?? "nil")
     }
+
+    func testWakeModeBuzzOnlyDoesNotScheduleFollowUpPhoneAlarm() {
+        var config = controller.alarm
+        config.wakeMode = .buzz
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+
+        let buzzer = FakeSmartBuzzer()
+        let fireAt = at(1, 6, 45)
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+
+        XCTAssertEqual(buzzer.bursts, [3])
+        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
+        XCTAssertFalse(controller.lastOutcome?.contains("Phone alarm") == true, controller.lastOutcome ?? "nil")
+    }
+
+    func testWakeModeAlarmOnlyFiresWithoutConnectedRing() {
+        let target = at(1, 7, 0)
+        var config = controller.alarm
+        config.wakeMode = .alarm
+        controller.alarm = config
+
+        let fireAt = at(1, 6, 45)
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: nil, deepHRBaseline: 52, now: fireAt)
+
+        XCTAssertTrue(controller.isHandled(target))
+        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
+        XCTAssertTrue(controller.lastOutcome?.contains("Phone alarm triggered") == true, controller.lastOutcome ?? "nil")
+    }
+
+    func testWakeModeBothDelaysFollowUpAlarmSurvivesOneShotTurnOffAndCancels() {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        _ = controller.setFromShortcut(hour: 7, minute: 0, weekdays: [], once: true, now: noon)
+
+        let buzzer = FakeSmartBuzzer()
+        let fireAt = at(1, 6, 45)
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+
+        XCTAssertEqual(buzzer.bursts, [3])
+        XCTAssertFalse(controller.alarm.isEnabled)
+        XCTAssertEqual(controller.pendingPhoneAlarmDate(now: fireAt), fireAt.addingTimeInterval(300))
+        XCTAssertTrue(controller.lastOutcome?.contains("Phone alarm follows in 5 min") == true, controller.lastOutcome ?? "nil")
+
+        controller.cancelPendingPhoneAlarm()
+        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
+    }
 }

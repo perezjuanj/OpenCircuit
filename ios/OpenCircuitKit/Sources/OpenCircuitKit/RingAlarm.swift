@@ -38,6 +38,16 @@ import Foundation
 
 // MARK: - The alarm
 
+/// How the wake-up alarm alerts you when it triggers.
+public enum RingWakeMode: String, Codable, CaseIterable, Equatable, Sendable {
+    /// Ring vibration only.
+    case buzz
+    /// Loud iPhone AlarmKit alarm only (no ring buzz).
+    case alarm
+    /// Ring buzz first, followed by the iPhone AlarmKit alarm after `alarmDelayMinutes`.
+    case both
+}
+
 public struct RingAlarm: Codable, Equatable, Sendable {
     public var isEnabled: Bool
     /// Local wall-clock hour, 0–23.
@@ -59,10 +69,14 @@ public struct RingAlarm: Codable, Equatable, Sendable {
     /// Optional dynamic light-sleep wake window in minutes before the alarm time (`0` = fixed alarm,
     /// otherwise clamped to 5–90 min). Defaults to `0` so existing alarms behave identically.
     public var smartWindowMinutes: Int
+    /// Whether the alarm triggers ring vibration, the iPhone alarm, or both (buzz first, alarm delayed).
+    public var wakeMode: RingWakeMode
+    /// Minutes to wait after the ring buzz before firing the iPhone alarm in `.both` mode (`0–15`).
+    public var alarmDelayMinutes: Int
 
     enum CodingKeys: String, CodingKey {
         case isEnabled, hour, minute, weekdays, pattern, burstCount, burstSpacing, backupNotification
-        case smartWindowMinutes
+        case smartWindowMinutes, wakeMode, alarmDelayMinutes
     }
 
     public init(isEnabled: Bool = false,
@@ -73,7 +87,9 @@ public struct RingAlarm: Codable, Equatable, Sendable {
                 burstCount: Int = 3,
                 burstSpacing: TimeInterval = 4,
                 backupNotification: Bool = true,
-                smartWindowMinutes: Int = 0) {
+                smartWindowMinutes: Int = 0,
+                wakeMode: RingWakeMode = .both,
+                alarmDelayMinutes: Int = 5) {
         self.isEnabled = isEnabled
         self.hour = hour
         self.minute = minute
@@ -83,10 +99,12 @@ public struct RingAlarm: Codable, Equatable, Sendable {
         self.burstSpacing = burstSpacing
         self.backupNotification = backupNotification
         self.smartWindowMinutes = smartWindowMinutes
+        self.wakeMode = wakeMode
+        self.alarmDelayMinutes = alarmDelayMinutes
     }
 
-    /// Upgrade-safe decode: JSON written by older builds omits `smartWindowMinutes`, which must
-    /// decode as `0` (fixed alarm) instead of failing and resetting the whole alarm config.
+    /// Upgrade-safe decode: JSON written by older builds omits `smartWindowMinutes`, `wakeMode`, and
+    /// `alarmDelayMinutes`, which default to `0`, `.both`, and `5` respectively.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.isEnabled = try c.decode(Bool.self, forKey: .isEnabled)
@@ -98,6 +116,8 @@ public struct RingAlarm: Codable, Equatable, Sendable {
         self.burstSpacing = try c.decode(TimeInterval.self, forKey: .burstSpacing)
         self.backupNotification = try c.decode(Bool.self, forKey: .backupNotification)
         self.smartWindowMinutes = try c.decodeIfPresent(Int.self, forKey: .smartWindowMinutes) ?? 0
+        self.wakeMode = try c.decodeIfPresent(RingWakeMode.self, forKey: .wakeMode) ?? .both
+        self.alarmDelayMinutes = try c.decodeIfPresent(Int.self, forKey: .alarmDelayMinutes) ?? 5
     }
 
     /// Empty `weekdays` = every day. Any other set is taken literally.
@@ -120,6 +140,19 @@ public struct RingAlarm: Codable, Equatable, Sendable {
     /// Smart wake window duration in seconds (`0` when disabled).
     public var smartWindow: TimeInterval {
         TimeInterval(clampedSmartWindowMinutes * 60)
+    }
+
+    public static let minAlarmDelayMinutes = 0
+    public static let maxAlarmDelayMinutes = 15
+
+    /// Delay in minutes before the iPhone alarm follows the ring buzz in `.both` mode (`0...15`).
+    public var clampedAlarmDelayMinutes: Int {
+        min(max(alarmDelayMinutes, Self.minAlarmDelayMinutes), Self.maxAlarmDelayMinutes)
+    }
+
+    /// Delay in seconds before the iPhone alarm follows the ring buzz in `.both` mode.
+    public var alarmDelay: TimeInterval {
+        TimeInterval(clampedAlarmDelayMinutes * 60)
     }
 
     /// Wall-clock start `(hour, minute)` of the smart wake window, wrapping cleanly across midnight.

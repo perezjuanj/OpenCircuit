@@ -480,6 +480,11 @@ swRange.setSmartWindowEnd(hour: 0, minute: 30)
 check(swRange.smartWindowStartComponents == (23, 30)
       && (swRange.hour, swRange.minute, swRange.clampedSmartWindowMinutes) == (0, 30, 60),
       "smart wake: setSmartWindowEnd widens across midnight keeping Start fixed")
+check(legacyAlarm.wakeMode == .both && legacyAlarm.alarmDelayMinutes == 5,
+      "smart wake: legacy JSON defaults wakeMode=.both and alarmDelayMinutes=5")
+check(RingAlarm(alarmDelayMinutes: -2).clampedAlarmDelayMinutes == 0
+      && RingAlarm(alarmDelayMinutes: 20).clampedAlarmDelayMinutes == 15,
+      "smart wake: alarmDelayMinutes clamps to 0...15 min")
 let swTarget = swDate(2026, 9, 1, 7, 0)
 let swPrior = swDate(2026, 8, 31, 7, 0)
 check(RingAlarmSchedule.smartWindowTarget(alarm: swAlarm, now: swDate(2026, 9, 1, 5, 59), calendar: swCal) == nil
