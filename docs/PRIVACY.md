@@ -1,6 +1,6 @@
 # Privacy Policy — OpenCircuit
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-12-20_
 
 OpenCircuit is an independent, **local-first** app that reads health metrics from a
 compatible wearable (a RingConn Gen 2 or Gen 3 smart ring, or an Amazfit Helio Strap)
@@ -38,6 +38,9 @@ what the app does and does not do with your data.
   are not uploaded.
 - **Notifications** (if you allow them) are scheduled on your device for the health
   alerts and reminders you turn on.
+- **Alarms** (iOS 26+, if you allow them) are scheduled on your device via AlarmKit
+  only when you turn on the RingConn Gen 3 wake-up alarm in **Alarm** or **Both**
+  mode (including the optional smart wake follow-up alarm). Nothing leaves your phone.
 
 ## Optional Zepp sign-in (Helio Strap only)
 

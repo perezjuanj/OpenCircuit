@@ -10,7 +10,7 @@ archive and upload mechanics; this file covers review.
 |---|---|
 | Bundle ids | `com.standardsoftwaresolutions.opencircuit`, extension `…opencircuit.WorkoutWidget`, team `765RD9BJ8C`, automatic signing |
 | Version / build | `MARKETING_VERSION` 1.0, `CURRENT_PROJECT_VERSION` **58** in `ios/project.yml` (project level, shared by app and extension). Bump before every upload |
-| Usage strings | Bluetooth, Health share, Health update, Location When In Use. No Always location is requested. Notifications need no string |
+| Usage strings | Bluetooth, Health share, Health update, Location When In Use, Alarms (iOS 26+, `NSAlarmKitUsageDescription` for the opt-in Gen 3 wake-up alarm). No Always location is requested. Notifications need no string |
 | Entitlements | HealthKit + HealthKit background delivery. No iCloud, no push, no App Groups |
 | Background modes | `bluetooth-central`, `location`, `fetch`, `processing` (+ two BGTask ids). Each has a justification in §3 |
 | Privacy manifest | `ios/OpenCircuit/PrivacyInfo.xcprivacy`: no tracking, no collected data, UserDefaults `CA92.1`. No other required-reason API is used by app code (file size via `fileSizeKey` is not a required-reason API) |
