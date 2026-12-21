@@ -84,6 +84,7 @@ written to **Apple Health** — nothing is sent to a server.
   as well as on rings already set up with the official app.
 - 💍 Works with **any RingConn Gen 2 ring**, and **multiple rings per phone**.
 - 🔄 Background sync, keepalive, and periodic auto-measure for continuous tracking.
+- ⏰ **Smart wake alarm (Gen 3)** — optional `From` / `To` light-sleep wake window (`5–90 min`) driven by worn movement and live HR rises (every 5 min inside the window only, without advancing the history pointer), with **Buzz**, **Alarm** (iOS 26+ AlarmKit), or **Both** (buzz first, delayed phone alarm with one-tap cancel).
 
 ## Amazfit Helio Strap
 
