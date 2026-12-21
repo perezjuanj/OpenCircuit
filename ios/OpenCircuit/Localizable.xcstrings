@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ Phone alarm follows in %@ min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Phone alarm follows in %2$@ min."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Weckalarm auf dem iPhone folgt in %2$@ Min."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ La alarma del teléfono sonará en %2$@ min."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ L’alarme du téléphone suivra dans %2$@ min."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ La sveglia del telefono suonerà tra %2$@ min."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ O alarme do telefone tocará em %2$@ min."
+          }
+        }
+      }
+    },
     "%@ – %@" : {
       "localizations" : {
         "de" : {
@@ -1717,6 +1757,426 @@
         }
       }
     },
+    "Alarm after buzz" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm nach Vibration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma tras vibración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme après vibration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia dopo vibrazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme após vibração"
+          }
+        }
+      }
+    },
+    "At same time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleichzeitig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A la vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En même temps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contemporaneamente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao mesmo tempo"
+          }
+        }
+      }
+    },
+    "Both" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beides"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrambi"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambos"
+          }
+        }
+      }
+    },
+    "Buzz" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrazione"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibração"
+          }
+        }
+      }
+    },
+    "I'm awake — cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin wach — abbrechen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya desperté — cancelar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis réveillé — annuler"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono sveglio — annulla"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já acordei — cancelar"
+          }
+        }
+      }
+    },
+    "Phone alarm at %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm um %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del teléfono a las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du téléphone à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia del telefono alle %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do telefone às %@"
+          }
+        }
+      }
+    },
+    "Phone alarm scheduled in 10 s — lock your phone or tap Cancel above." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm in 10 s geplant — sperre dein iPhone oder tippe oben auf Abbrechen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del teléfono programada en 10 s: bloquea tu iPhone o pulsa Cancelar arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du téléphone prévue dans 10 s — verrouillez votre iPhone ou touchez Annuler ci-dessus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia del telefono programmata tra 10 s: blocca l’iPhone o tocca Annulla sopra."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do telefone agendado em 10 s — bloqueie seu iPhone ou toque em Cancelar acima."
+          }
+        }
+      }
+    },
+    "Phone alarm triggered about %@ min before your %@ alarm (heart rate rose)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone alarm triggered about %1$@ min before your %2$@ alarm (heart rate rose)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm etwa %1$@ Min. vor deinem Weckalarm um %2$@ ausgelöst (Herzfrequenz gestiegen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del teléfono activada unos %1$@ min antes de tu alarma de las %2$@ (subió la frecuencia cardiaca)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du téléphone déclenchée environ %1$@ min avant votre alarme de %2$@ (fréquence cardiaque en hausse)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia del telefono attivata circa %1$@ min prima della tua sveglia delle %2$@ (frequenza cardiaca aumentata)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do telefone acionado cerca de %1$@ min antes do seu alarme das %2$@ (frequência cardíaca subiu)."
+          }
+        }
+      }
+    },
+    "Phone alarm triggered about %@ min before your %@ alarm (movement detected)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone alarm triggered about %1$@ min before your %2$@ alarm (movement detected)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm etwa %1$@ Min. vor deinem Weckalarm um %2$@ ausgelöst (Bewegung erkannt)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del teléfono activada unos %1$@ min antes de tu alarma de las %2$@ (movimiento detectado)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du téléphone déclenchée environ %1$@ min avant votre alarme de %2$@ (mouvement détecté)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia del telefono attivata circa %1$@ min prima della tua sveglia delle %2$@ (movimento rilevato)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do telefone acionado cerca de %1$@ min antes do seu alarme das %2$@ (movimento detectado)."
+          }
+        }
+      }
+    },
+    "Phone alarm triggered for the %@ alarm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm für %@ ausgelöst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del teléfono activada para las %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme du téléphone déclenchée pour %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia del telefono attivata per le %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do telefone acionado para às %@."
+          }
+        }
+      }
+    },
+    "Test Phone Alarm (10 s)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckalarm testen (10 s)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar alarma (10 s)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tester l’alarme (10 s)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova sveglia (10 s)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testar alarme (10 s)"
+          }
+        }
+      }
+    },
+    "Wake mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckmodus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de despertar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de réveil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità sveglia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de despertar"
+          }
+        }
+      }
+    },
     "–" : {
       "localizations" : {
         "de" : {
@@ -3144,47 +3604,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ · %@ min" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ Min."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · %2$@ min"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
           }
         }
       }
@@ -20408,7 +20827,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibró %1$@ unos %2$@ min antes de tu alarma de las %3$@ (subió la frecuencia cardíaca)."
+            "value" : "Vibró %1$@ unos %2$@ min antes de tu alarma de las %3$@ (subió la frecuencia cardiaca)."
           }
         },
         "fr" : {
@@ -21681,40 +22100,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comparando seus sinais vitais com a sua faixa."
-          }
-        }
-      }
-    },
-    "Checks heart rate and movement starting %@ min before your alarm to wake you during light sleep. Your set time remains the hard deadline." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüft Herzfrequenz und Bewegung ab %@ Min. vor dem Wecker, um dich im Leichtschlaf zu wecken. Die eingestellte Zeit bleibt die Obergrenze."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprueba la frecuencia cardíaca y el movimiento desde %@ min antes de tu alarma para despertarte en sueño ligero. La hora fijada sigue siendo el límite."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifie la fréquence cardiaque et les mouvements %@ min avant votre alarme pour vous réveiller en sommeil léger. L’heure réglée reste la limite absolue."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controlla frequenza cardiaca e movimento da %@ min prima della sveglia per svegliarti durante il sonno leggero. L’orario impostato resta il limite massimo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verifica a frequência cardíaca e o movimento a partir de %@ min antes do alarme para acordar você no sono leve. O horário definido continua sendo o limite."
           }
         }
       }
@@ -39127,40 +39512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leve é abaixo de 10, moderado de 10 a 14, alto de 14 a 18 e máximo é 18 ou mais."
-          }
-        }
-      }
-    },
-    "Latest time" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Späteste Zeit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hora límite"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heure limite"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora limite"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Horário limite"
           }
         }
       }
@@ -66310,7 +66661,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "INTELLIGENTER WECKER"
+            "value" : "INTELLIGENTER WECKALARM"
           }
         },
         "es" : {
@@ -82464,7 +82815,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ventana de despertar: %@. Comprueba la frecuencia cardíaca y el movimiento para despertarte en sueño ligero; la hora fijada es el límite."
+            "value" : "Ventana de despertar: %@. Comprueba la frecuencia cardiaca y el movimiento para despertarte en sueño ligero; la hora fijada es el límite."
           }
         },
         "fr" : {

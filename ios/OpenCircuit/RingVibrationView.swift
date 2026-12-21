@@ -74,7 +74,7 @@ struct RingVibrationView: View {
             if let pending = controller.pendingPhoneAlarmAt {
                 HStack {
                     Label {
-                        Text(verbatim: "Phone alarm at \(pending.formatted(date: .omitted, time: .shortened))")
+                        Text("Phone alarm at \(pending.formatted(date: .omitted, time: .shortened))")
                     } icon: {
                         Image(systemName: "alarm.waves.left.and.right")
                             .foregroundStyle(.orange)
@@ -85,7 +85,7 @@ struct RingVibrationView: View {
                         controller.cancelPendingPhoneAlarm()
                         alarmRefreshTick += 1
                     } label: {
-                        Text(verbatim: "I'm awake — cancel")
+                        Text("I'm awake — cancel")
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
@@ -93,21 +93,21 @@ struct RingVibrationView: View {
             }
             if alarm.isEnabled {
                 Picker(selection: $alarm.wakeMode) {
-                    Text(verbatim: "Buzz").tag(RingWakeMode.buzz)
+                    Text("Buzz").tag(RingWakeMode.buzz)
                     Text("Alarm").tag(RingWakeMode.alarm)
-                    Text(verbatim: "Both").tag(RingWakeMode.both)
+                    Text("Both").tag(RingWakeMode.both)
                 } label: {
-                    Text(verbatim: "Wake mode")
+                    Text("Wake mode")
                 }
                 .pickerStyle(.segmented)
                 if alarm.wakeMode == .both {
                     Picker(selection: $alarm.alarmDelayMinutes) {
-                        Text(verbatim: "At same time").tag(0)
+                        Text("At same time").tag(0)
                         ForEach([1, 2, 3, 5, 10], id: \.self) { minutes in
                             Text("\(String(minutes)) min").tag(minutes)
                         }
                     } label: {
-                        Text(verbatim: "Alarm after buzz")
+                        Text("Alarm after buzz")
                     }
                 }
                 Toggle("Smart wake window",
@@ -258,6 +258,14 @@ struct RingVibrationView: View {
                 Label("Buzz Ring Now", systemImage: "waveform")
             }
             .disabled(session?.ready != true)
+            Button {
+                controller.testPhoneAlarm(delay: 10)
+                alarmRefreshTick += 1
+                testFailed = false
+                testMessage = String(localized: "Phone alarm scheduled in 10 s — lock your phone or tap Cancel above.")
+            } label: {
+                Label("Test Phone Alarm (10 s)", systemImage: "alarm.waves.left.and.right")
+            }
             if let testMessage {
                 Text(testMessage)
                     .font(.caption)
