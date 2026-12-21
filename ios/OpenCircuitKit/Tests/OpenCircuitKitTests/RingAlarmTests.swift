@@ -270,9 +270,57 @@ struct RingSmartWakeTests {
     @Test func smartWindowMinutesAreClamped() {
         #expect(RingAlarm(smartWindowMinutes: 0).clampedSmartWindowMinutes == 0)
         #expect(RingAlarm(smartWindowMinutes: -10).clampedSmartWindowMinutes == 0)
-        #expect(RingAlarm(smartWindowMinutes: 5).clampedSmartWindowMinutes == 15)
+        #expect(RingAlarm(smartWindowMinutes: 2).clampedSmartWindowMinutes == 5)
         #expect(RingAlarm(smartWindowMinutes: 30).clampedSmartWindowMinutes == 30)
-        #expect(RingAlarm(smartWindowMinutes: 90).clampedSmartWindowMinutes == 60)
+        #expect(RingAlarm(smartWindowMinutes: 120).clampedSmartWindowMinutes == 90)
+    }
+
+    @Test func smartWindowStartAndEndRangeHelpers() {
+        var alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 30)
+        #expect(alarm.smartWindowStartComponents == (6, 30))
+
+        // Start narrowed/widened within 5...90 keeps End fixed.
+        alarm.setSmartWindowStart(hour: 6, minute: 45)
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (7, 0, 15))
+        alarm.setSmartWindowStart(hour: 6, minute: 0)
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (7, 0, 60))
+
+        // Start closer than 5 min nudges End forward to keep a 5-minute window.
+        alarm.setSmartWindowStart(hour: 6, minute: 58)
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (7, 3, 5))
+
+        // Moving Start far away shifts End while preserving the current window width.
+        alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 30)
+        alarm.setSmartWindowStart(hour: 8, minute: 0)
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (8, 30, 30))
+
+        // End widened/narrowed within 5...90 keeps Start fixed.
+        alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 30)
+        alarm.setSmartWindowEnd(hour: 7, minute: 15)
+        #expect(alarm.smartWindowStartComponents == (6, 30))
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (7, 15, 45))
+        alarm.setSmartWindowEnd(hour: 6, minute: 45)
+        #expect(alarm.smartWindowStartComponents == (6, 30))
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (6, 45, 15))
+
+        // End closer than 5 min clamps to 5 min; far away preserves width.
+        alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 30)
+        alarm.setSmartWindowEnd(hour: 6, minute: 32)
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (6, 32, 5))
+        alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 30)
+        alarm.setSmartWindowEnd(hour: 9, minute: 0)
+        #expect(alarm.smartWindowStartComponents == (8, 30))
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (9, 0, 30))
+
+        // Midnight wrap: 23:45 – 00:15.
+        alarm = RingAlarm(isEnabled: true, hour: 0, minute: 15, smartWindowMinutes: 30)
+        #expect(alarm.smartWindowStartComponents == (23, 45))
+        alarm.setSmartWindowStart(hour: 23, minute: 30)
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (0, 15, 45))
+        alarm = RingAlarm(isEnabled: true, hour: 0, minute: 15, smartWindowMinutes: 30)
+        alarm.setSmartWindowEnd(hour: 0, minute: 30)
+        #expect(alarm.smartWindowStartComponents == (23, 45))
+        #expect((alarm.hour, alarm.minute, alarm.clampedSmartWindowMinutes) == (0, 30, 45))
     }
 
     @Test func smartWindowTargetHonorsBoundariesWeekdaysAndEnabledState() {

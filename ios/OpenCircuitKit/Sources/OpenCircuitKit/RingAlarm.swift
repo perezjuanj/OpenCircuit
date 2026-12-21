@@ -57,7 +57,7 @@ public struct RingAlarm: Codable, Equatable, Sendable {
     /// part of this feature the platform actually guarantees (see the header note).
     public var backupNotification: Bool
     /// Optional dynamic light-sleep wake window in minutes before the alarm time (`0` = fixed alarm,
-    /// otherwise clamped to 15–60 min). Defaults to `0` so existing alarms behave identically.
+    /// otherwise clamped to 5–90 min). Defaults to `0` so existing alarms behave identically.
     public var smartWindowMinutes: Int
 
     enum CodingKeys: String, CodingKey {
@@ -109,14 +109,67 @@ public struct RingAlarm: Codable, Equatable, Sendable {
     public var clampedBurstCount: Int { min(max(burstCount, 1), 10) }
     public var clampedBurstSpacing: TimeInterval { min(max(burstSpacing, 2), 30) }
 
-    /// Smart wake window in minutes: `0` when disabled, otherwise clamped to 15–60 minutes.
+    public static let minSmartWindowMinutes = 5
+    public static let maxSmartWindowMinutes = 90
+
+    /// Smart wake window in minutes: `0` when disabled, otherwise clamped to 5–90 minutes.
     public var clampedSmartWindowMinutes: Int {
-        smartWindowMinutes <= 0 ? 0 : min(max(smartWindowMinutes, 15), 60)
+        smartWindowMinutes <= 0 ? 0 : min(max(smartWindowMinutes, Self.minSmartWindowMinutes), Self.maxSmartWindowMinutes)
     }
 
     /// Smart wake window duration in seconds (`0` when disabled).
     public var smartWindow: TimeInterval {
         TimeInterval(clampedSmartWindowMinutes * 60)
+    }
+
+    /// Wall-clock start `(hour, minute)` of the smart wake window, wrapping cleanly across midnight.
+    public var smartWindowStartComponents: (hour: Int, minute: Int) {
+        let endMins = hour * 60 + minute
+        let startMins = (endMins - clampedSmartWindowMinutes + 1440) % 1440
+        return (startMins / 60, startMins % 60)
+    }
+
+    /// Adjust the start of the smart wake range while keeping `End` fixed whenever the resulting
+    /// span stays within `5...90` minutes. Closer than 5 min nudges `End` forward; wider or equal
+    /// shifts the whole range preserving the current width.
+    public mutating func setSmartWindowStart(hour newHour: Int, minute newMinute: Int) {
+        let currentW = clampedSmartWindowMinutes > 0 ? clampedSmartWindowMinutes : 30
+        let newStart = ((newHour * 60 + newMinute) % 1440 + 1440) % 1440
+        let endMins = hour * 60 + minute
+        let diff = (endMins - newStart + 1440) % 1440
+        if (Self.minSmartWindowMinutes...Self.maxSmartWindowMinutes).contains(diff) {
+            smartWindowMinutes = diff
+        } else if diff > 0 && diff < Self.minSmartWindowMinutes {
+            let newEnd = (newStart + Self.minSmartWindowMinutes) % 1440
+            hour = newEnd / 60
+            minute = newEnd % 60
+            smartWindowMinutes = Self.minSmartWindowMinutes
+        } else {
+            let newEnd = (newStart + currentW) % 1440
+            hour = newEnd / 60
+            minute = newEnd % 60
+            smartWindowMinutes = currentW
+        }
+    }
+
+    /// Adjust the end of the smart wake range while keeping `Start` fixed whenever the resulting
+    /// span stays within `5...90` minutes. Closer than 5 min clamps to 5 min; wider or equal
+    /// shifts `Start` along with `End`, preserving the current width.
+    public mutating func setSmartWindowEnd(hour newHour: Int, minute newMinute: Int) {
+        let currentW = clampedSmartWindowMinutes > 0 ? clampedSmartWindowMinutes : 30
+        let oldStart = smartWindowStartComponents
+        let oldStartMins = oldStart.hour * 60 + oldStart.minute
+        let newEnd = ((newHour * 60 + newMinute) % 1440 + 1440) % 1440
+        let diff = (newEnd - oldStartMins + 1440) % 1440
+        hour = newEnd / 60
+        minute = newEnd % 60
+        if (Self.minSmartWindowMinutes...Self.maxSmartWindowMinutes).contains(diff) {
+            smartWindowMinutes = diff
+        } else if diff > 0 && diff < Self.minSmartWindowMinutes {
+            smartWindowMinutes = Self.minSmartWindowMinutes
+        } else {
+            smartWindowMinutes = currentW
+        }
     }
 }
 
