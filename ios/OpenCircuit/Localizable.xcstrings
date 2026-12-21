@@ -1961,40 +1961,6 @@
         }
       }
     },
-    "Phone alarm scheduled in 10 s — lock your phone or tap Cancel above." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weckalarm in 10 s geplant — sperre dein iPhone oder tippe oben auf Abbrechen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarma del teléfono programada en 10 s: bloquea tu iPhone o pulsa Cancelar arriba."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarme du téléphone prévue dans 10 s — verrouillez votre iPhone ou touchez Annuler ci-dessus."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sveglia del telefono programmata tra 10 s: blocca l’iPhone o tocca Annulla sopra."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarme do telefone agendado em 10 s — bloqueie seu iPhone ou toque em Cancelar acima."
-          }
-        }
-      }
-    },
     "Phone alarm triggered about %@ min before your %@ alarm (heart rate rose)." : {
       "localizations" : {
         "en" : {
@@ -2109,40 +2075,6 @@
         }
       }
     },
-    "Test Phone Alarm (10 s)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weckalarm testen (10 s)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Probar alarma (10 s)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tester l’alarme (10 s)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prova sveglia (10 s)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testar alarme (10 s)"
-          }
-        }
-      }
-    },
     "Wake mode" : {
       "localizations" : {
         "de" : {
@@ -2173,6 +2105,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo de despertar"
+          }
+        }
+      }
+    },
+    "Wakes you in light sleep between %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckt dich im Leichtschlaf zwischen %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te despierta en sueño ligero entre %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous réveille en sommeil léger entre %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti sveglia nel sonno leggero tra %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorda você no sono leve entre %@."
           }
         }
       }
@@ -82800,40 +82766,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acorda você no sono leve com uma vibração silenciosa no anel"
-          }
-        }
-      }
-    },
-    "Wake window: %@. Checks heart rate and movement to wake you during light sleep, with your set time as the latest deadline." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weckfenster: %@. Prüft Herzfrequenz und Bewegung, um dich im Leichtschlaf zu wecken; die eingestellte Zeit ist die Obergrenze."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ventana de despertar: %@. Comprueba la frecuencia cardiaca y el movimiento para despertarte en sueño ligero; la hora fijada es el límite."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fenêtre de réveil : %@. Vérifie la fréquence cardiaque et les mouvements pour vous réveiller en sommeil léger ; l’heure réglée reste la limite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finestra di risveglio: %@. Controlla frequenza cardiaca e movimento per svegliarti nel sonno leggero; l’ora impostata è il limite."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Janela de despertar: %@. Verifica a frequência cardíaca e o movimento para acordar você no sono leve; o horário definido é o limite."
           }
         }
       }

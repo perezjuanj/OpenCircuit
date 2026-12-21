@@ -158,7 +158,7 @@ struct RingVibrationView: View {
             Text("Alarm")
         } footer: {
             if alarm.isEnabled, let range = smartWindowRangeText {
-                Text("Wake window: \(range). Checks heart rate and movement to wake you during light sleep, with your set time as the latest deadline.")
+                Text("Wakes you in light sleep between \(range).")
             } else if alarm.isEnabled, let next = controller.nextFireDate() {
                 Text("Next alarm \(next.formatted(date: .abbreviated, time: .shortened)).")
             } else {
@@ -258,14 +258,6 @@ struct RingVibrationView: View {
                 Label("Buzz Ring Now", systemImage: "waveform")
             }
             .disabled(session?.ready != true)
-            Button {
-                controller.testPhoneAlarm(delay: 10)
-                alarmRefreshTick += 1
-                testFailed = false
-                testMessage = String(localized: "Phone alarm scheduled in 10 s — lock your phone or tap Cancel above.")
-            } label: {
-                Label("Test Phone Alarm (10 s)", systemImage: "alarm.waves.left.and.right")
-            }
             if let testMessage {
                 Text(testMessage)
                     .font(.caption)

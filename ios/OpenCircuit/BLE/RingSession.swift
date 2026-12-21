@@ -3404,7 +3404,7 @@ final class RingSession: NSObject {
         }
     }
 
-    private static let smartAlarmProbeInterval: TimeInterval = 180
+    private static let smartAlarmProbeInterval: TimeInterval = 300
     private static let smartAlarmProbeTimeout: TimeInterval = 25
 
     private func beginSmartAlarmProbeAssertion() {
