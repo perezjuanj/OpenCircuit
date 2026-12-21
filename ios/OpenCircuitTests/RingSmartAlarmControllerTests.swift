@@ -208,7 +208,7 @@ final class RingSmartAlarmControllerTests: XCTestCase {
 
         // Buffer a wake-triggering observation in the 07:00 window.
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: at(1, 6, 45))
-        XCTAssertTrue(controller.smartSensorSummary?.contains("1 samples") == true)
+        XCTAssertTrue(controller.smartSensorSummary?.contains("1 sample") == true)
 
         // Move the alarm to 08:00 — `store(_:oneShot:)` must clear the in-memory sample buffer.
         var moved = controller.alarm
@@ -225,6 +225,6 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         controller.recordSmartWakeObservation(hr: 52, stepDelta: 0, at: at(1, 7, 35))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 35))
         XCTAssertEqual(buzzer.bursts, [])
-        XCTAssertTrue(controller.smartSensorSummary?.contains("1 samples") == true, controller.smartSensorSummary ?? "nil")
+        XCTAssertTrue(controller.smartSensorSummary?.contains("1 sample") == true, controller.smartSensorSummary ?? "nil")
     }
 }

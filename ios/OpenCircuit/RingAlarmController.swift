@@ -403,7 +403,8 @@ final class RingAlarmController {
             parts.append("+\(steps) steps (\(Self.clock(Date(timeIntervalSince1970: stepAt))))")
         }
         guard !parts.isEmpty else { return nil }
-        return parts.joined(separator: " · ") + " · \(smartSamples.count) samples"
+        let sampleLabel = smartSamples.count == 1 ? "1 sample" : "\(smartSamples.count) samples"
+        return parts.joined(separator: " · ") + " · \(sampleLabel)"
     }
 
     /// The upcoming alarm if we are inside its warm-up window — the cue for `RingSession` to start

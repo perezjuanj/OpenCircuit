@@ -467,9 +467,19 @@ let swAlarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes:
 let swRoundTrip = try! JSONDecoder().decode(RingAlarm.self, from: JSONEncoder().encode(swAlarm))
 check(swRoundTrip == swAlarm, "smart wake: JSON round-trip preserves smartWindowMinutes")
 check(RingAlarm(smartWindowMinutes: -5).clampedSmartWindowMinutes == 0
-      && RingAlarm(smartWindowMinutes: 5).clampedSmartWindowMinutes == 15
-      && RingAlarm(smartWindowMinutes: 90).clampedSmartWindowMinutes == 60,
-      "smart wake: window clamps to 0 or 15...60 min")
+      && RingAlarm(smartWindowMinutes: 2).clampedSmartWindowMinutes == 5
+      && RingAlarm(smartWindowMinutes: 120).clampedSmartWindowMinutes == 90,
+      "smart wake: window clamps to 0 or 5...90 min")
+var swRange = RingAlarm(isEnabled: true, hour: 0, minute: 15, smartWindowMinutes: 30)
+check(swRange.smartWindowStartComponents == (23, 45),
+      "smart wake: start components wrap across midnight")
+swRange.setSmartWindowStart(hour: 23, minute: 30)
+check((swRange.hour, swRange.minute, swRange.clampedSmartWindowMinutes) == (0, 15, 45),
+      "smart wake: setSmartWindowStart widens across midnight keeping End fixed")
+swRange.setSmartWindowEnd(hour: 0, minute: 30)
+check(swRange.smartWindowStartComponents == (23, 30)
+      && (swRange.hour, swRange.minute, swRange.clampedSmartWindowMinutes) == (0, 30, 60),
+      "smart wake: setSmartWindowEnd widens across midnight keeping Start fixed")
 let swTarget = swDate(2026, 9, 1, 7, 0)
 let swPrior = swDate(2026, 8, 31, 7, 0)
 check(RingAlarmSchedule.smartWindowTarget(alarm: swAlarm, now: swDate(2026, 9, 1, 5, 59), calendar: swCal) == nil
