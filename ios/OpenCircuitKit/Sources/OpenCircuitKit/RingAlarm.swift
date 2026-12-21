@@ -159,11 +159,13 @@ public enum RingSmartWakeDecision: Equatable, Sendable {
 ///
 /// The ring does not stream real-time hypnogram labels, so this uses conservative physiological
 /// cues that separate lighter sleep/arousal from a deep-sleep trough:
-///   1. Real observed step movement (`stepDelta >= 1`).
+///   1. Meaningful observed step movement (`stepDelta >= minMotionStepDelta`).
 ///   2. Sustained heart-rate elevation above either the wearer's personal deep-sleep HR baseline
 ///      or (when fewer than 3 prior nights exist) the window's own earlier minimum HR.
 public enum RingSmartWakeDetector {
     public static let validHRRange = 35...160
+    /// Minimum real step delta in one descriptor to count as a wake stir (avoids tiny hand twitches).
+    public static let minMotionStepDelta = 5
 
     public static func detectLightSleep(samples: [RingSmartWakeSample],
                                         windowStart: Date,
@@ -172,8 +174,8 @@ public enum RingSmartWakeDetector {
             .filter { $0.at >= windowStart }
             .sorted { $0.at < $1.at }
 
-        // Signal 1: Motion stir (a real step increment inside the wake window).
-        if inWindow.contains(where: { $0.stepDelta >= 1 }) {
+        // Signal 1: Motion stir (meaningful step increment inside the wake window).
+        if inWindow.contains(where: { $0.stepDelta >= minMotionStepDelta }) {
             return .motionStir
         }
 

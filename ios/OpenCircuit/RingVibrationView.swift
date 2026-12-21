@@ -41,6 +41,7 @@ struct RingVibrationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: alarm) { _, newValue in
             controller.alarm = newValue
+            session?.recheckRingAlarm()
         }
     }
 
@@ -67,7 +68,7 @@ struct RingVibrationView: View {
                 Label("Wake-up alarm", systemImage: "alarm")
             }
             if alarm.isEnabled {
-                DatePicker("Time",
+                DatePicker(alarm.clampedSmartWindowMinutes > 0 ? "Latest time" : "Time",
                            selection: Binding(get: { alarmDate }, set: { setAlarmDate($0) }),
                            displayedComponents: .hourAndMinute)
                 Picker("Smart wake window", selection: $alarm.smartWindowMinutes) {
@@ -85,8 +86,8 @@ struct RingVibrationView: View {
         } header: {
             Text("Alarm")
         } footer: {
-            if alarm.isEnabled, alarm.clampedSmartWindowMinutes > 0 {
-                Text("Checks heart rate and movement starting \(String(alarm.clampedSmartWindowMinutes)) min before your alarm to wake you during light sleep. Your set time remains the hard deadline.")
+            if alarm.isEnabled, let range = smartWindowRangeText {
+                Text("Wake window: \(range). Checks heart rate and movement to wake you during light sleep, with your set time as the latest deadline.")
             } else if alarm.isEnabled, let next = controller.nextFireDate() {
                 Text("Next alarm \(next.formatted(date: .abbreviated, time: .shortened)).")
             } else {
@@ -162,6 +163,11 @@ struct RingVibrationView: View {
                 }
                 .padding(.vertical, 2)
             }
+            if let sensor = controller.smartSensorSummary {
+                Text(verbatim: sensor)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         } header: {
             Text("Reliability")
         } footer: {
@@ -196,6 +202,13 @@ struct RingVibrationView: View {
     private var alarmDate: Date {
         Calendar.current.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0,
                               of: Date()) ?? Date()
+    }
+
+    private var smartWindowRangeText: String? {
+        let minutes = alarm.clampedSmartWindowMinutes
+        guard minutes > 0 else { return nil }
+        let start = alarmDate.addingTimeInterval(-TimeInterval(minutes * 60))
+        return "\(start.formatted(date: .omitted, time: .shortened)) – \(alarmDate.formatted(date: .omitted, time: .shortened))"
     }
 
     private func setAlarmDate(_ date: Date) {

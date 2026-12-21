@@ -990,9 +990,10 @@ struct ContentView: View {
     private var smartAlarmSleepCard: some View {
         let alarm = (try? JSONDecoder().decode(RingAlarm.self, from: storedRingAlarmData)) ?? RingAlarm()
         let window = alarm.clampedSmartWindowMinutes
-        let formattedTime = Calendar.current
-            .date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date())
-            .map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
+        let endDate = Calendar.current.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date())
+        let formattedTime = endDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
+        let formattedStart = endDate
+            .map { $0.addingTimeInterval(-TimeInterval(window * 60)).formatted(date: .omitted, time: .shortened) } ?? ""
         return DetailLink { RingVibrationView(session: session) } label: {
             card {
                 HStack(spacing: 8) {
@@ -1000,7 +1001,7 @@ struct ContentView: View {
                     Text("SMART WAKE ALARM").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     Spacer()
                     if alarm.isEnabled {
-                        Text(window > 0 ? "\(formattedTime) · \(String(window)) min" : formattedTime)
+                        Text(window > 0 ? "\(formattedStart) – \(formattedTime)" : formattedTime)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
                     } else {
