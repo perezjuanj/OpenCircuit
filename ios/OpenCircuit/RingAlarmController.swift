@@ -343,10 +343,12 @@ final class RingAlarmController {
             markHandled(scheduled)
             smartSamples.removeAll()
             smartSampleTarget = nil
-            let delay = (a.wakeMode == .both) ? a.alarmDelay : 0
+            let rawDelay = (a.wakeMode == .both) ? a.alarmDelay : 0
+            let effectiveDelay = min(rawDelay, max(0, scheduled.timeIntervalSince(now)))
+            let shownDelayMinutes = effectiveDelay >= 60 ? Int((effectiveDelay / 60).rounded()) : 0
             if ringPhone {
                 triggerSmartWakePhoneAlarm(reason: reason,
-                                           delay: delay,
+                                           delay: effectiveDelay,
                                            fallbackNotification: a.backupNotification,
                                            referenceNow: now)
             }
@@ -355,10 +357,10 @@ final class RingAlarmController {
                                               reason: reason,
                                               bursts: a.clampedBurstCount,
                                               mode: a.wakeMode,
-                                              delayMinutes: a.clampedAlarmDelayMinutes))
-            log.notice("smart alarm FIRED early for \(scheduled, privacy: .public), \(Int(earlyBy), privacy: .public)s early (\(reason.rawValue, privacy: .public), mode=\(a.wakeMode.rawValue, privacy: .public), delay=\(Int(delay), privacy: .public)s)")
+                                              delayMinutes: shownDelayMinutes))
+            log.notice("smart alarm FIRED early for \(scheduled, privacy: .public), \(Int(earlyBy), privacy: .public)s early (\(reason.rawValue, privacy: .public), mode=\(a.wakeMode.rawValue, privacy: .public), delay=\(Int(effectiveDelay), privacy: .public)s)")
             if oneShot != nil {
-                turnOff(preservePendingPhoneAlarm: ringPhone && delay > 0)
+                turnOff(preservePendingPhoneAlarm: ringPhone && effectiveDelay > 0)
             } else if ringPhone {
                 refreshSystemAlarm(for: a, oneShot: nil, after: scheduled, preserveEarlyAlarm: true)
             }
@@ -385,26 +387,14 @@ final class RingAlarmController {
             markHandled(scheduled)
             smartSamples.removeAll()
             smartSampleTarget = nil
-            let delay = (a.wakeMode == .both) ? a.alarmDelay : 0
-            if ringPhone, a.wakeMode == .both, delay > 0 {
-                // Move today's follow-up countdown onto `earlyID` so the cancel button stops it
-                // cleanly without touching tomorrow's repeating deadline alarm.
-                let remainingDelay = scheduled.addingTimeInterval(delay).timeIntervalSince(now)
-                if remainingDelay > 0 {
-                    triggerSmartWakePhoneAlarm(reason: .motionStir,
-                                               delay: remainingDelay,
-                                               fallbackNotification: a.backupNotification,
-                                               referenceNow: now)
-                }
-            }
             setOutcome(Self.firedMessage(scheduled: scheduled,
                                          lateBy: lateBy,
                                          bursts: a.clampedBurstCount,
                                          mode: a.wakeMode,
-                                         delayMinutes: a.clampedAlarmDelayMinutes))
+                                         delayMinutes: 0))
             log.notice("alarm FIRED for \(scheduled, privacy: .public), \(Int(lateBy), privacy: .public)s late (mode=\(a.wakeMode.rawValue, privacy: .public))")
             if oneShot != nil {
-                turnOff(preservePendingPhoneAlarm: ringPhone && delay > 0)
+                turnOff()
             } else if ringPhone {
                 refreshSystemAlarm(for: a, oneShot: nil, after: scheduled, preserveEarlyAlarm: true)
             }
@@ -560,19 +550,17 @@ final class RingAlarmController {
         return id
     }
 
-    /// Next scheduled AlarmKit deadline time (including the `.both` delay) strictly after `reference`,
+    /// Next scheduled AlarmKit deadline time strictly after `reference`,
     /// or `nil` when disabled, `.buzz`-only, or a one-shot already in the past.
     static func nextSystemDeadlineDate(alarm: RingAlarm,
                                        oneShot: Date?,
                                        after reference: Date,
                                        calendar: Calendar = .current) -> Date? {
         guard alarm.isEnabled, alarm.wakeMode != .buzz else { return nil }
-        let delay: TimeInterval = (alarm.wakeMode == .both) ? alarm.alarmDelay : 0
         if let oneShot {
-            return oneShot > reference ? oneShot.addingTimeInterval(delay) : nil
+            return oneShot > reference ? oneShot : nil
         }
-        return RingAlarmSchedule.nextOccurrence(after: reference, alarm: alarm, calendar: calendar)?
-            .addingTimeInterval(delay)
+        return RingAlarmSchedule.nextOccurrence(after: reference, alarm: alarm, calendar: calendar)
     }
 
     /// Persisted timestamp of the next armed AlarmKit deadline alarm, if still in the future.

@@ -118,7 +118,7 @@ fakes in `RingShortcutTests`.
   bounded 25 s HR probes run every 5 min only inside that window and do not advance the history pointer).
   The buzz can be up to
   15 minutes late, and is skipped if the ring is charging, disconnected, or the app was swiped closed. In
-  **Alarm** or **Both** mode on iOS 26+, AlarmKit schedules a real loud iPhone alarm (re-arming the next
+  **Alarm** or **Both** mode on iOS 26+, AlarmKit schedules a real loud iPhone alarm (capped at the set deadline `hour:minute` and re-arming the next
   day automatically for repeating alarms); the backup notification remains the guaranteed fallback where
   AlarmKit is unavailable or denied. The Set dialog says whether the backup notification is on.
 
