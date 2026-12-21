@@ -319,23 +319,4 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(2, 7, 20))
         XCTAssertEqual(controller.scheduledDeadlineAlarmDate(now: at(2, 7, 20)), at(3, 7, 5))
     }
-
-    func testTestPhoneAlarmSchedulesAndCancelsWithoutTouchingDeadline() {
-        var config = controller.alarm
-        config.wakeMode = .both
-        config.alarmDelayMinutes = 5
-        controller.alarm = config
-
-        let expectedDeadline = controller.scheduledDeadlineAlarmDate()
-        XCTAssertNotNil(expectedDeadline)
-
-        let now = at(1, 6, 0)
-        controller.testPhoneAlarm(delay: 10, now: now)
-        XCTAssertEqual(controller.pendingPhoneAlarmDate(now: now), now.addingTimeInterval(10))
-        XCTAssertEqual(controller.scheduledDeadlineAlarmDate(), expectedDeadline)
-
-        controller.cancelPendingPhoneAlarm()
-        XCTAssertNil(controller.pendingPhoneAlarmDate(now: now))
-        XCTAssertEqual(controller.scheduledDeadlineAlarmDate(), expectedDeadline)
-    }
 }

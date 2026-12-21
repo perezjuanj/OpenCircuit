@@ -606,41 +606,6 @@ final class RingAlarmController {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.smartNotificationID])
     }
 
-    /// One-tap test for the real loud AlarmKit alarm without disturbing the scheduled deadline alarm.
-    func testPhoneAlarm(delay: TimeInterval = 10, now: Date = Date()) {
-        let clampedDelay = max(1, delay)
-        let fireAt = (defaults === UserDefaults.standard ? Date() : now).addingTimeInterval(clampedDelay)
-        defaults.set(fireAt.timeIntervalSince1970, forKey: Key.systemEarlyAlarmAt)
-        guard defaults === UserDefaults.standard else { return }
-#if canImport(AlarmKit)
-        if #available(iOS 26.0, *) {
-            let earlyID = alarmUUID(for: Key.systemEarlyAlarmID)
-            let manager = AlarmManager.shared
-            try? manager.cancel(id: earlyID)
-            let title = Self.backupCopy.title
-            Task { @MainActor in
-                let authorized = await Self.ensureAlarmKitAuthorization()
-                guard authorized else {
-                    self.postSmartWakeNotification()
-                    return
-                }
-                let attributes = Self.makeAlarmAttributes(title: title)
-                do {
-                    _ = try await manager.schedule(id: earlyID,
-                                                   configuration: .alarm(schedule: .fixed(fireAt),
-                                                                         attributes: attributes))
-                    self.log.notice("AlarmKit test alarm scheduled for \(fireAt, privacy: .public)")
-                } catch {
-                    self.log.error("AlarmKit test schedule failed: \(error.localizedDescription, privacy: .public)")
-                    self.postSmartWakeNotification()
-                }
-            }
-            return
-        }
-#endif
-        postSmartWakeNotification()
-    }
-
     private func refreshSystemAlarm(for alarm: RingAlarm,
                                     oneShot: Date?,
                                     after reference: Date = Date(),
