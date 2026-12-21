@@ -435,15 +435,15 @@ final class RingAlarmController {
         let hr = defaults.integer(forKey: Key.smartLastHR)
         let hrAt = defaults.double(forKey: Key.smartLastHRAt)
         if hr > 0, hrAt > 0 {
-            parts.append("HR \(hr) bpm (\(Self.clock(Date(timeIntervalSince1970: hrAt))))")
+            parts.append(String(localized: "HR \(String(hr)) bpm (\(Self.clock(Date(timeIntervalSince1970: hrAt))))"))
         }
         let steps = defaults.integer(forKey: Key.smartLastStepDelta)
         let stepAt = defaults.double(forKey: Key.smartLastStepAt)
         if steps > 0, stepAt > 0 {
-            parts.append("+\(steps) steps (\(Self.clock(Date(timeIntervalSince1970: stepAt))))")
+            parts.append(String(localized: "+\(String(steps)) steps (\(Self.clock(Date(timeIntervalSince1970: stepAt))))"))
         }
         guard !parts.isEmpty else { return nil }
-        let sampleLabel = smartSamples.count == 1 ? "1 sample" : "\(smartSamples.count) samples"
+        let sampleLabel = PluralCopy.smartWakeSamples(smartSamples.count)
         return parts.joined(separator: " · ") + " · \(sampleLabel)"
     }
 
@@ -715,7 +715,7 @@ final class RingAlarmController {
         } else {
             alert = AlarmPresentation.Alert(
                 title: LocalizedStringResource(stringLiteral: title),
-                stopButton: AlarmButton(text: "Stop", textColor: .white, systemImageName: "stop.fill")
+                stopButton: AlarmButton(text: LocalizedStringResource(stringLiteral: String(localized: "Stop")), textColor: .white, systemImageName: "stop.fill")
             )
         }
         return AlarmAttributes<SmartAlarmMetadata>(
