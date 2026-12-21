@@ -327,11 +327,18 @@ struct RingSmartWakeTests {
                                               lastHandledAt: prior, samples: deepSamples,
                                               deepHRBaseline: 52, calendar: cal) == .monitoring(scheduled: target))
 
-        let stir = deepSamples + [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), stepDelta: 2)]
+        let stir = deepSamples + [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), stepDelta: 6)]
         #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 20),
                                               lastHandledAt: prior, samples: stir,
                                               deepHRBaseline: 52, calendar: cal)
                 == .fireEarly(scheduled: target, earlyBy: 40 * 60, reason: .motionStir))
+
+        // Tiny twitch (< minMotionStepDelta) stays monitoring instead of false-firing.
+        let twitch = deepSamples + [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), stepDelta: 2)]
+        #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 20),
+                                              lastHandledAt: prior, samples: twitch,
+                                              deepHRBaseline: 52, calendar: cal)
+                == .monitoring(scheduled: target))
     }
 
     @Test func baselineHeartRateRiseRequiresTwoElevatedReadings() {
@@ -391,7 +398,7 @@ struct RingSmartWakeTests {
         let cal = Self.calendar()
         let alarm = RingAlarm(isEnabled: true, hour: 7, minute: 0, smartWindowMinutes: 60)
         let target = Self.date(2026, 9, 1, 7, 0)
-        let stir = [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), stepDelta: 1)]
+        let stir = [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 20), stepDelta: 5)]
 
         // Already fired early for today's target -> idle through deadline and grace.
         for minute in [25, 59] {
@@ -438,7 +445,7 @@ struct RingSmartWakeTests {
                                               lastHandledAt: nil, samples: deep,
                                               deepHRBaseline: 52, calendar: cal)
                 == .monitoring(scheduled: target))
-        let stir = deep + [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 30), stepDelta: 2)]
+        let stir = deep + [RingSmartWakeSample(at: Self.date(2026, 9, 1, 6, 30), stepDelta: 5)]
         #expect(RingAlarmSchedule.decideSmart(alarm: alarm, now: Self.date(2026, 9, 1, 6, 30),
                                               lastHandledAt: nil, samples: stir,
                                               deepHRBaseline: 52, calendar: cal)

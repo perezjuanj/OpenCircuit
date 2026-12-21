@@ -1,42 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ · %@ min" : {
+    "%@ – %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ Min."
+            "value" : "%1$@ – %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ · %2$@ min"
+            "value" : "%1$@ – %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
+            "value" : "%1$@ – %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
+            "value" : "%1$@ – %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
+            "value" : "%1$@ – %2$@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ · %2$@ min"
+            "value" : "%1$@ – %2$@"
           }
         }
       }
@@ -3144,6 +3144,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ min" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ Min."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ min"
           }
         }
       }
@@ -17771,7 +17812,7 @@
     },
     "batteryWidget.description" : {
       "comment" : "Widget gallery: the battery widget's description",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17813,7 +17854,7 @@
     },
     "batteryWidget.displayName" : {
       "comment" : "Widget gallery: the battery widget's name",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21366,40 +21407,6 @@
         }
       }
     },
-    "Checks heart rate and movement starting %@ min before your alarm to wake you during light sleep. Your set time remains the hard deadline." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüft Herzfrequenz und Bewegung ab %@ Min. vor dem Wecker, um dich im Leichtschlaf zu wecken. Die eingestellte Zeit bleibt die Obergrenze."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprueba la frecuencia cardíaca y el movimiento desde %@ min antes de tu alarma para despertarte en sueño ligero. La hora fijada sigue siendo el límite."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vérifie la fréquence cardiaque et les mouvements %@ min avant votre alarme pour vous réveiller en sommeil léger. L’heure réglée reste la limite absolue."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controlla frequenza cardiaca e movimento da %@ min prima della sveglia per svegliarti durante il sonno leggero. L’orario impostato resta il limite massimo."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verifica a frequência cardíaca e o movimento a partir de %@ min antes do alarme para acordar você no sono leve. O horário definido continua sendo o limite."
-          }
-        }
-      }
-    },
     "Check again" : {
       "localizations" : {
         "de" : {
@@ -21674,6 +21681,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comparando seus sinais vitais com a sua faixa."
+          }
+        }
+      }
+    },
+    "Checks heart rate and movement starting %@ min before your alarm to wake you during light sleep. Your set time remains the hard deadline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüft Herzfrequenz und Bewegung ab %@ Min. vor dem Wecker, um dich im Leichtschlaf zu wecken. Die eingestellte Zeit bleibt die Obergrenze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprueba la frecuencia cardíaca y el movimiento desde %@ min antes de tu alarma para despertarte en sueño ligero. La hora fijada sigue siendo el límite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifie la fréquence cardiaque et les mouvements %@ min avant votre alarme pour vous réveiller en sommeil léger. L’heure réglée reste la limite absolue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla frequenza cardiaca e movimento da %@ min prima della sveglia per svegliarti durante il sonno leggero. L’orario impostato resta il limite massimo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica a frequência cardíaca e o movimento a partir de %@ min antes do alarme para acordar você no sono leve. O horário definido continua sendo o limite."
           }
         }
       }
@@ -39022,40 +39063,6 @@
         }
       }
     },
-    "Light sleep detected — time to wake up." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leichtschlaf erkannt — Zeit zum Aufwachen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sueño ligero detectado: hora de despertar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sommeil léger détecté — c’est l’heure de se réveiller."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonno leggero rilevato — è ora di svegliarsi."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sono leve detectado — hora de acordar."
-          }
-        }
-      }
-    },
     "Light" : {
       "localizations" : {
         "de" : {
@@ -39120,6 +39127,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leve é abaixo de 10, moderado de 10 a 14, alto de 14 a 18 e máximo é 18 ou mais."
+          }
+        }
+      }
+    },
+    "Latest time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Späteste Zeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora límite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure limite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora limite"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horário limite"
+          }
+        }
+      }
+    },
+    "Light sleep detected — time to wake up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichtschlaf erkannt — Zeit zum Aufwachen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sueño ligero detectado: hora de despertar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil léger détecté — c’est l’heure de se réveiller."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonno leggero rilevato — è ora di svegliarsi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono leve detectado — hora de acordar."
           }
         }
       }
@@ -63823,6 +63898,40 @@
         }
       }
     },
+    "Silent ring buzz at your scheduled wake time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leises Vibrieren am Ring zur eingestellten Weckzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración silenciosa en el anillo a la hora fijada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration silencieuse sur la bague à l’heure prévue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrazione silenziosa sull’anello all’ora impostata"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibração silenciosa no anel no horário definido"
+          }
+        }
+      }
+    },
     "Skin temp" : {
       "localizations" : {
         "de" : {
@@ -65010,40 +65119,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sincronização com o foco Sono"
-          }
-        }
-      }
-    },
-    "Silent ring buzz at your scheduled wake time" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leises Vibrieren am Ring zur eingestellten Weckzeit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vibración silenciosa en el anillo a la hora fijada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vibration silencieuse sur la bague à l’heure prévue"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vibrazione silenziosa sull’anello all’ora impostata"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vibração silenciosa no anel no horário definido"
           }
         }
       }
@@ -66264,40 +66339,6 @@
         }
       }
     },
-    "Smart wake window" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intelligentes Weckfenster"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ventana de despertar inteligente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fenêtre de réveil intelligent"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finestra di risveglio intelligente"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Janela de despertar inteligente"
-          }
-        }
-      }
-    },
     "Smart wake can't be changed in this version." : {
       "localizations" : {
         "de" : {
@@ -66328,6 +66369,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O despertar inteligente não pode ser alterado nesta versão."
+          }
+        }
+      }
+    },
+    "Smart wake window" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligentes Weckfenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventana de despertar inteligente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenêtre de réveil intelligent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finestra di risveglio intelligente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Janela de despertar inteligente"
           }
         }
       }
@@ -82378,36 +82453,36 @@
         }
       }
     },
-    "Wakes you in light sleep up to %@ min before your alarm" : {
+    "Wake window: %@. Checks heart rate and movement to wake you during light sleep, with your set time as the latest deadline." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weckt dich im Leichtschlaf bis zu %@ Min. vor dem Wecker"
+            "value" : "Weckfenster: %@. Prüft Herzfrequenz und Bewegung, um dich im Leichtschlaf zu wecken; die eingestellte Zeit ist die Obergrenze."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te despierta en sueño ligero hasta %@ min antes de tu alarma"
+            "value" : "Ventana de despertar: %@. Comprueba la frecuencia cardíaca y el movimiento para despertarte en sueño ligero; la hora fijada es el límite."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous réveille en sommeil léger jusqu’à %@ min avant votre alarme"
+            "value" : "Fenêtre de réveil : %@. Vérifie la fréquence cardiaque et les mouvements pour vous réveiller en sommeil léger ; l’heure réglée reste la limite."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti sveglia nel sonno leggero fino a %@ min prima della sveglia"
+            "value" : "Finestra di risveglio: %@. Controlla frequenza cardiaca e movimento per svegliarti nel sonno leggero; l’ora impostata è il limite."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acorda você no sono leve até %@ min antes do alarme"
+            "value" : "Janela de despertar: %@. Verifica a frequência cardíaca e o movimento para acordar você no sono leve; o horário definido é o limite."
           }
         }
       }
@@ -82442,6 +82517,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alarme para despertar"
+          }
+        }
+      }
+    },
+    "Wakes you in light sleep up to %@ min before your alarm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckt dich im Leichtschlaf bis zu %@ Min. vor dem Wecker"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te despierta en sueño ligero hasta %@ min antes de tu alarma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous réveille en sommeil léger jusqu’à %@ min avant votre alarme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti sveglia nel sonno leggero fino a %@ min prima della sveglia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorda você no sono leve até %@ min antes do alarme"
           }
         }
       }

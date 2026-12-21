@@ -482,12 +482,17 @@ check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 1
                                     lastHandledAt: swPrior, samples: deepOnly,
                                     deepHRBaseline: 52, calendar: swCal) == .monitoring(scheduled: swTarget),
       "smart wake: deep sleep keeps monitoring")
-let motionHit = deepOnly + [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 20), stepDelta: 2)]
+let twitchOnly = deepOnly + [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 20), stepDelta: 2)]
+check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 20),
+                                    lastHandledAt: swPrior, samples: twitchOnly,
+                                    deepHRBaseline: 52, calendar: swCal) == .monitoring(scheduled: swTarget),
+      "smart wake: small hand twitch (< 5 steps) does not trigger")
+let motionHit = deepOnly + [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 20), stepDelta: 5)]
 check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 20),
                                     lastHandledAt: swPrior, samples: motionHit,
                                     deepHRBaseline: 52, calendar: swCal)
       == .fireEarly(scheduled: swTarget, earlyBy: 40 * 60, reason: .motionStir),
-      "smart wake: step increment fires early (.motionStir)")
+      "smart wake: step increment >= 5 fires early (.motionStir)")
 let oneSpike = [RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 10), hr: 52),
                 RingSmartWakeSample(at: swDate(2026, 9, 1, 6, 12), hr: 60)]
 check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 12),
