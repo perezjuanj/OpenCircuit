@@ -14,6 +14,7 @@ import CoreLocation
 import Foundation
 import OpenCircuitKit
 import SwiftUI
+import ZeppKit
 
 /// A plausible mid-workout zone split: ~22 minutes, most of it aerobic.
 private let demoWorkoutZones = WorkoutZoneBreakdown(warmUpSeconds: 140, fatBurnSeconds: 365,
@@ -42,6 +43,39 @@ struct DemoRingWorkoutIdle: View {
 
     var body: some View {
         WorkoutView(session: nil, manager: manager)
+    }
+}
+
+/// `-OCDemoScreen strap-workout-idle`: the strap's pre-start picker with six detected workouts
+/// waiting for review, the case that used to push Start more than a screen away.
+struct DemoStrapWorkoutIdle: View {
+    @State private var recorder = StrapWorkoutRecorder(source: { nil }, health: DemoStrapWorkoutHealth(),
+                                                       journal: DemoStrapWorkoutJournal(), hrStore: { nil },
+                                                       location: DemoWorkoutLocation(), liveActivity: nil,
+                                                       autoTick: false, managesIdleTimer: false)
+    @State private var detected = DemoStrapDetected.inbox(count: 6)
+
+    var body: some View {
+        StrapWorkoutView(recorder: recorder, session: nil, detected: detected)
+    }
+}
+
+/// A review inbox of synthetic records in its own defaults suite, never the app's.
+@MainActor
+enum DemoStrapDetected {
+    static func inbox(count: Int, now: Date = Date()) -> StrapDetectedWorkouts {
+        var state = StrapWorkoutInboxState()
+        state.pending = (0..<count).map { i in
+            StrapDetectedWorkout(ZeppWorkoutRecord(summary: ZeppWorkoutSummary(
+                start: now.addingTimeInterval(-Double(i + 1) * 6 * 3600), durationSeconds: 1500 + i * 300,
+                kilocalories: 150, averageHeartRate: 110 + i, maximumHeartRate: 140, minimumHeartRate: 90,
+                sportCode: 0xdf, raw2_13: nil), heartRate: []), timeline: SyncDeviceID(rawValue: "demo-strap"))
+        }
+        let suite = "demo.strapDetected"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        defaults.set(try? JSONEncoder().encode(state), forKey: StrapDetectedWorkouts.key)
+        return StrapDetectedWorkouts(defaults: defaults, isStrapChosen: { true })
     }
 }
 

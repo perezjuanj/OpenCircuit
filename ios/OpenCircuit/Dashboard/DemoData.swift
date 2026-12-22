@@ -378,6 +378,8 @@ struct DemoScreenModifier: ViewModifier {
             DemoRingWorkoutActive()        // the ring's LIVE workout screen (a simulator has no ring)
         } else if id == "workout-idle" {
             DemoRingWorkoutIdle()          // the pre-start sport picker
+        } else if id == "strap-workout-idle" {
+            DemoStrapWorkoutIdle()         // the strap's pre-start picker under a full review list
         } else if id == "strap-workout-active" {
             DemoStrapWorkoutActive()       // the strap's LIVE workout screen
         } else if id == "export" {

@@ -126,14 +126,22 @@ struct WorkoutView: View {
     // MARK: - Idle
 
     private var idleView: some View {
-        ScrollView {
-          VStack(spacing: 24) {
+        // Gate Start on the ring being ready AND not busy with a sync/workout-hold (T1).
+        // Starting a workout issues SportStart (06 03), which our one-writer rule forbids
+        // while a history sync (`syncing`) or a workout contention hold (`workoutHolding`)
+        // owns the link — otherwise #174 absorbs the race with an 18 s wait + a motion-blind
+        // poll and the workout gets no native 0x4e HR. Blocking Start at the source means
+        // every workout that DOES start gets the clean native stream. RingSession is
+        // @Observable, so the button re-enables automatically the moment `syncing` flips false.
+        StartWorkoutScaffold(sport: manager.selectedSport,
+                             canStart: session?.ready == true && session?.syncing != true && session?.workoutHolding != true,
+                             start: startWorkout) {
             if let candidates = session?.automaticWorkoutCandidates, !candidates.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("DETECTED BY RING")
                         .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    ForEach(candidates) { candidate in
+                    DetectedWorkoutList(items: candidates.sorted { $0.start > $1.start }) { candidate in
                         Button { beginReview(candidate) } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: candidate.suggestedKind == .running
@@ -188,26 +196,7 @@ struct WorkoutView: View {
                 }
             }
 
-            Button {
-                guard let session else { return }
-                manager.selectedSport = manager.selectedSport
-                manager.start(session: session, store: LocalStore(modelContext))
-            } label: {
-                Label("Start Workout", systemImage: "play.fill")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            // Gate Start on the ring being ready AND not busy with a sync/workout-hold (T1).
-            // Starting a workout issues SportStart (06 03), which our one-writer rule forbids
-            // while a history sync (`syncing`) or a workout contention hold (`workoutHolding`)
-            // owns the link — otherwise #174 absorbs the race with an 18 s wait + a motion-blind
-            // poll and the workout gets no native 0x4e HR. Blocking Start at the source means
-            // every workout that DOES start gets the clean native stream. RingSession is
-            // @Observable, so the button re-enables automatically the moment `syncing` flips false.
-            .disabled(session == nil || session?.ready != true
-                      || session?.syncing == true || session?.workoutHolding == true)
-
+        } notes: {
             if let pending = WorkoutShortcutInbox.shared.pending, pending.sport == manager.selectedSport {
                 Label("Your shortcut starts this workout as soon as the ring is ready. Close this to cancel.",
                       systemImage: "bolt.fill")
@@ -221,9 +210,12 @@ struct WorkoutView: View {
                 Text("Ring is finishing its sync — you can start a workout in a moment.")
                     .font(.caption2).foregroundStyle(.secondary)
             }
-          }
-          .padding()
         }
+    }
+
+    private func startWorkout() {
+        guard let session else { return }
+        manager.start(session: session, store: LocalStore(modelContext))
     }
 
     // MARK: - Automatically detected workout review
