@@ -586,6 +586,53 @@ final class HeartRateBroadcastFallbackTests: XCTestCase {
         XCTAssertEqual(rig.restoreLines.last, "done, read off")
     }
 
+    /// The person's OFF is acknowledged, but its re-read no longer reports `83`: that is not off, so the
+    /// OFF is still owed, and the restore carries it out once the strap reports the setting again.
+    func testAPersonsOffWhoseReReadDoesNotReportTheSettingIsStillOwed() {
+        let rig = rig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(10)
+        XCTAssertTrue(rig.marker.isOwed(strap: fallbackStrapID))
+        rig.strap.onWrite = { [weak rig] _ in
+            rig?.strap.keepsValue = true
+            rig?.strap.broadcast = nil
+        }
+        XCTAssertNil(rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false)))
+        rig.transport.drain()
+        XCTAssertEqual(rig.strap.offWrites.count, 1, "their OFF went out")
+        XCTAssertTrue(rig.marker.isOwed(strap: fallbackStrapID), "nothing showed it off: still owed")
+
+        rig.strap.onWrite = nil
+        rig.strap.keepsValue = false
+        rig.strap.broadcast = true   // the strap never took it
+        rig.session.stopLiveHeartRate()
+        rig.killAndReconnect()
+        rig.run(10)
+        XCTAssertEqual(rig.strap.broadcast, false)
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+    }
+
+    /// The person turns their OWN broadcast off before a silent stream's trigger: the fallback never
+    /// turns it on for that stream.
+    func testAPersonsOffBeforeTheTriggerIsNeverUndoneByTheFallback() {
+        let strap = BroadcastStrap()
+        strap.broadcast = true   // theirs
+        let rig = rig(strap)
+        rig.session.readStrapSettings(groups: [ZeppConfig.healthGroup])
+        rig.transport.drain()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(3)
+        XCTAssertNil(rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false)))
+        rig.transport.drain()
+        XCTAssertEqual(strap.broadcast, false)
+        rig.run(25)
+        XCTAssertTrue(strap.onWrites.isEmpty, "the app turned on what the person just turned off")
+        rig.session.stopLiveHeartRate()
+        rig.run(3)
+        XCTAssertEqual(strap.broadcast, false)
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+    }
+
     /// OFF then ON on the settings screen: their OFF's re-read clears the marker, their ON is theirs.
     func testAPersonsOffThenOnIsNeverUndone() {
         let rig = rig()
