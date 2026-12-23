@@ -196,7 +196,7 @@ enum HelioSettingsCopy {
             return String(localized: "Add the strap's key to change its settings.")
         case .keyRejected:
             return String(localized: "The strap refused the saved key, so its settings can't be changed. Replace the key first.")
-        case .strapBusy:
+        case .strapBusy, .keyRefused:
             return String(localized: "Another phone or app seems to hold the strap, so its settings can't be changed. ") + HelioStatus.zeppBluetoothCopy
         case .bluetoothOff, .bluetoothDenied:
             return status.title + ". " + (status.detail ?? "")

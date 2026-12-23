@@ -1819,7 +1819,7 @@ struct ContentView: View {
             // Decision 78f: a Sleep Focus end iOS didn't report is noticed on coming to the front; the
             // strap flush below waits for this read (78h N-1).
             SleepFocusDetection.startForegroundCheck()
-            helio.reconnectKnown()
+            helio.reconnectFromForeground()   // decision 122b: a refused key may be tried again now
             return
         }
         guard scanner.hasSavedRing else { return }      // never connected — nothing to do

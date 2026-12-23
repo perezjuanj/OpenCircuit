@@ -500,6 +500,8 @@ struct WearableShortcuts {
         case busy
         case keyNeeded
         case keyRejected
+        /// Decision 122b: the strap refused a key that worked before; the app retries it by itself.
+        case keyRefused
         case unsupported
         case cancelled
         /// The ring is up but a history drain (or a live read) held it for the whole window.
@@ -514,6 +516,7 @@ struct WearableShortcuts {
             case .busy: return "busy"
             case .keyNeeded: return "key needed"   // i18n: machine (outcome label for the breadcrumb)
             case .keyRejected: return "key rejected"   // i18n: machine (outcome label for the breadcrumb)
+            case .keyRefused: return "key refused, will retry"   // i18n: machine (outcome label for the breadcrumb)
             case .unsupported: return "unsupported"
             case .cancelled: return "cancelled"
             case .syncing: return "syncing"
@@ -550,6 +553,7 @@ struct WearableShortcuts {
                 case .ready, .syncing: return .ready(session)
                 case .keyless: return .unreachable(.keyNeeded)
                 case .keyRejected: return .unreachable(.keyRejected)
+                case .keyRefused: return .unreachable(.keyRefused)
                 case .strapBusy: return .unreachable(.busy)
                 case .unsupported: return .unreachable(.unsupported)
                 case .starting, .authenticating, .settingUp: break
@@ -575,6 +579,7 @@ struct WearableShortcuts {
         case .busy: return String(localized: "Your \(name) looks busy with another phone or app.")
         case .keyNeeded: return String(localized: "Your \(name) needs its key saved in OpenCircuit.")
         case .keyRejected: return String(localized: "Your \(name) rejected its key. Replace it in OpenCircuit.")
+        case .keyRefused: return String(localized: "Your \(name) refused its key this time. OpenCircuit tries it again by itself.")
         case .unsupported: return String(localized: "Your \(name) doesn't offer what OpenCircuit needs over Bluetooth.")
         case .cancelled: return String(localized: "iOS ended the action before your \(name) answered.")
         case .syncing: return String(localized: "Your \(name) stayed busy syncing for \(String(Int(reachTimeout))) seconds; try again in a minute.")

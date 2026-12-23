@@ -184,6 +184,23 @@ final class HelioBreadcrumbs {
         }
     }
 
+    // MARK: Key (decision 122i): counts, times and codes only, never the key or a hash of it
+
+    /// The strap refused the key: each one is a line (they are spaced by the retry table).
+    func keyRefusal(_ report: HelioKeyRefusalReport) {
+        record(report.line, .link)
+    }
+
+    /// The strap accepted the key after refusals.
+    func keyAccepted(_ report: HelioKeyAcceptanceReport) {
+        record(report.line, .link)
+    }
+
+    /// 122e: an older build's rejected mark was cleared by the one-time migration.
+    func keyMarkMigrated(proven: Bool) {
+        record("an older build's key-rejected mark was cleared once on update; the key \(proven ? "counts as having worked (a saved strap and a completed sync)" : "has not worked on this phone")", .link)
+    }
+
     func bluetoothOff(standingConnectArmed: Bool, upFor: TimeInterval? = nil) {
         keyed("bluetooth-off", .link) {
             "Bluetooth off; the link is gone\(Self.upFor(upFor)); reconnect \(standingConnectArmed ? "armed for when it is back on" : "NOT armed")"
