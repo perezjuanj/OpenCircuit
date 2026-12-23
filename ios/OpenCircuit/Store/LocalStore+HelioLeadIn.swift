@@ -31,7 +31,9 @@ extension LocalStore {
     /// 28f's keep-out for every re-delivery that does not extend it; one the strap extends (58b) is
     /// rewritten once, like any extension, from the start this build derives, so its start moves later
     /// in Apple Health, once, and the false two hours go with it. Only the estimated time in bed is
-    /// dropped, never a sleep stage. An unwritten stored night takes the new result (79e).
+    /// dropped, never an asleep minute. Known gap: an extension that adds no asleep minutes loses the
+    /// stored row's tie-break (the wider in-bed span wins, `SleepSummaryMerge.shouldReplace`), so that
+    /// night stays as the earlier build left it. An unwritten stored night takes the new result (79e).
     func helioWithLeadIn(_ night: HelioSleepSelection.Night, sleeps: [DateInterval] = [],
                          device: SyncDeviceID) -> HelioSleepSelection.Night {
         guard night.leadIn == nil, let start = helioLeadInStart(night, sleeps: sleeps, device: device) else { return night }
