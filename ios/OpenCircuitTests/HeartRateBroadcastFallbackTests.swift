@@ -712,6 +712,15 @@ final class HeartRateBroadcastFallbackTests: XCTestCase {
         XCTAssertFalse(StrapLiveHeartRate.noReadingShortCopy.localizedCaseInsensitiveContains("broadcast"))
     }
 
+    /// Decision 121k: the general footer on the screens that hold Heart Rate Broadcast names the one
+    /// exception; the screens without it keep the plain sentence, which stays true there.
+    func testTheGeneralFooterNamesTheOneException() {
+        XCTAssertNotEqual(HelioSettingsCopy.measurementSavedOnStrap, HelioSettingsCopy.savedOnStrap)
+        XCTAssertTrue(HelioSettingsCopy.measurementSavedOnStrap.contains(HelioSettingsCopy.label(.heartRateBroadcast)))
+        XCTAssertEqual(String(localized: "Saved on the strap itself. OpenCircuit changes a setting only when you do, with one exception: it may turn Heart Rate Broadcast on while measuring your heart rate, and turns it off again afterwards."),
+                       HelioSettingsCopy.measurementSavedOnStrap)
+    }
+
     func testTheSettingsFooterSaysTheAppMayTurnItOn() {
         XCTAssertFalse(HelioSettingsCopy.broadcastFallbackNote.isEmpty)
         XCTAssertNotEqual(HelioSettingsCopy.broadcastFallbackNote, HelioSettingsCopy.broadcastFooter)
