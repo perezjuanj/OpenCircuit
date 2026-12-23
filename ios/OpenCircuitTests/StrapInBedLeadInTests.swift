@@ -631,7 +631,11 @@ extension StrapInBedLeadInTests {
         let (hypnogramBefore, mirrorBefore) = (try hypnogram(store), try mirror(store))
 
         try storeHeartRate(-3, -2, store: store)
-        XCTAssertEqual(store.helioLeadInStart(first.nights[0].withoutLeadIn, device: timeline), hour(-3), "a new derivation reaches 21:00")
+        // Decision 123g: 21:00 is the cap from 23:00, where a walk finds no bedtime (123a); a step burst in
+        // 21:00–21:01 ends it by evidence, so the longer derivation kept out below is a real one.
+        try storeSteps(at: -3, 30, store: store)
+        XCTAssertEqual(store.helioLeadInStart(first.nights[0].withoutLeadIn, device: timeline), hour(-3).addingTimeInterval(60),
+                       "a new derivation reaches 21:01")
         let again = try sync([night], at: hour(9), store: store)
         XCTAssertEqual(again.nights, [], "kept out: a same-end, start-only widening of a written night")
         XCTAssertEqual(try rows(store).map(window), [DateInterval(start: hour(-2), end: hour(7))], "the row is the night Health holds")
