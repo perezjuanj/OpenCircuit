@@ -102,9 +102,12 @@ final class HelioInBedLeadInTests: XCTestCase {
         XCTAssertEqual(leadIn(beats(bed - minimum, bed)), minimum)
     }
 
-    func testALeadInIsCappedAtTheLongest() {
+    /// Decision 123 (#488) replaced "a lead-in is capped at the longest": a walk that reaches the longest
+    /// with nothing ending it found no bedtime, and one ended a minute short of it is kept.
+    func testAWalkThatReachesTheLongestGivesNoLeadIn() {
         let longest = Int(LeadIn.maxLength / 60)
-        XCTAssertEqual(leadIn(beats(bed - longest - 60, bed)), longest)
+        XCTAssertNil(leadIn(beats(bed - longest - 60, bed)))
+        XCTAssertEqual(leadIn(beats(bed - longest - 60, bed), steps: [stepsAt(bed - longest, 30)]), longest - 1)
     }
 
     func testItNeverStartsBeforeTheEarliestAllowedStart() {

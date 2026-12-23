@@ -25,19 +25,37 @@ extension LocalStore {
     /// `sleeps` are the windows of the sync's own strap sleeps (`ownedNights`): a sleep the same sync
     /// will store as a nap AFTER the nights (`storeNaps`) is a sleep too, and the lead-in never covers
     /// one (77c), so it doesn't wait for the nap's row to exist.
+    ///
+    /// Decision 123 (#488, 123k): a walk that runs into the two-hour cap gives no lead-in, for every
+    /// night. A night an earlier build stored and wrote with a capped lead-in is left as written by
+    /// 28f's keep-out for every re-delivery that does not extend it; one the strap extends (58b) is
+    /// rewritten once, like any extension, from the start this build derives, so its start moves later
+    /// in Apple Health, once, and the false two hours go with it. Only the estimated time in bed is
+    /// dropped, never an asleep minute. Known gap: an extension that adds no asleep minutes loses the
+    /// stored row's tie-break (the wider in-bed span wins, `SleepSummaryMerge.shouldReplace`), so that
+    /// night stays as the earlier build left it. An unwritten stored night takes the new result (79e).
     func helioWithLeadIn(_ night: HelioSleepSelection.Night, sleeps: [DateInterval] = [],
                          device: SyncDeviceID) -> HelioSleepSelection.Night {
         guard night.leadIn == nil, let start = helioLeadInStart(night, sleeps: sleeps, device: device) else { return night }
         return night.withLeadIn(from: start)
     }
 
-    /// Decision 77a: where `night`'s lead-in starts, from the strap's stored heart rate and steps, or nil.
+    /// Decision 77a, amended by decision 123a: where `night`'s lead-in starts, from the strap's stored
+    /// heart rate and steps, or nil (none, or a walk that ran into the cap).
+    func helioLeadInStart(_ night: HelioSleepSelection.Night, sleeps: [DateInterval] = [],
+                          device: SyncDeviceID) -> Date? {
+        helioLeadInWalk(night, sleeps: sleeps, device: device)?.start
+    }
+
+    /// Decision 77a: the walk back from `night`'s first in-bed start over the strap's stored heart rate
+    /// and steps (`HelioInBedLeadIn.walk`), or nil when there is nothing to walk (no sleep stage, time the
+    /// strap doesn't own, no room before the in-bed start).
     ///
     /// It never starts before (77c): the end of the latest sleep that ended at or before the night's
     /// first in-bed start (a stored night or nap of either device, recorded or edited window, or one of
     /// `sleeps`), nor the start of the strap's ownership stretch containing that in-bed start (28).
-    func helioLeadInStart(_ night: HelioSleepSelection.Night, sleeps: [DateInterval] = [],
-                          device: SyncDeviceID) -> Date? {
+    func helioLeadInWalk(_ night: HelioSleepSelection.Night, sleeps: [DateInterval] = [],
+                         device: SyncDeviceID) -> HelioInBedLeadIn.Walk? {
         let window = night.windowWithoutLeadIn
         let inBedStart = window.start
         guard let firstSleep = night.segments
@@ -59,8 +77,8 @@ extension LocalStore {
         let steps = FetchDescriptor<StoredStepSample>(
             predicate: #Predicate { $0.start < inBedStart && $0.end > from && $0.delta > 0 })
         let walked = ((try? context.fetch(steps)) ?? []).map { HelioInBedLeadIn.StepMinute(start: $0.start, end: $0.end, steps: $0.delta) }
-        return HelioInBedLeadIn.start(inBedStart: inBedStart, firstSleep: firstSleep, heartRate: beats,
-                                      steps: walked, earliest: earliest)
+        return HelioInBedLeadIn.walk(inBedStart: inBedStart, firstSleep: firstSleep, heartRate: beats,
+                                     steps: walked, earliest: earliest)
     }
 
     /// Decision 77c: where the lead-in before `instant` (a night's first in-bed start) must stop: the

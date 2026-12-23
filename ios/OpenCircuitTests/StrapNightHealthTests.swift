@@ -2584,13 +2584,14 @@ extension StrapNightHealthTests {
             let activity: [(Double, Double, UInt8)] = [(-4, -3, asleepKind), (-3, -1, upKind), (-1, 7, asleepKind), (7, 13, upKind),
                                                         (13, 14, asleepKind), (14, 15, upKind)]
             let result = try syncWithActivity([wholeNight], activity: activity, at: hour(15), store: store)
-            // Decision 77 (amended): every fixture minute carries the strap's heart rate (55 bpm, no steps),
-            // so the record gets the capped in-bed lead-in from the store. The night's own window is the record's.
-            let capped = DateInterval(start: hour(-1).addingTimeInterval(-HelioInBedLeadIn.maxLength), end: hour(-1))
+            // Decision 77 (amended), then 123 (#488): every fixture minute carries the strap's heart rate
+            // (55 bpm, no steps), so the walk back from the record runs into its two-hour cap (the evening
+            // nap ends on the cap's minute: the cap rule wins, 123b) and finds no bedtime: no lead-in.
+            // The night's own window is the record's.
             XCTAssertEqual(result.nights.map(\.windowWithoutLeadIn), [DateInterval(start: hour(-1), end: hour(7))])
-            XCTAssertEqual(result.nights.map(\.leadIn), [capped])
+            XCTAssertEqual(result.nights.map(\.leadIn), [nil])
             XCTAssertEqual(try rows(store).map { DateInterval(start: $0.inBedStart, end: $0.inBedEnd) },
-                           [DateInterval(start: capped.start, end: hour(7))])
+                           [DateInterval(start: hour(-1), end: hour(7))])
             XCTAssertEqual(try rows(store).map(\.asleepMin), [480], "nothing of either block in the night")
             XCTAssertEqual(try napRows(store), [DateInterval(start: hour(-4), end: hour(-3)), DateInterval(start: hour(13), end: hour(14))],
                            "both are naps (decision 76b: more than 60 min from the night, settled)")
@@ -2603,11 +2604,10 @@ extension StrapNightHealthTests {
             let nextNight: [(Double, Double, UInt8)] = [(23, 31, light)]
             let synced = try syncWithActivity([nextNight], activity: [(-1, 7, asleepKind), (7, 23, upKind), (23, 32, upKind)],
                                               at: hour(32), store: noRecord)
-            // Decision 77 (amended): the capped lead-in from the stored heart rate, as above.
-            let cappedNext = hour(23).addingTimeInterval(-HelioInBedLeadIn.maxLength)
+            // Decision 123: the walk runs into its cap, as above: no lead-in.
             XCTAssertEqual(synced.nights.map(\.windowWithoutLeadIn), [DateInterval(start: hour(23), end: hour(31))])
             XCTAssertEqual(try rows(noRecord).map { DateInterval(start: $0.inBedStart, end: $0.inBedEnd) },
-                           [DateInterval(start: cappedNext, end: hour(31))], "only the night with a record")
+                           [DateInterval(start: hour(23), end: hour(31))], "only the night with a record")
             XCTAssertEqual(try napRows(noRecord), [])
             XCTAssertEqual(synced.sleepRound?.activityBlocksAlone, 1)
         }
