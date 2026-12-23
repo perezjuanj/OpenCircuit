@@ -235,7 +235,7 @@ stores and writes what it measured for time it owned:
     in-bed start over the minutes where the store holds the strap's own rows (`LocalStore+HelioLeadIn`):
     a `.heartRate` sample under the strap's timeline (holes of 5 minutes or less bridged, as the fill),
     fewer than 10 steps, and a heart rate at most 15 bpm above the night's sleeping level (the median
-    of the first 60 min from the first sleep minute). At most 120 min, nothing under 5 min. It never
+    of the first 60 min from the first sleep minute). The walk reaches back at most 120 min, and one that gets that far with nothing ending it gives no lead-in (decision 123, #488; a night already written with one keeps it); nothing under 5 min. It never
     starts before the end of the latest sleep before it (a stored night or nap of either device, or one
     of the sync's own strap sleeps) nor before the strap's ownership start (28). These constants are
     provisional and in one place, to be calibrated on a real store. It is one `.awake` and one `.inBed`

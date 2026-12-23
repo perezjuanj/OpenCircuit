@@ -2690,7 +2690,7 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   own rows showing the wearer lying in bed: a heart-rate sample in the minute (holes of 5 minutes or
   less bridged, as the fill does), fewer than 10 steps in the minute, and a heart rate no more than
   15 bpm above the night's sleeping level (the median heart rate of the first 60 min from the first
-  sleep minute). It is at most 120 min long, and one under 5 min is not added. It never starts before
+  sleep minute). The walk reaches back at most 120 min; one that gets that far with nothing ending it found no bedtime and gives no lead-in (decision 123, #488: the cap is never stored as a bedtime; a night Apple Health already holds with such a lead-in keeps it, no written start moves), and one under 5 min is not added. It never starts before
   the end of the latest sleep before it (a stored night or nap of either device, or one of the sync's
   own strap sleeps, a nap to be included) nor before the start of the strap's ownership (28). It is
   one `.awake` and one `.inBed` segment over the same span, before the first fragment: time in bed
