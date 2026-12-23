@@ -38,18 +38,44 @@ extension LocalStore {
         return night
     }
 
-    /// Decision 123d: where the capped lead-in Apple Health already holds for `night` starts, or nil.
-    /// Non-nil only when the walk ran into the cap (`walk.reachedCap`) and Health's written span for the
-    /// night's key starts where builds before decision 123 put that lead-in (`startBeforeTheCapRule`,
-    /// within a second). Then the night is derived exactly as those builds derived it, so every
-    /// re-delivery meets the written night as before decision 123: an identical one is the written night,
-    /// one with a later end is 58b's one extension rewrite from the same start, and a re-staged one is
-    /// kept out by 28f as before. Health holding the night WITHOUT that lead-in (written by a build before
-    /// decision 77, or from another start) gets nothing carried over: such a night takes the new result.
+    /// Decision 123j: how far the strap may have re-staged the record's in-bed start since an earlier
+    /// build wrote the night with its capped lead-in, for that written lead-in still to be recognised.
+    /// Why this much and no more: 58b already treats a change of under `strapNightExtensionMinimum`
+    /// (10 min) between deliveries as the strap's jitter, not a different night, so that is the re-staging
+    /// the carry has to cover. The written start sits at the OLD cap, or up to `maxHoleMinutes` after it
+    /// (a bridged hole at the cap, or `earliest` inside the cap's minute), and never before it. So,
+    /// measured from THIS walk's cap, the written start lies in `[-reStaging, reStaging + maxHoleMinutes]`:
+    /// a re-stage LATER moves this cap later (written start up to 10 min before it), a re-stage EARLIER
+    /// moves it earlier (written start up to 10 + 5 min after it). A night Health holds from its own
+    /// in-bed start (written before decision 77, or with no lead-in) lies about 120 min after this cap and
+    /// can never match; an evidence-ended lead-in matches only when it ended within that window of the cap.
+    nonisolated static let writtenCappedLeadInReStaging: TimeInterval = strapNightExtensionMinimum
+
+    /// Decision 123d/123h/123j: where the capped lead-in Apple Health already holds for `night` starts, or
+    /// nil. Only when the walk ran into the cap (`walk.reachedCap`) and Health's written span for the
+    /// night's key starts near this walk's cap (`writtenCappedLeadInReStaging`). Then:
+    /// - the written start is this walk's own pre-123 start (`startBeforeTheCapRule`, within a second; the
+    ///   record's in-bed start unchanged): the night is derived exactly as builds before 123 derived it,
+    ///   so an identical re-delivery is the written night and one with a later end is 58b's extension
+    ///   from the same start (123d, 123h);
+    /// - the record's in-bed start was re-staged: the written start is carried ONLY into 58b's extension
+    ///   (`strapNightExtends`), so the one extension rewrite keeps the start Health holds whichever way the
+    ///   start moved (123j). A re-staged re-delivery that doesn't extend gets nothing carried and is kept
+    ///   out by 28f as before: carried, its window would equal the written span with different stages,
+    ///   and 28f's keep-out would no longer see it.
+    /// Never before `walk.earliest` (the previous sleep's end, the strap's ownership start): there the
+    /// carried lead-in starts at `earliest`, never over another sleep. Health holding the night from its
+    /// own in-bed start, or from a lead-in evidence ended away from the cap, gets nothing carried: such a
+    /// night takes the new result.
     func helioKeepsWrittenCappedLeadIn(_ night: HelioSleepSelection.Night, walk: HelioInBedLeadIn.Walk) -> Date? {
-        guard walk.reachedCap, let start = walk.startBeforeTheCapRule,
-              let written = writtenNightSpan(for: night), abs(written.start.timeIntervalSince(start)) <= 1 else { return nil }
-        return start
+        guard walk.reachedCap, let written = writtenNightSpan(for: night) else { return nil }
+        let offset = written.start.timeIntervalSince(walk.cap)
+        let reStaging = Self.writtenCappedLeadInReStaging
+        guard offset >= -reStaging, offset <= reStaging + TimeInterval(HelioInBedLeadIn.maxHoleMinutes) * 60 else { return nil }
+        let start = max(written.start, walk.earliest)
+        guard start < night.windowWithoutLeadIn.start else { return nil }
+        if let before = walk.startBeforeTheCapRule, abs(written.start.timeIntervalSince(before)) <= 1 { return start }
+        return LocalStore.strapNightExtends(DateInterval(start: start, end: night.window.end), written: written) ? start : nil
     }
 
     /// Decision 77a, amended by decision 123a: where `night`'s lead-in starts, from the strap's stored

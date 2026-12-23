@@ -79,6 +79,10 @@ public enum HelioInBedLeadIn {
         /// heart rate over the ceiling, no hole longer than `maxHoleMinutes`), `earliest` lying on or
         /// before the cap's minute.
         public let reachedCap: Bool
+        /// The walk's cap: `maxLength` before the in-bed start it walked back from.
+        public let cap: Date
+        /// The `earliest` it was given: no lead-in may start before it (77c, never over another sleep).
+        public let earliest: Date
 
         /// Decision 123a: where the lead-in starts, or nil. A walk that ran into the cap found no
         /// bedtime: "worn, still and calm" for the whole longest span is as likely the sofa as bed, and
@@ -115,11 +119,11 @@ public enum HelioInBedLeadIn {
     public static func walk(inBedStart: Date, firstSleep: Date, heartRate: [HeartRateMinute],
                             steps: [StepMinute], earliest: Date) -> Walk {
         let levelEnd = firstSleep.addingTimeInterval(sleepingLevelSpan)
+        let cap = inBedStart.addingTimeInterval(-maxLength)
         guard let level = median(heartRate.filter { $0.time >= firstSleep && $0.time < levelEnd }.map(\.bpm)) else {
-            return Walk(startBeforeTheCapRule: nil, reachedCap: false)
+            return Walk(startBeforeTheCapRule: nil, reachedCap: false, cap: cap, earliest: earliest)
         }
         let ceiling = level + heartRateMarginBPM
-        let cap = inBedStart.addingTimeInterval(-maxLength)
         let floor = max(earliest, cap)
         let minute: TimeInterval = 60
         var start = inBedStart
@@ -142,8 +146,9 @@ public enum HelioInBedLeadIn {
             holes = 0
         }
         let reachedCap = !ended && floor < cap.addingTimeInterval(minute) && inBedStart > floor
-        guard inBedStart.timeIntervalSince(start) >= minLength else { return Walk(startBeforeTheCapRule: nil, reachedCap: reachedCap) }
-        return Walk(startBeforeTheCapRule: start, reachedCap: reachedCap)
+        guard inBedStart.timeIntervalSince(start) >= minLength else { return Walk(startBeforeTheCapRule: nil, reachedCap: reachedCap, cap: cap, earliest: earliest)
+        }
+        return Walk(startBeforeTheCapRule: start, reachedCap: reachedCap, cap: cap, earliest: earliest)
     }
 
     /// The median, or nil for none.
