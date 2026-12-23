@@ -43,7 +43,7 @@ struct StrapDetectedWorkoutSection: View {
                 Text(StrapDetectedWorkoutCopy.sectionTitle)
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                DetectedWorkoutList(items: items) { item in
+                DetectedWorkoutList(items: items, start: \.start) { item in
                     Button { onReview(item) } label: {
                         HStack(spacing: 12) {
                             Image(systemName: item.suggestedSport == .other ? "figure.mixed.cardio" : item.suggestedSport.systemImageName)

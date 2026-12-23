@@ -134,14 +134,14 @@ struct WorkoutView: View {
         // every workout that DOES start gets the clean native stream. RingSession is
         // @Observable, so the button re-enables automatically the moment `syncing` flips false.
         StartWorkoutScaffold(sport: manager.selectedSport,
-                             canStart: session?.ready == true && session?.syncing != true && session?.workoutHolding != true,
+                             canStart: session.map { Self.canStart($0) } ?? false,
                              start: startWorkout) {
             if let candidates = session?.automaticWorkoutCandidates, !candidates.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("DETECTED BY RING")
                         .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    DetectedWorkoutList(items: candidates.sorted { $0.start > $1.start }) { candidate in
+                    DetectedWorkoutList(items: candidates, start: \.start) { candidate in
                         Button { beginReview(candidate) } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: candidate.suggestedKind == .running
@@ -213,8 +213,18 @@ struct WorkoutView: View {
         }
     }
 
+    /// Whether the ring can take a SportStart now (see the note on `idleView`).
+    static func canStart(ready: Bool, syncing: Bool, workoutHolding: Bool) -> Bool {
+        ready && !syncing && !workoutHolding
+    }
+
+    private static func canStart(_ session: RingSession) -> Bool {
+        canStart(ready: session.ready, syncing: session.syncing, workoutHolding: session.workoutHolding)
+    }
+
+    /// Checks the gate again, not only through the button's disabled state: nothing after this does.
     private func startWorkout() {
-        guard let session else { return }
+        guard let session, Self.canStart(session) else { return }
         manager.start(session: session, store: LocalStore(modelContext))
     }
 

@@ -68,7 +68,10 @@ struct StrapWorkoutView: View {
     // MARK: Idle
 
     private var idleView: some View {
-        StartWorkoutScaffold(sport: recorder.selectedSport, canStart: recorder.canStart(session),
+        StartWorkoutScaffold(sport: recorder.selectedSport,
+                             detail: recorder.asksWrist
+                                ? (recorder.strapWrist == .left ? StrapWorkoutCopy.leftWrist : StrapWorkoutCopy.rightWrist) : nil,
+                             canStart: recorder.canStart(session),
                              start: { recorder.start() }) {
             StrapDetectedWorkoutSection(items: detected.items) { reviewing = $0 }
             Text("SELECT SPORT")

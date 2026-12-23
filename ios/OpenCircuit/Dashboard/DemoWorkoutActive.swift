@@ -37,7 +37,7 @@ struct DemoRingWorkoutActive: View {
 }
 
 /// `-OCDemoScreen workout-idle`: the ring's pre-start sport picker, the other half of the workout
-/// sheet. Already inside a `ScrollView`, so Start stays reachable in landscape; shot to prove it.
+/// sheet, with Start pinned under it.
 struct DemoRingWorkoutIdle: View {
     @State private var manager = WorkoutSessionManager()
 
@@ -75,7 +75,8 @@ enum DemoStrapDetected {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         defaults.set(try? JSONEncoder().encode(state), forKey: StrapDetectedWorkouts.key)
-        return StrapDetectedWorkouts(defaults: defaults, isStrapChosen: { true })
+        return StrapDetectedWorkouts(defaults: defaults, writer: DemoStrapWorkoutHealth(), historyWindows: { _ in nil },
+                                     notify: { _ in false }, isStrapChosen: { true })
     }
 }
 
