@@ -162,6 +162,12 @@ struct StrapBroadcastFallback: Equatable {
         return false
     }
 
+    /// 121k: the person changed the switch themselves: nothing more is done for this stream (the
+    /// outcome so far is kept for the diagnostics line).
+    mutating func personTookOver() {
+        stage = .finished
+    }
+
     /// The attempt ended without turning the setting on.
     mutating func finish(_ outcome: Outcome) {
         stage = .finished
@@ -178,8 +184,9 @@ struct StrapBroadcastFallback: Equatable {
 }
 
 /// 121c's restore as pure decisions: the app turns the setting off again only if this app turned it
-/// on (the persisted marker), never while a stream runs, never past the write gate, after a person's
-/// own change, and at most one unsuccessful try per connection.
+/// on (the persisted marker), never while a stream runs, never past the write gate, and at most one
+/// unsuccessful try per connection. A person's OFF that never reached the strap leaves the marker, so
+/// the restore carries it out (121k); their ON clears it at the tap.
 enum StrapBroadcastRestore {
     enum Step: Equatable {
         /// The setting reads off: the marker clears (their choice, or ours undone). Nothing is written.
@@ -208,11 +215,34 @@ enum StrapBroadcastRestore {
     static func afterWrite(readBack: ZeppConfigValue?) -> Step {
         readBack == .bool(false) ? .clearMarker : .keep
     }
+
+    /// 121k: whether an output the app did NOT drive just READ HEALTH `83` from the strap as off (a
+    /// person's group read, their own change's pre-read or re-read, the editor's re-read of a group
+    /// whose version changed). `serving` is the change the editor was running when the reply came. A
+    /// change of another HEALTH setting reads only that setting's family, so its read says nothing
+    /// about `83`, and the snapshot's `83` there is an older read: never taken as fresh.
+    static func readsOff(_ events: [ZeppSettingsEditor.Event], serving: ZeppSettingsEditor.Change?,
+                         snapshot: ZeppSettingsSnapshot) -> Bool {
+        events.contains { event in
+            switch event {
+            case .writeChecked(let check) where check.change.setting == .heartRateBroadcast:
+                return check.readBack == .bool(false)
+            case .changedOnStrap(let change, let current) where change.setting == .heartRateBroadcast:
+                return current == .bool(false)
+            case .read(let group) where group == ZeppConfig.healthGroup
+                && (serving == nil || serving?.setting == .heartRateBroadcast):
+                return snapshot.value(.heartRateBroadcast) == .bool(false)
+            default:
+                return false
+            }
+        }
+    }
 }
 
 /// 121c: "this app turned Heart Rate Broadcast on, and owes turning it off", per strap identity.
-/// Written BEFORE the ON write leaves; cleared only when a re-read shows off or the person changes
-/// the switch themselves in the app. Survives a kill at every point (UserDefaults).
+/// Written BEFORE the ON write leaves. Cleared only when a read or re-read shows off (the app's own, or
+/// a person's: their own OFF clears it only once the strap shows off, 121k), or when the person turns
+/// the switch ON themselves (from then on it is theirs). Survives a kill at every point (UserDefaults).
 struct StrapBroadcastRestoreMarker {
     nonisolated static let key = "helio.broadcastRestoreOwed.v1"
     let defaults: UserDefaults

@@ -503,21 +503,155 @@ final class HeartRateBroadcastFallbackTests: XCTestCase {
         XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
     }
 
-    func testThePersonsOwnChangeClearsTheMarkerAndIsNeverUndone() {
+    // MARK: 121k — a person's change: what the strap then shows clears the marker, not the tap
+
+    /// Review P1: the person's OFF is refused because the app went to the background before its
+    /// fresh read answered. The marker stays, and the restore does what they asked once it may.
+    func testAPersonsOffLostToBackgroundingIsCarriedOutByTheRestore() {
         let rig = rig()
         rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
         rig.run(10)
-        XCTAssertTrue(rig.marker.isOwed(strap: fallbackStrapID))
-        // The person turns it off and on again on the settings screen: their choice is now "on".
+        XCTAssertEqual(rig.strap.broadcast, true)
+        XCTAssertNil(rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false)))
+        rig.session.appDidEnterBackground()   // before the fresh read's reply
+        rig.transport.drain()
+        XCTAssertEqual(rig.strap.broadcast, true, "their OFF never reached the strap")
+        XCTAssertTrue(rig.marker.isOwed(strap: fallbackStrapID), "so the restore is still owed")
+        rig.session.appDidBecomeActive()
+        rig.advance(1)
+        XCTAssertEqual(rig.strap.broadcast, false)
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+    }
+
+    /// Review P2: killed right after the person's OFF tap, before any reply.
+    func testAPersonsOffLostToAKillIsCarriedOutByTheNextConnection() {
+        let rig = rig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(10)
+        _ = rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false))
+        XCTAssertTrue(rig.marker.isOwed(strap: fallbackStrapID), "the tap alone clears nothing")
+        rig.killAndReconnect()
+        rig.run(3)
+        XCTAssertEqual(rig.strap.broadcast, false)
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+    }
+
+    /// The strap doesn't take the person's OFF (`06 01`, the re-read still shows on): still owed.
+    func testAPersonsRefusedOffIsCarriedOutWhenTheStreamEnds() {
+        let rig = rig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(10)
+        rig.strap.keepsValue = true
         rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false))
         rig.transport.drain()
+        XCTAssertEqual(rig.strap.broadcast, true)
+        XCTAssertTrue(rig.marker.isOwed(strap: fallbackStrapID))
+        rig.strap.keepsValue = false
+        rig.session.stopLiveHeartRate()
+        rig.transport.drain()
+        XCTAssertEqual(rig.strap.broadcast, false, "the restore does what they asked for")
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+    }
+
+    /// The person's OFF reaches the strap but its re-read never answers: unverified, still owed. The
+    /// next connection's read shows off and clears it without writing again.
+    func testAPersonsUnverifiedOffIsSettledByTheNextRead() {
+        let rig = rig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(10)
+        rig.strap.onWrite = { [weak rig] _ in rig?.device.configReadHandler = { _ in [] } }
+        rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false))
+        rig.transport.drain()
+        rig.run(6)   // the re-read times out
+        XCTAssertEqual(rig.strap.broadcast, false, "the strap did take it")
+        XCTAssertTrue(rig.marker.isOwed(strap: fallbackStrapID), "but nothing showed it: still owed")
+        rig.session.stopLiveHeartRate()
+        rig.killAndReconnect()
+        rig.run(3)
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+        XCTAssertEqual(rig.strap.offWrites.count, 1, "only the person's own OFF was ever written")
+    }
+
+    /// The person's fresh read finds it already off (changed elsewhere): their pre-read clears it.
+    func testAPersonsOffFoundAlreadyOffInItsFreshReadClearsTheMarker() {
+        let rig = rig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(10)
+        rig.strap.broadcast = false   // turned off by something else; the screen still shows on
+        let writes = rig.strap.writes.count
+        rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false))
+        rig.transport.drain()
+        XCTAssertEqual(rig.strap.writes.count, writes, "nothing to write")
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+        XCTAssertEqual(rig.restoreLines.last, "done, read off")
+    }
+
+    /// OFF then ON on the settings screen: their OFF's re-read clears the marker, their ON is theirs.
+    func testAPersonsOffThenOnIsNeverUndone() {
+        let rig = rig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(10)
+        rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false))
+        rig.transport.drain()
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID), "the re-read showed off")
         rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(false), to: .bool(true))
         rig.transport.drain()
-        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
         rig.session.stopLiveHeartRate()
         rig.run(5)
         XCTAssertEqual(rig.strap.broadcast, true, "never turned off: the person chose on")
-        XCTAssertEqual(rig.restoreLines.last, "cleared, changed in the app")
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+        XCTAssertEqual(rig.strap.offWrites.count, 1, "only their own OFF")
+    }
+
+    /// A person's ON clears the marker at the tap: even killed before any reply, it is never undone.
+    func testAPersonsOnClearsTheMarkerAtTheTap() {
+        let rig = rig()
+        rig.session.readStrapSettings(groups: [ZeppConfig.healthGroup])
+        rig.transport.drain()
+        rig.marker.set(strap: fallbackStrapID, at: rig.clock)   // owed (e.g. an earlier connection's write)
+        rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(false), to: .bool(true))
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID), "theirs from the tap on")
+        rig.killAndReconnect()
+        rig.run(5)
+        XCTAssertTrue(rig.strap.offWrites.isEmpty)
+        XCTAssertEqual(rig.restoreLines.first, "cleared, turned on in the app")
+    }
+
+    /// A person's ON before the trigger: the fallback never acts on that stream, and nothing is undone.
+    func testAPersonsOnDuringAStreamEndsTheFallbackForIt() {
+        let rig = rig()
+        rig.session.readStrapSettings(groups: [ZeppConfig.healthGroup])
+        rig.transport.drain()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(3)
+        rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(false), to: .bool(true))
+        rig.transport.drain()
+        rig.run(20)
+        XCTAssertEqual(rig.strap.onWrites.count, 1, "only the person's own ON")
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
+        rig.session.stopLiveHeartRate()
+        rig.run(3)
+        XCTAssertEqual(rig.strap.broadcast, true)
+        XCTAssertTrue(rig.strap.offWrites.isEmpty)
+    }
+
+    /// OFF tapped while the stream still runs: it goes off, and the fallback never turns it on again
+    /// for that stream (nor does the restore write anything when it ends).
+    func testAPersonsOffWhileTheStreamRunsIsFinalForThatStream() {
+        let rig = rig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.run(10)
+        rig.session.changeStrapSetting(.heartRateBroadcast, from: .bool(true), to: .bool(false))
+        rig.transport.drain()
+        XCTAssertFalse(rig.session.heartRateBroadcastFallbackOn)
+        XCTAssertFalse(StrapLiveHeartRate(session: rig.session).broadcastOn)
+        rig.run(15)
+        XCTAssertEqual(rig.strap.onWrites.count, 1, "never turned on again for this stream")
+        rig.session.stopLiveHeartRate()
+        rig.run(3)
+        XCTAssertEqual(rig.strap.broadcast, false)
+        XCTAssertEqual(rig.strap.offWrites.count, 1, "only their own OFF")
+        XCTAssertFalse(rig.marker.isOwed(strap: fallbackStrapID))
     }
 
     func testAReadOnlyRestoreIsTriedOncePerConnection() {

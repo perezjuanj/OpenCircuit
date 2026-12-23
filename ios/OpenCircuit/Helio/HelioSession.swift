@@ -1429,9 +1429,12 @@ final class HelioSession: WearableSession {
             // §17.8 step 1, checked again NOW: a pre-read's reply releases the write only if no sync
             // started and the app didn't go to the background since the tap (review-240 S1, S2).
             settingsWriteBlockedReason = settingsWriteBlockedNow
+            let serving = editor.changeInFlight   // decision 121k: which read this reply answers
+            let appsOwn = broadcast.exchange != nil
             let out = editor.receive(payload, now: clock(), mayWrite: settingsWriteBlockedReason == nil && broadcastMayReleaseWrite)
             settingsEditor = editor
             performSettings(out)
+            if !appsOwn { broadcastObservePersonRead(out.events, serving: serving, now: clock()) }
         }
     }
 
@@ -2262,7 +2265,7 @@ final class HelioSession: WearableSession {
             let out = try editor.change(.init(setting: setting, from: from, to: to), now: clock())
             settingsEditor = editor
             settingsNotice = HelioSettingsNotice(setting: setting, text: String(localized: "Saving to the strap…"))
-            if setting == .heartRateBroadcast { broadcastPersonChanged() }   // decision 121c: their choice wins
+            if setting == .heartRateBroadcast { broadcastPersonChanged(to: to) }   // decision 121k
             performSettings(out)
             return nil
         } catch {

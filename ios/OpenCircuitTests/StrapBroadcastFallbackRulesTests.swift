@@ -191,6 +191,34 @@ final class StrapBroadcastFallbackRulesTests: XCTestCase {
         XCTAssertEqual(StrapBroadcastRestore.afterWrite(readBack: nil), .keep)
     }
 
+    /// 121k: only a value just READ counts. A change of another HEALTH setting reads only its own
+    /// family, so the snapshot's `83` there is older and never clears the marker.
+    func testOnlyAFreshReadOfBroadcastCountsAsOff() {
+        var snapshot = ZeppSettingsSnapshot()
+        snapshot.merge(ZeppConfig.parseReadReply([0x04, 0x01, 0x08, 0x03, 0x01, 0x01, 0x83, 0x0b, 0x00])!,
+                       requested: [0x83])
+        XCTAssertEqual(snapshot.value(.heartRateBroadcast), .bool(false))
+        let off = ZeppSettingsEditor.Change(setting: .heartRateBroadcast, from: .bool(true), to: .bool(false))
+        let other = ZeppSettingsEditor.Change(setting: .stressMonitoring, from: .bool(true), to: .bool(false))
+        let read: [ZeppSettingsEditor.Event] = [.read(group: ZeppConfig.healthGroup)]
+        XCTAssertTrue(StrapBroadcastRestore.readsOff(read, serving: nil, snapshot: snapshot), "a group read")
+        XCTAssertTrue(StrapBroadcastRestore.readsOff(read, serving: off, snapshot: snapshot), "their 83 change's pre-read")
+        XCTAssertFalse(StrapBroadcastRestore.readsOff(read, serving: other, snapshot: snapshot), "another setting's family read")
+        XCTAssertTrue(StrapBroadcastRestore.readsOff([.changedOnStrap(off, current: .bool(false))], serving: off, snapshot: snapshot))
+        XCTAssertFalse(StrapBroadcastRestore.readsOff([.changedOnStrap(off, current: .bool(true))], serving: off, snapshot: snapshot))
+        XCTAssertFalse(StrapBroadcastRestore.readsOff([.writeUnverified(off, failure: nil, .timedOut)], serving: off, snapshot: snapshot),
+                       "unverified: no read shows off")
+        XCTAssertFalse(StrapBroadcastRestore.readsOff([.refused(off, .readOnly(.heartRateBroadcast))], serving: off, snapshot: snapshot),
+                       "refused")
+    }
+
+    func testAPersonTakingOverEndsTheStreamsFallback() {
+        var fallback = StrapBroadcastFallback(startedAt: t0, remembered: false)
+        fallback.personTookOver()
+        XCTAssertFalse(fallback.shouldStart(now: at(8), eligible: true, gateOpen: true, editorIdle: true))
+        XCTAssertFalse(fallback.mayWrite(streamRunning: true))
+    }
+
     func testTheRestoreStartsOnlyWhenOwedIdleGatedAndNotStreaming() {
         XCTAssertTrue(StrapBroadcastRestore.mayStart(owed: true, streamRunning: false, gateOpen: true, editorIdle: true, triedThisConnection: false))
         XCTAssertFalse(StrapBroadcastRestore.mayStart(owed: false, streamRunning: false, gateOpen: true, editorIdle: true, triedThisConnection: false))

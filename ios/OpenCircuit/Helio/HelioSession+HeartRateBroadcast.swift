@@ -102,13 +102,30 @@ extension HelioSession {
         if broadcast.fallback?.forgetsMemoryOnNoReading == true { broadcast.memory.forget(strap: identityID) }
     }
 
-    /// A person changed the switch themselves in the app (121c): their choice wins and the marker
-    /// clears, so the app never touches the setting again for that stream.
-    func broadcastPersonChanged() {
+    /// A person changed the switch themselves in the app (121k, replacing half of 121c). Either way the
+    /// fallback never turns it on again for the running stream. Their ON clears the marker at the tap:
+    /// from then on the setting is theirs and the app must never turn it off. Their OFF does NOT: the
+    /// marker stays until a read or re-read shows off (`broadcastObservePersonRead`), so an OFF that is
+    /// refused, unverified, or lost to backgrounding, a sync, a dropped link or a killed app is still
+    /// carried out by the restore at its next allowed moment.
+    func broadcastPersonChanged(to value: ZeppConfigValue) {
         heartRateBroadcastFallbackOn = false   // it is the person's setting now, not the fallback's
-        guard broadcast.marker.isOwed(strap: identityID) else { return }
+        if var fallback = broadcast.fallback {
+            fallback.personTookOver()
+            broadcast.fallback = fallback
+        }
+        if broadcast.pendingChange == .fallbackChange { broadcast.pendingChange = nil }
+        guard value == .bool(true), broadcast.marker.isOwed(strap: identityID) else { return }
         broadcast.marker.clear(strap: identityID)
-        onEvent(.heartRateBroadcastRestore("cleared, changed in the app"))   // i18n: machine
+        onEvent(.heartRateBroadcastRestore("cleared, turned on in the app"))   // i18n: machine
+    }
+
+    /// 121k: an output the app didn't drive read HEALTH `83` as off: nothing is owed any more.
+    func broadcastObservePersonRead(_ events: [ZeppSettingsEditor.Event], serving: ZeppSettingsEditor.Change?, now: Date) {
+        guard let snapshot = settingsEditor?.snapshot,
+              StrapBroadcastRestore.readsOff(events, serving: serving, snapshot: snapshot),
+              broadcast.marker.isOwed(strap: identityID) else { return }
+        restoreStep(.clearMarker, how: "read off", now: now)
     }
 
     /// A person's settings read while one of ours runs: deferred, not refused, until ours ends.
