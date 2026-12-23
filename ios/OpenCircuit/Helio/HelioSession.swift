@@ -139,6 +139,10 @@ enum HelioSessionEvent: Equatable {
     /// The strap answered `10 05 25` on a session that passes a wrong key on (`passesWrongKeyOn`,
     /// #372): this strap isn't the key's strap, and the key was NOT marked rejected.
     case keyRefusedByStrap
+    /// Decision 122i: the strap refused the key on this connection (counts, times and codes only).
+    case keyRefusal(HelioKeyRefusalReport)
+    /// Decision 122i: the strap accepted the key after refusals.
+    case keyAcceptedAfterRefusals(HelioKeyAcceptanceReport)
 }
 
 /// What a Measure stream that ended with no valid reading saw (triage 2026-12-18): counts and
@@ -343,8 +347,12 @@ final class HelioSession: WearableSession {
         /// No key saved: standard heart rate only, if the strap sends it (decision 7).
         case keyless
         case authenticating
-        /// The strap answered `10 05 25`: the key is wrong or was invalidated. Never retried.
+        /// The key is marked rejected (the strap answered `10 05 25`, decision 122: a proven key only
+        /// on the 4th time in a row). A proven key is still tried now and then (122c).
         case keyRejected
+        /// Decision 122b: the strap refused a key that worked before, fewer than 4 times in a row. Not
+        /// marked rejected; this connection ends its auth like a busy strap, and a later one retries.
+        case keyRefused
         /// Auth failed another way, or the strap didn't answer: another phone or app probably holds
         /// it (§9 "Competing central"). Not retried on this connection.
         case strapBusy
@@ -488,6 +496,11 @@ final class HelioSession: WearableSession {
     /// and `.keyRefusedByStrap` lets the connection look for another strap. Off (decision 7 unchanged)
     /// for every background path, which can't search.
     @ObservationIgnored var passesWrongKeyOn = false
+    /// Why this connection was made, for decision 122's retry spacing. Set by `HelioConnection` before
+    /// `start()`; a test or background connection is `.automatic`.
+    @ObservationIgnored var keyAttempt: HelioKeyAttempt = .automatic
+    /// Chunks that weren't this session's own before auth ended (122i's "another app's replies").
+    @ObservationIgnored private(set) var otherTrafficBeforeAuth = 0
     /// Set by a background run while it owns this connection's syncs (`HelioSyncResult.endedInBackgroundRun`).
     @ObservationIgnored var backgroundRunOwnsSyncs = false {
         // Decision 91h (B2): a run that adopts this session mid-walk stops the walk at once.
@@ -731,9 +744,10 @@ final class HelioSession: WearableSession {
             transport.read(characteristic)
         }
         if autoTick { startTicking() }
-        guard let key, keyStore?.isRejected != true else {
-            phase = keyStore?.isRejected == true ? .keyRejected : .keyless
-            helioLog.notice("helio: \(self.phase == .keyRejected ? "key rejected earlier" : "no key", privacy: .public); standard heart rate only")
+        let hold = key == nil ? nil : HelioKeyRetryRule.hold(keyStore, attempt: keyAttempt, now: clock())
+        guard let key, hold == nil else {
+            phase = hold ?? .keyless
+            helioLog.notice("helio: \(hold == nil ? "no key" : "key held back (\(self.keyAttempt.rawValue))", privacy: .public); standard heart rate only")
             startTierZero()
             return
         }
@@ -742,6 +756,7 @@ final class HelioSession: WearableSession {
             helioLog.error("helio: chunked characteristics …0016/…0017 not found")
             return
         }
+        keyStore?.trust?.attemptStarted(keyAttempt, now: clock())   // 122b: before the 04 goes out
         link = ZeppLink(authKey: key, random: random, maxWriteLength: transport.maxWriteLength)
         phase = .authenticating
         notifyPurpose = .auth
@@ -951,7 +966,7 @@ final class HelioSession: WearableSession {
     func appDidBecomeActive() {
         appInBackground = false
         switch phase {
-        case .keyless, .keyRejected, .strapBusy: startTierZero()
+        case .keyless, .keyRejected, .keyRefused, .strapBusy: startTierZero()
         case .starting, .authenticating, .settingUp, .ready, .syncing, .unsupported: break
         }
     }
@@ -1055,12 +1070,13 @@ final class HelioSession: WearableSession {
         handle(out)
     }
 
-    /// `busy`: why the strap reads as busy (decision 78d's reason word); nil for a rejected key.
-    private func failAuthentication(busy: BusyReason?, reason: String) {
+    /// `busy`: why the strap reads as busy (decision 78d's reason word); nil for a refused key, which
+    /// is `.keyRefused` while it will be retried (decision 122b) and `.keyRejected` once marked.
+    private func failAuthentication(busy: BusyReason?, reason: String, willRetry: Bool = false) {
         authDeadline = nil
         link = nil
         busyReason = busy
-        phase = busy != nil ? .strapBusy : .keyRejected
+        phase = busy != nil ? .strapBusy : (willRetry ? .keyRefused : .keyRejected)
         helioLog.error("helio: auth failed (\(reason, privacy: .public))")
         startTierZero()
     }
@@ -1080,6 +1096,10 @@ final class HelioSession: WearableSession {
                     chunkedWriteSubscribed = false
                     transport?.setNotify(.chunkedWrite, enabled: false)
                 }
+                if let trust = keyStore?.trust,
+                   let report = HelioKeyAcceptanceReport(before: trust.recordAcceptance(now: clock()), now: clock(), foreground: !appInBackground) {
+                    onEvent(.keyAcceptedAfterRefusals(report))   // 122b, 122c: everything is cleared
+                }
                 onEvent(.authenticated)
                 beginSetup()
             case .authenticationFailed(.wrongAuthKey) where passesWrongKeyOn:
@@ -1090,16 +1110,29 @@ final class HelioSession: WearableSession {
                 helioLog.error("helio: auth failed (10 05 25); this strap isn't the key's, looking for another")
                 onEvent(.keyRefusedByStrap)
             case .authenticationFailed(.wrongAuthKey):
-                // Decision 7: "key rejected", never a retry loop. The mark stays until the key changes.
-                keyStore?.markRejected()
-                failAuthentication(busy: nil, reason: "10 05 25, wrong key")   // i18n: machine (reason for the log)
+                // Decision 122: a key that worked is refused up to 3 times in a row before it is marked
+                // rejected; an unproven one is marked at once (decision 7). Never retried on this link.
+                var willRetry = false
+                if let trust = keyStore?.trust {
+                    let (verdict, record) = trust.recordRefusal(now: clock())
+                    willRetry = verdict == .willRetry
+                    onEvent(.keyRefusal(HelioKeyRefusalReport(status: ZeppAuthenticator.statusWrongKey, trust: record, now: clock(),
+                                                              foreground: !appInBackground, otherTraffic: otherTrafficBeforeAuth)))
+                } else {
+                    keyStore?.markRejected()
+                }
+                failAuthentication(busy: nil, reason: "10 05 25, wrong key", willRetry: willRetry)   // i18n: machine (reason for the log)
             case .authenticationFailed(let failure):
                 failAuthentication(busy: BusyReason(failure), reason: "\(failure)")
             case .message(let message):
+                if phase == .authenticating { otherTrafficBeforeAuth += 1 }
                 handleMessage(message)
             case .undecryptable(let endpoint):
+                if phase == .authenticating { otherTrafficBeforeAuth += 1 }
                 helioLog.error("helio: could not decrypt a message on 0x\(String(format: "%04x", endpoint), privacy: .public)")
-            case .droppedChunk, .deviceChunkAck:
+            case .droppedChunk:
+                if phase == .authenticating { otherTrafficBeforeAuth += 1 }
+            case .deviceChunkAck:
                 break
             }
         }

@@ -10,7 +10,7 @@ struct HelioStatus: Equatable {
         case bluetoothOff, bluetoothDenied
         case notSetUp, keyNeeded
         case searching, notFound, connecting, authenticating, settingUp
-        case keyRejected, strapBusy, unsupported
+        case keyRejected, keyRefused, strapBusy, unsupported
         case syncing, ready, disconnected
     }
 
@@ -43,8 +43,10 @@ struct HelioStatus: Equatable {
     ///   - phase: the live session's phase, nil without a session.
     ///   - hasKey / keyRejected: from the key store.
     ///   - hasSavedStrap: a strap was connected on this phone before.
+    ///   - keyRefused: the key has refusals on record but isn't marked rejected (decision 122b).
     static func from(connection: HelioConnection.State, phase: HelioSession.Phase?, hasKey: Bool,
-                     keyRejected: Bool, hasSavedStrap: Bool, endedBusy: Bool = false) -> HelioStatus {
+                     keyRejected: Bool, hasSavedStrap: Bool, endedBusy: Bool = false,
+                     keyRefused: Bool = false) -> HelioStatus {
         switch connection {
         case .bluetoothOff:
             return .init(kind: .bluetoothOff, title: String(localized: "Bluetooth is off"),
@@ -67,6 +69,7 @@ struct HelioStatus: Equatable {
             }
             if keyRejected { return rejected }
             if !hasKey { return keyNeeded }
+            if keyRefused { return refused }
             if endedBusy { return busy }
             return .init(kind: .disconnected, title: String(localized: "Not connected"), detail: nil, tone: .neutral)
         case .connected:
@@ -79,6 +82,8 @@ struct HelioStatus: Equatable {
             return keyNeeded
         case .keyRejected?:
             return rejected
+        case .keyRefused?:
+            return refused
         case .authenticating?:
             return .init(kind: .authenticating, title: String(localized: "Checking the key…"), detail: nil, tone: .working)
         case .strapBusy?:
@@ -102,6 +107,12 @@ struct HelioStatus: Equatable {
     static let keyNeeded = HelioStatus(
         kind: .keyNeeded, title: String(localized: "Key needed"),
         detail: String(localized: "Without the key the strap shares only live heart rate, and only if its Heart Rate Broadcast setting is on in the Zepp app."),
+        tone: .attention)
+
+    /// Decision 122f: between refusals of a key that worked. The Zepp app is a common cause, not a proven one.
+    static let refused = HelioStatus(
+        kind: .keyRefused, title: String(localized: "Strap refused the key"),
+        detail: String(localized: "The strap refused the saved key, which worked before. OpenCircuit tries it again by itself. A common cause is the Zepp app signed in on this phone: sign out of Zepp or turn off its Bluetooth (Settings ▸ Zepp ▸ Bluetooth)."),
         tone: .attention)
 
     static let rejected = HelioStatus(

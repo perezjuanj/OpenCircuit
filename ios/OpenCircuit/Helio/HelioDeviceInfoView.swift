@@ -17,6 +17,7 @@ struct HelioDeviceInfoView: View {
     /// appear and whenever the link or session phase moves, not on every render.
     @State private var hasKey = HelioKeyStore.shared.hasKey
     @State private var keyRejected = HelioKeyStore.shared.isRejected
+    @State private var keyRefused = HelioKeyStore.shared.isRefusedPendingRetry
     @State private var diagnosticsURL: URL?
     /// Decision 33's step-count wake (`HelioHealthWake`).
     @State private var healthWake = HelioHealthWake.shared.isEnabled
@@ -27,13 +28,14 @@ struct HelioDeviceInfoView: View {
     private func refreshKeyState() {
         hasKey = HelioKeyStore.shared.hasKey
         keyRejected = HelioKeyStore.shared.isRejected
+        keyRefused = HelioKeyStore.shared.isRefusedPendingRetry
     }
 
     private var status: HelioStatus {
         HelioStatus.from(connection: connection.state, phase: session?.phase,
                          hasKey: hasKey, keyRejected: keyRejected,
                          hasSavedStrap: HelioConnection.hasSavedStrap,
-                         endedBusy: connection.endedBusy)
+                         endedBusy: connection.endedBusy, keyRefused: keyRefused)
     }
 
     var body: some View {
@@ -198,6 +200,7 @@ struct HelioDeviceInfoView: View {
 
     private var keyText: String {
         if keyRejected { return String(localized: "Rejected by the strap") }
+        if keyRefused { return String(localized: "Refused on the last try") }
         return hasKey ? String(localized: "Saved") : String(localized: "Needed")
     }
 

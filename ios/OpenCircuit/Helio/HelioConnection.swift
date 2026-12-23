@@ -100,6 +100,8 @@ final class HelioConnection: NSObject {
     @ObservationIgnored private var activationSync = HelioActivationSync()
     /// #372: straps that refused the key in this foreground connect (`HelioStrapSearch`).
     @ObservationIgnored private(set) var strapSearch = HelioStrapSearch()
+    /// Decision 122c: the next session was asked for by "Try again" (`tryKeyAgain`).
+    @ObservationIgnored var nextSessionIsTryAgain = false
 
     private enum PendingAction { case scan, reconnect, resumeRestored }
 
@@ -306,12 +308,13 @@ final class HelioConnection: NSObject {
     /// key really is wrong for all of them, so decision 7's end state: the key is marked rejected and
     /// the app goes back to the first refusing strap (standard heart rate only).
     private func searchRanOut() {
-        guard let first = strapSearch.ranOut() else {
+        // Decision 122g: the run-out is one refusal of the key, through 122b (a proven key isn't marked).
+        guard let (first, refusal) = strapSearch.ranOut(recordingIn: keyStore, now: Date(), foreground: Self.appIsActive) else {
             state = .notFound
             return
         }
-        keyStore.markRejected()
-        helioLog.notice("helio: no strap nearby accepted the key; key marked rejected")
+        if let refusal { breadcrumbs.keyRefusal(refusal) }
+        helioLog.notice("helio: no strap nearby accepted the key; \(self.keyStore.isRejected ? "key marked rejected" : "refusal recorded, will retry", privacy: .public)")
         guard central?.state == .poweredOn,
               let known = central?.retrievePeripherals(withIdentifiers: [first]).first else {
             state = .notFound
@@ -407,6 +410,10 @@ final class HelioConnection: NSObject {
         session.appInBackground = !Self.appIsActive
         session.passesWrongKeyOn = HelioStrapSearch.passesWrongKeyOn(
             appIsActive: Self.appIsActive, backgroundRunActive: backgroundRunAdoptsNewSessions || activeBackgroundRuns > 0)
+        // Decision 122: why this connection is trying the key, for the retry spacing.
+        session.keyAttempt = HelioKeyAttempt.forConnection(appIsActive: Self.appIsActive, passingOver: strapSearch.isPassingOver,
+                                                           tryAgain: nextSessionIsTryAgain)
+        nextSessionIsTryAgain = false
         made.session = session
         self.session = session
         // Shortcuts' wake alarm (#260, decision 52b): a request saved while the strap was away is
@@ -681,6 +688,10 @@ extension HelioConnection {
             keyAccepted()
         case .keyRefusedByStrap:
             passOverRefusingStrap()
+        case .keyRefusal(let report):
+            breadcrumbs.keyRefusal(report)
+        case .keyAcceptedAfterRefusals(let report):
+            breadcrumbs.keyAccepted(report)
         }
     }
 
@@ -737,7 +748,8 @@ extension HelioConnection: HelioBackgroundLink {
 
     func disconnectForBackground(cancelNow: Bool) {
         // `disconnect()` drops the session before the link goes, so `didDisconnectPeripheral` can't see
-        // a busy strap any more: note it here, so nothing reconnects by itself (decision 7).
+        // a busy strap any more: note it here, so nothing reconnects by itself (decision 7). A refused
+        // key (122b) needs nothing here: `disconnect()` already drops the wish to be connected.
         if session?.phase == .strapBusy { latchBusy() }
         disconnect(cancelNow: cancelNow)
     }
@@ -967,6 +979,9 @@ extension HelioConnection: CBCentralManagerDelegate {
                 latchBusy()
                 wantConnection = false
             }
+            // Decision 122b: a refused key ends like a busy strap, without the busy latch: no reconnect
+            // by itself. The next connection that happens anyway retries it, spaced by the table.
+            if HelioKeyRetryRule.endsStandingConnect(session?.phase) { wantConnection = false }
             session?.linkLost()
             session = nil
             characteristics = [:]

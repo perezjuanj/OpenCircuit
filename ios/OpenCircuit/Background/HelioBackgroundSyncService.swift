@@ -468,6 +468,9 @@ struct HelioBackgroundRun: Equatable {
         case noSavedStrap
         case keyNeeded
         case keyRejected
+        /// Decision 122h: the strap refused a key that worked before, and it isn't marked rejected: a
+        /// later run retries it (spaced by `HelioKeyRetryRule`). Never logged as "key rejected".
+        case keyRefused
         case strapBusy
         /// The strap lacks what the app needs to fetch history.
         case unsupported
@@ -526,7 +529,7 @@ struct HelioBackgroundRun: Equatable {
     /// A quiet ending: nothing was fetched and nothing may be written (decision 7).
     var endedQuietly: Bool {
         switch ending {
-        case .noSavedStrap, .keyNeeded, .keyRejected, .strapBusy, .unsupported, .anotherRunActive,
+        case .noSavedStrap, .keyNeeded, .keyRejected, .keyRefused, .strapBusy, .unsupported, .anotherRunActive,
              .coalesced, .handedOver, .workoutHoldsStrap: return true
         case .synced, .outOfTime, .expired, .handedToApp: return false
         }
@@ -550,6 +553,7 @@ struct HelioBackgroundRun: Equatable {
         case .noSavedStrap: head = "no strap saved; nothing to sync"
         case .keyNeeded: head = "key needed; not connecting"
         case .keyRejected: head = "key rejected; not retrying"
+        case .keyRefused: head = "key refused, will retry"
         case .strapBusy: head = "strap busy (another phone or app holds it); not retrying"
         case .unsupported: head = "strap doesn't offer history over Bluetooth"
         case .outOfTime: head = "out of time" + teardown
@@ -719,8 +723,9 @@ struct HelioBackgroundSyncService {
             run.ending = .noSavedStrap
         } else if keyStore.load() == nil {
             run.ending = .keyNeeded
-        } else if keyStore.isRejected {
-            run.ending = .keyRejected
+        } else if let hold = HelioKeyRetryRule.hold(keyStore, attempt: .automatic, now: now()) {
+            // Decision 122: a refused key waits out its spacing, a rejected one its 6 h; no radio work.
+            run.ending = hold == .keyRefused ? .keyRefused : .keyRejected
         } else if HelioBusyLatch.holds(since: link.endedBusyAt, now: now()) {
             // Decision 78d: only for `HelioBusyLatch.expiry`; an older latch is cleared and tried once.
             run.ending = .strapBusy
@@ -786,6 +791,7 @@ struct HelioBackgroundSyncService {
                 switch session.phase {
                 case .keyless: run.ending = .keyNeeded; break loop
                 case .keyRejected: run.ending = .keyRejected; break loop
+                case .keyRefused: run.ending = .keyRefused; break loop
                 case .strapBusy: run.ending = .strapBusy; break loop
                 case .unsupported: run.ending = .unsupported; break loop
                 case .ready:
@@ -876,8 +882,9 @@ struct HelioBackgroundSyncService {
             link.session?.backgroundRunOwnsSyncs = false
             breadcrumbs?.wakeNote(wake, "background run ended: a strap workout holds the strap")
             return record(run, kind: kind)
-        case .keyNeeded, .keyRejected, .strapBusy, .unsupported, .noSavedStrap:
+        case .keyNeeded, .keyRejected, .keyRefused, .strapBusy, .unsupported, .noSavedStrap:
             // Decision 7: end here, drop the link and leave it down; the next explicit connect retries.
+            // Decision 122h: a refused key's retry rides on a later run's own connect, never a re-arm.
             link.disconnectForBackground()
             // Decision 78b (#332): a Sleep Focus run leaves the standing connect armed on every ending
             // but key needed, key rejected, no saved strap and a workout holding the strap.
@@ -912,7 +919,7 @@ struct HelioBackgroundSyncService {
     private static func handOffEndsWithItsNextSync(_ session: HelioSession) -> Bool {
         switch session.phase {
         case .syncing, .starting, .authenticating, .settingUp: return true
-        case .ready, .keyless, .keyRejected, .strapBusy, .unsupported: return false
+        case .ready, .keyless, .keyRejected, .keyRefused, .strapBusy, .unsupported: return false
         }
     }
 
