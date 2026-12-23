@@ -137,6 +137,8 @@ final class HelioInBedLeadInCapTests: XCTestCase {
         XCTAssertTrue(capped.reachedCap)
         XCTAssertNil(capped.start)
         XCTAssertEqual(capped.startBeforeTheCapRule, at(cap), "what build 116 stored: the cap itself")
+        XCTAssertEqual(capped.cap, at(cap))
+        XCTAssertEqual(walk(beats(cap - 60, bed), earliest: at(cap - 30)).earliest, at(cap - 30), "the floor the app clamps a carried start to")
         XCTAssertEqual(capped.startBeforeTheCapRule,
                        Self.masterStart(inBedStart: at(bed), firstSleep: at(bed), heartRate: beats(cap - 60, bed) + night,
                                         steps: [], earliest: .distantPast))

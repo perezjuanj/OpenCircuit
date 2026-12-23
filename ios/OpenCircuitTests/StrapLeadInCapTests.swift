@@ -424,3 +424,176 @@ final class StrapLeadInCapTests: XCTestCase {
         XCTAssertEqual(try rows(store).map(window), [record])
     }
 }
+
+// MARK: - 123j: the written capped start survives a re-staged start through the 58b extension
+
+extension StrapLeadInCapTests {
+    private var early: [(Double, Double, UInt8)] { [(-1, 1, light), (1, 3, deep)] }
+
+    /// The final record (23:00–07:00 stages) with its first stage, and so its in-bed start, moved by
+    /// `minutes` (negative: earlier).
+    private func reStaged(by minutes: Double) -> [(Double, Double, UInt8)] {
+        [(-1 + minutes / 60, 1, light)] + Array(night.dropFirst())
+    }
+
+    /// Health holds 21:00–03:00 (the capped lead-in 21:00–23:00, as an earlier build wrote it); the final
+    /// record comes back re-staged by `minutes` and ending at 07:00. What the sync hands over, what the
+    /// flush writes, and the stored row and mirror span after it.
+    private func extendWrittenCappedNight(reStagedBy minutes: Double) async throws
+        -> (leadIn: DateInterval?, written: [DateInterval], row: DateInterval?, mirror: DateInterval?) {
+        let store = try makeStore()
+        try await seedCappedNight(early, end: 3, written: true, store: store)
+        let final = try sync([reStaged(by: minutes)], at: hour(8), store: store)
+        let written = try await flush(final.nights.map(\.segments), at: hour(8), store: store)
+        let again = try await flush(final.nights.map(\.segments), at: hour(8), store: store)
+        XCTAssertEqual(again, [], "re-staged \(minutes) min: written once at most")
+        return (final.nights.first?.leadIn, written, try rows(store).map(window).first, try mirrorSpan(store))
+    }
+
+    func testAWrittenCappedNightExtendedWithItsStartReStagedEarlierKeepsTheWrittenStart() async throws {
+        let result = try await extendWrittenCappedNight(reStagedBy: -5)
+        let kept = DateInterval(start: capStart, end: hour(7))
+        XCTAssertEqual(result.leadIn, DateInterval(start: capStart, end: hour(-1 - 5.0 / 60)), "the written lead-in start, to the new in-bed start")
+        XCTAssertEqual(result.written, [kept], "123h/123j: the one extension write keeps the start Health holds")
+        XCTAssertEqual(result.row, kept)
+        XCTAssertEqual(result.mirror, kept, "the card and Health agree")
+    }
+
+    func testAWrittenCappedNightExtendedWithItsStartReStagedLaterKeepsTheWrittenStart() async throws {
+        let result = try await extendWrittenCappedNight(reStagedBy: 10)
+        let kept = DateInterval(start: capStart, end: hour(7))
+        XCTAssertEqual(result.leadIn?.start, capStart, "130 min: the written start, not this walk's cap")
+        XCTAssertEqual(result.written, [kept])
+        XCTAssertEqual(result.row, kept)
+        XCTAssertEqual(result.mirror, kept)
+    }
+
+    /// Re-staging the record's start from 20 min earlier to 20 min later, minute by minute, across the
+    /// tolerance's edges (`LocalStore.writtenCappedLeadInReStaging`, 10 min, plus `maxHoleMinutes` on the
+    /// earlier side, where the written start lies after this walk's cap). Inside: the extension keeps the
+    /// written 21:00 start. Outside: nothing is carried, and the extension writes the night from its own
+    /// re-staged in-bed start (the new result). Every time: one write, and the row is the night written.
+    func testReStagingFromTwentyMinutesEarlierToTwentyLaterKeepsTheWrittenStartOnlyInsideTheTolerance() async throws {
+        let reStaging = LocalStore.writtenCappedLeadInReStaging / 60
+        let hole = Double(HelioInBedLeadIn.maxHoleMinutes)
+        XCTAssertEqual(reStaging, 10, "the sweep's edges below assume 58b's 10 min jitter")
+        var carried: [Int] = []
+        for minutes in -20...20 {
+            clearMirrors()
+            let d = Double(minutes)
+            let result = try await extendWrittenCappedNight(reStagedBy: d)
+            let inside = -d >= -reStaging && -d <= reStaging + hole
+            let start = inside ? capStart : hour(-1 + d / 60)
+            let expected = DateInterval(start: start, end: hour(7))
+            XCTAssertEqual(result.written, [expected], "re-staged \(minutes) min")
+            XCTAssertEqual(result.row, expected, "re-staged \(minutes) min: the row")
+            // The mirror records the span its delete cleaned (the union with what was written before), so
+            // it starts at 21:00 either way; the night Health got is `written`, and the row matches it.
+            XCTAssertEqual(result.mirror, DateInterval(start: min(capStart, start), end: hour(7)), "re-staged \(minutes) min: the cleaned span")
+            if inside { carried.append(minutes) } else { XCTAssertNil(result.leadIn, "re-staged \(minutes) min: nothing carried") }
+        }
+        XCTAssertEqual(carried, Array(-15...10), "carried exactly across the tolerance")
+    }
+
+    // MARK: 123j: never carried
+
+    func testANightHealthHoldsFromItsOwnInBedStartReStagedByTenMinutesGetsNothingCarried() async throws {
+        // Written before decision 77 (no heart rate before bed then): Health holds 23:00–03:00. The walk of
+        // the final record now runs into the cap; 23:00 is nowhere near that cap, so nothing is carried.
+        for minutes in [-10.0, 10] {
+            clearMirrors()
+            let store = try makeStore()
+            try storeHeartRate(-1, 9, store: store)
+            let first = try sync([early], at: hour(3.5), store: store)
+            let written = try await flush(first.nights.map(\.segments), at: hour(3.5), store: store)
+            XCTAssertEqual(written, [DateInterval(start: hour(-1), end: hour(3))])
+            try storeHeartRate(-5, -1, store: store)
+            let final = try sync([reStaged(by: minutes)], at: hour(8), store: store)
+            XCTAssertEqual(final.nights.map(\.leadIn), [nil], "re-staged \(minutes) min")
+            let own = DateInterval(start: hour(-1 + minutes / 60), end: hour(7))
+            let rewritten = try await flush(final.nights.map(\.segments), at: hour(8), store: store)
+            XCTAssertEqual(rewritten, [own], "re-staged \(minutes) min: one rewrite from the record's own in-bed start")
+            XCTAssertEqual(try rows(store).map(window), [own])
+        }
+    }
+
+    func testALeadInEvidenceEndedFarFromTheCapIsNotCarried() async throws {
+        // Written with a lead-in from 22:00 that a strap-off hole ended (heart rate only from 22:00 then).
+        // Heart rate stored later fills the evening, so the final walk runs into the cap at 21:00; the
+        // written 22:00 is an hour from it: not a capped lead-in, nothing carried.
+        let store = try makeStore()
+        try storeHeartRate(-2, 9, store: store)
+        let first = try sync([early], at: hour(3.5), store: store)
+        XCTAssertEqual(first.nights.first?.leadIn, leadIn(from: -2))
+        let written = try await flush(first.nights.map(\.segments), at: hour(3.5), store: store)
+        XCTAssertEqual(written, [DateInterval(start: hour(-2), end: hour(3))])
+        try storeHeartRate(-5, -2, store: store)
+        let final = try sync([night], at: hour(8), store: store)
+        XCTAssertEqual(final.nights.map(\.leadIn), [nil])
+        let rewritten = try await flush(final.nights.map(\.segments), at: hour(8), store: store)
+        XCTAssertEqual(rewritten, [record], "the new result: from the record's in-bed start")
+        XCTAssertEqual(try rows(store).map(window), [record], "the card shows the night Health got")
+    }
+
+    /// 123j: inside the tolerance a real evidence-ended lead-in can't be told from a capped one, and
+    /// keeping its written start is the right outcome there too. Written with a lead-in from 21:05 that a
+    /// step burst at 21:04 ended (115 min); the final record is re-staged 10 min later, so its walk runs
+    /// into its cap at 21:10 without reaching the burst. 21:05 is 5 min before that cap: carried.
+    func testAnEvidenceEndedLeadInInsideTheToleranceKeepsItsWrittenStartToo() async throws {
+        let store = try makeStore()
+        try storeHeartRate(-5, 9, store: store)
+        try storeSteps(at: -3 + 4.0 / 60, 30, store: store)
+        let first = try sync([early], at: hour(3.5), store: store)
+        let ended = hour(-3 + 5.0 / 60)
+        XCTAssertEqual(first.nights.first?.leadIn?.start, ended, "ended by the step burst, 115 min")
+        let written = try await flush(first.nights.map(\.segments), at: hour(3.5), store: store)
+        XCTAssertEqual(written, [DateInterval(start: ended, end: hour(3))])
+        let final = try sync([reStaged(by: 10)], at: hour(8), store: store)
+        XCTAssertEqual(final.nights.first?.leadIn?.start, ended)
+        let rewritten = try await flush(final.nights.map(\.segments), at: hour(8), store: store)
+        XCTAssertEqual(rewritten, [DateInterval(start: ended, end: hour(7))], "the start Health holds")
+        XCTAssertEqual(try mirrorSpan(store), DateInterval(start: ended, end: hour(7)))
+    }
+
+    func testACarriedStartNeverReachesBeforeEarliest() async throws {
+        // Health holds 21:00–03:00 with the capped lead-in; the final record is re-staged 10 min later (its
+        // cap 21:10). A sleep ending 21:05 lies before that cap, so the walk still runs into it, and the
+        // carried start stops at that sleep's end instead of reaching over it to 21:00.
+        let store = try makeStore()
+        try await seedCappedNight(early, end: 3, written: true, store: store)
+        let reference = try makeStore()
+        try storeHeartRate(-1 + 10.0 / 60, 9, store: reference)
+        let final = try XCTUnwrap(try sync([reStaged(by: 10)], at: hour(8), store: reference).nights.first)
+        XCTAssertNil(final.leadIn)
+        XCTAssertEqual(store.helioWithLeadIn(final, device: timeline).leadIn?.start, capStart, "nothing before it: the written start")
+        let nap = DateInterval(start: hour(-4), end: hour(-3 + 5.0 / 60))
+        let walk = try XCTUnwrap(store.helioLeadInWalk(final, sleeps: [nap], device: timeline))
+        XCTAssertTrue(walk.reachedCap)
+        XCTAssertEqual(store.helioWithLeadIn(final, sleeps: [nap], device: timeline).leadIn?.start, nap.end,
+                       "never over another sleep: from `earliest`")
+    }
+
+    /// An earlier build's capped lead-in that ended in a bridged hole at the cap (21:00–21:03 empty, so
+    /// it started at 21:03), extended with the same in-bed start: the written start is kept (the exact
+    /// path, `startBeforeTheCapRule`).
+    func testAWrittenBridgedHoleCappedNightExtendedKeepsItsStart() async throws {
+        let store = try makeStore()
+        try storeHeartRate(-4, -3, store: store)
+        try storeHeartRate(-3 + 3.0 / 60, 9, store: store)
+        let reference = try makeStore()
+        try storeHeartRate(-1, 9, store: reference)
+        let plain = try XCTUnwrap(try sync([early], at: hour(4), store: reference).nights.first)
+        let olderStart = capStart.addingTimeInterval(180)
+        let walk = try XCTUnwrap(store.helioLeadInWalk(plain, device: timeline))
+        XCTAssertTrue(walk.reachedCap)
+        XCTAssertEqual(walk.startBeforeTheCapRule, olderStart)
+        let older = plain.withLeadIn(from: olderStart)
+        XCTAssertEqual(try store.saveHelioNight(older, device: timeline), .inserted)
+        let flushed = try await flush([older.segments], at: hour(4), store: store)
+        XCTAssertEqual(flushed, [DateInterval(start: olderStart, end: hour(3))])
+        let final = try sync([night], at: hour(8), store: store)
+        let rewritten = try await flush(final.nights.map(\.segments), at: hour(8), store: store)
+        XCTAssertEqual(rewritten, [DateInterval(start: olderStart, end: hour(7))])
+        XCTAssertEqual(try rows(store).map(window), [DateInterval(start: olderStart, end: hour(7))])
+    }
+}
