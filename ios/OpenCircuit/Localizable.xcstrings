@@ -57618,6 +57618,40 @@
         }
       }
     },
+    "Refused on the last try" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim letzten Versuch abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada en el último intento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusée au dernier essai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifiutata all’ultimo tentativo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recusada na última tentativa"
+          }
+        }
+      }
+    },
     "Regular sleep and exercise tend to help HRV over time." : {
       "localizations" : {
         "de" : {
@@ -60625,6 +60659,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvo, mas não foi possível ler de novo a lista da pulseira."
+          }
+        }
+      }
+    },
+    "Saved, refused on the last try" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichert, beim letzten Versuch abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada, rechazada en el último intento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée, refusée au dernier essai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvata, rifiutata all’ultimo tentativo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva, recusada na última tentativa"
           }
         }
       }
@@ -68625,6 +68693,40 @@
         }
       }
     },
+    "Strap refused the key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband hat den Schlüssel abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda rechazó la clave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet a refusé la clé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia ha rifiutato la chiave"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira recusou a chave"
+          }
+        }
+      }
+    },
     "Strap settings" : {
       "localizations" : {
         "de" : {
@@ -74774,6 +74876,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A pulseira recusou a chave salva, então não é possível alterar os ajustes dela. Substitua a chave primeiro."
+          }
+        }
+      }
+    },
+    "The strap refused the saved key, which worked before. OpenCircuit tries it again by itself. A common cause is the Zepp app signed in on this phone: sign out of Zepp or turn off its Bluetooth (Settings ▸ Zepp ▸ Bluetooth)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband hat den gespeicherten Schlüssel abgelehnt, der vorher funktioniert hat. OpenCircuit versucht es von selbst erneut. Eine häufige Ursache ist die Zepp-App, wenn sie auf diesem iPhone angemeldet ist: Melde dich in Zepp ab oder schalte Bluetooth für Zepp aus (Einstellungen ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda rechazó la clave guardada, que antes funcionaba. OpenCircuit vuelve a intentarlo por sí solo. Una causa frecuente es la app Zepp con la sesión iniciada en este teléfono: cierra la sesión en Zepp o desactiva su Bluetooth (Configuración ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet a refusé la clé enregistrée, qui fonctionnait jusqu’ici. OpenCircuit réessaie de lui-même. Une cause fréquente est l’app Zepp connectée à un compte sur ce téléphone : déconnectez-vous de Zepp ou désactivez son Bluetooth (Réglages ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia ha rifiutato la chiave salvata, che prima funzionava. OpenCircuit riprova da solo. Una causa frequente è l’app Zepp con l’accesso effettuato su questo telefono: esci da Zepp o disattivane il Bluetooth (Impostazioni ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira recusou a chave salva, que funcionava antes. O OpenCircuit tenta de novo sozinho. Uma causa comum é o app Zepp conectado a uma conta neste celular: saia da conta no Zepp ou desative o Bluetooth dele (Ajustes ▸ Zepp ▸ Bluetooth)."
           }
         }
       }
@@ -86437,6 +86573,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave do seu %@ precisa estar salva no OpenCircuit."
+          }
+        }
+      }
+    },
+    "Your %@ refused its key this time. OpenCircuit tries it again by itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat seinen Schlüssel diesmal abgelehnt. OpenCircuit versucht es von selbst erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ rechazó su clave esta vez. OpenCircuit vuelve a intentarlo por sí solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ a refusé sa clé cette fois. OpenCircuit réessaie de lui-même."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ ha rifiutato la chiave questa volta. OpenCircuit riprova da solo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ recusou a chave desta vez. O OpenCircuit tenta de novo sozinho."
           }
         }
       }

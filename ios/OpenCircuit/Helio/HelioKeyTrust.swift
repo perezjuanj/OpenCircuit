@@ -172,9 +172,10 @@ final class HelioKeyTrustStore {
 
     /// Persisted BEFORE the auth it covers goes out, so a kill mid-auth still spaces the next try.
     func attemptStarted(_ attempt: HelioKeyAttempt, now: Date) {
-        var trust = self.trust
+        let before = self.trust
+        var trust = before
         HelioKeyRetryRule.attemptStarted(&trust, attempt: attempt, now: now)
-        self.trust = trust
+        if trust != before { self.trust = trust }   // a key with nothing on record costs no write
     }
 
     /// A refusal, recorded. Returns the verdict and the record as it is now (for the diagnostics line).
@@ -262,10 +263,10 @@ struct HelioKeyRefusalReport: Equatable {
 
     /// The machine-text line.
     var line: String {
-        let worked = minutesSinceKeyWorked.map { "key last worked \($0) min ago" } ?? "key never worked on this phone"
-        let head = final ? "key marked rejected" : "key refused, will retry"
-        let next = retryAfterMinutes.map { "next automatic try in \($0) min or later" } ?? "no automatic try"
-        return "\(head) (status \(String(format: "%02x", status)), \(inARow) in a row, \(worked), "
+        let worked = minutesSinceKeyWorked.map { "key last worked \($0) min ago" } ?? "key never worked on this phone"   // i18n: machine (breadcrumb)
+        let head = final ? "key marked rejected" : "key refused, will retry"   // i18n: machine (breadcrumb)
+        let next = retryAfterMinutes.map { "next automatic try in \($0) min or later" } ?? "no automatic try"   // i18n: machine (breadcrumb)
+        return "\(head) (status \(String(format: "%02x", status)), \(inARow) in a row, \(worked), "   // i18n: machine (breadcrumb)
             + "\(foreground ? "foreground" : "background"), other traffic on this connection=\(otherTraffic)); \(next)"
     }
 }
@@ -287,8 +288,8 @@ struct HelioKeyAcceptanceReport: Equatable {
     }
 
     var line: String {
-        let since = minutesSinceFirstRefusal.map { ", first \($0) min ago" } ?? ""
-        return "key accepted after \(refusalsBefore) refusal(s)\(since)\(wasRejected ? "; the rejected mark is cleared" : "")"
+        let since = minutesSinceFirstRefusal.map { ", first \($0) min ago" } ?? ""   // i18n: machine (breadcrumb)
+        return "key accepted after \(refusalsBefore) refusal(s)\(since)\(wasRejected ? "; the rejected mark is cleared" : "")"   // i18n: machine (breadcrumb)
             + " (\(foreground ? "foreground" : "background"))"
     }
 }
