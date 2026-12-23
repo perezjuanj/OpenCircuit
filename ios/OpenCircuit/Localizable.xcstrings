@@ -32830,6 +32830,40 @@
         }
       }
     },
+    "Heart Rate Broadcast is on while measuring." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz-Übertragung ist während der Messung eingeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La transmisión de frecuencia cardiaca está activada mientras se mide."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La diffusion de la fréquence cardiaque est activée pendant la mesure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La trasmissione frequenza cardiaca è attiva durante la misurazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A transmissão de frequência cardíaca fica ativada durante a medição."
+          }
+        }
+      }
+    },
     "Heart rate recovery" : {
       "localizations" : {
         "de" : {
@@ -51656,6 +51690,40 @@
         }
       }
     },
+    "OpenCircuit may turn it on while measuring your heart rate if the strap sends none without it, and turns it off again afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit kann sie beim Messen deiner Herzfrequenz einschalten, wenn das Armband ohne sie keine sendet, und schaltet sie danach wieder aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit puede activarla mientras mide tu frecuencia cardiaca si la banda no envía ninguna sin ella, y la vuelve a desactivar después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit peut l’activer pendant la mesure de votre fréquence cardiaque si le bracelet n’en envoie aucune sans elle, puis la désactive ensuite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit può attivarla durante la misurazione della frequenza cardiaca se la fascia non ne invia senza di essa, e poi la disattiva di nuovo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit pode ativá-la ao medir sua frequência cardíaca se a pulseira não enviar nenhuma sem ela, e a desativa de novo depois."
+          }
+        }
+      }
+    },
     "OpenCircuit needs Bluetooth to find your ring. Enable it in Settings ▸ OpenCircuit ▸ Bluetooth, then come back and tap Scan & Connect." : {
       "localizations" : {
         "de" : {
@@ -60455,6 +60523,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ salvo em %2$@."
+          }
+        }
+      }
+    },
+    "Saved on the strap itself. OpenCircuit changes a setting only when you do, with one exception: it may turn Heart Rate Broadcast on while measuring your heart rate, and turns it off again afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf dem Armband selbst gespeichert. OpenCircuit ändert eine Einstellung nur, wenn du es tust, mit einer Ausnahme: Beim Messen deiner Herzfrequenz kann es die Herzfrequenz-Übertragung einschalten und schaltet sie danach wieder aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en la propia banda. OpenCircuit solo cambia un ajuste cuando tú lo haces, con una excepción: puede activar la transmisión de frecuencia cardiaca mientras mide tu frecuencia cardiaca y la vuelve a desactivar después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré sur le bracelet lui-même. OpenCircuit ne modifie un réglage que lorsque vous le faites, à une exception près : il peut activer la diffusion de la fréquence cardiaque pendant la mesure de votre fréquence cardiaque, puis la désactive ensuite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato sulla fascia stessa. OpenCircuit cambia un’impostazione solo quando lo fai tu, con un’eccezione: può attivare la trasmissione frequenza cardiaca mentre misura la tua frequenza cardiaca e poi la disattiva di nuovo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo na própria pulseira. O OpenCircuit só muda um ajuste quando você muda, com uma exceção: ele pode ativar a transmissão de frequência cardíaca ao medir sua frequência cardíaca e a desativa de novo depois."
           }
         }
       }

@@ -215,8 +215,14 @@ enum HelioSettingsCopy {
     static let workoutHeader = String(localized: "The strap can notice a workout from your heart rate and record it by itself. Amazfit says workout detection greatly reduces battery life. OpenCircuit picks up these workouts when it syncs and asks you to review each one before it's saved to Apple Health.")
     static let workoutSwitchNote = String(localized: "Turning detection itself on or off isn't here yet: which strap setting does that hasn't been identified.")
     static let savedOnStrap = String(localized: "Saved on the strap itself. OpenCircuit changes a setting only when you do.")
+    /// Decision 121k: `savedOnStrap` with the one exception, for the screens that include Heart Rate
+    /// Broadcast (the Measurement screen, and the strap settings section that links to it). Health Alerts
+    /// and Workout Detection keep `savedOnStrap`, which stays true there.
+    static let measurementSavedOnStrap = String(localized: "Saved on the strap itself. OpenCircuit changes a setting only when you do, with one exception: it may turn Heart Rate Broadcast on while measuring your heart rate, and turns it off again afterwards.")
     /// 89g, verbatim.
     static let broadcastFooter = String(localized: "Lets gym equipment, other apps and devices read your heart rate from the strap. Turning it on can use a little more battery.")
+    /// Decision 121g: the one sentence about the app's own fallback (its own key, so 89g's stays verbatim).
+    static let broadcastFallbackNote = String(localized: "OpenCircuit may turn it on while measuring your heart rate if the strap sends none without it, and turns it off again afterwards.")
 }
 
 private extension String {
@@ -389,7 +395,8 @@ private struct HelioSettingsList: View {
                     }
                 }
             }
-            if model.isBusy, model.editor?.changeInFlight != nil {
+            // Decision 121f: the app's own Heart Rate Broadcast write is never shown as the person's.
+            if model.isBusy, model.session?.personSettingsChangeInFlight != nil {
                 Section { Text("Saving to the strap…").font(.caption) }
             } else if model.canRead, let notice = model.session?.settingsNotice,
                       notice.belongs(to: settings + extraSections.flatMap(\.settings)) {
@@ -421,8 +428,8 @@ struct HelioMeasurementSettingsView: View {
 
     var body: some View {
         HelioSettingsList(connection: connection, group: ZeppConfig.healthGroup, settings: ZeppSetting.measurement, header: nil,
-                          footer: HelioSettingsCopy.savedOnStrap,
-                          extraSections: [(ZeppSetting.broadcast, HelioSettingsCopy.broadcastFooter)])
+                          footer: HelioSettingsCopy.measurementSavedOnStrap,
+                          extraSections: [(ZeppSetting.broadcast, HelioSettingsCopy.broadcastFooter + " " + HelioSettingsCopy.broadcastFallbackNote)])
             .navigationTitle("Measurement")
             .navigationBarTitleDisplayMode(.inline)
     }

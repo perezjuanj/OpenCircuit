@@ -252,6 +252,7 @@ struct StrapWorkoutView: View {
                 // say so instead of a silent "--" for the whole workout.
                 notice("heart.slash", StrapWorkoutCopy.heartRateSilent)
             }
+            if recorder.strapBroadcastOn { Text(StrapLiveHeartRate.broadcastOnCopy).font(.caption2).foregroundStyle(.secondary).padding(.horizontal) }   // decision 121g
             if recorder.location.keepAliveUnavailable {
                 notice("exclamationmark.triangle.fill",
                        String(localized: "Location is off, so tracking will pause when the screen locks. Keep the app open, or enable location for OpenCircuit in Settings."))

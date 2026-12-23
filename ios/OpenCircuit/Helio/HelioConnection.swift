@@ -57,6 +57,9 @@ final class HelioConnection: NSObject {
     /// The services this connection discovered (triage 2026-12-18): read only to say whether the
     /// standard Heart Rate service (`0x180D`) was there when `0x2A37` wasn't.
     @ObservationIgnored private var discoveredServiceUUIDs: Set<CBUUID> = []
+    /// `0x2A37` characteristics this connection's discovery found, across all services (decision 121h:
+    /// a count for the live-HR line; `characteristics` keeps only the last one found).
+    @ObservationIgnored private var heartRateCharacteristicsFound = 0
     @ObservationIgnored private var pendingServices = 0
     @ObservationIgnored private var writeQueue: [ZeppWrite] = []
     @ObservationIgnored private var localStore: LocalStore?
@@ -677,6 +680,11 @@ extension HelioConnection {
             breadcrumbs.heartRateStreamUnavailable(characteristicDiscovered: characteristicDiscovered,
                                                    serviceDiscovered: serviceDiscovered,
                                                    endpointListed: endpointListed)
+        case .heartRateBroadcastFallback(let report, let workout):
+            // Decision 121h: a stream the fallback ran on got frames; counts and the outcome word only.
+            breadcrumbs.heartRateBroadcastFallback(report, workout: workout)
+        case .heartRateBroadcastRestore(let outcome):
+            breadcrumbs.heartRateBroadcastRestore(outcome)
         case .authenticated:
             keyAccepted()
         case .keyRefusedByStrap:
@@ -799,6 +807,8 @@ extension HelioConnection: HelioTransport {
     var heartRateServiceDiscovered: Bool {
         discoveredServiceUUIDs.contains(CBUUID(string: ZeppGATT.heartRateServiceUUID))
     }
+
+    var heartRateCharacteristicCount: Int { heartRateCharacteristicsFound }
 
     var maxWriteLength: Int { peripheral?.maximumWriteValueLength(for: .withoutResponse) ?? 20 }
 
@@ -1006,6 +1016,7 @@ extension HelioConnection: CBPeripheralDelegate {
             }
             pendingServices = services.count
             discoveredServiceUUIDs = Set(services.map(\.uuid))
+            heartRateCharacteristicsFound = 0
             for service in services { peripheral.discoverCharacteristics(nil, for: service) }
         }
     }
@@ -1018,6 +1029,7 @@ extension HelioConnection: CBPeripheralDelegate {
                 guard service.uuid != CBUUID(string: ZeppGATT.firmwareUpdateServiceUUID) else { continue }
                 for known in ZeppCharacteristic.allCases where CBUUID(string: known.uuidString) == characteristic.uuid {
                     characteristics[known] = characteristic
+                    if known == .heartRateMeasurement { heartRateCharacteristicsFound += 1 }
                 }
             }
             pendingServices -= 1

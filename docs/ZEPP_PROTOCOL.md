@@ -846,6 +846,15 @@ of the record or of the record's span, and nothing above describes it.
   stops it. Reply `05 <status>` (`00` observed as success). 🟡 `SVC/HeartRate:36-47,112-183`.
   🟢 `HW:2026-09-30 (hw 0.132.27.2)`: after auth, this start plus the 1 s `04 02` gave **one `0x2A37` notification per
   second**. (The `05` reply's status was not recorded.)
+- **Field facts, hw 0.132.24.2 (#486, decision 121).** 🟢 Two field diagnostics exports, both hw 0.132.24.2 /
+  fw 3.27.0.1: the same authenticated start answered `05 00`, iOS confirmed the `0x2A37` notify enable, and
+  **no frame at all** arrived in 30 s (`frames=0 dropped=0, start reply 05 00, notify=confirmed`, the build 116
+  export). hw 0.132.27.2 streams on the same firmware (above). 🟡 (user reports, not exports): turning **Heart
+  Rate Broadcast** (HEALTH `0x83`, §18.9) on makes the stream work on those straps. Whether the `04 01` stream
+  itself depends on `0x83` there, or `0x83` makes the strap stream regardless of `04 01`, is 🔴. OpenCircuit's
+  fallback (decision 121): a stream with zero valid frames 8 s after its start turns `0x83` on through §17.8
+  (fresh read, one entry, re-read), sends `04 01` once more, and turns `0x83` off again when the stream ends
+  (only if it turned it on). Nothing new is sent to a strap whose stream delivered a valid frame first.
 - The same endpoint pushes **sleep events**: `06 01` fell asleep, `06 00` woke up. 🟡
   `SVC/HeartRate:74-88` (useful as a sleep-window hint).
 - **Without auth (Tier 0)**: Amazfit documents a **"Heart Rate Push"** switch (Zepp › Device ›
@@ -1736,7 +1745,7 @@ messages carries a timestamp, so a late delivery could not be told from a live o
 | 1 | **fell asleep** `06 01` | `0x001D` heart rate (plaintext) | 🔴 when the strap's own sleep detection decides you fell asleep. Latency, and whether naps (§21) also trigger it, are unknown | the `…0017` subscription. No known setting or subscription; 🔴 whether it depends on a HEALTH sleep switch (`0x11`, §5.5) | raises a "fell asleep" device event. That runs only the user's configured device actions (e.g. an Android broadcast) and **never starts a fetch** | 🟡 format `SVC/HeartRate:40-43,74-88`; event handling `GB/deviceevents/GBDeviceEventSleepStateDetection.java:53-89` (fetched from the pinned commit); 🔴 whether the Helio sends it at all |
 | 2 | **woke up** `06 00` | `0x001D` (plaintext) | 🔴 as row 1, on waking | as row 1 | "woke up" device event, as row 1 | as row 1 |
 | 3 | other `06 xx` | `0x001D` | — | — | logged as unexpected | 🟡 `SVC/HeartRate:84-86` |
-| 4 | **live HR** (standard HRS frames) | `0x2A37` notification | about once a second, only after `04 01` on `0x001D` **and** while the phone keeps sending `04 02` (§7.1). 🔴 whether Heart Rate Broadcast (a persistent setting, HEALTH arg `0x83`, §5.5, §18.9) makes the strap stream to any subscriber without `04 01` | the `0x2A37` subscription plus the 1 s keep-alive | if a frame arrives while Gadgetbridge did not ask for live HR, it sends `04 00` and unsubscribes (a fail-safe) | 🟢 1/s with the keep-alive `HW:2026-09-30 (hw 0.132.27.2)`; 🟡 `SVC/HeartRate:151-172` |
+| 4 | **live HR** (standard HRS frames) | `0x2A37` notification | about once a second, only after `04 01` on `0x001D` **and** while the phone keeps sending `04 02` (§7.1). 🔴 whether Heart Rate Broadcast (a persistent setting, HEALTH arg `0x83`, §5.5, §18.9) makes the strap stream to any subscriber without `04 01`. On hw 0.132.24.2 / fw 3.27.0.1 the same start gave **no frames** with notify confirmed and `05 00` (🟢 two field exports); people report that `0x83` on makes it stream there (🟡, user reports) | the `0x2A37` subscription plus the 1 s keep-alive | if a frame arrives while Gadgetbridge did not ask for live HR, it sends `04 00` and unsubscribes (a fail-safe) | 🟢 1/s with the keep-alive `HW:2026-09-30 (hw 0.132.27.2)`; 🟢 silent `05 00` stream, field exports hw 0.132.24.2 (#486); 🟡 `SVC/HeartRate:151-172` |
 | 5 | **realtime steps** `07` + 13 bytes (steps = u16 LE at offset 1 of the 13) | `0x0016` steps (plaintext) | 🔴 on step changes, only while enabled | `05 01` on `0x0016`, which **persists across connections** (ack `06 <status> <enabled>`) | normally off: Gadgetbridge sends `05 00` at every connect and `05 01` only for its live-activity screen | 🟡 `SVC/Steps:36-40,53-57,73-80,98-110` |
 | 6 | **battery** `04` + 20 bytes (§5.3) | `0x0029` (plaintext) | 🔴 **no unsolicited battery message is known**. Gadgetbridge only ever sees it as the reply to its `03` request at session setup; its handler would accept one at any time | — | updates the battery level and charging flag | 🟡 `SVC/Battery:46-70` |
 | 7 | **charging / not worn** | — | **no message known.** The strap's own state shows up only in history: activity minutes of kind `0x76` (charging) and `0x73` (not worn), §6.5 | — | — | 🟡 (absent from both references); the legacy Huami bands had a device-event characteristic `…0010` with events "fell asleep" `01`, "woke up" `02` and "start non-wear" `06` (`GB/service/devices/huami/HuamiDeviceEvent.java:20-25`, `GB/devices/huami/HuamiService.java:52`), but the Zepp OS code never subscribes to it. 🔴 whether the Helio exposes `…0010` |
@@ -2322,6 +2331,13 @@ with `03 00 08 01 83` (reply `04 01 08 03 00 01 83 0b <00|01> 00 00`) and writes
 Zepp writes `d1` to characteristic `00001531-0000-3512-2118-0009af100700` (not chunked) with
 notifications on, gets `10 d1 01 00`, and turns notifications off again: purpose unknown 🔴, not
 needed for the setting.
+
+**Field facts (#486, decision 121).** On hw 0.132.24.2 / fw 3.27.0.1 the §7.1 stream sent no `0x2A37` frame
+with notify confirmed and `05 00` (🟢 two field exports), and people report that Heart Rate Broadcast on makes
+live heart rate work there (🟡, user reports; no export with `0x83` on exists yet). OpenCircuit therefore turns
+`0x83` on only for a stream of its own that stayed silent for 8 s, with exactly the §17.8 sequence above (no new
+opcode, no new write), and turns it off again when that stream ends; a setting the person had on is never turned
+off. Whether `0x83` lifts a silent stream on our own strap (hw 0.132.27.2, which streams without it) is 🔴.
 
 ---
 

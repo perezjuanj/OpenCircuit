@@ -358,7 +358,47 @@ final class HelioBreadcrumbs {
             parts.append("no 05 reply")
         }
         parts.append("notify=" + Self.notifyWord(report.notify))
+        parts += fallbackParts(report)
         return parts.joined(separator: ", ")
+    }
+
+    /// Decision 121h: unparseable `0x2A37` frames, the number of `0x2A37` characteristics, and the
+    /// Heart Rate Broadcast fallback's outcome word. Added only when the report carries any of them
+    /// (a report built before 121, or with exactly one characteristic and nothing else, reads as before).
+    private nonisolated static func fallbackParts(_ report: StrapLiveMeasureReport) -> [String] {
+        guard report.fallback != nil || report.unparseableFrames > 0 || report.heartRateCharacteristics != 1 else { return [] }
+        var parts = ["unparseable=\(report.unparseableFrames)", "0x2A37 chars=\(report.heartRateCharacteristics)"]
+        if let word = report.fallback { parts.append("fallback=" + word) }
+        return parts
+    }
+
+    /// Decision 121h: a stream whose Heart Rate Broadcast fallback ran (anything but "not needed") got
+    /// valid frames. Counts and the outcome word only; once per stream (the session guards it).
+    func heartRateBroadcastFallback(_ report: StrapLiveMeasureReport, workout: Bool) {
+        keyed("live-hr-broadcast-fallback", .message, perWindow: HelioBreadcrumbBudget.messageLinesPerKey) {
+            Self.heartRateBroadcastFallbackText(report, workout: workout)
+        }
+    }
+
+    nonisolated static func heartRateBroadcastFallbackText(_ report: StrapLiveMeasureReport, workout: Bool) -> String {
+        var parts = ["\(workout ? "workout HR" : "live HR measure"): reading after the broadcast fallback",
+                     "frames=\(report.validFrames) dropped=\(report.droppedFrames)"]
+        parts += fallbackParts(report)
+        return parts.joined(separator: ", ")
+    }
+
+    /// Decision 121h: Heart Rate Broadcast became owed a restore (the app turned it on), or the restore
+    /// was done or cleared. Outcome words only.
+    func heartRateBroadcastRestore(_ outcome: String) {
+        // Keyed by the outcome's first word, so "owed" and "done" each get their line.
+        let kind = outcome.split(separator: ",").first.map(String.init) ?? outcome
+        keyed("live-hr-broadcast-restore-\(kind)", .message, perWindow: HelioBreadcrumbBudget.messageLinesPerKey) {
+            Self.heartRateBroadcastRestoreText(outcome)
+        }
+    }
+
+    nonisolated static func heartRateBroadcastRestoreText(_ outcome: String) -> String {
+        "heart rate broadcast (HEALTH 83) restore: \(outcome)"
     }
 
     private nonisolated static func notifyWord(_ outcome: StrapLiveMeasureReport.NotifyOutcome) -> String {

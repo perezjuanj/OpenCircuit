@@ -91,7 +91,7 @@ struct HelioDeviceInfoView: View {
             } header: {
                 Text("Strap settings")
             } footer: {
-                Text(HelioSettingsCopy.savedOnStrap)
+                Text(HelioSettingsCopy.measurementSavedOnStrap)   // decision 121k: names the one exception
             }
 
             if ringAlarm.isEnabled {
