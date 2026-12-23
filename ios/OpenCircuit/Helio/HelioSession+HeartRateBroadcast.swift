@@ -105,6 +105,7 @@ extension HelioSession {
     /// A person changed the switch themselves in the app (121c): their choice wins and the marker
     /// clears, so the app never touches the setting again for that stream.
     func broadcastPersonChanged() {
+        heartRateBroadcastFallbackOn = false   // it is the person's setting now, not the fallback's
         guard broadcast.marker.isOwed(strap: identityID) else { return }
         broadcast.marker.clear(strap: identityID)
         onEvent(.heartRateBroadcastRestore("cleared, changed in the app"))   // i18n: machine
@@ -122,7 +123,8 @@ extension HelioSession {
     /// The fallback's trigger and the owed restore, re-checked on every tick (a gate is an invariant
     /// over the stream, not an entry check, 121f).
     func broadcastTick(now: Date) {
-        if broadcast.exchange == nil, var fallback = broadcast.fallback {
+        // Cheap checks first: a stream past its trigger, or no stream at all (a restore may be owed).
+        if broadcast.exchange == nil, var fallback = broadcast.fallback, fallback.stage == .waiting, now >= fallback.triggerAt {
             let eligible = liveHeartRateRunning && isAuthenticated && !heartRateNotifyFailed
             let start = fallback.shouldStart(now: now, eligible: eligible, gateOpen: broadcastGateOpen,
                                              editorIdle: broadcastEditorIdle)
@@ -130,11 +132,11 @@ extension HelioSession {
             if start { beginFallback(now: now) }
         }
         issuePendingChange(now: now)
-        guard broadcast.exchange == nil, broadcast.pendingChange == nil,
+        guard broadcast.exchange == nil, broadcast.pendingChange == nil, !liveHeartRateRunning,
+              !broadcast.restoreTriedThisConnection, broadcast.marker.isOwed(strap: identityID),
               StrapBroadcastRestore.mayStart(owed: true, streamRunning: liveHeartRateRunning, gateOpen: broadcastGateOpen,
                                              editorIdle: broadcastEditorIdle,
-                                             triedThisConnection: broadcast.restoreTriedThisConnection),
-              broadcast.marker.isOwed(strap: identityID) else { return }   // the defaults read last: every 250 ms
+                                             triedThisConnection: broadcast.restoreTriedThisConnection) else { return }
         beginRestore(now: now)
     }
 
