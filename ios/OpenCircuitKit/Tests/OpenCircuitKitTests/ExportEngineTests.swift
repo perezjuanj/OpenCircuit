@@ -218,6 +218,8 @@ final class ExportEngineTests: XCTestCase {
         trace.finishedAt = t1
         trace.sawSyncAck = true
         trace.page4CCount = 1
+        trace.page47Count = 5
+        trace.page47ArchiveFailureCount = 2
         trace.endMarkerCount = 1
         trace.recordsAtStart = 2
         trace.recordsAtEnd = 8
@@ -235,7 +237,7 @@ final class ExportEngineTests: XCTestCase {
         // predates them, where they are omitted rather than reported as a measured zero.
         XCTAssertEqual(ExportEngine.historySyncEvidenceCSV([row]), """
         capturedAt,ringID,trigger,sleepCommitted,stagedSleepSegments,mergedRecordCount,historySampleCount,channelSummary,rawRecordBlobBase64,nightRowOutcome
-        2023-11-14T22:13:20.000Z,ring-1,manual,true,4,8,10,sleep:complete:4c=1:47=0:50=1:added=6:4d=0:sport=0,AQID,updated
+        2023-11-14T22:13:20.000Z,ring-1,manual,true,4,8,10,sleep:complete:4c=1:47=5:50=1:added=6:4d=0:sport=0:47ArchiveFailed=2,AQID,updated
         """)
     }
 

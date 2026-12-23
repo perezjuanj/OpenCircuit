@@ -30,31 +30,30 @@ final class PairedHistoryAppTests: XCTestCase {
     }
 
     private func seed() throws -> PairedHistoryStore.Receipt {
-        XCTAssertEqual(try ringA.receive(frame(), receivedAt: tick, context: .init()) { _ in true },
-                       .retained(ackSubmitted: true))
-        return try XCTUnwrap(ringA.receipt(1))
+        try ringA.archive(frame(), receivedAt: tick, context: .init())
     }
 
-    func testACKObserverReopensExactReceiptAndDuplicateReceiptsRemainOrdered() throws {
+    @MainActor
+    func testFrameHandlerACKsBeforeArchivingAndCountsEveryArrival() throws {
         let wire = frame()
         let context = PairedHistoryStore.Context()
-        var acks = 0
+        var trace: HistoryChannelTrace? = .init(label: "sleep", channel: 0)
+        var acks: [[UInt8]] = []
         for id in Int64(1)...2 {
-            let result = try ringA.receive(wire, receivedAt: tick, context: context) { ack in
-                acks += 1
-                XCTAssertEqual(ack, Command.pageAck47)
-                let stored = try? self.ringA.receipt(id)
-                XCTAssertEqual(stored?.id, id)
-                XCTAssertEqual(stored?.receivedAt, self.tick)
-                XCTAssertEqual(stored?.page, .init(wire: Data(wire), context: context, disposition: .supported))
-                XCTAssertEqual(stored?.pageID, 1)
-                return true
+            RingSession.handlePairedHistoryPage(wire, receivedAt: tick, context: context,
+                                                store: ringA, trace: &trace) { ack in
+                acks.append(ack)
+                XCTAssertNil(try? self.ringA.receipt(id))
             }
-            XCTAssertTrue(result.ackSubmitted)
+            let stored = try XCTUnwrap(ringA.receipt(id))
+            XCTAssertEqual(stored.id, id)
+            XCTAssertEqual(stored.receivedAt, tick)
+            XCTAssertEqual(stored.page, .init(wire: Data(wire), context: context, disposition: .supported))
+            XCTAssertEqual(stored.pageID, 1)
         }
-        XCTAssertEqual(acks, 2)
-        XCTAssertNotEqual(try ringA.receipt(1)?.id, try ringA.receipt(2)?.id)
-        XCTAssertEqual(try ringA.receipt(1)?.pageID, try ringA.receipt(2)?.pageID)
+        XCTAssertEqual(acks, [Command.pageAck47, Command.pageAck47])
+        XCTAssertEqual(trace?.page47Count, 2)
+        XCTAssertEqual(trace?.page47ArchiveFailureCount, 0)
         XCTAssertNil(try ringA.receipt(3))
     }
 
@@ -68,13 +67,11 @@ final class PairedHistoryAppTests: XCTestCase {
             (frame(state: 0xa4), context),
         ]
         let ringB = store("ring-b")
-        XCTAssertEqual(try ringB.receive(frame(), receivedAt: tick, context: context) { _ in true },
-                       .retained(ackSubmitted: true))
+        try ringB.archive(frame(), receivedAt: tick, context: context)
         var pageIDs = Set<Int64>()
         for (index, alternative) in alternatives.enumerated() {
             let (wire, context) = alternative
-            XCTAssertEqual(try ringA.receive(wire, receivedAt: tick, context: context) { _ in true },
-                           .retained(ackSubmitted: true))
+            try ringA.archive(wire, receivedAt: tick, context: context)
             let receipt = try XCTUnwrap(ringA.receipt(Int64(index + 1)))
             XCTAssertTrue(pageIDs.insert(receipt.pageID).inserted)
             XCTAssertEqual(receipt.page.wire, Data(wire))
@@ -84,21 +81,8 @@ final class PairedHistoryAppTests: XCTestCase {
         XCTAssertNil(try ringB.receipt(2))
     }
 
-    func testACKFalseRetainsAndDoesNotCreditProgress() throws {
-        var calls = 0
-        let result = try ringA.receive(frame(), receivedAt: tick, context: .init()) { _ in
-            calls += 1
-            let retained = try? self.ringA.receipt(1)
-            XCTAssertEqual(retained?.page.wire, Data(self.frame()))
-            return false
-        }
-        XCTAssertEqual(calls, 1)
-        XCTAssertEqual(result, .retained(ackSubmitted: false))
-        XCTAssertFalse(result.ackSubmitted)
-        XCTAssertEqual(try ringA.receipt(1)?.page.wire, Data(frame()))
-    }
-
-    func testQuarantinePersistsWithContextAndNeverSubmitsACK() throws {
+    @MainActor
+    func testFrameHandlerACKsAndArchivesQuarantinedPages() throws {
         let original = try seed()
         var corrupt = frame()
         corrupt[corrupt.count - 1] ^= 1
@@ -109,14 +93,18 @@ final class PairedHistoryAppTests: XCTestCase {
             (empty, .init(), .unsupportedGeometry),
             (frame(), context, .unknownLayout),
         ]
+        var trace: HistoryChannelTrace? = .init(label: "sleep", channel: 0)
+        var acks: [[UInt8]] = []
         for (index, entry) in cases.enumerated() {
             let (wire, context, reason) = entry
-            let result = try ringA.receive(wire, receivedAt: tick, context: context, submitACK: unexpectedACK)
-            XCTAssertEqual(result, .quarantined(reason))
-            XCTAssertFalse(result.ackSubmitted)
+            RingSession.handlePairedHistoryPage(wire, receivedAt: tick, context: context,
+                                                store: ringA, trace: &trace) { acks.append($0) }
             XCTAssertEqual(try ringA.receipt(Int64(index + 2))?.page,
                            .init(wire: Data(wire), context: context, disposition: .quarantined(reason)))
         }
+        XCTAssertEqual(acks, Array(repeating: Command.pageAck47, count: cases.count))
+        XCTAssertEqual(trace?.page47Count, cases.count)
+        XCTAssertEqual(trace?.page47ArchiveFailureCount, 0)
         XCTAssertEqual(try ringA.receipt(1), original)
     }
 
@@ -131,8 +119,7 @@ final class PairedHistoryAppTests: XCTestCase {
         XCTAssertEqual(correctedLegacy.timestamp.timeIntervalSince(rawLegacy.timestamp), 17)
 
         let context = PairedHistoryStore.Context(correctionSeconds: 17)
-        XCTAssertEqual(try ringA.receive(wire, receivedAt: tick, context: context) { _ in true },
-                       .retained(ackSubmitted: true))
+        try ringA.archive(wire, receivedAt: tick, context: context)
         let stored = try XCTUnwrap(ringA.receipt(1)).page
         XCTAssertEqual(stored.wire, Data(wire))
         XCTAssertNotEqual(stored.wire, Data(corrected))
@@ -141,46 +128,77 @@ final class PairedHistoryAppTests: XCTestCase {
         guard case .supported(let records) = PairedHistory.decode(Array(stored.wire), layout: stored.context.layout) else {
             return XCTFail("Expected the stored raw page to decode")
         }
-        XCTAssertEqual(records.first?.counter, 0x0c000001)
+        XCTAssertEqual(records.first?.counterLow24, 1)
         XCTAssertNil(records.first?.generationTime)
     }
 
-    func testNotificationRouteGatesOnlyPairedProgressAndPreservesLegacyBranches() throws {
-        let ios = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let source = try String(contentsOf: ios.appendingPathComponent("OpenCircuit/BLE/RingSession.swift"), encoding: .utf8)
-        let notify = try XCTUnwrap(source.components(separatedBy: "didUpdateValueFor characteristic: CBCharacteristic").last)
-        let paired = try XCTUnwrap(notify.range(of: "case 0x47:")?.upperBound)
-        let activity = try XCTUnwrap(notify.range(of: "case 0x4C:", range: paired..<notify.endIndex)?.lowerBound)
-        let branch = notify[paired..<activity]
-        XCTAssertTrue(branch.contains("self.pairedHistoryStore.receive(wire, receivedAt: receivedAt,"))
-        XCTAssertTrue(branch.contains("context: context, submitACK: self.write"))
-        XCTAssertTrue(source.contains("PairedHistoryStore(namespace: peripheral.identifier.uuidString)"))
-        let submitGate = try XCTUnwrap(branch.range(of: "if reception.ackSubmitted {"))
-        let quarantine = try XCTUnwrap(branch.range(of: "} else if case .quarantined"))
-        XCTAssertEqual(source.components(separatedBy: "page47Count += 1").count, 2)
-        for progress in ["drainSawPage = true", "syncQuietTicks = 0", "activeDrainPageCount += 1", "page47Count += 1"] {
-            XCTAssertTrue(branch[submitGate.upperBound..<quarantine.lowerBound].contains(progress), progress)
-            XCTAssertEqual(branch.components(separatedBy: progress).count, 2)
+    @MainActor
+    func testFrameHandlerKeepsCountingArrivalsWhenArchiveFails() throws {
+        try Data([1, 2, 3, 4]).write(to: file)
+        var trace: HistoryChannelTrace? = .init(label: "sleep", channel: 0)
+        var acks: [[UInt8]] = []
+        for _ in 0..<5 {
+            RingSession.handlePairedHistoryPage(frame(), receivedAt: tick, context: .init(),
+                                                store: ringA, trace: &trace) { acks.append($0) }
         }
-        XCTAssertFalse(notify.contains("write(Command.pageAck47)"))
-        XCTAssertTrue(branch.contains("self.handlePPGPage(data)"))
-        XCTAssertTrue(branch.contains("self.logPPGTrend(bytes)"))
-        XCTAssertTrue(source.contains("private let epochDecodingEnabled = false"))
-        XCTAssertTrue(notify.contains("self.handleEndOfHistory(data)"))
-        XCTAssertTrue(notify.contains("self.recordRingActivityEvents(bytes)"))
-        let osa = try XCTUnwrap(notify.range(of: "case 0x48:")?.upperBound)
-        let osaEnd = try XCTUnwrap(notify.range(of: "default: break", range: osa..<notify.endIndex)?.lowerBound)
-        XCTAssertTrue(notify[osa..<osaEnd].contains("self.osaFrames.append(bytes)"))
-        XCTAssertFalse(notify[osa..<osaEnd].contains("write("))
+
+        XCTAssertEqual(acks, Array(repeating: Command.pageAck47, count: 5))
+        XCTAssertEqual(trace?.page47Count, 5)
+        XCTAssertEqual(trace?.page47ArchiveFailureCount, 5)
+        XCTAssertEqual(trace?.outcome, .ppgOnly)
+    }
+
+    func testRetentionPrunesOldReceiptsAndOnlyUnreferencedPages() throws {
+        let old = try seed()
+        let retainedWire = frame(state: 0xa4)
+        let retained = try ringA.archive(retainedWire, receivedAt: tick, context: .init())
+        try sql("""
+            WITH RECURSIVE ids(id) AS (
+                SELECT 3 UNION ALL SELECT id + 1 FROM ids WHERE id < \(PairedHistoryStore.receiptLimit)
+            )
+            INSERT INTO receipts(id, page_id, received_at)
+            SELECT id, \(retained.pageID), 7 FROM ids;
+            """)
+
+        let newest = try ringA.archive(retainedWire, receivedAt: tick, context: .init())
+        XCTAssertNil(try ringA.receipt(old.id))
+        XCTAssertNil(try ringA.receipt(retained.id))
+        XCTAssertEqual(try ringA.receipt(Int64(PairedHistoryStore.receiptLimit))?.page, retained.page)
+        XCTAssertEqual(try ringA.receipt(newest.id), newest)
+        XCTAssertEqual(newest.pageID, retained.pageID)
+        XCTAssertNotEqual(try seed().pageID, old.pageID)
+    }
+
+    func testForgetRemovesOnlyTheRingArchiveAndEraseRemovesAllArchives() throws {
+        let support = root.appendingPathComponent("support", isDirectory: true)
+        let directory = support.appendingPathComponent("PairedHistory", isDirectory: true)
+        let first = PairedHistoryStore(namespace: "ring-a", directory: directory)
+        let second = PairedHistoryStore(namespace: "ring-b", directory: directory)
+        try first.archive(frame(), receivedAt: tick, context: .init())
+        let otherReceipt = try second.archive(frame(), receivedAt: tick, context: .init())
+        let firstFile = directory.appendingPathComponent("ring-a.sqlite3")
+        let journal = directory.appendingPathComponent("ring-a.sqlite3-journal")
+        try Data().write(to: journal)
+
+        try first.removeArchive()
+        try first.removeArchive()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: firstFile.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: journal.path))
+        XCTAssertEqual(try second.receipt(otherReceipt.id), otherReceipt)
+
+        try PairedHistoryStore.removeAll(in: support)
+        try PairedHistoryStore.removeAll(in: support)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: support.path))
     }
 
     func testRejectsMissingNamespaceAndDoesNotTreatUnreadableFileAsEmpty() throws {
-        XCTAssertThrowsError(try store("").receive(frame(), receivedAt: tick, context: .init(), submitACK: unexpectedACK)) {
+        XCTAssertThrowsError(try store("").archive(frame(), receivedAt: tick, context: .init())) {
             XCTAssertEqual($0 as? PairedHistoryStore.Failure, .archiveLocation)
         }
         let unreadable = Data([1, 2, 3, 4])
         try unreadable.write(to: file)
-        XCTAssertThrowsError(try ringA.receive(frame(), receivedAt: tick, context: .init(), submitACK: unexpectedACK))
+        XCTAssertThrowsError(try ringA.archive(frame(), receivedAt: tick, context: .init()))
         XCTAssertEqual(try Data(contentsOf: file), unreadable)
     }
 
@@ -188,7 +206,7 @@ final class PairedHistoryAppTests: XCTestCase {
         _ = try seed()
         try sql("PRAGMA user_version = 99")
         let before = try Data(contentsOf: file)
-        XCTAssertThrowsError(try ringA.receive(frame(), receivedAt: tick, context: .init(), submitACK: unexpectedACK)) {
+        XCTAssertThrowsError(try ringA.archive(frame(), receivedAt: tick, context: .init())) {
             XCTAssertEqual($0 as? PairedHistoryStore.Failure, .schema)
         }
         XCTAssertEqual(try Data(contentsOf: file), before)
@@ -199,7 +217,7 @@ final class PairedHistoryAppTests: XCTestCase {
         let wrongFile = root.appendingPathComponent("ring-b.sqlite3")
         try FileManager.default.copyItem(at: file, to: wrongFile)
         let before = try Data(contentsOf: wrongFile)
-        XCTAssertThrowsError(try store("ring-b").receive(frame(), receivedAt: tick, context: .init(), submitACK: unexpectedACK)) {
+        XCTAssertThrowsError(try store("ring-b").archive(frame(), receivedAt: tick, context: .init())) {
             XCTAssertEqual($0 as? PairedHistoryStore.Failure, .ringMismatch)
         }
         XCTAssertEqual(try Data(contentsOf: wrongFile), before)
@@ -210,29 +228,27 @@ final class PairedHistoryAppTests: XCTestCase {
         let original = try seed()
         for point in [PairedHistoryStore.Checkpoint.append, .write] {
             let failing = store("ring-a") { if $0 == point { throw TestError.injected } }
-            XCTAssertThrowsError(try failing.receive(frame(state: 0xa4), receivedAt: tick, context: .init(),
-                                                     submitACK: unexpectedACK))
+            XCTAssertThrowsError(try failing.archive(frame(state: 0xa4), receivedAt: tick, context: .init()))
             XCTAssertEqual(try ringA.receipt(1), original)
             XCTAssertNil(try ringA.receipt(2))
         }
         try sql("CREATE TRIGGER fail_write BEFORE INSERT ON receipts BEGIN SELECT RAISE(ABORT, 'test'); END;")
-        XCTAssertThrowsError(try ringA.receive(frame(state: 0xa4), receivedAt: tick, context: .init(), submitACK: unexpectedACK))
+        XCTAssertThrowsError(try ringA.archive(frame(state: 0xa4), receivedAt: tick, context: .init()))
         XCTAssertEqual(try ringA.receipt(1), original)
         XCTAssertNil(try ringA.receipt(2))
         try sql("DROP TRIGGER fail_write")
-        XCTAssertEqual(try ringA.receive(frame(state: 0xa4), receivedAt: tick, context: .init()) { _ in true },
-                       .retained(ackSubmitted: true))
+        try ringA.archive(frame(state: 0xa4), receivedAt: tick, context: .init())
         XCTAssertEqual(try ringA.receipt(2)?.pageID, 2, "failed transactions did not leave extra page blobs")
     }
 
     func testFailedInitialAppendCanRetryWithoutReplacingAnyArchive() throws {
         let failing = store("ring-a") { if $0 == .append { throw TestError.injected } }
-        XCTAssertThrowsError(try failing.receive(frame(), receivedAt: tick, context: .init(), submitACK: unexpectedACK))
+        XCTAssertThrowsError(try failing.archive(frame(), receivedAt: tick, context: .init()))
         XCTAssertNil(try ringA.receipt(1))
         XCTAssertEqual(try seed().pageID, 1)
     }
 
-    func testRealCommitFailureWithholdsACKAndRollsBack() throws {
+    func testRealCommitFailureRollsBack() throws {
         let original = try seed()
         let reader = try openDatabase(flags: SQLITE_OPEN_READONLY)
         let failing = store("ring-a") { point in
@@ -242,8 +258,7 @@ final class PairedHistoryAppTests: XCTestCase {
             }
         }
         defer { sqlite3_close(reader) }
-        XCTAssertThrowsError(try failing.receive(frame(state: 0xa4), receivedAt: tick, context: .init(),
-                                                 submitACK: unexpectedACK)) {
+        XCTAssertThrowsError(try failing.archive(frame(state: 0xa4), receivedAt: tick, context: .init())) {
             XCTAssertEqual($0 as? PairedHistoryStore.Failure, .sqlite(SQLITE_BUSY))
         }
         try exec("ROLLBACK", in: reader)
@@ -251,31 +266,24 @@ final class PairedHistoryAppTests: XCTestCase {
         XCTAssertNil(try ringA.receipt(2))
     }
 
-    func testReadbackMustMatchReceiptToTheExactPageBeforeACK() throws {
+    func testReadbackMustMatchReceiptToTheExactPage() throws {
         let original = try seed()
         let failing = store("ring-a") { point in
             if point == .readback { try self.sql("UPDATE receipts SET page_id = 1 WHERE id = 2") }
         }
-        XCTAssertThrowsError(try failing.receive(frame(state: 0xa4), receivedAt: tick, context: .init(),
-                                                 submitACK: unexpectedACK)) {
+        XCTAssertThrowsError(try failing.archive(frame(state: 0xa4), receivedAt: tick, context: .init())) {
             XCTAssertEqual($0 as? PairedHistoryStore.Failure, .readbackMismatch)
         }
         XCTAssertEqual(try ringA.receipt(1), original)
         XCTAssertEqual(try ringA.receipt(2)?.pageID, 1, "the fault changed the actual on-disk association")
     }
 
-    func testReadbackErrorWithholdsACKEvenAfterCommit() throws {
+    func testReadbackErrorLeavesCommittedReceipt() throws {
         let original = try seed()
         let failing = store("ring-a") { if $0 == .readback { throw TestError.injected } }
-        XCTAssertThrowsError(try failing.receive(frame(state: 0xa4), receivedAt: tick, context: .init(),
-                                                 submitACK: unexpectedACK))
+        XCTAssertThrowsError(try failing.archive(frame(state: 0xa4), receivedAt: tick, context: .init()))
         XCTAssertEqual(try ringA.receipt(1), original)
         XCTAssertEqual(try ringA.receipt(2)?.page.wire, Data(frame(state: 0xa4)))
-    }
-
-    private func unexpectedACK(_ bytes: [UInt8]) -> Bool {
-        XCTFail("Unexpected ACK: \(bytes)")
-        return true
     }
 
     private func openDatabase(flags: Int32) throws -> OpaquePointer {

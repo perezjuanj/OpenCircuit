@@ -294,18 +294,20 @@ frames. **`06 01 00` = HR mode** (short `15 00 <hr>` frames); **`06 02 00` = SpO
 
 **App preservation policy.** On the existing RingConn `0x47` route, a supported frame has a valid XOR
 and `4 + 47 × N` bytes for positive `N`. The two leading context bytes are stored verbatim and do not
-determine the record count. The preservation view reads the full four-byte counter, keeps bytes 4 to 8,
+determine the record count. The preservation view keeps all the raw bytes, exposes the three wire
+counter bytes after the leading byte, keeps bytes 4 to 8,
 and exposes the 30 packed codes as 15 adjacent A/B pairs plus the final low nibble. A/B describes
 order only. The counter has no inferred date. Receive-time firmware and clock correction do not
 identify the historical clock writer. The diagnostic parser below keeps its legacy assumptions.
 
 The app stores original frames in a SQLite archive under Application Support, one per CoreBluetooth
-ring identifier. Identical wire bytes and source context share a page; every arrival gets an ordered
-receipt, even at the same timestamp. The existing `c7 00 00` is submitted only after a successful
-transaction and a fresh read that verifies the receipt and its exact page. Malformed or explicitly
-unrecognized layouts are stored as quarantine and do not get an ACK. A failed ACK submission leaves the
-receipt stored but does not count as drain progress. The ring can stop sending subsequent history if
-the app withholds the ACK; a submission does not prove the ring accepted it or will reoffer a page.
+ring identifier. On every arrival the app immediately attempts `c7 00 00`, including for malformed
+pages, so storage errors cannot stall the preamble ahead of the sleep pages. Best-effort archiving
+deduplicates identical wire bytes and source context while preserving a receipt for each arrival.
+Malformed or explicitly unrecognized layouts are marked as quarantined in the archive. The drain
+counts wire arrivals and reports archive failures separately. Each archive keeps up to 4,096
+receipts and removes expired receipts and their unreferenced pages in batches. Forgetting a ring
+clears its archive, and resetting the local data store clears all paired-history archives.
 This does not change the corrected diagnostic input or enable HealthKit export for `0x47`.
 
 Run `bash ios/scripts/check_paired_history_persistence.sh` on macOS for a synthetic writer/reader

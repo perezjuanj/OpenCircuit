@@ -16,8 +16,8 @@ let ringLog = Logger(subsystem: "com.standardsoftwaresolutions.opencircuit", cat
 // OpenCircuitKit's confirmed codec. Spec-supported behavior implemented:
 //   • live-HR poll (0x95 → 0x15, LiveHR.decode 🟡)
 //   • history sync: drain 0x4c activity/sleep pages → BulkSleep → HR/HRV/SpO2
-//     samples (PROTOCOL.md §5.3, 🟢 fields). 0x47 PPG pages are preserved before ACK
-//     submission. The legacy decode is diagnostic-only and never feeds HealthKit (PROTOCOL.md §5.2).
+//     samples (PROTOCOL.md §5.3, 🟢 fields). 0x47 PPG pages are ACKed immediately and archived
+//     best-effort. The legacy decode is diagnostic-only and never feeds HealthKit (PROTOCOL.md §5.2).
 //   • Layer-A epoch page routing (0x47/0x4c/0x50) also feeds EpochSyncSession in
 //     parallel, gated behind `epochDecodingEnabled` (intentionally false — 0x47 is
 //     diagnostic-only, so no epoch stream is routed into samples; see PPGTrend.swift).
@@ -5102,7 +5102,7 @@ final class RingSession: NSObject {
     /// `activity` (decision 110d) is `RingActivityDrain.breadcrumbFields`: `act=` and `mode=`, appended last.
     static func drainBreadcrumb(trigger: String, trace: HistoryChannelTrace, corruptPages: Int, delivered: [Date],
                                 timeZone: TimeZone? = nil, activity: String? = nil) -> String {
-        "trigger=\(trigger) label=\(trace.label) outcome=\(trace.outcome.rawValue) ack=\(trace.sawSyncAck) 4c=\(trace.page4CCount) 4cBad=\(corruptPages) 47=\(trace.page47Count) 4d=\(trace.page4DCount ?? 0) sport=\(trace.sportSampleCount ?? 0) 50=\(trace.endMarkerCount) added=\(trace.recordsAdded) round=\(trace.reopenRound ?? 0) nudges=\(trace.fetchNudges ?? 0) "
+        "trigger=\(trigger) label=\(trace.label) outcome=\(trace.outcome.rawValue) ack=\(trace.sawSyncAck) 4c=\(trace.page4CCount) 4cBad=\(corruptPages) 47=\(trace.page47Count) 47ArchiveFailed=\(trace.page47ArchiveFailureCount ?? 0) 4d=\(trace.page4DCount ?? 0) sport=\(trace.sportSampleCount ?? 0) 50=\(trace.endMarkerCount) added=\(trace.recordsAdded) round=\(trace.reopenRound ?? 0) nudges=\(trace.fetchNudges ?? 0) "
             + SleepBacklog.span(delivered, timeZone: timeZone)
             + (activity.map { " " + $0 } ?? "")
     }
@@ -5157,6 +5157,27 @@ final class RingSession: NSObject {
             break
         }
         activeDrainTrace = trace
+    }
+
+    static func handlePairedHistoryPage(_ wire: [UInt8], receivedAt: Date,
+                                        context: PairedHistoryStore.Context, store: PairedHistoryStore?,
+                                        trace: inout HistoryChannelTrace?, write: ([UInt8]) -> Void) {
+        // The ring sends the sleep dump after this preamble. ACK all pages, including malformed ones.
+        write(Command.pageAck47)
+        trace?.page47Count += 1
+        guard let store else { return }
+        do {
+            let receipt = try store.archive(wire, receivedAt: receivedAt, context: context)
+            if case .quarantined(let reason) = receipt.page.disposition {
+                ringLog.warning("0x47 paired history quarantined: \(reason.rawValue, privacy: .public)")
+            }
+        } catch {
+            if var current = trace {
+                current.page47ArchiveFailureCount = (current.page47ArchiveFailureCount ?? 0) + 1
+                trace = current
+            }
+            ringLog.error("0x47 paired history archive failed: \(String(describing: error), privacy: .private)")
+        }
     }
 
     /// ⚠️ `sleepCommitted` MEANS "A NIGHT ROW WAS WRITTEN" (#204). It used to mean "the stage path
@@ -5690,30 +5711,21 @@ extension RingSession: CBPeripheralDelegate {
             // Bulk history pages: accumulate + ack to continue draining (47→c7, 4c→cc).
             switch bytes.first {
             case 0x47:
+                self.drainSawPage = true
+                if self.syncing {
+                    self.syncQuietTicks = 0
+                    self.activeDrainPageCount += 1
+                }
                 let firmware = self.firmwareInfo
                 let context = PairedHistoryStore.Context(
                     firmware: firmware.version.isEmpty ? nil : firmware.version,
                     generation: firmware.generation == .unknown ? nil : firmware.generation.rawValue,
                     correctionSeconds: self.ringClock.correction,
                     openChannel: self.activeDrainTrace?.channel)
-                do {
-                    let reception = try self.pairedHistoryStore.receive(wire, receivedAt: receivedAt,
-                                                                        context: context, submitACK: self.write)
-                    if reception.ackSubmitted {
-                        self.drainSawPage = true
-                        if self.syncing {
-                            self.syncQuietTicks = 0
-                            self.activeDrainPageCount += 1
-                            self.activeDrainTrace?.page47Count += 1
-                        }
-                    } else if case .quarantined(let reason) = reception {
-                        ringLog.warning("0x47 paired history quarantined: \(reason.rawValue, privacy: .public)")
-                    } else {
-                        ringLog.warning("0x47 paired history retained; ACK was not submitted")
-                    }
-                } catch {
-                    ringLog.error("0x47 paired history could not be verified; ACK withheld: \(String(describing: error), privacy: .private)")
-                }
+                // A notification already enqueued during teardown must not recreate a deleted archive.
+                let store = self.peripheral.delegate === self ? self.pairedHistoryStore : nil
+                Self.handlePairedHistoryPage(wire, receivedAt: receivedAt, context: context,
+                                             store: store, trace: &self.activeDrainTrace) { self.write($0) }
                 self.handlePPGPage(data)   // Layer-A epoch decode, gated off (epochDecodingEnabled=false)
                 self.logPPGTrend(bytes)    // diagnostic-only optical-trend decode (PROTOCOL.md §5.2)
                 return

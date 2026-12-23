@@ -5,6 +5,10 @@ import SQLite3
 /// A separate Application Support archive per CoreBluetooth ring identifier. Each transaction
 /// inserts one receipt, sharing the page blob only for identical wire bytes and source context.
 struct PairedHistoryStore {
+    private static let directoryName = "PairedHistory"
+    static let receiptLimit = 4_096
+    private static let pruneBatchSize = 256
+
     struct Context: Codable, Equatable {
         var layout: PairedHistory.Layout = .paired47
         var sourceProfile: String?
@@ -27,13 +31,6 @@ struct PairedHistoryStore {
         let page: Page
     }
 
-    enum Reception: Equatable {
-        case quarantined(PairedHistory.QuarantineReason)
-        case retained(ackSubmitted: Bool)
-
-        var ackSubmitted: Bool { self == .retained(ackSubmitted: true) }
-    }
-
     enum Failure: Error, Equatable {
         case archiveLocation, schema, ringMismatch, readbackMismatch, sqlite(Int32)
     }
@@ -48,7 +45,7 @@ struct PairedHistoryStore {
 
     init(namespace: String, directory: URL? = FileManager.default.urls(
         for: .applicationSupportDirectory, in: .userDomainMask
-    ).first?.appendingPathComponent("PairedHistory", isDirectory: true),
+    ).first?.appendingPathComponent(PairedHistoryStore.directoryName, isDirectory: true),
          checkpoint: @escaping (Checkpoint) throws -> Void = { _ in }) {
         self.namespace = namespace
         self.directory = directory
@@ -64,10 +61,8 @@ struct PairedHistoryStore {
         }
     }
 
-    /// A thrown error or quarantine never calls the writer. A false submission leaves the
-    /// committed receipt in place and does not count as successful drain progress.
-    func receive(_ wire: [UInt8], receivedAt: Date, context: Context,
-                 submitACK: ([UInt8]) -> Bool) throws -> Reception {
+    @discardableResult
+    func archive(_ wire: [UInt8], receivedAt: Date, context: Context) throws -> Receipt {
         let decoding = PairedHistory.decode(wire, layout: context.layout)
         let page = Page(wire: Data(wire), context: context, disposition: decoding.disposition)
         let encoder = JSONEncoder()
@@ -82,13 +77,29 @@ struct PairedHistoryStore {
         guard let stored = try readReceipt(receipt.id), stored.receipt == receipt, stored.payload == payload else {
             throw Failure.readbackMismatch
         }
-        switch decoding {
-        case .supported: return .retained(ackSubmitted: submitACK(Command.pageAck47))
-        case .quarantined(let reason): return .quarantined(reason)
-        }
+        return receipt
     }
 
     func receipt(_ id: Int64) throws -> Receipt? { try readReceipt(id)?.receipt }
+
+    func removeArchive() throws {
+        let url = try archiveURL
+        for suffix in ["-journal", "-wal", "-shm", ""] {
+            try Self.removeIfPresent(URL(fileURLWithPath: url.path + suffix))
+        }
+    }
+
+    static func removeAll(in applicationSupport: URL) throws {
+        try removeIfPresent(applicationSupport.appendingPathComponent(directoryName, isDirectory: true))
+    }
+
+    private static func removeIfPresent(_ url: URL) throws {
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
+            return
+        }
+    }
 
     private func isMissing(_ url: URL) throws -> Bool {
         do {
@@ -103,7 +114,7 @@ struct PairedHistoryStore {
 
     private func append(_ page: Page, payload: Data, at receivedAt: Date, url: URL) throws -> Receipt {
         let db = try Database(url, flags: SQLITE_OPEN_READWRITE)
-        try db.run("PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL;")
+        try db.run("PRAGMA foreign_keys = ON;")
         try db.run("BEGIN IMMEDIATE")
         try validate(db)
         try checkpoint(.append)
@@ -124,9 +135,30 @@ struct PairedHistoryStore {
         }
         let receipt = Receipt(id: sqlite3_last_insert_rowid(db.handle), pageID: pageID,
                               receivedAt: receivedAt, page: page)
+        try pruneIfNeeded(db)
         try checkpoint(.synchronize)
         try db.run("COMMIT")
         return receipt
+    }
+
+    private func pruneIfNeeded(_ db: Database) throws {
+        // Trim in batches and let SQLite reuse freed pages on later appends.
+        let limitExceeded = try db.statement("""
+            SELECT id FROM receipts ORDER BY id DESC LIMIT 1 OFFSET \(Self.receiptLimit)
+            """) { statement in
+            let step = sqlite3_step(statement)
+            if step == SQLITE_DONE { return false }
+            try Database.check(step, expecting: SQLITE_ROW)
+            return true
+        }
+        guard limitExceeded else { return }
+        try db.run("""
+            DELETE FROM receipts WHERE id <= (
+                SELECT id FROM receipts ORDER BY id DESC LIMIT 1
+                OFFSET \(Self.receiptLimit - Self.pruneBatchSize)
+            );
+            DELETE FROM pages WHERE id NOT IN (SELECT page_id FROM receipts);
+            """)
     }
 
     private func initializeArchive(at url: URL) throws {
@@ -140,7 +172,7 @@ struct PairedHistoryStore {
 
     private func createSchema(at url: URL) throws {
         let db = try Database(url, flags: SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE)
-        try db.run("PRAGMA synchronous = FULL; BEGIN IMMEDIATE;")
+        try db.run("BEGIN IMMEDIATE;")
         try db.run("""
             CREATE TABLE archive (ring BLOB NOT NULL);
             CREATE TABLE pages (id INTEGER PRIMARY KEY, payload BLOB NOT NULL UNIQUE);

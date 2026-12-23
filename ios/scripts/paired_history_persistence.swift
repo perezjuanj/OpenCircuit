@@ -25,9 +25,8 @@ struct PairedHistoryPersistence {
         for index in 0..<arrivalCount {
             let wire = frame(page: index / 2)
             let start = DispatchTime.now().uptimeNanoseconds
-            let result = try store.receive(wire, receivedAt: tick, context: context) { $0 == Command.pageAck47 }
+            try store.archive(wire, receivedAt: tick, context: context)
             elapsed.append(DispatchTime.now().uptimeNanoseconds - start)
-            guard result.ackSubmitted else { throw Failure.write(index) }
             if index == 99 { earlyBytes = try archiveSize(root) }
         }
         let early = latency(elapsed.prefix(100))
@@ -72,5 +71,5 @@ struct PairedHistoryPersistence {
         return (sorted[49] / 1_000, sorted[94] / 1_000)
     }
 
-    enum Failure: Error { case usage, write(Int), read(Int), size }
+    enum Failure: Error { case usage, read(Int), size }
 }

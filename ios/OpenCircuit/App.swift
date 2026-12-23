@@ -730,6 +730,11 @@ struct OpenCircuitApp: App {
         // `exportBeforeWipe` (which won't create it) can still read the old store.
         let backup = RollupBackup.exportBeforeWipe(config: config)
         removeStoreFiles(at: config.url)
+        do {
+            try PairedHistoryStore.removeAll(in: config.url.deletingLastPathComponent())
+        } catch {
+            ringLog.error("Could not delete paired history during store reset: \(String(describing: error), privacy: .private)")
+        }
         // The saved Sleep Score factors describe rows that are gone. The rollup restore brings the
         // scores back but not their factors, so those nights show the badge alone, like any night
         // scored before factors were saved.

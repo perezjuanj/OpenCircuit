@@ -27,7 +27,7 @@ public enum PairedHistory {
 
     public struct Record: Equatable, Sendable {
         public let raw: Data
-        public let counter: UInt32
+        public let counterLow24: UInt32
         public let state: UInt8
         public let flags: UInt8
         public var upperFlags: UInt8 { flags >> 1 }
@@ -41,7 +41,7 @@ public enum PairedHistory {
         fileprivate init(_ bytes: ArraySlice<UInt8>) {
             let offset = bytes.startIndex
             raw = Data(bytes)
-            counter = bytes.prefix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+            counterLow24 = bytes.dropFirst().prefix(3).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
             state = bytes[offset + 4]
             flags = bytes[offset + 5]
             completedCount = (UInt16(bytes[offset + 6]) << 5) | UInt16(bytes[offset + 7] >> 3)

@@ -40,7 +40,7 @@ final class PairedHistoryTests: XCTestCase {
                     let (record, expected) = entry
                     let offset = 3 + index * 47
                     XCTAssertEqual(record.raw, Data(wire[offset..<(offset + 47)]), vector.name)
-                    XCTAssertEqual(record.counter, expected.counter, vector.name)
+                    XCTAssertEqual(record.counterLow24, expected.counter & 0x00ff_ffff, vector.name)
                     XCTAssertEqual(record.state, expected.state, vector.name)
                     XCTAssertEqual(record.flags, expected.flags, vector.name)
                     XCTAssertEqual(record.upperFlags, expected.flags >> 1, vector.name)
