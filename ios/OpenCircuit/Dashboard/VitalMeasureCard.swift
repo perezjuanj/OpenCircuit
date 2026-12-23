@@ -121,6 +121,9 @@ struct VitalMeasureCard: View {
                         .frame(height: 150)
                     if case .strap = state.control {
                         Text(StrapLiveHeartRate.durationCopy).font(.caption2).foregroundStyle(.secondary)
+                        if source.strapLive?.broadcastOn == true {   // decision 121g
+                            Text(StrapLiveHeartRate.broadcastOnCopy).font(.caption2).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

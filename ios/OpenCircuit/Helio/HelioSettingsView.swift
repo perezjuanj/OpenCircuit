@@ -217,6 +217,8 @@ enum HelioSettingsCopy {
     static let savedOnStrap = String(localized: "Saved on the strap itself. OpenCircuit changes a setting only when you do.")
     /// 89g, verbatim.
     static let broadcastFooter = String(localized: "Lets gym equipment, other apps and devices read your heart rate from the strap. Turning it on can use a little more battery.")
+    /// Decision 121g: the one sentence about the app's own fallback (its own key, so 89g's stays verbatim).
+    static let broadcastFallbackNote = String(localized: "OpenCircuit may turn it on while measuring your heart rate if the strap sends none without it, and turns it off again afterwards.")
 }
 
 private extension String {
@@ -389,7 +391,8 @@ private struct HelioSettingsList: View {
                     }
                 }
             }
-            if model.isBusy, model.editor?.changeInFlight != nil {
+            // Decision 121f: the app's own Heart Rate Broadcast write is never shown as the person's.
+            if model.isBusy, model.session?.personSettingsChangeInFlight != nil {
                 Section { Text("Saving to the strap…").font(.caption) }
             } else if model.canRead, let notice = model.session?.settingsNotice,
                       notice.belongs(to: settings + extraSections.flatMap(\.settings)) {
@@ -422,7 +425,7 @@ struct HelioMeasurementSettingsView: View {
     var body: some View {
         HelioSettingsList(connection: connection, group: ZeppConfig.healthGroup, settings: ZeppSetting.measurement, header: nil,
                           footer: HelioSettingsCopy.savedOnStrap,
-                          extraSections: [(ZeppSetting.broadcast, HelioSettingsCopy.broadcastFooter)])
+                          extraSections: [(ZeppSetting.broadcast, HelioSettingsCopy.broadcastFooter + " " + HelioSettingsCopy.broadcastFallbackNote)])
             .navigationTitle("Measurement")
             .navigationBarTitleDisplayMode(.inline)
     }

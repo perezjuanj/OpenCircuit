@@ -28,6 +28,8 @@ struct StrapLiveHeartRate {
     /// change that, so the next step is reconnecting, not re-trying.
     nonisolated static let unavailableCopy = String(localized: "This strap didn't offer the heart-rate stream on this connection. Reconnect the strap and try again.")
     nonisolated static let unavailableShortCopy = String(localized: "stream not offered — reconnect strap")
+    /// Decision 121g: one quiet line while the app's fallback has Heart Rate Broadcast on for the stream.
+    static let broadcastOnCopy = String(localized: "Heart Rate Broadcast is on while measuring.")
 
     /// The control appears only when this connection can start a stream: authenticated, with the
     /// heart-rate endpoint and characteristic present (a keyless strap has nothing to start).
@@ -54,6 +56,8 @@ struct StrapLiveHeartRate {
     /// Authenticated but this connection can't stream (0x2A37 or 0x001D missing): the Measure card
     /// says so instead of silently hiding its control (triage 2026-12-18).
     var streamUnavailable: Bool { session.heartRateStreamUnavailable }
+    /// Decision 121g: the fallback turned Heart Rate Broadcast on for this measurement.
+    var broadcastOn: Bool { measuring && session.heartRateBroadcastFallbackOn }
     /// Like the ring's, not while a history sync or a workout holds the link.
     var disabled: Bool { session.syncing || session.liveHeartRateOwner == .workout }
 

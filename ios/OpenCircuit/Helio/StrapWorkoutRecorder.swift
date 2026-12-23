@@ -65,6 +65,8 @@ protocol StrapWorkoutHeartRateSource: AnyObject {
     /// The running workout stream has produced no valid reading (triage 2026-12-18): the workout
     /// screen says heart rate isn't arriving instead of showing "--" with no explanation.
     var workoutHeartRateNoReading: Bool { get }
+    /// Decision 121g: the app's fallback has Heart Rate Broadcast on for the workout's stream.
+    var heartRateBroadcastFallbackOn: Bool { get }
     var heartRateObserver: (@MainActor (Int, Date) -> Void)? { get set }
     /// Beat-to-beat (RR) intervals received on this connection so far (a running total).
     var rrIntervalsReceived: Int { get }
@@ -81,6 +83,7 @@ extension HelioSession: StrapWorkoutHeartRateSource {}
 /// Test sources model a stream that reads; `HelioSession`'s own flag is the real answer.
 extension StrapWorkoutHeartRateSource {
     var workoutHeartRateNoReading: Bool { false }
+    var heartRateBroadcastFallbackOn: Bool { false }
 }
 
 /// An indoor run or walk's steps from the strap (#339, decision 84b): the realtime step stream. Apart
@@ -410,6 +413,8 @@ final class StrapWorkoutRecorder {
     /// session recorded why (its counts-only report); the screen says it plainly. Comes down by
     /// itself on the first valid frame. Not shown over the link-down notice, which explains itself.
     var strapHRSilent: Bool { attached?.workoutHeartRateNoReading == true && !linkDown }
+    /// Decision 121g: Heart Rate Broadcast is on for this workout's stream because of the app's fallback.
+    var strapBroadcastOn: Bool { attached?.heartRateBroadcastFallbackOn == true && !linkDown }
 
     /// The reading is too old to show as live (the strap streams once a second).
     var currentHRIsStale: Bool {
