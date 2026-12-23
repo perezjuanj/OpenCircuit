@@ -293,9 +293,9 @@ final class HelioConnection: NSObject {
 
     /// The strap on this link refused the key in a foreground connect: drop it, skip it, and search
     /// for the key's own strap. Deferred one turn: this runs from inside the session's event handling.
-    private func passOverRefusingStrap() {
+    private func passOverRefusingStrap(otherTraffic: Int) {
         guard let refusing = peripheral else { return }
-        strapSearch.refusedBy(refusing.identifier)
+        strapSearch.refusedBy(refusing.identifier, otherTraffic: otherTraffic)
         helioLog.notice("helio: this strap refused the key; searching for another (\(self.strapSearch.refused.count, privacy: .public) passed over)")
         Task { @MainActor [weak self] in
             guard let self, self.peripheral === refusing else { return }
@@ -688,8 +688,8 @@ extension HelioConnection {
                                                    endpointListed: endpointListed)
         case .authenticated:
             keyAccepted()
-        case .keyRefusedByStrap:
-            passOverRefusingStrap()
+        case .keyRefusedByStrap(let otherTraffic):
+            passOverRefusingStrap(otherTraffic: otherTraffic)
         case .keyRefusal(let report):
             breadcrumbs.keyRefusal(report)
         case .keyAcceptedAfterRefusals(let report):

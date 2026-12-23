@@ -31,6 +31,12 @@ private final class Transport: HelioTransport {
     private var inbox: [(ZeppCharacteristic, [UInt8]?, Bool)] = []
     private(set) var writes: [ZeppWrite] = []
     var maxWriteLength = 244
+    /// The strap hears every write but nothing it says reaches the session: a connection the app
+    /// was killed on, or one whose link dropped, before the strap's answer.
+    var silent = false
+    /// Chunks that aren't this session's (too short for their header), delivered right after the
+    /// first auth write and before the strap's answer: someone else's traffic on the link.
+    var foreignChunksDuringAuth = 0
 
     init(device: FakeZeppDevice) { self.device = device }
 
@@ -42,7 +48,13 @@ private final class Transport: HelioTransport {
     }
     func write(_ write: ZeppWrite) {
         writes.append(write)
-        for n in device.phoneWrote(write) { inbox.append((n.characteristic, n.bytes, false)) }
+        let authBefore = authMessages
+        let replies = device.phoneWrote(write)
+        if authMessages > authBefore, foreignChunksDuringAuth > 0 {
+            for _ in 0..<foreignChunksDuringAuth { inbox.append((.chunkedRead, [ZeppChunkCodec.chunkMarker], false)) }
+            foreignChunksDuringAuth = 0
+        }
+        if !silent { for n in replies { inbox.append((n.characteristic, n.bytes, false)) } }
     }
     func setNotify(_ characteristic: ZeppCharacteristic, enabled: Bool) { inbox.append((characteristic, nil, enabled)) }
     func read(_ characteristic: ZeppCharacteristic) {}
@@ -116,19 +128,26 @@ final class HelioKeyRefusalSessionTests: XCTestCase {
     }
 
     /// One connection to `device` made for `attempt`, started and drained.
+    /// `killed`: the strap's answers never arrive and the connection ends with the app killed (no
+    /// tick, nothing after the first write).
     private func connect(_ device: FakeZeppDevice, keys: TrustingKeyStore, attempt: HelioKeyAttempt = .automatic,
-                         background: Bool = false) -> Connection {
+                         background: Bool = false, killed: Bool = false, passesOn: Bool = false,
+                         foreignChunks: Int = 0) -> Connection {
         let before = device.receivedEndpoints.filter { $0 == ZeppEndpoint.authentication }.count
         let transport = Transport(device: device)
+        transport.silent = killed
+        transport.foreignChunksDuringAuth = foreignChunks
         var events: [HelioSessionEvent] = []
         let session = HelioSession(transport: transport, identityID: strapID, key: keys.load(), keyStore: keys, sink: nil,
                                    findState: HelioFindState(), onEvent: { events.append($0) },
                                    clock: { [unowned self] in self.clock }, autoTick: false, autoSyncOnConnect: false)
         session.keyAttempt = attempt
         session.appInBackground = background
+        session.passesWrongKeyOn = passesOn
         transport.session = session
         session.start()
         transport.drain()
+        if killed { return Connection(session: session, transport: transport, events: events, authMessages: transport.authMessages - before) }
         // Time on this connection: nothing more is sent (one auth per connection, no retry loop).
         session.tick(now: clock.addingTimeInterval(HelioSession.authTimeout + 1))
         transport.drain()
@@ -271,7 +290,33 @@ final class HelioKeyRefusalSessionTests: XCTestCase {
         XCTAssertTrue(keys.isRejected, "still rejected while the strap refuses")
     }
 
+    // MARK: 122m: a clock that went back
+
+    /// The review's probe, kept: a clock that went back gets one try, and when that try never ends
+    /// (the app killed before the strap answered) the table still holds on the new clock.
+    func testAClockThatWentBackGetsOneTryEvenWhenThatTryIsKilled() {
+        let keys = provenKeys()
+        keys.trustStore.recordRefusal(now: t0)
+        let refusing = makeStrap(authKey: otherKeyHex)
+        clock = t0.addingTimeInterval(-3600)
+        let first = connect(refusing, keys: keys, background: true, killed: true)
+        XCTAssertGreaterThan(first.authMessages, 0, "one try on the clock that went back")
+        clock = clock.addingTimeInterval(5)
+        let second = connect(refusing, keys: relaunchedKeys(), background: true)
+        XCTAssertEqual(second.authMessages, 0, "then the table holds on the new clock, though that try never ended")
+        XCTAssertEqual(second.session.phase, .keyRefused)
+        clock = t0.addingTimeInterval(-3600 + 60)
+        let third = connect(refusing, keys: relaunchedKeys(), background: true)
+        XCTAssertEqual(third.authMessages, 2, "and runs out on the new clock")
+    }
+
     // MARK: 122j: sweep orderings across relaunch, background and foreground
+
+    /// 122b's table, written out here so the sweep doesn't take the code under test as its oracle.
+    private func expectedSpacing(afterRefusals n: Int) -> TimeInterval {
+        let table: [TimeInterval] = [60, 900, 3600]
+        return table[min(max(n, 1), table.count) - 1]
+    }
 
     /// Sequences of 5 connections, each a refusing or an accepting strap, reached in the
     /// background or by opening the app, with a relaunch or not before it, at a gap of 30 s, 2 min,
@@ -312,9 +357,9 @@ final class HelioKeyRefusalSessionTests: XCTestCase {
                     let authed = c.authMessages == 2
                     if authed, !step.opened, before.refusals > 0, !before.rejected {
                         XCTAssertGreaterThanOrEqual(clock.timeIntervalSince(before.lastRefusalAt!),
-                                                    HelioKeyRetryRule.spacingAfter(refusals: before.refusals))
+                                                    expectedSpacing(afterRefusals: before.refusals))
                         if let last = lastAutomaticAuth, last.refusals == before.refusals {
-                            XCTAssertGreaterThanOrEqual(clock.timeIntervalSince(last.at), HelioKeyRetryRule.spacingAfter(refusals: before.refusals))
+                            XCTAssertGreaterThanOrEqual(clock.timeIntervalSince(last.at), expectedSpacing(afterRefusals: before.refusals))
                         }
                         lastAutomaticAuth = (clock, before.refusals)
                     }
@@ -365,6 +410,39 @@ final class HelioKeyRefusalSessionTests: XCTestCase {
         again.refusedBy(a)
         XCTAssertEqual(again.ranOut(recordingIn: unproven, now: t0)?.refusal?.final, true)
         XCTAssertTrue(unproven.isRejected, "an unproven key is marked, as decision 7 did")
+    }
+
+    /// 122m: the run-out's line says what the refusing connections counted (the highest of several),
+    /// carried from each session on `.keyRefusedByStrap`; a refusal nobody counted is "not counted".
+    func testTheSearchsRunOutReportsWhatTheRefusingConnectionsCounted() throws {
+        let a = UUID(uuidString: "00000000-0000-0000-0000-00000000000A")!
+        let b = UUID(uuidString: "00000000-0000-0000-0000-00000000000B")!
+        let keys = provenKeys()
+        var search = HelioStrapSearch()
+        for (id, foreign) in [(a, 2), (b, 5)] {
+            let c = connect(makeStrap(authKey: otherKeyHex), keys: keys, attempt: .opened, passesOn: true, foreignChunks: foreign)
+            let counted = c.events.compactMap { event -> Int? in
+                if case .keyRefusedByStrap(let n) = event { return n } else { return nil }
+            }
+            XCTAssertEqual(counted, [foreign], "the refusing session's own count rides on the event")
+            search.refusedBy(id, otherTraffic: counted.first)
+        }
+        let out = try XCTUnwrap(search.ranOut(recordingIn: keys, now: t0))
+        XCTAssertEqual(out.refusal?.otherTraffic, 5, "the highest")
+        XCTAssertEqual(out.refusal?.refusingConnections, 2)
+        XCTAssertEqual(out.refusal?.line.contains("other traffic, highest of 2 refusing connections=5"), true, out.refusal?.line ?? "")
+        XCTAssertEqual(search.otherTrafficCounts, [], "the run-out ends the connect's counts too")
+
+        var uncounted = HelioStrapSearch()
+        uncounted.refusedBy(a)
+        let line = try XCTUnwrap(uncounted.ranOut(recordingIn: keys, now: t0.addingTimeInterval(3600))?.refusal?.line)
+        XCTAssertTrue(line.contains("other traffic on this connection=not counted"), line)
+        XCTAssertFalse(line.contains("traffic on this connection=0"), "never a 0 nobody counted")
+
+        var one = HelioStrapSearch()
+        one.refusedBy(a, otherTraffic: 0)
+        let counted = try XCTUnwrap(one.ranOut(recordingIn: keys, now: t0.addingTimeInterval(7200))?.refusal?.line)
+        XCTAssertTrue(counted.contains("other traffic on this connection=0"), "a 0 that was counted is printed")
     }
 
     func testTheRestOfASearchIsNeverHeldBack() {

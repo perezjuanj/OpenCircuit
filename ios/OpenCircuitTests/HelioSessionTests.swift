@@ -521,7 +521,7 @@ final class HelioSessionTests: XCTestCase {
         var events: [HelioSessionEvent] = []
         let (session, transport) = foregroundSession(someoneElses, keys: keys) { events.append($0) }
         XCTAssertFalse(keys.isRejected, "a refusal by some strap is not proof the key is wrong")
-        XCTAssertEqual(events.filter { $0 == .keyRefusedByStrap }.count, 1)
+        XCTAssertEqual(events.filter { if case .keyRefusedByStrap = $0 { return true } else { return false } }.count, 1)
         XCTAssertFalse(events.contains(.authenticated))
         XCTAssertFalse(someoneElses.authenticated)
         XCTAssertFalse(transport.notifyChanges.contains { $0 == (.heartRateMeasurement, true) },
@@ -545,7 +545,7 @@ final class HelioSessionTests: XCTestCase {
         let (session, _) = foregroundSession(own, keys: keys) { events.append($0) }
         XCTAssertTrue(own.authenticated)
         XCTAssertEqual(events.filter { $0 == .authenticated }.count, 1)
-        XCTAssertFalse(events.contains(.keyRefusedByStrap))
+        XCTAssertFalse(events.contains { if case .keyRefusedByStrap = $0 { return true } else { return false } })
         XCTAssertNotEqual(session.phase, .keyRejected)
         XCTAssertFalse(keys.isRejected)
     }

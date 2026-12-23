@@ -1,4 +1,7 @@
 import XCTest
+import OpenCircuitKit
+import SwiftData
+import ZeppKit
 @testable import OpenCircuit
 
 // Decision 122 (#487): the pure retry rule (`HelioKeyRetryRule`), its store (`HelioKeyTrustStore`) and
@@ -16,6 +19,7 @@ final class HelioKeyRetryRuleTests: XCTestCase {
     override func tearDown() {
         for suite in suites { UserDefaults.standard.removePersistentDomain(forName: suite) }
         suites.removeAll()
+        containers.removeAll()
         super.tearDown()
     }
 
@@ -155,11 +159,58 @@ final class HelioKeyRetryRuleTests: XCTestCase {
         HelioKeyRetryRule.refused(&trust, now: t0)
         XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .automatic, now: t0.addingTimeInterval(-86_400)), .authenticate)
         HelioKeyRetryRule.attemptStarted(&trust, attempt: .automatic, now: t0.addingTimeInterval(-86_400))
-        XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .automatic, now: t0.addingTimeInterval(-86_400 + 30)), .authenticate,
-                       "the last refusal is still in the future of this clock")
+        XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .automatic, now: t0.addingTimeInterval(-86_400 + 30)), .holdRefused,
+                       "the one try on the new clock was taken, so the table holds on it even before that try ends")
         HelioKeyRetryRule.refused(&trust, now: t0.addingTimeInterval(-86_400 + 30))
         XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .automatic, now: t0.addingTimeInterval(-86_400 + 31)), .holdRefused,
                        "from there the table holds again on the new clock")
+    }
+
+    /// 122m: the one try a clock that went back gets holds the table on the new clock whatever it
+    /// ended in: a refusal, or nothing at all (a timeout, a dropped link, a killed app).
+    func testAClockThatWentBackGetsOneTryWhateverItEndsIn() {
+        let back = t0.addingTimeInterval(-3600)
+        for endsInRefusal in [false, true] {
+            var trust = proven()
+            HelioKeyRetryRule.refused(&trust, now: t0)
+            XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .automatic, now: back), .authenticate, "one try")
+            HelioKeyRetryRule.attemptStarted(&trust, attempt: .automatic, now: back)
+            if endsInRefusal { HelioKeyRetryRule.refused(&trust, now: back.addingTimeInterval(2)) }
+            let wait = endsInRefusal ? 900.0 : 60.0
+            let tried = endsInRefusal ? back.addingTimeInterval(2) : back
+            XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .automatic, now: tried.addingTimeInterval(wait - 1)), .holdRefused,
+                           "the table holds on the new clock (refusal: \(endsInRefusal))")
+            XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .automatic, now: tried.addingTimeInterval(wait)), .authenticate,
+                           "and runs out on the new clock (refusal: \(endsInRefusal))")
+            XCTAssertEqual(HelioKeyRetryRule.nextAutomaticTry(trust), tried.addingTimeInterval(wait))
+        }
+    }
+
+    /// 122m: the same for "Try again"'s 10 s, and for a rejected proven key's 6 h.
+    func testAClockThatWentBackGetsOneTryByHandAndForARejectedKey() {
+        let back = t0.addingTimeInterval(-3600)
+        var trust = HelioKeyTrust()
+        HelioKeyRetryRule.refused(&trust, now: t0)
+        HelioKeyRetryRule.attemptStarted(&trust, attempt: .byHand, now: t0)
+        XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .byHand, now: back), .authenticate, "one try by hand")
+        HelioKeyRetryRule.attemptStarted(&trust, attempt: .byHand, now: back)
+        XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .byHand, now: back.addingTimeInterval(9)), .holdRejected,
+                       "then 10 s on the new clock, though that try never answered")
+        XCTAssertEqual(HelioKeyRetryRule.gate(trust, attempt: .byHand, now: back.addingTimeInterval(10)), .authenticate)
+
+        var rejected = proven()
+        for n in 0..<4 { HelioKeyRetryRule.refused(&rejected, now: t0.addingTimeInterval(TimeInterval(n))) }
+        XCTAssertTrue(rejected.rejected)
+        XCTAssertEqual(HelioKeyRetryRule.gate(rejected, attempt: .automatic, now: back), .authenticate, "one try")
+        HelioKeyRetryRule.attemptStarted(&rejected, attempt: .automatic, now: back)
+        XCTAssertEqual(HelioKeyRetryRule.gate(rejected, attempt: .automatic, now: back.addingTimeInterval(6 * 3600 - 1)), .holdRejected)
+        XCTAssertEqual(HelioKeyRetryRule.gate(rejected, attempt: .automatic, now: back.addingTimeInterval(6 * 3600)), .authenticate)
+    }
+
+    /// 122b's table, written out here so the sweep doesn't take the code under test as its oracle.
+    private func expectedSpacing(afterRefusals n: Int) -> TimeInterval {
+        let table: [TimeInterval] = [60, 900, 3600]
+        return table[min(max(n, 1), table.count) - 1]
     }
 
     // MARK: 122j: sweep every ordering of refusals and acceptances with an injected clock
@@ -187,10 +238,10 @@ final class HelioKeyRetryRuleTests: XCTestCase {
                     let trust = store.trust
                     if store.gate(attempt: .automatic, now: now) == .authenticate, trust.refusals > 0, !trust.rejected {
                         XCTAssertGreaterThanOrEqual(now.timeIntervalSince(trust.lastRefusalAt!),
-                                                    HelioKeyRetryRule.spacingAfter(refusals: trust.refusals), "\(sequence)")
+                                                    expectedSpacing(afterRefusals: trust.refusals), "\(sequence)")
                         if let last = lastAutomatic, last.refusals == trust.refusals {
                             XCTAssertGreaterThanOrEqual(now.timeIntervalSince(last.at),
-                                                        HelioKeyRetryRule.spacingAfter(refusals: trust.refusals), "\(sequence)")
+                                                        expectedSpacing(afterRefusals: trust.refusals), "\(sequence)")
                         }
                         store.attemptStarted(.automatic, now: now)
                         lastAutomatic = (now, trust.refusals)
@@ -324,6 +375,118 @@ final class HelioKeyRetryRuleTests: XCTestCase {
         }
     }
 
+    // MARK: 122m: history that strap already synced proves the key, after a reset took the stamp
+
+    private let strapTimeline = SyncDeviceID(rawValue: "zeppos:5B1E4C2A-0000-4000-8000-0000000000D7")
+    private let otherStrapTimeline = SyncDeviceID(rawValue: "zeppos:5B1E4C2A-0000-4000-8000-0000000000E8")
+    private var containers: [ModelContainer] = []
+
+    private func memoryContainer() throws -> ModelContainer {
+        let container = try ModelContainer(
+            for: StoredSample.self, StoredCursor.self, StoredSleepSummary.self, StoredDaily.self, StoredNap.self,
+            StoredPeriodEntry.self, StoredDaytimeTemp.self, StoredStepSample.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        containers.append(container)
+        return container
+    }
+
+    /// An install updated from an old build: a rejected mark, a saved strap, a completed sync's stamp,
+    /// and then "Reset sync state" (the real one) taking the stamp.
+    private func oldInstallAfterAReset() -> UserDefaults {
+        let defaults = freshDefaults()
+        defaults.set(true, forKey: HelioKeyTrustStore.legacyRejectedKey)
+        HelioWakeState(defaults).lastCompletedSync = t0.addingTimeInterval(-86_400)
+        let reset = SyncStateReset(defaults: defaults, syncRunning: { false }, workoutRunning: { false }, clearStrapBusyLatch: {})
+        XCTAssertEqual(reset.run(), .done)
+        XCTAssertNil(HelioWakeState(defaults).lastCompletedSync, "the reset took the stamp")
+        XCTAssertNotNil(defaults.object(forKey: HelioKeyTrustStore.legacyRejectedKey), "and left the key's state")
+        return defaults
+    }
+
+    /// The Keychain-backed store, its migration's evidence injected; only its trust record is read.
+    private func keyStore(_ defaults: UserDefaults, container: @escaping @MainActor () -> ModelContainer?) -> HelioKeyStore {
+        HelioKeyStore(service: "com.standardsoftwaresolutions.opencircuit.tests.helio.migration", account: "t", defaults: defaults,
+                      runsMigration: true,
+                      migrationEvidence: .init(afterFirstUnlock: { true }, savedTimeline: { [strapTimeline] in strapTimeline },
+                                               container: container))
+    }
+
+    func testHistoryThatStrapSyncedProvesTheKeyAfterAResetTookTheStamp() throws {
+        let defaults = oldInstallAfterAReset()
+        let container = try memoryContainer()
+        try LocalStore(container.mainContext).setHelioFetchCursor(.activity, to: t0.addingTimeInterval(-90_000), device: strapTimeline)
+        let store = keyStore(defaults, container: { container })
+        let trust = try XCTUnwrap(store.trust)
+        XCTAssertTrue(trust.trust.isProven, "the saved strap's own synced history is a completed sync")
+        XCTAssertFalse(store.isRejected)
+        XCTAssertNil(defaults.object(forKey: HelioKeyTrustStore.legacyRejectedKey), "the old mark is gone")
+        XCTAssertTrue(trust.hasMigrated)
+        XCTAssertEqual(trust.recordRefusal(now: t0).verdict, .willRetry, "its first refusal after the update is a retry")
+    }
+
+    func testWithoutThatStrapsHistoryTheKeyStaysUnprovenAfterAReset() throws {
+        let defaults = oldInstallAfterAReset()
+        let container = try memoryContainer()
+        let local = LocalStore(container.mainContext)
+        // The ring's history and another strap's: neither is this strap's.
+        local.stageHelioCursor(HelioFetchPlan.cursorName(for: .activity), to: t0.addingTimeInterval(-90_000), device: .ringConn)
+        try local.setHelioFetchCursor(.activity, to: t0.addingTimeInterval(-90_000), device: otherStrapTimeline)
+        // A cursor of this strap that isn't a fetch watermark (the step ledger) isn't synced history either.
+        local.stageHelioCursor(LocalStore.helioStepCursorName, to: t0.addingTimeInterval(-90_000), device: strapTimeline)
+        try container.mainContext.save()
+        XCTAssertEqual(HelioKeyStore.strapHistorySynced(timeline: otherStrapTimeline, in: container), true, "the fixture has rows")
+        let store = keyStore(defaults, container: { container })
+        let trust = try XCTUnwrap(store.trust)
+        XCTAssertFalse(trust.trust.isProven)
+        XCTAssertTrue(trust.hasMigrated)
+        XCTAssertNil(defaults.object(forKey: HelioKeyTrustStore.legacyRejectedKey))
+        XCTAssertEqual(trust.recordRefusal(now: t0).verdict, .rejected, "an unproven key is marked on its first refusal")
+    }
+
+    /// No store open when the key's state is first read: nothing is guessed and nothing waits. The
+    /// migration writes nothing and runs on a later read, once the store is open.
+    func testTheMigrationWaitsForTheStoreRatherThanGuess() throws {
+        let defaults = oldInstallAfterAReset()
+        let container = try memoryContainer()
+        try LocalStore(container.mainContext).setHelioFetchCursor(.spo2, to: t0.addingTimeInterval(-90_000), device: strapTimeline)
+        var open: ModelContainer?
+        let store = keyStore(defaults, container: { open })
+        XCTAssertFalse(store.isRejected)
+        XCTAssertFalse(try XCTUnwrap(store.trust).hasMigrated, "not run")
+        XCTAssertNotNil(defaults.object(forKey: HelioKeyTrustStore.legacyRejectedKey), "nothing written")
+        XCTAssertNil(defaults.object(forKey: HelioKeyTrustStore.key))
+        open = container
+        XCTAssertTrue(try XCTUnwrap(store.trust).trust.isProven, "run on the next read, with the store open")
+        XCTAssertTrue(try XCTUnwrap(store.trust).hasMigrated)
+    }
+
+    func testWithTheStampTheMigrationNeedsNoStore() throws {
+        let defaults = freshDefaults()
+        defaults.set(true, forKey: HelioKeyTrustStore.legacyRejectedKey)
+        HelioWakeState(defaults).lastCompletedSync = t0.addingTimeInterval(-3600)
+        let store = keyStore(defaults, container: { nil })
+        XCTAssertEqual(try XCTUnwrap(store.trust).trust.acceptedAt, t0.addingTimeInterval(-3600))
+        XCTAssertTrue(try XCTUnwrap(store.trust).hasMigrated)
+    }
+
+    func testAMigrationStillWaitingNeverProvesAReplacedKeyOrDropsARecordWrittenMeanwhile() {
+        // A key saved while the migration waits: its history is the old key's, so the wait ends unproven.
+        let replaced = HelioKeyTrustStore(defaults: freshDefaults())
+        XCTAssertNil(replaced.migrateOnce(hasSavedStrap: true, lastCompletedSync: nil, now: t0, strapHistorySynced: { nil }))
+        replaced.clear()
+        XCTAssertNil(replaced.migrateOnce(hasSavedStrap: true, lastCompletedSync: nil, now: t0, strapHistorySynced: { true }))
+        XCTAssertFalse(replaced.trust.isProven)
+
+        // A refusal recorded while it waited is kept; the migration only adds the proof it lacks.
+        let waited = HelioKeyTrustStore(defaults: freshDefaults())
+        XCTAssertNil(waited.migrateOnce(hasSavedStrap: true, lastCompletedSync: nil, now: t0, strapHistorySynced: { nil }))
+        waited.recordRefusal(now: t0)
+        XCTAssertNotNil(waited.migrateOnce(hasSavedStrap: true, lastCompletedSync: nil, now: t0.addingTimeInterval(60),
+                                           strapHistorySynced: { true }))
+        XCTAssertEqual(waited.trust.refusals, 1)
+        XCTAssertTrue(waited.trust.isProven)
+    }
+
     // MARK: 122i: the diagnostics lines are counts, times and codes only
 
     func testTheRefusalLineSaysWhatHappenedWithoutTheKey() {
@@ -338,6 +501,10 @@ final class HelioKeyRetryRuleTests: XCTestCase {
         XCTAssertEqual(HelioKeyRefusalReport(status: 0x25, trust: unproven, now: t0, foreground: true, otherTraffic: 0).line,
                        "key marked rejected (status 25, 1 in a row, key never worked on this phone, foreground, "
                        + "other traffic on this connection=0); no automatic try")
+        XCTAssertTrue(HelioKeyRefusalReport(status: 0x25, trust: unproven, now: t0, foreground: true, otherTraffic: nil).line
+            .contains("other traffic on this connection=not counted"), "nothing counted is never printed as 0")
+        XCTAssertTrue(HelioKeyRefusalReport(status: 0x25, trust: unproven, now: t0, foreground: true, otherTraffic: 4, refusingConnections: 3).line
+            .contains("other traffic, highest of 3 refusing connections=4"))
     }
 
     func testTheAcceptanceLineIsOnlyForAnAcceptanceAfterRefusals() {

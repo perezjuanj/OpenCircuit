@@ -94,7 +94,11 @@ enum HelioKeyRetryRule {
     }
 
     /// A connection starts auth: the spacing counts from now (written before the `04` goes out).
+    /// A time on record that is later than `now` means the clock went back: this try is the one it
+    /// gets, and the spacing counts from the new clock from here on, whatever the try ends in (122m).
     static func attemptStarted(_ trust: inout HelioKeyTrust, attempt: HelioKeyAttempt, now: Date) {
+        if let last = trust.lastRefusalAt, last > now { trust.lastRefusalAt = now }
+        if let last = trust.lastHandTryAt, last > now { trust.lastHandTryAt = now }
         if trust.refusals > 0 || trust.rejected { trust.lastTriedAt = now }
         if attempt == .byHand { trust.lastHandTryAt = now }
     }
@@ -127,8 +131,9 @@ enum HelioKeyRetryRule {
     }
 
     /// `atLeast` has passed since `since`, or there is nothing to wait for. A clock that went back
-    /// (`since` in the future) doesn't hold the key: like the busy latch, it gets one try, which then
-    /// restarts the spacing from the new clock.
+    /// (`since` in the future) doesn't hold the key: like the busy latch, it gets one try, and
+    /// `attemptStarted` moves every time on record back to that try's clock, so the spacing then holds
+    /// on the new clock whatever the try ended in (a refusal, a timeout, a link drop or a kill).
     private static func elapsed(since: Date?, now: Date, atLeast: TimeInterval) -> Bool {
         guard let since else { return true }
         let age = now.timeIntervalSince(since)
@@ -204,10 +209,13 @@ final class HelioKeyTrustStore {
         self.trust = trust
     }
 
-    /// A new key, or none: nothing the strap said about the old one applies.
+    /// A new key, or none: nothing the strap said about the old one applies, and nothing an old build
+    /// said either, so a migration still waiting (122m) has nothing left to do: it can never prove the
+    /// new key by the old key's history.
     func clear() {
         defaults.removeObject(forKey: Self.key)
         defaults.removeObject(forKey: Self.legacyRejectedKey)
+        defaults.set(true, forKey: Self.migratedKey)
     }
 
     /// What the one-time migration did, for its diagnostics line; nil when it had already run.
@@ -218,15 +226,36 @@ final class HelioKeyTrustStore {
         var proven: Bool
     }
 
+    /// The one-time migration has run on this install.
+    var hasMigrated: Bool { defaults.bool(forKey: Self.migratedKey) }
+
     /// 122e, once per install, before anything reads the key's state: an old build's rejected mark is
     /// cleared, and an existing install's key counts as proven when this phone has a saved strap and
     /// a completed strap sync (122a). Never again after that: a key saved later starts unproven.
+    ///
+    /// The completed sync is shown by the last-sync stamp OR by history that saved strap has already
+    /// synced to this phone (122m): "Reset sync state" deletes the stamp, never the store's rows.
+    /// `strapHistorySynced` is asked only when the stamp is missing; nil means the store can't be read
+    /// now, and then nothing is written and nil is returned (`hasMigrated` stays false): the caller
+    /// tries again on a later read rather than guess, and launch never waits for the store.
     @discardableResult
-    func migrateOnce(hasSavedStrap: Bool, lastCompletedSync: Date?, now: Date) -> Migration? {
-        guard !defaults.bool(forKey: Self.migratedKey) else { return nil }
+    func migrateOnce(hasSavedStrap: Bool, lastCompletedSync: Date?, now: Date,
+                     strapHistorySynced: () -> Bool? = { false }) -> Migration? {
+        guard !hasMigrated else { return nil }
+        var proof: Date?
+        if hasSavedStrap {
+            if let lastCompletedSync {
+                proof = min(lastCompletedSync, now)
+            } else {
+                guard let synced = strapHistorySynced() else { return nil }
+                if synced { proof = now }
+            }
+        }
         let clearedOldMark = defaults.object(forKey: Self.legacyRejectedKey) != nil
-        var trust = HelioKeyTrust()
-        if hasSavedStrap, let lastCompletedSync { trust.acceptedAt = min(lastCompletedSync, now) }
+        // A record written while the migration waited is what the strap said since: kept, and only
+        // given the proof it lacks (its refusals and mark stay as they are).
+        var trust = defaults.data(forKey: Self.key) != nil ? self.trust : HelioKeyTrust()
+        if trust.acceptedAt == nil { trust.acceptedAt = proof }
         self.trust = trust
         defaults.removeObject(forKey: Self.legacyRejectedKey)
         defaults.set(true, forKey: Self.migratedKey)
@@ -245,14 +274,20 @@ struct HelioKeyRefusalReport: Equatable {
     var foreground: Bool
     /// Chunks on this connection that weren't this session's own (dropped, undecryptable, or a
     /// message nothing asked for) before the refusal: another app's traffic on the shared link, maybe.
-    var otherTraffic: Int
+    /// For a #372 search's run-out, the highest any refusing connection counted. nil: nobody counted
+    /// (never printed as 0).
+    var otherTraffic: Int?
+    /// How many refusing connections `otherTraffic` is the highest of: more than 1 only for a #372
+    /// search's run-out.
+    var refusingConnections = 1
     /// The key is now marked rejected.
     var final: Bool
     /// Minutes until the next automatic try may run; nil when none will (an unproven rejected key).
     var retryAfterMinutes: Int?
 
-    init(status: UInt8, trust: HelioKeyTrust, now: Date, foreground: Bool, otherTraffic: Int) {
+    init(status: UInt8, trust: HelioKeyTrust, now: Date, foreground: Bool, otherTraffic: Int?, refusingConnections: Int = 1) {
         self.status = status
+        self.refusingConnections = refusingConnections
         inARow = trust.refusals
         minutesSinceKeyWorked = trust.acceptedAt.map { max(0, Int(now.timeIntervalSince($0) / 60)) }
         self.foreground = foreground
@@ -267,7 +302,17 @@ struct HelioKeyRefusalReport: Equatable {
         let head = final ? "key marked rejected" : "key refused, will retry"   // i18n: machine (breadcrumb)
         let next = retryAfterMinutes.map { "next automatic try in \($0) min or later" } ?? "no automatic try"   // i18n: machine (breadcrumb)
         return "\(head) (status \(String(format: "%02x", status)), \(inARow) in a row, \(worked), "   // i18n: machine (breadcrumb)
-            + "\(foreground ? "foreground" : "background"), other traffic on this connection=\(otherTraffic)); \(next)"
+            + "\(foreground ? "foreground" : "background"), \(trafficText)); \(next)"
+    }
+}
+
+extension HelioKeyRefusalReport {
+    /// "other traffic on this connection=3", "other traffic, highest of 2 refusing connections=3", or
+    /// "…=not counted".
+    var trafficText: String {
+        let label = refusingConnections > 1 ? "other traffic, highest of \(refusingConnections) refusing connections"   // i18n: machine (breadcrumb)
+            : "other traffic on this connection"   // i18n: machine (breadcrumb)
+        return label + "=" + (otherTraffic.map(String.init) ?? "not counted")   // i18n: machine (breadcrumb)
     }
 }
 

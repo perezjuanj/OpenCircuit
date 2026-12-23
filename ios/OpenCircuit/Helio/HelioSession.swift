@@ -138,7 +138,9 @@ enum HelioSessionEvent: Equatable {
     case authenticated
     /// The strap answered `10 05 25` on a session that passes a wrong key on (`passesWrongKeyOn`,
     /// #372): this strap isn't the key's strap, and the key was NOT marked rejected.
-    case keyRefusedByStrap
+    /// `otherTraffic`: what this connection counted before the refusal (`otherTrafficBeforeAuth`),
+    /// for the search's run-out line (122i, 122m).
+    case keyRefusedByStrap(otherTraffic: Int)
     /// Decision 122i: the strap refused the key on this connection (counts, times and codes only).
     case keyRefusal(HelioKeyRefusalReport)
     /// Decision 122i: the strap accepted the key after refusals.
@@ -1108,7 +1110,7 @@ final class HelioSession: WearableSession {
                 authDeadline = nil
                 link = nil
                 helioLog.error("helio: auth failed (10 05 25); this strap isn't the key's, looking for another")
-                onEvent(.keyRefusedByStrap)
+                onEvent(.keyRefusedByStrap(otherTraffic: otherTrafficBeforeAuth))
             case .authenticationFailed(.wrongAuthKey):
                 // Decision 122: a key that worked is refused up to 3 times in a row before it is marked
                 // rejected; an unproven one is marked at once (decision 7). Never retried on this link.
