@@ -317,6 +317,15 @@ extension HelioKeyAttempt {
         if passingOver { return .search }
         return tryAgain ? .byHand : .opened
     }
+
+    /// How long a "Try again" stays the reason for the next connection.
+    static let tryAgainLifetime: TimeInterval = 30
+
+    static func tryAgainApplies(requestedAt: Date?, now: Date) -> Bool {
+        guard let requestedAt else { return false }
+        let age = now.timeIntervalSince(requestedAt)
+        return age >= 0 && age <= tryAgainLifetime
+    }
 }
 
 extension HelioKeyRetryRule {

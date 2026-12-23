@@ -21,7 +21,7 @@ extension HelioConnection {
     @discardableResult
     func tryKeyAgain() -> Bool {
         guard HelioKeyRetryRule.hold(keyStore, attempt: .byHand, now: Date()) == nil else { return false }
-        nextSessionIsTryAgain = true
+        tryAgainRequestedAt = Date()
         reconnectNow()
         return true
     }

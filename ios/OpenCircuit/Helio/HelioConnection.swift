@@ -100,8 +100,10 @@ final class HelioConnection: NSObject {
     @ObservationIgnored private var activationSync = HelioActivationSync()
     /// #372: straps that refused the key in this foreground connect (`HelioStrapSearch`).
     @ObservationIgnored private(set) var strapSearch = HelioStrapSearch()
-    /// Decision 122c: the next session was asked for by "Try again" (`tryKeyAgain`).
-    @ObservationIgnored var nextSessionIsTryAgain = false
+    /// Decision 122c: when "Try again" asked for the next session (`tryKeyAgain`). Counted only for a
+    /// session made within `HelioKeyAttempt.tryAgainLifetime`, so a reconnect that never completed
+    /// can't hand a much later connection the by-hand spacing.
+    @ObservationIgnored var tryAgainRequestedAt: Date?
 
     private enum PendingAction { case scan, reconnect, resumeRestored }
 
@@ -412,8 +414,8 @@ final class HelioConnection: NSObject {
             appIsActive: Self.appIsActive, backgroundRunActive: backgroundRunAdoptsNewSessions || activeBackgroundRuns > 0)
         // Decision 122: why this connection is trying the key, for the retry spacing.
         session.keyAttempt = HelioKeyAttempt.forConnection(appIsActive: Self.appIsActive, passingOver: strapSearch.isPassingOver,
-                                                           tryAgain: nextSessionIsTryAgain)
-        nextSessionIsTryAgain = false
+                                                           tryAgain: HelioKeyAttempt.tryAgainApplies(requestedAt: tryAgainRequestedAt, now: Date()))
+        tryAgainRequestedAt = nil
         made.session = session
         self.session = session
         // Shortcuts' wake alarm (#260, decision 52b): a request saved while the strap was away is

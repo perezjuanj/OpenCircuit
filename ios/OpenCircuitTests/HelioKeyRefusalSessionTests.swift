@@ -379,6 +379,11 @@ final class HelioKeyRefusalSessionTests: XCTestCase {
         XCTAssertEqual(HelioKeyAttempt.forConnection(appIsActive: true, passingOver: true, tryAgain: true), .search)
         XCTAssertEqual(HelioKeyAttempt.forConnection(appIsActive: true, passingOver: false, tryAgain: true), .byHand)
         XCTAssertEqual(HelioKeyAttempt.forConnection(appIsActive: true, passingOver: false, tryAgain: false), .opened)
+        // A "Try again" whose reconnect never completed doesn't make a much later connection a by-hand one.
+        XCTAssertTrue(HelioKeyAttempt.tryAgainApplies(requestedAt: t0, now: t0.addingTimeInterval(30)))
+        XCTAssertFalse(HelioKeyAttempt.tryAgainApplies(requestedAt: t0, now: t0.addingTimeInterval(31)))
+        XCTAssertFalse(HelioKeyAttempt.tryAgainApplies(requestedAt: t0, now: t0.addingTimeInterval(-1)))
+        XCTAssertFalse(HelioKeyAttempt.tryAgainApplies(requestedAt: nil, now: t0))
     }
 
     func testOnlyARefusedKeyMakesOpeningTheAppReconnect() {
