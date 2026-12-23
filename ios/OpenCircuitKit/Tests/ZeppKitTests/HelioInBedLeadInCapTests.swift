@@ -130,29 +130,23 @@ final class HelioInBedLeadInCapTests: XCTestCase {
         XCTAssertGreaterThan(capped, 4 * 10, "and every ending past it")
     }
 
-    // MARK: the walk keeps master's start for a capped walk (the app's no-rewrite rule, 123d)
+    // MARK: the walk says why it gave nothing
 
-    func testACappedWalkStillNamesTheStartAnEarlierBuildStored() {
+    func testACappedWalkGivesNoStartWhereBuild116StoredTheCap() {
         let capped = walk(beats(cap - 60, bed))
         XCTAssertTrue(capped.reachedCap)
         XCTAssertNil(capped.start)
-        XCTAssertEqual(capped.startBeforeTheCapRule, at(cap), "what build 116 stored: the cap itself")
-        XCTAssertEqual(capped.cap, at(cap))
-        XCTAssertEqual(walk(beats(cap - 60, bed), earliest: at(cap - 30)).earliest, at(cap - 30), "the floor the app clamps a carried start to")
-        XCTAssertEqual(capped.startBeforeTheCapRule,
-                       Self.masterStart(inBedStart: at(bed), firstSleep: at(bed), heartRate: beats(cap - 60, bed) + night,
-                                        steps: [], earliest: .distantPast))
+        XCTAssertEqual(Self.masterStart(inBedStart: at(bed), firstSleep: at(bed), heartRate: beats(cap - 60, bed) + night,
+                                        steps: [], earliest: .distantPast), at(cap), "what build 116 stored: the cap itself")
         let ended = walk(beats(bed - 40, bed))
         XCTAssertFalse(ended.reachedCap)
         XCTAssertEqual(ended.start, at(bed - 40))
-        XCTAssertEqual(ended.startBeforeTheCapRule, ended.start)
     }
 
     func testWithoutTheNightsOwnHeartRateNothingIsJudgedAndNothingReachesTheCap() {
         let none = LeadIn.walk(inBedStart: at(bed), firstSleep: at(bed), heartRate: beats(cap - 60, bed), steps: [], earliest: .distantPast)
         XCTAssertFalse(none.reachedCap)
         XCTAssertNil(none.start)
-        XCTAssertNil(none.startBeforeTheCapRule)
     }
 
     // MARK: Build 116's rule, verbatim (the 123c oracle)
