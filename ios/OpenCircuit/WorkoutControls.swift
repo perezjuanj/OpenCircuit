@@ -53,6 +53,93 @@ struct LiveWorkoutScaffold<Readouts: View, Controls: View>: View {
     }
 }
 
+// MARK: - Pre-start layout
+
+/// The frame both pre-start workout screens use: the picker scrolls, and Start stays pinned under it.
+///
+/// Start used to be the last row of the scroll content, below the detected workouts, the sport grid
+/// and the notes, so a few detected workouts put it more than a screen away. The bar also names the
+/// sport that will start, because the grid can be scrolled off when the button is tapped.
+struct StartWorkoutScaffold<Content: View, Notes: View>: View {
+    let sport: WorkoutSportType
+    /// Shown after the sport in the bar: a choice made in the picker that may be scrolled off (the wrist).
+    var detail: String? = nil
+    let canStart: Bool
+    let start: () -> Void
+    @ViewBuilder var content: () -> Content
+    /// Why Start is off, or that a shortcut is about to start: it belongs beside the button.
+    @ViewBuilder var notes: () -> Notes
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// Landscape at an accessibility size: with both notes in it the bar would take two thirds of the
+    /// screen, so they lead the scroll content instead and the bar keeps only the button.
+    static func notesScroll(typeSize: DynamicTypeSize, verticalSizeClass: UserInterfaceSizeClass?) -> Bool {
+        typeSize.isAccessibilitySize && verticalSizeClass == .compact
+    }
+
+    var body: some View {
+        let notesScroll = Self.notesScroll(typeSize: typeSize, verticalSizeClass: verticalSizeClass)
+        ScrollView {
+            VStack(spacing: 24) {
+                if notesScroll { VStack(spacing: 8) { notes() } }
+                content()
+            }
+            .padding()
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 8) {
+                Button(action: start) {
+                    VStack(spacing: 2) {
+                        Label("Start Workout", systemImage: "play.fill")
+                        Text([sport.displayName, detail].compactMap { $0 }.joined(separator: " · "))
+                            .font(.caption).opacity(0.85)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(!canStart)
+                if !notesScroll { notes() }
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+            // The bar must not eat a short screen at the largest text sizes; past this size the picker
+            // above it would have no room left.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .background(.bar)
+        }
+    }
+}
+
+/// The detected workouts above the sport picker: the newest few, the rest behind one tap, so a busy
+/// two days doesn't push the picker off the screen.
+struct DetectedWorkoutList<Item: Identifiable, Row: View>: View {
+    static var collapsedCount: Int { 2 }
+
+    let items: [Item]
+    /// The list orders itself, newest first, so the two shown collapsed are always the latest.
+    let start: KeyPath<Item, Date>
+    @ViewBuilder let row: (Item) -> Row
+    @State private var showsAll = false
+
+    static func visible(_ items: [Item], start: KeyPath<Item, Date>, showsAll: Bool) -> [Item] {
+        let newestFirst = items.sorted { $0[keyPath: start] > $1[keyPath: start] }
+        return showsAll ? newestFirst : Array(newestFirst.prefix(collapsedCount))
+    }
+
+    var body: some View {
+        ForEach(Self.visible(items, start: start, showsAll: showsAll)) { row($0) }
+        if items.count > Self.collapsedCount {
+            Button(showsAll ? String(localized: "Show fewer") : String(localized: "Show all (\(String(items.count)))")) {
+                withAnimation { showsAll.toggle() }
+            }
+            .font(.subheadline)
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
 // MARK: - Hold to end
 
 /// End button that needs a deliberate hold: a plain tap does nothing but explain, and a fill grows

@@ -68,55 +68,49 @@ struct StrapWorkoutView: View {
     // MARK: Idle
 
     private var idleView: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                StrapDetectedWorkoutSection(items: detected.items) { reviewing = $0 }
-                Text("SELECT SPORT")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 110))], spacing: 12) {
-                    ForEach(WorkoutSportType.allCases, id: \.rawValue) { sport in
-                        SportButton(sport: sport, selected: recorder.selectedSport == sport) {
-                            recorder.selectedSport = sport
-                        }
+        StartWorkoutScaffold(sport: recorder.selectedSport,
+                             detail: recorder.asksWrist
+                                ? (recorder.strapWrist == .left ? StrapWorkoutCopy.leftWrist : StrapWorkoutCopy.rightWrist) : nil,
+                             canStart: recorder.canStart(session),
+                             start: { recorder.start() }) {
+            StrapDetectedWorkoutSection(items: detected.items) { reviewing = $0 }
+            Text("SELECT SPORT")
+                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110))], spacing: 12) {
+                ForEach(WorkoutSportType.allCases, id: \.rawValue) { sport in
+                    SportButton(sport: sport, selected: recorder.selectedSport == sport) {
+                        recorder.selectedSport = sport
                     }
-                }
-                if recorder.asksWrist {
-                    StrapWristPicker(wrist: Binding(get: { recorder.strapWrist }, set: { recorder.strapWrist = $0 }))
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "info.circle").foregroundStyle(.secondary)
-                    Text(StrapWorkoutCopy.idleInfo(recorder.selectedSport))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color(.secondarySystemGroupedBackground)))
-                if recorder.selectedSport.isOutdoor {
-                    HStack(spacing: 6) {
-                        Image(systemName: "location.fill").foregroundStyle(.blue)
-                        Text("GPS route will be captured using your phone's location.")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Button {
-                    recorder.start()
-                } label: {
-                    Label("Start Workout", systemImage: "play.fill").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(!recorder.canStart(session))
-                if let pending = WorkoutShortcutInbox.shared.pending, pending.sport == recorder.selectedSport {
-                    Label("Your shortcut starts this workout as soon as the strap is ready. Close this to cancel.",
-                          systemImage: "bolt.fill")
-                        .font(.caption).foregroundStyle(.blue)
-                        .multilineTextAlignment(.center)
-                }
-                if let reason = startBlockedReason {
-                    Text(reason).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
             }
-            .padding()
+            if recorder.asksWrist {
+                StrapWristPicker(wrist: Binding(get: { recorder.strapWrist }, set: { recorder.strapWrist = $0 }))
+            }
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "info.circle").foregroundStyle(.secondary)
+                Text(StrapWorkoutCopy.idleInfo(recorder.selectedSport))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color(.secondarySystemGroupedBackground)))
+            if recorder.selectedSport.isOutdoor {
+                HStack(spacing: 6) {
+                    Image(systemName: "location.fill").foregroundStyle(.blue)
+                    Text("GPS route will be captured using your phone's location.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        } notes: {
+            if let pending = WorkoutShortcutInbox.shared.pending, pending.sport == recorder.selectedSport {
+                Label("Your shortcut starts this workout as soon as the strap is ready. Close this to cancel.",
+                      systemImage: "bolt.fill")
+                    .font(.caption).foregroundStyle(.blue)
+                    .multilineTextAlignment(.center)
+            }
+            if let reason = startBlockedReason {
+                Text(reason).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
         }
     }
 
