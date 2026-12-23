@@ -300,14 +300,15 @@ final class StrapInBedLeadInTests: XCTestCase {
         XCTAssertEqual(try rows(store).map(window), [record])
     }
 
-    func testAShortLeadInIsNotAddedAndALongOneIsCapped() throws {
+    /// Decision 123 (#488) replaced "a long one is capped": a walk that runs into the cap with nothing
+    /// ending it found no bedtime (`StrapLeadInCapTests`).
+    func testAShortLeadInIsNotAddedAndOneThatRunsIntoTheCapIsNone() throws {
         let short = try makeStore()
         try storeHeartRate(-1 - 4.0 / 60, 7, store: short)
         XCTAssertNil(try sync([night], at: hour(8), store: short).nights.first?.leadIn, "under the minimum: nothing")
         let long = try makeStore()
         try storeHeartRate(-5, 7, store: long)
-        XCTAssertEqual(try sync([night], at: hour(8), store: long).nights.first?.leadIn,
-                       DateInterval(start: hour(-1).addingTimeInterval(-HelioInBedLeadIn.maxLength), end: hour(-1)), "capped")
+        XCTAssertNil(try sync([night], at: hour(8), store: long).nights.first?.leadIn, "ran into the cap: no bedtime found")
     }
 
     func testAnotherDevicesHeartRateIsNoLeadIn() throws {
@@ -661,16 +662,19 @@ extension StrapInBedLeadInTests {
     }
 
     /// Stated: a night written with a capped lead-in (21:00–23:00) that the strap later re-stages to
-    /// start at 22:30 keeps what was written. The re-delivery's own lead-in would reach 20:30 (capped from
-    /// 22:30), a same-end start-only change, so 28f keeps it out: the row stays 21:00–07:00 with its
-    /// 23:00 stages, the extra half hour of staged sleep is not stored, and Health is not touched.
+    /// start at 22:30 keeps what was written. Decision 123: this build derives no capped lead-in, so the
+    /// night is seeded as an earlier build left it (stored with the cap, and written). The re-delivery's
+    /// walk from 22:30 runs into its own cap, so it has no lead-in and starts at 22:30, a same-end
+    /// start-only change, so 28f keeps it out: the row stays 21:00–07:00 with its 23:00 stages, the extra
+    /// half hour of staged sleep is not stored, and Health is not touched.
     func testACappedLeadInStaysAsWrittenWhenTheStrapReStagesItsStartEarlier() async throws {
         let store = try makeStore()
         try storeHeartRate(-5, 7, store: store)
-        let first = try sync([night], at: hour(8), store: store)
         let capped = DateInterval(start: hour(-1).addingTimeInterval(-HelioInBedLeadIn.maxLength), end: hour(-1))
-        XCTAssertEqual(first.nights.first?.leadIn, capped)
-        let written = try await flush(first.nights.map(\.segments), at: hour(8), store: store)
+        let older = try plainNight().withLeadIn(from: capped.start)
+        XCTAssertEqual(older.leadIn, capped)
+        XCTAssertEqual(try store.saveHelioNight(older, device: timeline), .inserted)
+        let written = try await flush([older.segments], at: hour(8), store: store)
         XCTAssertEqual(written, [DateInterval(start: capped.start, end: hour(7))])
         let (hypnogramBefore, mirrorBefore) = (try hypnogram(store), try mirror(store))
         let asleepBefore = try XCTUnwrap(try rows(store).first).asleepMin
