@@ -63669,6 +63669,40 @@
         }
       }
     },
+    "Signing in here can sign the Zepp app out on this phone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung hier kann die Zepp-App auf diesem iPhone abmelden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión aquí puede cerrar la sesión de la app Zepp en este teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter ici peut déconnecter l’app Zepp sur ce téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedere qui può disconnettere l’app Zepp su questo telefono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrar aqui pode desconectar o app Zepp neste celular."
+          }
+        }
+      }
+    },
     "Signing in…" : {
       "localizations" : {
         "de" : {

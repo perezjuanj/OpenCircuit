@@ -481,6 +481,14 @@ final class HelioKeyRefusalSessionTests: XCTestCase {
         XCTAssertNotEqual(HelioStatus.refused.detail, HelioStatus.rejected.detail)
     }
 
+    func testTheSignInSheetSaysItCanSignZeppOut() {
+        // Decision 122l: one sentence, worded "can", on the in-app sign-in screen.
+        XCTAssertEqual(ZeppSignInCopy.mayEndZeppSession, String(localized: "Signing in here can sign the Zepp app out on this phone."))
+        XCTAssertTrue(ZeppSignInCopy.signInFootnote.contains(ZeppSignInCopy.mayEndZeppSession))
+        XCTAssertTrue(ZeppSignInCopy.signInFootnote.hasPrefix(ZeppSignInCopy.privacy))
+        XCTAssertTrue(ZeppSignInCopy.signInFootnote.hasSuffix(ZeppSignInCopy.mayStopWorking))
+    }
+
     func testTheKeyStateHelperReadsTheRecord() {
         let keys = provenKeys()
         XCTAssertFalse(keys.isRefusedPendingRetry)

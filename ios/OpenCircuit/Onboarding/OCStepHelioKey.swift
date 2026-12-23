@@ -287,7 +287,7 @@ struct HelioKeySheet: View {
 
                 if !choices.isEmpty { deviceChoices }
 
-                Text(ZeppSignInCopy.privacy + " " + ZeppSignInCopy.mayStopWorking)
+                Text(ZeppSignInCopy.signInFootnote)
                     .font(.caption)
                     .foregroundStyle(Color.white.opacity(0.45))
                     .fixedSize(horizontal: false, vertical: true)
