@@ -32,19 +32,25 @@ enum StrapWorkoutWalkBudget {
     /// to revisit, with a timed capture.
     static let minimumToStart: TimeInterval = 5
 
-    /// The run's own `timeout`, measured from the run's start (125b). The run's flush reserve is spent
-    /// by then; a catch-up's `HelioWakePolicy.afterRunReserve` is not, because a catch-up's timeout is
-    /// already its assertion's time minus that reserve.
-    static func deadline(runStart: Date, timeout: TimeInterval) -> Date {
-        runStart.addingTimeInterval(max(0, timeout))
+    /// The walk's deadline, measured from the run's start (125b, 125k). The run's flush reserve is spent
+    /// by then. A BGTask kind's run (app refresh, processing, Sleep Focus: `keepsAfterRunReserve`) stops
+    /// `HelioWakePolicy.afterRunReserve` before its `timeout`, so the alert passes that follow it still get
+    /// that time. A catch-up's deadline is its `timeout`: `HelioWakePolicy.catchUpTimeout` already takes
+    /// the reserve off the assertion's remaining time, except below 14 s, where the timeout's 10 s floor
+    /// (`HelioWakePolicy.minimumCatchUp`) eats into it; such a run rarely gets as far as a walk.
+    static func deadline(runStart: Date, timeout: TimeInterval, keepsAfterRunReserve: Bool) -> Date {
+        let reserve = keepsAfterRunReserve ? HelioWakePolicy.afterRunReserve : 0
+        return runStart.addingTimeInterval(max(0, timeout - reserve))
     }
 
     static func mayStart(now: Date, deadline: Date) -> Bool {
         deadline.timeIntervalSince(now) >= minimumToStart
     }
 
+    /// The walk is stopped `HelioSession.walkStopReplyWait` before its deadline, so the stop's wait for
+    /// the strap's owed reply ends inside it (125i).
     static func mustStop(now: Date, deadline: Date) -> Bool {
-        now >= deadline
+        now >= deadline.addingTimeInterval(-HelioSession.walkStopReplyWait)
     }
 }
 
@@ -104,6 +110,13 @@ struct StrapWorkoutWalkOwed {
         update(timeline) { $0.lastLift = now }
     }
 
+    /// Decision 125m: a forgotten strap's timeline is retired; its entry goes with it.
+    func retire(_ timeline: SyncDeviceID) {
+        var all = entries
+        guard all.removeValue(forKey: timeline.rawValue) != nil else { return }
+        save(all)
+    }
+
     /// Whether a walk that ended this way leaves nothing owed. A walk stopped part-way, or one that hit
     /// its 40-record cap, still owes the rest.
     static func clears(after end: ZeppWorkoutWalk.End) -> Bool {
@@ -122,6 +135,10 @@ struct StrapWorkoutWalkOwed {
         var entry = all[timeline.rawValue] ?? Entry()
         body(&entry)
         all[timeline.rawValue] = entry == Entry() ? nil : entry
+        save(all)
+    }
+
+    private func save(_ all: [String: Entry]) {
         if all.isEmpty {
             defaults.removeObject(forKey: Self.key)
         } else if let data = try? JSONEncoder().encode(all) {

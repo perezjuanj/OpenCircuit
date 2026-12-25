@@ -4,8 +4,8 @@
 // read returns nil, and nothing is announced. Before 125 nothing asked again, so a record a background
 // sync kept overnight never got its notification. Now the inbox is asked again (`reaskIfOwed`, which
 // does nothing unless a kept record is still due its notification) when the phone's protected data
-// becomes available, when the app comes to the front, and at the end of each background run
-// (`HelioBackgroundSyncService.reaskAnnouncements`). It stays fail-closed, never announces twice and
+// becomes available, when the app comes to the front, and at the end of each background run's task,
+// after its alert passes (`StrapRunFollowUp`, 125l). It stays fail-closed, never announces twice and
 // never after 24 h: all of that is `reconcile`'s and `HelioStrapWorkoutAnnouncement`'s, unchanged.
 
 import Foundation
@@ -51,5 +51,21 @@ final class StrapWorkoutAnnounceReask {
     func ask() async {
         guard strapChosen() else { return }
         await inbox().reaskIfOwed()
+    }
+}
+
+/// Decisions 125k, 125l: what follows a strap background run in its task (the BGTask handler, a
+/// catch-up's `afterRun`, the Sleep Focus run). The alert passes come first, and only when the run allows
+/// them (`HelioBackgroundRun.allowsAlertPasses`: not after an expiry, during the walk included, nor for a
+/// coalesced task) and the task hasn't ended. Then, never before them and never in an ended task, the
+/// announcement re-ask (125e), so it can't eat the time the passes were left (`afterRunReserve`).
+enum StrapRunFollowUp {
+    @MainActor
+    static func perform(_ run: HelioBackgroundRun, taskEnded: @MainActor () -> Bool,
+                        alertPasses: @MainActor (HelioBackgroundRun) async -> Void,
+                        reask: @MainActor () async -> Void) async {
+        if run.allowsAlertPasses, !taskEnded() { await alertPasses(run) }
+        guard !run.taskEndedInWalk, !taskEnded() else { return }
+        await reask()
     }
 }

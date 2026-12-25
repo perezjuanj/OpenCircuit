@@ -422,6 +422,12 @@ final class HelioSession: WearableSession {
     static let stepTimeout: TimeInterval = 5
     /// A sync with no fetch traffic for this long is aborted (with `03 09`).
     static let syncStallTimeout: TimeInterval = 90
+    /// Decision 125i: how long a stopped background walk waits for the reply the strap still owes (the
+    /// start reply to its `01 05`/`01 06`, or the `10 03` to its `03 09`). Then the walk is ended and the
+    /// link is reset (`abandonBackgroundWalk`): a reply that comes later can't be told from the answer to
+    /// the next round's first write (§6.2: neither `10 01 01 …` nor `10 03 01` names its type). On the
+    /// strap a reply follows its write within one or two connection intervals; this is not measured.
+    static let walkStopReplyWait: TimeInterval = 1.5
     /// A Measure stream with no valid frame for this long since its start is stopped and reported
     /// (triage 2026-12-18): the strap streams 1/s when it measures (§7.1 🟢), so 30 s with nothing
     /// valid means this measurement is not going to lock. Never applied to a workout's stream.
@@ -600,6 +606,21 @@ final class HelioSession: WearableSession {
     @ObservationIgnored private var syncQueuedBehindWalk: Bool?
     /// Decision 125d: this strap's walk is owed (persisted per strap timeline).
     @ObservationIgnored var walkOwed = StrapWorkoutWalkOwed()
+    /// Decision 125i: when the running background walk was stopped with a reply still owed; nil while it
+    /// walks on (or none runs). `walkStopReplyWait` after it, the walk is abandoned.
+    @ObservationIgnored private(set) var backgroundWalkStoppedAt: Date?
+    /// Decision 125i: a background walk was abandoned with a reply still owed, so a frame on the activity
+    /// characteristics can no longer be trusted to answer this link's next round. No history round is
+    /// asked for on this link again: it is dropped (`onLinkResetNeeded`) and the reconnect syncs.
+    @ObservationIgnored private(set) var needsLinkReset = false
+    /// Decision 125i: drop this link and arm the standing connect (`HelioConnection`, one turn later: this
+    /// runs from inside the session's own handling). Called once, when `needsLinkReset` is set and nothing
+    /// else uses the link (`linkFreeForReset`); a workout's stream, live heart rate or a find keeps it
+    /// until it ends (`tick` asks again).
+    @ObservationIgnored var onLinkResetNeeded: (@MainActor () -> Void)?
+    @ObservationIgnored private var linkResetRequested = false
+    /// Nothing but the history channel uses this link: no workout holds it, no live heart rate, no find.
+    var linkFreeForReset: Bool { !workoutHoldsLink() && !liveHeartRateRunning && !isFinding }
     @ObservationIgnored private var pendingNotify = Set<ZeppCharacteristic>()
     @ObservationIgnored private var notifyPurpose: NotifyPurpose?
     @ObservationIgnored private var authDeadline: Date?
@@ -750,6 +771,14 @@ final class HelioSession: WearableSession {
     }
 
     func syncHistory(manual: Bool) {
+        // Decision 125i: a stopped walk whose reply didn't come in time (the app was suspended in
+        // between, say) ends here, before anything is asked of the strap; the link is then reset.
+        endStaleBackgroundWalk(now: clock())
+        guard !needsLinkReset else {
+            helioLog.notice("helio: sync not started on a link whose activity replies can't be trusted; it is being reset")
+            requestLinkResetIfFree()
+            return
+        }
         // A workout holds the link (#227), like the ring's (T6): the sync runs when it ends.
         // SPEC-GAP: whether a history fetch (…0004/…0005) and the heart-rate stream (`0x001D`) can
         // run together on one connection is not specified, so they never do.
@@ -773,6 +802,10 @@ final class HelioSession: WearableSession {
             // the front, a run adopted the session, a workout's end). It stops the `ZeppWorkoutWalk.stop()`
             // way; the fetch starts when it has ended (`finishBackgroundWalk`).
             syncQueuedBehindWalk = manual
+            // Decision 125i: the asked-for sync has its own fresh progress clock from now. A walk that
+            // went quiet (an app suspended across it) is then judged by the stop's reply wait, never
+            // by a stall measured from the walk's last frame, which would cost this link.
+            lastFetchProgressAt = clock()
             helioLog.notice("helio: sync asked for during the workout walk; it starts once the walk has stopped")
             onEvent(.syncStarted)
             stopBackgroundWalk()
@@ -1120,16 +1153,16 @@ final class HelioSession: WearableSession {
                 liveHRKeepAliveAt = now.addingTimeInterval(1)
             }
         }
+        // Decision 125i: a stopped walk gets `walkStopReplyWait` for its owed reply, a walk on its own the
+        // stall timeout; either way it is then abandoned, and a sync asked for behind it is never ended
+        // here on its account (it hasn't started: the walk's own bound governs it).
+        endStaleBackgroundWalk(now: now)
         if backgroundWalkRunning, let last = lastFetchProgressAt, now.timeIntervalSince(last) > Self.syncStallTimeout {
-            helioLog.error("helio: workout walk stalled; aborting with 03 09")
-            if var walk = workoutWalk {
-                let actions = walk.abort()
-                workoutWalk = walk
-                performWalk(actions)
-            }
-            finishBackgroundWalk(end: nil, startQueuedSync: false)
+            abandonBackgroundWalk(reason: "stalled")
         }
-        if phase == .syncing, let last = lastFetchProgressAt, now.timeIntervalSince(last) > Self.syncStallTimeout {
+        requestLinkResetIfFree()   // a reset a workout or a live stream held back, once it has ended
+        if phase == .syncing, syncQueuedBehindWalk == nil, let last = lastFetchProgressAt,
+           now.timeIntervalSince(last) > Self.syncStallTimeout {
             helioLog.error("helio: sync stalled; aborting with 03 09")
             if var fetch {
                 let actions = fetch.abort()
@@ -1637,7 +1670,7 @@ final class HelioSession: WearableSession {
     /// flush, and a run adopting it later stops the walk at once, 91h B2). false = not started; with
     /// nothing to walk (the strap doesn't own the present) the owed mark is cleared.
     func startBackgroundWorkoutWalk() -> Bool {
-        guard phase == .ready, isAuthenticated, isLinkConnected, !backgroundRunOwnsSyncs, !backgroundWalkRunning,
+        guard phase == .ready, isAuthenticated, isLinkConnected, !needsLinkReset, !backgroundRunOwnsSyncs, !backgroundWalkRunning,
               fetch == nil, workoutWalk == nil, !workoutHoldsLink(), !liveHeartRateRunning, !isFinding,
               let transport, transport.has(.activityControl), transport.has(.activityData), let sink else { return false }
         let now = clock()
@@ -1687,7 +1720,52 @@ final class HelioSession: WearableSession {
         let actions = walk.stop()
         workoutWalk = walk
         performWalk(actions)
-        if backgroundWalkRunning { sink?.checkpointWorkoutWalk(timeline: timeline, now: clock()) }
+        if backgroundWalkRunning {
+            sink?.checkpointWorkoutWalk(timeline: timeline, now: clock())
+            // 125i: the strap owes a reply; the wait for it starts at the first stop.
+            if backgroundWalkStoppedAt == nil { backgroundWalkStoppedAt = clock() }
+        }
+    }
+
+    /// Decision 125i: a stopped walk whose owed reply hasn't come within `walkStopReplyWait` is
+    /// abandoned. true when it was.
+    @discardableResult
+    func endStaleBackgroundWalk(now: Date) -> Bool {
+        guard backgroundWalkRunning, let stoppedAt = backgroundWalkStoppedAt,
+              now.timeIntervalSince(stoppedAt) >= Self.walkStopReplyWait else { return false }
+        abandonBackgroundWalk(reason: "no reply \(Int(Self.walkStopReplyWait * 1000)) ms after the stop")   // i18n: machine (reason for the log)
+        return true
+    }
+
+    /// Decision 125i: end the background walk without its reply. An open data round gets `03 09` (the
+    /// strap keeps it), the cursor stays where the stop saved it, the walk stays owed. A reply may still
+    /// come and can't be told from the next round's (§6.2), so this link asks for no history round again
+    /// (`needsLinkReset`) and is dropped; a sync asked for behind the walk is not ended or recorded (it
+    /// never started): the reconnect runs it, in front on connect, in the background by the next run.
+    func abandonBackgroundWalk(reason: String) {
+        guard backgroundWalkRunning else { return }
+        helioLog.error("helio: workout walk abandoned (\(reason, privacy: .public)); the link is reset")
+        if var walk = workoutWalk {
+            let actions = walk.abort()
+            workoutWalk = walk
+            performWalk(actions)
+        }
+        let queued = syncQueuedBehindWalk != nil
+        sink?.checkpointWorkoutWalk(timeline: timeline, now: clock())
+        finishBackgroundWalk(end: nil, startQueuedSync: false)
+        if queued, phase == .syncing, fetch == nil {
+            phase = .ready
+            syncStatus = nil
+        }
+        needsLinkReset = true
+        requestLinkResetIfFree()
+    }
+
+    /// 125i: ask for the link reset once, when nothing else uses the link.
+    private func requestLinkResetIfFree() {
+        guard needsLinkReset, !linkResetRequested, isLinkConnected, linkFreeForReset else { return }
+        linkResetRequested = true
+        onLinkResetNeeded?()
     }
 
     /// The walk after a background run's flush is over (`end` nil: it ended without finishing). Its
@@ -1697,6 +1775,7 @@ final class HelioSession: WearableSession {
         guard backgroundWalkRunning else { return }
         backgroundWalkRunning = false
         backgroundWalkSince = nil
+        backgroundWalkStoppedAt = nil
         lastBackgroundWalkEnd = end
         workoutWalk = nil
         walkStoppedForBackgroundRun = false
@@ -1708,7 +1787,7 @@ final class HelioSession: WearableSession {
         let queued = syncQueuedBehindWalk
         syncQueuedBehindWalk = nil
         if let manual = queued, startQueuedSync, isLinkConnected, phase == .syncing {
-            beginSyncFetch(manual: manual)
+            beginSyncFetch(manual: manual)   // its own progress clock starts there
         } else if queued == nil, isLinkConnected {
             transport?.setNotify(.activityControl, enabled: false)
             transport?.setNotify(.activityData, enabled: false)

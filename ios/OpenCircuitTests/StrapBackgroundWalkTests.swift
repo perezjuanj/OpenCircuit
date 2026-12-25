@@ -217,7 +217,6 @@ final class StrapBackgroundWalkTests: XCTestCase {
     private var duringWalk: (() -> Void)?
     private var flushed = false
     private var workoutHolds = false
-    private var reasks = 0
 
     override func setUp() {
         super.setUp()
@@ -292,7 +291,6 @@ final class StrapBackgroundWalkTests: XCTestCase {
             grace: { link.transport?.drain() },
             appIsActive: { false })
         service.workoutHoldsStrap = { [unowned self] in self.workoutHolds }
-        service.reaskAnnouncements = { [unowned self] in self.reasks += 1 }
         service.walksStrapWorkouts = true
         return service
     }
@@ -347,7 +345,6 @@ final class StrapBackgroundWalkTests: XCTestCase {
         XCTAssertFalse(events.contains("w:03 01"))
         XCTAssertTrue(state.owed, "125d: owed from the history's end, before any walk")
         XCTAssertFalse(owed(), "a finished walk clears it")
-        XCTAssertEqual(reasks, 1, "125e: asked again at the run's end")
     }
 
     /// 125b's basis: one record and the end of the list is 8 writes, each answered before the next.
@@ -363,7 +360,8 @@ final class StrapBackgroundWalkTests: XCTestCase {
 
     func testWithLessThanTheMinimumLeftTheRunDoesNotWalkAndTheWalkStaysOwed() async throws {
         let link = try makeLink([WalkRecord.strap(start: now.addingTimeInterval(-3 * 3600), minutes: 30)])
-        let deadline = now.addingTimeInterval(RingBackgroundSyncService.defaultTimeout)
+        // 125k: an app-refresh run's walk ends `afterRunReserve` before its timeout.
+        let deadline = now.addingTimeInterval(RingBackgroundSyncService.defaultTimeout - HelioWakePolicy.afterRunReserve)
         atFlush = { [unowned self] in self.now = deadline.addingTimeInterval(-4.5) }
         let run = await service(link).run(kind: .appRefresh, timeout: RingBackgroundSyncService.defaultTimeout)
         XCTAssertEqual(run.ending, .synced)
@@ -376,7 +374,7 @@ final class StrapBackgroundWalkTests: XCTestCase {
 
     func testWithExactlyTheMinimumLeftTheRunWalks() async throws {
         let link = try makeLink([WalkRecord.strap(start: now.addingTimeInterval(-3 * 3600), minutes: 30)])
-        let deadline = now.addingTimeInterval(RingBackgroundSyncService.defaultTimeout)
+        let deadline = now.addingTimeInterval(RingBackgroundSyncService.defaultTimeout - HelioWakePolicy.afterRunReserve)
         atFlush = { [unowned self] in self.now = deadline.addingTimeInterval(-StrapWorkoutWalkBudget.minimumToStart) }
         let run = await service(link).run(kind: .appRefresh, timeout: RingBackgroundSyncService.defaultTimeout)
         XCTAssertEqual(run.walk, .finished(.noMoreRecords))
@@ -439,7 +437,9 @@ final class StrapBackgroundWalkTests: XCTestCase {
         XCTAssertEqual(records.first?.success, true)
         XCTAssertEqual(link.inbox.items.count, 1)
         XCTAssertTrue(owed())
-        XCTAssertEqual(reasks, 0, "no re-ask in a task iOS ended")
+        XCTAssertTrue(run.taskEndedInWalk)
+        XCTAssertFalse(run.allowsAlertPasses, "125k: no alert pass in the ended task")
+        XCTAssertFalse(link.session?.backgroundWalkRunning ?? true)
     }
 
     // MARK: 91h B2 stands: never before an owned run's flush, over the whole run
@@ -619,7 +619,9 @@ final class StrapBackgroundWalkTests: XCTestCase {
         XCTAssertTrue(owed())
     }
 
-    func testASecondRunArrivingMidWalkCoalescesAndTheWalkGoesOn() async throws {
+    /// 125j (replaces 125c's "coalesce rules unchanged"): a second run arriving during the walk stops it
+    /// and runs as if no run were active: its own sync, its own flush, then its own walk from the cursor.
+    func testASecondRunArrivingMidWalkRunsItsOwnSyncAndWalksOn() async throws {
         let first = WalkRecord.strap(start: now.addingTimeInterval(-5 * 3600), minutes: 30)
         let second = WalkRecord.strap(start: now.addingTimeInterval(-3 * 3600), minutes: 30)
         let link = try makeLink([first, second])
@@ -633,10 +635,17 @@ final class StrapBackgroundWalkTests: XCTestCase {
         }
         let run = await svc.run(kind: .processing, timeout: RingBackgroundSyncService.processingTimeout)
         let otherRun = try await XCTUnwrap(other).value
-        XCTAssertEqual(otherRun.ending, .coalesced(into: .processing))
-        XCTAssertEqual(run.walk, .finished(.noMoreRecords))
+        XCTAssertEqual(run.walk, .stopped)
+        XCTAssertEqual(otherRun.ending, .synced, "never a coalesce into the walking run")
+        XCTAssertEqual(otherRun.result?.interrupted, false)
+        XCTAssertEqual(otherRun.walk, .finished(.noMoreRecords), "its own walk, from the cursor")
+        XCTAssertEqual(events.filter { $0 == "flush" }.count, 2, "each run its own flush")
         XCTAssertEqual(link.inbox.items.count, 2)
-        XCTAssertEqual(link.session?.syncsFinished, 1, "one sync for both tasks")
+        XCTAssertEqual(link.session?.syncsFinished, 2)
+        XCTAssertFalse(link.session?.backgroundWalkRunning ?? true)
+        XCTAssertEqual(link.activeBackgroundRuns, 0)
+        XCTAssertEqual(Set(link.device.fetchAcks), [0x09])
+        XCTAssertFalse(owed())
     }
 
     // MARK: 125d: the owed mark survives a kill at every point
@@ -655,16 +664,5 @@ final class StrapBackgroundWalkTests: XCTestCase {
         XCTAssertFalse(owedDuringWalk.isEmpty)
         XCTAssertTrue(owedDuringWalk.allSatisfy { $0 }, "on disk at every turn of the walk")
         XCTAssertFalse(owed(), "cleared by the finished walk only")
-    }
-
-    // MARK: 125e: every run asks again
-
-    func testEveryRunEndsWithTheAnnouncementReask() async throws {
-        let link = try makeLink([])
-        link.saved = false
-        let run = await service(link).run(kind: .appRefresh, timeout: RingBackgroundSyncService.defaultTimeout)
-        XCTAssertEqual(run.ending, .noSavedStrap)
-        XCTAssertNil(run.walk)
-        XCTAssertEqual(reasks, 1)
     }
 }

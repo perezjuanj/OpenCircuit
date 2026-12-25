@@ -266,7 +266,10 @@ final class HelioConnection: NSObject {
         peripheral = nil
         // Its timeline is retired: nothing will flush it again, so its workout exclusions go too
         // (review-238b N-1). Its stored rows stay, as every other forget leaves them.
-        if let timeline = Self.savedTimeline { StrapWorkoutHealthExclusions.retire(timeline: timeline) }
+        if let timeline = Self.savedTimeline {
+            StrapWorkoutHealthExclusions.retire(timeline: timeline)
+            StrapWorkoutWalkOwed().retire(timeline)   // decision 125m: its owed walk goes too
+        }
         UserDefaults.standard.removeObject(forKey: Self.savedPeripheralKey)
     }
 
@@ -424,6 +427,16 @@ final class HelioConnection: NSObject {
         // Shortcuts' wake alarm (#260, decision 52b): a request saved while the strap was away is
         // applied right after this connection's setup reads the alarm list.
         StrapWakeAlarmApplier.shared.attach(to: session)
+        // Decision 125i: a background walk abandoned with a reply still owed leaves a link that may not
+        // fetch again. One turn later (this runs from inside the session's handling), drop it and arm the
+        // standing connect; the reconnect syncs (on connect in front, by the next run in the background).
+        session.onLinkResetNeeded = { [weak self, weak session] in
+            Task { @MainActor in
+                guard let self, let session, self.session === session else { return }
+                self.disconnectForBackground(cancelNow: false)
+                self.rearmAfterTeardown()
+            }
+        }
         session.start()
     }
 

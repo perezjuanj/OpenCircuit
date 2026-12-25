@@ -31,20 +31,36 @@ final class StrapWorkoutWalkRulesTests: XCTestCase {
 
     // MARK: 125b: budget
 
-    func testTheDeadlineIsTheRunsOwnTimeoutFromItsStart() {
-        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: 28), at(28))
-        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: 150), at(150))
-        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: -3), t0, "never before the start")
+    /// 125k: a BGTask kind's walk keeps `afterRunReserve` for the alert passes; a catch-up's doesn't
+    /// (its timeout already excludes it).
+    func testTheDeadlineKeepsTheAlertReserveForBGTaskKindsOnly() {
+        XCTAssertEqual(HelioWakePolicy.afterRunReserve, 4)
+        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: 28, keepsAfterRunReserve: true), at(24))
+        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: 150, keepsAfterRunReserve: true), at(146))
+        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: 20, keepsAfterRunReserve: false), at(20))
+        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: -3, keepsAfterRunReserve: false), t0, "never before the start")
+        XCTAssertEqual(StrapWorkoutWalkBudget.deadline(runStart: t0, timeout: 3, keepsAfterRunReserve: true), t0)
     }
 
-    func testTheWalkStartsOnlyWithTheMinimumLeftAndStopsAtTheDeadline() {
+    /// 125i: the stop comes `walkStopReplyWait` before the deadline, so the wait for the strap's reply
+    /// ends inside it.
+    func testTheWalkStartsOnlyWithTheMinimumLeftAndStopsInTimeForTheReplyWait() {
         let deadline = at(28)
         XCTAssertEqual(StrapWorkoutWalkBudget.minimumToStart, 5)
+        XCTAssertEqual(HelioSession.walkStopReplyWait, 1.5)
         XCTAssertTrue(StrapWorkoutWalkBudget.mayStart(now: at(23), deadline: deadline), "exactly the minimum left")
         XCTAssertFalse(StrapWorkoutWalkBudget.mayStart(now: at(23.5), deadline: deadline))
         XCTAssertFalse(StrapWorkoutWalkBudget.mayStart(now: at(30), deadline: deadline))
-        XCTAssertFalse(StrapWorkoutWalkBudget.mustStop(now: at(27.9), deadline: deadline))
+        XCTAssertFalse(StrapWorkoutWalkBudget.mustStop(now: at(26.4), deadline: deadline))
+        XCTAssertTrue(StrapWorkoutWalkBudget.mustStop(now: at(26.5), deadline: deadline))
         XCTAssertTrue(StrapWorkoutWalkBudget.mustStop(now: at(28), deadline: deadline))
+    }
+
+    /// 125i: an ended task waits for the reply in teardown graces, never longer than the reply wait.
+    func testAnEndedTaskWaitsNoLongerThanTheReplyWait() {
+        XCTAssertGreaterThanOrEqual(HelioBackgroundSyncService.expiryReplyGraces, 1)
+        XCTAssertLessThanOrEqual(Double(HelioBackgroundSyncService.expiryReplyGraces) * HelioBackgroundSyncService.teardownGrace,
+                                 HelioSession.walkStopReplyWait)
     }
 
     // MARK: 125d: the owed walk
@@ -59,6 +75,21 @@ final class StrapWorkoutWalkRulesTests: XCTestCase {
         owed.clear(timelineA)
         XCTAssertFalse(owed.isOwed(timelineA))
         XCTAssertEqual(owed.lastLift(timelineA), at(10), "the lift time outlives the mark (once per interval)")
+    }
+
+    /// 125m: a forgotten strap's entry goes with its timeline; another strap's stays.
+    func testRetiringATimelineRemovesOnlyItsEntry() {
+        let owed = StrapWorkoutWalkOwed(defaults)
+        owed.mark(timelineA, now: t0)
+        owed.recordLift(timelineA, now: at(5))
+        owed.mark(timelineB, now: t0)
+        owed.retire(timelineA)
+        XCTAssertFalse(owed.isOwed(timelineA))
+        XCTAssertNil(owed.lastLift(timelineA))
+        XCTAssertTrue(owed.isOwed(timelineB))
+        owed.retire(timelineB)
+        XCTAssertNil(defaults.data(forKey: StrapWorkoutWalkOwed.key), "nothing left, nothing stored")
+        owed.retire(timelineB)   // nothing to retire: no-op
     }
 
     func testOnlyAFinishedWalkClearsTheMark() {
@@ -141,5 +172,40 @@ final class StrapWorkoutWalkRulesTests: XCTestCase {
                                    clearStrapBusyLatch: {})
         XCTAssertEqual(reset.run(), .done)
         XCTAssertTrue(StrapWorkoutWalkOwed(defaults).isOwed(timelineA))
+    }
+
+    // MARK: 125k, 125l: what follows a run in its task
+
+    private func followUp(_ run: HelioBackgroundRun, taskEnded: Bool = false, endTaskInAlerts: Bool = false) async -> [String] {
+        var order: [String] = []
+        var ended = taskEnded
+        await StrapRunFollowUp.perform(run, taskEnded: { ended }, alertPasses: { _ in
+            order.append("alerts")
+            if endTaskInAlerts { ended = true }
+        }, reask: { order.append("reask") })
+        return order
+    }
+
+    func testTheReaskComesAfterTheAlertPasses() async {
+        let order = await followUp(HelioBackgroundRun(ending: .synced))
+        XCTAssertEqual(order, ["alerts", "reask"])
+    }
+
+    func testNothingFollowsInAnEndedTaskAndTheReaskIsSkippedOnceItEnds() async {
+        let ended = await followUp(HelioBackgroundRun(ending: .synced), taskEnded: true)
+        XCTAssertEqual(ended, [], "neither in a task iOS ended")
+        let endedDuringAlerts = await followUp(HelioBackgroundRun(ending: .synced), endTaskInAlerts: true)
+        XCTAssertEqual(endedDuringAlerts, ["alerts"], "the re-ask is skipped once the task has ended")
+    }
+
+    func testAnExpiryInTheWalkStartsNoAlertPassAndNoReask() async {
+        var run = HelioBackgroundRun(ending: .synced)
+        run.taskEndedInWalk = true
+        XCTAssertFalse(run.allowsAlertPasses, "125k: the alert passes don't start in an ended task")
+        let order = await followUp(run)
+        XCTAssertEqual(order, [], "the run's own record of the expiry is enough")
+        XCTAssertFalse(HelioBackgroundRun(ending: .expired).allowsAlertPasses)
+        XCTAssertFalse(HelioBackgroundRun(ending: .coalesced(into: .processing)).allowsAlertPasses)
+        XCTAssertTrue(HelioBackgroundRun(ending: .outOfTime).allowsAlertPasses)
     }
 }

@@ -74,12 +74,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             HelioWakeCoordinator.afterRun = { run in
                 // #233 item 5, review-225e SF-3: the flush's verdict on a held night, kept.
                 if run.flushMS != nil { StrapNightRefresh.record(run.refreshAt, scheduler: BackgroundRefreshScheduler()) }
-                // A coalesced run's alert passes are the other run's (#233 item 3).
-                guard run.ending != .expired, !run.ending.isCoalesced else { return }
-                await Self.evaluateAlerts()
-                if run.ending == .synced, let store = try? OpenCircuitApp.backgroundStore() {
-                    await Self.evaluateBodyAlerts(store: store)
-                }
+                // A coalesced run's alert passes are the other run's (#233 item 3); an expiry, during the
+                // walk too, starts none (125k); the re-ask comes after them, in the reserve's time (125l).
+                await StrapRunFollowUp.perform(run, taskEnded: { Task.isCancelled }, alertPasses: { run in
+                    await Self.evaluateAlerts()
+                    if run.ending == .synced, let store = try? OpenCircuitApp.backgroundStore() {
+                        await Self.evaluateBodyAlerts(store: store)
+                    }
+                }, reask: { await StrapWorkoutAnnounceReask.shared.ask() })
             }
         }
         // Decision 33 (#233): the iPhone's step count as a second wake, strap users who turned it on
@@ -333,11 +335,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 // container alive, and the container is published for the next site.
                 let store = try OpenCircuitApp.backgroundStore()
                 let run = await HelioBackgroundSyncService.live(store: store).run(kind: kind, timeout: timeout)
-                // A coalesced task's alert passes are the run holding the strap's (#233 item 3).
-                if run.ending != .expired, !run.ending.isCoalesced {
+                // A coalesced task's alert passes are the run holding the strap's (#233 item 3); an
+                // expiry, during the walk too, starts none (125k); the re-ask comes after them (125l).
+                await StrapRunFollowUp.perform(run, taskEnded: { Task.isCancelled }, alertPasses: { run in
                     await Self.evaluateAlerts()
                     if run.ending == .synced { await Self.evaluateBodyAlerts(store: store) }
-                }
+                }, reask: { await StrapWorkoutAnnounceReask.shared.ask() })
                 scheduler.schedule()
                 scheduler.scheduleProcessing()
                 // #233 item 5: a night the flush held back gets its own refresh at the margin's end, and
