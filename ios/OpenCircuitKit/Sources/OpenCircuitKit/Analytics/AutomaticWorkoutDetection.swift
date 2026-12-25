@@ -288,6 +288,27 @@ public enum AutomaticWorkoutAnnouncement {
     /// is what prevents repeats (review 2026-08-17).
     public static let maxAge: TimeInterval = 24 * 3600
 
+    /// How long after a bout's last record it counts as over. The strap's inbox uses the same 5 min.
+    public static let settle: TimeInterval = 5 * 60
+
+    /// Whether the bout is over, so its announced length is the whole workout. The app drains in the
+    /// background, so a sync can land mid-workout, and a bout is announced only once.
+    ///
+    /// Settled when the sport channel was emptied at least `settle` after the bout's last record (the
+    /// ring had nothing newer), or when that long has passed and the ring's own event log says its
+    /// activity session is closed. An open session, or a log that can't say (`.unknown`), waits for
+    /// the drain.
+    public static func isSettled(
+        end: Date,
+        activity: RingActivityDrain.Activity,
+        lastSportDrainAt: Date?,
+        now: Date
+    ) -> Bool {
+        let over = end.addingTimeInterval(settle)
+        if let drained = lastSportDrainAt, drained >= over { return true }
+        return activity == .closed && now >= over
+    }
+
     public static func shouldAnnounce(
         _ candidate: AutomaticWorkoutDetector.Candidate,
         announcedSpans: [CursorSpan],

@@ -1853,7 +1853,9 @@ struct ContentView: View {
         // relaunch within the interval of the last real drain is skipped. Decision 113c: only a drain
         // that really ran counts. `lastSuccessfulSync` is not read here: a background run whose drain
         // the overnight gate held still records one, and that held the morning's open back.
-        if HistoryDrainCadence.foregroundSyncThrottled(lastDrainAt: session.lastHistoryDrainAt, lastOpenDrainAt: lastForegroundSync, now: Date(), interval: Self.autoSyncInterval) {
+        // A drain that left detected workouts on the ring doesn't throttle the open that would fetch them.
+        let drainedRecently = HistoryDrainCadence.foregroundSyncThrottled(lastDrainAt: session.lastHistoryDrainAt, lastOpenDrainAt: lastForegroundSync, now: Date(), interval: Self.autoSyncInterval)
+        if session.openSyncThrottled(drainThrottled: drainedRecently, interval: Self.autoSyncInterval) {
             pendingAutoSync = false   // drained recently (this session OR a prior one) — skip the re-sync
             return
         }

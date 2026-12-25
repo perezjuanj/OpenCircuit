@@ -167,6 +167,16 @@ RingConn's):
   largest gap of 6 min or more), `history-orphan` lines with the banked range, and `backlog:` lines
   say when it kept asking (`continue`), pulled (`pull`), and set or cleared the pending state. This
   recovers no night already lost.
+- **The ring's detected workouts sync in the background.** Every automatic drain ends with the sport
+  channel (`0x02`) while Automatic Workout Detection is on. It comes last, after the vitals channels
+  and their retry, and opens only when at least 15 s are left (`SportDrainPolicy`) and no night
+  backlog is pending. A skipped or cut-off sport channel is remembered per ring, so the next app open
+  syncs even if a drain ran within the open's 5-minute throttle. A workout is announced once, when it
+  is over: 5 minutes after its last record with the ring's activity session closed, or when a later
+  drain finds nothing newer. Limits: iOS isn't woken while the ring is in an activity session, a
+  short BGAppRefresh run may leave workouts for the next sync, and the overnight hold applies, so a
+  workout inside it arrives in the morning. Diagnostics: `history-drain` lines with `label=sport`, or
+  `sport=deferred`.
 - **Non-destructive container in the background (#131):** the BGTask handler never builds the
   SwiftData container via the destructive `makeContainer()` wipe-and-recover path — it reuses the
   process-wide container or the non-destructive `makeContainerOrThrow()`, so a transient open
