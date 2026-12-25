@@ -422,12 +422,17 @@ final class HelioSession: WearableSession {
     static let stepTimeout: TimeInterval = 5
     /// A sync with no fetch traffic for this long is aborted (with `03 09`).
     static let syncStallTimeout: TimeInterval = 90
-    /// Decision 125i: how long a stopped background walk waits for the reply the strap still owes (the
-    /// start reply to its `01 05`/`01 06`, or the `10 03` to its `03 09`). Then the walk is ended and the
-    /// link is reset (`abandonBackgroundWalk`): a reply that comes later can't be told from the answer to
-    /// the next round's first write (§6.2: neither `10 01 01 …` nor `10 03 01` names its type). On the
-    /// strap a reply follows its write within one or two connection intervals; this is not measured.
+    /// Decision 125i, 125n: how long a stopped background walk may go without hearing from the strap. The
+    /// strap still owes the start reply to its `01 05`/`01 06`, or the `10 03` to its `03 09`; after a
+    /// `03 09` sent mid-transfer it first finishes the round (the rest of its data and its transfer done,
+    /// §6.3), and the reply follows the end of that transfer. So every frame of the open round restarts
+    /// this wait; silence (a suspension included) for this long abandons the walk and resets the link
+    /// (`abandonBackgroundWalk`): a reply that comes later can't be told from the answer to the next
+    /// round's first write (§6.2: neither `10 01 01 …` nor `10 03 01` names its type). Not measured.
     static let walkStopReplyWait: TimeInterval = 1.5
+    /// Decision 125n: however long the open round keeps streaming, a stopped walk is abandoned this long
+    /// after its first stop, so a sync asked for behind it never waits longer.
+    static let walkStopCap: TimeInterval = 6
     /// A Measure stream with no valid frame for this long since its start is stopped and reported
     /// (triage 2026-12-18): the strap streams 1/s when it measures (§7.1 🟢), so 30 s with nothing
     /// valid means this measurement is not going to lock. Never applied to a workout's stream.
@@ -609,6 +614,8 @@ final class HelioSession: WearableSession {
     /// Decision 125i: when the running background walk was stopped with a reply still owed; nil while it
     /// walks on (or none runs). `walkStopReplyWait` after it, the walk is abandoned.
     @ObservationIgnored private(set) var backgroundWalkStoppedAt: Date?
+    /// Decision 125n: the last frame the stopped walk's open round delivered (its wait restarts there).
+    @ObservationIgnored private var backgroundWalkHeardAt: Date?
     /// Decision 125i: a background walk was abandoned with a reply still owed, so a frame on the activity
     /// characteristics can no longer be trusted to answer this link's next round. No history round is
     /// asked for on this link again: it is dropped (`onLinkResetNeeded`) and the reconnect syncs.
@@ -953,6 +960,7 @@ final class HelioSession: WearableSession {
         case .activityControl:
             if workoutWalk != nil {
                 lastFetchProgressAt = now
+                noteStoppedWalkHeard(now)
                 let actions = workoutWalk!.receiveControl(bytes)
                 performWalk(actions)
                 return
@@ -967,6 +975,7 @@ final class HelioSession: WearableSession {
         case .activityData:
             if workoutWalk != nil {
                 lastFetchProgressAt = now
+                noteStoppedWalkHeard(now)
                 let actions = workoutWalk!.receiveData(bytes)
                 performWalk(actions)
                 return
@@ -1727,13 +1736,24 @@ final class HelioSession: WearableSession {
         }
     }
 
-    /// Decision 125i: a stopped walk whose owed reply hasn't come within `walkStopReplyWait` is
+    /// Decision 125n: a frame of the stopped walk's open round: the strap is answering.
+    private func noteStoppedWalkHeard(_ now: Date) {
+        if backgroundWalkRunning, backgroundWalkStoppedAt != nil { backgroundWalkHeardAt = now }
+    }
+
+    /// Decision 125i, 125n: a stopped walk that heard nothing from the strap for `walkStopReplyWait` (since
+    /// the stop or the open round's last frame), or is still going `walkStopCap` after the stop, is
     /// abandoned. true when it was.
     @discardableResult
     func endStaleBackgroundWalk(now: Date) -> Bool {
-        guard backgroundWalkRunning, let stoppedAt = backgroundWalkStoppedAt,
-              now.timeIntervalSince(stoppedAt) >= Self.walkStopReplyWait else { return false }
-        abandonBackgroundWalk(reason: "no reply \(Int(Self.walkStopReplyWait * 1000)) ms after the stop")   // i18n: machine (reason for the log)
+        guard backgroundWalkRunning, let stoppedAt = backgroundWalkStoppedAt else { return false }
+        let heard = max(stoppedAt, backgroundWalkHeardAt ?? stoppedAt)
+        if now.timeIntervalSince(stoppedAt) >= Self.walkStopCap {
+            abandonBackgroundWalk(reason: "still answering \(Int(Self.walkStopCap)) s after the stop")   // i18n: machine (reason for the log)
+            return true
+        }
+        guard now.timeIntervalSince(heard) >= Self.walkStopReplyWait else { return false }
+        abandonBackgroundWalk(reason: "nothing heard \(Int(Self.walkStopReplyWait * 1000)) ms")   // i18n: machine (reason for the log)
         return true
     }
 
@@ -1761,6 +1781,18 @@ final class HelioSession: WearableSession {
         requestLinkResetIfFree()
     }
 
+    /// Decision 125n: the owner's reset turn has come (one turn after `onLinkResetNeeded`). true: drop the
+    /// link now. A workout, live heart rate or a find that started in between keeps it: the reset stays
+    /// needed and is asked for again once the link is free (`tick`).
+    func linkResetDue() -> Bool {
+        guard needsLinkReset, isLinkConnected else { return false }
+        guard linkFreeForReset else {
+            linkResetRequested = false
+            return false
+        }
+        return true
+    }
+
     /// 125i: ask for the link reset once, when nothing else uses the link.
     private func requestLinkResetIfFree() {
         guard needsLinkReset, !linkResetRequested, isLinkConnected, linkFreeForReset else { return }
@@ -1776,6 +1808,7 @@ final class HelioSession: WearableSession {
         backgroundWalkRunning = false
         backgroundWalkSince = nil
         backgroundWalkStoppedAt = nil
+        backgroundWalkHeardAt = nil
         lastBackgroundWalkEnd = end
         workoutWalk = nil
         walkStoppedForBackgroundRun = false

@@ -187,7 +187,7 @@ private final class WalkLink: HelioBackgroundLink {
         // As `HelioConnection.makeSession`: one turn later, drop the link and arm the standing connect.
         session.onLinkResetNeeded = { [weak self, weak session] in
             Task { @MainActor in
-                guard let self, let session, self.session === session else { return }
+                guard let self, let session, self.session === session, session.linkResetDue() else { return }
                 self.resetRequests += 1
                 self.disconnectForBackground(cancelNow: false)
                 self.rearmAfterTeardown()
@@ -265,6 +265,9 @@ final class StrapWalkEndsWithItsRunTests: XCTestCase {
     private var stoppedAt: Date?
     /// While set, the stepped walk's pauses deliver nothing (the strap's answers wait in the queue).
     private var deliveriesHeld = false
+    /// How many queued events one teardown grace delivers (nil: everything), and how many graces ran.
+    private var graceDrain: Int?
+    private var graces = 0
 
     override func setUp() {
         super.setUp()
@@ -338,7 +341,10 @@ final class StrapWalkEndsWithItsRunTests: XCTestCase {
                 link.session?.tick(now: self.now)
                 await Task.yield()
             },
-            grace: { link.transport?.drain() },
+            grace: { [unowned self] in
+                self.graces += 1
+                link.transport?.drain(self.graceDrain ?? 1_000_000)
+            },
             appIsActive: { false })
         service.workoutHoldsStrap = { [unowned self] in self.workoutHolds }
         service.walksStrapWorkouts = true
@@ -874,6 +880,210 @@ final class StrapWalkEndsWithItsRunTests: XCTestCase {
         XCTAssertEqual(link.resetRequests, 0)
         XCTAssertTrue(link.session === session, "the workout keeps its link")
         XCTAssertTrue(session.liveHeartRateRunning)
+        session.stopLiveHeartRate()
+        now = now.addingTimeInterval(0.25)
+        session.tick(now: now)
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(link.resetRequests, 1, "reset once the stream has ended")
+        XCTAssertFalse(link.session === session)
+    }
+
+    // MARK: 125n: a stopped round still streaming is being answered
+
+    /// A processing run walks one record; while its detail round (the 1 Hz heart-rate track, hundreds of
+    /// packets) streams, a sync is asked for. Each stepped turn delivers one strap event and moves the
+    /// clock `perEvent`. Returns the stop's time; `whileStopped` runs at each turn after it.
+    private func stopMidDetail(_ link: WalkLink, kind: TaskRecord.Kind = .processing,
+                               timeout: TimeInterval = RingBackgroundSyncService.processingTimeout,
+                               perEvent: TimeInterval, askSync: Bool = true,
+                               atDetail: (() -> Void)? = nil,
+                               whileStopped: (() -> Void)? = nil) async throws -> (run: HelioBackgroundRun, stop: Date) {
+        let rec = link.device.workoutRecords[0]
+        stepAfterFlush = 1
+        var asked = false
+        var stop: Date?
+        duringWalk = { [unowned self] in
+            self.now = self.now.addingTimeInterval(perEvent)
+            guard let session = link.session else { return }
+            if !asked, link.device.workoutRoundsServed.contains(self.served(rec, detail: true)), (link.transport?.queued ?? 0) > 400 {
+                asked = true
+                atDetail?()
+                if askSync { session.syncHistory(manual: false) }
+            }
+            if stop == nil, let at = session.backgroundWalkStoppedAt { stop = at }
+            if stop != nil { whileStopped?() }
+        }
+        let run = await service(link).run(kind: kind, timeout: timeout)
+        XCTAssertTrue(asked, "the detail round was streaming")
+        return (run, try XCTUnwrap(stop ?? stoppedAt))
+    }
+
+    private func finishOn(_ session: HelioSession, _ link: WalkLink) async {
+        for _ in 0..<200 {
+            link.transport?.drain()
+            now = now.addingTimeInterval(0.25)
+            session.tick(now: now)
+        }
+        for _ in 0..<10 { await Task.yield() }
+    }
+
+    /// The rest of the round takes more than the 1.5 s reply wait but ends within the 6 s cap: each frame
+    /// restarts the wait, the walk ends by its reply, and the sync asked for runs on this same link.
+    func testAStopMidDetailAnsweredWithinTheCapEndsByItsReplyOnThisLink() async throws {
+        let link = try makeLink([record(hoursAgo: 3)])
+        var endedAt: Date?
+        let (run, stop) = try await stopMidDetail(link, perEvent: 0.005, whileStopped: { [unowned self] in
+            if endedAt == nil, link.session?.backgroundWalkRunning == false { endedAt = self.now }
+        })
+        let session = try XCTUnwrap(link.sessions.first)
+        XCTAssertEqual(run.walk, .stopped, "ended by the strap's reply")
+        let took = try XCTUnwrap(endedAt ?? Optional(now)).timeIntervalSince(stop)
+        XCTAssertGreaterThan(took, HelioSession.walkStopReplyWait, "the rest of the round outlasted one reply wait")
+        XCTAssertLessThan(took, 6)
+        XCTAssertEqual(link.cancels.count, 0)
+        XCTAssertEqual(link.resetRequests, 0)
+        XCTAssertFalse(session.needsLinkReset)
+        await finishOn(session, link)
+        XCTAssertEqual(link.sessions.count, 1, "the asked-for sync ran on the same link")
+        XCTAssertEqual(session.syncsFinished, 2)
+        XCTAssertEqual(session.lastSyncResult?.interrupted, false)
+        XCTAssertEqual(Set(link.device.fetchAcks), [0x09])
+        XCTAssertFalse(events.contains("w:03 01"))
+    }
+
+    /// The same round still streaming at the 6 s cap: abandoned there (not at 1.5 s), the link reset, and
+    /// the asked-for sync runs on the reconnect.
+    func testAStopMidDetailStillStreamingAtTheCapIsAbandonedAndTheSyncRunsOnTheReconnect() async throws {
+        let link = try makeLink([record(hoursAgo: 3)])
+        link.appInFront = true   // the reconnect syncs on connect
+        let (run, stop) = try await stopMidDetail(link, perEvent: 0.02)
+        let old = try XCTUnwrap(link.sessions.first)
+        XCTAssertEqual(run.walk, .cut)
+        XCTAssertTrue(old.needsLinkReset)
+        XCTAssertEqual(now.timeIntervalSince(stop), 6, accuracy: 0.03, "abandoned at the cap, not before")
+        XCTAssertEqual(link.cancels.count, 1)
+        XCTAssertEqual(old.syncsFinished, 1, "the asked-for sync was never ended or recorded on the old link")
+        let fresh = try XCTUnwrap(link.session)
+        XCTAssertFalse(fresh === old)
+        await finishOn(fresh, link)
+        XCTAssertEqual(fresh.syncsFinished, 1)
+        XCTAssertEqual(fresh.lastSyncResult?.interrupted, false)
+        XCTAssertFalse(link.syncEnds.contains { $0.interrupted })
+        XCTAssertEqual(Set(link.device.fetchAcks), [0x09])
+    }
+
+    /// Frames that stop arriving: abandoned 1.5 s after the last one, not 1.5 s after the stop.
+    func testAStoppedRoundThatGoesQuietIsAbandonedOneReplyWaitAfterItsLastFrame() async throws {
+        let link = try makeLink([record(hoursAgo: 3)])
+        var turns = 0
+        var lastFrame: Date?
+        let (run, stop) = try await stopMidDetail(link, perEvent: 0.1, whileStopped: { [unowned self] in
+            turns += 1
+            if turns == 6 {
+                self.deliveriesHeld = true
+                lastFrame = self.now.addingTimeInterval(-0.1)   // the previous turn's delivery
+            }
+        })
+        XCTAssertEqual(run.walk, .cut)
+        let last = try XCTUnwrap(lastFrame)
+        XCTAssertGreaterThan(last.timeIntervalSince(stop), 0.3, "frames kept coming after the stop")
+        XCTAssertGreaterThanOrEqual(now.timeIntervalSince(last), HelioSession.walkStopReplyWait - 0.001)
+        XCTAssertLessThan(now.timeIntervalSince(last), HelioSession.walkStopReplyWait + 0.15)
+        XCTAssertEqual(link.cancels.count, 1)
+    }
+
+    /// Still streaming when the run's walk deadline comes: abandoned at the deadline, as before.
+    func testAStopMidDetailStillStreamingAtTheRunsDeadlineEndsTheRunOnTime() async throws {
+        let link = try makeLink([record(hoursAgo: 3)])
+        let start = now
+        let deadline = RingBackgroundSyncService.defaultTimeout - HelioWakePolicy.afterRunReserve
+        let (run, _) = try await stopMidDetail(link, kind: .appRefresh, timeout: RingBackgroundSyncService.defaultTimeout,
+                                               perEvent: 0.1, askSync: false, atDetail: { [unowned self] in
+            self.now = start.addingTimeInterval(deadline - HelioSession.walkStopReplyWait - 0.05)
+        })
+        XCTAssertEqual(run.walk, .cut)
+        XCTAssertLessThanOrEqual(now.timeIntervalSince(start), deadline + 0.15, "no later than the walk's deadline")
+        XCTAssertEqual(link.cancels.count, 1)
+        XCTAssertFalse(link.sessions[0].backgroundWalkRunning)
+    }
+
+    /// Still streaming when iOS ends the task: the two teardown graces, then abandoned, as before.
+    func testAStopMidDetailStillStreamingInAnExpiryEndsAfterTheGraces() async throws {
+        let link = try makeLink([record(hoursAgo: 3)])
+        graceDrain = 5
+        let rec = link.device.workoutRecords[0]
+        stepAfterFlush = 1
+        var cancelled = false
+        duringWalk = { [unowned self] in
+            self.now = self.now.addingTimeInterval(0.1)
+            if !cancelled, link.device.workoutRoundsServed.contains(self.served(rec, detail: true)), (link.transport?.queued ?? 0) > 400 {
+                cancelled = true
+                withUnsafeCurrentTask { $0?.cancel() }
+            }
+        }
+        let svc = service(link)
+        let run = await Task { await svc.run(kind: .processing, timeout: RingBackgroundSyncService.processingTimeout) }.value
+        XCTAssertTrue(cancelled)
+        XCTAssertTrue(run.taskEndedInWalk)
+        XCTAssertEqual(run.walk, .cut)
+        XCTAssertEqual(graces, HelioBackgroundSyncService.expiryReplyGraces, "no more graces than before")
+        XCTAssertEqual(link.cancels.last?.cancelNow, true)
+        XCTAssertFalse(link.sessions[0].backgroundWalkRunning)
+    }
+
+    /// Review 2's P2 (125j): a run arrives during the walk, the strap goes quiet, the walk is abandoned.
+    /// When the walking run returns, the arriving run is still in its watch loop, and its adoption mark
+    /// survives the walking run's return.
+    func testTheWalkingRunsReturnLeavesTheArrivingRunsAdoptionMark() async throws {
+        let first = record(hoursAgo: 5)
+        let second = record(hoursAgo: 3)
+        let link = try makeLink([first, second])
+        let svc = service(link)
+        stepAfterFlush = 1
+        var other: Task<HelioBackgroundRun, Never>?
+        duringWalk = { [unowned self] in
+            if other == nil, link.device.workoutRoundsServed.contains(self.served(second)) {
+                self.deliveriesHeld = true
+                other = Task { await svc.run(kind: .appRefresh, timeout: RingBackgroundSyncService.defaultTimeout) }
+            } else if other != nil {
+                self.now = self.now.addingTimeInterval(0.25)
+            }
+        }
+        _ = await svc.run(kind: .processing, timeout: RingBackgroundSyncService.processingTimeout)
+        var arrivingWatching = false
+        if case .watching? = link.activeRun?.stage { arrivingWatching = true }
+        let flagAtReturn = link.backgroundRunAdoptsNewSessions
+        stepAfterFlush = nil
+        deliveriesHeld = false
+        let arriving = try await XCTUnwrap(other).value
+        XCTAssertEqual(arriving.ending, .synced)
+        XCTAssertEqual(arriving.result?.interrupted, false)
+        XCTAssertEqual(ObservabilityStore(defaults).records().count, 2)
+        XCTAssertEqual(flushFocus.count, 2)
+        XCTAssertTrue(arrivingWatching, "the arriving run was still in its watch loop")
+        XCTAssertTrue(flagAtReturn, "the walking run's return left the arriving run's adoption mark")
+    }
+
+    /// 125n NIT 2a: the walk is abandoned with the link free, so a reset is asked for; live heart rate
+    /// starts before the reset's turn comes. It is not cut, and the reset happens once it has ended.
+    func testLiveHeartRateStartedBeforeTheResetsTurnIsNotCutAndTheResetFollowsItsEnd() async throws {
+        let link = try makeLink([record(hoursAgo: 3)])
+        var svc = service(link)
+        svc.walksStrapWorkouts = false
+        _ = await svc.run(kind: .appRefresh, timeout: RingBackgroundSyncService.defaultTimeout)
+        let session = try XCTUnwrap(link.session)
+        XCTAssertTrue(session.startBackgroundWorkoutWalk())
+        link.transport?.muted = true
+        link.transport?.drain()
+        session.stopBackgroundWalk()
+        now = now.addingTimeInterval(HelioSession.walkStopReplyWait)
+        session.tick(now: now)
+        XCTAssertTrue(session.needsLinkReset, "abandoned with the link free: the reset is asked for")
+        session.startLiveHeartRate()   // before the reset's turn
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertTrue(link.session === session, "the live stream keeps its link")
+        XCTAssertTrue(session.liveHeartRateRunning)
+        XCTAssertEqual(link.resetRequests, 0)
         session.stopLiveHeartRate()
         now = now.addingTimeInterval(0.25)
         session.tick(now: now)

@@ -26,8 +26,9 @@ import ZeppKit
 // `HelioWakePolicy.afterRunReserve`, `StrapWorkoutWalkBudget`). The run is logged before the walk, so a
 // walk cut short can't lose the run's row; the walk adds no row, no flush and no sync. From the flush's
 // return the run no longer holds the link (125j): a run arriving during the walk stops it and runs as if
-// none were active. A stopped walk waits `HelioSession.walkStopReplyWait` for the strap's owed reply, else
-// it is abandoned and the link reset (125i), so no walk outlives its run. The caller then runs the alert
+// none were active. A stopped walk waits for the strap's owed reply: `HelioSession.walkStopReplyWait` of
+// silence, restarted by each frame of its open round, at most `walkStopCap` and never past the walk's
+// deadline (125i, 125n); else it is abandoned and the link reset, so no walk outlives its run. The caller then runs the alert
 // passes and, after them, asks the strap's inbox for an announcement a locked phone held back
 // (`StrapRunFollowUp`, 125e, 125l).
 //
@@ -783,7 +784,8 @@ struct HelioBackgroundSyncService {
         // mark is dropped before anything after the loop awaits (teardown grace, Health flush), so a
         // session made then (the app opened during an abandoned run's teardown) owns its own syncs.
         link.backgroundRunAdoptsNewSessions = true
-        defer { link.backgroundRunAdoptsNewSessions = false }
+        // 125n: once this run has released the link (before its walk), a run that arrived since owns the mark.
+        defer { if !released { link.backgroundRunAdoptsNewSessions = false } }
 
         var watched: HelioSession?
         var baseline = 0
@@ -976,9 +978,10 @@ struct HelioBackgroundSyncService {
     /// Decision 125a-c, 125i: the walk, until it ends, its deadline passes, iOS ends the task, a strap
     /// workout takes the link, or another party stops it (a run adopting the session, a sync asked for in
     /// front, live heart rate, find). Each stop goes through `HelioSession.stopBackgroundWalk` (the
-    /// `ZeppWorkoutWalk.stop()` path), and the walk gets `HelioSession.walkStopReplyWait` for the reply the
-    /// strap still owes; without it the walk is abandoned (`abandonBackgroundWalk`) and, unless another run
-    /// now owns the session, the link is dropped here. So when this returns, the session has no walk.
+    /// `ZeppWorkoutWalk.stop()` path), and the walk waits for the reply the strap still owes: up to
+    /// `HelioSession.walkStopReplyWait` of silence (each frame of the open round restarts it), at most
+    /// `walkStopCap` after the stop, never past `deadline` (125n). Without it the walk is abandoned
+    /// (`abandonBackgroundWalk`) and, unless another run now owns the session, the link is dropped here. So when this returns, the session has no walk.
     private func walkAfterFlush(_ session: HelioSession, deadline: Date, taskEnded: inout Bool) async -> HelioBackgroundWalk {
         guard !Task.isCancelled, !workoutHoldsStrap() else {
             taskEnded = Task.isCancelled
@@ -999,6 +1002,11 @@ struct HelioBackgroundSyncService {
                 // grace instead, as many as fit in the reply wait.
                 if taskEnded, graces >= Self.expiryReplyGraces {
                     session.abandonBackgroundWalk(reason: "the task ended before the reply")
+                } else if let stoppedAt = session.backgroundWalkStoppedAt,
+                          now() >= max(deadline, stoppedAt.addingTimeInterval(HelioSession.walkStopReplyWait)) {
+                    // 125n: frames restart the reply wait, but never past the walk's deadline (a stop
+                    // made later than planned still gets its one wait, as before).
+                    session.abandonBackgroundWalk(reason: "the run's deadline")
                 } else {
                     session.endStaleBackgroundWalk(now: now())
                 }

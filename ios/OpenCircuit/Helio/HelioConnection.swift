@@ -432,7 +432,8 @@ final class HelioConnection: NSObject {
         // standing connect; the reconnect syncs (on connect in front, by the next run in the background).
         session.onLinkResetNeeded = { [weak self, weak session] in
             Task { @MainActor in
-                guard let self, let session, self.session === session else { return }
+                // 125n: re-checked now: a stream or workout that started in between keeps the link.
+                guard let self, let session, self.session === session, session.linkResetDue() else { return }
                 self.disconnectForBackground(cancelNow: false)
                 self.rearmAfterTeardown()
             }
