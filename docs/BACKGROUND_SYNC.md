@@ -167,6 +167,24 @@ RingConn's):
   largest gap of 6 min or more), `history-orphan` lines with the banked range, and `backlog:` lines
   say when it kept asking (`continue`), pulled (`pull`), and set or cleared the pending state. This
   recovers no night already lost.
+- **The ring's detected workouts sync in the background** while Automatic Workout Detection is on. A
+  background drain reads only the vitals channels, commits, and writes Health, and leaves the sport
+  channel (`0x02`) owed, remembered per ring. A separate workout pass then reads that channel. It
+  needs 15 s of background time and no pending night backlog, stops with 5 s left, and gives way to
+  any sync, live read or workout (`SportDrainPolicy`). If it can't finish, later ring wakes retry it,
+  at most every 10 minutes once it has been tried, and an app open syncs even inside its 5-minute
+  throttle. BGTask runs never start one: the next ring wake does. A drain that takes the ring from a
+  running pass first lets the ring finish that stream (3 s of silence once the ring has answered, 10 s
+  at most). Frames of it that still arrive before the new channel's own answer don't count for that
+  channel (`StraySportStream`). What the ring does with a stream longer than that is unknown.
+  A workout is announced once, 5 minutes after its last new record arrived and once the ring's
+  activity session is closed. If the ring's event log can't say, one more empty read decides, at least
+  5 minutes later. A session whose end the ring never reported holds the announcement for up to 4
+  hours. Once a pass has emptied the channel, the next hourly drain is what asks again, so a workout
+  usually surfaces within about an hour of its end.
+  Limits: iOS isn't woken while the ring is in an activity session, and the overnight hold applies, so
+  a workout inside it arrives in the morning. Diagnostics: `history-drain` lines with
+  `trigger=workout-pass`, or `sport=deferred`.
 - **Non-destructive container in the background (#131):** the BGTask handler never builds the
   SwiftData container via the destructive `makeContainer()` wipe-and-recover path — it reuses the
   process-wide container or the non-destructive `makeContainerOrThrow()`, so a transient open
