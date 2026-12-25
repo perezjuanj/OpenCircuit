@@ -412,21 +412,37 @@ Safety invariants specific to the strap:
 - **The strap's own workout records (decision 125, #226).** A run owns its session's history sync,
   and the workout walk (`ZEPP_PROTOCOL.md` §22) never runs inside an owned sync: there it would come
   before the Health flush and could cost the night (decision 91g). Since decision 125 a run that ended
-  `.synced` walks AFTER its flush has returned, on the same live session, until the run's own `timeout`
-  measured from its start (`StrapWorkoutWalkBudget`; it starts only with at least 5 s left, a figure
-  measured against the simulated strap's round structure, NOT on a real strap). The run's log row is
-  written before the walk, and the walk is not a second sync: no history type, no sync-end hook, no
-  second flush or row, and `lastSyncResult`, `lastSyncAt`, `lastCompletedSync` and `syncsFinished` don't
-  move. At the deadline, on the task's end or the assertion's expiry it stops through
-  `ZeppWorkoutWalk.stop()` (an open round gets `03 09`, judged records stay, the cursor stops before
-  the open record and is saved at once); never `03 01`. The app coming to the front (its activation
-  sync is queued behind the walk's stop), a run adopting the session, live heart rate, find, a strap
-  workout and a dropped link all end it cleanly. A completed sync whose walk didn't finish leaves it
-  owed (`strapWorkouts.walkOwed.v1`, per strap; kept by Reset sync state), and an owed walk lifts the
-  activation sync's 5-min throttle at most once per 5 min. A record a locked phone couldn't announce
-  (the Health read is fail-closed, decision 91h) is asked about again when protected data becomes
-  available, when the app comes to the front and at the end of each run (`StrapWorkoutAnnounceReask`);
-  a background detection never asks for notification permission.
+  `.synced` walks AFTER its flush has returned, on the same live session (`StrapWorkoutWalkBudget`): an
+  app-refresh, processing or Sleep Focus run until its `timeout` minus the 4 s alert reserve, a catch-up
+  until its `timeout` (125k). It starts only with at least 5 s left, a figure measured against the
+  simulated strap's round structure, NOT on a real strap. The run's log row is written before the
+  walk, and the walk is not a second sync: no history type, no sync-end hook, no second flush or row,
+  and `lastSyncResult`, `lastSyncAt`, `lastCompletedSync` and `syncsFinished` don't move.
+  - **Over for other runs once its flush returns (125j).** The run releases its hold on the link
+    before the walk. A run that arrives during the walk (another BGTask, a Sleep Focus wake, a
+    catch-up) stops it and then does exactly what it does with no run active: its own cooldowns, sync,
+    flush and Focus end. It never coalesces into a walking run, and the walking run's return clears
+    nothing the new run set.
+  - **A stopped walk never outlives its run (125i).** Every stop (the deadline, the task's end, a sync
+    asked for, a run adopting the session, live heart rate, find, a strap workout) goes through
+    `ZeppWorkoutWalk.stop()`: no round is asked for after it, an open round gets `03 09`, judged
+    records stay, the cursor stops before the open record and is saved at once; never `03 01`. The
+    stop is made 1.5 s (`HelioSession.walkStopReplyWait`) before the deadline, and the walk gets that
+    long for the reply the strap still owes. Without it the walk is abandoned (still owed) and the link
+    is reset: a late start reply (`10 01 01 …`) or ack reply (`10 03 01`) names no type (§6.2), so it
+    can't be told from the answer to the next round. The run drops the link itself (in the same call on
+    an expiry) and arms the standing connect; the next run, or the reconnect in front, syncs on a new
+    link. A sync asked for behind the walk has its own progress clock and is never ended or recorded
+    on the walk's account; if the link is reset under it, it runs on the reconnect. A workout's stream,
+    live heart rate or a find keeps the link until it ends. An expiry during the walk starts no alert
+    pass; the synced result, its row and its flush stand.
+  - A completed sync whose walk didn't finish leaves it owed (`strapWorkouts.walkOwed.v1`, per strap;
+    kept by Reset sync state, retired when the strap is forgotten), and an owed walk lifts the
+    activation sync's 5-min throttle at most once per 5 min. A record a locked phone couldn't announce
+    (the Health read is fail-closed, decision 91h) is asked about again when protected data becomes
+    available, when the app comes to the front, and at the end of each run's task, after its alert
+    passes and never in an ended task (`StrapRunFollowUp`, 125l). A background detection never asks
+    for notification permission.
 - **Find stop across processes.** "A find may be running" is persisted (`helio.findStopOwed.v1`),
   so a process the system ends mid-find still sends the `06` on its next connection.
 - **One container.** Every background site resolves its store through
@@ -469,9 +485,12 @@ these make the legitimate wakes we already get finish their work.
   kept pushing the only long window an hour out). Trusted per build only.
 - **Strap wake catch-up:** budget = `min(28 s, backgroundTimeRemaining − 4 s)`, floor 10 s
   (`HelioWakePolicy.catchUpTimeout`), leaving the alert passes room inside the assertion.
-- **Strap workout walk (decision 125):** after the flush of a `.synced` run, up to the run's own
-  `timeout` from its start (the flush reserve is used by then; a catch-up's 4 s alert reserve is
-  outside its timeout, so it is not eaten). With under 5 s left the walk waits for the next sync.
+- **Strap workout walk (decision 125):** after the flush of a `.synced` run. A BGTask kind's walk ends
+  4 s (`HelioWakePolicy.afterRunReserve`) before its `timeout`, so the alert passes that follow keep
+  that time; a catch-up's walk ends at its `timeout`, which already excludes the reserve when the
+  assertion has 14 s or more (below that the 10 s floor eats into it). The stop comes 1.5 s earlier,
+  for the strap's owed reply. With under 5 s left the walk waits for the next sync. The announcement
+  re-ask runs after the alert passes.
 
 ---
 
