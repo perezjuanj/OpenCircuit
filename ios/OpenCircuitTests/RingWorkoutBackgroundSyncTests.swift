@@ -7,13 +7,17 @@ import OpenCircuitKit
 /// wiring is read from the source, comments stripped, like the drain's other tripwires.
 final class RingWorkoutBackgroundSyncTests: XCTestCase {
 
-    private static func source(_ file: String) throws -> String {
+    private static func source(_ file: String = "BLE/RingSession.swift") throws -> String {
         PointerWalkTripwire.stripComments(
             try String(contentsOf: PointerWalkTripwire.appRoot.appendingPathComponent(file), encoding: .utf8))
     }
 
-    private static func body(_ function: String, in file: String = "BLE/RingSession.swift") throws -> String {
-        try XCTUnwrap(PointerWalkTripwire.body(of: function, in: try source(file)), function)
+    private static func body(_ function: String) throws -> String {
+        try XCTUnwrap(PointerWalkTripwire.body(of: function, in: try source()), function)
+    }
+
+    private static func count(_ needle: String, in text: String) -> Int {
+        text.components(separatedBy: needle).count - 1
     }
 
     private func assertOrder(_ needles: [String], in text: String, line: UInt = #line) throws {
@@ -25,63 +29,90 @@ final class RingWorkoutBackgroundSyncTests: XCTestCase {
         }
     }
 
-    /// Workouts come after everything a night or the day's vitals need, and before the commit whose
-    /// clock stamp the app-open throttle reads.
-    func testABackgroundDrainReadsWorkoutsLastAndBeforeTheCommit() throws {
+    /// The commit and the Health write come first, so a slow workout channel can't delay a night.
+    func testTheWorkoutPassStartsAfterTheCommitAndTheHealthWrite() throws {
+        let drain = try Self.body("performHistoryDrain")
         try assertOrder(["for step in plan where mayOpen {",
-                         "if inBackground, step == HistoryDrainPlan.sportStep { continue }",
-                         "await backlog.drainStep(",
                          "backlog.finish()",
                          "await retryAllDayForActivitySession(",
-                         "if inBackground, mayOpen, plan.contains(HistoryDrainPlan.sportStep) { await drainSportInBackground() }",
-                         "noteSportDrain()",
+                         "if automaticWorkoutDetectionEnabled, !allDayOnly { noteSportChannel(drainTraces) }",
                          "finalizeSync()",
-                         "announceSettledWorkouts()"], in: try Self.body("performHistoryDrain"))
+                         "if inBackground { await deliverBackgroundResults(trigger: wakeTrigger) }",
+                         "endDrainAssertion()",
+                         "if wakeTrigger != nil { startWorkoutPassIfOwed(afterDrain: true) }"], in: drain)
+        XCTAssertEqual(Self.count("startWorkoutPassIfOwed(", in: drain), 1)
+        XCTAssertEqual(Self.count("startWorkoutPassIfOwed(", in: try Self.source()), 3,
+                       "declared once, called after a wake's drain and on a later wake")
     }
 
-    func testTheBackgroundOpenAsksThePolicyWithTheTighterDeadline() throws {
-        let body = try Self.body("drainSportInBackground")
-        try assertOrder(["guard !Task.isCancelled else { return }",
-                         "min(UIApplication.shared.backgroundTimeRemaining,",
-                         "backgroundReadDeadline?.timeIntervalSinceNow",
-                         "guard SportDrainPolicy.mayOpenInBackground(secondsRemaining: remaining,",
+    func testAWakeThatDrainsNothingRetriesTheOwedChannel() throws {
+        try assertOrder(["await self.refreshNightWindowIfNeeded()",
+                         "if !self.evaluatePeriodicDrain(trigger: trigger) { self.startWorkoutPassIfOwed(afterDrain: false) }"],
+                        in: try Self.body("maybeDrainOnBackgroundWake"))
+    }
+
+    func testAPassAsksEveryGateBeforeItTakesTheRing() throws {
+        let start = try Self.body("startWorkoutPassIfOwed")
+        try assertOrder(["guard automaticWorkoutDetectionEnabled, sportLedger.wantsPass(afterDrain: afterDrain, now: Date()),",
+                         "workoutPassTask == nil, syncTask == nil, probeTask == nil,",
+                         "ready, !syncing, !monitoring, !livePreparing, !workoutHolding, !calibrationCapturing,",
+                         "!holdsAutomaticPointerWalk(.keepalive) else { return }",
+                         "beginWorkoutPassAssertion()",
+                         "guard SportDrainPolicy.mayOpenInBackground(secondsRemaining: left,",
                          "sleepBacklogPending: epochArchiveStore.backlogPending != nil) else {",
+                         "endWorkoutPassAssertion()",
                          "return",
-                         "await drainChannel(channel: HistoryDrainPlan.sportStep.channel"], in: body)
-        XCTAssertEqual(body.components(separatedBy: "drainChannel(").count - 1, 1)
-        for banned in ["syncChannelSleep", "sleepStep", "write(", "backlogAsk("] {
-            XCTAssertFalse(body.contains(banned), banned)
-        }
-        let capture = try Self.body("captureForBackground", in: "BLE/RingScanner.swift")
-        try assertOrder(["session?.backgroundReadDeadline = nil", "endBackgroundReadRearming()",
-                         "session.backgroundReadDeadline = deadline", "session.syncHistory(manual: false)"], in: capture)
+                         "sportLedger.notePassStarted(now: Date())",
+                         "syncTask = task"], in: start)
+        XCTAssertFalse(start.contains("write("))
     }
 
-    func testADrainRecordsWhetherItEmptiedTheWorkoutChannel() throws {
-        let body = try Self.body("noteSportDrain")
-        try assertOrder(["guard automaticWorkoutDetectionEnabled else { return }",
-                         "SportDrainPolicy.completed(drainTraces)", "sportOwed = !done",
-                         "if done { lastSportDrainAt = Date() }"], in: body)
-        let source = try Self.source("BLE/RingSession.swift")
-        XCTAssertEqual(source.components(separatedBy: "sportOwed = ").count - 1, 1)
-        XCTAssertEqual(source.components(separatedBy: "lastSportDrainAt = ").count - 1, 1)
+    /// The pass is not a sync: it opens the sport channel only, and commits, stamps and flushes nothing.
+    func testAPassOpensTheSportChannelAndNothingElse() throws {
+        let read = try Self.body("readSportChannel")
+        XCTAssertTrue(read.contains(
+            "for cmd in [Command.status0, Command.syncUpToNow(channel: HistoryDrainPlan.sportStep.channel), Command.fetch] {"))
+        XCTAssertEqual(Self.count("Command.", in: read), 3)
+        XCTAssertEqual(Self.count("write(", in: read), 1)
+        XCTAssertTrue(read.contains("SportDrainPolicy.passExit("))
+        for body in [read, try Self.body("runWorkoutPass")] {
+            for banned in ["syncChannelSleep", "sleepStep", "finalizeSync", "recordDrain", "flushToHealth",
+                           "syncing = ", "syncDone", "drainLastOpenedChannel", "activeDrainTrace"] {
+                XCTAssertFalse(body.contains(banned), banned)
+            }
+        }
+    }
+
+    /// Whoever takes the ring keeps it: a pass that ends late must not release a sync's `syncTask`.
+    func testARealSyncOrAWorkoutTakesTheRingFromAPass() throws {
+        try assertOrder(["guard let pass = workoutPassTask, syncTask == pass else { return }", "pass.cancel()",
+                         "syncTask = nil"], in: try Self.body("yieldWorkoutPass"))
+        let source = try Self.source()
+        let sync = try XCTUnwrap(source.range(of: "private func syncHistory(request: HistoryDrainCadence.Request) {"))
+        try assertOrder(["yieldWorkoutPass()", "guard syncTask == nil else { return }", "syncTask = Task {"],
+                        in: String(source[sync.lowerBound...].prefix(3000)))
+        try assertOrder(["yieldWorkoutPass()", "guard syncTask != nil else { return }"],
+                        in: try Self.body("awaitInFlightSyncForIdle"))
+        try assertOrder(["let exit = await readSportChannel()", "noteSportChannel([trace])",
+                         "if syncTask == workoutPassTask { syncTask = nil }", "workoutPassTask = nil",
+                         "announceSettledWorkouts()", "endWorkoutPassAssertion()"], in: try Self.body("runWorkoutPass"))
     }
 
     /// Pages arriving is not enough: the last page usually lands before the workout counts as over.
     func testTheNotificationIsAskedAgainOnEveryIdleFrame() throws {
-        let source = try Self.source("BLE/RingSession.swift")
+        let source = try Self.source()
         for trigger in ["descriptor-wake", "0x11-wake"] {
-            try assertOrder(["self.maybeDrainOnBackgroundWake(trigger: \"\(trigger)\")",
-                             "self.announceSettledWorkouts()"],
-                            in: try XCTUnwrap(source.range(of: "self.maybeDrainOnBackgroundWake(trigger: \"\(trigger)\")")
-                                .map { String(source[$0.lowerBound...].prefix(160)) }))
+            let wake = "self.maybeDrainOnBackgroundWake(trigger: \"\(trigger)\")"
+            let from = try XCTUnwrap(source.range(of: wake))
+            try assertOrder([wake, "self.announceSettledWorkouts()"], in: String(source[from.lowerBound...].prefix(160)))
         }
-        XCTAssertTrue(try Self.body("mergeHistoricalSportSamples").contains("announceSettledWorkouts()"))
-        let announce = try Self.body("announceSettledWorkouts")
-        try assertOrder(["shouldAnnounce(", "isSettled(end: $0.end, activity: activity,", "lastSportDrainAt: drainedAt",
-                         "if !unannounced.isEmpty {", "postAutomaticWorkoutNotification("], in: announce)
-        XCTAssertEqual(source.components(separatedBy: "postAutomaticWorkoutNotification(").count - 1, 2,
+        try assertOrder(["guard automaticWorkoutDetectionEnabled,", "shouldAnnounce(",
+                         "isSettled(end: $0.end, activity: activity, newRecordsAt: ledger.newRecordsAt,",
+                         "emptiedAt: ledger.emptiedAt", "if !unannounced.isEmpty {",
+                         "postAutomaticWorkoutNotification("], in: try Self.body("announceSettledWorkouts"))
+        XCTAssertEqual(Self.count("postAutomaticWorkoutNotification(", in: source), 2,
                        "declared once, posted only through the settled gate")
+        XCTAssertTrue(try Self.body("mergeHistoricalSportSamples").contains("sportLedger.noteNewRecords(now: Date())"))
     }
 
     /// iOS can't show the permission prompt for a background app; that must not count as "declined".

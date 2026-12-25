@@ -725,10 +725,7 @@ final class RingScanner: NSObject {
         }
 
         var capture = BackgroundCapture()
-        defer {
-            session?.backgroundReadDeadline = nil
-            endBackgroundReadRearming()
-        }
+        defer { endBackgroundReadRearming() }
 
         poll: while !Task.isCancelled && Date() < deadline {
             if let session, session.ready {
@@ -742,7 +739,6 @@ final class RingScanner: NSObject {
                     capture.drainMS = Int(Date().timeIntervalSince(start) * 1000)
                 }
                 if !didDrain {
-                    session.backgroundReadDeadline = deadline
                     // Thorough history drain — BOTH channels (0x00 sleep + 0x03 all-day daytime
                     // SpO₂/HR), the SAME `syncHistory()` path the foreground Sync / pull-to-refresh
                     // use, so the background captures daytime data too, not just overnight (#99).

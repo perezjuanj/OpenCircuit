@@ -396,28 +396,10 @@ final class RingSession: NSObject {
     private var legacyNotifiedAutomaticWorkoutCursorsKey: String {
         "workout.automaticDetection.notified.v1.\(peripheral.identifier.uuidString)"
     }
-    /// When the sport channel was last emptied: the proof that a detected workout older than this has
-    /// nothing more to come (`AutomaticWorkoutAnnouncement.isSettled`). Persisted per ring.
-    private var lastSportDrainAt: Date? {
-        get { UserDefaults.standard.object(forKey: sportDrainKey("lastDrain")) as? Date }
-        set { UserDefaults.standard.set(newValue, forKey: sportDrainKey("lastDrain")) }
-    }
-    /// The last drain stamped the cadence clock without emptying the sport channel, so the next app
-    /// open must not be skipped on that clock's account (`SportDrainPolicy.openIsThrottled`).
-    private var sportOwed: Bool {
-        get { UserDefaults.standard.bool(forKey: sportDrainKey("owed")) }
-        set { UserDefaults.standard.set(newValue, forKey: sportDrainKey("owed")) }
-    }
-    private var lastOwedOpenAt: Date? {
-        get { UserDefaults.standard.object(forKey: sportDrainKey("owedOpen")) as? Date }
-        set { UserDefaults.standard.set(newValue, forKey: sportDrainKey("owedOpen")) }
-    }
-    private func sportDrainKey(_ name: String) -> String {
-        "workout.automaticDetection.\(name).v1.\(peripheral.identifier.uuidString)"
-    }
-    /// End of the bounded background read driving this session, if any (`captureForBackground`, which
-    /// tears the link down then). Usually earlier than iOS's own limit, so the sport channel obeys it too.
-    @ObservationIgnored var backgroundReadDeadline: Date?
+    /// The background read of the sport channel (`startWorkoutPassIfOwed`), what it saw, and its assertion.
+    @ObservationIgnored private var workoutPassTask: Task<Void, Never>?
+    @ObservationIgnored private var workoutPassTrace: HistoryChannelTrace?
+    @ObservationIgnored private var workoutPassAssertion: UIBackgroundTaskIdentifier = .invalid
     /// Pages received by the channel currently being drained. Unlike `bulkRecords.count`, this also
     /// advances for `0x47` optical pages and channel-0x02 `0x4d` sport pages.
     private var activeDrainPageCount = 0
@@ -1530,7 +1512,7 @@ final class RingSession: NSObject {
         Task { [weak self] in
             guard let self else { return }
             await self.refreshNightWindowIfNeeded()
-            self.evaluatePeriodicDrain(trigger: trigger)
+            if !self.evaluatePeriodicDrain(trigger: trigger) { self.startWorkoutPassIfOwed(afterDrain: false) }
         }
     }
 
@@ -2945,6 +2927,7 @@ final class RingSession: NSObject {
     /// dashboard/reconnect sync made the enter fall back to the poll without ever reaching idle). Wait
     /// for the in-flight sync to clear (`finalizeSync` nils `syncTask`), bounded by `deadline`.
     private func awaitInFlightSyncForIdle(deadline: Date) async {
+        yieldWorkoutPass()   // the person is starting a workout: don't make them wait for a detected one
         guard syncTask != nil else { return }
         ringLog.notice("sport-enter: a sync is in flight — awaiting it to reach idle (#174)")
         while syncTask != nil, Date() < deadline {
@@ -3487,20 +3470,20 @@ final class RingSession: NSObject {
                                                                 manual: activeManualWorkoutSpans(),
                                                                 tombstones: WorkoutTombstones())
         )
+        let known = Set(historicalSportSamples.map(\.cursor))
+        if incoming.contains(where: { !known.contains($0.cursor) }) { sportLedger.noteNewRecords(now: Date()) }
         historicalSportSamples = rebuilt.samples
         automaticWorkoutCandidates = rebuilt.candidates
         if let data = try? JSONEncoder().encode(historicalSportSamples) {
             UserDefaults.standard.set(data, forKey: automaticWorkoutSamplesKey)
         }
-
-        announceSettledWorkouts()
     }
 
-    /// Post the one-time notification for every detected workout that is over. Asked when pages arrive,
-    /// when a drain ends, and on each idle ring frame: a workout is usually drained seconds after it
-    /// ends, before it counts as settled, and no later page may ever arrive to ask again.
+    /// Post the one-time notification for every detected workout that is over. Asked when a drain or a
+    /// workout pass ends and on each idle ring frame: a workout is usually read before it counts as
+    /// over, and no later page may ever arrive to ask again.
     private func announceSettledWorkouts() {
-        guard !automaticWorkoutCandidates.isEmpty else { return }
+        guard automaticWorkoutDetectionEnabled, !automaticWorkoutCandidates.isEmpty else { return }
         let now = Date()
         // Announce via the pure Kit gate: span-overlap dedup (a bout whose head moved is NOT a new
         // bout) + the max-age cut (a bout that ended half a day ago belongs in the inbox, not on
@@ -3515,10 +3498,10 @@ final class RingSession: NSObject {
         guard !fresh.isEmpty else { return }
         let activity = RingActivityDrain.activity(RingActivityEventLedger.load(),
                                                   ring: peripheral.identifier.uuidString, now: now)
-        let drainedAt = lastSportDrainAt
+        let ledger = sportLedger
         let unannounced = fresh.filter {
-            AutomaticWorkoutAnnouncement.isSettled(end: $0.end, activity: activity,
-                                                   lastSportDrainAt: drainedAt, now: now)
+            AutomaticWorkoutAnnouncement.isSettled(end: $0.end, activity: activity, newRecordsAt: ledger.newRecordsAt,
+                                                   emptiedAt: ledger.emptiedAt, now: now)
         }
         if !unannounced.isEmpty {
             // Claim in memory before creating the task: several pages can rebuild the same candidate
@@ -3861,6 +3844,7 @@ final class RingSession: NSObject {
             ringLog.notice("sync: SKIP (overnight-quiet — drain deferred to wake, request=\(String(describing: request), privacy: .public))")
             return
         }
+        yieldWorkoutPass()                       // a real sync outranks the workout pass
         guard syncTask == nil else { return }    // already syncing
         switch request {
         case .manual: historySyncTrigger = "manual"
@@ -4124,9 +4108,9 @@ final class RingSession: NSObject {
         // workout prime must NEVER schedule the sleep channel) is locked by tests instead of prose.
         //
         // Automatic workout recognition is ring-side, but its store-and-forward 10-second samples
-        // live on channel 0x02, which `HistoryDrainPlan` puts last. It used to be foreground-only, and
-        // workouts then surfaced a day or more late. In the background it waits until the vitals
-        // channels and their retry are done, and opens only if `SportDrainPolicy` allows it.
+        // live on channel 0x02 — `HistoryDrainPlan` appends it foreground-only and last. In the
+        // background it never shares the vitals' window: this drain commits and writes Health first,
+        // and `startWorkoutPassIfOwed` reads the channel afterwards.
         //
         // Consume the resume hint ONCE, win or lose (#reconnect) — a channel that lost the race
         // against the last session replacement gets first crack this pass. It is handed to
@@ -4146,7 +4130,6 @@ final class RingSession: NSObject {
             resumeHint: hint)
         for step in plan where mayOpen {
             if Task.isCancelled { break }
-            if inBackground, step == HistoryDrainPlan.sportStep { continue }   // after the retry, below
             // HALF-NIGHT SYNC (2026-09-28): a channel that goes quiet with no `0x50` after adding
             // records is reopened while each round keeps yielding NEW records (`DrainContinuation`),
             // so the whole backlog lands in THIS sync and the night is staged once, complete —
@@ -4165,49 +4148,157 @@ final class RingSession: NSObject {
         }
         backlog.finish()
         if mayOpen { await retryAllDayForActivitySession(request: request, allDayOnly: allDayOnly) }
-        if inBackground, mayOpen, plan.contains(HistoryDrainPlan.sportStep) { await drainSportInBackground() }
-        noteSportDrain()
         lastDrainSummary = Self.drainSummary(drainCountsByLabel, includesSport: automaticWorkoutDetectionEnabled)
+        // Before the commit stamps the cadence clock the app-open throttle reads. The workout prime
+        // is no sync of the day's history, so it changes nothing here.
+        if automaticWorkoutDetectionEnabled, !allDayOnly { noteSportChannel(drainTraces) }
         finalizeSync()
         announceSettledWorkouts()
         if inBackground { await deliverBackgroundResults(trigger: wakeTrigger) }
         endDrainAssertion()
+        // Only after a wake's drain: a BGTask (no trigger) still has its own Health write to do, and
+        // tears the link down. The next wake reads what it left.
+        if wakeTrigger != nil { startWorkoutPassIfOwed(afterDrain: true) }
     }
 
-    /// The sport channel of a background drain: last, and only with room for a silent ring's worst case.
-    private func drainSportInBackground() async {
-        guard !Task.isCancelled else { return }
-        let remaining = min(UIApplication.shared.backgroundTimeRemaining,
-                            backgroundReadDeadline?.timeIntervalSinceNow ?? .greatestFiniteMagnitude)
-        guard SportDrainPolicy.mayOpenInBackground(secondsRemaining: remaining,
-                                                   sleepBacklogPending: epochArchiveStore.backlogPending != nil) else {
-            ringLog.notice("sync: ch=sport left for the next sync (background time or a pending night)")
-            observability.recordMetricEvent(
-                source: "history-drain",
-                detail: "sport=deferred left=\(Int(min(remaining, 999)))s backlog=\(epochArchiveStore.backlogPending != nil)")
-            return
+    // MARK: Workout pass (the sport channel, in the background)
+
+    /// What this ring's sport channel still owes. Read and written through: a session swap must not
+    /// carry a stale copy.
+    private var sportLedger: SportDrainLedger {
+        get {
+            UserDefaults.standard.data(forKey: sportLedgerKey)
+                .flatMap { try? JSONDecoder().decode(SportDrainLedger.self, from: $0) } ?? SportDrainLedger()
         }
-        await drainChannel(channel: HistoryDrainPlan.sportStep.channel, label: HistoryDrainPlan.sportStep.label)
+        set {
+            if let data = try? JSONEncoder().encode(newValue) {
+                UserDefaults.standard.set(data, forKey: sportLedgerKey)
+            }
+        }
+    }
+    private var sportLedgerKey: String {
+        "workout.automaticDetection.sportDrain.v1.\(peripheral.identifier.uuidString)"
     }
 
-    /// Record whether this drain emptied the sport channel, before `finalizeSync` stamps the cadence
-    /// clock the app-open throttle reads.
-    private func noteSportDrain() {
-        guard automaticWorkoutDetectionEnabled else { return }
-        let done = SportDrainPolicy.completed(drainTraces)
-        sportOwed = !done
-        if done { lastSportDrainAt = Date() }
+    private func noteSportChannel(_ traces: [HistoryChannelTrace]) {
+        let now = Date()
+        let open = RingActivityDrain.activity(RingActivityEventLedger.load(),
+                                              ring: peripheral.identifier.uuidString, now: now) == .open
+        sportLedger.noteDrain(traces, sessionOpen: open, now: now)
     }
 
     /// `foregroundSyncThrottled`, except that an open still syncs when the drain that throttles it left
-    /// workouts on the ring.
+    /// the sport channel owed.
     func openSyncThrottled(drainThrottled: Bool, interval: TimeInterval) -> Bool {
-        let now = Date()
-        let throttled = SportDrainPolicy.openIsThrottled(
-            drainThrottled: drainThrottled, sportOwed: automaticWorkoutDetectionEnabled && sportOwed,
-            lastOwedOpenAt: lastOwedOpenAt, now: now, interval: interval)
-        if drainThrottled, !throttled { lastOwedOpenAt = now }
+        guard drainThrottled, automaticWorkoutDetectionEnabled else { return drainThrottled }
+        var ledger = sportLedger
+        let throttled = ledger.openIsThrottled(drainThrottled: true, now: Date(), interval: interval)
+        if ledger != sportLedger { sportLedger = ledger }
         return throttled
+    }
+
+    /// Read the owed sport channel on its own, after a background drain has committed and written
+    /// Health, or on a later wake if that one had no time left. It owns `syncTask`, so nothing else
+    /// automatic writes to the ring meanwhile, but not `syncing`: it is not a sync, commits nothing, and
+    /// a stray `0x4c` page banks through the orphan path. A real sync, a live read, a calibration, a
+    /// workout or a teardown takes the ring from it, and the channel stays owed.
+    private func startWorkoutPassIfOwed(afterDrain: Bool) {
+        guard automaticWorkoutDetectionEnabled, sportLedger.wantsPass(afterDrain: afterDrain, now: Date()),
+              workoutPassTask == nil, syncTask == nil, probeTask == nil,
+              ready, !syncing, !monitoring, !livePreparing, !workoutHolding, !calibrationCapturing,
+              !holdsAutomaticPointerWalk(.keepalive) else { return }
+        beginWorkoutPassAssertion()   // first: it is what extends a BLE wake's own few seconds
+        let app = UIApplication.shared
+        let left = app.applicationState == .active ? .greatestFiniteMagnitude : app.backgroundTimeRemaining
+        guard SportDrainPolicy.mayOpenInBackground(secondsRemaining: left,
+                                                   sleepBacklogPending: epochArchiveStore.backlogPending != nil) else {
+            endWorkoutPassAssertion()
+            if afterDrain {
+                observability.recordMetricEvent(
+                    source: "history-drain",
+                    detail: "sport=deferred left=\(Int(min(left, 999)))s backlog=\(epochArchiveStore.backlogPending != nil)")
+            }
+            return
+        }
+        sportLedger.notePassStarted(now: Date())
+        let task = Task { [weak self] in
+            guard let self else { return }
+            await self.runWorkoutPass()
+        }
+        workoutPassTask = task
+        syncTask = task
+    }
+
+    /// Hand the ring to a sync that is about to start.
+    private func yieldWorkoutPass() {
+        guard let pass = workoutPassTask, syncTask == pass else { return }
+        pass.cancel()
+        syncTask = nil
+    }
+
+    private func runWorkoutPass() async {
+        workoutPassTrace = HistoryChannelTrace(label: HistoryDrainPlan.sportStep.label,
+                                               channel: HistoryDrainPlan.sportStep.channel)
+        let exit = await readSportChannel()
+        if var trace = workoutPassTrace {
+            workoutPassTrace = nil
+            trace.finishedAt = Date()
+            trace.exitReason = exit
+            noteSportChannel([trace])
+            observability.recordMetricEvent(
+                source: "history-drain",
+                detail: Self.drainBreadcrumb(trigger: "workout-pass", trace: trace, corruptPages: corruptPage4CCount,
+                                             delivered: [], activity: drainActivityFields()))
+        }
+        // Whoever took the ring already replaced or cleared `syncTask`; only release our own.
+        if syncTask == workoutPassTask { syncTask = nil }
+        workoutPassTask = nil
+        announceSettledWorkouts()
+        endWorkoutPassAssertion()
+    }
+
+    /// Open the sport channel up to now and wait for the ring to finish it. The frame handler acks and
+    /// saves every `0x4d` page; this only decides when to stop (`SportDrainPolicy.passExit`).
+    private func readSportChannel() async -> HistoryChannelExitReason {
+        for cmd in [Command.status0, Command.syncUpToNow(channel: HistoryDrainPlan.sportStep.channel), Command.fetch] {
+            if Task.isCancelled { return .cancelled }
+            guard write(cmd) else {
+                workoutPassTrace?.openWriteFailed = true
+                return .linkUnusable
+            }
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+        var tick = 0, quiet = 0, seen = 0
+        while true {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let trace = workoutPassTrace else { return .cancelled }
+            tick += 1
+            if trace.pageCount > seen { seen = trace.pageCount; quiet = 0 } else { quiet += 1 }
+            let app = UIApplication.shared
+            let inBackground = app.applicationState != .active
+            if let exit = SportDrainPolicy.passExit(
+                trace, tick: tick, quietTicks: quiet, linkUp: canWriteCommands, inBackground: inBackground,
+                secondsRemaining: inBackground ? app.backgroundTimeRemaining : .greatestFiniteMagnitude) {
+                return exit
+            }
+        }
+    }
+
+    private func beginWorkoutPassAssertion() {
+        endWorkoutPassAssertion()
+        workoutPassAssertion = UIApplication.shared.beginBackgroundTask(withName: "ring.workout.pass") { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.workoutPassTask?.cancel()
+                self.endWorkoutPassAssertion()
+            }
+        }
+    }
+
+    private func endWorkoutPassAssertion() {
+        guard workoutPassAssertion != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(workoutPassAssertion)
+        workoutPassAssertion = .invalid
     }
 
     /// Decision 110b (#441): ONE all-day-only retry after an AUTOMATIC drain whose all-day channel came
@@ -5218,35 +5309,9 @@ final class RingSession: NSObject {
     }
 
     private func updateActiveDrainTrace(bytes: [UInt8]) {
-        guard var trace = activeDrainTrace else { return }
-        guard let opcode = bytes.first else { return }
-        if trace.firstOpcode == nil { trace.firstOpcode = opcode }
-        trace.lastOpcode = opcode
-        switch opcode {
-        case 0x82:
-            trace.sawSyncAck = true
-            trace.syncAckFlag = bytes.count > 2 ? bytes[2] : nil
-            // byte[1]==0xff is a new signal (2026-06-28, `82 ff 00 7d`) meaning the ring's
-            // history pointer is already at end — nothing to stream on this channel. Distinct
-            // from byte[1]==0x00 which preceded real page streams in every prior capture.
-            if bytes.count > 1, bytes[1] == 0xff { trace.sawEmptyHistorySignal = true }
-        case 0x47:
-            trace.page47Count += 1
-        case 0x4C:
-            trace.page4CCount += 1
-        case 0x4D:
-            // Counted from the WIRE, before `HistoricalSportFrame.decode` runs, so an undecodable
-            // page still proves the sport channel answered. Nothing counted 0x4d until 2026-08-27,
-            // which is why a sport drain full of workout history classified `.empty` and made
-            // "auto-detect doesn't work for walks" unanswerable from a diagnostics bundle. The
-            // decoded yield is `sportSampleCount`, stamped in the 0x4d frame handler.
-            trace.page4DCount = (trace.page4DCount ?? 0) + 1
-        case 0x50:
-            trace.endMarkerCount += 1
-        default:
-            break
-        }
-        activeDrainTrace = trace
+        // Counted from the WIRE, before any decode (`HistoryChannelTrace.note`). The sport channel's
+        // decoded yield is `sportSampleCount`, stamped in the 0x4d frame handler.
+        activeDrainTrace?.note(frame: bytes)
     }
 
     /// ⚠️ `sleepCommitted` MEANS "A NIGHT ROW WAS WRITTEN" (#204). It used to mean "the stage path
@@ -5517,6 +5582,7 @@ extension RingSession: CBPeripheralDelegate {
             if self.syncing, self.activeDrainTrace != nil {
                 self.updateActiveDrainTrace(bytes: bytes)
             }
+            self.workoutPassTrace?.note(frame: bytes)
             // A DATA frame (anything but the cold `0x81` status reply, which even an un-activated ring
             // answers) proves the ring's data path is live: clear `notStreaming` + satisfy the
             // activation watchdog (#54). Guarded so `@Observable` doesn't republish on every frame.
@@ -5865,6 +5931,10 @@ extension RingSession: CBPeripheralDelegate {
                     if self.syncing, var t = self.activeDrainTrace {
                         t.sportSampleCount = (t.sportSampleCount ?? 0) + samples.count
                         self.activeDrainTrace = t
+                    }
+                    if var t = self.workoutPassTrace {
+                        t.sportSampleCount = (t.sportSampleCount ?? 0) + samples.count
+                        self.workoutPassTrace = t
                     }
                     ringLog.notice("← 0x4d sport history: +\(samples.count) samples, candidates=\(self.automaticWorkoutCandidates.count)")
                 } else {

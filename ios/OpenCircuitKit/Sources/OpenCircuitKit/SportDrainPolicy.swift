@@ -1,15 +1,15 @@
-// When one drain pass may open the ring's workout (sport, `0x02`) channel, and when a pass that
-// didn't still owes it.
+// When the ring's workout (sport, `0x02`) channel is read in the background, and when it is still owed.
 //
 // WHY. The channel used to be foreground-only, so a workout the ring recognised stayed on the ring
 // until the app was opened AND that open ran a full drain. The background drain runs about hourly
 // and stamps the same clock the app-open throttle reads, so an open just after one was skipped too,
-// workout channel included. The person then heard about the workout a day or more late, or not at
-// all once it aged out of the two-day inbox.
+// workout channel included. The workout then surfaced a day or more late, or not at all once it aged
+// out of the two-day inbox.
 //
-// WHAT AN EMPTY CHECK COSTS. In the two ring diagnostics exports at hand (Gen 2 FR02.023 and Gen 3
-// FR05.013, December 2026; health data, not in the repo) every sport open that found nothing was
-// ACKed and closed by its own `0x50`, so it ends on the end marker, not on the 12 s no-page cut.
+// HOW. The background history drain is unchanged: it reads the vitals channels, commits, and writes
+// Apple Health, and leaves the sport channel OWED. A separate sport pass follows it, and later wakes
+// retry while the channel is owed. The pass never runs before a commit or a Health write, so a slow
+// or long workout channel can't delay a night or the day's vitals.
 //
 // Pure (no Apple frameworks) so every row is a CLI test.
 
@@ -17,13 +17,19 @@ import Foundation
 
 public enum SportDrainPolicy {
 
-    /// Background seconds that must be left before the channel is opened: its three writes (~1 s) and
+    /// Background seconds that must be left before a pass opens the channel: its three writes (~1 s) and
     /// the no-page cut a silent ring runs into (`RingSession.drainEmptyNoPagesCap`, 12 s), plus 2 s.
-    /// Being cut anyway loses nothing: each `0x4d` page is saved as it arrives, and the vitals pages
-    /// before it are banked by the drain's own expiry handler.
     public static let minBackgroundSeconds: TimeInterval = 15
 
-    /// Whether a background pass may open the sport channel now, after its vitals channels.
+    /// A pass that is still reading stops when this little background time is left. Nothing is lost:
+    /// every `0x4d` page is saved as it arrives, and the channel stays owed.
+    public static let stopBackgroundSeconds: TimeInterval = 5
+
+    /// How long a wake waits after the last pass before it tries an owed channel again, so a ring that
+    /// never empties it isn't asked on every ~2.5 min wake.
+    public static let retryInterval: TimeInterval = 10 * 60
+
+    /// Whether a background pass may open the sport channel now.
     /// - Parameter sleepBacklogPending: the ring still holds part of a night, which the next sync pulls
     ///   with bare `07` asks (decision 103). Those continue the LAST opened channel, so opening sport
     ///   here could point them at the wrong one.
@@ -31,22 +37,89 @@ public enum SportDrainPolicy {
         !sleepBacklogPending && secondsRemaining >= minBackgroundSeconds
     }
 
-    /// Whether this drain emptied the sport channel: any round of it ended on the ring's end marker, or
-    /// went quiet after delivering. A silent, cut-off or never-opened channel did not.
-    public static func completed(_ traces: [HistoryChannelTrace]) -> Bool {
-        traces.contains {
-            $0.label == HistoryDrainPlan.sportStep.label
-                && ($0.exitReason == .endMarker || $0.exitReason == .quietAfterPages)
+    /// Seconds a pass waits for a first page or end signal (`RingSession.drainEmptyNoPagesCap`), for more
+    /// pages after one, and in total (`RingSession.drainTickCeiling`).
+    static let noPagesCap = 12
+    static let quietAfterPages = 3
+    static let ceiling = 180
+
+    /// Why a running pass ends now, or nil to keep waiting. Asked once a second.
+    /// - Parameters:
+    ///   - tick: seconds since the open.
+    ///   - quietTicks: seconds since the last page.
+    public static func passExit(_ trace: HistoryChannelTrace, tick: Int, quietTicks: Int, linkUp: Bool,
+                                inBackground: Bool, secondsRemaining: TimeInterval) -> HistoryChannelExitReason? {
+        if trace.endMarkerCount > 0 { return .endMarker }
+        if !linkUp { return .linkUnusable }
+        if mustStop(inBackground: inBackground, secondsRemaining: secondsRemaining) { return .cancelled }
+        if trace.sawAnyPage || trace.sawEmptyHistorySignal {
+            if quietTicks >= quietAfterPages { return .quietAfterPages }
+        } else if tick >= noPagesCap {
+            return .quietNoPages
         }
+        return tick >= ceiling ? .hardTimeout : nil
     }
 
-    /// The app-open throttle with owed workouts folded in: an open that would be skipped because a drain
-    /// ran recently still syncs when that drain left the sport channel unread. At most once per
+    /// Whether a running pass must stop now.
+    static func mustStop(inBackground: Bool, secondsRemaining: TimeInterval) -> Bool {
+        inBackground && secondsRemaining < stopBackgroundSeconds
+    }
+
+    /// Whether these channel reads emptied the sport channel: the ring said so, with its end marker or
+    /// with the "already at the end" ACK. Pages that merely stopped don't count: a dropped link and a
+    /// ring that releases one chunk per open (PROTOCOL.md §5.5) look the same.
+    public static func emptied(_ traces: [HistoryChannelTrace]) -> Bool {
+        traces.contains {
+            guard $0.label == HistoryDrainPlan.sportStep.label else { return false }
+            if $0.exitReason == .endMarker { return true }
+            return $0.exitReason == .quietAfterPages && $0.sawEmptyHistorySignal && !$0.sawAnyPage
+        }
+    }
+}
+
+/// What the app remembers about one ring's sport channel. Persisted as one value per ring.
+public struct SportDrainLedger: Codable, Equatable, Sendable {
+    /// The last history drain or pass left the channel unread or unfinished.
+    public private(set) var owed = false
+    /// When the channel was last emptied.
+    public private(set) var emptiedAt: Date?
+    /// When a page last brought records the app didn't have, on the PHONE's clock.
+    public private(set) var newRecordsAt: Date?
+    /// When a background pass last opened the channel.
+    public private(set) var passAt: Date?
+    /// When an app open was last let through its throttle because the channel was owed.
+    public private(set) var owedOpenAt: Date?
+
+    public init() {}
+
+    /// A history drain or a pass ended, having made these channel reads. While the ring's own activity
+    /// session is open the channel stays owed even if it came back empty: the records may still be held
+    /// back (decision 110), and the first wake after the session ends should ask again.
+    public mutating func noteDrain(_ traces: [HistoryChannelTrace], sessionOpen: Bool, now: Date) {
+        let emptied = SportDrainPolicy.emptied(traces)
+        owed = !emptied || sessionOpen
+        if emptied { emptiedAt = now }
+    }
+
+    public mutating func noteNewRecords(now: Date) { newRecordsAt = now }
+
+    public mutating func notePassStarted(now: Date) { passAt = now }
+
+    /// Whether a background pass is wanted. Right after a drain it always is, while owed; a later wake
+    /// waits out `retryInterval`. `abs`: a clock moved back must not hold it for days.
+    public func wantsPass(afterDrain: Bool, now: Date) -> Bool {
+        guard owed else { return false }
+        guard !afterDrain, let last = passAt else { return true }
+        return abs(now.timeIntervalSince(last)) >= SportDrainPolicy.retryInterval
+    }
+
+    /// The app-open throttle with the owed channel folded in: an open that would be skipped because a
+    /// drain ran recently still syncs when that drain left the channel owed. At most once per
     /// `interval`, so a ring that never answers the channel can't make every reconnect sync.
-    public static func openIsThrottled(drainThrottled: Bool, sportOwed: Bool, lastOwedOpenAt: Date?,
-                                       now: Date, interval: TimeInterval) -> Bool {
-        guard drainThrottled, sportOwed else { return drainThrottled }
-        guard let last = lastOwedOpenAt else { return false }
-        return abs(now.timeIntervalSince(last)) < interval
+    public mutating func openIsThrottled(drainThrottled: Bool, now: Date, interval: TimeInterval) -> Bool {
+        guard drainThrottled, owed else { return drainThrottled }
+        if let last = owedOpenAt, abs(now.timeIntervalSince(last)) < interval { return true }
+        owedOpenAt = now
+        return false
     }
 }

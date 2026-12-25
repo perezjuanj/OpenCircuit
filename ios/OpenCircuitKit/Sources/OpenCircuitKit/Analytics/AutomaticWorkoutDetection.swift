@@ -294,19 +294,25 @@ public enum AutomaticWorkoutAnnouncement {
     /// Whether the bout is over, so its announced length is the whole workout. The app drains in the
     /// background, so a sync can land mid-workout, and a bout is announced only once.
     ///
-    /// Settled when the sport channel was emptied at least `settle` after the bout's last record (the
-    /// ring had nothing newer), or when that long has passed and the ring's own event log says its
-    /// activity session is closed. An open session, or a log that can't say (`.unknown`), waits for
-    /// the drain.
+    /// Settled `settle` after its last record, or after the phone last received a new one, whichever is
+    /// later: `end` is on the ring's clock, which can run minutes slow uncorrected (decision 109). Then
+    /// it depends on the ring's own event log. A closed activity session: over. An open one: never,
+    /// because the ring can answer "empty" while it holds that session's records back (decision 110);
+    /// the log itself drops a session whose end got lost after `RingEventLog.openSessionCap`. A log that
+    /// can't say (`.unknown`): once the channel is emptied with that much time gone.
     public static func isSettled(
         end: Date,
         activity: RingActivityDrain.Activity,
-        lastSportDrainAt: Date?,
+        newRecordsAt: Date?,
+        emptiedAt: Date?,
         now: Date
     ) -> Bool {
-        let over = end.addingTimeInterval(settle)
-        if let drained = lastSportDrainAt, drained >= over { return true }
-        return activity == .closed && now >= over
+        let over = max(end, newRecordsAt ?? end).addingTimeInterval(settle)
+        switch activity {
+        case .open: return false
+        case .closed: return now >= over
+        case .unknown: return emptiedAt.map { $0 >= over } ?? false
+        }
     }
 
     public static func shouldAnnounce(

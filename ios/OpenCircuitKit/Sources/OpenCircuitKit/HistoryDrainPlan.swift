@@ -76,9 +76,8 @@ public enum HistoryDrainPlan {
     ///   overnight sleep resume pointer is never walked (#119). Sport is excluded too.
     /// - `nightWindowEnd` / `now`: in the BACKGROUND, inside `morningCatchUpWindow` after wake, the
     ///   night's backlog is the whole point of the pass, so sleep goes first.
-    /// - `sportEnabled`: automatic workout detection is on. Sport (`0x02`) is always last, so it can
-    ///   never delay a night or the day's vitals. In the background the caller also asks
-    ///   `SportDrainPolicy.mayOpenInBackground` right before opening it.
+    /// - `sportEnabled`: automatic workout detection is on. Sport (`0x02`) is foreground-only and
+    ///   always last — it is workout REVIEW data and not worth a bounded background wake.
     ///
     /// ⚠️ A REORDER HEURISTIC WAS PROTOTYPED HERE AND DELIBERATELY NOT SHIPPED (2026-07-27). The
     /// idea was to promote all-day ahead of sleep after a pass where all-day never reached the wire,
@@ -134,7 +133,7 @@ public enum HistoryDrainPlan {
         let sleepFirst = !inBackground || morningCatchUp
 
         var steps = sleepFirst ? [sleepStep, allDayStep] : [allDayStep, sleepStep]
-        if sportEnabled { steps.append(sportStep) }
+        if !inBackground, sportEnabled { steps.append(sportStep) }
         // FOREGROUND ONLY (see the header above): the background plan's all-day-first order and the
         // morning catch-up's sleep-first order are both device-observed decisions, and a hint that
         // reordered them would be a measurement-free reorder.

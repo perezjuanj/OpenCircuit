@@ -41,11 +41,8 @@ final class HistoryDrainPlanTests: XCTestCase {
         XCTAssertEqual(plan(inBackground: true), ["all-day", "sleep"])
     }
 
-    /// A workout must not wait on the ring until the app is opened.
-    func testBackgroundDrainsSportLastWhenEnabled() {
-        XCTAssertEqual(plan(inBackground: true, sportEnabled: true), ["all-day", "sleep", "sport"])
-        XCTAssertEqual(plan(inBackground: true, sportEnabled: true, nightWindowEnd: inCatchUp),
-                       ["sleep", "all-day", "sport"])
+    func testBackgroundNeverDrainsSportEvenWhenEnabled() {
+        XCTAssertEqual(plan(inBackground: true, sportEnabled: true), ["all-day", "sleep"])
     }
 
     func testBackgroundMorningCatchUpDrainsSleepFirst() {
@@ -99,7 +96,7 @@ final class HistoryDrainPlanTests: XCTestCase {
                     let l = plan(inBackground: background, sportEnabled: sport, nightWindowEnd: wake)
                     XCTAssertEqual(l.filter { $0 == "sleep" }.count, 1)
                     XCTAssertEqual(l.filter { $0 == "all-day" }.count, 1)
-                    if sport {
+                    if sport, !background {
                         XCTAssertEqual(l.last, "sport", "sport must always be drained last")
                     } else {
                         XCTAssertFalse(l.contains("sport"))
@@ -162,7 +159,7 @@ final class HistoryDrainPlanTests: XCTestCase {
                        ["all-day", "sleep"])
         XCTAssertEqual(plan(inBackground: true, sportEnabled: true,
                             resumeHint: HistoryDrainPlan.sleepStep),
-                       ["all-day", "sleep", "sport"])
+                       ["all-day", "sleep"])
     }
 
     func testResumeHintIsANoOpForTheMorningCatchUpPlan() {
@@ -441,8 +438,7 @@ final class HistoryDrainPlanTests: XCTestCase {
                         if sleepFirst, !allDayOnly { expected.append("sleep") }
                         expected.append("all-day")
                         if !sleepFirst, !allDayOnly { expected.append("sleep") }
-                        // Deliberate change from the old block, which kept sport foreground-only.
-                        if !allDayOnly, sportEnabled { expected.append("sport") }
+                        if !inBackground, !allDayOnly, sportEnabled { expected.append("sport") }
                         // --- end transcription ---
 
                         XCTAssertEqual(plan(inBackground: inBackground, allDayOnly: allDayOnly,
