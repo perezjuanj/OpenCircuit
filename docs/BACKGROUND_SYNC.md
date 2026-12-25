@@ -409,6 +409,24 @@ Safety invariants specific to the strap:
   33), never after a quiet ending (decision 7); the reconnect's catch-up waits out the 30-min
   cooldown. Bluetooth turning off keeps the wish to connect: power-on reconnects. Every reconnect
   re-runs auth and setup with a fresh session (§4–§5, §9).
+- **The strap's own workout records (decision 125, #226).** A run owns its session's history sync,
+  and the workout walk (`ZEPP_PROTOCOL.md` §22) never runs inside an owned sync: there it would come
+  before the Health flush and could cost the night (decision 91g). Since decision 125 a run that ended
+  `.synced` walks AFTER its flush has returned, on the same live session, until the run's own `timeout`
+  measured from its start (`StrapWorkoutWalkBudget`; it starts only with at least 5 s left, a figure
+  measured against the simulated strap's round structure, NOT on a real strap). The run's log row is
+  written before the walk, and the walk is not a second sync: no history type, no sync-end hook, no
+  second flush or row, and `lastSyncResult`, `lastSyncAt`, `lastCompletedSync` and `syncsFinished` don't
+  move. At the deadline, on the task's end or the assertion's expiry it stops through
+  `ZeppWorkoutWalk.stop()` (an open round gets `03 09`, judged records stay, the cursor stops before
+  the open record and is saved at once); never `03 01`. The app coming to the front (its activation
+  sync is queued behind the walk's stop), a run adopting the session, live heart rate, find, a strap
+  workout and a dropped link all end it cleanly. A completed sync whose walk didn't finish leaves it
+  owed (`strapWorkouts.walkOwed.v1`, per strap; kept by Reset sync state), and an owed walk lifts the
+  activation sync's 5-min throttle at most once per 5 min. A record a locked phone couldn't announce
+  (the Health read is fail-closed, decision 91h) is asked about again when protected data becomes
+  available, when the app comes to the front and at the end of each run (`StrapWorkoutAnnounceReask`);
+  a background detection never asks for notification permission.
 - **Find stop across processes.** "A find may be running" is persisted (`helio.findStopOwed.v1`),
   so a process the system ends mid-find still sends the `06` on its next connection.
 - **One container.** Every background site resolves its store through
@@ -451,6 +469,9 @@ these make the legitimate wakes we already get finish their work.
   kept pushing the only long window an hour out). Trusted per build only.
 - **Strap wake catch-up:** budget = `min(28 s, backgroundTimeRemaining − 4 s)`, floor 10 s
   (`HelioWakePolicy.catchUpTimeout`), leaving the alert passes room inside the assertion.
+- **Strap workout walk (decision 125):** after the flush of a `.synced` run, up to the run's own
+  `timeout` from its start (the flush reserve is used by then; a catch-up's 4 s alert reserve is
+  outside its timeout, so it is not eaten). With under 5 s left the walk waits for the next sync.
 
 ---
 
