@@ -19,6 +19,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // the first unlock the add fails harmlessly and the next launch tries again.
         FirstUnlockSentinel().ensure()
         Self.registerNotificationCategories()
+        // Decision 125e: a strap workout record a locked phone kept unannounced is asked about again when
+        // the phone unlocks and when the app comes to the front. Nothing happens with the ring chosen.
+        StrapWorkoutAnnounceReask.shared.install()
         let refreshRegistered = scheduler.register { task in
             guard let refreshTask = task as? BGAppRefreshTask else {
                 task.setTaskCompleted(success: false)
