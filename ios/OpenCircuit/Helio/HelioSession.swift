@@ -313,6 +313,12 @@ protocol HelioHistorySink: AnyObject {
     func workoutRoundFailed(recordStart: Date?, timeline: SyncDeviceID, now: Date)
     /// The walk is over (finished, stopped or interrupted).
     func finishWorkoutWalk(timeline: SyncDeviceID, now: Date)
+    /// Decision 125d: a walk is due after this sync (the strap owns the present), so a sync whose
+    /// history finished owes it until a walk finishes. No side effects.
+    func workoutWalkDue(timeline: SyncDeviceID, now: Date) -> Bool
+    /// Decision 125b: the walk was stopped and its end may never be seen (the task is ending): save
+    /// the cursor as it stands now (it never passes a record not judged for good).
+    func checkpointWorkoutWalk(timeline: SyncDeviceID, now: Date)
 }
 
 /// A sink that doesn't take workout records never starts the walk.
@@ -321,6 +327,8 @@ extension HelioHistorySink {
     func persistWorkout(_ record: ZeppWorkoutRecord, timeline: SyncDeviceID, now: Date) -> Bool { false }
     func workoutRoundFailed(recordStart: Date?, timeline: SyncDeviceID, now: Date) {}
     func finishWorkoutWalk(timeline: SyncDeviceID, now: Date) {}
+    func workoutWalkDue(timeline: SyncDeviceID, now: Date) -> Bool { false }
+    func checkpointWorkoutWalk(timeline: SyncDeviceID, now: Date) {}
 }
 
 /// The find-device machine outlives a connection: it carries a stop owed since the link dropped
@@ -524,7 +532,8 @@ final class HelioSession: WearableSession {
     @ObservationIgnored private(set) var otherTrafficBeforeAuth = 0
     /// Set by a background run while it owns this connection's syncs (`HelioSyncResult.endedInBackgroundRun`).
     @ObservationIgnored var backgroundRunOwnsSyncs = false {
-        // Decision 91h (B2): a run that adopts this session mid-walk stops the walk at once.
+        // Decision 91h (B2): a run that adopts this session mid-walk stops the walk at once. Decision
+        // 125a: that includes the walk a finished run started after its flush (`startBackgroundWorkoutWalk`).
         didSet { if backgroundRunOwnsSyncs, !oldValue { stopWorkoutWalkForBackgroundRun() } }
     }
     /// Set by a Sleep Focus run that hands its sync to the app (review-225b S-B): the time T that Focus
@@ -579,6 +588,18 @@ final class HelioSession: WearableSession {
     /// Every type of this sync's history fetch finished: an interrupted walk after it doesn't make the
     /// sync an interrupted one (the walk can never cost a night or the day's samples, 91a).
     @ObservationIgnored private var historyFetchFinished = false
+    /// Decision 125a: the walk is running on its own, after a background run's Health flush. It is not
+    /// a sync: `phase` stays `.ready`, and its end moves no sync counter, result or time.
+    @ObservationIgnored private(set) var backgroundWalkRunning = false
+    /// That walk's first *since*, until its rounds start (the notify enables come first).
+    @ObservationIgnored private var backgroundWalkSince: Date?
+    /// How the last such walk ended; nil while one runs, or when one ended without finishing.
+    @ObservationIgnored private(set) var lastBackgroundWalkEnd: ZeppWorkoutWalk.End?
+    /// Decision 125c: a sync asked for while that walk ran (its `manual` flag). The walk is stopped,
+    /// `phase` reads `.syncing` from the ask, and the fetch starts once the walk has ended.
+    @ObservationIgnored private var syncQueuedBehindWalk: Bool?
+    /// Decision 125d: this strap's walk is owed (persisted per strap timeline).
+    @ObservationIgnored var walkOwed = StrapWorkoutWalkOwed()
     @ObservationIgnored private var pendingNotify = Set<ZeppCharacteristic>()
     @ObservationIgnored private var notifyPurpose: NotifyPurpose?
     @ObservationIgnored private var authDeadline: Date?
@@ -644,7 +665,7 @@ final class HelioSession: WearableSession {
     /// The strap's workout mode on this connection (decision 89, §18.9).
     @ObservationIgnored private(set) var workoutMode = ZeppWorkoutModeMachine()
 
-    private enum NotifyPurpose { case auth, fetch }
+    private enum NotifyPurpose { case auth, fetch, walk }
 
     enum LiveHeartRateOwner: Equatable { case measure, workout }
 
@@ -747,13 +768,29 @@ final class HelioSession: WearableSession {
         }
         phase = .syncing
         syncStatus = String(localized: "Syncing…")
+        if backgroundWalkRunning {
+            // Decision 125c: the walk after a background run's flush yields to a sync (the app came to
+            // the front, a run adopted the session, a workout's end). It stops the `ZeppWorkoutWalk.stop()`
+            // way; the fetch starts when it has ended (`finishBackgroundWalk`).
+            syncQueuedBehindWalk = manual
+            helioLog.notice("helio: sync asked for during the workout walk; it starts once the walk has stopped")
+            onEvent(.syncStarted)
+            stopBackgroundWalk()
+            return
+        }
+        beginSyncFetch(manual: manual)
+        onEvent(.syncStarted)
+    }
+
+    /// The fetch's notify enables (the fetch itself starts on their confirmation).
+    private func beginSyncFetch(manual: Bool) {
+        guard let transport else { return }
         lastFetchProgressAt = clock()
         notifyPurpose = .fetch
         pendingNotify = [.activityControl, .activityData]
         transport.setNotify(.activityControl, enabled: true)
         transport.setNotify(.activityData, enabled: true)
         helioLog.notice("helio: sync started (\(manual ? "manual" : "on connect", privacy: .public))")
-        onEvent(.syncStarted)
     }
 
     // MARK: Connection lifecycle (called by HelioConnection)
@@ -809,6 +846,7 @@ final class HelioSession: WearableSession {
             switch notifyPurpose {
             case .auth?: failAuthentication(busy: .notifyEnableFailed, reason: "notify on \(characteristic.rawValue) failed")   // i18n: machine (reason for the log)
             case .fetch?: finishFetch(interrupted: true)
+            case .walk?: finishBackgroundWalk(end: nil)
             case nil: break
             }
             notifyPurpose = nil
@@ -821,6 +859,7 @@ final class HelioSession: WearableSession {
         switch purpose {
         case .auth?: startAuthentication()
         case .fetch?: startFetch()
+        case .walk?: beginBackgroundWalkRounds()
         case nil: break
         }
     }
@@ -928,6 +967,9 @@ final class HelioSession: WearableSession {
         // Decision 89f: a dropped link doesn't end the strap's workout (§18.4); the persisted marker
         // carries it to the next connection's reconciliation.
         workoutMode.linkLost()
+        // Decision 125c: a walk after a background run's flush ends here, unfinished (it stays owed);
+        // a sync asked for behind it ends below as interrupted, like any sync the link took down.
+        if backgroundWalkRunning { finishBackgroundWalk(end: nil, startQueuedSync: false) }
         if fetch != nil || phase == .syncing { finishFetch(interrupted: true) }
         // Triage 2026-12-18: a workout stream the link took down with nothing valid leaves its one
         // report too (the event still reaches the connection before the session is dropped).
@@ -967,6 +1009,12 @@ final class HelioSession: WearableSession {
     /// fetch now as interrupted. `abortSync` alone leaves the session "syncing" (the fetch machine emits
     /// no `.finished` on an abort), which made the caller's disconnect defer its cancel.
     func stopSyncForTeardown() {
+        // Decision 125b: a walk after a background run's flush stops the `ZeppWorkoutWalk.stop()` way
+        // (an open round's `03 09` is queued now) and ends in this call: the link goes right after.
+        if backgroundWalkRunning {
+            stopBackgroundWalk()
+            finishBackgroundWalk(end: nil, startQueuedSync: false)
+        }
         abortSync()
         if fetch != nil || phase == .syncing { finishFetch(interrupted: true) }
     }
@@ -1071,6 +1119,15 @@ final class HelioSession: WearableSession {
                 send(ZeppEndpoint.heartRate, ZeppHeartRateControl.keepRunning)
                 liveHRKeepAliveAt = now.addingTimeInterval(1)
             }
+        }
+        if backgroundWalkRunning, let last = lastFetchProgressAt, now.timeIntervalSince(last) > Self.syncStallTimeout {
+            helioLog.error("helio: workout walk stalled; aborting with 03 09")
+            if var walk = workoutWalk {
+                let actions = walk.abort()
+                workoutWalk = walk
+                performWalk(actions)
+            }
+            finishBackgroundWalk(end: nil, startQueuedSync: false)
         }
         if phase == .syncing, let last = lastFetchProgressAt, now.timeIntervalSince(last) > Self.syncStallTimeout {
             helioLog.error("helio: sync stalled; aborting with 03 09")
@@ -1517,6 +1574,9 @@ final class HelioSession: WearableSession {
                 syncCounts.empty += 1
             case .finished:
                 historyFetchFinished = true
+                // Decision 125d: the sync is complete; its walk is owed until one finishes. Written
+                // BEFORE the walk (in this sync, or after a background run's flush) can start.
+                if sink?.workoutWalkDue(timeline: timeline, now: clock()) == true { walkOwed.mark(timeline, now: clock()) }
                 if !startWorkoutWalk() { finishFetch(interrupted: false) }
             }
         }
@@ -1528,11 +1588,15 @@ final class HelioSession: WearableSession {
     /// Decision 91g (2a): not started in a sync a BGTask run owns. There the walk would come before the
     /// run's Health flush, and a long walk could outlast the task's budget and cost the night (91a). A run
     /// that adopts the session once the walk is under way stops it (`stopWorkoutWalkForBackgroundRun`,
-    /// 91h), so no walk round is asked for after the adoption.
+    /// 91h), so no walk round is asked for after the adoption. Decision 125a: the run walks AFTER its
+    /// flush instead (`startBackgroundWorkoutWalk`), so the records still arrive in the background.
     private func startWorkoutWalk() -> Bool {
         let now = clock()
         guard !backgroundRunOwnsSyncs else { return false }
-        guard let sink, let since = sink.workoutWalkSince(timeline: timeline, now: now) else { return false }
+        guard let sink, let since = sink.workoutWalkSince(timeline: timeline, now: now) else {
+            walkOwed.clear(timeline)   // 125d: nothing to walk is nothing owed
+            return false
+        }
         fetch = nil
         var walk = ZeppWorkoutWalk(since: since, now: now)
         let actions = walk.start()
@@ -1548,6 +1612,11 @@ final class HelioSession: WearableSession {
     /// resumes there), and the sync ends uninterrupted (`.finished(.stopped)`): every history type had
     /// finished.
     private func stopWorkoutWalkForBackgroundRun() {
+        if backgroundWalkRunning {
+            helioLog.notice("helio: a background run adopted the session; workout walk stopped")
+            stopBackgroundWalk()
+            return
+        }
         guard var walk = workoutWalk else { return }
         helioLog.notice("helio: a background run adopted the sync; workout walk stopped")
         let actions = walk.stop()
@@ -1558,6 +1627,93 @@ final class HelioSession: WearableSession {
 
     /// Set once a background run stopped the walk: its open round is not a failed round.
     @ObservationIgnored private var walkStoppedForBackgroundRun = false
+
+    // MARK: Decision 125: the walk after a background run's flush
+
+    /// Decision 125a: a background run whose sync ended `.synced` has flushed to Apple Health; now the
+    /// walk, on this live session, on its own. It is NOT a second sync: no history type is fetched, no
+    /// sync-end hook runs, nothing is flushed, and `syncsFinished`, `lastSyncResult` and `lastSyncAt`
+    /// don't move. Only on an idle, ready, unowned session (a run hands the session back before its
+    /// flush, and a run adopting it later stops the walk at once, 91h B2). false = not started; with
+    /// nothing to walk (the strap doesn't own the present) the owed mark is cleared.
+    func startBackgroundWorkoutWalk() -> Bool {
+        guard phase == .ready, isAuthenticated, isLinkConnected, !backgroundRunOwnsSyncs, !backgroundWalkRunning,
+              fetch == nil, workoutWalk == nil, !workoutHoldsLink(), !liveHeartRateRunning, !isFinding,
+              let transport, transport.has(.activityControl), transport.has(.activityData), let sink else { return false }
+        let now = clock()
+        guard let since = sink.workoutWalkSince(timeline: timeline, now: now) else {
+            walkOwed.clear(timeline)
+            return false
+        }
+        backgroundWalkRunning = true
+        backgroundWalkSince = since
+        lastBackgroundWalkEnd = nil
+        lastFetchProgressAt = now
+        notifyPurpose = .walk
+        pendingNotify = [.activityControl, .activityData]
+        transport.setNotify(.activityControl, enabled: true)
+        transport.setNotify(.activityData, enabled: true)
+        helioLog.notice("helio: workout walk after the background run's flush")
+        return true
+    }
+
+    /// The notify enables are confirmed: the walk's first round.
+    private func beginBackgroundWalkRounds() {
+        guard backgroundWalkRunning, let since = backgroundWalkSince else { return }
+        // Never in an owned sync before its flush (91h B2 stands): a run that adopted the session
+        // while the enables were in flight gets the link with nothing asked of the strap.
+        guard !backgroundRunOwnsSyncs, syncQueuedBehindWalk == nil else { return finishBackgroundWalk(end: .stopped) }
+        let now = clock()
+        var walk = ZeppWorkoutWalk(since: since, now: now)
+        let actions = walk.start()
+        workoutWalk = walk
+        lastFetchProgressAt = now
+        performWalk(actions)
+    }
+
+    /// Decision 125b, 125c: the deadline, the task's end, or something else on the link stops the walk
+    /// through `ZeppWorkoutWalk.stop()`: no round is asked for after this, an open round gets `03 09`
+    /// (a start reply still due is waited for and acked), the records already judged stay, and the
+    /// cursor stops before the open record. The cursor is saved now, since the walk's end may never be
+    /// seen (the app can be suspended first); the walk stays owed. Never `03 01`.
+    func stopBackgroundWalk() {
+        guard backgroundWalkRunning else { return }
+        guard var walk = workoutWalk else {
+            // Still turning notify on: nothing was asked of the strap.
+            if notifyPurpose == .walk { notifyPurpose = nil }
+            pendingNotify.subtract([.activityControl, .activityData])
+            return finishBackgroundWalk(end: .stopped)
+        }
+        let actions = walk.stop()
+        workoutWalk = walk
+        performWalk(actions)
+        if backgroundWalkRunning { sink?.checkpointWorkoutWalk(timeline: timeline, now: clock()) }
+    }
+
+    /// The walk after a background run's flush is over (`end` nil: it ended without finishing). Its
+    /// cursor is saved and the inbox reconciled (`finishWorkoutWalk`), the owed mark cleared only by a
+    /// finished walk, and a sync asked for behind it starts now.
+    private func finishBackgroundWalk(end: ZeppWorkoutWalk.End?, startQueuedSync: Bool = true) {
+        guard backgroundWalkRunning else { return }
+        backgroundWalkRunning = false
+        backgroundWalkSince = nil
+        lastBackgroundWalkEnd = end
+        workoutWalk = nil
+        walkStoppedForBackgroundRun = false
+        if notifyPurpose == .walk { notifyPurpose = nil }
+        pendingNotify.subtract([.activityControl, .activityData])
+        sink?.finishWorkoutWalk(timeline: timeline, now: clock())
+        if let end, StrapWorkoutWalkOwed.clears(after: end) { walkOwed.clear(timeline) }
+        helioLog.notice("helio: workout walk after the flush ended (\(end.map { String(describing: $0) } ?? "not finished", privacy: .public))")
+        let queued = syncQueuedBehindWalk
+        syncQueuedBehindWalk = nil
+        if let manual = queued, startQueuedSync, isLinkConnected, phase == .syncing {
+            beginSyncFetch(manual: manual)
+        } else if queued == nil, isLinkConnected {
+            transport?.setNotify(.activityControl, enabled: false)
+            transport?.setNotify(.activityData, enabled: false)
+        }
+    }
 
     private func performWalk(_ actions: [ZeppWorkoutWalk.Action]) {
         for action in actions {
@@ -1581,6 +1737,8 @@ final class HelioSession: WearableSession {
                 helioLog.error("helio: round \(type.displayName, privacy: .public) failed (\(String(describing: failure), privacy: .public)); kept on the strap")
             case .finished(let end):
                 helioLog.notice("helio: workout walk finished (\(String(describing: end), privacy: .public))")
+                if backgroundWalkRunning { finishBackgroundWalk(end: end); continue }
+                if StrapWorkoutWalkOwed.clears(after: end) { walkOwed.clear(timeline) }
                 walkStoppedForBackgroundRun = false
                 finishFetch(interrupted: false)
             }
@@ -1743,6 +1901,7 @@ final class HelioSession: WearableSession {
             }
             return
         }
+        stopBackgroundWalk()   // decision 125c: live heart rate takes the link from the walk
         liveMeasureStarts += 1
         // A new measurement shows only its own readings (decision 30), never the last one's.
         liveHR = nil
@@ -1779,6 +1938,7 @@ final class HelioSession: WearableSession {
             }
             return
         }
+        stopBackgroundWalk()   // decision 125c: a workout takes the link from the walk
         measureEndedWithoutReading = false
         measureNoReadingCause = nil
         workoutHeartRateNoReading = false
@@ -1887,6 +2047,7 @@ final class HelioSession: WearableSession {
     @discardableResult
     func startWorkoutMode(_ sport: ZeppWorkoutSport, startTime: UInt32) -> Bool {
         guard canUseWorkoutMode, workoutHoldsLink() else { return false }
+        stopBackgroundWalk()   // decision 125c: a strap workout takes the link from the walk
         helioLog.notice("helio: workout mode start (01, 06 00, then 02 \(String(format: "%02x", sport.code), privacy: .public))")
         performWorkoutMode(workoutMode.start(sport, startTime: startTime, now: clock()))
         return true
@@ -2105,6 +2266,7 @@ final class HelioSession: WearableSession {
     func startFind() -> String? {
         do {
             let out = try findState.machine.start(now: clock())
+            stopBackgroundWalk()   // decision 125c: find takes the link from the walk
             helioLog.notice("helio: find START")
             performFind(out)
             return nil
@@ -2124,6 +2286,7 @@ final class HelioSession: WearableSession {
     func buzz() -> String? {
         do {
             let out = try findState.machine.buzz(now: clock())
+            stopBackgroundWalk()   // decision 125c
             helioLog.notice("helio: buzz")
             performFind(out)
             return nil

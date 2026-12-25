@@ -392,6 +392,18 @@ final class HelioStoreSink: HelioHistorySink {
         Task { @MainActor in await workouts.reconcile() }
     }
 
+    /// Decision 125d: the same ownership rule as `workoutWalkSince`, without its side effect.
+    func workoutWalkDue(timeline: SyncDeviceID, now: Date) -> Bool {
+        guard let owned = LocalStore.ownershipLog().currentStart(of: DeviceOwnershipLog.Family(timeline: timeline)) else { return false }
+        return owned <= now
+    }
+
+    /// Decision 125b: a stopped walk's cursor, saved before its end is seen. The cursor only ever
+    /// covers records judged for good, so this is the value the end would save.
+    func checkpointWorkoutWalk(timeline: SyncDeviceID, now: Date) {
+        workouts.setCursor(workoutCursor?.cursor, for: timeline, now: now)
+    }
+
     func fetchCursors(timeline: SyncDeviceID, now: Date) -> [ZeppFetchType: Date] {
         // Before the plan is built: #239 (stress `0x13`) and decision 45 (PAI `0x0d`). Each is due at
         // most once per hole another build left, and neither can fire for an ordinary quiet stretch.

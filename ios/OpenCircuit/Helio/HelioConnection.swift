@@ -232,7 +232,7 @@ final class HelioConnection: NSObject {
         // Never leave the strap buzzing (§15.4): the stop goes out, and gets half a second to leave
         // the radio (HelioVerify's margin), before the link is cancelled.
         // A sync in progress gets its `03 09` before the link goes (the strap keeps the data either way).
-        let wasBusy = session?.isFinding == true || session?.syncing == true
+        let wasBusy = session?.isFinding == true || session?.syncing == true || session?.backgroundWalkRunning == true
         session?.stopFind()
         session?.stopLiveHeartRate()
         session?.abortSync()
@@ -603,11 +603,32 @@ struct HelioActivationSync {
     /// the throttle doesn't count it. The workout's own End runs the sync it held back.
     mutating func shouldSync(phase: HelioSession.Phase, syncing: Bool, finding: Bool, liveHeartRate: Bool,
                              lastCompletedSync: Date?, now: Date, workoutHoldsStrap: Bool = false) -> Bool {
-        guard phase == .ready, !syncing, !finding, !liveHeartRate, !workoutHoldsStrap else { return false }
+        decide(phase: phase, syncing: syncing, finding: finding, liveHeartRate: liveHeartRate,
+               lastCompletedSync: lastCompletedSync, now: now, workoutHoldsStrap: workoutHoldsStrap) != .skip
+    }
+
+    enum Decision: Equatable {
+        case skip
+        /// `liftedForOwedWalk`: the throttle held, and an owed workout walk lifted it (decision 125d);
+        /// the caller records the lift (`StrapWorkoutWalkOwed.recordLift`).
+        case sync(liftedForOwedWalk: Bool)
+    }
+
+    /// `shouldSync`, plus decision 125d: a strap whose workout walk is owed (a background sync that
+    /// couldn't walk) lifts the throttle, at most once per `ForegroundAutoSync.interval`
+    /// (`StrapWalkOwedThrottle`, from `lastOwedLift`).
+    mutating func decide(phase: HelioSession.Phase, syncing: Bool, finding: Bool, liveHeartRate: Bool,
+                         lastCompletedSync: Date?, now: Date, workoutHoldsStrap: Bool = false,
+                         walkOwed: Bool = false, lastOwedLift: Date? = nil) -> Decision {
+        guard phase == .ready, !syncing, !finding, !liveHeartRate, !workoutHoldsStrap else { return .skip }
+        var lifted = false
         if let last = [lastStarted, lastCompletedSync].compactMap({ $0 }).max(),
-           now >= last, now.timeIntervalSince(last) < ForegroundAutoSync.interval { return false }
+           now >= last, now.timeIntervalSince(last) < ForegroundAutoSync.interval {
+            guard StrapWalkOwedThrottle.lifts(owed: walkOwed, lastLift: lastOwedLift, now: now) else { return .skip }
+            lifted = true
+        }
         lastStarted = now
-        return true
+        return .sync(liftedForOwedWalk: lifted)
     }
 }
 
@@ -615,11 +636,20 @@ extension HelioConnection {
     /// The app came to the front: the session's own reaction (Tier 0), then the activation sync. A sync
     /// started here is a foreground sync: if the app leaves before it ends, `syncEnded` runs its alert
     /// pass (review-236 S1).
+    /// Decision 125: a walk running after a background run's flush yields to this sync (`syncHistory`
+    /// queues it behind the walk's stop), and an owed walk lifts the throttle once per interval.
     static func becameActive(_ session: HelioSession, gate: inout HelioActivationSync, lastCompletedSync: Date?, now: Date) {
         session.appDidBecomeActive()
-        if gate.shouldSync(phase: session.phase, syncing: session.syncing, finding: session.isFinding,
-                           liveHeartRate: session.liveHeartRateRunning, lastCompletedSync: lastCompletedSync, now: now,
-                           workoutHoldsStrap: StrapWorkoutRecorder.holdsStrapLink) {
+        let owed = session.walkOwed
+        let decision = gate.decide(phase: session.phase, syncing: session.syncing, finding: session.isFinding,
+                                   liveHeartRate: session.liveHeartRateRunning, lastCompletedSync: lastCompletedSync, now: now,
+                                   workoutHoldsStrap: StrapWorkoutRecorder.holdsStrapLink,
+                                   walkOwed: owed.isOwed(session.timeline), lastOwedLift: owed.lastLift(session.timeline))
+        if case .sync(let lifted) = decision {
+            if lifted {
+                owed.recordLift(session.timeline, now: now)
+                helioLog.notice("helio: activation sync: the throttle was lifted for an owed workout walk")
+            }
             session.syncHistory(manual: false)
         }
         session.activationSyncWasDecided()   // decision 81b: live heart rate on open goes after this

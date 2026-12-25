@@ -21,6 +21,12 @@ import ZeppKit
 // flushes only when the budget (not iOS) ended it. If the app is in front when the budget runs out,
 // nothing is torn down: the sync is handed to the app, whose post-sync hook flushes it (review-225 S1).
 //
+// Decision 125 (#226): a run that ended `.synced` then walks the strap's own workout records, AFTER its
+// flush has returned, on the same live session and inside its own `timeout` (`StrapWorkoutWalkBudget`).
+// The run is logged before the walk, so a walk cut short can't lose the run's row; the walk adds no row,
+// no flush and no sync. Every run then asks the strap's inbox for an announcement a locked phone held back
+// (`reaskAnnouncements`, 125e).
+//
 // Key states (decision 7): no key, a rejected key (persisted), or a strap that ended busy in the last
 // 20 minutes end the run before any radio work; a session that turns out keyless, rejected, busy or
 // unsupported ends it quietly. No retry, no Health write, and the log says why. "Busy" lasts 20
@@ -525,6 +531,9 @@ struct HelioBackgroundRun: Equatable {
     var disconnected = false
     /// When the next app-refresh should come for a night this run's flush held back (#233 item 5).
     var refreshAt: Date?
+    /// Decision 125a: the workout walk after the flush; nil when none was tried (any ending but
+    /// `.synced`). Not in the log line: the row is written before the walk.
+    var walk: HelioBackgroundWalk?
 
     /// A quiet ending: nothing was fetched and nothing may be written (decision 7).
     var endedQuietly: Bool {
@@ -635,13 +644,28 @@ struct HelioBackgroundSyncService {
     /// else and so before its flush decides finalization (`SleepFocusDetection.check` in the app). It
     /// never connects, syncs or schedules. A no-op in tests that don't drive it.
     var detectFocusEnd: @MainActor (_ kind: TaskRecord.Kind, _ now: Date) async -> Void = { _, _ in }
+    /// Decision 125e: at the end of each run (not an expired one), the strap's inbox is asked again for a
+    /// notification a locked phone held back (`StrapWorkoutAnnounceReask` in the app). A no-op in tests
+    /// that don't drive it.
+    var reaskAnnouncements: @MainActor () async -> Void = {}
+    /// Decision 125a: walk the strap's workout records after the flush. On in the app (`live`); off by
+    /// default, so a test of the history sync itself (`HelioBackgroundSyncTests`) sees only that sync.
+    var walksStrapWorkouts = false
+
+    /// One bounded run (`syncAndWalk`), then decision 125e's re-ask.
+    func run(kind: TaskRecord.Kind, timeout: TimeInterval, nightsFinalized: Date? = nil,
+             wake: HelioWake? = nil) async -> HelioBackgroundRun {
+        let run = await syncAndWalk(kind: kind, timeout: timeout, nightsFinalized: nightsFinalized, wake: wake)
+        if !Task.isCancelled { await reaskAnnouncements() }
+        return run
+    }
 
     /// One bounded run. `nightsFinalized` is the Sleep Focus wake's "the night is over": the time T
     /// Sleep Focus ended. The strap's nights then skip the 20-minute quiet margin, as the ring's do on
     /// that wake, but only in a flush that starts within 30 minutes of T (decision 31). `wake` is why
     /// the run is happening, for the breadcrumbs (#233); a BGTask kind's own by default.
-    func run(kind: TaskRecord.Kind, timeout: TimeInterval, nightsFinalized: Date? = nil,
-             wake: HelioWake? = nil) async -> HelioBackgroundRun {
+    private func syncAndWalk(kind: TaskRecord.Kind, timeout: TimeInterval, nightsFinalized: Date?,
+                             wake: HelioWake?) async -> HelioBackgroundRun {
         let wake = wake ?? HelioWake(task: kind) ?? .foreground
         let start = now()
         // Decision 78f: iOS may not have run the Focus filter; a Focus end seen here persists T, which
@@ -911,7 +935,37 @@ struct HelioBackgroundSyncService {
                                                   flushStartedAt: flushStart, afterWokeUp: wake == .strapEvent)
             if run.flush?.wroteAnything == true { observability.recordHealthWrite() }
         }
-        return record(run, kind: kind)
+        record(run, kind: kind)
+        // Decision 125a: only now, the flush returned, the workout walk. Still inside this run (other
+        // runs coalesce into it as during its flush), on the session it synced, if that link is up.
+        if walksStrapWorkouts, run.ending == .synced, run.result?.interrupted == false, let session = watched,
+           link.session === session {
+            run.walk = await walkAfterFlush(session, deadline: StrapWorkoutWalkBudget.deadline(runStart: start, timeout: timeout))
+            helioLog.notice("helio strap: workout walk after the flush: \(String(describing: run.walk), privacy: .public)")
+        }
+        return run
+    }
+
+    /// Decision 125a-c: the walk, until it ends, its deadline passes, iOS ends the task, or a strap
+    /// workout takes the link. Each stop goes through `HelioSession.stopBackgroundWalk` (the
+    /// `ZeppWorkoutWalk.stop()` path). The run doesn't wait for a stopped walk's last reply: the strap
+    /// keeps an unacked round, and the cursor was saved at the stop.
+    private func walkAfterFlush(_ session: HelioSession, deadline: Date) async -> HelioBackgroundWalk {
+        guard !Task.isCancelled, !workoutHoldsStrap() else { return .notStarted }
+        guard StrapWorkoutWalkBudget.mayStart(now: now(), deadline: deadline) else { return .noTime }
+        guard session.startBackgroundWorkoutWalk() else { return .notStarted }
+        while session.backgroundWalkRunning {
+            if Task.isCancelled || workoutHoldsStrap() || StrapWorkoutWalkBudget.mustStop(now: now(), deadline: deadline) {
+                session.stopBackgroundWalk()
+                return .stopped
+            }
+            await pause()
+        }
+        switch session.lastBackgroundWalkEnd {
+        case .stopped?: return .stopped
+        case let end?: return .finished(end)
+        case nil: return .cut
+        }
     }
 
     /// The session's next sync end is the sync being handed over: it is syncing, or still connecting
@@ -979,6 +1033,8 @@ extension HelioBackgroundSyncService {
             persistedFocusEnd: { SleepFocusFinalization.persisted() },
             persistedFocusSource: { SleepFocusFinalization.persistedSource() },
             focusSeenActive: { SleepFocusDetection.seenActive() },
-            detectFocusEnd: { kind, _ in await SleepFocusDetection.check(kind: kind.rawValue) })
+            detectFocusEnd: { kind, _ in await SleepFocusDetection.check(kind: kind.rawValue) },
+            reaskAnnouncements: { await StrapWorkoutAnnounceReask.shared.ask() },
+            walksStrapWorkouts: true)
     }
 }
