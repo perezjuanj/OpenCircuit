@@ -373,6 +373,8 @@ private enum SleepFocusSyncRunner {
         // the `schedule()` above. Decision 78b: a night not in Apple Health gets a retry at T + 15 min.
         SleepFocusStrapFollowUp.finish(run, focusEnd: focusEnd, night: night, expired: false,
                                        scheduler: scheduler, observability: ObservabilityStore())
+        // Decision 125l: the announcement re-ask, after the alert passes and never in an ended task.
+        if !Task.isCancelled { await StrapWorkoutAnnounceReask.shared.ask() }
     }
 
     private static func evaluateAlerts() async {

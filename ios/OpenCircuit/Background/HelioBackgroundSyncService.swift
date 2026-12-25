@@ -21,6 +21,17 @@ import ZeppKit
 // flushes only when the budget (not iOS) ended it. If the app is in front when the budget runs out,
 // nothing is torn down: the sync is handed to the app, whose post-sync hook flushes it (review-225 S1).
 //
+// Decision 125 (#226): a run that ended `.synced` then walks the strap's own workout records, AFTER its
+// flush has returned, on the same live session and inside its own `timeout` (a BGTask kind's minus
+// `HelioWakePolicy.afterRunReserve`, `StrapWorkoutWalkBudget`). The run is logged before the walk, so a
+// walk cut short can't lose the run's row; the walk adds no row, no flush and no sync. From the flush's
+// return the run no longer holds the link (125j): a run arriving during the walk stops it and runs as if
+// none were active. A stopped walk waits for the strap's owed reply: `HelioSession.walkStopReplyWait` of
+// silence, restarted by each frame of its open round, at most `walkStopCap` and never past the walk's
+// deadline (125i, 125n); else it is abandoned and the link reset, so no walk outlives its run. The caller then runs the alert
+// passes and, after them, asks the strap's inbox for an announcement a locked phone held back
+// (`StrapRunFollowUp`, 125e, 125l).
+//
 // Key states (decision 7): no key, a rejected key (persisted), or a strap that ended busy in the last
 // 20 minutes end the run before any radio work; a session that turns out keyless, rejected, busy or
 // unsupported ends it quietly. No retry, no Health write, and the log says why. "Busy" lasts 20
@@ -525,6 +536,16 @@ struct HelioBackgroundRun: Equatable {
     var disconnected = false
     /// When the next app-refresh should come for a night this run's flush held back (#233 item 5).
     var refreshAt: Date?
+    /// Decision 125a: the workout walk after the flush; nil when none was tried (any ending but
+    /// `.synced`). Not in the log line: the row is written before the walk.
+    var walk: HelioBackgroundWalk?
+    /// Decision 125k: iOS ended the task while the walk ran. The synced result, its row and its flush
+    /// stand, but no alert pass starts in the ended task (as for an expired run).
+    var taskEndedInWalk = false
+
+    /// Decision 125k: the alert passes may follow this run in its task: not after an expiry (before the
+    /// flush or during the walk), and not for a coalesced task (the run holding the strap runs them).
+    var allowsAlertPasses: Bool { ending != .expired && !ending.isCoalesced && !taskEndedInWalk }
 
     /// A quiet ending: nothing was fetched and nothing may be written (decision 7).
     var endedQuietly: Bool {
@@ -635,11 +656,17 @@ struct HelioBackgroundSyncService {
     /// else and so before its flush decides finalization (`SleepFocusDetection.check` in the app). It
     /// never connects, syncs or schedules. A no-op in tests that don't drive it.
     var detectFocusEnd: @MainActor (_ kind: TaskRecord.Kind, _ now: Date) async -> Void = { _, _ in }
+    /// Decision 125a: walk the strap's workout records after the flush. On in the app (`live`); off by
+    /// default, so a test of the history sync itself (`HelioBackgroundSyncTests`) sees only that sync.
+    var walksStrapWorkouts = false
 
     /// One bounded run. `nightsFinalized` is the Sleep Focus wake's "the night is over": the time T
     /// Sleep Focus ended. The strap's nights then skip the 20-minute quiet margin, as the ring's do on
     /// that wake, but only in a flush that starts within 30 minutes of T (decision 31). `wake` is why
     /// the run is happening, for the breadcrumbs (#233); a BGTask kind's own by default.
+    ///
+    /// Decision 125e, 125l: the announcement re-ask is NOT part of the run: its caller asks after the
+    /// alert passes (`StrapRunFollowUp`), so it never eats the time they were left.
     func run(kind: TaskRecord.Kind, timeout: TimeInterval, nightsFinalized: Date? = nil,
              wake: HelioWake? = nil) async -> HelioBackgroundRun {
         let wake = wake ?? HelioWake(task: kind) ?? .foreground
@@ -736,7 +763,13 @@ struct HelioBackgroundSyncService {
         link.activeRun = HelioActiveRun(wake: wake, deadline: syncDeadline)
         link.noteBackgroundRunStarted(at: start)
         var handedOver = false
-        defer {
+        var released = false
+        // The run's hold on the link ends here: at its return, or (decision 125j) once its flush has
+        // returned and its row is written, before the workout walk. Never twice: a run that arrives during
+        // the walk holds the link by then, and nothing this run does afterwards touches what it set.
+        func release() {
+            guard !released else { return }
+            released = true
             link.activeBackgroundRuns -= 1
             link.activeRun = nil
             if !handedOver { link.handOver = nil }
@@ -746,17 +779,22 @@ struct HelioBackgroundSyncService {
             // its own) for the run taking it over, whose return clears it in turn.
             if !handedOver { link.pendingNightsFinalization = nil }
         }
+        defer { release() }
         // Review-225b S-A: sessions made from here to the end of the watch loop are this run's. The
         // mark is dropped before anything after the loop awaits (teardown grace, Health flush), so a
         // session made then (the app opened during an abandoned run's teardown) owns its own syncs.
         link.backgroundRunAdoptsNewSessions = true
-        defer { link.backgroundRunAdoptsNewSessions = false }
+        // 125n: once this run has released the link (before its walk), a run that arrived since owns the mark.
+        defer { if !released { link.backgroundRunAdoptsNewSessions = false } }
 
         var watched: HelioSession?
         var baseline = 0
         var requested = false
         var syncStartedAt: Date?
         var loggedSyncStart = false
+        // Decision 125i: a link whose activity replies can't be trusted any more (a walk abandoned without
+        // its reply) fetches nothing: it is dropped and connected again, as when no link was up.
+        if link.session?.needsLinkReset == true { link.disconnectForBackground() }
         if link.session?.isLinkConnected != true { _ = link.connectForBackground() }
 
         loop: while true {
@@ -799,6 +837,13 @@ struct HelioBackgroundSyncService {
                     if !requested {
                         requested = true
                         session.syncHistory(manual: false)
+                        if session.needsLinkReset, session.phase != .syncing {
+                            // 125i: a stale walk was abandoned at the ask; the sync runs on a new link.
+                            link.disconnectForBackground()
+                            _ = link.connectForBackground()
+                            await pause()
+                            continue loop
+                        }
                         guard session.phase == .syncing else { run.ending = .unsupported; break loop }
                         syncStartedAt = now()
                     }
@@ -911,8 +956,89 @@ struct HelioBackgroundSyncService {
                                                   flushStartedAt: flushStart, afterWokeUp: wake == .strapEvent)
             if run.flush?.wroteAnything == true { observability.recordHealthWrite() }
         }
-        return record(run, kind: kind)
+        record(run, kind: kind)
+        // Decision 125j: the flush has returned and the row is written: this run is over for every
+        // other run. One that arrives during the walk below stops it and runs as on master with no run
+        // active (its own sync, flush and Focus end); it never coalesces into this one.
+        release()
+        // Decision 125a: only now, the workout walk, on the session this run synced, if that link is up.
+        // 125k: a BGTask kind's walk ends `afterRunReserve` early, for the alert passes that follow.
+        if walksStrapWorkouts, run.ending == .synced, run.result?.interrupted == false, let session = watched,
+           link.session === session {
+            let deadline = StrapWorkoutWalkBudget.deadline(runStart: start, timeout: timeout,
+                                                           keepsAfterRunReserve: HelioWake(task: kind) != nil)
+            var taskEnded = false
+            run.walk = await walkAfterFlush(session, deadline: deadline, taskEnded: &taskEnded)
+            run.taskEndedInWalk = taskEnded
+            helioLog.notice("helio strap: workout walk after the flush: \(String(describing: run.walk), privacy: .public)")
+        }
+        return run
     }
+
+    /// Decision 125a-c, 125i: the walk, until it ends, its deadline passes, iOS ends the task, a strap
+    /// workout takes the link, or another party stops it (a run adopting the session, a sync asked for in
+    /// front, live heart rate, find). Each stop goes through `HelioSession.stopBackgroundWalk` (the
+    /// `ZeppWorkoutWalk.stop()` path), and the walk waits for the reply the strap still owes: up to
+    /// `HelioSession.walkStopReplyWait` of silence (each frame of the open round restarts it), at most
+    /// `walkStopCap` after the stop, never past `deadline` (125n). Without it the walk is abandoned
+    /// (`abandonBackgroundWalk`) and, unless another run now owns the session, the link is dropped here. So when this returns, the session has no walk.
+    private func walkAfterFlush(_ session: HelioSession, deadline: Date, taskEnded: inout Bool) async -> HelioBackgroundWalk {
+        guard !Task.isCancelled, !workoutHoldsStrap() else {
+            taskEnded = Task.isCancelled
+            return .notStarted
+        }
+        guard StrapWorkoutWalkBudget.mayStart(now: now(), deadline: deadline) else { return .noTime }
+        guard session.startBackgroundWorkoutWalk() else { return .notStarted }
+        var graces = 0
+        while session.backgroundWalkRunning, link.session === session {
+            if Task.isCancelled { taskEnded = true }
+            if session.backgroundWalkStoppedAt == nil,
+               taskEnded || workoutHoldsStrap() || StrapWorkoutWalkBudget.mustStop(now: now(), deadline: deadline) {
+                session.stopBackgroundWalk()
+                if session.backgroundWalkStoppedAt == nil { continue }   // ended at once, or still walking
+            }
+            if session.backgroundWalkStoppedAt != nil {
+                // An ended task can't wait with `pause` (its sleep returns at once): the non-cancellable
+                // grace instead, as many as fit in the reply wait.
+                if taskEnded, graces >= Self.expiryReplyGraces {
+                    session.abandonBackgroundWalk(reason: "the task ended before the reply")
+                } else if let stoppedAt = session.backgroundWalkStoppedAt,
+                          now() >= max(deadline, stoppedAt.addingTimeInterval(HelioSession.walkStopReplyWait)) {
+                    // 125n: frames restart the reply wait, but never past the walk's deadline (a stop
+                    // made later than planned still gets its one wait, as before).
+                    session.abandonBackgroundWalk(reason: "the run's deadline")
+                } else {
+                    session.endStaleBackgroundWalk(now: now())
+                }
+            }
+            guard session.backgroundWalkRunning, !session.needsLinkReset else { break }
+            if taskEnded {
+                graces += 1
+                await grace()
+            } else {
+                await pause()
+            }
+        }
+        if session.needsLinkReset, link.session === session, !session.backgroundRunOwnsSyncs, session.linkFreeForReset,
+           !workoutHoldsStrap() {
+            // 125i: the reply that never came can't be told from the next round's answer. Drop the link
+            // now (not one turn later: the app may be suspended when this run returns) and arm the
+            // standing connect; the next run, or the reconnect in front, syncs on a new link. A workout or a
+            // live stream on the link keeps it: the session asks for the reset once that has ended.
+            link.disconnectForBackground(cancelNow: taskEnded)
+            link.rearmAfterTeardown()
+        }
+        if link.session !== session || session.needsLinkReset { return .cut }
+        switch session.lastBackgroundWalkEnd {
+        case .stopped?: return .stopped
+        case let end?: return .finished(end)
+        case nil: return .cut
+        }
+    }
+
+    /// 125i: an ended task waits for a stopped walk's reply in teardown graces (0.6 s each in the app),
+    /// as many as fit in `HelioSession.walkStopReplyWait`, so the wait ends inside iOS's grace too.
+    static let expiryReplyGraces = max(1, Int(HelioSession.walkStopReplyWait / teardownGrace))
 
     /// The session's next sync end is the sync being handed over: it is syncing, or still connecting
     /// (it syncs on connect). An idle, connected session is not (review-225d SF-A).
@@ -979,6 +1105,7 @@ extension HelioBackgroundSyncService {
             persistedFocusEnd: { SleepFocusFinalization.persisted() },
             persistedFocusSource: { SleepFocusFinalization.persistedSource() },
             focusSeenActive: { SleepFocusDetection.seenActive() },
-            detectFocusEnd: { kind, _ in await SleepFocusDetection.check(kind: kind.rawValue) })
+            detectFocusEnd: { kind, _ in await SleepFocusDetection.check(kind: kind.rawValue) },
+            walksStrapWorkouts: true)
     }
 }
