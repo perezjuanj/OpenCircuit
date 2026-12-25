@@ -427,9 +427,12 @@ Safety invariants specific to the strap:
     asked for, a run adopting the session, live heart rate, find, a strap workout) goes through
     `ZeppWorkoutWalk.stop()`: no round is asked for after it, an open round gets `03 09`, judged
     records stay, the cursor stops before the open record and is saved at once; never `03 01`. The
-    stop is made 1.5 s (`HelioSession.walkStopReplyWait`) before the deadline, and the walk gets that
-    long for the reply the strap still owes. Without it the walk is abandoned (still owed) and the link
-    is reset: a late start reply (`10 01 01 …`) or ack reply (`10 03 01`) names no type (§6.2), so it
+    stop is made 1.5 s (`HelioSession.walkStopReplyWait`) before the deadline, and the walk waits for
+    the reply the strap still owes. After a `03 09` sent mid-transfer the strap first finishes the round
+    (§6.3) and the reply follows the end of that transfer, so each frame of the open round restarts the
+    1.5 s (125n); the wait never runs past 6 s after the first stop (`walkStopCap`), the walk's deadline
+    or an expiry's graces. Silence for 1.5 s, a suspension included, abandons the walk (still owed) and
+    resets the link: a late start reply (`10 01 01 …`) or ack reply (`10 03 01`) names no type (§6.2), so it
     can't be told from the answer to the next round. The run drops the link itself (in the same call on
     an expiry) and arms the standing connect; the next run, or the reconnect in front, syncs on a new
     link. A sync asked for behind the walk has its own progress clock and is never ended or recorded
@@ -489,7 +492,8 @@ these make the legitimate wakes we already get finish their work.
   4 s (`HelioWakePolicy.afterRunReserve`) before its `timeout`, so the alert passes that follow keep
   that time; a catch-up's walk ends at its `timeout`, which already excludes the reserve when the
   assertion has 14 s or more (below that the 10 s floor eats into it). The stop comes 1.5 s earlier,
-  for the strap's owed reply. With under 5 s left the walk waits for the next sync. The announcement
+  for the strap's owed reply (frames of a round still streaming extend that wait, never past the
+  deadline; a stop there during a long detail round resets the link, and nothing is lost). With under 5 s left the walk waits for the next sync. The announcement
   re-ask runs after the alert passes.
 
 ---
