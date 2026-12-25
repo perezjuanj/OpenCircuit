@@ -152,6 +152,21 @@ final class SportDrainPolicyTests: XCTestCase {
         XCTAssertFalse(s.claims(frame: ack, channel: sleep, now: at(1)))
     }
 
+    /// The ring took more than three seconds to answer the pass's open: that is not silence yet.
+    func testAnUnansweredOpenKeepsTheNextDrainWaitingForTheWholeCap() {
+        var s = stray([])
+        XCTAssertFalse(s.isOver(now: at(9.9)))
+        XCTAssertTrue(s.isOver(now: at(10)))
+        XCTAssertTrue(s.claims(frame: ack, channel: nil, now: at(4)))
+        XCTAssertFalse(s.isOver(now: at(6.9)))
+        XCTAssertTrue(s.isOver(now: at(7)), "answered: three quiet seconds again")
+    }
+
+    func testAPassThatHadAlreadyEndedLeavesNothingToWaitFor() {
+        XCTAssertTrue(stray([ack, page, end]).isOver(now: now))
+        XCTAssertFalse(stray([ack, page]).isOver(now: now))
+    }
+
     func testAStrayStreamIsOverAfterThreeQuietSeconds() {
         var s = stray([ack])
         XCTAssertFalse(s.isOver(now: at(2.9)))

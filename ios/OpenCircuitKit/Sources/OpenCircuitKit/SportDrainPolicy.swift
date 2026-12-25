@@ -93,10 +93,15 @@ public struct StraySportStream: Equatable, Sendable {
     public init(pass: HistoryChannelTrace?, now: Date) {
         lastFrameAt = now
         sawAck = pass?.sawSyncAck ?? false
+        ended = (pass?.endMarkerCount ?? 0) > 0
     }
 
-    /// Whether the stream is over, by its own end marker or by silence. `abs`: a moved clock can't hold it.
-    public func isOver(now: Date) -> Bool { ended || abs(now.timeIntervalSince(lastFrameAt)) >= Self.quiet }
+    /// Whether the stream is over, by its own end marker or by silence. Three quiet seconds mean that
+    /// only once the ring has answered the pass's open; an unanswered open gets the whole `waitCap`,
+    /// because its late answer can't be told from the next channel's. `abs`: a moved clock can't hold it.
+    public func isOver(now: Date) -> Bool {
+        ended || abs(now.timeIntervalSince(lastFrameAt)) >= (sawAck ? Self.quiet : Self.waitCap)
+    }
 
     /// Whether this inbound frame belongs to the stray stream and not to the open channel.
     /// - Parameter channel: the drain's open channel, nil while none is open.

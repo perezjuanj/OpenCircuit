@@ -5998,8 +5998,10 @@ extension RingSession: CBPeripheralDelegate {
             case 0x50:
                 // End-of-history cursor report (§5.5) — NO XOR trailer, so it never
                 // reaches Frame.parse. Mark done; the sync watchdog / live-enter drain finalizes.
-                self.drainDone = true
-                self.backlogAskSawEnd = true
+                if !stray {
+                    self.drainDone = true
+                    self.backlogAskSawEnd = true
+                }
                 if self.syncing, !stray { self.syncDone = true }
                 ringLog.notice("← 0x50 END-OF-HISTORY (records=\(self.bulkRecords.count)) raw=\(self.lastFrame ?? "", privacy: .public)")
                 self.handleEndOfHistory(data)   // finalize epoch session, gated persist (#24)

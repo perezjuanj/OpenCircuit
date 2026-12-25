@@ -174,8 +174,9 @@ RingConn's):
   any sync, live read or workout (`SportDrainPolicy`). If it can't finish, later ring wakes retry it,
   at most every 10 minutes once it has been tried, and an app open syncs even inside its 5-minute
   throttle. BGTask runs never start one: the next ring wake does. A drain that takes the ring from a
-  running pass first lets the ring finish that stream (3 s of silence, 10 s at most), and none of its
-  frames count for the channel the drain opens (`StraySportStream`).
+  running pass first lets the ring finish that stream (3 s of silence once the ring has answered, 10 s
+  at most). Frames of it that still arrive before the new channel's own answer don't count for that
+  channel (`StraySportStream`). What the ring does with a stream longer than that is unknown.
   A workout is announced once, 5 minutes after its last new record arrived and once the ring's
   activity session is closed. If the ring's event log can't say, one more empty read decides, at least
   5 minutes later. A session whose end the ring never reported holds the announcement for up to 4
