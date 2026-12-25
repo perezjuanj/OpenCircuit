@@ -85,7 +85,8 @@ final class RingWorkoutBackgroundSyncTests: XCTestCase {
 
     /// Whoever takes the ring keeps it: a pass that ends late must not release a sync's `syncTask`.
     func testARealSyncOrAWorkoutTakesTheRingFromAPass() throws {
-        try assertOrder(["guard let pass = workoutPassTask, syncTask == pass else { return }", "pass.cancel()",
+        try assertOrder(["guard workoutPassOwnsLink, let pass = workoutPassTask else { return }",
+                         "straySportStream = StraySportStream(pass: workoutPassTrace, now: Date())", "pass.cancel()",
                          "syncTask = nil"], in: try Self.body("yieldWorkoutPass"))
         let source = try Self.source()
         let sync = try XCTUnwrap(source.range(of: "private func syncHistory(request: HistoryDrainCadence.Request) {"))
@@ -96,6 +97,33 @@ final class RingWorkoutBackgroundSyncTests: XCTestCase {
         try assertOrder(["let exit = await readSportChannel()", "noteSportChannel([trace])",
                          "if syncTask == workoutPassTask { syncTask = nil }", "workoutPassTask = nil",
                          "announceSettledWorkouts()", "endWorkoutPassAssertion()"], in: try Self.body("runWorkoutPass"))
+    }
+
+    /// A drain that took the ring from a pass waits for the leftover stream before it writes anything,
+    /// and none of that stream's frames count for the channel it opens (`StraySportStream`).
+    func testADrainWaitsOutAStoppedPassesStreamAndNeverCountsIt() throws {
+        let drain = try Self.body("performHistoryDrain")
+        try assertOrder(["guard await waitOutStraySportStream() else {", "if inBackground { endDrainAssertion() }",
+                         "return", "await backlog.pullBeforeOpen()", "for step in plan where mayOpen {"], in: drain)
+        let wait = try Self.body("waitOutStraySportStream")
+        try assertOrder(["guard straySportStream != nil else { return true }", "backlogPulling = true",
+                         "!stray.isOver(now: Date()), Date() < deadline,", "!Task.isCancelled {",
+                         "backlogPulling = false", "if Task.isCancelled { syncing = false; return false }"], in: wait)
+        XCTAssertFalse(wait.contains("write("))
+        let source = try Self.source()
+        try assertOrder(["let stray = self.straySportStream?.claims(frame: bytes, channel: channel, now: Date()) ?? false",
+                         "if self.syncing, self.activeDrainTrace != nil, !stray {",
+                         "self.write(Command.pageAck4D)", "if self.syncing, !stray {",
+                         "if self.syncing, !stray, var t = self.activeDrainTrace {",
+                         "if self.syncing, !stray { self.syncDone = true }"], in: source)
+        XCTAssertEqual(Self.count("self.syncDone = true", in: source), 1)
+        XCTAssertTrue(try Self.body("runWorkoutPass").contains(
+            "if exit == .cancelled || exit == .hardTimeout, straySportStream?.isOver(now: Date()) ?? true {"))
+    }
+
+    /// A due hourly drain doesn't wait for a workout pass.
+    func testADueDrainTakesTheRingFromAPass() throws {
+        XCTAssertTrue(try Self.body("evaluatePeriodicDrain").contains("syncTask == nil || workoutPassOwnsLink else { return false }"))
     }
 
     /// Pages arriving is not enough: the last page usually lands before the workout counts as over.

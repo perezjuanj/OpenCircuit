@@ -400,6 +400,8 @@ final class RingSession: NSObject {
     @ObservationIgnored private var workoutPassTask: Task<Void, Never>?
     @ObservationIgnored private var workoutPassTrace: HistoryChannelTrace?
     @ObservationIgnored private var workoutPassAssertion: UIBackgroundTaskIdentifier = .invalid
+    /// What a stopped pass left the ring sending, until it ends.
+    @ObservationIgnored private var straySportStream: StraySportStream?
     /// Pages received by the channel currently being drained. Unlike `bulkRecords.count`, this also
     /// advances for `0x47` optical pages and channel-0x02 `0x4d` sport pages.
     private var activeDrainPageCount = 0
@@ -1476,7 +1478,8 @@ final class RingSession: NSObject {
     private func evaluatePeriodicDrain(trigger: String?) -> Bool {
         // `!workoutHolding`: never open the history channel during an active workout (native sport
         // session OR live-HR-poll workout) — it contends with the busy ring (#90 regression fix).
-        guard ready, !monitoring, !livePreparing, !workoutHolding, syncTask == nil else { return false }
+        // A running workout pass doesn't hold back a due drain: `syncHistory` takes the ring from it.
+        guard ready, !monitoring, !livePreparing, !workoutHolding, syncTask == nil || workoutPassOwnsLink else { return false }
         let saver = UserDefaults.standard.bool(forKey: Self.batterySaverEnabledKey)
         let night = isInSleepWindow
         let cadenceDue = gotDataFrame
@@ -3988,6 +3991,10 @@ final class RingSession: NSObject {
         pendingDrainTrigger = nil
         let inBackground = UIApplication.shared.applicationState != .active
         if inBackground { beginDrainAssertion() }
+        guard await waitOutStraySportStream() else {
+            if inBackground { endDrainAssertion() }
+            return
+        }
         // Decision 103: one driver per sync owns the sleep backlog. While one is pending it is pulled
         // with bare `07` asks BEFORE anything else (the pages bank through the orphan path just below
         // and are adopted into this drain), and no channel is opened while that pull is still
@@ -4182,9 +4189,9 @@ final class RingSession: NSObject {
 
     private func noteSportChannel(_ traces: [HistoryChannelTrace]) {
         let now = Date()
-        let open = RingActivityDrain.activity(RingActivityEventLedger.load(),
-                                              ring: peripheral.identifier.uuidString, now: now) == .open
-        sportLedger.noteDrain(traces, sessionOpen: open, now: now)
+        let activity = RingActivityDrain.activity(RingActivityEventLedger.load(),
+                                                  ring: peripheral.identifier.uuidString, now: now)
+        sportLedger.noteDrain(traces, activity: activity, now: now)
     }
 
     /// `foregroundSyncThrottled`, except that an open still syncs when the drain that throttles it left
@@ -4229,11 +4236,33 @@ final class RingSession: NSObject {
         syncTask = task
     }
 
-    /// Hand the ring to a sync that is about to start.
+    private var workoutPassOwnsLink: Bool { workoutPassTask != nil && syncTask == workoutPassTask }
+
+    /// Hand the ring to a sync that is about to start. The ring may still be sending the pass's stream:
+    /// `waitOutStraySportStream` keeps the sync from opening a channel on top of it.
     private func yieldWorkoutPass() {
-        guard let pass = workoutPassTask, syncTask == pass else { return }
+        guard workoutPassOwnsLink, let pass = workoutPassTask else { return }
+        straySportStream = StraySportStream(pass: workoutPassTrace, now: Date())
         pass.cancel()
         syncTask = nil
+    }
+
+    /// Before a drain's first write: let a stopped pass's stream end, for at most
+    /// `StraySportStream.waitCap`. `syncing` so everyone sees the sync that was asked for;
+    /// `backlogPulling` so a stray `0x4c` stays on the orphan path. False when the drain was cancelled.
+    private func waitOutStraySportStream() async -> Bool {
+        guard straySportStream != nil else { return true }
+        syncing = true
+        backlogPulling = true
+        let deadline = Date().addingTimeInterval(StraySportStream.waitCap)
+        while let stray = straySportStream, !stray.isOver(now: Date()), Date() < deadline,
+              canWriteCommands, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        backlogPulling = false
+        if straySportStream?.isOver(now: Date()) == true { straySportStream = nil }
+        if Task.isCancelled { syncing = false; return false }
+        return true
     }
 
     private func runWorkoutPass() async {
@@ -4244,6 +4273,10 @@ final class RingSession: NSObject {
             workoutPassTrace = nil
             trace.finishedAt = Date()
             trace.exitReason = exit
+            // Stopped with the ring still sending (its time ran out, a live read took the ring).
+            if exit == .cancelled || exit == .hardTimeout, straySportStream?.isOver(now: Date()) ?? true {
+                straySportStream = StraySportStream(pass: trace, now: Date())
+            }
             noteSportChannel([trace])
             observability.recordMetricEvent(
                 source: "history-drain",
@@ -5579,10 +5612,14 @@ extension RingSession: CBPeripheralDelegate {
             if self.captureRawFrames {
                 self.rawCaptureLog.append("Notification 0x0804 " + self.lastFrame!)
             }
-            if self.syncing, self.activeDrainTrace != nil {
+            // A frame of a stopped workout pass's stream is acked and saved like any other, but it never
+            // counts for the channel a drain has open now.
+            let channel = self.activeDrainTrace
+            let stray = self.straySportStream?.claims(frame: bytes, channel: channel, now: Date()) ?? false
+            if self.syncing, self.activeDrainTrace != nil, !stray {
                 self.updateActiveDrainTrace(bytes: bytes)
             }
-            self.workoutPassTrace?.note(frame: bytes)
+            self.workoutPassTrace?.notePass(frame: bytes)
             // A DATA frame (anything but the cold `0x81` status reply, which even an un-activated ring
             // answers) proves the ring's data path is live: clear `notStreaming` + satisfy the
             // activation watchdog (#54). Guarded so `@Observable` doesn't republish on every frame.
@@ -5914,7 +5951,7 @@ extension RingSession: CBPeripheralDelegate {
                 // the official app's `4d` → `cd 00 00` exchange. The pure decoder validates XOR.
                 self.write(Command.pageAck4D)
                 self.drainSawPage = true
-                if self.syncing {
+                if self.syncing, !stray {
                     // A malformed page still proves that this drain made progress. Count it here,
                     // before decode, so the quiet-window state machine cannot misclassify a real
                     // sport response as an empty/refused channel and retry it unnecessarily.
@@ -5928,7 +5965,7 @@ extension RingSession: CBPeripheralDelegate {
                     // says the ring delivered and our decode dropped it; both zero on an acked channel
                     // says the ring really had nothing. Before these two existed a bundle could not
                     // tell those apart from an empty channel at all.
-                    if self.syncing, var t = self.activeDrainTrace {
+                    if self.syncing, !stray, var t = self.activeDrainTrace {
                         t.sportSampleCount = (t.sportSampleCount ?? 0) + samples.count
                         self.activeDrainTrace = t
                     }
@@ -5963,7 +6000,7 @@ extension RingSession: CBPeripheralDelegate {
                 // reaches Frame.parse. Mark done; the sync watchdog / live-enter drain finalizes.
                 self.drainDone = true
                 self.backlogAskSawEnd = true
-                if self.syncing { self.syncDone = true }
+                if self.syncing, !stray { self.syncDone = true }
                 ringLog.notice("← 0x50 END-OF-HISTORY (records=\(self.bulkRecords.count)) raw=\(self.lastFrame ?? "", privacy: .public)")
                 self.handleEndOfHistory(data)   // finalize epoch session, gated persist (#24)
                 self.recordRingActivityEvents(bytes)

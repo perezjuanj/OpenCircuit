@@ -77,6 +77,58 @@ public enum SportDrainPolicy {
     }
 }
 
+/// The sport stream a stopped pass left behind. The ring goes on sending it, so without this its pages
+/// and its `0x50` would be counted for whichever channel the next drain opens, and end that channel early.
+public struct StraySportStream: Equatable, Sendable {
+    /// Silence that means the stream is over: the same three seconds a drained channel gets.
+    public static let quiet: TimeInterval = 3
+    /// How long a drain waits for the stream before it opens anyway. `claims` still sorts the frames then.
+    public static let waitCap: TimeInterval = 10
+
+    private var lastFrameAt: Date
+    private var sawAck: Bool
+    private var ended = false
+
+    /// - Parameter pass: what the stopped pass had seen of its own channel.
+    public init(pass: HistoryChannelTrace?, now: Date) {
+        lastFrameAt = now
+        sawAck = pass?.sawSyncAck ?? false
+    }
+
+    /// Whether the stream is over, by its own end marker or by silence. `abs`: a moved clock can't hold it.
+    public func isOver(now: Date) -> Bool { ended || abs(now.timeIntervalSince(lastFrameAt)) >= Self.quiet }
+
+    /// Whether this inbound frame belongs to the stray stream and not to the open channel.
+    /// - Parameter channel: the drain's open channel, nil while none is open.
+    public mutating func claims(frame bytes: [UInt8], channel: HistoryChannelTrace?, now: Date) -> Bool {
+        guard let opcode = bytes.first, !ended else { return false }
+        let live = !isOver(now: now)
+        switch opcode {
+        case 0x4D:   // no other channel sends these, so one after a pause is still the stray stream's
+            lastFrameAt = now
+            return channel?.channel != HistoryDrainPlan.sportStep.channel
+        case 0x82 where live && !sawAck:   // the pass was stopped before the ring answered its open
+            sawAck = true
+            lastFrameAt = now
+            return true
+        case 0x50 where live && channel?.sawSyncAck != true:   // an end before the channel's own open was answered
+            ended = true
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+extension HistoryChannelTrace {
+    /// `note(frame:)` for a workout pass: a `0x50` before the pass's own `0x82` is a late one from the
+    /// drain before it, and must not read as "the sport channel is empty".
+    public mutating func notePass(frame bytes: [UInt8]) {
+        if bytes.first == 0x50, !sawSyncAck { return }
+        note(frame: bytes)
+    }
+}
+
 /// What the app remembers about one ring's sport channel. Persisted as one value per ring.
 public struct SportDrainLedger: Codable, Equatable, Sendable {
     /// The last history drain or pass left the channel unread or unfinished.
@@ -94,10 +146,13 @@ public struct SportDrainLedger: Codable, Equatable, Sendable {
 
     /// A history drain or a pass ended, having made these channel reads. While the ring's own activity
     /// session is open the channel stays owed even if it came back empty: the records may still be held
-    /// back (decision 110), and the first wake after the session ends should ask again.
-    public mutating func noteDrain(_ traces: [HistoryChannelTrace], sessionOpen: Bool, now: Date) {
+    /// back (decision 110), and the first wake after the session ends should ask again. With an event log
+    /// that can't say, records that only just arrived need one more empty read to prove the workout is
+    /// over (`AutomaticWorkoutAnnouncement.isSettled`); a later wake makes it, not the next hourly drain.
+    public mutating func noteDrain(_ traces: [HistoryChannelTrace], activity: RingActivityDrain.Activity, now: Date) {
         let emptied = SportDrainPolicy.emptied(traces)
-        owed = !emptied || sessionOpen
+        let fresh = newRecordsAt.map { abs(now.timeIntervalSince($0)) < AutomaticWorkoutAnnouncement.settle } ?? false
+        owed = !emptied || activity == .open || (activity == .unknown && fresh)
         if emptied { emptiedAt = now }
     }
 

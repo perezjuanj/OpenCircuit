@@ -173,10 +173,14 @@ RingConn's):
   needs 15 s of background time and no pending night backlog, stops with 5 s left, and gives way to
   any sync, live read or workout (`SportDrainPolicy`). If it can't finish, later ring wakes retry it,
   at most every 10 minutes once it has been tried, and an app open syncs even inside its 5-minute
-  throttle. BGTask runs never start one: the next ring wake does.
+  throttle. BGTask runs never start one: the next ring wake does. A drain that takes the ring from a
+  running pass first lets the ring finish that stream (3 s of silence, 10 s at most), and none of its
+  frames count for the channel the drain opens (`StraySportStream`).
   A workout is announced once, 5 minutes after its last new record arrived and once the ring's
-  activity session is closed. If the ring's event log can't say, a later empty channel decides. A
-  session whose end the ring never reported holds the announcement for up to 4 hours.
+  activity session is closed. If the ring's event log can't say, one more empty read decides, at least
+  5 minutes later. A session whose end the ring never reported holds the announcement for up to 4
+  hours. Once a pass has emptied the channel, the next hourly drain is what asks again, so a workout
+  usually surfaces within about an hour of its end.
   Limits: iOS isn't woken while the ring is in an activity session, and the overnight hold applies, so
   a workout inside it arrives in the morning. Diagnostics: `history-drain` lines with
   `trigger=workout-pass`, or `sport=deferred`.

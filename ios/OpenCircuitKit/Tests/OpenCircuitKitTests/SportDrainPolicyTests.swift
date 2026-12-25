@@ -101,15 +101,103 @@ final class SportDrainPolicyTests: XCTestCase {
         XCTAssertEqual(exit([ack, page], tick: 180, quiet: 0), .hardTimeout)
     }
 
+    /// The drain before a pass can end late; that `0x50` says nothing about the sport channel.
+    func testAnEndMarkerBeforeThePassesOwnAckIsNotItsOwn() {
+        var t = trace(nil)
+        t.notePass(frame: end)
+        t.notePass(frame: ack)
+        XCTAssertEqual(t.endMarkerCount, 0)
+        XCTAssertNil(SportDrainPolicy.passExit(t, tick: 2, quietTicks: 2, linkUp: true, inBackground: true, secondsRemaining: 20))
+        t.notePass(frame: end)
+        XCTAssertEqual(t.endMarkerCount, 1)
+    }
+
+    // MARK: The stream a stopped pass leaves behind
+
+    private func channel(_ step: HistoryDrainPlan.Step, _ frames: [[UInt8]] = []) -> HistoryChannelTrace {
+        var t = trace(step, nil)
+        for frame in frames { t.note(frame: frame) }
+        return t
+    }
+    private func stray(_ frames: [[UInt8]]) -> StraySportStream {
+        StraySportStream(pass: channel(HistoryDrainPlan.sportStep, frames), now: now)
+    }
+
+    /// A sync took the ring mid-stream: neither the pages nor the end belong to the channel it opened.
+    func testAStoppedPassesStreamNeverCountsForTheNextChannel() {
+        var s = stray([ack, page])
+        let sleep = channel(HistoryDrainPlan.sleepStep)
+        XCTAssertTrue(s.claims(frame: page, channel: sleep, now: at(0.3)))
+        XCTAssertTrue(s.claims(frame: end, channel: sleep, now: at(0.6)))
+        XCTAssertTrue(s.isOver(now: at(0.6)))
+        XCTAssertFalse(s.claims(frame: ack, channel: sleep, now: at(0.7)))
+        let acked = channel(HistoryDrainPlan.sleepStep, [ack])
+        XCTAssertFalse(s.claims(frame: end, channel: acked, now: at(0.9)), "the channel's own end")
+    }
+
+    func testTheOpenChannelsOwnFramesAreNeverClaimed() {
+        var s = stray([ack, page])
+        let acked = channel(HistoryDrainPlan.allDayStep, [ack])
+        for frame in [[0x4c, 0], [0x47, 0], ack, ackEmpty, end] as [[UInt8]] {
+            XCTAssertFalse(s.claims(frame: frame, channel: acked, now: at(1)), "\(frame)")
+        }
+        XCTAssertFalse(s.claims(frame: page, channel: channel(HistoryDrainPlan.sportStep, [ack]), now: at(1)))
+    }
+
+    /// Stopped in the gap before the ring answered the pass's open: that answer isn't the next channel's.
+    func testAnAckOwedToThePassIsClaimedOnce() {
+        var s = stray([])
+        let sleep = channel(HistoryDrainPlan.sleepStep)
+        XCTAssertTrue(s.claims(frame: ackEmpty, channel: sleep, now: at(0.5)))
+        XCTAssertFalse(s.claims(frame: ack, channel: sleep, now: at(1)))
+    }
+
+    func testAStrayStreamIsOverAfterThreeQuietSeconds() {
+        var s = stray([ack])
+        XCTAssertFalse(s.isOver(now: at(2.9)))
+        XCTAssertTrue(s.isOver(now: at(3)))
+        XCTAssertTrue(s.isOver(now: at(-86_400)), "a clock moved back doesn't hold a sync")
+        _ = s.claims(frame: page, channel: nil, now: at(2.5))
+        XCTAssertFalse(s.isOver(now: at(5)))
+        XCTAssertTrue(s.isOver(now: at(5.5)))
+    }
+
+    /// iOS paused the app mid-stream: the next page still isn't the open channel's, but an end or an
+    /// answer after that long is.
+    func testAfterAPauseOnlyTheSportPagesAreStillStray() {
+        let sleep = channel(HistoryDrainPlan.sleepStep)
+        var s = stray([])
+        XCTAssertFalse(s.claims(frame: ack, channel: sleep, now: at(600)))
+        XCTAssertFalse(s.claims(frame: end, channel: sleep, now: at(600)))
+        XCTAssertTrue(s.claims(frame: page, channel: sleep, now: at(600)))
+    }
+
     // MARK: Ledger
+
+    /// With an overflowed event log, the wake 10 minutes later proves the workout is over; the next
+    /// hourly drain would be an hour later.
+    func testAnUnreadableEventLogAsksOnceMoreAfterNewRecords() {
+        var ledger = SportDrainLedger()
+        ledger.noteNewRecords(now: now)
+        ledger.noteDrain([trace(.endMarker)], activity: .unknown, now: at(2))
+        XCTAssertTrue(ledger.owed)
+        ledger.noteDrain([trace(.endMarker)], activity: .unknown, now: at(600))
+        XCTAssertFalse(ledger.owed)
+        XCTAssertTrue(AutomaticWorkoutAnnouncement.isSettled(end: at(-60), activity: .unknown,
+                                                             newRecordsAt: ledger.newRecordsAt,
+                                                             emptiedAt: ledger.emptiedAt, now: at(600)))
+        ledger.noteNewRecords(now: at(700))
+        ledger.noteDrain([trace(.endMarker)], activity: .closed, now: at(702))
+        XCTAssertFalse(ledger.owed, "a closed session needs no second read")
+    }
 
     /// The ring can hold its records back until its own activity session ends (decision 110).
     func testAnEmptyChannelDuringAnOpenSessionStaysOwed() {
         var ledger = SportDrainLedger()
-        ledger.noteDrain([trace(.endMarker)], sessionOpen: true, now: now)
+        ledger.noteDrain([trace(.endMarker)], activity: .open, now: now)
         XCTAssertTrue(ledger.owed)
         XCTAssertEqual(ledger.emptiedAt, now)
-        ledger.noteDrain([trace(.endMarker)], sessionOpen: false, now: at(600))
+        ledger.noteDrain([trace(.endMarker)], activity: .closed, now: at(600))
         XCTAssertFalse(ledger.owed)
     }
 
@@ -120,11 +208,11 @@ final class SportDrainPolicyTests: XCTestCase {
     func testABackgroundDrainLeavesTheChannelOwedAndAPassThatEmptiesItClearsThat() {
         var ledger = SportDrainLedger()
         XCTAssertFalse(ledger.wantsPass(afterDrain: true, now: now), "nothing owed before the first drain")
-        ledger.noteDrain(vitalsOnly, sessionOpen: false, now: now)
+        ledger.noteDrain(vitalsOnly, activity: .closed, now: now)
         XCTAssertTrue(ledger.owed)
         XCTAssertNil(ledger.emptiedAt)
         XCTAssertTrue(ledger.wantsPass(afterDrain: true, now: now))
-        ledger.noteDrain([trace(.endMarker)], sessionOpen: false, now: at(8))
+        ledger.noteDrain([trace(.endMarker)], activity: .closed, now: at(8))
         XCTAssertFalse(ledger.owed)
         XCTAssertEqual(ledger.emptiedAt, at(8))
         XCTAssertFalse(ledger.wantsPass(afterDrain: true, now: at(9)))
@@ -133,15 +221,15 @@ final class SportDrainPolicyTests: XCTestCase {
 
     func testAnUnfinishedPassKeepsTheLastProofAndStaysOwed() {
         var ledger = SportDrainLedger()
-        ledger.noteDrain([trace(.endMarker)], sessionOpen: false, now: now)
-        ledger.noteDrain([trace(.quietAfterPages, pages: 3)], sessionOpen: false, now: at(3600))
+        ledger.noteDrain([trace(.endMarker)], activity: .closed, now: now)
+        ledger.noteDrain([trace(.quietAfterPages, pages: 3)], activity: .closed, now: at(3600))
         XCTAssertTrue(ledger.owed)
         XCTAssertEqual(ledger.emptiedAt, now)
     }
 
     func testALaterWakeRetriesAnOwedChannelButNotOnEveryWake() {
         var ledger = SportDrainLedger()
-        ledger.noteDrain(vitalsOnly, sessionOpen: false, now: now)
+        ledger.noteDrain(vitalsOnly, activity: .closed, now: now)
         XCTAssertTrue(ledger.wantsPass(afterDrain: false, now: now), "skipped after the drain: the next wake tries")
         ledger.notePassStarted(now: now)
         let retry = SportDrainPolicy.retryInterval
@@ -153,7 +241,7 @@ final class SportDrainPolicyTests: XCTestCase {
 
     func testTheLedgerSurvivesARelaunch() throws {
         var ledger = SportDrainLedger()
-        ledger.noteDrain(vitalsOnly, sessionOpen: false, now: now)
+        ledger.noteDrain(vitalsOnly, activity: .closed, now: now)
         ledger.noteNewRecords(now: at(1))
         ledger.notePassStarted(now: at(2))
         _ = ledger.openIsThrottled(drainThrottled: true, now: at(3), interval: 300)
@@ -164,7 +252,7 @@ final class SportDrainPolicyTests: XCTestCase {
 
     func testAnOpenAfterADrainThatLeftWorkoutsSyncsOncePerInterval() {
         var ledger = SportDrainLedger()
-        ledger.noteDrain(vitalsOnly, sessionOpen: false, now: now)
+        ledger.noteDrain(vitalsOnly, activity: .closed, now: now)
         XCTAssertFalse(ledger.openIsThrottled(drainThrottled: true, now: now, interval: 300))
         XCTAssertTrue(ledger.openIsThrottled(drainThrottled: true, now: at(299), interval: 300),
                       "a flapping ring can't sync on every reconnect")
@@ -174,7 +262,7 @@ final class SportDrainPolicyTests: XCTestCase {
 
     func testNothingOwedKeepsTheOpenThrottleAsItWas() {
         var ledger = SportDrainLedger()
-        ledger.noteDrain([trace(.endMarker)], sessionOpen: false, now: now)
+        ledger.noteDrain([trace(.endMarker)], activity: .closed, now: now)
         let before = ledger
         XCTAssertTrue(ledger.openIsThrottled(drainThrottled: true, now: now, interval: 300))
         XCTAssertFalse(ledger.openIsThrottled(drainThrottled: false, now: now, interval: 300))
