@@ -20,6 +20,7 @@ struct RingVibrationView: View {
     @State private var alarm = RingAlarmController.shared.alarm
     @State private var testMessage: String?
     @State private var testFailed = false
+    @State private var alarmRefreshTick = 0
 
     private static let weekdaySymbols: [(index: Int, label: String)] = {
         let symbols = Calendar.current.shortWeekdaySymbols  // index 0 == Sunday == weekday 1
@@ -32,7 +33,9 @@ struct RingVibrationView: View {
             alarmSection
             if alarm.isEnabled {
                 repeatSection
-                patternSection
+                if alarm.wakeMode != .alarm {
+                    patternSection
+                }
                 reliabilitySection
             }
             testSection
@@ -41,6 +44,7 @@ struct RingVibrationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: alarm) { _, newValue in
             controller.alarm = newValue
+            session?.recheckRingAlarm()
         }
     }
 
@@ -66,10 +70,84 @@ struct RingVibrationView: View {
             Toggle(isOn: $alarm.isEnabled) {
                 Label("Wake-up alarm", systemImage: "alarm")
             }
+            let _ = alarmRefreshTick
+            if let pending = controller.pendingPhoneAlarmAt {
+                HStack {
+                    Label {
+                        Text("Phone alarm at \(pending.formatted(date: .omitted, time: .shortened))")
+                    } icon: {
+                        Image(systemName: "alarm.waves.left.and.right")
+                            .foregroundStyle(.orange)
+                    }
+                    .font(.subheadline)
+                    Spacer()
+                    Button(role: .destructive) {
+                        controller.cancelPendingPhoneAlarm()
+                        alarmRefreshTick += 1
+                    } label: {
+                        Text("I'm awake — cancel")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            }
             if alarm.isEnabled {
-                DatePicker("Time",
-                           selection: Binding(get: { alarmDate }, set: { setAlarmDate($0) }),
-                           displayedComponents: .hourAndMinute)
+                Picker(selection: $alarm.wakeMode) {
+                    Text("Buzz").tag(RingWakeMode.buzz)
+                    Text("Alarm").tag(RingWakeMode.alarm)
+                    Text("Both").tag(RingWakeMode.both)
+                } label: {
+                    Text("Wake mode")
+                }
+                .pickerStyle(.segmented)
+                if alarm.wakeMode == .both {
+                    Picker(selection: $alarm.alarmDelayMinutes) {
+                        Text("At same time").tag(0)
+                        ForEach([1, 2, 3, 5, 10], id: \.self) { minutes in
+                            Text("\(String(minutes)) min").tag(minutes)
+                        }
+                    } label: {
+                        Text("Alarm after buzz")
+                    }
+                }
+                Toggle("Smart wake window",
+                       isOn: Binding(
+                        get: { alarm.clampedSmartWindowMinutes > 0 },
+                        set: { enabled in
+                            alarm.smartWindowMinutes = enabled
+                                ? (alarm.clampedSmartWindowMinutes > 0 ? alarm.clampedSmartWindowMinutes : 30)
+                                : 0
+                        }
+                       ))
+                if alarm.clampedSmartWindowMinutes > 0 {
+                    DatePicker("From",
+                               selection: Binding(get: { smartStartDate }, set: { setSmartStartDate($0) }),
+                               displayedComponents: .hourAndMinute)
+                    DatePicker("To",
+                               selection: Binding(get: { alarmDate }, set: { setSmartEndDate($0) }),
+                               displayedComponents: .hourAndMinute)
+                    HStack(spacing: 6) {
+                        ForEach([15, 30, 45, 60], id: \.self) { minutes in
+                            let selected = alarm.clampedSmartWindowMinutes == minutes
+                            Button {
+                                alarm.smartWindowMinutes = minutes
+                            } label: {
+                                Text("\(String(minutes)) min")
+                                    .font(.caption.weight(.medium))
+                                    .frame(maxWidth: .infinity, minHeight: 34)
+                                    .background(selected ? Color.accentColor.opacity(0.18) : Color.clear)
+                                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                } else {
+                    DatePicker("Time",
+                               selection: Binding(get: { alarmDate }, set: { setAlarmDate($0) }),
+                               displayedComponents: .hourAndMinute)
+                }
                 // Shortcuts' Set Wake Alarm (#260, decision 52g): "Once" for a one-shot, "Set by
                 // Shortcuts" while the alarm still holds what it set.
                 if let note = ShortcutRingAlarmStore().note(alarm: alarm, oneShot: controller.oneShotOccurrence) {
@@ -79,7 +157,9 @@ struct RingVibrationView: View {
         } header: {
             Text("Alarm")
         } footer: {
-            if alarm.isEnabled, let next = controller.nextFireDate() {
+            if alarm.isEnabled, let range = smartWindowRangeText {
+                Text("Wakes you in light sleep between \(range).")
+            } else if alarm.isEnabled, let next = controller.nextFireDate() {
                 Text("Next alarm \(next.formatted(date: .abbreviated, time: .shortened)).")
             } else {
                 Text("The ring buzzes to wake you without making a sound — useful if someone else is asleep next to you.")
@@ -154,6 +234,11 @@ struct RingVibrationView: View {
                 }
                 .padding(.vertical, 2)
             }
+            if let sensor = controller.smartSensorSummary {
+                Text(verbatim: sensor)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         } header: {
             Text("Reliability")
         } footer: {
@@ -190,10 +275,35 @@ struct RingVibrationView: View {
                               of: Date()) ?? Date()
     }
 
+    private var smartWindowRangeText: String? {
+        let minutes = alarm.clampedSmartWindowMinutes
+        guard minutes > 0 else { return nil }
+        let start = alarmDate.addingTimeInterval(-TimeInterval(minutes * 60))
+        return "\(start.formatted(date: .omitted, time: .shortened)) – \(alarmDate.formatted(date: .omitted, time: .shortened))"
+    }
+
+    private var smartStartDate: Date {
+        let start = alarm.smartWindowStartComponents
+        return Calendar.current.date(bySettingHour: start.hour, minute: start.minute, second: 0,
+                                     of: Date()) ?? Date()
+    }
+
     private func setAlarmDate(_ date: Date) {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
         alarm.hour = parts.hour ?? alarm.hour
         alarm.minute = parts.minute ?? alarm.minute
+    }
+
+    private func setSmartStartDate(_ date: Date) {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        guard let h = parts.hour, let m = parts.minute else { return }
+        alarm.setSmartWindowStart(hour: h, minute: m)
+    }
+
+    private func setSmartEndDate(_ date: Date) {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        guard let h = parts.hour, let m = parts.minute else { return }
+        alarm.setSmartWindowEnd(hour: h, minute: m)
     }
 
     /// Toggling the last remaining day gives EVERY day, not an alarm that never fires — an empty

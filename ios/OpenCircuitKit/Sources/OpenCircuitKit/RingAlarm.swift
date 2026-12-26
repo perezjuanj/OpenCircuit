@@ -38,6 +38,16 @@ import Foundation
 
 // MARK: - The alarm
 
+/// How the wake-up alarm alerts you when it triggers.
+public enum RingWakeMode: String, Codable, CaseIterable, Equatable, Sendable {
+    /// Ring vibration only.
+    case buzz
+    /// Loud iPhone AlarmKit alarm only (no ring buzz).
+    case alarm
+    /// Ring buzz first, followed by the iPhone AlarmKit alarm after `alarmDelayMinutes`.
+    case both
+}
+
 public struct RingAlarm: Codable, Equatable, Sendable {
     public var isEnabled: Bool
     /// Local wall-clock hour, 0–23.
@@ -56,6 +66,18 @@ public struct RingAlarm: Codable, Equatable, Sendable {
     /// Also schedule an OS-level local notification at the same time. Defaults ON: it is the only
     /// part of this feature the platform actually guarantees (see the header note).
     public var backupNotification: Bool
+    /// Optional dynamic light-sleep wake window in minutes before the alarm time (`0` = fixed alarm,
+    /// otherwise clamped to 5–90 min). Defaults to `0` so existing alarms behave identically.
+    public var smartWindowMinutes: Int
+    /// Whether the alarm triggers ring vibration, the iPhone alarm, or both (buzz first, alarm delayed).
+    public var wakeMode: RingWakeMode
+    /// Minutes to wait after the ring buzz before firing the iPhone alarm in `.both` mode (`0–15`).
+    public var alarmDelayMinutes: Int
+
+    enum CodingKeys: String, CodingKey {
+        case isEnabled, hour, minute, weekdays, pattern, burstCount, burstSpacing, backupNotification
+        case smartWindowMinutes, wakeMode, alarmDelayMinutes
+    }
 
     public init(isEnabled: Bool = false,
                 hour: Int = 7,
@@ -64,7 +86,10 @@ public struct RingAlarm: Codable, Equatable, Sendable {
                 pattern: VibrationPattern = .notification,
                 burstCount: Int = 3,
                 burstSpacing: TimeInterval = 4,
-                backupNotification: Bool = true) {
+                backupNotification: Bool = true,
+                smartWindowMinutes: Int = 0,
+                wakeMode: RingWakeMode = .both,
+                alarmDelayMinutes: Int = 5) {
         self.isEnabled = isEnabled
         self.hour = hour
         self.minute = minute
@@ -73,6 +98,26 @@ public struct RingAlarm: Codable, Equatable, Sendable {
         self.burstCount = burstCount
         self.burstSpacing = burstSpacing
         self.backupNotification = backupNotification
+        self.smartWindowMinutes = smartWindowMinutes
+        self.wakeMode = wakeMode
+        self.alarmDelayMinutes = alarmDelayMinutes
+    }
+
+    /// Upgrade-safe decode: JSON written by older builds omits `smartWindowMinutes`, `wakeMode`, and
+    /// `alarmDelayMinutes`, which default to `0`, `.both`, and `5` respectively.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.isEnabled = try c.decode(Bool.self, forKey: .isEnabled)
+        self.hour = try c.decode(Int.self, forKey: .hour)
+        self.minute = try c.decode(Int.self, forKey: .minute)
+        self.weekdays = try c.decode(Set<Int>.self, forKey: .weekdays)
+        self.pattern = try c.decode(VibrationPattern.self, forKey: .pattern)
+        self.burstCount = try c.decode(Int.self, forKey: .burstCount)
+        self.burstSpacing = try c.decode(TimeInterval.self, forKey: .burstSpacing)
+        self.backupNotification = try c.decode(Bool.self, forKey: .backupNotification)
+        self.smartWindowMinutes = try c.decodeIfPresent(Int.self, forKey: .smartWindowMinutes) ?? 0
+        self.wakeMode = try c.decodeIfPresent(RingWakeMode.self, forKey: .wakeMode) ?? .both
+        self.alarmDelayMinutes = try c.decodeIfPresent(Int.self, forKey: .alarmDelayMinutes) ?? 5
     }
 
     /// Empty `weekdays` = every day. Any other set is taken literally.
@@ -83,6 +128,189 @@ public struct RingAlarm: Codable, Equatable, Sendable {
     /// Bursts, clamped to something a motor and a sleeping human can both survive.
     public var clampedBurstCount: Int { min(max(burstCount, 1), 10) }
     public var clampedBurstSpacing: TimeInterval { min(max(burstSpacing, 2), 30) }
+
+    public static let minSmartWindowMinutes = 5
+    public static let maxSmartWindowMinutes = 90
+
+    /// Smart wake window in minutes: `0` when disabled, otherwise clamped to 5–90 minutes.
+    public var clampedSmartWindowMinutes: Int {
+        smartWindowMinutes <= 0 ? 0 : min(max(smartWindowMinutes, Self.minSmartWindowMinutes), Self.maxSmartWindowMinutes)
+    }
+
+    /// Smart wake window duration in seconds (`0` when disabled).
+    public var smartWindow: TimeInterval {
+        TimeInterval(clampedSmartWindowMinutes * 60)
+    }
+
+    public static let minAlarmDelayMinutes = 0
+    public static let maxAlarmDelayMinutes = 15
+
+    /// Delay in minutes before the iPhone alarm follows the ring buzz in `.both` mode (`0...15`).
+    public var clampedAlarmDelayMinutes: Int {
+        min(max(alarmDelayMinutes, Self.minAlarmDelayMinutes), Self.maxAlarmDelayMinutes)
+    }
+
+    /// Delay in seconds before the iPhone alarm follows the ring buzz in `.both` mode.
+    public var alarmDelay: TimeInterval {
+        TimeInterval(clampedAlarmDelayMinutes * 60)
+    }
+
+    /// Wall-clock start `(hour, minute)` of the smart wake window, wrapping cleanly across midnight.
+    public var smartWindowStartComponents: (hour: Int, minute: Int) {
+        let endMins = hour * 60 + minute
+        let startMins = (endMins - clampedSmartWindowMinutes + 1440) % 1440
+        return (startMins / 60, startMins % 60)
+    }
+
+    /// Adjust the start of the smart wake range while keeping `End` fixed whenever the resulting
+    /// span stays within `5...90` minutes. Closer than 5 min nudges `End` forward; wider or equal
+    /// shifts the whole range preserving the current width.
+    public mutating func setSmartWindowStart(hour newHour: Int, minute newMinute: Int) {
+        let currentW = clampedSmartWindowMinutes > 0 ? clampedSmartWindowMinutes : 30
+        let newStart = ((newHour * 60 + newMinute) % 1440 + 1440) % 1440
+        let endMins = hour * 60 + minute
+        let diff = (endMins - newStart + 1440) % 1440
+        if (Self.minSmartWindowMinutes...Self.maxSmartWindowMinutes).contains(diff) {
+            smartWindowMinutes = diff
+        } else if diff > 0 && diff < Self.minSmartWindowMinutes {
+            let newEnd = (newStart + Self.minSmartWindowMinutes) % 1440
+            hour = newEnd / 60
+            minute = newEnd % 60
+            smartWindowMinutes = Self.minSmartWindowMinutes
+        } else {
+            let newEnd = (newStart + currentW) % 1440
+            hour = newEnd / 60
+            minute = newEnd % 60
+            smartWindowMinutes = currentW
+        }
+    }
+
+    /// Adjust the end of the smart wake range while keeping `Start` fixed whenever the resulting
+    /// span stays within `5...90` minutes. Closer than 5 min clamps to 5 min; wider or equal
+    /// shifts `Start` along with `End`, preserving the current width.
+    public mutating func setSmartWindowEnd(hour newHour: Int, minute newMinute: Int) {
+        let currentW = clampedSmartWindowMinutes > 0 ? clampedSmartWindowMinutes : 30
+        let oldStart = smartWindowStartComponents
+        let oldStartMins = oldStart.hour * 60 + oldStart.minute
+        let newEnd = ((newHour * 60 + newMinute) % 1440 + 1440) % 1440
+        let diff = (newEnd - oldStartMins + 1440) % 1440
+        hour = newEnd / 60
+        minute = newEnd % 60
+        if (Self.minSmartWindowMinutes...Self.maxSmartWindowMinutes).contains(diff) {
+            smartWindowMinutes = diff
+        } else if diff > 0 && diff < Self.minSmartWindowMinutes {
+            smartWindowMinutes = Self.minSmartWindowMinutes
+        } else {
+            smartWindowMinutes = currentW
+        }
+    }
+}
+
+// MARK: - Smart wake (dynamic light-sleep window)
+
+/// One physiological observation captured inside a smart wake window.
+public struct RingSmartWakeSample: Equatable, Sendable {
+    public let at: Date
+    public let hr: Int?
+    public let stepDelta: Int
+
+    public init(at: Date, hr: Int? = nil, stepDelta: Int = 0) {
+        self.at = at
+        self.hr = hr
+        self.stepDelta = stepDelta
+    }
+}
+
+/// Which signal triggered an early light-sleep wake inside the smart wake window.
+public enum RingSmartWakeReason: String, Codable, Equatable, Sendable {
+    case motionStir
+    case heartRateRise
+}
+
+/// Outcome of evaluating a smart wake alarm inside or after its window.
+public enum RingSmartWakeDecision: Equatable, Sendable {
+    /// Light sleep detected inside `[scheduled - smartWindow, scheduled)`.
+    case fireEarly(scheduled: Date, earlyBy: TimeInterval, reason: RingSmartWakeReason)
+    /// Deadline reached without an earlier trigger (falls back to fixed alarm semantics).
+    case fire(scheduled: Date, lateBy: TimeInterval)
+    /// Deadline passed past `grace` with no runtime.
+    case missed(scheduled: Date)
+    /// Inside the smart wake window, still waiting for light-sleep evidence.
+    case monitoring(scheduled: Date)
+    /// Nothing to do (disabled, already handled, or outside window/grace).
+    case idle
+}
+
+/// Pure light-sleep heuristic over live observations collected during the smart wake window.
+///
+/// The ring does not stream real-time hypnogram labels, so this uses conservative physiological
+/// cues that separate lighter sleep/arousal from a deep-sleep trough:
+///   1. Meaningful observed step movement (`stepDelta >= minMotionStepDelta`).
+///   2. Sustained heart-rate elevation above either the wearer's personal deep-sleep HR baseline
+///      or (when fewer than 3 prior nights exist) the window's own earlier minimum HR.
+public enum RingSmartWakeDetector {
+    public static let validHRRange = 35...160
+    /// Minimum real step delta in one descriptor to count as a wake stir (avoids tiny hand twitches).
+    public static let minMotionStepDelta = 5
+
+    public static func detectLightSleep(samples: [RingSmartWakeSample],
+                                        windowStart: Date,
+                                        deepHRBaseline: Double?) -> RingSmartWakeReason? {
+        let inWindow = samples
+            .filter { $0.at >= windowStart }
+            .sorted { $0.at < $1.at }
+
+        // Signal 1: Motion stir (meaningful step increment inside the wake window).
+        if inWindow.contains(where: { $0.stepDelta >= minMotionStepDelta }) {
+            return .motionStir
+        }
+
+        // Signal 2: Heart-rate rise / exit from deep trough.
+        let hrSamples = inWindow.compactMap { sample -> (at: Date, hr: Int)? in
+            guard let hr = sample.hr, validHRRange.contains(hr) else { return nil }
+            return (sample.at, hr)
+        }
+
+        if let deepHRBaseline {
+            guard hrSamples.count >= 2 else { return nil }
+            let last = hrSamples[hrSamples.count - 1]
+            let prev = hrSamples[hrSamples.count - 2]
+            guard last.at.timeIntervalSince(prev.at) >= 60 else { return nil }
+
+            // Require BOTH of the last two readings (spaced >= 60 s) to be elevated so one noisy
+            // optical sample can't wake the wearer early.
+            if Double(prev.hr) >= deepHRBaseline + 5.0 && Double(last.hr) >= deepHRBaseline + 5.0 {
+                return .heartRateRise
+            }
+            if hrSamples.count >= 3,
+               let earlierMin = hrSamples.dropLast(2).map(\.hr).min(),
+               prev.hr >= earlierMin + 4,
+               last.hr >= earlierMin + 4,
+               Double(last.hr) >= deepHRBaseline + 3.0 {
+                return .heartRateRise
+            }
+            return nil
+        }
+
+        // Cold start (<3 prior nights): require 3 valid samples spanning >= 120 s.
+        guard hrSamples.count >= 3,
+              let first = hrSamples.first,
+              let last = hrSamples.last,
+              last.at.timeIntervalSince(first.at) >= 120 else {
+            return nil
+        }
+        let prev = hrSamples[hrSamples.count - 2]
+        if let earlierMin = hrSamples.dropLast().map(\.hr).min(),
+           last.hr >= earlierMin + 5 {
+            return .heartRateRise
+        }
+        if let prePairMin = hrSamples.dropLast(2).map(\.hr).min(),
+           prev.hr >= prePairMin + 4,
+           last.hr >= prePairMin + 4 {
+            return .heartRateRise
+        }
+        return nil
+    }
 }
 
 // MARK: - What the scheduler decided, and why
@@ -213,5 +441,50 @@ public enum RingAlarmSchedule {
         let lateBy = now.timeIntervalSince(scheduled)
         if lateBy <= grace { return .fire(scheduled: scheduled, lateBy: lateBy) }
         return .missed(scheduled: scheduled)
+    }
+
+    /// The upcoming occurrence if `now` is inside its smart wake window `[next - smartWindow, next)`,
+    /// else `nil`.
+    public static func smartWindowTarget(alarm: RingAlarm,
+                                         now: Date,
+                                         calendar: Calendar = .current) -> Date? {
+        guard alarm.isEnabled, alarm.smartWindow > 0 else { return nil }
+        guard let next = nextOccurrence(after: now, alarm: alarm, calendar: calendar) else { return nil }
+        let remaining = next.timeIntervalSince(now)
+        return (remaining > 0 && remaining <= alarm.smartWindow) ? next : nil
+    }
+
+    /// Decide what to do with a smart wake alarm right now.
+    ///
+    /// At or past the deadline, this delegates straight to `decide(...)` so fixed-alarm fallback
+    /// and grace semantics stay identical. Inside `[target - smartWindow, target)`, it fires early
+    /// as soon as `RingSmartWakeDetector` spots light sleep.
+    public static func decideSmart(alarm: RingAlarm,
+                                   now: Date,
+                                   lastHandledAt: Date?,
+                                   samples: [RingSmartWakeSample],
+                                   deepHRBaseline: Double?,
+                                   grace: TimeInterval = defaultGrace,
+                                   calendar: Calendar = .current) -> RingSmartWakeDecision {
+        let base = decide(alarm: alarm, now: now, lastHandledAt: lastHandledAt, grace: grace, calendar: calendar)
+        if case .fire(let scheduled, let lateBy) = base {
+            return .fire(scheduled: scheduled, lateBy: lateBy)
+        }
+        // Prioritize an active upcoming smart wake window over a stale prior-day `.missed` so
+        // yesterday's unhandled occurrence never swallows today's monitoring window.
+        if let target = smartWindowTarget(alarm: alarm, now: now, calendar: calendar),
+           lastHandledAt == nil || lastHandledAt! < target {
+            let windowStart = target.addingTimeInterval(-alarm.smartWindow)
+            if let reason = RingSmartWakeDetector.detectLightSleep(samples: samples,
+                                                                   windowStart: windowStart,
+                                                                   deepHRBaseline: deepHRBaseline) {
+                return .fireEarly(scheduled: target, earlyBy: target.timeIntervalSince(now), reason: reason)
+            }
+            return .monitoring(scheduled: target)
+        }
+        if case .missed(let scheduled) = base {
+            return .missed(scheduled: scheduled)
+        }
+        return .idle
     }
 }

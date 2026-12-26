@@ -44,6 +44,9 @@ enum PluralCopy {
     static func timesBuzzed(_ n: Int) -> String {
         CountText.format(NSLocalizedString("%lld times buzzed", comment: "Ring alarm result; English one: 'once', other: '%lld times'"), n)
     }
+    static func smartWakeSamples(_ n: Int) -> String {
+        CountText.format(NSLocalizedString("%lld samples", comment: "Smart wake sensor sample count"), n)
+    }
     // Headache signals (#183), counts inside a sentence. Before #397 step 2 these were a hand-rolled
     // `n == 1 ? singular : plural` in HeadacheMonitorCopy.
     static func headaches(_ n: Int, bundle: Bundle = .main) -> String {

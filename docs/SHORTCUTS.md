@@ -99,20 +99,28 @@ fakes in `RingShortcutTests`.
   night-time buzz is not held up this way. A drain's length on a Gen 3 isn't measured here; a drain longer
   than the 15 s window makes Vibrate answer "stayed busy syncing; try again in a minute" without buzzing.
 - **Set Wake Alarm** replaces OpenCircuit's one ring alarm (`RingAlarmController`): time, days and on,
-  keeping the person's pattern, burst and backup-alert settings. Repeat maps onto its weekdays (Every Day
+  keeping the person's pattern, burst, backup-alert, smart wake window (`5–90 min`), wake mode
+  (`Buzz` / `Alarm` / `Both`), and alarm-after-buzz delay settings. Repeat maps onto its weekdays (Every Day
   = all, Weekdays = Mon–Fri, Weekends = Sat and Sun). **Once** is a one-shot: it fires only for the first
   occurrence after the moment it was set (set inside its own minute, that is the next day's, exactly as
   the strap's request), inside the same 15-minute grace, then turns itself off
-  (its backup notification is a single non-repeating one at that occurrence). It never fires for a later
-  occurrence. A one-shot stays one while only the pattern or backup alert is edited on the alarm screen;
+  (its backup notification is a single non-repeating one at that occurrence; any delayed AlarmKit
+  follow-up alarm scheduled for that wake is preserved). It never fires for a later
+  occurrence. A one-shot stays one while only the pattern, backup alert, smart window, wake mode, or
+  delay is edited on the alarm screen;
   a time, day or on/off edit makes it the person's ordinary alarm.
 - **Clear** turns the ring alarm off only while it still holds what Shortcuts last set
   (`shortcuts.ringAlarm.v1`); an alarm changed in the app since is left alone.
 - The ring alarm screen shows one line: "Once" for a one-shot, "Set by Shortcuts" while it still matches.
 - **The honest limits** (`docs/RELEASE_NOTES_b51.md`): the ring has no alarm of its own (🔴 none known), so
-  OpenCircuit buzzes it at the first moment it hears from the ring at or after the time. That can be up to
-  15 minutes late, and is skipped if the ring is charging, disconnected, or the app was swiped closed. The
-  backup notification is the guaranteed part; the Set dialog says whether it is on.
+  OpenCircuit buzzes it at the first moment it hears from the ring at or after the time (or earlier inside
+  an opted-in smart wake window when worn step deltas `>= 5` or sustained HR rise indicate light sleep;
+  bounded 25 s HR probes run every 5 min only inside that window and do not advance the history pointer).
+  The buzz can be up to
+  15 minutes late, and is skipped if the ring is charging, disconnected, or the app was swiped closed. In
+  **Alarm** or **Both** mode on iOS 26+, AlarmKit schedules a real loud iPhone alarm (capped at the set deadline `hour:minute` and re-arming the next
+  day automatically for repeating alarms); the backup notification remains the guaranteed fallback where
+  AlarmKit is unavailable or denied. The Set dialog says whether the backup notification is on.
 
 ## Limits
 
