@@ -61,6 +61,17 @@ extension LocalStore {
         do { try context.save() } catch { context.rollback(); throw error }
     }
 
+    /// Commit everything a strap round staged (`ingest(commit: false)`,
+    /// `ingestHelioStepMinutes(commit: false)`, `stageHelioCursorWithLedger`) in ONE save, so the
+    /// round's samples, steps and watermark land together or not at all. On failure everything staged
+    /// is rolled back and the watermark stays put, so the next sync fetches the round again (the
+    /// ingest cursor and the step cursor dedupe whatever an earlier round already stored). A round
+    /// that staged nothing saves nothing, so it costs no `@Query` refresh.
+    func commitStagedHelioRound() throws {
+        guard context.hasChanges else { return }
+        do { try context.save() } catch { context.rollback(); throw error }
+    }
+
     private func helioCursorRows(device: SyncDeviceID) -> [StoredCursor] {
         let deviceID = device.rawValue
         let descriptor = FetchDescriptor<StoredCursor>(predicate: #Predicate { $0.deviceID == deviceID })
@@ -73,8 +84,10 @@ extension LocalStore {
     /// `StoredStepSample` over its own minute (so Apple Health gets additive deltas over their real
     /// interval, through the ring's step writer), and add them to the day's `StoredDaily`. Rows and
     /// cursor commit in one save; nothing is kept on failure. Returns the rows added.
+    /// `commit: false` stages them for the caller's single save (`commitStagedHelioRound`).
     @discardableResult
-    func ingestHelioStepMinutes(_ minutes: [QuantitySample], device: SyncDeviceID, now: Date = Date()) throws -> Int {
+    func ingestHelioStepMinutes(_ minutes: [QuantitySample], device: SyncDeviceID, now: Date = Date(),
+                                commit: Bool = true) throws -> Int {
         // Decision 114b: after a time-zone change, re-key the day rows before adding to them, so a
         // background-only process never writes beside a row keyed in the old zone.
         reconcileDayKeysIfZoneChanged(now: now)
@@ -110,6 +123,7 @@ extension LocalStore {
             context.insert(StoredStepSample(start: start, end: minute.end, delta: delta))
         }
         stageHelioCursor(Self.helioStepCursorName, to: newest, device: device)
+        guard commit else { return fresh.count }
         do { try context.save() } catch { context.rollback(); throw error }
         return fresh.count
     }
@@ -460,12 +474,21 @@ final class HelioStoreSink: HelioHistorySink {
     }
 
     func persist(_ round: ZeppFetchRound, timeline: SyncDeviceID, now: Date) -> Bool {
+        // One save per round (findings #7 of the Oct 20 sync review): every write below is STAGED
+        // (`commit: false`, `stageHelioCursorWithLedger`) and `commitStagedHelioRound` saves them
+        // together at the end. Each main-context save re-runs the `@Query`s and the store-change
+        // signal, and an activity round used to make three (samples, steps, watermark). The round is
+        // now also atomic: a failed save rolls back its samples, steps and watermark together, so the
+        // next sync fetches it again instead of keeping half of it. `storeNights` still saves its
+        // nights itself (`saveHelioNight`); only the watermark after it is staged here.
         do {
             switch round.parsed.records {
             case .activity(let minutes):
                 activity += minutes
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
-                try store.ingestHelioStepMinutes(ZeppMetricMapping.stepMinutes(from: round.parsed), device: timeline, now: now)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
+                try store.ingestHelioStepMinutes(ZeppMetricMapping.stepMinutes(from: round.parsed),
+                                                 device: timeline, now: now, commit: false)
             case .sleepSession(let records):
                 sessions += records
                 sleepRoundSeen = true
@@ -477,7 +500,7 @@ final class HelioStoreSink: HelioHistorySink {
                 // awake run.
                 let gated = HelioSkinTemperatureGate.samples(temperatures: minutes, activity: activity,
                                                              sleepWindows: nights.flatMap(\.sleepSpans))
-                _ = try store.ingest(owned(gated, timeline), device: timeline)
+                _ = try store.ingest(owned(gated, timeline), device: timeline, commit: false)
                 // Hold the watermark where a minute may still pass the gate later (no night yet, or
                 // no wear record this sync), so it is fetched again instead of skipped for good.
                 let previous = store.helioFetchCursors(device: timeline)[.temperature]
@@ -486,29 +509,36 @@ final class HelioStoreSink: HelioHistorySink {
                     previous: previous,
                     earliestWearUnknown: HelioSkinTemperatureGate.earliestWearUnknown(temperatures: minutes, activity: activity),
                     latestNightEnd: sessionNightsEnd(timeline: timeline, now: now), now: now)
-                if let held, held != previous { try store.setHelioFetchCursor(.temperature, to: held, device: timeline) }
+                if let held, held != previous { store.stageHelioCursorWithLedger(.temperature, to: held, device: timeline) }
+                try store.commitStagedHelioRound()
                 return true
             case .autoStress(let minutes):
                 if let last = minutes.last(where: { $0.level != nil }), let level = last.level {
                     latestStress = HelioReading(value: Double(level), at: last.time)
                 }
                 // #239: every minute is kept as `.stress` history, in the app only (no Health type).
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
             case .pai(let records):
                 if let last = records.last { latestPAI = HelioReading(value: Double(last.totalPAI), at: last.time) }
                 // Decision 45: every valid record is kept as one `.pai` row, in the app only (no
                 // Health type). The card reads the newest of them, so it survives a sync with no PAI
                 // record — `0x0d` arrives about daily — and every relaunch.
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
             default:
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
             }
             let previous = store.helioFetchCursors(device: timeline)[round.type]
             if let next = HelioFetchPlan.advancedCursor(previous: previous, round: round, now: now), next != previous {
-                try store.setHelioFetchCursor(round.type, to: next, device: timeline)
+                store.stageHelioCursorWithLedger(round.type, to: next, device: timeline)
             }
+            try store.commitStagedHelioRound()
             return true
         } catch {
+            // Nothing staged by this round may linger for an unrelated later save to commit.
+            store.context.rollback()
             helioLog.error("helio: storing a \(round.type.displayName, privacy: .public) round failed: \(error.localizedDescription, privacy: .public)")
             return false
         }
