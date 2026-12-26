@@ -151,6 +151,38 @@ final class PairedHistoryAppTests: XCTestCase {
         XCTAssertEqual(trace?.outcome, .ppgOnly)
     }
 
+    /// The static handler's ACK is only real if the delegate hands it the real writer. A no-op
+    /// closure here would send no `c7 00 00` at all, stall the ring before its `0x4c` sleep pages,
+    /// and pass every test above, so pin the 0x47 branch's call site itself.
+    func testTheRingSessionPageBranchPassesTheRealWriterToTheHandler() throws {
+        let source = PointerWalkTripwire.stripComments(try String(
+            contentsOf: PointerWalkTripwire.appRoot.appendingPathComponent("BLE/RingSession.swift"), encoding: .utf8))
+        let lines = source.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        let calls = lines.indices.filter { lines[$0].hasPrefix("Self.handlePairedHistoryPage(wire,") }
+        XCTAssertEqual(calls.count, 1, "one 0x47 call site")
+        let call = try XCTUnwrap(calls.first)
+        XCTAssertEqual(lines[call + 1], "store: store, trace: &self.activeDrainTrace) { self.write($0) }",
+                       "the 0x47 page is ACKed through the session's real writer")
+        let handler = try XCTUnwrap(PointerWalkTripwire.body(of: "handlePairedHistoryPage", in: source))
+        let firstStatement = handler.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+            .first { !$0.isEmpty && !$0.hasPrefix("static func") && !$0.hasPrefix("context:") && !$0.hasPrefix("trace:") && $0 != "{" }
+        XCTAssertEqual(firstStatement, "write(Command.pageAck47)", "the ACK is the handler's first statement")
+    }
+
+    /// Forget-ring and the store reset delete the archives through the helpers tested above; pin
+    /// that both call sites still call them.
+    func testForgetRingAndStoreResetCallTheArchiveDeletion() throws {
+        func body(_ file: String, _ function: String) throws -> String {
+            let source = PointerWalkTripwire.stripComments(try String(
+                contentsOf: PointerWalkTripwire.appRoot.appendingPathComponent(file), encoding: .utf8))
+            return try XCTUnwrap(PointerWalkTripwire.body(of: function, in: source), function)
+        }
+        XCTAssertTrue(try body("BLE/RingScanner.swift", "forgetActiveRing")
+            .contains("try PairedHistoryStore(namespace: ringID).removeArchive()"))
+        XCTAssertTrue(try body("App.swift", "wipeAndRecoverForeground")
+            .contains("try PairedHistoryStore.removeAll(in: config.url.deletingLastPathComponent())"))
+    }
+
     func testRetentionPrunesOldReceiptsAndOnlyUnreferencedPages() throws {
         let old = try seed()
         let retainedWire = frame(state: 0xa4)

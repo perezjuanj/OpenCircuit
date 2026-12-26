@@ -179,7 +179,7 @@ final class RingActivityDrainAppTests: XCTestCase {
         let fields = RingActivityDrain.breadcrumbFields(activity: .open, mode: 0x03)
         let line = RingSession.drainBreadcrumb(trigger: "auto", trace: trace(), corruptPages: 0, delivered: [],
                                                timeZone: utc, activity: fields)
-        XCTAssertEqual(line, "trigger=auto label=all-day outcome=empty ack=true 4c=0 4cBad=0 47=0 4d=0 sport=0 50=1"
+        XCTAssertEqual(line, "trigger=auto label=all-day outcome=empty ack=true 4c=0 4cBad=0 47=0 47ArchiveFailed=0 4d=0 sport=0 50=1"
                        + " added=0 round=0 nudges=0 first=- last=- jump=- act=open mode=0x03")
         let finish = try Self.body("finishActiveDrainTrace")
         XCTAssertTrue(finish.contains("activity: drainActivityFields())"), "the production line always carries them")
@@ -200,7 +200,7 @@ final class RingActivityDrainAppTests: XCTestCase {
         observability.recordMetricEvent(source: "history-drain", detail: detail, at: at("10-14 13:00"))
         let records = observability.metricRecords()
 
-        let expected = "trigger=activity-retry label=all-day outcome=complete ack=true 4c=16 4cBad=0 47=0 4d=0 sport=0 50=1"
+        let expected = "trigger=activity-retry label=all-day outcome=complete ack=true 4c=16 4cBad=0 47=0 47ArchiveFailed=0 4d=0 sport=0 50=1"
             + " added=90 round=0 nudges=0 first=09:00 last=12:00 jump=09:00>12:00 act=open mode=0x06"
         let activity = ActivityLogExport.machineLines(periodLabel: "24h", records: [], metricRecords: records,
                                                       now: at("10-14 14:00"), timeZone: utc)

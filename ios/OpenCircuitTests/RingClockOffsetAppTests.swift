@@ -512,7 +512,7 @@ final class RingClockOffsetAppTests: XCTestCase {
         if valueLines != ["guard let value = characteristic.value else { return }", "let wire = [UInt8](value)"] {
             out.append("value read beyond making wire: \(valueLines)")
         }
-        let pairedArchive = "let reception = try self.pairedHistoryStore.receive(wire, receivedAt: receivedAt,"
+        let pairedArchive = "Self.handlePairedHistoryPage(wire, receivedAt: receivedAt, context: context,"
         let wireAllowed = ["let wire = [UInt8](value)", "if let mac = RingAuth.macFromSystemID(wire) {",
                            "ringLog.notice(\"System ID unparsed (\\(wire.count", "if let s = String(bytes: wire, encoding: .utf8)",
                            arrival, "self.lastFrame = wire.map", "self.recordDiagnosticFrameIfEnabled(wire)", pairedArchive]
