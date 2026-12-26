@@ -40,6 +40,7 @@ final class PairedHistoryAppTests: XCTestCase {
         var trace: HistoryChannelTrace? = .init(label: "sleep", channel: 0)
         var acks: [[UInt8]] = []
         for id in Int64(1)...2 {
+            trace?.note(frame: wire)   // the frame handler counts the arrival from the wire
             RingSession.handlePairedHistoryPage(wire, receivedAt: tick, context: context,
                                                 store: ringA, trace: &trace) { ack in
                 acks.append(ack)
@@ -97,6 +98,7 @@ final class PairedHistoryAppTests: XCTestCase {
         var acks: [[UInt8]] = []
         for (index, entry) in cases.enumerated() {
             let (wire, context, reason) = entry
+            trace?.note(frame: wire)
             RingSession.handlePairedHistoryPage(wire, receivedAt: tick, context: context,
                                                 store: ringA, trace: &trace) { acks.append($0) }
             XCTAssertEqual(try ringA.receipt(Int64(index + 2))?.page,
@@ -138,6 +140,7 @@ final class PairedHistoryAppTests: XCTestCase {
         var trace: HistoryChannelTrace? = .init(label: "sleep", channel: 0)
         var acks: [[UInt8]] = []
         for _ in 0..<5 {
+            trace?.note(frame: frame())
             RingSession.handlePairedHistoryPage(frame(), receivedAt: tick, context: .init(),
                                                 store: ringA, trace: &trace) { acks.append($0) }
         }

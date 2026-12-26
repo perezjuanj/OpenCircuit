@@ -5353,7 +5353,8 @@ final class RingSession: NSObject {
                                         trace: inout HistoryChannelTrace?, write: ([UInt8]) -> Void) {
         // The ring sends the sleep dump after this preamble. ACK all pages, including malformed ones.
         write(Command.pageAck47)
-        trace?.page47Count += 1
+        // `page47Count` is counted from the wire by `HistoryChannelTrace.note(frame:)` in the frame
+        // handler, as for every other page; only the archive failure is counted here.
         guard let store else { return }
         do {
             let receipt = try store.archive(wire, receivedAt: receivedAt, context: context)
