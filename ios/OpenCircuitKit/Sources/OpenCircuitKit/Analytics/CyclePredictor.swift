@@ -27,6 +27,10 @@ public enum CyclePredictor {
     /// next period. Clinical mean ≈ 14 days; individual range 12–16. We use 14.
     public static let lutealPhaseDays = 14
 
+    /// Predicted period end offset (end − start, days) when no period has a logged end yet:
+    /// 4 is a 5-day period on the calendar, which counts start…end inclusive.
+    public static let defaultPeriodEndOffsetDays = 4.0
+
     /// Days before ovulation included in the fertile window (+ ovulation day = 6 days total).
     public static let fertileWindowDaysBeforeOvulation = 5
 
@@ -159,7 +163,9 @@ public enum CyclePredictor {
         let completedDurations: [Double] = sorted.compactMap { e in
             guard let end = e.end else { return nil }
             let d = wallClockDays(from: e.start, to: end, calendar: calendar)
-            return (d >= 1 && d <= 10) ? d : nil   // sanity: 1–10 day periods
+            // Sanity: 1–11 calendar days (end − start of 0…10). A one-day period is logged with
+            // end == start (0 here); it used to be dropped as if it were a logging error.
+            return (d >= 0 && d <= 10) ? d : nil
         }
         let avgDuration = completedDurations.isEmpty ? nil
             : completedDurations.reduce(0, +) / Double(completedDurations.count)
@@ -202,7 +208,11 @@ public enum CyclePredictor {
             while nextStart < now { nextStart = adding(days: cycleDays, to: nextStart, calendar: calendar) }
         }
 
-        let durationDays = stats.avgPeriodDurationDays ?? 5.0   // default 5 days
+        // `avgPeriodDurationDays` is end − start, and the calendar shows start…end INCLUSIVE
+        // (`isInPredictedPeriod`), so a logged Mon–Fri period is 4 here and 5 days on screen. The
+        // default must use the same convention: 4 here is the typical 5-day period. It was 5.0,
+        // which drew 6 predicted days for everyone who had not yet logged an end date.
+        let durationDays = stats.avgPeriodDurationDays ?? defaultPeriodEndOffsetDays
         let nextEnd = adding(days: durationDays, to: nextStart, calendar: calendar)
 
         // Ovulation = predicted next period start − luteal phase (14 days).
