@@ -109,6 +109,8 @@ public struct HistoryChannelTrace: Equatable, Codable, Sendable {
     public var reopenRound: Int?
     public var page4CCount = 0
     public var page47Count = 0
+    /// Arrivals that failed to archive. Optional for traces written before this count existed.
+    public var page47ArchiveFailureCount: Int?
     /// `0x4d` pages seen on this channel — the per-epoch SPORT record (#179). The sport channel
     /// (`0x02`) is the only channel that streams it AS HISTORY; it is not the only emitter, because
     /// an OSA assessment also pushes a brief `0x4d` burst at start (`docs/RUNBOOK_OSA_APNEA.md`,
@@ -147,6 +149,7 @@ public struct HistoryChannelTrace: Equatable, Codable, Sendable {
         // from pre-2026-08-27 JSON reads back nil. That is the discriminator described above.
         self.page4DCount = 0
         self.sportSampleCount = 0
+        self.page47ArchiveFailureCount = 0
     }
 
     public var recordsAdded: Int { max(recordsAtEnd - recordsAtStart, 0) }

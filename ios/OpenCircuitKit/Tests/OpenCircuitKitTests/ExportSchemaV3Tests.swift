@@ -243,6 +243,7 @@ final class ExportSchemaV3Tests: XCTestCase {
                 "syncAckFlag": NSNull(),
                 "page4CCount": 1,
                 "page47Count": 0,
+                "page47ArchiveFailureCount": 0,
                 // ADDITIVE (2026-08-27), same superset promise as `nightRowOutcome` above. Present
                 // as 0 because `HistoryChannelTrace.init` zeroes them; a trace decoded from a
                 // bundle written before they existed emits NULL here instead, which is the
@@ -967,7 +968,7 @@ final class ExportSchemaV3Tests: XCTestCase {
         "schemaVersion", "channel", "firstOpcode", "lastOpcode", "syncAckFlag",
         // Plain counts of rows/pages/epochs — dimensionless by construction.
         "stagedSleepSegments", "mergedRecordCount", "historySampleCount",
-        "page4CCount", "page47Count", "page4DCount", "sportSampleCount", "endMarkerCount",
+        "page4CCount", "page47Count", "page47ArchiveFailureCount", "page4DCount", "sportSampleCount", "endMarkerCount",
         "recordsAtStart", "recordsAtEnd", "recordsAdded",
         "validWindows", "expectedSamples", "observedSamples",
         // #203 — archive-vs-evidence coverage: plain counts of epochs, and one duration that DOES

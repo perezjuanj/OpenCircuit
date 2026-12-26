@@ -680,6 +680,7 @@ public enum ExportEngine {
                 var s = "\(c.label):\(c.outcome.rawValue):4c=\(c.page4CCount):47=\(c.page47Count):50=\(c.endMarkerCount):added=\(c.recordsAdded)"
                 if let p4d = c.page4DCount { s += ":4d=\(p4d)" }
                 if let sport = c.sportSampleCount { s += ":sport=\(sport)" }
+                if let failures = c.page47ArchiveFailureCount { s += ":47ArchiveFailed=\(failures)" }
                 return s
             }.joined(separator: "|")
             lines.append(csvLine([
@@ -1028,6 +1029,7 @@ public enum ExportEngine {
                     "syncAckFlag": jsonOrNull(channel.syncAckFlag),
                     "page4CCount": channel.page4CCount,
                     "page47Count": channel.page47Count,
+                    "page47ArchiveFailureCount": jsonOrNull(channel.page47ArchiveFailureCount),
                     // ADDITIVE, and NULL rather than 0 on a bundle written before the counters
                     // existed — `jsonOrNull` preserves the one distinction they were added for
                     // ("we counted zero sport pages" vs "this build never counted"). A 0x4d page
