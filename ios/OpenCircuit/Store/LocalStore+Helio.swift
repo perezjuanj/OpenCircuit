@@ -335,6 +335,8 @@ final class HelioStoreSink: HelioHistorySink {
     /// taken as the provisional main sleep of a night no stored night covers (stored nowhere).
     private var napsFromBlocksWindows: Set<DateInterval> = []
     private var mainOnlyBlockWindows: Set<DateInterval> = []
+    /// Decision 127f: the block naps kept out this sync as well above sleeping heart rate (counts only).
+    private var napsAboveSleepingHRWindows: Set<DateInterval> = []
     /// Decision 97g (#408): this sync's late main sleeps offered as nights, those kept out of their key
     /// by 97c, and the sleeps that were neither an overnight nor a late main sleep (counts only).
     private var lateMainOfferedWindows: Set<DateInterval> = []
@@ -465,6 +467,7 @@ final class HelioStoreSink: HelioHistorySink {
         napsTooShortWindows = []
         napsFromBlocksWindows = []
         mainOnlyBlockWindows = []
+        napsAboveSleepingHRWindows = []
         lateMainOfferedWindows = []
         lateMainKeptOutWindows = []
         neitherShapeWindows = []
@@ -883,6 +886,15 @@ final class HelioStoreSink: HelioHistorySink {
             let fromBlocks = !heldBlocks(nap).isEmpty
             // Decision 76d: already stored by an earlier sync, at least as long: left exactly as it is.
             if fromBlocks, store.autoNapCovers(nap.window) { continue }
+            // Decision 127 (#497): activity blocks alone, well above the strap's sleeping heart rate: still
+            // minutes, no nap. Not stored, so never offered to Health; counted for the diagnostics line.
+            if store.helioNapIsAboveSleepingHeartRate(nap, candidates: candidates, blocks: blocks, minutes: activity, device: timeline) {
+                // 127j: remembered now, before any later derivation of a night, so it stops the lead-in as
+                // the nap row would have (`LocalStore+HelioKeptOutBlocks.swift`).
+                store.rememberHelioKeptOutBlock(nap.window, now: now)
+                napsAboveSleepingHRWindows.insert(nap.window)
+                continue
+            }
             // Best effort: a nap that fails to save is judged again on the next sync (the strap keeps
             // its sessions, decision 8); it never fails the round, whose nights are already stored.
             do { try store.saveHelioNap(nap) } catch {
@@ -1083,6 +1095,7 @@ final class HelioStoreSink: HelioHistorySink {
         summary.napsTooShort = napsTooShortWindows.count
         summary.napsFromBlocks = napsFromBlocksWindows.count
         summary.mainOnlyBlocks = mainOnlyBlockWindows.count
+        summary.napsAboveSleepingHR = napsAboveSleepingHRWindows.count
         summary.lateMainSleepsOffered = lateMainOfferedWindows.count
         summary.lateMainSleepsKeptOut = lateMainKeptOutWindows.count
         summary.neitherOvernightNorLateMainSleep = neitherShapeWindows.count

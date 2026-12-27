@@ -36,6 +36,9 @@ struct StrapSleepRoundSummary: Equatable {
     /// blocks taken as the provisional main sleep of a night no stored night covers (stored nowhere).
     var napsFromBlocks = 0
     var mainOnlyBlocks = 0
+    /// Decision 127f (#497): block naps kept out because their heart rate sat more than the margin above
+    /// the strap's sleeping level. A count only: never a heart rate or a time.
+    var napsAboveSleepingHR = 0
     /// Decision 97g (#408): the late main sleeps offered as nights, those 97c kept out of their key (so
     /// judged as naps), and the sleeps that were neither an overnight nor a late main sleep.
     var lateMainSleepsOffered = 0
@@ -54,7 +57,9 @@ struct StrapSleepRoundSummary: Equatable {
             + (demoted > 0 ? " demoted=\(demoted)" : "") + " other=\(other); naps: stored=\(napsStored) unsettled=\(napsUnsettled) tooShort=\(napsTooShort)"
             // Decision 76f: each only when non-zero, so every line without one is the line shipped before.
             + (napsFromBlocks > 0 ? " napsFromBlocks=\(napsFromBlocks)" : "")
-            + (mainOnlyBlocks > 0 ? " mainOnlyBlocks=\(mainOnlyBlocks)" : "") + "; "
+            + (mainOnlyBlocks > 0 ? " mainOnlyBlocks=\(mainOnlyBlocks)" : "")
+            // Decision 127f: only when non-zero, so every line without one is the line shipped before.
+            + (napsAboveSleepingHR > 0 ? " aboveSleepingHR=\(napsAboveSleepingHR)" : "") + "; "
             // Decision 97g: only when one of the three is non-zero, so every line without one is the line
             // shipped before.
             + (lateMainSleepsOffered + lateMainSleepsKeptOut + neitherOvernightNorLateMainSleep > 0

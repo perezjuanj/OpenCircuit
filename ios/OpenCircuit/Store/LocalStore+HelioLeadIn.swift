@@ -113,6 +113,9 @@ extension LocalStore {
             let start = min(nap.start, nap.effectiveStart), end = max(nap.end, nap.effectiveEnd)
             if end > start { napSpans.append(DateInterval(start: start, end: end)) }
         }
+        // Decision 127j (#497): a block decision 127 kept out stops the lead-in exactly as its nap row would
+        // have, for as long as that row would have existed (`LocalStore+HelioKeptOutBlocks.swift`).
+        napSpans += helioKeptOutBlockSpans(from: lo, to: instant)
         ends += napSpans.filter { $0.start < instant }.map { min($0.end, instant) }
         return ends.max() ?? .distantPast
     }
