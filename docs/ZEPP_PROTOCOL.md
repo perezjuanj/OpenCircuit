@@ -2688,6 +2688,18 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   overlaps the stored nap and is not stored. Not recovered: a nap from before the last night's end.
   The diagnostics line gains `napsFromBlocks=N` and `mainOnlyBlocks=N` in its naps group, only when
   non-zero. 🔴 until §10 item 29 checks a real nap.
+- **Still minutes are not a nap** (decision 127, #497, amends decision 76): kind `0x78` also marks
+  lying or sitting still while awake. A nap candidate made of activity blocks alone (no `0x48`
+  session in it), after every rule above has passed, is judged on heart rate
+  (`ZeppKit/HelioNapHeartRate.swift`): its level is the median of its own kind-sleep minutes'
+  readings (a reading in at least half of them); the sleeping level is the median of the nightly
+  medians of the strap's own stored heart rate over the asleep segments (never a lead-in or awake
+  time) of the strap's nights stored within 14 days before it (at least 3 nights with a level).
+  More than 5 bpm above is not stored and never reaches Apple Health; exactly 5 still is. Too few
+  readings or nights: stored as before. A nap an earlier sync stored is left as it is. The 5 bpm is
+  PROVISIONAL, from one wearer's data (2 watch-confirmed naps), and a real nap that runs warmer than
+  night sleep is no longer recorded. The diagnostics line gains `aboveSleepingHR=N` in its naps
+  group, only when non-zero. 🔴 like the rest of this item.
 - **The awake time between fragments** (decision 74, #278): when the night is stored, each gap
   between two of its fragments is filled where the store holds the strap's own heart rate (its
   timeline, time it owns): those minutes are awake and in bed, merged into runs that bridge up to 5
