@@ -102,6 +102,25 @@ final class CrashEvidenceTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: fileURL), first, "pastDiagnosticPayloads re-delivers it: nothing changes")
     }
 
+    /// 128k: an identical re-delivery changes nothing, for any number of crashes in the payload: the file
+    /// stays byte-identical, no key is stored twice and no entry gets a new receipt time.
+    func testAnIdenticalReDeliveryChangesNothingForAnyPayloadSize() throws {
+        for count in [10, 260, 3_000] {
+            try? FileManager.default.removeItem(at: fileURL)
+            let payload = (0..<count).map { crash($0) }
+            store().ingest(crashes: payload, exits: [exits()])
+            let first = try Data(contentsOf: fileURL)
+            for launch in 1...2 {
+                store(at: now.addingTimeInterval(Double(launch) * 3_600)).ingest(crashes: payload, exits: [exits()])
+                XCTAssertEqual(try Data(contentsOf: fileURL), first, "\(count) crashes, relaunch \(launch): nothing changes")
+            }
+            let kept = store().load().crashes
+            XCTAssertEqual(kept.count, min(count, CrashEvidenceStore.crashLimit))
+            XCTAssertEqual(Set(kept.map(\.key)).count, kept.count, "\(count) crashes: no key stored twice")
+            XCTAssertTrue(kept.allSatisfy { $0.receivedAt == now }, "\(count) crashes: no new receipt time")
+        }
+    }
+
     // MARK: Caps and expiry (128d)
 
     func testAtMostTenCrashesTheNewestKept() {
@@ -228,7 +247,7 @@ final class CrashEvidenceTests: XCTestCase {
         let thread = try XCTUnwrap((crashJSON["threads"] as? [[String: Any]])?.first)
         XCTAssertEqual(Set(thread.keys), ["crashed", "frames", "framesNotKept"])
         let frame = try XCTUnwrap((thread["frames"] as? [[String: Any]])?.first)
-        XCTAssertEqual(Set(frame.keys), ["binary", "uuid", "offset"], "no address, no sample count")
+        XCTAssertEqual(Set(frame.keys), ["binary", "uuid", "offset", "address"], "128m: the address too; no sample count")
         let exit = try XCTUnwrap((json["exits"] as? [[String: Any]])?.first)
         XCTAssertEqual(Set(exit.keys), ["key", "receivedAt", "windowStart", "windowEnd", "appVersion", "appBuild",
                                         "includesMultipleVersions", "background", "foreground"])
@@ -351,9 +370,30 @@ final class CrashEvidenceTests: XCTestCase {
                        "OpenCircuit")
         let reason = CrashText.terminationReason(
             "Namespace DYLD, Code 1 Library missing | Library not loaded: @rpath/Lib.framework/Lib | Referenced from: /private/var/containers/Bundle/Application/0000/OpenCircuit.app/OpenCircuit")
-        XCTAssertEqual(reason, "Namespace DYLD, Code 1 Library missing | Library not loaded: <path> | Referenced from: <path>")
+        XCTAssertEqual(reason, "Namespace DYLD, Code 1 Library missing | Library not loaded: <path>", "128j: the path runs to the end")
         XCTAssertEqual(CrashText.uuid("1111aaaa-22 /x"), "1111AAAA-22")
         XCTAssertEqual(CrashText.terminationReason(String(repeating: "x ", count: 500))?.count, 401)
+    }
+
+    /// 128j: everything from the first word holding a `/` to the end of the text is one `<path>`; words
+    /// split on any whitespace, a no-break space and a line break included.
+    func testEverythingFromThePathOnIsOnePath() {
+        let cases: [(String, String)] = [
+            ("Namespace DYLD, Code 1 Library missing | Referenced from: /private/var/mobile/Containers/Data/Application/0000/Documents/Jane Doe heart log.csv",
+             "Namespace DYLD, Code 1 Library missing | Referenced from: <path>"),
+            ("file at\u{00A0}/var/mobile/Jane Smith", "file at <path>"),
+            ("Referenced from: /var/mobile/Documents/a|b Jane Roe.csv | Reason: tried", "Referenced from: <path>"),
+            ("Library not loaded:\n/var/mobile/Documents/Jane\nDoe.csv\nmore", "Library not loaded: <path>"),
+        ]
+        for (input, expected) in cases {
+            let reason = CrashText.terminationReason(input)
+            XCTAssertEqual(reason, expected)
+            for name in ["Jane", "Doe", "Smith", "Roe", "heart"] {
+                XCTAssertFalse(reason?.contains(name) ?? false, "\(name) survived in \(reason ?? "nil")")
+            }
+        }
+        let watchdog = "Namespace SPRINGBOARD, Code 0x8badf00d scene-update watchdog transgression: app<com.example.app(1234)>:567 exhausted real (wall clock) time allowance of 10.00 seconds"
+        XCTAssertEqual(CrashText.terminationReason(watchdog), watchdog, "a reason without a path is kept whole")
     }
 
     // MARK: Background exits (128c)
@@ -401,8 +441,8 @@ final class CrashEvidenceTests: XCTestCase {
         let text = section(store().load())
         XCTAssertTrue(text.contains("exception type 10 (EXC_CRASH) · exception code 0x0 · signal 9 (SIGKILL)"), text)
         XCTAssertTrue(text.contains("thread 1 (crashed), 2 frames:"), text)
-        XCTAssertTrue(text.contains("#0 OpenCircuit \(appUUID) +0x1a2b"), text)
-        XCTAssertTrue(text.contains("#1 libswiftCore.dylib \(libUUID) +0x10"), text)
+        XCTAssertTrue(text.contains("#0 OpenCircuit \(appUUID) +0x1a2b addr=0x100001a2b"), text)
+        XCTAssertTrue(text.contains("#1 libswiftCore.dylib \(libUUID) +0x10 addr=0x100000010"), text)
         XCTAssertTrue(text.contains("window 2026-11-18 12:00 → 2026-11-19 12:00 · received 2026-11-20 12:00"), text)
     }
 
@@ -439,6 +479,17 @@ final class CrashEvidenceTests: XCTestCase {
         XCTAssertTrue(ringBody.contains("crashEvidence: CrashEvidenceStore = .shared"))
         let strapBody = String(code[strap.upperBound...])
         XCTAssertTrue(strapBody.contains("CrashEvidenceSection.lines(crashEvidence.load()"))
+    }
+
+    /// 128l: readable after the first unlock. `.completeFileProtection` would make every delivery to a
+    /// locked phone hit the unreadable branch and be dropped.
+    func testTheFileIsReadableAfterTheFirstUnlock() throws {
+        let code = try codeLines("OpenCircuit/Observability/CrashEvidenceStore.swift")
+        XCTAssertTrue(code.contains("try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])"))
+        XCTAssertEqual(code.components(separatedBy: ".write(to:").count, 2, "the store writes in one place")
+        XCTAssertEqual(code.components(separatedBy: ".completeFileProtection").count,
+                       code.components(separatedBy: ".completeFileProtectionUntilFirstUserAuthentication").count,
+                       "no other protection class")
     }
 
     // MARK: Registration (128a) and the reset inventory (128d)
