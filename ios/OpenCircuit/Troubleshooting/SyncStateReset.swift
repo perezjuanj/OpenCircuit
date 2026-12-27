@@ -15,6 +15,10 @@ import Foundation
 /// It NEVER touches ingest cursors or `hk:` watermarks (store rows: this type has no store), the
 /// ownership log, own-record / own-window lists, sleep-to-Health ledgers and re-offer state, alert
 /// ledgers, the workout markers, stored samples or settings. `SyncStateResetTests` pins both lists.
+/// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
+/// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),
+/// and `sleep.mirror.owedCleanBreadcrumbBudget.v1` is diagnostics state, not a gate
+/// (`NightDeleteOwedTests.testResetSyncStateKeepsTheOwedCleans`).
 @MainActor
 struct SyncStateReset {
     enum Blocker: Equatable {

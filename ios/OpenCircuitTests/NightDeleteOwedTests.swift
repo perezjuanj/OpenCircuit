@@ -182,7 +182,7 @@ final class NightDeleteOwedTests: XCTestCase {
         XCTAssertTrue(wrote(first))
         let old = health.samples.map(\.id)
         XCTAssertEqual(old.count, firstStaging.count)
-        let second = await flush(store, night: reStaged, deleteFails: true)
+        let second = await flush(store, night: reStaged, deleteFails: true, retryFails: true)
         XCTAssertTrue(wrote(second), "the new staging is written whatever the delete does")
         let new = health.samples.map(\.id).filter { !old.contains($0) }
         XCTAssertEqual(new.count, reStaged.count)
@@ -266,7 +266,7 @@ final class NightDeleteOwedTests: XCTestCase {
         XCTAssertEqual(health.samples.count, new.count, "a retry only deletes: nothing written")
         XCTAssertNil(store.owedNightClean(night: night), "forgotten once its delete succeeded")
         XCTAssertNil(UserDefaults.standard.object(forKey: LocalStore.owedNightCleansKey))
-        XCTAssertEqual(notes.last, .doneOnRetry(failedRetries: 0, nightsOwed: 0))
+        XCTAssertEqual(notes.last, .doneOnRetry(failedRetries: 1, nightsOwed: 0), "the same flush's retry had failed once")
         retries = []
         await flush(store, night: nil, at: hour(11))
         XCTAssertEqual(retries, [], "nothing left to retry")
@@ -277,13 +277,13 @@ final class NightDeleteOwedTests: XCTestCase {
         let (night, old, new) = try await owedNight(store)
         await flush(store, night: nil, retryFails: true, at: hour(10))
         await flush(store, night: nil, retryFails: true, at: hour(11))
-        XCTAssertEqual(store.owedNightClean(night: night)?.failedRetries, 2, "still owed, its failures counted")
+        XCTAssertEqual(store.owedNightClean(night: night)?.failedRetries, 3, "still owed, its failures counted (the owing flush's retry too)")
         XCTAssertTrue(health.has(old + new))
         await flush(store, night: nil, at: hour(12))
         XCTAssertNil(store.owedNightClean(night: night))
         XCTAssertTrue(health.hasNone(old))
         XCTAssertTrue(health.has(new))
-        XCTAssertEqual(notes.last, .doneOnRetry(failedRetries: 2, nightsOwed: 0))
+        XCTAssertEqual(notes.last, .doneOnRetry(failedRetries: 3, nightsOwed: 0))
     }
 
     // MARK: 126d: a later write of the night replaces or clears the owed clean
@@ -490,44 +490,62 @@ final class NightDeleteOwedTests: XCTestCase {
 
     // MARK: 126a: a process killed at any point
 
-    /// Every UserDefaults write between the write and the end of the delete is a point the process can
-    /// be killed at. At each one, the state is either master's (the old record, the old copy still
-    /// cleaned by the night's next write) or an owed clean that a retry may run, never a clean lost.
+    /// Every UserDefaults write between the write and the end of the delete, and the moment the delete
+    /// returns, is a point the process can be killed at. At each one the state is either master's (the
+    /// night's old record: its next write cleans the span) or an owed clean a retry may run, and a retry
+    /// run there can't remove the night's only copy; a new record with no runnable owed clean has no
+    /// old copy left behind. Four orders: nothing owed or an owed clean already there, the delete failing
+    /// or succeeding.
     func testAKillAtAnyStepLeavesMastersStateOrAnOwedClean() async throws {
-        for deleteFails in [true, false] {
+        for (alreadyOwed, deleteFails) in [(false, true), (false, false), (true, false), (true, true)] {
+            let label = "\(alreadyOwed ? "already owed" : "nothing owed"), delete \(deleteFails ? "fails" : "succeeds")"
             clearDefaults()
             health = FakeSleepHealth()
             let store = try makeStore()
-            let night = try saveNight(firstStaging, store: store)
-            await flush(store, night: firstStaging)
-            let oldSignature = HealthKitWriter.sleepSignature(firstStaging)
-            let newSignature = HealthKitWriter.sleepSignature(reStaged)
-            var states: [(record: String?, owed: OwedNightClean?)] = []
+            let night: Date
+            let staging: [SleepSegment]
+            if alreadyOwed {
+                night = try await owedNight(store).night
+                staging = thirdStaging
+            } else {
+                night = try saveNight(firstStaging, store: store)
+                await flush(store, night: firstStaging)
+                staging = reStaged
+            }
+            let oldRecord = try XCTUnwrap(store.mirroredNight(night: night)?.signature)
+            let oldCopies = health.samples.map(\.id)
+            var states: [(record: String?, owed: OwedNightClean?, health: [FakeSleepHealth.Sample])] = []
+            func snapshot() {
+                states.append((store.mirroredNight(night: night)?.signature, store.owedNightClean(night: night), health.samples))
+            }
             let observer = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: nil) { _ in
-                MainActor.assumeIsolated {
-                    states.append((store.mirroredNight(night: night)?.signature, store.owedNightClean(night: night)))
-                }
+                MainActor.assumeIsolated { snapshot() }
             }
             await HealthKitWriter.writeNightThenClean(
-                local: store, segments: reStaged, night: night, signature: newSignature, start: hour(-1), end: hour(7),
-                last: store.mirroredNight(night: night), row: try store.sleepSummary(night: night), family: .ringConn, now: hour(9),
+                local: store, segments: staging, night: night, signature: HealthKitWriter.sleepSignature(staging),
+                start: hour(-1), end: hour(7), last: store.mirroredNight(night: night), row: try store.sleepSummary(night: night),
+                family: .ringConn, now: hour(10),
                 write: { self.health.write($0) },
                 delete: { span, excluded, keep in
-                    states.append((store.mirroredNight(night: night)?.signature, store.owedNightClean(night: night)))
+                    snapshot()
                     if deleteFails { throw inaccessible }
                     self.health.nightClean(span, excluded: excluded, keep: keep)
+                    snapshot()
                 })
             NotificationCenter.default.removeObserver(observer)
-            XCTAssertGreaterThan(states.count, 1, "the steps were observed")
+            XCTAssertGreaterThan(states.count, 2, "\(label): the steps were observed")
             for (i, state) in states.enumerated() {
-                let masters = state.record == oldSignature
-                let owedRunnable = state.owed != nil && state.owed?.signature == state.record
-                let cleaned = !deleteFails && i > 0
-                XCTAssertTrue(masters || owedRunnable || cleaned,
-                              "step \(i) (delete \(deleteFails ? "fails" : "succeeds")): record \(state.record ?? "nil"), owed \(state.owed?.signature ?? "nil")")
+                let runnable = state.owed != nil && state.owed?.signature == state.record
+                if runnable, let owed = state.owed {
+                    XCTAssertTrue(owed.keep.allSatisfy { id in state.health.contains { $0.id == id } },
+                                  "\(label), step \(i): a retry here would remove the night's only copy")
+                } else if state.record != oldRecord {
+                    XCTAssertFalse(state.health.contains { oldCopies.contains($0.id) },
+                                   "\(label), step \(i): new record, nothing owed, old copy still there: a lost clean")
+                }
             }
-            XCTAssertEqual(store.mirroredNight(night: night)?.signature, newSignature)
-            XCTAssertEqual(store.owedNightClean(night: night)?.signature, deleteFails ? newSignature : nil)
+            XCTAssertEqual(store.mirroredNight(night: night)?.signature, HealthKitWriter.sleepSignature(staging), label)
+            XCTAssertEqual(store.owedNightClean(night: night)?.signature, deleteFails ? HealthKitWriter.sleepSignature(staging) : nil, label)
         }
     }
 
@@ -588,7 +606,7 @@ final class NightDeleteOwedTests: XCTestCase {
         func sample(_ from: Double, _ to: Double) -> HKCategorySample {
             HKCategorySample(type: type, value: HKCategoryValueSleepAnalysis.asleepCore.rawValue, start: hour(from), end: hour(to))
         }
-        let inside = sample(0, 1), kept = sample(1, 2), straddling = sample(-2, 0.5), touchingNap = sample(3, 4.5), clear = sample(5, 6)
+        let inside = sample(0, 1), kept = sample(1, 2), straddling = sample(-2, 0.5), touchingNap = sample(3, 4.5), clear = sample(5.5, 6)
         let work = OwedNightCleanWork(
             clean: OwedNightClean(night: hour(0), spanStart: hour(-1), spanEnd: hour(7), keep: [kept.uuid.uuidString],
                                   signature: "s", firstOwedAt: hour(9)),

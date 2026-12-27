@@ -3458,7 +3458,8 @@ struct LocalStore {
     static let napRewriteTolerance = TimeInterval(BulkRecord.epochSeconds)
 
     /// The span a nap row's samples cover in Apple Health, or nil when it has none: the recorded
-    /// written span, else (a row written before spans were recorded) its own window.
+    /// written span, else (a row written before spans were recorded) its own window. Also one of an
+    /// owed night clean's cuts (decision 126c, `LocalStore+OwedNightClean.swift`).
     static func napMirroredSpan(_ row: StoredNap) -> DateInterval? {
         if row.healthWrittenEnd > row.healthWrittenStart {
             return DateInterval(start: row.healthWrittenStart, end: row.healthWrittenEnd)
