@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        CrashEvidenceCapture.shared.start()
         // Show health alerts / reminders even when the app is in the FOREGROUND — which is the
         // primary moment they're evaluated (scenePhase==.active and on sync completion). Without
         // a delegate returning presentation options, iOS silently suppresses foreground-delivered

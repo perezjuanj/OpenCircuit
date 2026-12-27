@@ -1,4 +1,5 @@
 import XCTest
+import OpenCircuitKit
 @testable import OpenCircuit
 
 // Decision 128: the app keeps what iOS tells it about its own crashes and background exits. `MX…`

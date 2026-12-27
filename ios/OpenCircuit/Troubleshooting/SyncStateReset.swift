@@ -15,6 +15,7 @@ import Foundation
 /// It NEVER touches ingest cursors or `hk:` watermarks (store rows: this type has no store), the
 /// ownership log, own-record / own-window lists, sleep-to-Health ledgers and re-offer state, alert
 /// ledgers, the workout markers, stored samples or settings. `SyncStateResetTests` pins both lists.
+/// Nor the crash and exit reports file (`crash-and-exit-reports.v1.json`, decision 128d): it is evidence.
 @MainActor
 struct SyncStateReset {
     enum Blocker: Equatable {

@@ -420,6 +420,7 @@ MACHINE = {
     'OpenCircuit/IndoorRun/IndoorRunHealthWriter.swift': 'HealthKit metadata values',
     'OpenCircuit/Observability/RingDebugToolsSection.swift': 'ring debug tools: developer tooling, reachable in Release only through the 7-tap developer unlock (its probe row is #if DEBUG); English by design',
     'OpenCircuit/Observability/MainThreadStallProbe.swift': 'timing probe',
+    'OpenCircuit/Observability/CrashEvidenceStore.swift': 'crash and exit reports for the diagnostics bundle (decision 128e: English only)',
     'OpenCircuit/CalibrationSupport.swift': 'BP calibration developer tool (hidden in Release, talks to a desktop server)',
     'OpenCircuit/CalibrationSessionView.swift': 'BP calibration developer tool (hidden in Release)',
     'OpenCircuit/Dashboard/KeylineIcon.swift': 'asset names',
