@@ -319,10 +319,11 @@ final class StrapNapHeartRateTests: XCTestCase {
         }
     }
 
-    /// 127c: a night more than 14 days before the candidate is not read. Three of them, plus last night,
-    /// are too few nights, so the warm nap is stored as before; within 14 days they count.
+    /// 127c: a night more than 14 days before the candidate is not read. Three of them (15 to 17 days
+    /// back), plus last night, are too few nights, so the warm nap is stored as before; three within 14
+    /// days (11 to 13 back) count.
     func testNightsOlderThanFourteenDaysAreNotRead() throws {
-        for (firstDaysBack, stored) in [(15, true), (13, false)] {
+        for (firstDaysBack, stored) in [(15, true), (11, false)] {
             try inFixedZone {
                 ownership.install(.strapOwnsAllTime)
                 let store = try makeStore()
