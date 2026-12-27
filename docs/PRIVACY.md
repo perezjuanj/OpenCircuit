@@ -83,8 +83,9 @@ your numbers. They are not medical advice.
   for troubleshooting) are created only when you ask, and saved where you choose or
   shared through the iOS share sheet. The diagnostics file also includes any crash
   reports and app-exit counts that iOS gave the app (MetricKit): the app version, the
-  iOS version, the kind of crash and the code location, with no file paths and no
-  error messages. The app keeps the last 30 days of these on your device and never
+  iOS version, the kind of crash and the code location. iOS's short reason for the
+  crash is kept only up to the first file path it names, and the message of an
+  exception is never kept. The app keeps the last 30 days of these on your device and never
   sends them anywhere itself. Files the app saves in its Documents folder are
   visible to you in the Files app. Once you share a file, it is outside the app's
   control.
