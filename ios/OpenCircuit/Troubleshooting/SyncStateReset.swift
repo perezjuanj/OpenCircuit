@@ -17,6 +17,11 @@ import Foundation
 /// ledgers, the workout markers, stored samples or settings. `SyncStateResetTests` pins both lists.
 /// Nor the strap's kept-out block windows (`nap.strapKeptOutBlocks.v1`, decision 127j): they decide what a
 /// night's lead-in is, not when a sync runs (`StrapKeptOutBlockLeadInTests` pins the keep).
+/// Nor the crash and exit reports file (`crash-and-exit-reports.v1.json`, decision 128d): it is evidence.
+/// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
+/// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),
+/// and `sleep.mirror.owedCleanBreadcrumbBudget.v1` is diagnostics state, not a gate
+/// (`NightDeleteOwedTests.testResetSyncStateKeepsTheOwedCleans`).
 @MainActor
 struct SyncStateReset {
     enum Blocker: Equatable {

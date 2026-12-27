@@ -8,6 +8,7 @@ import OpenCircuitKit
 ///     (the key "why is my sleep blank" signal),
 ///   • the persisted nightly sleep summaries (the symptom the user sees),
 ///   • the sync cursors + activity log (when syncs ran and what each drained),
+///   • the crash reports and background-exit counts iOS delivered (decision 128, both bundles),
 ///   • optionally the raw-frame capture (protocol RE for a new ring generation).
 /// Reachable from Device Info ▸ Diagnostics in Release builds (testers run TestFlight, not Debug),
 /// with a privacy notice and MAC redaction on by default.
@@ -19,6 +20,7 @@ enum DiagnosticsReport {
                       observability: ObservabilityStore = ObservabilityStore(),
                       defaults: UserDefaults = .standard,
                       redactMAC: Bool = true,
+                      crashEvidence: CrashEvidenceStore = .shared,
                       timeZone: TimeZone = .current,
                       now: Date = Date()) -> String {
         let fmt = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
@@ -39,6 +41,7 @@ enum DiagnosticsReport {
         s.append("# Privacy")
         s.append("This file contains your ring's overnight HR / HRV / SpO₂ history and sleep summaries.")
         s.append("It is personal health data — share it only with someone you trust to decode it.")
+        s.append("It also holds the crash reports and exit counts iOS gave the app, if any, with no file paths and no exception messages.")
         s.append("")
 
         // 1) Epoch-archive gap report — the key sleep-loss signal.
@@ -200,6 +203,8 @@ enum DiagnosticsReport {
         // (sleep start / wake?) is unconfirmed; this section exists so tester exports can settle it.
         s.append(contentsOf: sleepMarkerSection(store: store, defaults: defaults, ringActivity: ringActivity, format: t))
         s.append("")
+        s.append(contentsOf: CrashEvidenceSection.lines(crashEvidence.load(), format: t))
+        s.append("")
 
         // 6) Raw-frame capture — only present if the tester enabled it (protocol RE).
         if session.diagnosticsFrameCount > 0 {
@@ -331,6 +336,7 @@ enum DiagnosticsReport {
     static func buildForStrap(firmware: String?, hardware: String?,
                               observability: ObservabilityStore = ObservabilityStore(),
                               focusDefaults: UserDefaults = .standard,
+                              crashEvidence: CrashEvidenceStore = .shared,
                               timeZone: TimeZone = .current,
                               now: Date = Date()) -> String {
         let fmt = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
@@ -347,6 +353,7 @@ enum DiagnosticsReport {
         s.append("# Privacy")
         s.append("This file holds when the app synced and connected, with counts and control bytes.")
         s.append("It holds no health values and no device identifiers.")
+        s.append("It also holds the crash reports and exit counts iOS gave the app, if any, with no file paths and no exception messages.")
         s.append("")
         s.append("# Sync state")
         s.append("  Last successful sync: \(t(observability.lastSuccessfulSync))")
@@ -360,6 +367,8 @@ enum DiagnosticsReport {
         s.append("")
         s.append(contentsOf: strapLinkSection(observability.metricRecords(), format: t)
                  ?? ["# Strap link and wakes", "  (none recorded)"])
+        s.append("")
+        s.append(contentsOf: CrashEvidenceSection.lines(crashEvidence.load(), format: t))
         return s.joined(separator: "\n")
     }
 
