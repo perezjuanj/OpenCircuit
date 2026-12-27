@@ -2696,7 +2696,10 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   medians of the strap's own stored heart rate over the asleep segments (never a lead-in or awake
   time) of the strap's nights stored within 14 days before it (at least 3 nights with a level).
   More than 5 bpm above is not stored and never reaches Apple Health; exactly 5 still is. Too few
-  readings or nights: stored as before. A nap an earlier sync stored is left as it is. The 5 bpm is
+  readings or nights: stored as before. A nap an earlier sync stored is left as it is, and so is every
+  night: the kept-out window is remembered (`nap.strapKeptOutBlocks.v1`, decision 127j) and stops a
+  night's in-bed lead-in exactly as the nap row would have, until a night would have pruned that row
+  (30 days at most). The 5 bpm is
   PROVISIONAL, from one wearer's data (2 watch-confirmed naps), and a real nap that runs warmer than
   night sleep is no longer recorded. The diagnostics line gains `aboveSleepingHR=N` in its naps
   group, only when non-zero. 🔴 like the rest of this item.
