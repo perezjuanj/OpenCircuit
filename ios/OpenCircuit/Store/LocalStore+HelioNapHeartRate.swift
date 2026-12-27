@@ -39,7 +39,9 @@ extension LocalStore {
         func within(_ part: HelioSleepSelection.Night) -> Bool {
             nap.window.start <= part.window.start && part.window.end <= nap.window.end
         }
-        // 127a: activity blocks alone. A stitched nap's window is the union of its parts.
+        // 127a: activity blocks alone. A stitched nap's window is the union of its parts. The second clause
+        // (a `0x48` session's sleep inside the nap) is a BACKSTOP: a block within 60 min of a session joins
+        // that session's sleep (73c), so on the production path a nap holding both should not occur.
         guard blocks.contains(where: within),
               !candidates.contains(where: { within($0) && !blocks.contains($0) }) else { return nil }
         return HelioNapHeartRate.verdict(napReadings: HelioNapHeartRate.napMinuteReadings(nap, minutes: minutes),

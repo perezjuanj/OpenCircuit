@@ -889,6 +889,9 @@ final class HelioStoreSink: HelioHistorySink {
             // Decision 127 (#497): activity blocks alone, well above the strap's sleeping heart rate: still
             // minutes, no nap. Not stored, so never offered to Health; counted for the diagnostics line.
             if store.helioNapIsAboveSleepingHeartRate(nap, candidates: candidates, blocks: blocks, minutes: activity, device: timeline) {
+                // 127j: remembered now, before any later derivation of a night, so it stops the lead-in as
+                // the nap row would have (`LocalStore+HelioKeptOutBlocks.swift`).
+                store.rememberHelioKeptOutBlock(nap.window, now: now)
                 napsAboveSleepingHRWindows.insert(nap.window)
                 continue
             }

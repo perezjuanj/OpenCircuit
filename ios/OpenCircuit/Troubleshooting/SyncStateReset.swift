@@ -15,6 +15,8 @@ import Foundation
 /// It NEVER touches ingest cursors or `hk:` watermarks (store rows: this type has no store), the
 /// ownership log, own-record / own-window lists, sleep-to-Health ledgers and re-offer state, alert
 /// ledgers, the workout markers, stored samples or settings. `SyncStateResetTests` pins both lists.
+/// Nor the strap's kept-out block windows (`nap.strapKeptOutBlocks.v1`, decision 127j): they decide what a
+/// night's lead-in is, not when a sync runs (`StrapKeptOutBlockLeadInTests` pins the keep).
 @MainActor
 struct SyncStateReset {
     enum Blocker: Equatable {
