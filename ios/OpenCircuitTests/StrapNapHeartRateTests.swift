@@ -217,8 +217,8 @@ final class StrapNapHeartRateTests: XCTestCase {
 
     /// A strap night stored by an earlier sync `daysBack` days before last night (23:00–07:00), asleep
     /// throughout, and its heart rate stored a minute at a time at `bpm` under `device`'s id.
-    /// `leadInAndAwakeBPM`: the night also has a 2 h lead-in before 23:00 and an awake hour 02:00–03:00,
-    /// both with that heart rate. Called oldest first, before any sync (the ingest cursor only moves on).
+    /// `leadInAndAwakeBPM`: the night also has a 2 h lead-in before 23:00 and is awake 01:00–05:00, both
+    /// with that heart rate (360 minutes against 240 asleep). Called oldest first, before any sync (the ingest cursor only moves on).
     private func seedNight(_ store: LocalStore, daysBack: Int, bpm: Double = Double(sleepingBPM),
                            device: SyncDeviceID? = nil, leadInAndAwakeBPM: Double? = nil) throws {
         let offset = -24 * Double(daysBack)
@@ -238,13 +238,13 @@ final class StrapNapHeartRateTests: XCTestCase {
             segments = [SleepSegment(start: hour(bed - 2), end: hour(bed), stage: .inBed),
                         SleepSegment(start: hour(bed - 2), end: hour(bed), stage: .awake),
                         SleepSegment(start: hour(bed), end: hour(wake), stage: .inBed),
-                        SleepSegment(start: hour(bed), end: hour(offset + 2), stage: .asleepCore),
-                        SleepSegment(start: hour(offset + 2), end: hour(offset + 3), stage: .awake),
-                        SleepSegment(start: hour(offset + 3), end: hour(wake), stage: .asleepCore)]
+                        SleepSegment(start: hour(bed), end: hour(offset + 1), stage: .asleepCore),
+                        SleepSegment(start: hour(offset + 1), end: hour(offset + 5), stage: .awake),
+                        SleepSegment(start: hour(offset + 5), end: hour(wake), stage: .asleepCore)]
             beats(bed - 2, bed, high)
-            beats(bed, offset + 2, bpm)
-            beats(offset + 2, offset + 3, high)
-            beats(offset + 3, wake, bpm)
+            beats(bed, offset + 1, bpm)
+            beats(offset + 1, offset + 5, high)
+            beats(offset + 5, wake, bpm)
         } else {
             segments = [SleepSegment(start: hour(bed), end: hour(wake), stage: .inBed),
                         SleepSegment(start: hour(bed), end: hour(wake), stage: .asleepCore)]
@@ -335,8 +335,9 @@ final class StrapNapHeartRateTests: XCTestCase {
     }
 
     /// 127c: the sleeping level reads only the nights' asleep segments. Each earlier night has a 2 h
-    /// lead-in and an awake hour at 75 bpm, more of its minutes than its asleep ones at 55 would let
-    /// the awake time set the level if it counted. A nap at 62 bpm is 7 above sleep: not stored.
+    /// lead-in and 4 awake hours at 75 bpm, more minutes than its 4 asleep hours at 55, so the awake
+    /// time would set the level (75) if it counted, and a nap at 62 bpm would pass. Read on sleep alone
+    /// the level is 55, and 62 is 7 above it: not stored.
     func testTheLeadInAndAwakeTimeAreNotPartOfTheSleepingLevel() throws {
         try inFixedZone {
             ownership.install(.strapOwnsAllTime)
