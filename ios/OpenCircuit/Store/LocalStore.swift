@@ -3459,7 +3459,7 @@ struct LocalStore {
 
     /// The span a nap row's samples cover in Apple Health, or nil when it has none: the recorded
     /// written span, else (a row written before spans were recorded) its own window.
-    private static func napMirroredSpan(_ row: StoredNap) -> DateInterval? {
+    static func napMirroredSpan(_ row: StoredNap) -> DateInterval? {
         if row.healthWrittenEnd > row.healthWrittenStart {
             return DateInterval(start: row.healthWrittenStart, end: row.healthWrittenEnd)
         }

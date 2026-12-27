@@ -3197,39 +3197,13 @@ final class HealthKitWriter {
                                          written: DateInterval(start: last.spanStart, end: max(last.spanStart, last.spanEnd))),
            alsoWrittenAs.contains(where: { Self.sleepSignature($0) == last.signature }) { return .unchanged }
 
-        // 1. WRITE the current staging FIRST. A throw here leaves the prior night intact → no loss.
-        let fresh: [String]
-        do { fresh = try await writeReturningSleepUUIDs(segments) }
-        catch { return .failed }
-
-        // 1b. An edit could have landed DURING the write's await (both run on the main actor). If the
-        //     night is now edited, don't delete or record — leave the raw samples we just wrote for the
-        //     edit reconcile's recorded-span cleanup to replace, so the user's edit wins.
-        if (try? local.sleepSummary(night: night))?.isManuallyEdited == true { return .unchanged }
-
-        // 2. DELETE the prior copy across the UNION of the last-mirrored, current, and RECORDED in-bed
-        //    spans (so a re-stage that SHRANK the night, or a wider pre-overlay write, is still
-        //    cleared), nap-safe and excluding the fresh write.
-        let cleanStart = min(start, last?.spanStart ?? start, row?.inBedStart ?? start)
-        let cleanEnd = max(end, last?.spanEnd ?? end, row?.inBedEnd ?? end)
-        // The other device's kept nights are excluded like naps (decision 28a): the union span can reach
-        // past this night (a prior mirror record, the recorded span), never into theirs. Empty log: none.
-        let napWindows = local.healthWrittenNapWindows(overlapping: cleanStart, to: cleanEnd)
-            + local.otherDevicesNightWindows(family, overlapping: cleanStart, to: cleanEnd)
-        // Record the signature regardless of the delete's outcome: the correct night is already in
-        // Health (write-first), so recording avoids re-writing it every flush. A delete failure leaves
-        // a duplicate that Health de-overlaps in the asleep total and that the next re-stage's union
-        // delete removes; retrying the whole write would only pile up more duplicates.
-        do {
-            try await deleteNightSleep(from: cleanStart, to: cleanEnd,
-                                       napWindows: napWindows, keeping: fresh)
-        } catch {
-            // best-effort; see note above
-        }
-        local.setMirroredNight(night: night, signature: signature, spanStart: cleanStart, spanEnd: cleanEnd)
-        try? local.forceSleepCursorAtLeast(end)
-        try? local.markSleepEditHealthCovered(by: segments)
-        return .wrote(segments.count)
+        // Steps 1-3 (write, then clean, then record) are `writeNightThenClean`, with the two HealthKit
+        // effects passed in so a delete that throws is testable without a live `HKHealthStore`.
+        return await Self.writeNightThenClean(
+            local: local, segments: segments, night: night, signature: signature,
+            start: start, end: end, last: last, row: row, family: family,
+            write: { try await self.writeReturningSleepUUIDs($0) },
+            delete: { try await self.deleteNightSleep(from: $0.start, to: $0.end, napWindows: $1, keeping: $2) })
     }
 
     /// Delete this app's sleep samples in `[start, end]`, EXCLUDING the freshly-written samples and
