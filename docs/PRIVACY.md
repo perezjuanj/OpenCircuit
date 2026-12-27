@@ -1,6 +1,6 @@
 # Privacy Policy — OpenCircuit
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-12-27_
 
 OpenCircuit is an independent, **local-first** app that reads health metrics from a
 compatible wearable (a RingConn Gen 2 or Gen 3 smart ring, or an Amazfit Helio Strap)
@@ -81,7 +81,11 @@ your numbers. They are not medical advice.
 - Exported **by you** only: health-data exports (CSV/JSON) and the optional
   diagnostics file (device and sync details, which can include health readings, used
   for troubleshooting) are created only when you ask, and saved where you choose or
-  shared through the iOS share sheet. Files the app saves in its Documents folder are
+  shared through the iOS share sheet. The diagnostics file also includes any crash
+  reports and app-exit counts that iOS gave the app (MetricKit): the app version, the
+  iOS version, the kind of crash and the code location, with no file paths and no
+  error messages. The app keeps the last 30 days of these on your device and never
+  sends them anywhere itself. Files the app saves in its Documents folder are
   visible to you in the Files app. Once you share a file, it is outside the app's
   control.
 
