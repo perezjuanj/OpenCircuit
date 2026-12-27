@@ -407,6 +407,7 @@ BASELINE = os.path.join(IOS, 'scripts', 'i18n_audit_baseline.json')
 MACHINE = {
     'OpenCircuit/Diagnostics/': 'diagnostics bundle and developer tools',
     'OpenCircuit/Helio/HelioBreadcrumbs.swift': 'strap-link breadcrumbs',
+    'OpenCircuit/Health/NightHealthCleanBreadcrumbs.swift': 'owed night clean breadcrumbs (decision 126g)',
     'OpenCircuit/Store/LocalStore': 'store breadcrumbs, UserDefaults keys and metric-event details',
     'OpenCircuit/Store/EpochArchiveStore.swift': 'UserDefaults keys',
     'OpenCircuit/Store/StoreRefreshSignal.swift': 'main-thread timing breadcrumbs',

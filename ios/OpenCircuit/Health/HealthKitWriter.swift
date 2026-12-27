@@ -641,6 +641,12 @@ final class HealthKitWriter {
                 pendingFlushFailures.insert(.sleep)
             }
         }
+        // Decision 126 (#498): retry the old copies a night's write could not delete. Every flush that
+        // may write sleep, whether or not this sync carried a night, after the nights above (a night
+        // written again just now has replaced or cleared its own owed clean). Deletes only.
+        await Self.retryOwedNightCleans(store: store, now: Date(),
+                                        delete: { try await self.deleteOwedNightSleep($0) },
+                                        note: { NightHealthCleanBreadcrumbs().record($0) })
         // Persisted manual extensions backfill after the ordinary night write. This is essential for
         // bedtime slices (which sit before the forward cursor) and also retries a wake extension if
         // the edit happened while Health was denied/offline. Watermarks advance only after `save`
@@ -3122,9 +3128,10 @@ final class HealthKitWriter {
     /// other apps are never touched). Anchoring to the durable summary span (not just this drain's
     /// segments) means a wider prior write, or one made before this overlay existed, is still cleaned.
     /// The signature is recorded even if the delete throws (write-first already put the correct night in
-    /// Health) to avoid per-flush rewrite churn; the leftover duplicate — de-overlapped by Health in the
-    /// "time asleep" total — is cleared by the next re-stage's union delete. Assumes the Health-write
-    /// gate (`Self.isFlushing`) is HELD by the caller.
+    /// Health) to avoid per-flush rewrite churn; the clean is then OWED and every flush retries it
+    /// (decision 126, #498: `writeNightThenClean`, `retryOwedNightCleans`). Before 126 nothing retried it
+    /// until the staging changed again, and the old copy stayed in Health beside the new one. Assumes
+    /// the Health-write gate (`Self.isFlushing`) is HELD by the caller.
     ///
     /// `alsoWrittenAs`: other shapes of the same night whose signature also means "Health already holds
     /// it" (decision 70h: a strap night written before its `.inBed` layer and inclusive stage end is
@@ -3197,39 +3204,14 @@ final class HealthKitWriter {
                                          written: DateInterval(start: last.spanStart, end: max(last.spanStart, last.spanEnd))),
            alsoWrittenAs.contains(where: { Self.sleepSignature($0) == last.signature }) { return .unchanged }
 
-        // 1. WRITE the current staging FIRST. A throw here leaves the prior night intact → no loss.
-        let fresh: [String]
-        do { fresh = try await writeReturningSleepUUIDs(segments) }
-        catch { return .failed }
-
-        // 1b. An edit could have landed DURING the write's await (both run on the main actor). If the
-        //     night is now edited, don't delete or record — leave the raw samples we just wrote for the
-        //     edit reconcile's recorded-span cleanup to replace, so the user's edit wins.
-        if (try? local.sleepSummary(night: night))?.isManuallyEdited == true { return .unchanged }
-
-        // 2. DELETE the prior copy across the UNION of the last-mirrored, current, and RECORDED in-bed
-        //    spans (so a re-stage that SHRANK the night, or a wider pre-overlay write, is still
-        //    cleared), nap-safe and excluding the fresh write.
-        let cleanStart = min(start, last?.spanStart ?? start, row?.inBedStart ?? start)
-        let cleanEnd = max(end, last?.spanEnd ?? end, row?.inBedEnd ?? end)
-        // The other device's kept nights are excluded like naps (decision 28a): the union span can reach
-        // past this night (a prior mirror record, the recorded span), never into theirs. Empty log: none.
-        let napWindows = local.healthWrittenNapWindows(overlapping: cleanStart, to: cleanEnd)
-            + local.otherDevicesNightWindows(family, overlapping: cleanStart, to: cleanEnd)
-        // Record the signature regardless of the delete's outcome: the correct night is already in
-        // Health (write-first), so recording avoids re-writing it every flush. A delete failure leaves
-        // a duplicate that Health de-overlaps in the asleep total and that the next re-stage's union
-        // delete removes; retrying the whole write would only pile up more duplicates.
-        do {
-            try await deleteNightSleep(from: cleanStart, to: cleanEnd,
-                                       napWindows: napWindows, keeping: fresh)
-        } catch {
-            // best-effort; see note above
-        }
-        local.setMirroredNight(night: night, signature: signature, spanStart: cleanStart, spanEnd: cleanEnd)
-        try? local.forceSleepCursorAtLeast(end)
-        try? local.markSleepEditHealthCovered(by: segments)
-        return .wrote(segments.count)
+        // Steps 1-3 (write, then clean, then record) are `writeNightThenClean`, with the two HealthKit
+        // effects passed in so a delete that throws is testable without a live `HKHealthStore`.
+        return await Self.writeNightThenClean(
+            local: local, segments: segments, night: night, signature: signature,
+            start: start, end: end, last: last, row: row, family: family,
+            write: { try await self.writeReturningSleepUUIDs($0) },
+            delete: { try await self.deleteNightSleep(from: $0.start, to: $0.end, napWindows: $1, keeping: $2) },
+            note: { NightHealthCleanBreadcrumbs().record($0) })
     }
 
     /// Delete this app's sleep samples in `[start, end]`, EXCLUDING the freshly-written samples and
@@ -3253,6 +3235,14 @@ final class HealthKitWriter {
         }
         let pred = subs.count == 1 ? subs[0] : NSCompoundPredicate(andPredicateWithSubpredicates: subs)
         _ = try await store.deleteObjects(of: type, predicate: pred)
+    }
+
+    /// Decision 126c: a retry of an owed night clean (`owedNightCleanPredicate`). Throws so the retry can
+    /// tell whether the old copy is gone; only then is the owed clean forgotten.
+    private func deleteOwedNightSleep(_ work: OwedNightCleanWork) async throws {
+        guard work.span.end > work.span.start else { return }
+        _ = try await store.deleteObjects(of: HKCategoryType(.sleepAnalysis),
+                                          predicate: Self.owedNightCleanPredicate(work))
     }
 
     /// A stable (launch-invariant) content signature of a night's staged segments: the sorted set of
