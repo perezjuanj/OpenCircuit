@@ -121,6 +121,32 @@ final class CrashEvidenceTests: XCTestCase {
         }
     }
 
+    /// 128k: the same payload by `didReceive` and again inside `pastDiagnosticPayloads` (with another
+    /// payload, in another order) is taken once.
+    func testAPayloadByCallbackAndByPastPayloadsIsTakenOnce() throws {
+        let yesterday = [crash(0, windowEnd: day(-1)), crash(1, windowEnd: day(-1))]
+        let before = [crash(0, windowEnd: day(-2))]
+        store().ingest(crashPayloads: [yesterday], exits: [])
+        store(at: now.addingTimeInterval(60)).ingest(crashPayloads: [before, yesterday], exits: [])
+        let kept = store().load().crashes
+        XCTAssertEqual(kept.count, 3)
+        XCTAssertEqual(kept.filter { $0.windowEnd == day(-1) }.map(\.receivedAt), [now, now], "not taken again")
+        XCTAssertEqual(kept.map(\.ordinal), [0, 1, 0], "newest window first, iOS's order inside it")
+        let settled = try Data(contentsOf: fileURL)
+        store(at: now.addingTimeInterval(120)).ingest(crashPayloads: [yesterday, before], exits: [])
+        XCTAssertEqual(try Data(contentsOf: fileURL), settled)
+    }
+
+    /// 128k: a crash already stored is never stored again, even inside a payload not seen before.
+    func testACrashAlreadyStoredIsNeverStoredAgain() {
+        store().ingest(crashPayloads: [[crash(0)]], exits: [])
+        store(at: now.addingTimeInterval(60)).ingest(crashPayloads: [[crash(0), crash(1)]], exits: [])
+        let kept = store().load().crashes
+        XCTAssertEqual(kept.map(\.ordinal), [0, 1])
+        XCTAssertEqual(Set(kept.map(\.key)).count, 2)
+        XCTAssertEqual(kept.first?.receivedAt, now)
+    }
+
     // MARK: Caps and expiry (128d)
 
     func testAtMostTenCrashesTheNewestKept() {
@@ -224,8 +250,10 @@ final class CrashEvidenceTests: XCTestCase {
         XCTAssertEqual(stored.objcExceptionClass, "NSException")
         XCTAssertEqual(stored.threads.count, 2)
         XCTAssertTrue(stored.threads[0].crashed, "the attributed thread comes first")
-        XCTAssertEqual(stored.threads[0].frames, [StoredFrame(binary: "OpenCircuit", uuid: appUUID, offset: 0x1a2b),
-                                                  StoredFrame(binary: "libswiftCore.dylib", uuid: libUUID, offset: 0x10)])
+        XCTAssertEqual(stored.threads[0].frames, [
+            StoredFrame(binary: "OpenCircuit", uuid: appUUID, offset: 0x1a2b, address: 0x1_0000_1a2b),
+            StoredFrame(binary: "libswiftCore.dylib", uuid: libUUID, offset: 0x10, address: 0x1_0000_0010),
+        ])
         XCTAssertFalse(stored.threads[1].crashed)
         XCTAssertTrue(stored.stackComplete)
     }
@@ -240,7 +268,7 @@ final class CrashEvidenceTests: XCTestCase {
         let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: fileURL)) as? [String: Any])
         XCTAssertEqual(Set(json.keys), ["version", "crashes", "exits", "seen"])
         let crashJSON = try XCTUnwrap((json["crashes"] as? [[String: Any]])?.first)
-        XCTAssertEqual(Set(crashJSON.keys), ["key", "receivedAt", "windowStart", "windowEnd", "appVersion", "appBuild",
+        XCTAssertEqual(Set(crashJSON.keys), ["key", "ordinal", "receivedAt", "windowStart", "windowEnd", "appVersion", "appBuild",
                                              "osVersion", "exceptionType", "exceptionCode", "signal", "terminationReason",
                                              "objcExceptionName", "objcExceptionClass", "threads", "threadsNotKept",
                                              "stackComplete"])
@@ -349,7 +377,8 @@ final class CrashEvidenceTests: XCTestCase {
         let cut = String(whole.prefix(whole.range(of: "libswiftCore")!.lowerBound.utf16Offset(in: whole)))
         let result = CallStackTreeParser.parse(Data(cut.utf8))
         XCTAssertFalse(result.complete)
-        XCTAssertEqual(result.threads.first?.frames.first, StoredFrame(binary: "OpenCircuit", uuid: appUUID, offset: 0x1a2b))
+        XCTAssertEqual(result.threads.first?.frames.first,
+                       StoredFrame(binary: "OpenCircuit", uuid: appUUID, offset: 0x1a2b, address: 0x1_0000_1a2b))
         for junk in ["", "[]", "null", "{{", "\"text\"", "{\"callStacks\":7}", "}"] {
             _ = CallStackTreeParser.parse(Data(junk.utf8))
         }

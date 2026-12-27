@@ -9,8 +9,9 @@ import MetricKit
 /// here can throw into or wait inside a launch. Nothing is sent anywhere: the store is a local file that
 /// leaves the phone only inside a diagnostics export the person sends.
 ///
-/// The deployment target is iOS 17, so this uses the `MX…` classes (deprecated in the iOS 27 SDK in
-/// favour of replacements that need iOS 27).
+/// The deployment target is iOS 17, so this uses the `MX…` classes. The iOS 27 SDK marks them
+/// `API_TO_BE_DEPRECATED` (soft: no warning), and their replacements (`MetricManager`,
+/// `DiagnosticReport`) need iOS 27.
 final class CrashEvidenceCapture: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
     static let shared = CrashEvidenceCapture(store: .shared)
 
@@ -45,11 +46,12 @@ final class CrashEvidenceCapture: NSObject, MXMetricManagerSubscriber, @unchecke
         take(diagnostics: [], metrics: payloads)
     }
 
+    /// One inner array per diagnostic payload: the store remembers each payload it took (decision 128k).
     private func take(diagnostics: [MXDiagnosticPayload], metrics: [MXMetricPayload]) {
-        let crashes = diagnostics.flatMap(MetricKitAdapter.crashes(in:))
+        let crashPayloads = diagnostics.map(MetricKitAdapter.crashes(in:)).filter { !$0.isEmpty }
         let exits = metrics.compactMap(MetricKitAdapter.exits(in:))
-        guard !crashes.isEmpty || !exits.isEmpty else { return }
-        store.ingest(crashes: crashes, exits: exits)
+        guard !crashPayloads.isEmpty || !exits.isEmpty else { return }
+        store.ingest(crashPayloads: crashPayloads, exits: exits)
     }
 }
 

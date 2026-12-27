@@ -54,6 +54,9 @@ struct StoredFrame: Codable, Equatable, Sendable {
     var binary: String?
     var uuid: String?
     var offset: UInt64?
+    /// The frame's address in the crashed process (decision 128m): randomised at every launch, not a
+    /// person's data. With the offset it gives the load address, to check what the offset means.
+    var address: UInt64?
 }
 
 struct StoredThread: Codable, Equatable, Sendable {
@@ -65,6 +68,8 @@ struct StoredThread: Codable, Equatable, Sendable {
 
 struct StoredCrash: Codable, Equatable, Sendable {
     var key: String
+    /// Its position in its payload: the order iOS gave, and the tie-break between crashes of one window.
+    var ordinal: Int
     var receivedAt: Date
     var windowStart: Date
     var windowEnd: Date
@@ -102,8 +107,9 @@ struct StoredExitRow: Codable, Equatable, Sendable {
     var foreground: [ExitCount]
 }
 
-/// A payload already taken, so a re-delivery (`pastDiagnosticPayloads` / `pastPayloads` at every
-/// launch) is never stored twice, even after its entry left the file through a cap.
+/// A payload already taken (decision 128k): one key per PAYLOAD, not per crash, so a re-delivery
+/// (`pastDiagnosticPayloads` / `pastPayloads` at every launch) changes nothing however many crashes it
+/// holds, even after some of them left the file through a cap.
 struct SeenPayload: Codable, Equatable, Sendable {
     var key: String
     var windowEnd: Date
@@ -128,9 +134,12 @@ final class CrashEvidenceStore: @unchecked Sendable {
     static let exitRowLimit = 14
     static let retention: TimeInterval = 30 * 24 * 3600
     /// The whole file. A crash holds at most `CallStackTreeParser.threadLimit` threads of
-    /// `framesPerThread` frames (~40 KB), so ten fit well inside.
-    static let defaultSizeCap = 512 * 1024
-    static let seenLimit = 256
+    /// `framesPerThread` frames (~50 KB), and a taken payload's key about 60 bytes: ten crashes and
+    /// `seenLimit` keys fit inside.
+    static let defaultSizeCap = 1024 * 1024
+    /// Taken payloads remembered, at most, within the 30 days. Only more distinct payloads than this in
+    /// 30 days could let one be taken again; its crashes would still never be stored twice (128k).
+    static let seenLimit = 4096
 
     static let shared = CrashEvidenceStore()
 
@@ -175,9 +184,16 @@ final class CrashEvidenceStore: @unchecked Sendable {
         return CrashEvidence()
     }
 
-    /// Take crashes and exit rows iOS delivered. Already-taken payloads are skipped, then the caps and
-    /// the 30-day expiry are applied, and the file is written only when something changed.
+    /// One diagnostic payload's crashes (the convenience for a single payload).
     func ingest(crashes: [CrashReportValues], exits: [ExitReportValues]) {
+        ingest(crashPayloads: crashes.isEmpty ? [] : [crashes], exits: exits)
+    }
+
+    /// Take what iOS delivered: each inner array is one diagnostic payload's crashes, each exit row one
+    /// metric payload. A payload already taken is skipped whole, a crash or row already stored is never
+    /// stored again, then the caps and the 30-day expiry are applied, and the file is written only when
+    /// something changed. An identical re-delivery therefore leaves the file byte-identical (128k).
+    func ingest(crashPayloads: [[CrashReportValues]], exits: [ExitReportValues]) {
         lock.lock()
         defer { lock.unlock() }
         var evidence: CrashEvidence
@@ -189,19 +205,24 @@ final class CrashEvidenceStore: @unchecked Sendable {
         let before = evidence
         let now = now()
         let horizon = now.addingTimeInterval(-Self.retention)
-        var seen = Set(evidence.seen.map(\.key))
+        var taken = Set(evidence.seen.map(\.key))
+        var stored = Set(evidence.crashes.map(\.key) + evidence.exits.map(\.key))
 
-        for values in crashes where values.windowEnd >= horizon {
-            let crash = Self.stored(values, receivedAt: now)
-            guard seen.insert(crash.key).inserted else { continue }
-            evidence.crashes.append(crash)
-            evidence.seen.append(SeenPayload(key: crash.key, windowEnd: crash.windowEnd))
+        for payload in crashPayloads {
+            let crashes = payload.filter { $0.windowEnd >= horizon }.map { Self.stored($0, receivedAt: now) }
+            guard let windowEnd = crashes.map(\.windowEnd).max() else { continue }
+            let key = Self.digest(["payload"] + crashes.map(\.key))
+            guard taken.insert(key).inserted else { continue }
+            evidence.seen.append(SeenPayload(key: key, windowEnd: windowEnd))
+            for crash in crashes where stored.insert(crash.key).inserted {
+                evidence.crashes.append(crash)
+            }
         }
         for values in exits where values.windowEnd >= horizon {
             let row = Self.stored(values, receivedAt: now)
-            guard seen.insert(row.key).inserted else { continue }
-            evidence.exits.append(row)
+            guard taken.insert(row.key).inserted else { continue }
             evidence.seen.append(SeenPayload(key: row.key, windowEnd: row.windowEnd))
+            if stored.insert(row.key).inserted { evidence.exits.append(row) }
         }
 
         trim(&evidence, horizon: horizon)
@@ -209,15 +230,26 @@ final class CrashEvidenceStore: @unchecked Sendable {
         write(data)
     }
 
+    /// Newest window first; within one window, iOS's order. Never the receipt time, so an entry taken
+    /// again can't jump ahead of the ones already kept.
     private func trim(_ evidence: inout CrashEvidence, horizon: Date) {
         evidence.crashes = Array(evidence.crashes.filter { $0.windowEnd >= horizon }
-            .sorted { ($0.windowEnd, $0.receivedAt) > ($1.windowEnd, $1.receivedAt) }
+            .sorted { a, b in
+                if a.windowEnd != b.windowEnd { return a.windowEnd > b.windowEnd }
+                if a.windowStart != b.windowStart { return a.windowStart > b.windowStart }
+                if a.ordinal != b.ordinal { return a.ordinal < b.ordinal }
+                return a.key < b.key
+            }
             .prefix(Self.crashLimit))
         evidence.exits = Array(evidence.exits.filter { $0.windowEnd >= horizon }
-            .sorted { ($0.windowEnd, $0.receivedAt) > ($1.windowEnd, $1.receivedAt) }
+            .sorted { a, b in
+                if a.windowEnd != b.windowEnd { return a.windowEnd > b.windowEnd }
+                if a.windowStart != b.windowStart { return a.windowStart > b.windowStart }
+                return a.key < b.key
+            }
             .prefix(Self.exitRowLimit))
         evidence.seen = Array(evidence.seen.filter { $0.windowEnd >= horizon }
-            .sorted { $0.windowEnd > $1.windowEnd }
+            .sorted { a, b in a.windowEnd != b.windowEnd ? a.windowEnd > b.windowEnd : a.key < b.key }
             .prefix(Self.seenLimit))
     }
 
@@ -263,6 +295,7 @@ final class CrashEvidenceStore: @unchecked Sendable {
         let parsed = values.callStackJSON.map(CallStackTreeParser.parse) ?? .init(threads: [], threadsNotKept: 0, complete: false)
         var crash = StoredCrash(
             key: "",
+            ordinal: values.ordinal,
             receivedAt: receivedAt,
             windowStart: values.windowStart,
             windowEnd: values.windowEnd,
@@ -279,7 +312,9 @@ final class CrashEvidenceStore: @unchecked Sendable {
             threadsNotKept: parsed.threadsNotKept,
             stackComplete: parsed.complete)
         let frames = crash.threads.map { thread in
-            thread.frames.map { "\($0.binary ?? "")/\($0.uuid ?? "")/\($0.offset.map(String.init) ?? "")" }.joined(separator: ",")
+            thread.frames.map {
+                "\($0.binary ?? "")/\($0.uuid ?? "")/\($0.offset.map(String.init) ?? "")/\($0.address.map(String.init) ?? "")"
+            }.joined(separator: ",")
         }.joined(separator: ";")
         crash.key = digest(["crash", seconds(values.windowStart), seconds(values.windowEnd), String(values.ordinal),
                             crash.appVersion ?? "", crash.appBuild ?? "", crash.osVersion ?? "",
@@ -314,7 +349,7 @@ final class CrashEvidenceStore: @unchecked Sendable {
 
     private static func seconds(_ date: Date) -> String { String(date.timeIntervalSince1970) }
 
-    private static func digest(_ parts: [String]) -> String {
+    static func digest(_ parts: [String]) -> String {
         SHA256.hash(data: Data(parts.joined(separator: "|").utf8)).prefix(16)
             .map { String(format: "%02x", $0) }.joined()
     }
@@ -333,13 +368,17 @@ enum CrashText {
         return cleaned.count > limit ? String(cleaned.prefix(limit)) + "…" : cleaned
     }
 
-    /// The termination reason, with every word that holds a `/` replaced by `<path>`: a reason such as a
-    /// missing library names files inside the app's own container, whose folder is unique to the install.
+    /// The termination reason, cut at its first file path (decision 128j): everything from the first word
+    /// that holds a `/` to the end of the text becomes one `<path>`. Words split on any whitespace (a
+    /// no-break space and a line break too), because a path can hold spaces and a folder name a person
+    /// chose. Losing the tail is accepted: the code and its explanation come first.
     static func terminationReason(_ text: String?) -> String? {
-        guard let text = short(text, limit: 2_000) else { return nil }
-        let words = text.split(separator: " ", omittingEmptySubsequences: false)
-            .map { $0.contains("/") ? "<path>" : String($0) }
-        return short(words.joined(separator: " "), limit: 400)
+        guard let text else { return nil }
+        let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard let firstPath = words.firstIndex(where: { $0.contains("/") }) else {
+            return short(words.joined(separator: " "), limit: 400)
+        }
+        return short((words[..<firstPath] + ["<path>"]).joined(separator: " "), limit: 400)
     }
 
     /// A binary's name, never a path.
@@ -454,7 +493,7 @@ enum CallStackTreeParser {
             }
         }
 
-        func offset(_ text: String) -> UInt64? {
+        func unsigned(_ text: String) -> UInt64? {
             if let value = UInt64(text) { return value }
             guard let value = Double(text), value >= 0, value < 1.8e19, value.rounded() == value else { return nil }
             return UInt64(value)
@@ -469,7 +508,8 @@ enum CallStackTreeParser {
                 switch (key, scalar) {
                 case ("binaryName", .string(let name)): threads[thread].frames[frameIndex].binary = CrashText.binaryName(name)
                 case ("binaryUUID", .string(let uuid)): threads[thread].frames[frameIndex].uuid = CrashText.uuid(uuid)
-                case ("offsetIntoBinaryTextSegment", .number(let number)): threads[thread].frames[frameIndex].offset = offset(number)
+                case ("offsetIntoBinaryTextSegment", .number(let number)): threads[thread].frames[frameIndex].offset = unsigned(number)
+                case ("address", .number(let number)): threads[thread].frames[frameIndex].address = unsigned(number)
                 default: break
                 }
             default: break
@@ -565,7 +605,7 @@ enum CrashEvidenceSection {
         if evidence.crashes.isEmpty {
             s.append("  Crash reports: none delivered.")
         } else {
-            s.append("  Crash reports (\(evidence.crashes.count), newest first; binary UUID and text-segment offset per frame, for symbolication):")
+            s.append("  Crash reports (\(evidence.crashes.count), newest first; binary UUID, text-segment offset and address per frame, for symbolication):")
             for (number, crash) in evidence.crashes.enumerated() {
                 s.append(contentsOf: crashLines(crash, number: number + 1, format: format))
             }
@@ -606,7 +646,8 @@ enum CrashEvidenceSection {
             s.append("    thread \(position + 1)\(thread.crashed ? " (crashed)" : ""), \(thread.frames.count) frames:")
             for (depth, frame) in thread.frames.enumerated() {
                 let offset = frame.offset.map { "0x" + String($0, radix: 16) } ?? "?"
-                s.append("      #\(depth) \(frame.binary ?? "?") \(frame.uuid ?? "?") +\(offset)")
+                let address = frame.address.map { "0x" + String($0, radix: 16) } ?? "?"
+                s.append("      #\(depth) \(frame.binary ?? "?") \(frame.uuid ?? "?") +\(offset) addr=\(address)")
             }
             if thread.framesNotKept > 0 { s.append("      (\(thread.framesNotKept) more frames not kept)") }
         }
