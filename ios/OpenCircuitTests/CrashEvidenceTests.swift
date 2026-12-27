@@ -137,6 +137,15 @@ final class CrashEvidenceTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: fileURL), settled)
     }
 
+    /// 128k: a payload is remembered as ONE key, however many crashes it holds, and a re-delivery after a
+    /// relaunch adds none.
+    func testAPayloadIsRememberedAsOneKey() {
+        store().ingest(crashPayloads: [(0..<260).map { crash($0) }], exits: [exits()])
+        XCTAssertEqual(store().load().seen.count, 2, "one diagnostic payload, one metric payload")
+        store(at: now.addingTimeInterval(3_600)).ingest(crashPayloads: [(0..<260).map { crash($0) }], exits: [exits()])
+        XCTAssertEqual(store().load().seen.count, 2)
+    }
+
     /// 128k: a crash already stored is never stored again, even inside a payload not seen before.
     func testACrashAlreadyStoredIsNeverStoredAgain() {
         store().ingest(crashPayloads: [[crash(0)]], exits: [])
