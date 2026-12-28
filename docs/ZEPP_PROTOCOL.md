@@ -2604,6 +2604,8 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
 - **Settling**: a nap is judged only once 60 min have passed since it ended, so a later session that
   would stitch onto it (28f) has had its chance. A night stored later still prunes an auto nap it
   overlaps, and a strap night also the strap's auto naps within 60 min of it (decision 76l, below).
+  Until then the app shows it as not final (decision 129, `nap.strapSettling.v1`): no nap row, in no
+  total, never in Apple Health, for at most 6 h after it ended. No sync is asked for because of it.
 - **One night, whatever the gap** (decision 71, #278): the stitch that runs before the nap split
   (`HelioSleepSelection.stitch`) also joins the overnight sleeps of one night key, judged on the
   night joined so far, as long as the joined night is no longer than 20 h. Neither part of such a
@@ -2695,13 +2697,13 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   readings (a reading in at least half of them); the sleeping level is the median of the nightly
   medians of the strap's own stored heart rate over the asleep segments (never a lead-in or awake
   time) of the strap's nights stored within 14 days before it (at least 3 nights with a level).
-  More than 5 bpm above is not stored and never reaches Apple Health; exactly 5 still is. Too few
+  More than 12.5 bpm above is not stored and never reaches Apple Health; exactly 12.5 still is. Too few
   readings or nights: stored as before. A nap an earlier sync stored is left as it is, and so is every
   night: the kept-out window is remembered (`nap.strapKeptOutBlocks.v1`, decision 127j) and stops a
   night's in-bed lead-in exactly as the nap row would have, until a night would have pruned that row
-  (30 days at most). The 5 bpm is
-  PROVISIONAL, from one wearer's data (2 watch-confirmed naps), and a real nap that runs warmer than
-  night sleep is no longer recorded. The diagnostics line gains `aboveSleepingHR=N` in its naps
+  (30 days at most). The 12.5 bpm is
+  PROVISIONAL (decision 129a; it was 5), from one wearer's data: the 2 watch-confirmed naps sat 6 and 12
+  above, and 21 of the 34 unconfirmed ones also pass. A real nap warmer than that is not recorded. The diagnostics line gains `aboveSleepingHR=N` in its naps
   group, only when non-zero. 🔴 like the rest of this item.
 - **The awake time between fragments** (decision 74, #278): when the night is stored, each gap
   between two of its fragments is filled where the store holds the strap's own heart rate (its

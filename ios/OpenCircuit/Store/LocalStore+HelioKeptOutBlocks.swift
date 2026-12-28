@@ -70,8 +70,8 @@ extension LocalStore {
     }
 
     /// Whether the nap row `window` stands for would no longer exist: a stored night would have pruned
-    /// it, or a stored auto nap covers it.
-    private func helioKeptOutBlockIsGone(_ window: DateInterval) -> Bool {
+    /// it, or a stored auto nap covers it. Decision 129 asks the same of a settling nap's window.
+    func helioKeptOutBlockIsGone(_ window: DateInterval) -> Bool {
         let proximity = Self.strapNapProximity
         let lo = window.start.addingTimeInterval(-2 * 86_400), hi = window.end.addingTimeInterval(2 * 86_400)
         let nights = (try? context.fetch(FetchDescriptor<StoredSleepSummary>(

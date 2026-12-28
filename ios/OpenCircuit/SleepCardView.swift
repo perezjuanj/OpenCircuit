@@ -37,6 +37,8 @@ struct SleepCardView: View {
     @Query private var storedSleep: [StoredSleepSummary]
     /// Today's auto-detected naps (#76), latest first.
     @Query private var todayNaps: [StoredNap]
+    /// Decision 129: the strap naps still inside their hour (`HelioSettlingNaps`): shown, never counted.
+    @AppStorage(HelioSettlingNaps.key) private var settlingNapsData = Data()
     /// What this night's two edges and its duration honestly support (#198), resolved in the same
     /// off-render-path `.task(id:)` — never read from the store inside `body`.
     ///
@@ -1458,15 +1460,25 @@ struct SleepCardView: View {
                         .map { DateInterval(start: $0.start, end: max($0.end, $0.start.addingTimeInterval(1))) },
                     onSave: { originalStart, window in await onNap(originalStart, window) })
             }
-        } else if !todayNaps.isEmpty {
-            let totalMin = todayNaps.reduce(0) { $0 + $1.asleepMin }
-            HStack(spacing: 6) {
-                Image(systemName: "sun.max.fill").font(.caption2).foregroundStyle(.yellow)
-                Text("Naps today").font(.caption2).foregroundStyle(.secondary)
-                Text("\(todayNaps.count)").font(.caption.weight(.semibold)).monospacedDigit()
-                Text("· \(totalMin)m total · est.").font(.caption2).foregroundStyle(.secondary)
+        } else {
+            // "Today" as `todayNaps` means it: started today.
+            let settling = HelioSettlingNaps.shown(settlingNapsData, stored: todayNaps.map(\.shownWindow), now: Date())
+                .filter { Calendar.current.isDateInToday($0.start) }
+            if !todayNaps.isEmpty || !settling.isEmpty {
+                let totalMin = todayNaps.reduce(0) { $0 + $1.asleepMin }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "sun.max.fill").font(.caption2).foregroundStyle(.yellow)
+                        Text("Naps today").font(.caption2).foregroundStyle(.secondary)
+                        if !todayNaps.isEmpty {
+                            Text("\(todayNaps.count)").font(.caption.weight(.semibold)).monospacedDigit()
+                            Text("· \(totalMin)m total · est.").font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                    ForEach(settling, id: \.start) { SettlingNapRow(window: $0, font: .caption2) }
+                }
+                .padding(.top, 2)
             }
-            .padding(.top, 2)
         }
     }
 

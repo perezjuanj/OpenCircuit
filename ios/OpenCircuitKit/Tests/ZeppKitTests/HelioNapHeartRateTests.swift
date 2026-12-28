@@ -39,8 +39,8 @@ final class HelioNapHeartRateTests: XCTestCase {
 
     // MARK: 127d: the constants
 
-    func testTheMarginIsItsOwnProvisionalFiveBeatsAndNotTheLeadInMargin() {
-        XCTAssertEqual(Rule.marginBPM, 5)
+    func testTheMarginIsItsOwnProvisionalConstantAndNotTheLeadInMargin() {
+        XCTAssertEqual(Rule.marginBPM, 12.5)
         XCTAssertNotEqual(Rule.marginBPM, HelioInBedLeadIn.heartRateMarginBPM)
         XCTAssertEqual(Rule.minReadingShare, 0.5)
         XCTAssertEqual(Rule.minNights, 3)
@@ -111,17 +111,31 @@ final class HelioNapHeartRateTests: XCTestCase {
 
     // MARK: 127d/127e: the rule
 
-    func testMoreThanFiveAboveIsNoNapAndExactlyFiveStillIs() {
+    func testMoreThanTheMarginAboveIsNoNapAndExactlyTheMarginStillIs() {
         let nights: [Double?] = [sleeping, sleeping, sleeping]
         for delta in 0...20 {
             let readings: [Int?] = Array(repeating: Int(sleeping) + delta, count: 30)
             let verdict = Rule.verdict(napReadings: readings, nightLevels: nights)
-            XCTAssertEqual(verdict, delta > 5 ? .aboveSleepingLevel : .nearSleepingLevel, "+\(delta) bpm")
-            XCTAssertEqual(verdict.keepsNap, delta <= 5, "+\(delta) bpm")
+            XCTAssertEqual(verdict, delta > 12 ? .aboveSleepingLevel : .nearSleepingLevel, "+\(delta) bpm")
+            XCTAssertEqual(verdict.keepsNap, delta <= 12, "+\(delta) bpm")
         }
-        XCTAssertEqual(Rule.verdict(napReadings: [60, 61], nightLevels: [55, 55, 55]), .aboveSleepingLevel, "60.5 is 5.5 above")
+        XCTAssertEqual(Rule.verdict(napReadings: [67, 68], nightLevels: [55, 55, 55]), .nearSleepingLevel, "67.5 is exactly 12.5 above")
+        XCTAssertEqual(Rule.verdict(napReadings: [68], nightLevels: [55, 55, 55]), .aboveSleepingLevel, "13 above")
         XCTAssertEqual(Rule.verdict(napReadings: [70], nightLevels: [55, 55, 55]), .aboveSleepingLevel)
         XCTAssertEqual(Rule.verdict(napReadings: [40], nightLevels: [55, 55, 55]), .nearSleepingLevel, "below the sleeping level is near it")
+    }
+
+    /// 129a: the reported distances (#497, one wearer, 36 naps with a watch worn, rounded to 0.5 bpm). The
+    /// margin keeps both naps the watch confirmed, wherever inside its rounding each really was, and drops
+    /// 13 of the 34 it did not confirm. The first margin, 5, dropped both confirmed ones.
+    func testTheMarginKeepsBothWatchConfirmedNaps() {
+        let confirmed = [6.0, 12]
+        let unconfirmed: [Double] = [2, 4, 5, 6, 7, 7, 7, 7.5, 8, 8, 9, 9, 9, 10, 10, 10.5, 11, 11, 12, 12, 12, 13, 14, 14,
+                                     14.5, 15, 15, 16, 16, 17, 19, 19, 19, 22]
+        XCTAssertEqual(unconfirmed.count, 34)
+        for delta in confirmed { XCTAssertLessThanOrEqual(delta + 0.25, Rule.marginBPM) }
+        XCTAssertEqual(unconfirmed.filter { $0 > Rule.marginBPM }.count, 13)
+        XCTAssertEqual(confirmed.filter { $0 > 5 }.count, 2, "what the first margin dropped")
     }
 
     /// 127e: missing evidence keeps the candidate, however warm it is.

@@ -19,15 +19,16 @@ public enum HelioNapHeartRate {
 
     // MARK: 127's constants
 
-    /// 127d: a candidate whose level is more than this many bpm above the sleeping level is no nap;
+    /// 127d, 129a: a candidate whose level is more than this many bpm above the sleeping level is no nap;
     /// exactly this many above still is.
     ///
-    /// PROVISIONAL: from ONE wearer's data (#497, about six weeks): 25 of the 33 naps a watch did not
-    /// confirm, with usable heart rate, sat more than 5 bpm above that wearer's median sleeping heart
-    /// rate, and the only 2 confirmed naps did not. Two confirmed naps are thin support. Deliberately
-    /// NOT `HelioInBedLeadIn.heartRateMarginBPM` (15): that one bounds lying in bed awake before a
-    /// night, a different question, and would let most of those evenings through.
-    public static let marginBPM: Double = 5
+    /// PROVISIONAL: from ONE wearer's data (#497, 36 naps with a watch worn, each measured as this rule
+    /// measures it and rounded to 0.5 bpm). The two naps the watch confirmed were 6 and 12 above, so the
+    /// first cutoff, 5, dropped both. 12.5 keeps both whatever the rounding, and still drops 13 of the
+    /// other 34. The two groups overlap, so no cutoff separates them: the looser one is chosen because a
+    /// real nap that is dropped is lost. Deliberately NOT `HelioInBedLeadIn.heartRateMarginBPM` (15):
+    /// that one bounds lying in bed awake before a night, a different question.
+    public static let marginBPM: Double = 12.5
 
     /// 127b: the candidate's level needs a reading in at least this share of its kind-sleep minutes.
     public static let minReadingShare: Double = 0.5

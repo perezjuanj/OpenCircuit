@@ -475,6 +475,14 @@ enum DemoNaps {
     @MainActor
     static func applyIfRequested(_ context: ModelContext, now: Date) {
         guard DemoData.isRequested, isRequested else { return }
+        // `-OCDemoNapsSettling YES` (decision 129): a nap that ended 25 minutes ago, not saved yet.
+        if UserDefaults.standard.bool(forKey: "OCDemoNapsSettling") {
+            let end = now.addingTimeInterval(-25 * 60)
+            UserDefaults.standard.set(HelioSettlingNaps.encode([DateInterval(start: end.addingTimeInterval(-50 * 60), end: end)]),
+                                      forKey: HelioSettlingNaps.key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: HelioSettlingNaps.key)
+        }
         guard (try? context.fetch(FetchDescriptor<StoredNap>()))?.isEmpty == true else { return }
         for w in windows(now: now) {
             let end = w.start.addingTimeInterval(Double(w.minutes) * 60)

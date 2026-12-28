@@ -17,6 +17,7 @@ import Foundation
 /// ledgers, the workout markers, stored samples or settings. `SyncStateResetTests` pins both lists.
 /// Nor the strap's kept-out block windows (`nap.strapKeptOutBlocks.v1`, decision 127j): they decide what a
 /// night's lead-in is, not when a sync runs (`StrapKeptOutBlockLeadInTests` pins the keep).
+/// Nor the settling naps (`nap.strapSettling.v1`, decision 129): they are what a sync found, shown on screen.
 /// Nor the crash and exit reports file (`crash-and-exit-reports.v1.json`, decision 128d): it is evidence.
 /// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
 /// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),

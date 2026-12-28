@@ -127,12 +127,14 @@ final class StrapNapHeartRateTests: XCTestCase {
     override func setUp() {
         super.setUp()
         UserDefaults.standard.removeObject(forKey: LocalStore.prunedNapHealthSpansKey)
+        UserDefaults.standard.removeObject(forKey: HelioSettlingNaps.key)
         observabilitySuite = "StrapNapHeartRateTests.observability.\(UUID().uuidString)"
         observability = ObservabilityStore(UserDefaults(suiteName: observabilitySuite)!)
     }
 
     override func tearDown() {
         UserDefaults.standard.removeObject(forKey: LocalStore.prunedNapHealthSpansKey)
+        UserDefaults.standard.removeObject(forKey: HelioSettlingNaps.key)
         UserDefaults().removePersistentDomain(forName: observabilitySuite)
         ownership.restore()
         containers.removeAll()
@@ -279,8 +281,8 @@ final class StrapNapHeartRateTests: XCTestCase {
 
     /// The sweep: the nap's level from 0 to 20 bpm above the sleeping level in 1 bpm steps, with 4 nights
     /// (enough) and 2 (too few), and a reading in 0%, 49%, 50% and 100% of its minutes. Only with enough
-    /// nights AND a reading in half its minutes or more is it judged: more than 5 above is not stored
-    /// (and so never offered to Health), 5 or less is stored exactly as before. Everything else is
+    /// nights AND a reading in half its minutes or more is it judged: more than 12.5 above is not stored
+    /// (and so never offered to Health), less is stored exactly as before. Everything else is
     /// stored as before, however warm.
     func testTheSweepStoresOnlyCandidatesNearTheSleepingLevelWhenThereIsEvidence() throws {
         for nights in [3, 1] {
@@ -294,7 +296,7 @@ final class StrapNapHeartRateTests: XCTestCase {
                         let result = try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + delta, withReading: withReading)),
                                               at: syncHour, store: store)
                         let judged = nights + 1 >= 3 && withReading >= 50
-                        let rejected = judged && delta > 5
+                        let rejected = judged && delta > 12
                         XCTAssertEqual(try napWindows(store), rejected ? [] : [nap], label)
                         XCTAssertEqual(try pendingNapWindows(store), rejected ? [] : [nap], "\(label): the Health flush")
                         let line = try XCTUnwrap(result.sleepRound?.text, label)
@@ -313,7 +315,7 @@ final class StrapNapHeartRateTests: XCTestCase {
                 ownership.install(.strapOwnsAllTime)
                 let store = try makeStore()
                 try seedNights(store, count: seeded)
-                try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 10)), at: syncHour, store: store)
+                try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 15)), at: syncHour, store: store)
                 XCTAssertEqual(try napWindows(store), stored ? [nap] : [], "\(seeded + 1) nights")
             }
         }
@@ -328,7 +330,7 @@ final class StrapNapHeartRateTests: XCTestCase {
                 ownership.install(.strapOwnsAllTime)
                 let store = try makeStore()
                 for daysBack in stride(from: firstDaysBack + 2, through: firstDaysBack, by: -1) { try seedNight(store, daysBack: daysBack) }
-                try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 10)), at: syncHour, store: store)
+                try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 15)), at: syncHour, store: store)
                 XCTAssertEqual(try napWindows(store), stored ? [nap] : [], "nights from \(firstDaysBack) days back")
             }
         }
@@ -336,8 +338,8 @@ final class StrapNapHeartRateTests: XCTestCase {
 
     /// 127c: the sleeping level reads only the nights' asleep segments. Each earlier night has a 2 h
     /// lead-in and 4 awake hours at 75 bpm, more minutes than its 4 asleep hours at 55, so the awake
-    /// time would set the level (75) if it counted, and a nap at 62 bpm would pass. Read on sleep alone
-    /// the level is 55, and 62 is 7 above it: not stored.
+    /// time would set the level (75) if it counted, and a nap at 72 bpm would pass. Read on sleep alone
+    /// the level is 55, and 72 is 17 above it: not stored.
     func testTheLeadInAndAwakeTimeAreNotPartOfTheSleepingLevel() throws {
         try inFixedZone {
             ownership.install(.strapOwnsAllTime)
@@ -346,7 +348,7 @@ final class StrapNapHeartRateTests: XCTestCase {
             let rows = try store.context.fetch(FetchDescriptor<StoredSleepSummary>())
             XCTAssertEqual(rows.compactMap { HelioSleepSelection.leadIn(in: SleepHypnogramCodec.decode($0.hypnogramData)) }.count, 3,
                            "the seeded nights carry a lead-in")
-            try sync(activity: day(napHeartRate: napBeats(62)), at: syncHour, store: store)
+            try sync(activity: day(napHeartRate: napBeats(72)), at: syncHour, store: store)
             XCTAssertEqual(try napWindows(store), [])
         }
     }
@@ -359,7 +361,7 @@ final class StrapNapHeartRateTests: XCTestCase {
             ownership.install(.strapOwnsAllTime)
             let store = try makeStore()
             for daysBack in [3, 2, 1] { try seedNight(store, daysBack: daysBack, device: .ringConn) }
-            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 10)), at: syncHour, store: store)
+            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 15)), at: syncHour, store: store)
             XCTAssertEqual(try napWindows(store), [nap], "the ring's samples")
         }
         try inFixedZone {
@@ -368,7 +370,7 @@ final class StrapNapHeartRateTests: XCTestCase {
             ownership.install(DeviceOwnershipLog(entries: [.init(family: .zeppOS, since: hour(-30))]))
             let store = try makeStore()
             for daysBack in [3, 2, 1] { try seedNight(store, daysBack: daysBack) }
-            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 10)), at: syncHour, store: store)
+            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 15)), at: syncHour, store: store)
             XCTAssertEqual(try napWindows(store), [nap], "the ring's nights")
         }
     }
@@ -444,6 +446,136 @@ final class StrapNapHeartRateTests: XCTestCase {
             XCTAssertFalse(line.contains("73"), line)
             XCTAssertFalse(line.contains("55"), line)
             XCTAssertEqual(result.sleepRound?.activityBlocksAlone, 1)
+        }
+    }
+
+    // MARK: Decision 129: a nap inside its hour, through the production path
+
+    private func settling() -> [DateInterval] { LocalStore.helioSettlingNaps() }
+
+    /// A day synced at every 5 min from the nap's end to 2 h after it. For the first 20 min there is no
+    /// block yet; then it is settling, with no row and nothing for Health; from 60 min on it is saved, and no longer settling.
+    func testANapIsShownAsSettlingUntilItIsSavedAndNeverBoth() throws {
+        for minutes in stride(from: 5, through: 120, by: 5) {
+            try inFixedZone {
+                UserDefaults.standard.removeObject(forKey: HelioSettlingNaps.key)
+                ownership.install(.strapOwnsAllTime)
+                let store = try makeStore()
+                try seedNights(store, count: 3)
+                let at = napEnd + Double(minutes) / 60
+                try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM)), until: at), at: at, store: store)
+                let label = "\(minutes) min after waking"
+                let saved = try napWindows(store)
+                XCTAssertEqual(saved.isEmpty, settling().isEmpty ? minutes < 60 : true, label)
+                XCTAssertEqual(try pendingNapWindows(store), saved, "\(label): Health gets the saved nap only")
+                if minutes < 20 { XCTAssertEqual(settling(), [], label) }
+                if (25..<60).contains(minutes) {
+                    XCTAssertEqual(settling(), [nap], label)
+                }
+                if minutes >= 65 {
+                    XCTAssertEqual(saved, [nap], label)
+                    XCTAssertEqual(settling(), [], label)
+                }
+            }
+        }
+    }
+
+    /// One phone across the hour: found, still found on a second sync, then saved by the sync after it.
+    func testLaterSyncsKeepThenReplaceTheSettlingNap() throws {
+        try inFixedZone {
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            try seedNights(store, count: 3)
+            for (minutes, expected) in [(30.0, [nap]), (45, [nap]), (70, [])] {
+                let at = napEnd + minutes / 60
+                try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM)), until: at), at: at, store: store)
+                XCTAssertEqual(settling(), expected, "\(minutes) min")
+                XCTAssertEqual(try napWindows(store), expected.isEmpty ? [nap] : [], "\(minutes) min")
+            }
+        }
+    }
+
+    /// A nap the heart-rate rule will refuse is not announced as a coming one.
+    func testANapTheHeartRateRuleWillRefuseIsNotShownAsSettling() throws {
+        try inFixedZone {
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            try seedNights(store, count: 3)
+            let at = napEnd + 0.5
+            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM) + 20), until: at), at: at, store: store)
+            XCTAssertEqual(settling(), [])
+            XCTAssertEqual(try napWindows(store), [])
+        }
+    }
+
+    /// A sync that brought no activity minutes judged nothing: the settling nap stays.
+    func testASyncWithoutActivityMinutesKeepsTheSettlingNap() throws {
+        try inFixedZone {
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            try seedNights(store, count: 3)
+            let at = napEnd + 0.5
+            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM)), until: at), at: at, store: store)
+            XCTAssertEqual(settling(), [nap])
+            try sync(activity: [], at: at + 0.1, store: store)
+            XCTAssertEqual(settling(), [nap])
+        }
+    }
+
+    /// A strap night stored within the hour of the settling nap takes it, as it would prune the saved row.
+    func testAStoredNightNearTheSettlingNapDropsIt() throws {
+        try inFixedZone {
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            store.updateHelioSettlingNaps(found: [span(20, 21)], read: [], now: hour(21.5))
+            XCTAssertEqual(settling(), [span(20, 21)])
+            let night = HelioSleepSelection.Night(
+                segments: [SleepSegment(start: hour(21.75), end: hour(26), stage: .inBed),
+                           SleepSegment(start: hour(21.75), end: hour(26), stage: .asleepCore)],
+                window: span(21.75, 26), strapScore: 80, recordedTimeZone: TimeZone(identifier: "America/New_York"))
+            XCTAssertEqual(try store.saveHelioNight(night, device: timeline), .inserted)
+            store.updateHelioSettlingNaps(found: [], read: [], now: hour(26.5))
+            XCTAssertEqual(settling(), [])
+            XCTAssertNil(UserDefaults.standard.object(forKey: HelioSettlingNaps.key), "nothing left behind")
+        }
+    }
+
+    /// Held after its own hour because a later doze may still become a night (decision 76j): not saved, so
+    /// still shown.
+    func testANapHeldByTheSleepThatFollowsItIsShownAsSettling() throws {
+        try inFixedZone {
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            try seedNights(store, count: 3)
+            // 13:00-14:40, up 40 min, asleep again from 15:20 and still so at 15:50.
+            let at = 15 + 50.0 / 60, again = 15 + 20.0 / 60
+            let activity = day(napHeartRate: napBeats(Int(sleepingBPM)), until: again)
+                + [ActivitySpan(from: again, to: at, kind: asleepKind, heartRate: { _ in sleepingBPM })]
+            let result = try sync(activity: activity, at: at, store: store)
+            XCTAssertEqual(result.sleepRound?.napsUnsettled, 1)
+            XCTAssertEqual(try napWindows(store), [])
+            XCTAssertEqual(settling(), [nap])
+        }
+    }
+
+    /// Not shown as coming when the save would refuse it: time the ring owned, or a nap already there.
+    func testANapTheSaveWouldRefuseIsNotShownAsSettling() throws {
+        let at = napEnd + 0.5
+        try inFixedZone {
+            ownership.install(DeviceOwnershipLog(entries: [.init(family: .zeppOS, since: hour(-200)),
+                                                           .init(family: .ringConn, since: hour(12.5)),
+                                                           .init(family: .zeppOS, since: hour(13.5))]))
+            let store = try makeStore()
+            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM)), until: at), at: at, store: store)
+            XCTAssertEqual(settling(), [], "partly the ring's time")
+        }
+        try inFixedZone {
+            ownership.install(.strapOwnsAllTime)
+            let store = try makeStore()
+            store.context.insert(StoredNap(start: hour(13.5), end: hour(14), asleepMin: 30, isLongNap: false))
+            try store.context.save()
+            try sync(activity: day(napHeartRate: napBeats(Int(sleepingBPM)), until: at), at: at, store: store)
+            XCTAssertEqual(settling(), [], "another nap is stored there")
         }
     }
 }
