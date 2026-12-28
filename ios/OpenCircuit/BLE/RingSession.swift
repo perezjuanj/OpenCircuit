@@ -245,7 +245,7 @@ final class RingSession: NSObject {
         let gap = Date().timeIntervalSince(at)
         return gap > (monitoring ? Self.liveStaleAfter : Self.idleStaleAfter)
     }
-    private static let liveStaleAfter: TimeInterval = 30
+    private nonisolated static let liveStaleAfter: TimeInterval = 30
     private static let idleStaleAfter: TimeInterval = 360
 
     private var monitorTask: Task<Void, Never>?
@@ -3679,6 +3679,24 @@ final class RingSession: NSObject {
         userMeasureDeadline = userMeasuring
             ? Date().addingTimeInterval(userMeasureBudget(for: liveMode))
             : nil
+    }
+
+    /// The running heart-rate Measure gets a fresh budget from now, with nothing sent to the ring: the
+    /// poll loop re-reads the deadline. Unlike a re-tap (`rearmUserMeasure`) the reading isn't restarted.
+    /// False, with nothing changed, without a settled recent reading, so a read that isn't working still
+    /// ends on time and says so.
+    @discardableResult
+    func extendHeartRateMeasure() -> Bool {
+        guard monitoring, liveMode == .hr, userMeasureDeadline != nil,
+              Self.heartRateMeasureMayExtend(settled: LiveHR.settled(liveHRTrend), at: liveHRAt, now: Date())
+        else { return false }
+        armUserMeasureDeadline()
+        return true
+    }
+
+    nonisolated static func heartRateMeasureMayExtend(settled: Int?, at: Date?, now: Date) -> Bool {
+        guard settled != nil, let at else { return false }
+        return now.timeIntervalSince(at) <= liveStaleAfter
     }
 
     /// Re-arm an already-running live read for a fresh user measurement (#45 B/C): drop the

@@ -2034,6 +2034,21 @@ final class HelioSession: WearableSession {
         broadcastStreamStarted(now: now)   // decision 121
     }
 
+    /// A Measure is "delivering" while its last reading is at most this old (the strap sends one a second).
+    nonisolated static let measureFreshFor: TimeInterval = 10
+
+    /// The running Measure ends `duration` from now instead. Nothing is sent: the 1 s keep-alive simply
+    /// goes on. False, with nothing changed, without a recent reading, so a stream that went quiet still
+    /// ends on time and can be started afresh. Never a workout's stream, which has no end.
+    @discardableResult
+    func extendLiveHeartRate(duration: TimeInterval) -> Bool {
+        let now = clock()
+        guard liveHeartRateRunning, liveHeartRateOwner == .measure, liveHR != nil,
+              let at = liveHRAt, now.timeIntervalSince(at) <= Self.measureFreshFor else { return false }
+        liveHREndsAt = now.addingTimeInterval(duration)
+        return true
+    }
+
     /// A workout's stream (#227): the same start and 1 s `04 02` keep-alive, with no time limit, until
     /// `stopWorkoutHeartRate()` (or the link drops). A running Measure is taken over, not restarted.
     // SPEC-GAP: §7.1 gives no maximum stream duration; none is applied here (see
