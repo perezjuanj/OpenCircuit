@@ -839,6 +839,9 @@ final class HelioStoreSink: HelioHistorySink {
     /// a row Apple Health holds (`saveNap` would re-arm it, and the flush's clean delete what was written).
     private func storeNaps(_ sleeps: [HelioSleepSelection.Night], offered: [HelioSleepSelection.Night],
                            blocks: [HelioSleepSelection.Night] = [], timeline: SyncDeviceID, now: Date) {
+        // Decision 129: the naps still inside their hour, remembered on every way out of here.
+        var settling: [HelioSleepSelection.Night] = []
+        defer { store.updateHelioSettlingNaps(found: settling.map(\.window), read: Set(activity.map(\.time)), now: now) }
         let offeredWindows = Set(offered.map(\.window))
         var candidates: [HelioSleepSelection.Night] = []
         var keptOutOfItsNight: [HelioSleepSelection.Night] = []   // review-224e S-2's case
@@ -869,6 +872,7 @@ final class HelioStoreSink: HelioHistorySink {
             // on a later sync.
             if !heldBlocks(nap).isEmpty, HelioSleepSelection.sleepFollowsWithinNapGap(nap.window, in: activity) {
                 napsUnsettledWindows.insert(nap.window)
+                settling.append(nap)
                 continue
             }
             guard log.ownsWholly(family, from: nap.window.start, to: nap.window.end) else {
@@ -907,6 +911,13 @@ final class HelioStoreSink: HelioHistorySink {
             if napLogged.insert(nap.window).inserted {
                 helioLog.notice("helio: \(fromBlocks ? "activity sleep" : "sleep session", privacy: .public) \(span, privacy: .public) stored as a nap")
             }
+        }
+        // Decision 129b: only what the steps above would save once the hour is over, so nothing shown as a
+        // coming nap is one the app already knows it will refuse.
+        settling = (settling + split.unsettled).filter { nap in
+            log.ownsWholly(family, from: nap.window.start, to: nap.window.end)
+                && !store.otherNapOverlaps(nap.window) && !store.autoNapCovers(nap.window)
+                && !store.helioNapIsAboveSleepingHeartRate(nap, candidates: candidates, blocks: blocks, minutes: activity, device: timeline)
         }
         for sleep in split.tooShort where napLogged.insert(sleep.window).inserted {
             // §21.5 step 4: the strap shouldn't send these, so one arriving says the rule is wrong.

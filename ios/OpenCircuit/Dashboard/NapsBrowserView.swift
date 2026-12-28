@@ -26,6 +26,10 @@ struct NapsBrowserView: View {
 
     @State private var napTarget: NapTarget?
 
+    /// Decision 129: the strap naps still inside their hour (`HelioSettlingNaps`), observed so a sync that
+    /// finds or saves one redraws the screen.
+    @AppStorage(HelioSettlingNaps.key) private var settlingData = Data()
+
     init(onNap: ((Date?, NapEdit.Window) async -> Bool)? = nil) {
         self.onNap = onNap
     }
@@ -56,11 +60,16 @@ struct NapsBrowserView: View {
     var body: some View {
         ViewportPinnedScrollView {
             VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
+                // The strap's (`onNap` is nil with it chosen); after a switch to the ring none is coming.
+                let settling = onNap != nil ? [] : HelioSettlingNaps.shown(settlingData, stored: allNaps.map(\.shownWindow), now: Date())
+                if !settling.isEmpty { SettlingNapsCard(windows: settling) }
                 if allNaps.isEmpty {
-                    OCCard {
-                        Text("No naps yet").font(.headline)
-                        Text(emptyStateCaption)
-                            .font(.subheadline).foregroundStyle(.secondary)
+                    if settling.isEmpty {
+                        OCCard {
+                            Text("No naps yet").font(.headline)
+                            Text(emptyStateCaption)
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
                     }
                 } else {
                     summaryCard
@@ -195,4 +204,47 @@ struct NapsBrowserView: View {
         guard abs(nearest.inBedStart.timeIntervalSince(date)) < 36 * 3600 else { return nil }
         return DateInterval(start: nearest.inBedStart, end: nearest.inBedEnd)
     }
+}
+
+/// Decision 129b: the strap naps found but not saved yet, above the saved ones and in none of their totals.
+struct SettlingNapsCard: View {
+    let windows: [DateInterval]
+
+    var body: some View {
+        OCCard(spacing: 8) {
+            ForEach(windows, id: \.start) { SettlingNapRow(window: $0, font: .subheadline) }
+            Text("Saved at the first sync an hour after you wake up, in case you fall back asleep.")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// One settling nap: its times and length, marked as not final. The Naps screen and the Sleep card share it.
+struct SettlingNapRow: View {
+    let window: DateInterval
+    let font: Font
+
+    var body: some View {
+        // Side by side, or one under the other when the text size leaves no room.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { parts }
+            VStack(alignment: .leading, spacing: 2) { parts }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var parts: some View {
+        Text(label).font(font)
+        Text("not final yet").font(.caption2).foregroundStyle(.secondary)
+    }
+
+    private var label: String {
+        String(localized: "\(window.start.formatted(date: .omitted, time: .shortened))–\(window.end.formatted(date: .omitted, time: .shortened)) · \(String(Int(window.duration / 60)))m")
+    }
+}
+
+extension StoredNap {
+    /// The window its row shows (the edited one when edited).
+    var shownWindow: DateInterval { DateInterval(start: effectiveStart, end: max(effectiveEnd, effectiveStart)) }
 }

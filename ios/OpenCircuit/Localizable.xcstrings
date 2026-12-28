@@ -48069,6 +48069,40 @@
         }
       }
     },
+    "not final yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht endgültig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no definitiva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pas encore définitive"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non ancora definitivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ainda não definitiva"
+          }
+        }
+      }
+    },
     "Not in Apple Health yet: waiting for the treadmill distance." : {
       "localizations" : {
         "de" : {
@@ -60557,6 +60591,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ salvo em %2$@."
+          }
+        }
+      }
+    },
+    "Saved at the first sync an hour after you wake up, in case you fall back asleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird bei der ersten Synchronisierung eine Stunde nach dem Aufwachen gespeichert, falls du wieder einschläfst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en la primera sincronización una hora después de despertarte, por si te vuelves a dormir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée à la première synchronisation une heure après votre réveil, au cas où vous vous rendormiriez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene salvato alla prima sincronizzazione un’ora dopo il risveglio, nel caso ti riaddormentassi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva na primeira sincronização uma hora depois de você acordar, caso volte a dormir."
           }
         }
       }
