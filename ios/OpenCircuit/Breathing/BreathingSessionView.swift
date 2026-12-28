@@ -2,8 +2,8 @@
 // card). Pick a pattern and a length, follow the circle, and watch heart rate while breathing.
 //
 // The cue is a pure function of the clock (`BreathingPattern.position(at:)`), drawn by a
-// `TimelineView`; the small loop below only reads the clock to fire the haptic, collect heart-rate
-// readings and end the session. Nothing is stored and nothing is written to Apple Health.
+// `TimelineView`, and felt as taps (`BreathingHapticPlayer`); the small loop below only reads the clock
+// to collect heart-rate readings and end the session. Nothing is stored and nothing is written to Apple Health.
 //
 // Live heart rate reuses the Measure card's own path. It stays on for the whole session whoever
 // started it, and for up to one Measure length after it (`BreathingHeartRateKeeper`).
@@ -27,7 +27,6 @@ struct BreathingSessionView: View {
     private enum Stage { case setup, running, finished }
     @State private var stage = Stage.setup
     @State private var startedAt = Date()
-    @State private var lastPhaseID: Int?
     @State private var summary = BreathingHeartRateSummary()
     @State private var heartRate = BreathingHeartRateKeeper()
 
@@ -76,6 +75,11 @@ struct BreathingSessionView: View {
         .task(id: LoopID(running: stage == .running, device: source.deviceID)) {
             guard stage == .running else { return }
             await runLoop()
+        }
+        // Its own task: a reconnect restarts the loop above and must not disturb the taps.
+        .task(id: stage == .running) {
+            guard stage == .running, !isFrozen else { return }
+            await BreathingHapticPlayer().run(pattern, startedAt: startedAt, length: length.seconds)
         }
     }
 
@@ -230,7 +234,6 @@ struct BreathingSessionView: View {
 
     private func start() {
         summary = BreathingHeartRateSummary()
-        lastPhaseID = nil
         startedAt = Date()
         heartRate.begin(source.breathingDriver, now: startedAt)
         UIApplication.shared.isIdleTimerDisabled = true
@@ -239,16 +242,9 @@ struct BreathingSessionView: View {
 
     private func runLoop() async {
         if isFrozen { return }
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.prepare()
         while !Task.isCancelled {
             let t = Date().timeIntervalSince(startedAt)
             if length.isFinished(at: t) { finish(); return }
-            let pos = pattern.position(at: t)
-            if pos.phaseID != lastPhaseID {
-                lastPhaseID = pos.phaseID
-                generator.impactOccurred()
-            }
             // The settled value, like the Measure card's number; never the raw last frame.
             if let bpm = hrState.liveValue { summary.record(bpm) }
             // Not in the background: a strap Measure stops there, and nothing may start it again.
