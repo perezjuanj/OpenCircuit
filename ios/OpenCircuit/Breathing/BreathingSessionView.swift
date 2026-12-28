@@ -5,9 +5,8 @@
 // `TimelineView`; the small loop below only reads the clock to fire the haptic, collect heart-rate
 // readings and end the session. Nothing is stored and nothing is written to Apple Health.
 //
-// Live heart rate reuses the Measure card's own path (`VitalMeasureSource.state(for:)`,
-// `RingSession.startMonitoring` / `stopLiveMonitoring`, `StrapLiveHeartRate`'s session). This
-// screen stops a measurement only when it started it.
+// Live heart rate reuses the Measure card's own path. It stays on for the whole session whoever
+// started it, and for up to one Measure length after it (`BreathingHeartRateKeeper`).
 
 import SwiftUI
 import UIKit
@@ -30,9 +29,7 @@ struct BreathingSessionView: View {
     @State private var startedAt = Date()
     @State private var lastPhaseID: Int?
     @State private var summary = BreathingHeartRateSummary()
-    @State private var ownsRing = false
-    @State private var ownsStrap = false
-    @State private var lastRestart = Date.distantPast
+    @State private var heartRate = BreathingHeartRateKeeper()
 
     init(source: VitalMeasureSource) { self.source = source }
 
@@ -50,6 +47,11 @@ struct BreathingSessionView: View {
     private var pattern: BreathingPattern { .pattern(id: patternID) }
     private var length: BreathingLength { .from(seconds: lengthSeconds) }
     private var hrState: VitalMeasureState { source.state(for: .heartRate) }
+    /// The loop holds the source it began with, so a reconnect mid-session begins it again with the new one.
+    private struct LoopID: Equatable {
+        var running: Bool
+        var device: ObjectIdentifier?
+    }
     private var hasDevice: Bool { hrState.control != .none || hrState.streaming }
 
     var body: some View {
@@ -71,7 +73,7 @@ struct BreathingSessionView: View {
             }
         }
         .onDisappear { teardown() }
-        .task(id: stage == .running) {
+        .task(id: LoopID(running: stage == .running, device: source.deviceID)) {
             guard stage == .running else { return }
             await runLoop()
         }
@@ -230,40 +232,9 @@ struct BreathingSessionView: View {
         summary = BreathingHeartRateSummary()
         lastPhaseID = nil
         startedAt = Date()
-        startHeartRate()
+        heartRate.begin(source.breathingDriver, now: startedAt)
         UIApplication.shared.isIdleTimerDisabled = true
         stage = .running
-    }
-
-    /// Start live HR the way the Measure card's button does, unless a measurement is already running
-    /// (then it is left alone, and left running).
-    private func startHeartRate() {
-        switch hrState.control {
-        case .ring(let active, let enabled):
-            guard !active, enabled, let session = source.session else { return }
-            session.startMonitoring(mode: .hr, userInitiated: true, quickLiveRead: true)
-            ownsRing = true
-        case .strap:
-            guard let live = source.strapLive, !live.measuring, !live.disabled else { return }
-            live.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
-            ownsStrap = true
-        case .none:
-            break
-        }
-    }
-
-    /// One Measure runs 90 s on both devices; a longer session starts the next one if this screen
-    /// started the first.
-    private func restartHeartRateIfEnded() {
-        guard Date().timeIntervalSince(lastRestart) > 5 else { return }
-        let state = hrState
-        if ownsRing, case .ring(false, true) = state.control {
-            lastRestart = Date()
-            source.session?.startMonitoring(mode: .hr, userInitiated: true, quickLiveRead: true)
-        } else if ownsStrap, let live = source.strapLive, !live.measuring, !live.disabled, live.canMeasure {
-            lastRestart = Date()
-            live.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
-        }
     }
 
     private func runLoop() async {
@@ -280,13 +251,16 @@ struct BreathingSessionView: View {
             }
             // The settled value, like the Measure card's number; never the raw last frame.
             if let bpm = hrState.liveValue { summary.record(bpm) }
-            restartHeartRateIfEnded()
+            // Not in the background: a strap Measure stops there, and nothing may start it again.
+            if UIApplication.shared.applicationState != .background {
+                heartRate.keep(source.breathingDriver, now: Date())
+            }
             try? await Task.sleep(for: .milliseconds(100))
         }
     }
 
     private func finish() {
-        releaseHeartRate()
+        heartRate.end(source.breathingDriver)
         UIApplication.shared.isIdleTimerDisabled = false
         stage = .finished
     }
@@ -297,16 +271,8 @@ struct BreathingSessionView: View {
     }
 
     private func teardown() {
-        releaseHeartRate()
+        heartRate.end(source.breathingDriver)
         if !isFrozen { UIApplication.shared.isIdleTimerDisabled = false }
-    }
-
-    /// Stop live HR only if this screen started it.
-    private func releaseHeartRate() {
-        if ownsRing { source.session?.stopLiveMonitoring() }
-        if ownsStrap { source.strapLive?.session.stopLiveHeartRate() }
-        ownsRing = false
-        ownsStrap = false
     }
 }
 
