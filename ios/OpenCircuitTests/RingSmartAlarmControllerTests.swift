@@ -2,10 +2,9 @@ import XCTest
 import OpenCircuitKit
 @testable import OpenCircuit
 
-// End-to-end integration tests for `RingAlarmController`'s smart wake window.
-// Uses an isolated `UserDefaults` suite (so `AlarmKit` prompts are bypassed),
-// `backupNotification: false` (so `UNUserNotificationCenter` is untouched),
-// and synthetic future dates so `store(_:oneShot:)`'s `lastHandled` stamp never interferes.
+// End-to-end integration tests for `RingAlarmController`'s smart wake window and AlarmKit lifecycle.
+// Uses an isolated `UserDefaults` suite and injectable `FakeSystemAlarmScheduler` so no OS prompts
+// are triggered, and synthetic future dates so `store(_:oneShot:)`'s `lastHandled` stamp never interferes.
 
 @MainActor
 private final class FakeSmartBuzzer: RingAlarmBuzzer {
@@ -26,9 +25,51 @@ private final class FakeSmartBuzzer: RingAlarmBuzzer {
 }
 
 @MainActor
+private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
+    enum Event: Equatable {
+        case authRequest
+        case schedule(UUID, Date)
+        case cancel(UUID)
+    }
+
+    struct ScheduleFailure: Error {}
+
+    var authorizationState: RingSystemAlarmAuthState
+    var failNextSchedule = false
+    private(set) var events: [Event] = []
+    private(set) var scheduled: [UUID: Date] = [:]
+
+    init(authorizationState: RingSystemAlarmAuthState = .authorized) {
+        self.authorizationState = authorizationState
+    }
+
+    func resetEvents() { events.removeAll() }
+
+    func requestAuthorization() async -> Bool {
+        events.append(.authRequest)
+        return authorizationState == .authorized
+    }
+
+    func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws {
+        if failNextSchedule {
+            failNextSchedule = false
+            throw ScheduleFailure()
+        }
+        events.append(.schedule(id, fireAt))
+        scheduled[id] = fireAt
+    }
+
+    func cancel(id: UUID) {
+        events.append(.cancel(id))
+        scheduled.removeValue(forKey: id)
+    }
+}
+
+@MainActor
 final class RingSmartAlarmControllerTests: XCTestCase {
     private let suite = "test.RingSmartAlarmControllerTests"
     private var defaults: UserDefaults!
+    private var scheduler: FakeSystemAlarmScheduler!
     private var controller: RingAlarmController!
     private let calendar = Calendar.current
 
@@ -44,7 +85,8 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         super.setUp()
         defaults = UserDefaults(suiteName: suite)
         defaults.removePersistentDomain(forName: suite)
-        controller = RingAlarmController(defaults: defaults)
+        scheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        controller = RingAlarmController(defaults: defaults, systemAlarmScheduler: scheduler)
         controller.alarm = RingAlarm(
             isEnabled: true,
             hour: 7,
@@ -54,13 +96,37 @@ final class RingSmartAlarmControllerTests: XCTestCase {
             burstCount: 3,
             burstSpacing: 4,
             backupNotification: false,
-            smartWindowMinutes: 30
+            smartWindowMinutes: 30,
+            wakeMode: .buzz
         )
     }
 
     override func tearDown() {
         defaults.removePersistentDomain(forName: suite)
         super.tearDown()
+    }
+
+    func testLegacySavedAlarmWithoutNewKeysDecodesAsBuzzAndNeverTouchesAlarmKit() async throws {
+        let legacyJSON = #"{"isEnabled":true,"hour":7,"minute":0,"weekdays":[],"pattern":1,"burstCount":3,"burstSpacing":4,"backupNotification":true}"#
+        let legacyDefaults = UserDefaults(suiteName: suite + ".legacy")!
+        legacyDefaults.removePersistentDomain(forName: suite + ".legacy")
+        defer { legacyDefaults.removePersistentDomain(forName: suite + ".legacy") }
+
+        legacyDefaults.set(Data(legacyJSON.utf8), forKey: RingAlarmController.Key.alarm)
+        let spy = FakeSystemAlarmScheduler(authorizationState: .notDetermined)
+        let legacyController = RingAlarmController(defaults: legacyDefaults, systemAlarmScheduler: spy)
+
+        XCTAssertEqual(legacyController.alarm.wakeMode, .buzz)
+        XCTAssertEqual(legacyController.alarm.smartWindowMinutes, 0)
+        XCTAssertFalse(legacyController.requiresBackupNotification())
+
+        let buzzer = FakeSmartBuzzer()
+        legacyController.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 1))
+        await legacyController.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(buzzer.bursts, [3])
+        XCTAssertTrue(spy.events.isEmpty, "legacy .buzz alarm must never call AlarmKit: \(spy.events)")
+        XCTAssertNil(legacyController.scheduledDeadlineAlarmDate(now: at(1, 7, 1)))
     }
 
     func testObservationsOutsideWindowIgnoredAndInsideWindowBuffered() throws {
@@ -91,23 +157,41 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         let target = at(1, 7, 0)
         let buzzer = FakeSmartBuzzer()
 
-        // Baseline sample plus a single noisy spike: must not fire yet.
         controller.recordSmartWakeObservation(hr: 52, stepDelta: 0, at: at(1, 6, 35))
         controller.recordSmartWakeObservation(hr: 58, stepDelta: 0, at: at(1, 6, 38))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 38))
         XCTAssertEqual(buzzer.bursts, [])
         XCTAssertFalse(controller.isHandled(target))
 
-        // Second elevated reading >= 60 s later: fires early.
         controller.recordSmartWakeObservation(hr: 59, stepDelta: 0, at: at(1, 6, 40))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 40))
         XCTAssertEqual(buzzer.bursts, [3])
         XCTAssertTrue(controller.isHandled(target))
         XCTAssertTrue(controller.lastOutcome?.contains("heart rate rose") == true, controller.lastOutcome ?? "nil")
 
-        // Repeated evaluations later in the window or at the deadline must not buzz again.
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 45))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 1))
+        XCTAssertEqual(buzzer.bursts, [3])
+    }
+
+    func testHandledAlarmIgnoresSubsequentSmartWakeObservations() {
+        let target = at(1, 7, 0)
+        let buzzer = FakeSmartBuzzer()
+
+        controller.recordSmartWakeObservation(hr: 52, stepDelta: 0, at: at(1, 6, 35))
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: at(1, 6, 40))
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 40))
+        XCTAssertTrue(controller.isHandled(target))
+        XCTAssertEqual(buzzer.bursts, [3])
+
+        // Post-handling observations must be ignored: buffer stays empty and persisted summary doesn't update.
+        controller.recordSmartWakeObservation(hr: 88, stepDelta: 25, at: at(1, 6, 45))
+        let summary = controller.smartSensorSummary ?? ""
+        XCTAssertFalse(summary.contains("HR 88 bpm"), summary)
+        XCTAssertFalse(summary.contains("+25 steps"), summary)
+        XCTAssertTrue(summary.contains("0 samples"), summary)
+
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 45))
         XCTAssertEqual(buzzer.bursts, [3])
     }
 
@@ -115,19 +199,16 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         let target = at(1, 7, 0)
         let buzzer = FakeSmartBuzzer()
 
-        // Just below threshold (minMotionStepDelta == 5): stays monitoring.
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 4, at: at(1, 6, 42))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 42))
         XCTAssertEqual(buzzer.bursts, [])
 
-        // At threshold (5 steps): fires early with movement outcome.
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: at(1, 6, 44))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 44))
         XCTAssertEqual(buzzer.bursts, [3])
         XCTAssertTrue(controller.isHandled(target))
         XCTAssertTrue(controller.lastOutcome?.contains("movement detected") == true, controller.lastOutcome ?? "nil")
 
-        // Idempotent afterward.
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 6, 50))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 1))
         XCTAssertEqual(buzzer.bursts, [3])
@@ -174,7 +255,6 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         XCTAssertNil(controller.oneShotOccurrence)
         XCTAssertTrue(controller.lastOutcome?.contains("movement detected") == true, controller.lastOutcome ?? "nil")
 
-        // Must never fire at deadline or on subsequent days.
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 1))
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(2, 7, 1))
         XCTAssertEqual(buzzer.bursts, [3])
@@ -192,7 +272,6 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         XCTAssertEqual(buzzer.bursts, [])
         XCTAssertFalse(controller.isHandled(target))
 
-        // Deadline fallback fires at 07:01.
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 1))
         XCTAssertEqual(buzzer.bursts, [3])
         XCTAssertTrue(controller.isHandled(target))
@@ -206,11 +285,9 @@ final class RingSmartAlarmControllerTests: XCTestCase {
     func testEditingAlarmClearsBufferedObservationsForNewWindow() {
         let buzzer = FakeSmartBuzzer()
 
-        // Buffer a wake-triggering observation in the 07:00 window.
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: at(1, 6, 45))
         XCTAssertTrue(controller.smartSensorSummary?.contains("1 sample") == true)
 
-        // Move the alarm to 08:00 — `store(_:oneShot:)` must clear the in-memory sample buffer.
         var moved = controller.alarm
         moved.hour = 8
         moved.minute = 0
@@ -218,7 +295,6 @@ final class RingSmartAlarmControllerTests: XCTestCase {
 
         XCTAssertTrue(controller.smartSensorSummary?.contains("0 samples") == true, controller.smartSensorSummary ?? "nil")
 
-        // Entering the new 08:00 window must not fire from the stale 07:00 motion sample.
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 35))
         XCTAssertEqual(buzzer.bursts, [])
 
@@ -228,48 +304,205 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         XCTAssertTrue(controller.smartSensorSummary?.contains("1 sample") == true, controller.smartSensorSummary ?? "nil")
     }
 
-    func testWakeModeBuzzOnlyDoesNotScheduleFollowUpPhoneAlarm() {
+    func testWakeModeBuzzOnlyDoesNotScheduleFollowUpPhoneAlarm() async {
         var config = controller.alarm
         config.wakeMode = .buzz
         config.alarmDelayMinutes = 5
         controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
 
         let buzzer = FakeSmartBuzzer()
         let fireAt = at(1, 6, 45)
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
 
         XCTAssertEqual(buzzer.bursts, [3])
         XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
         XCTAssertFalse(controller.lastOutcome?.contains("Phone alarm") == true, controller.lastOutcome ?? "nil")
+        XCTAssertTrue(scheduler.scheduled.isEmpty)
     }
 
-    func testWakeModeAlarmOnlyFiresWithoutConnectedRing() {
+    func testWakeModeAlarmOnlyFiresWithoutConnectedRingWhenAuthorized() async {
         let target = at(1, 7, 0)
         var config = controller.alarm
         config.wakeMode = .alarm
         controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
 
         let fireAt = at(1, 6, 45)
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
         controller.evaluate(session: nil, deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
 
         XCTAssertTrue(controller.isHandled(target))
         XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
         XCTAssertTrue(controller.lastOutcome?.contains("Phone alarm triggered") == true, controller.lastOutcome ?? "nil")
     }
 
-    func testWakeModeBothDelaysFollowUpAlarmSurvivesOneShotTurnOffAndCancels() {
+    func testAlarmModeWithDeniedOrUnsupportedAlarmKitKeepsBackupAlertAndReportsHonestFailure() async {
+        let deniedScheduler = FakeSystemAlarmScheduler(authorizationState: .denied)
+        let deniedDefaults = UserDefaults(suiteName: suite + ".denied")!
+        deniedDefaults.removePersistentDomain(forName: suite + ".denied")
+        defer { deniedDefaults.removePersistentDomain(forName: suite + ".denied") }
+
+        let c = RingAlarmController(defaults: deniedDefaults, systemAlarmScheduler: deniedScheduler)
+        c.alarm = RingAlarm(
+            isEnabled: true,
+            hour: 7,
+            minute: 0,
+            backupNotification: false,
+            smartWindowMinutes: 30,
+            wakeMode: .alarm
+        )
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertTrue(c.requiresBackupNotification())
+        XCTAssertTrue(deniedScheduler.scheduled.isEmpty)
+
+        // Early wake with denied AlarmKit must NOT claim phone alarm triggered.
+        let fireAt = at(1, 6, 45)
+        c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        c.evaluate(session: nil, deepHRBaseline: 52, now: fireAt)
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertTrue(c.lastOutcome?.contains("unavailable") == true, c.lastOutcome ?? "nil")
+        XCTAssertFalse(c.lastOutcome?.contains("Phone alarm triggered") == true, c.lastOutcome ?? "nil")
+
+        // Deadline fire with unconfirmed AlarmKit must also report honestly.
+        let c2 = RingAlarmController(defaults: deniedDefaults, systemAlarmScheduler: deniedScheduler)
+        c2.alarm = RingAlarm(
+            isEnabled: true,
+            hour: 7,
+            minute: 0,
+            backupNotification: false,
+            smartWindowMinutes: 0,
+            wakeMode: .alarm
+        )
+        c2.evaluate(session: nil, deepHRBaseline: nil, now: at(1, 7, 1))
+        XCTAssertTrue(c2.lastOutcome?.contains("Couldn't confirm") == true, c2.lastOutcome ?? "nil")
+        XCTAssertFalse(c2.lastOutcome?.contains("Phone alarm triggered") == true, c2.lastOutcome ?? "nil")
+    }
+
+    func testRepeatingModePreArmsMultipleUpcomingOccurrences() async {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(controller.scheduledDeadlineAlarmCount(), 7)
+        XCTAssertEqual(scheduler.scheduled.count, 7)
+        XCTAssertEqual(Set(scheduler.scheduled.keys).count, 7, "each occurrence needs a unique UUID")
+    }
+
+    func testEarlyWakeSchedulesFollowUpBeforeCancellingTodaysDeadline() async {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        // Wait — find the scheduled deadline ID for the upcoming occurrence after `now`.
+        let now = Date()
+        let nextTarget = RingAlarmSchedule.nextOccurrence(after: now, alarm: config)!
+        let todayDeadlineID = try! XCTUnwrap(scheduler.scheduled.first { abs($0.value.timeIntervalSince(nextTarget)) < 1 }?.key)
+        scheduler.resetEvents()
+
+        let fireAt = nextTarget.addingTimeInterval(-15 * 60)
+        let buzzer = FakeSmartBuzzer()
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let scheduleIdx = scheduler.events.firstIndex {
+            if case .schedule = $0 { return true }
+            return false
+        }
+        let cancelIdx = scheduler.events.firstIndex {
+            if case .cancel(let id) = $0 { return id == todayDeadlineID }
+            return false
+        }
+        XCTAssertNotNil(scheduleIdx, "follow-up AlarmKit alarm must be scheduled")
+        XCTAssertNotNil(cancelIdx, "today's future deadline should be cancelled after follow-up succeeds")
+        XCTAssertLessThan(scheduleIdx!, cancelIdx!, "follow-up must be scheduled BEFORE cancelling today's deadline")
+        XCTAssertEqual(controller.pendingPhoneAlarmDate(now: fireAt), fireAt.addingTimeInterval(300))
+        XCTAssertTrue(controller.lastOutcome?.contains("Phone alarm follows in 5 min") == true, controller.lastOutcome ?? "nil")
+
+        // Cancelling today's follow-up keeps tomorrow's deadline armed.
+        let tomorrowTarget = RingAlarmSchedule.nextOccurrence(after: nextTarget, alarm: config)!
+        controller.cancelPendingPhoneAlarm()
+        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
+        XCTAssertEqual(controller.scheduledDeadlineAlarmDate(now: fireAt), tomorrowTarget)
+    }
+
+    func testEarlyWakeFailureKeepsTodaysDeadlineArmedAndReportsBackup() async {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let nextTarget = RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config)!
+        let todayDeadlineID = try! XCTUnwrap(scheduler.scheduled.first { abs($0.value.timeIntervalSince(nextTarget)) < 1 }?.key)
+        scheduler.resetEvents()
+        scheduler.failNextSchedule = true
+
+        let fireAt = nextTarget.addingTimeInterval(-15 * 60)
+        let buzzer = FakeSmartBuzzer()
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertFalse(scheduler.events.contains(.cancel(todayDeadlineID)),
+                       "today's deadline must stay armed when follow-up schedule throws")
+        XCTAssertNotNil(scheduler.scheduled[todayDeadlineID])
+        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
+        XCTAssertTrue(controller.requiresBackupNotification())
+        XCTAssertTrue(controller.lastOutcome?.contains("Couldn't schedule") == true, controller.lastOutcome ?? "nil")
+    }
+
+    func testDeadlineFireNeverCancelsRingingAlarmAndUsesNewIDForNextOccurrence() async {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let initialIDs = Set(scheduler.scheduled.keys)
+        let firstTarget = RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config)!
+        let ringingID = try! XCTUnwrap(scheduler.scheduled.first { abs($0.value.timeIntervalSince(firstTarget)) < 1 }?.key)
+        scheduler.resetEvents()
+
+        let buzzer = FakeSmartBuzzer()
+        let deadlineFireAt = firstTarget.addingTimeInterval(60)
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: deadlineFireAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(buzzer.bursts, [3])
+        XCTAssertFalse(scheduler.events.contains(.cancel(ringingID)),
+                       "ringing deadline UUID must NEVER be cancelled when refreshing tomorrow's horizon")
+        let newlyScheduledIDs = scheduler.events.compactMap { event -> UUID? in
+            if case .schedule(let id, _) = event { return id }
+            return nil
+        }
+        XCTAssertFalse(newlyScheduledIDs.isEmpty, "next occurrence beyond horizon must be pre-armed")
+        XCTAssertTrue(initialIDs.isDisjoint(with: newlyScheduledIDs), "new occurrences must use fresh UUIDs")
+    }
+
+    func testWakeModeBothDelaysFollowUpAlarmSurvivesOneShotTurnOffAndCancels() async {
         var config = controller.alarm
         config.wakeMode = .both
         config.alarmDelayMinutes = 5
         controller.alarm = config
         _ = controller.setFromShortcut(hour: 7, minute: 0, weekdays: [], once: true, now: noon)
+        await controller.flushSystemAlarmTasksForTesting()
 
         let buzzer = FakeSmartBuzzer()
         let fireAt = at(1, 6, 45)
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
 
         XCTAssertEqual(buzzer.bursts, [3])
         XCTAssertFalse(controller.alarm.isEnabled)
@@ -280,59 +513,22 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
     }
 
-    func testRepeatingBothModeRearmsNextDayDeadlineAfterEarlyFireAndCancel() {
+    func testEarlyFollowUpAlarmIsCappedAtHardDeadline() async {
         var config = controller.alarm
         config.wakeMode = .both
         config.alarmDelayMinutes = 5
         controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
 
+        let target = RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config)!
+        let fireAt = target.addingTimeInterval(-2 * 60)
         let buzzer = FakeSmartBuzzer()
-        let fireAt = at(1, 6, 45)
         controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
         controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
 
         XCTAssertEqual(buzzer.bursts, [3])
-        XCTAssertEqual(controller.pendingPhoneAlarmDate(now: fireAt), at(1, 6, 50))
-        XCTAssertEqual(controller.scheduledDeadlineAlarmDate(now: fireAt), at(2, 7, 0))
-
-        // Cancelling today's follow-up alarm must keep tomorrow's deadline armed.
-        controller.cancelPendingPhoneAlarm()
-        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
-        XCTAssertEqual(controller.scheduledDeadlineAlarmDate(now: fireAt), at(2, 7, 0))
-    }
-
-    func testRepeatingBothModeRearmsNextDayDeadlineAfterDeadlineFireAndMissed() {
-        var config = controller.alarm
-        config.wakeMode = .both
-        config.alarmDelayMinutes = 5
-        controller.alarm = config
-
-        let buzzer = FakeSmartBuzzer()
-        let deadlineFireAt = at(1, 7, 1)
-        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: deadlineFireAt)
-
-        XCTAssertEqual(buzzer.bursts, [3])
-        XCTAssertNil(controller.pendingPhoneAlarmDate(now: deadlineFireAt))
-        XCTAssertEqual(controller.scheduledDeadlineAlarmDate(now: deadlineFireAt), at(2, 7, 0))
-
-        // Simulate missing Day 2 past the 15-minute grace window: Day 3 must re-arm.
-        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: at(2, 7, 20))
-        XCTAssertEqual(controller.scheduledDeadlineAlarmDate(now: at(2, 7, 20)), at(3, 7, 0))
-    }
-
-    func testEarlyFollowUpAlarmIsCappedAtHardDeadline() {
-        var config = controller.alarm
-        config.wakeMode = .both
-        config.alarmDelayMinutes = 5
-        controller.alarm = config
-
-        let buzzer = FakeSmartBuzzer()
-        let fireAt = at(1, 6, 58)
-        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
-        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
-
-        XCTAssertEqual(buzzer.bursts, [3])
-        XCTAssertEqual(controller.pendingPhoneAlarmDate(now: fireAt), at(1, 7, 0))
+        XCTAssertEqual(controller.pendingPhoneAlarmDate(now: fireAt), target)
         XCTAssertTrue(controller.lastOutcome?.contains("Phone alarm follows in 2 min") == true, controller.lastOutcome ?? "nil")
     }
 }

@@ -88,7 +88,7 @@ public struct RingAlarm: Codable, Equatable, Sendable {
                 burstSpacing: TimeInterval = 4,
                 backupNotification: Bool = true,
                 smartWindowMinutes: Int = 0,
-                wakeMode: RingWakeMode = .both,
+                wakeMode: RingWakeMode = .buzz,
                 alarmDelayMinutes: Int = 5) {
         self.isEnabled = isEnabled
         self.hour = hour
@@ -104,7 +104,8 @@ public struct RingAlarm: Codable, Equatable, Sendable {
     }
 
     /// Upgrade-safe decode: JSON written by older builds omits `smartWindowMinutes`, `wakeMode`, and
-    /// `alarmDelayMinutes`, which default to `0`, `.both`, and `5` respectively.
+    /// `alarmDelayMinutes`, which default to `0`, `.buzz`, and `5` respectively so existing alarms
+    /// never silently opt in to a loud phone alarm or an AlarmKit permission prompt.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.isEnabled = try c.decode(Bool.self, forKey: .isEnabled)
@@ -116,7 +117,7 @@ public struct RingAlarm: Codable, Equatable, Sendable {
         self.burstSpacing = try c.decode(TimeInterval.self, forKey: .burstSpacing)
         self.backupNotification = try c.decode(Bool.self, forKey: .backupNotification)
         self.smartWindowMinutes = try c.decodeIfPresent(Int.self, forKey: .smartWindowMinutes) ?? 0
-        self.wakeMode = try c.decodeIfPresent(RingWakeMode.self, forKey: .wakeMode) ?? .both
+        self.wakeMode = try c.decodeIfPresent(RingWakeMode.self, forKey: .wakeMode) ?? .buzz
         self.alarmDelayMinutes = try c.decodeIfPresent(Int.self, forKey: .alarmDelayMinutes) ?? 5
     }
 
@@ -229,22 +230,22 @@ public enum RingSmartWakeReason: String, Codable, Equatable, Sendable {
 
 /// Outcome of evaluating a smart wake alarm inside or after its window.
 public enum RingSmartWakeDecision: Equatable, Sendable {
-    /// Light sleep detected inside `[scheduled - smartWindow, scheduled)`.
+    /// Movement or heart-rate rise detected inside `[scheduled - smartWindow, scheduled)`.
     case fireEarly(scheduled: Date, earlyBy: TimeInterval, reason: RingSmartWakeReason)
     /// Deadline reached without an earlier trigger (falls back to fixed alarm semantics).
     case fire(scheduled: Date, lateBy: TimeInterval)
     /// Deadline passed past `grace` with no runtime.
     case missed(scheduled: Date)
-    /// Inside the smart wake window, still waiting for light-sleep evidence.
+    /// Inside the smart wake window, still waiting for movement or heart-rate evidence.
     case monitoring(scheduled: Date)
     /// Nothing to do (disabled, already handled, or outside window/grace).
     case idle
 }
 
-/// Pure light-sleep heuristic over live observations collected during the smart wake window.
+/// Pure wake-cue heuristic over live observations collected during the smart wake window.
 ///
 /// The ring does not stream real-time hypnogram labels, so this uses conservative physiological
-/// cues that separate lighter sleep/arousal from a deep-sleep trough:
+/// cues rather than claiming a sleep stage:
 ///   1. Meaningful observed step movement (`stepDelta >= minMotionStepDelta`).
 ///   2. Sustained heart-rate elevation above either the wearer's personal deep-sleep HR baseline
 ///      or (when fewer than 3 prior nights exist) the window's own earlier minimum HR.
@@ -454,11 +455,28 @@ public enum RingAlarmSchedule {
         return (remaining > 0 && remaining <= alarm.smartWindow) ? next : nil
     }
 
+    /// Up to `count` consecutive upcoming occurrences strictly after `now` (used to pre-arm
+    /// multiple days of AlarmKit deadlines so repeating phone alarms survive the app staying closed).
+    public static func upcomingOccurrences(after now: Date,
+                                           alarm: RingAlarm,
+                                           count: Int,
+                                           calendar: Calendar = .current) -> [Date] {
+        guard alarm.isEnabled, count > 0 else { return [] }
+        var out: [Date] = []
+        var cursor = now
+        while out.count < count,
+              let next = nextOccurrence(after: cursor, alarm: alarm, calendar: calendar) {
+            out.append(next)
+            cursor = next
+        }
+        return out
+    }
+
     /// Decide what to do with a smart wake alarm right now.
     ///
     /// At or past the deadline, this delegates straight to `decide(...)` so fixed-alarm fallback
     /// and grace semantics stay identical. Inside `[target - smartWindow, target)`, it fires early
-    /// as soon as `RingSmartWakeDetector` spots light sleep.
+    /// as soon as `RingSmartWakeDetector` spots movement or a sustained heart-rate rise.
     public static func decideSmart(alarm: RingAlarm,
                                    now: Date,
                                    lastHandledAt: Date?,
@@ -486,5 +504,54 @@ public enum RingAlarmSchedule {
             return .missed(scheduled: scheduled)
         }
         return .idle
+    }
+}
+
+// MARK: - Smart wake HR probe gate
+
+/// Pure decision for whether an automatic smart-wake live heart-rate probe may start right now.
+///
+/// Mirrors `PointerWalkGate`'s pure-function style so the full decision (including delegating to
+/// `PointerWalkGate.autoMeasureMayStart` so overnight-quiet is never bypassed) is unit-testable
+/// without CoreBluetooth or a live `RingSession`.
+public enum RingSmartWakeProbeGate {
+    public enum Decision: Equatable, Sendable {
+        case start
+        case skipProbeRunning
+        case skipOutsideWindow
+        case skipAlreadyHandled
+        case skipCooldown
+        case skipNotSubscribed
+        case skipCharging
+        case skipLinkNotReady
+        case skipLinkBusy
+        case skipPointerQuiet
+    }
+
+    public static func decide(probeRunning: Bool,
+                              inSmartWindow: Bool,
+                              alreadyHandled: Bool,
+                              lastProbeAt: Date?,
+                              now: Date,
+                              cooldown: TimeInterval,
+                              notifySubscribed: Bool,
+                              charging: Bool,
+                              link: PointerWalkGate.LinkState,
+                              inSleepWindow: @autoclosure () -> Bool,
+                              clockQuiet: @autoclosure () -> Bool) -> Decision {
+        if probeRunning { return .skipProbeRunning }
+        if !inSmartWindow { return .skipOutsideWindow }
+        if alreadyHandled { return .skipAlreadyHandled }
+        if let lastProbeAt, now.timeIntervalSince(lastProbeAt) < cooldown { return .skipCooldown }
+        if !notifySubscribed { return .skipNotSubscribed }
+        if charging { return .skipCharging }
+        if !link.ready { return .skipLinkNotReady }
+        if link.busy { return .skipLinkBusy }
+        guard PointerWalkGate.autoMeasureMayStart(link: link,
+                                                  inSleepWindow: inSleepWindow(),
+                                                  clockQuiet: clockQuiet()) else {
+            return .skipPointerQuiet
+        }
+        return .start
     }
 }

@@ -14,10 +14,12 @@ import OpenCircuitKit
 struct RingVibrationView: View {
     var session: RingSession?
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Not `@State`: the controller is a shared singleton whose state lives in UserDefaults, so
     /// there is nothing for SwiftUI to observe. `alarm` below is the editable copy the view drives.
     private var controller: RingAlarmController { .shared }
     @State private var alarm = RingAlarmController.shared.alarm
+    @State private var alarmAuthState = RingAlarmController.shared.systemAlarmAuthState
     @State private var testMessage: String?
     @State private var testFailed = false
     @State private var alarmRefreshTick = 0
@@ -33,7 +35,7 @@ struct RingVibrationView: View {
             alarmSection
             if alarm.isEnabled {
                 repeatSection
-                if alarm.wakeMode != .alarm {
+                if alarm.wakeMode != .alarm || alarmAuthState != .authorized {
                     patternSection
                 }
                 reliabilitySection
@@ -42,8 +44,12 @@ struct RingVibrationView: View {
         }
         .navigationTitle("Vibration")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            alarmAuthState = controller.systemAlarmAuthState
+        }
         .onChange(of: alarm) { _, newValue in
             controller.alarm = newValue
+            alarmAuthState = controller.systemAlarmAuthState
             session?.recheckRingAlarm()
         }
     }
@@ -72,7 +78,7 @@ struct RingVibrationView: View {
             }
             let _ = alarmRefreshTick
             if let pending = controller.pendingPhoneAlarmAt {
-                HStack {
+                VStack(alignment: .leading, spacing: 8) {
                     Label {
                         Text("Phone alarm at \(pending.formatted(date: .omitted, time: .shortened))")
                     } icon: {
@@ -80,35 +86,50 @@ struct RingVibrationView: View {
                             .foregroundStyle(.orange)
                     }
                     .font(.subheadline)
-                    Spacer()
                     Button(role: .destructive) {
                         controller.cancelPendingPhoneAlarm()
                         alarmRefreshTick += 1
                     } label: {
                         Text("I'm awake — cancel")
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
                 }
+                .padding(.vertical, 2)
             }
             if alarm.isEnabled {
-                Picker(selection: $alarm.wakeMode) {
-                    Text("Buzz").tag(RingWakeMode.buzz)
-                    Text("Alarm").tag(RingWakeMode.alarm)
-                    Text("Both").tag(RingWakeMode.both)
-                } label: {
-                    Text("Wake mode")
-                }
-                .pickerStyle(.segmented)
-                if alarm.wakeMode == .both {
-                    Picker(selection: $alarm.alarmDelayMinutes) {
-                        Text("At same time").tag(0)
-                        ForEach([1, 2, 3, 5, 10], id: \.self) { minutes in
-                            Text("\(String(minutes)) min").tag(minutes)
+                if alarmAuthState == .authorized {
+                    wakeModePicker
+                    if alarm.wakeMode == .both {
+                        Picker(selection: $alarm.alarmDelayMinutes) {
+                            Text("At same time").tag(0)
+                            ForEach([1, 2, 3, 5, 10], id: \.self) { minutes in
+                                Text("\(String(minutes)) min").tag(minutes)
+                            }
+                        } label: {
+                            Text("Alarm after buzz")
                         }
-                    } label: {
-                        Text("Alarm after buzz")
                     }
+                } else if alarmAuthState == .notDetermined {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Button {
+                            Task {
+                                _ = await controller.requestSystemAlarmAuthorization()
+                                alarmAuthState = controller.systemAlarmAuthState
+                                alarmRefreshTick += 1
+                            }
+                        } label: {
+                            Label("Allow iPhone alarms", systemImage: "alarm")
+                        }
+                        Text("Optional: unlock Alarm and Both modes on iOS 26+.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                } else if alarmAuthState == .denied {
+                    Text("iPhone alarms are off in Settings — using ring buzz and backup alert.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
                 Toggle("Smart wake window",
                        isOn: Binding(
@@ -126,23 +147,7 @@ struct RingVibrationView: View {
                     DatePicker("To",
                                selection: Binding(get: { alarmDate }, set: { setSmartEndDate($0) }),
                                displayedComponents: .hourAndMinute)
-                    HStack(spacing: 6) {
-                        ForEach([15, 30, 45, 60], id: \.self) { minutes in
-                            let selected = alarm.clampedSmartWindowMinutes == minutes
-                            Button {
-                                alarm.smartWindowMinutes = minutes
-                            } label: {
-                                Text("\(String(minutes)) min")
-                                    .font(.caption.weight(.medium))
-                                    .frame(maxWidth: .infinity, minHeight: 34)
-                                    .background(selected ? Color.accentColor.opacity(0.18) : Color.clear)
-                                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.vertical, 2)
+                    smartWindowPresetRow
                 } else {
                     DatePicker("Time",
                                selection: Binding(get: { alarmDate }, set: { setAlarmDate($0) }),
@@ -158,7 +163,7 @@ struct RingVibrationView: View {
             Text("Alarm")
         } footer: {
             if alarm.isEnabled, let range = smartWindowRangeText {
-                Text("Wakes you in light sleep between \(range).")
+                Text("Wakes you when you move between \(range).")
             } else if alarm.isEnabled, let next = controller.nextFireDate() {
                 Text("Next alarm \(next.formatted(date: .abbreviated, time: .shortened)).")
             } else {
@@ -167,27 +172,74 @@ struct RingVibrationView: View {
         }
     }
 
-    private var repeatSection: some View {
-        Section {
-            HStack(spacing: 6) {
-                ForEach(Self.weekdaySymbols, id: \.index) { day in
-                    let on = alarm.repeats(onWeekday: day.index)
-                    Button {
-                        toggle(weekday: day.index)
-                    } label: {
-                        Text(day.label)
-                            .font(.caption.weight(.medium))
-                            .frame(maxWidth: .infinity, minHeight: 34)
-                            .background(on ? Color.accentColor.opacity(0.18) : Color.clear)
-                            .foregroundStyle(on ? Color.accentColor : Color.secondary)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(day.label)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+    @ViewBuilder
+    private var wakeModePicker: some View {
+        let picker = Picker(selection: $alarm.wakeMode) {
+            Text("Buzz").tag(RingWakeMode.buzz)
+            Text("Alarm").tag(RingWakeMode.alarm)
+            Text("Both").tag(RingWakeMode.both)
+        } label: {
+            Text("Wake mode")
+        }
+        if dynamicTypeSize.isAccessibilitySize {
+            picker.pickerStyle(.menu)
+        } else {
+            picker.pickerStyle(.segmented)
+        }
+    }
+
+    @ViewBuilder
+    private var smartWindowPresetRow: some View {
+        let presets = [15, 30, 45, 60]
+        if dynamicTypeSize.isAccessibilitySize {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                ForEach(presets, id: \.self) { minutes in
+                    smartWindowPresetButton(minutes)
                 }
             }
             .padding(.vertical, 2)
+        } else {
+            HStack(spacing: 6) {
+                ForEach(presets, id: \.self) { minutes in
+                    smartWindowPresetButton(minutes)
+                }
+            }
+            .padding(.vertical, 2)
+        }
+    }
+
+    private func smartWindowPresetButton(_ minutes: Int) -> some View {
+        let selected = alarm.clampedSmartWindowMinutes == minutes
+        return Button {
+            alarm.smartWindowMinutes = minutes
+        } label: {
+            Text("\(String(minutes)) min")
+                .font(.caption.weight(.medium))
+                .frame(maxWidth: .infinity, minHeight: 34)
+                .background(selected ? Color.accentColor.opacity(0.18) : Color.clear)
+                .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var repeatSection: some View {
+        Section {
+            if dynamicTypeSize.isAccessibilitySize {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 6) {
+                    ForEach(Self.weekdaySymbols, id: \.index) { day in
+                        weekdayButton(day)
+                    }
+                }
+                .padding(.vertical, 2)
+            } else {
+                HStack(spacing: 6) {
+                    ForEach(Self.weekdaySymbols, id: \.index) { day in
+                        weekdayButton(day)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
         } header: {
             Text("Repeat")
         } footer: {
@@ -195,6 +247,25 @@ struct RingVibrationView: View {
                  ? String(localized: "Every day. Tap days to limit it to some of them.")
                  : String(localized: "Tap to add or remove days. Clear them all for every day."))
         }
+    }
+
+    private func weekdayButton(_ day: (index: Int, label: String)) -> some View {
+        let on = alarm.repeats(onWeekday: day.index)
+        return Button {
+            toggle(weekday: day.index)
+        } label: {
+            Text(day.label)
+                .font(.caption.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, minHeight: 34)
+                .background(on ? Color.accentColor.opacity(0.18) : Color.clear)
+                .foregroundStyle(on ? Color.accentColor : Color.secondary)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(day.label)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var patternSection: some View {
@@ -205,10 +276,17 @@ struct RingVibrationView: View {
                 }
             }
             Stepper(value: $alarm.burstCount, in: 1...10) {
-                HStack {
-                    Text("Repeat buzz")
-                    Spacer()
-                    Text("\(alarm.burstCount)×").foregroundStyle(.secondary)
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Repeat buzz")
+                        Text("\(alarm.burstCount)×").foregroundStyle(.secondary)
+                    }
+                } else {
+                    HStack {
+                        Text("Repeat buzz")
+                        Spacer()
+                        Text("\(alarm.burstCount)×").foregroundStyle(.secondary)
+                    }
                 }
             }
         } header: {
@@ -222,9 +300,22 @@ struct RingVibrationView: View {
     // MARK: - The honest part
 
     private var reliabilitySection: some View {
-        Section {
-            Toggle(isOn: $alarm.backupNotification) {
-                Label("Backup alert", systemImage: "bell.badge")
+        let _ = alarmRefreshTick
+        let forceBackup = controller.requiresBackupNotification(for: alarm)
+        return Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle(isOn: Binding(
+                    get: { forceBackup || alarm.backupNotification },
+                    set: { alarm.backupNotification = $0 }
+                )) {
+                    Label("Backup alert", systemImage: "bell.badge")
+                }
+                .disabled(forceBackup)
+                if forceBackup {
+                    Text("Kept on because an iPhone alarm isn't confirmed.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
             if let outcome = controller.lastOutcome, let at = controller.lastOutcomeAt {
                 VStack(alignment: .leading, spacing: 3) {

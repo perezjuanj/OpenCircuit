@@ -1968,6 +1968,41 @@
         }
       }
     },
+    "Allow iPhone alarms" : {
+      "comment" : "Button to request iOS 26+ AlarmKit authorization",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Weckalarme erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir alarmas del iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les alarmes iPhone"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti sveglie iPhone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir alarmes do iPhone"
+          }
+        }
+      }
+    },
     "At same time" : {
       "localizations" : {
         "de" : {
@@ -2070,6 +2105,111 @@
         }
       }
     },
+    "Couldn't confirm the %@ phone alarm — sent a backup alert instead." : {
+      "comment" : "Alarm outcome when AlarmKit deadline alarm wasn't confirmed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iPhone-Weckalarm um %@ konnte nicht bestätigt werden — stattdessen wurde eine Backup-Benachrichtigung gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo confirmar la alarma del iPhone de las %@ — se envió un aviso de respaldo en su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de confirmer l’alarme iPhone de %@ — une alerte de secours a été envoyée à la place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile confermare la sveglia su iPhone delle %@ — inviato invece un avviso di backup."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar o alarme do iPhone das %@ — um alerta de backup foi enviado."
+          }
+        }
+      }
+    },
+    "Couldn't schedule the follow-up phone alarm — backup alert sent." : {
+      "comment" : "Appended alarm outcome when follow-up AlarmKit schedule failed",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der anschließende iPhone-Weckalarm konnte nicht geplant werden — Backup-Benachrichtigung gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo programar la alarma de seguimiento en el iPhone — aviso de respaldo enviado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de programmer l’alarme iPhone de suivi — alerte de secours envoyée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile programmare la sveglia successiva su iPhone — avviso di backup inviato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível agendar o alarme complementar no iPhone — alerta de backup enviado."
+          }
+        }
+      }
+    },
+    "Couldn't schedule the phone alarm — sent a backup alert instead." : {
+      "comment" : "Alarm outcome when AlarmKit early schedule failed in Alarm mode",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iPhone-Weckalarm konnte nicht geplant werden — stattdessen wurde eine Backup-Benachrichtigung gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo programar la alarma del iPhone — se envió un aviso de respaldo en su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de programmer l’alarme iPhone — une alerte de secours a été envoyée à la place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile programmare la sveglia su iPhone — inviato invece un avviso di backup."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível agendar o alarme do iPhone — um alerta de backup foi enviado."
+          }
+        }
+      }
+    },
     "HR %@ bpm (%@)" : {
       "localizations" : {
         "de" : {
@@ -2144,6 +2284,146 @@
         }
       }
     },
+    "iPhone alarm unavailable — sent a backup alert instead." : {
+      "comment" : "Alarm outcome when AlarmKit authorization is unavailable or denied",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Weckalarm nicht verfügbar — stattdessen wurde eine Backup-Benachrichtigung gesendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del iPhone no disponible — se envió un aviso de respaldo en su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme iPhone indisponible — une alerte de secours a été envoyée à la place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia su iPhone non disponibile — inviato invece un avviso di backup."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do iPhone indisponível — um alerta de backup foi enviado."
+          }
+        }
+      }
+    },
+    "iPhone alarms are off in Settings — using ring buzz and backup alert." : {
+      "comment" : "Notice shown when AlarmKit permission is denied",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Weckalarme sind in den Einstellungen ausgeschaltet — es werden Ring-Vibration und Backup-Benachrichtigung verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las alarmas del iPhone están desactivadas en Ajustes — se usarán la vibración del anillo y el aviso de respaldo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les alarmes iPhone sont désactivées dans Réglages — la vibration de la bague et l’alerte de secours sont utilisées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sveglie su iPhone sono disattivate in Impostazioni — verranno usati la vibrazione dell’anello e l’avviso di backup."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os alarmes do iPhone estão desativados nos Ajustes — serão usados a vibração do anel e o alerta de backup."
+          }
+        }
+      }
+    },
+    "Kept on because an iPhone alarm isn't confirmed." : {
+      "comment" : "Caption under locked-on backup alert toggle",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt aktiv, weil kein iPhone-Weckalarm bestätigt ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanece activado porque no hay una alarma del iPhone confirmada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste activée car aucune alarme iPhone n’est confirmée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenuto attivo perché la sveglia su iPhone non è confermata."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantido ativado porque não há um alarme do iPhone confirmado."
+          }
+        }
+      }
+    },
+    "Optional: unlock Alarm and Both modes on iOS 26+." : {
+      "comment" : "Caption under Allow iPhone alarms button",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: Schaltet die Modi „Weckalarm“ und „Beides“ ab iOS 26 frei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional: desbloquea los modos Alarma y Ambos en iOS 26 o posterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif : débloque les modes Alarme et Les deux sur iOS 26 ou ultérieur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativo: sblocca le modalità Sveglia ed Entrambi su iOS 26 o versioni successive."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional: desbloqueia os modos Alarme e Ambos no iOS 26 ou posterior."
+          }
+        }
+      }
+    },
     "Phone alarm at %@" : {
       "localizations" : {
         "de" : {
@@ -2174,6 +2454,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alarme do telefone às %@"
+          }
+        }
+      }
+    },
+    "Phone alarm at your scheduled wake time" : {
+      "comment" : "Sleep card subtitle when fixed Alarm mode is enabled",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Weckalarm zu deiner geplanten Weckzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del iPhone a tu hora programada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme iPhone à l’heure de réveil prévue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia su iPhone all’orario programmato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do iPhone no horário programado"
           }
         }
       }
@@ -2292,6 +2607,181 @@
         }
       }
     },
+    "Phone alarm when you move, up to %@ min early" : {
+      "comment" : "Sleep card subtitle when smart Alarm mode is enabled",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Weckalarm bei Bewegung, bis zu %@ Min. früher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarma del iPhone cuando te mueves, hasta %@ min antes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme iPhone dès que vous bougez, jusqu’à %@ min plus tôt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sveglia su iPhone quando ti muovi, fino a %@ min prima"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarme do iPhone quando você se mexe, até %@ min antes"
+          }
+        }
+      }
+    },
+    "Ring buzz and phone alarm at your scheduled wake time" : {
+      "comment" : "Sleep card subtitle when fixed Both mode is enabled",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring-Vibration und iPhone-Weckalarm zu deiner geplanten Weckzeit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración del anillo y alarma del iPhone a tu hora programada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration de la bague et alarme iPhone à l’heure de réveil prévue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrazione dell’anello e sveglia su iPhone all’orario programmato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibração do anel e alarme do iPhone no horário programado"
+          }
+        }
+      }
+    },
+    "Ring buzz and phone alarm when you move, up to %@ min early" : {
+      "comment" : "Sleep card subtitle when smart Both mode is enabled",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring-Vibration und iPhone-Weckalarm bei Bewegung, bis zu %@ Min. früher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración del anillo y alarma del iPhone cuando te mueves, hasta %@ min antes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration de la bague et alarme iPhone dès que vous bougez, jusqu’à %@ min plus tôt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrazione dell’anello e sveglia su iPhone quando ti muovi, fino a %@ min prima"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibração do anel e alarme do iPhone quando você se mexe, até %@ min antes"
+          }
+        }
+      }
+    },
+    "Scheduling phone alarm…" : {
+      "comment" : "Transient alarm outcome while AlarmKit schedule is in flight",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone-Weckalarm wird geplant…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programando alarma del iPhone…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmation de l’alarme iPhone…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmazione della sveglia su iPhone…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agendando alarme do iPhone…"
+          }
+        }
+      }
+    },
+    "Silent ring buzz when you move, up to %@ min early" : {
+      "comment" : "Sleep card subtitle when smart Buzz mode is enabled",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stille Ring-Vibration bei Bewegung, bis zu %@ Min. früher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración silenciosa del anillo cuando te mueves, hasta %@ min antes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration discrète de la bague dès que vous bougez, jusqu’à %@ min plus tôt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrazione silenziosa dell’anello quando ti muovi, fino a %@ min prima"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibração silenciosa do anel quando você se mexe, até %@ min antes"
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "de" : {
@@ -2360,36 +2850,142 @@
         }
       }
     },
-    "Wakes you in light sleep between %@." : {
+    "Wake up when you move with a silent buzz on your ring" : {
+      "comment" : "Sleep card subtitle when smart alarm is off",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weckt dich im Leichtschlaf zwischen %@."
+            "value" : "Weckt dich bei Bewegung mit einer stillen Vibration am Ring"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te despierta en sueño ligero entre %@."
+            "value" : "Despiértate cuando te mueves con una vibración silenciosa en tu anillo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous réveille en sommeil léger entre %@."
+            "value" : "Réveillez-vous dès que vous bougez grâce à une vibration discrète de votre bague"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti sveglia nel sonno leggero tra %@."
+            "value" : "Svegliati quando ti muovi con una vibrazione silenziosa sull’anello"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acorda você no sono leve entre %@."
+            "value" : "Acorde quando você se mexe com uma vibração silenciosa no anel"
+          }
+        }
+      }
+    },
+    "Wakes you when you move between %@." : {
+      "comment" : "Smart wake alarm section footer showing range",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weckt dich bei Bewegung zwischen %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te despierta cuando te mueves entre las %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous réveille dès que vous bougez entre %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti sveglia quando ti muovi tra le %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorda você quando você se mexe entre %@."
+          }
+        }
+      }
+    },
+    "You moved — time to wake up." : {
+      "comment" : "Smart wake fallback notification body on motion stir",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast dich bewegt — Zeit aufzustehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te moviste — es hora de despertar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez bougé — il est l’heure de vous réveiller."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti sei mosso — è ora di svegliarsi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você se mexeu — hora de acordar."
+          }
+        }
+      }
+    },
+    "Your heart rate rose — time to wake up." : {
+      "comment" : "Smart wake fallback notification body on heart rate rise",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Herzfrequenz ist gestiegen — Zeit aufzustehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu frecuencia cardiaca subió — es hora de despertar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre fréquence cardiaque a augmenté — il est l’heure de vous réveiller."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua frequenza cardiaca è aumentata — è ora di svegliarsi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua frequência cardíaca subiu — hora de acordar."
           }
         }
       }
@@ -18448,7 +19044,7 @@
     },
     "batteryWidget.description" : {
       "comment" : "Widget gallery: the battery widget's description",
-      "extractionState" : "stale",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -18490,7 +19086,7 @@
     },
     "batteryWidget.displayName" : {
       "comment" : "Widget gallery: the battery widget's name",
-      "extractionState" : "stale",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39763,40 +40359,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leve é abaixo de 10, moderado de 10 a 14, alto de 14 a 18 e máximo é 18 ou mais."
-          }
-        }
-      }
-    },
-    "Light sleep detected — time to wake up." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leichtschlaf erkannt — Zeit zum Aufwachen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sueño ligero detectado: hora de despertar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sommeil léger détecté — c’est l’heure de se réveiller."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonno leggero rilevato — è ora di svegliarsi."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sono leve detectado — hora de acordar."
           }
         }
       }
@@ -83327,40 +83889,6 @@
         }
       }
     },
-    "Wake up during light sleep with a silent buzz on your ring" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weckt dich im Leichtschlaf mit einem leisen Vibrieren am Ring"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Despierta en sueño ligero con una vibración silenciosa en tu anillo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réveille en sommeil léger par une vibration silencieuse sur votre bague"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ti sveglia nel sonno leggero con una vibrazione silenziosa sull’anello"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acorda você no sono leve com uma vibração silenciosa no anel"
-          }
-        }
-      }
-    },
     "Wake-up alarm" : {
       "localizations" : {
         "de" : {
@@ -83391,40 +83919,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alarme para despertar"
-          }
-        }
-      }
-    },
-    "Wakes you in light sleep up to %@ min before your alarm" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weckt dich im Leichtschlaf bis zu %@ Min. vor dem Wecker"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te despierta en sueño ligero hasta %@ min antes de tu alarma"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous réveille en sommeil léger jusqu’à %@ min avant votre alarme"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ti sveglia nel sonno leggero fino a %@ min prima della sveglia"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acorda você no sono leve até %@ min antes do alarme"
           }
         }
       }

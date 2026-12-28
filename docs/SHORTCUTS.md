@@ -114,13 +114,15 @@ fakes in `RingShortcutTests`.
 - The ring alarm screen shows one line: "Once" for a one-shot, "Set by Shortcuts" while it still matches.
 - **The honest limits** (`docs/RELEASE_NOTES_b51.md`): the ring has no alarm of its own (🔴 none known), so
   OpenCircuit buzzes it at the first moment it hears from the ring at or after the time (or earlier inside
-  an opted-in smart wake window when worn step deltas `>= 5` or sustained HR rise indicate light sleep;
-  bounded 25 s HR probes run every 5 min only inside that window and do not advance the history pointer).
+  an opted-in smart wake window when worn step deltas `>= 5` are observed — live HR probes also run only
+  when `PointerWalkGate` permits, so overnight smart wake is movement-only).
   The buzz can be up to
-  15 minutes late, and is skipped if the ring is charging, disconnected, or the app was swiped closed. In
-  **Alarm** or **Both** mode on iOS 26+, AlarmKit schedules a real loud iPhone alarm (capped at the set deadline `hour:minute` and re-arming the next
-  day automatically for repeating alarms); the backup notification remains the guaranteed fallback where
-  AlarmKit is unavailable or denied. The Set dialog says whether the backup notification is on.
+  15 minutes late, and is skipped if the ring is charging, disconnected, or the app was swiped closed.
+  New and legacy saved alarms default to silent **Buzz** mode. In opt-in **Alarm** or **Both** mode on
+  iOS 26+ (after granting Alarms permission), AlarmKit schedules up to 7 upcoming occurrences using a
+  unique ID per occurrence (capped at the set deadline `hour:minute` so early follow-up alarms never fire
+  past it, and never cancelling a ringing deadline). The backup notification stays forced on whenever an
+  iPhone alarm is unavailable or fails to schedule. The Set dialog says whether it is on.
 
 ## Limits
 

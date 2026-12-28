@@ -145,7 +145,7 @@ targets:
               - opencircuit
         # BLE (Phase 3) — required to connect to the ring, or the Amazfit Helio Strap (#215).
         NSBluetoothAlwaysUsageDescription: "OpenCircuit connects to your RingConn ring or Amazfit Helio Strap over Bluetooth Low Energy."
-        NSAlarmKitUsageDescription: "OpenCircuit schedules a real wake-up alarm alongside your ring buzz when smart wake detects light sleep or reaches your latest wake time."
+        NSAlarmKitUsageDescription: "OpenCircuit schedules a wake-up alarm on your iPhone when you enable Alarm or Both mode for your RingConn Gen 3 alarm."
         # Location (Phase 3, #75) — used ONLY during an active workout: to map the GPS route
         # (outdoor; the ring has no GPS) AND, with the `location` background mode below, to keep
         # the app alive so heart-rate recording continues while the phone is locked. Not used at

@@ -480,8 +480,8 @@ swRange.setSmartWindowEnd(hour: 0, minute: 30)
 check(swRange.smartWindowStartComponents == (23, 30)
       && (swRange.hour, swRange.minute, swRange.clampedSmartWindowMinutes) == (0, 30, 60),
       "smart wake: setSmartWindowEnd widens across midnight keeping Start fixed")
-check(legacyAlarm.wakeMode == .both && legacyAlarm.alarmDelayMinutes == 5,
-      "smart wake: legacy JSON defaults wakeMode=.both and alarmDelayMinutes=5")
+check(legacyAlarm.wakeMode == .buzz && legacyAlarm.alarmDelayMinutes == 5,
+      "smart wake: legacy JSON defaults wakeMode=.buzz and alarmDelayMinutes=5")
 check(RingAlarm(alarmDelayMinutes: -2).clampedAlarmDelayMinutes == 0
       && RingAlarm(alarmDelayMinutes: 20).clampedAlarmDelayMinutes == 15,
       "smart wake: alarmDelayMinutes clamps to 0...15 min")
@@ -544,6 +544,17 @@ check(RingAlarmSchedule.decideSmart(alarm: swAlarm, now: swDate(2026, 9, 1, 6, 3
                                        deepHRBaseline: 52, calendar: swCal)
          == .fireEarly(scheduled: swTarget, earlyBy: 30 * 60, reason: .motionStir),
       "smart wake: stale prior-day miss does not swallow active smart window")
+let probeIdle = PointerWalkGate.LinkState(ready: true, syncing: false, monitoring: false,
+                                          livePreparing: false, workoutHolding: false, calibrationCapturing: false)
+check(RingSmartWakeProbeGate.decide(probeRunning: false, inSmartWindow: true, alreadyHandled: false,
+                                    lastProbeAt: nil, now: swTarget, cooldown: 300,
+                                    notifySubscribed: true, charging: false, link: probeIdle,
+                                    inSleepWindow: false, clockQuiet: true) == .skipPointerQuiet
+      && RingSmartWakeProbeGate.decide(probeRunning: false, inSmartWindow: true, alreadyHandled: false,
+                                       lastProbeAt: nil, now: swTarget, cooldown: 300,
+                                       notifySubscribed: true, charging: false, link: probeIdle,
+                                       inSleepWindow: false, clockQuiet: false) == .start,
+      "smart wake: probe gate honors PointerWalkGate overnight quiet floor")
 
 print(failures == 0 ? "\nALL CHECKS PASSED" : "\n\(failures) CHECK(S) FAILED")
 exit(failures == 0 ? 0 : 1)

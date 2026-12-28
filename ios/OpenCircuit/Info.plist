@@ -43,7 +43,7 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>OpenCircuit schedules a real wake-up alarm alongside your ring buzz when smart wake detects light sleep or reaches your latest wake time.</string>
+	<string>OpenCircuit schedules a wake-up alarm on your iPhone when you enable Alarm or Both mode for your RingConn Gen 3 alarm.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>OpenCircuit connects to your RingConn ring or Amazfit Helio Strap over Bluetooth Low Energy.</string>
 	<key>NSHealthShareUsageDescription</key>

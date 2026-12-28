@@ -8,6 +8,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isWideSplit) private var isWide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The system's minimum list row height, read outside Today's list (which lowers it to 0).
     @Environment(\.defaultMinListRowHeight) private var systemMinRowHeight
     /// Which wearable the app drives (#215, decision 1). The ring's scanner is read only while the
@@ -994,30 +995,72 @@ struct ContentView: View {
         let formattedTime = endDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
         let formattedStart = endDate
             .map { $0.addingTimeInterval(-TimeInterval(window * 60)).formatted(date: .omitted, time: .shortened) } ?? ""
+        let statusText = alarm.isEnabled ? (window > 0 ? "\(formattedStart) – \(formattedTime)" : formattedTime) : String(localized: "Off")
+        let phoneAuthorized = RingAlarmController.shared.systemAlarmAuthState == .authorized
+        let effectiveMode: RingWakeMode = phoneAuthorized ? alarm.wakeMode : .buzz
         return DetailLink { RingVibrationView(session: session) } label: {
             card {
-                HStack(spacing: 8) {
-                    Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
-                    Text("SMART WAKE ALARM").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    Spacer()
-                    if alarm.isEnabled {
-                        Text(window > 0 ? "\(formattedStart) – \(formattedTime)" : formattedTime)
-                            .font(.caption.weight(.medium))
+                VStack(alignment: .leading, spacing: 6) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        HStack {
+                            Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                        Text("SMART WAKE ALARM")
+                            .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(statusText)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(alarm.isEnabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Text("Off").font(.caption).foregroundStyle(.tertiary)
+                        HStack(spacing: 8) {
+                            Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
+                            Text("SMART WAKE ALARM").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Spacer()
+                            Text(statusText)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(alarm.isEnabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
                     }
-                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
-                }
-                if alarm.isEnabled, window > 0 {
-                    Text("Wakes you in light sleep up to \(String(window)) min before your alarm")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                } else if alarm.isEnabled {
-                    Text("Silent ring buzz at your scheduled wake time")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                } else {
-                    Text("Wake up during light sleep with a silent buzz on your ring")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                    if alarm.isEnabled, window > 0 {
+                        switch effectiveMode {
+                        case .alarm:
+                            Text("Phone alarm when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .both:
+                            Text("Ring buzz and phone alarm when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .buzz:
+                            Text("Silent ring buzz when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else if alarm.isEnabled {
+                        switch effectiveMode {
+                        case .alarm:
+                            Text("Phone alarm at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .both:
+                            Text("Ring buzz and phone alarm at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .buzz:
+                            Text("Silent ring buzz at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else {
+                        Text("Wake up when you move with a silent buzz on your ring")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }

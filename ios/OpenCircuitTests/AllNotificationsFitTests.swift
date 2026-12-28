@@ -70,7 +70,9 @@ final class AllNotificationsFitTests: XCTestCase {
 
     func testTheAlarmBackupFits() {
         assertFits(RingAlarmController.backupCopy.body, "alarm backup")
-        assertFits(RingAlarmController.smartWakeCopy.body, "smart wake")
+        for reason: RingSmartWakeReason? in [.motionStir, .heartRateRise, nil] {
+            assertFits(RingAlarmController.smartWakeNotificationCopy(for: reason).body, "smart wake \(String(describing: reason))")
+        }
     }
 
     func testEveryDetectedWorkoutFits() {

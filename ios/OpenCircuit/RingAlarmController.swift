@@ -12,6 +12,100 @@ import AlarmKit
 private struct SmartAlarmMetadata: AlarmMetadata {}
 #endif
 
+/// Authorization state for the optional iOS 26+ AlarmKit phone alarm.
+enum RingSystemAlarmAuthState: Equatable {
+    case unsupported
+    case notDetermined
+    case authorized
+    case denied
+}
+
+/// Abstracts AlarmKit so `RingAlarmController` can be tested deterministically without OS prompts.
+@MainActor
+protocol RingSystemAlarmScheduler: AnyObject {
+    var authorizationState: RingSystemAlarmAuthState { get }
+    func requestAuthorization() async -> Bool
+    func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws
+    func cancel(id: UUID)
+}
+
+private final class NoOpRingSystemAlarmScheduler: RingSystemAlarmScheduler {
+    var authorizationState: RingSystemAlarmAuthState { .unsupported }
+    func requestAuthorization() async -> Bool { false }
+    func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws {}
+    func cancel(id: UUID) {}
+}
+
+private final class LiveRingSystemAlarmScheduler: RingSystemAlarmScheduler {
+    var authorizationState: RingSystemAlarmAuthState {
+#if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            switch AlarmManager.shared.authorizationState {
+            case .authorized: return .authorized
+            case .notDetermined: return .notDetermined
+            case .denied: return .denied
+            @unknown default: return .denied
+            }
+        }
+#endif
+        return .unsupported
+    }
+
+    func requestAuthorization() async -> Bool {
+#if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            return (try? await AlarmManager.shared.requestAuthorization()) == .authorized
+        }
+#endif
+        return false
+    }
+
+    func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws {
+#if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            let attributes = Self.makeAlarmAttributes(title: title)
+            _ = try await AlarmManager.shared.schedule(id: id,
+                                                         configuration: .alarm(schedule: .fixed(fireAt),
+                                                                               attributes: attributes))
+        }
+#endif
+    }
+
+    func cancel(id: UUID) {
+#if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            try? AlarmManager.shared.cancel(id: id)
+        }
+#endif
+    }
+
+#if canImport(AlarmKit)
+    @available(iOS 26.0, *)
+    private static func makeAlarmAttributes(title: String) -> AlarmAttributes<SmartAlarmMetadata> {
+        let alert: AlarmPresentation.Alert
+        if #available(iOS 26.1, *) {
+            alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title))
+        } else {
+            alert = AlarmPresentation.Alert(
+                title: LocalizedStringResource(stringLiteral: title),
+                stopButton: AlarmButton(text: LocalizedStringResource(stringLiteral: String(localized: "Stop")), textColor: .white, systemImageName: "stop.fill")
+            )
+        }
+        return AlarmAttributes<SmartAlarmMetadata>(
+            presentation: AlarmPresentation(alert: alert),
+            tintColor: .indigo
+        )
+    }
+#endif
+}
+
+/// One confirmed AlarmKit deadline occurrence stored with its own unique UUID so scheduling
+/// tomorrow's alarm never cancels an alarm that is currently ringing.
+private struct ScheduledSystemAlarm: Codable, Equatable {
+    let id: UUID
+    let fireAt: Date
+}
+
 /// What the alarm needs from the ring to buzz it: `RingSession` in the app, a fake in the tests.
 @MainActor
 protocol RingAlarmBuzzer: AnyObject {
@@ -60,6 +154,7 @@ final class RingAlarmController {
 
     private let log = Logger(subsystem: "com.standardsoftwaresolutions.opencircuit", category: "alarm")
     private let defaults: UserDefaults
+    private let systemAlarmScheduler: any RingSystemAlarmScheduler
 
     enum Key {
         static let alarm = "alarm.ring.config"
@@ -75,8 +170,11 @@ final class RingAlarmController {
         /// A Shortcuts "Once" alarm (#260, decision 52g): the one occurrence it fires for. Absent for
         /// every repeating alarm, so an alarm set on the screen behaves exactly as before.
         static let oneShot = "alarm.ring.oneShotOccurrence.v1"
+        /// Legacy single deadline slot from earlier builds (cleaned up on refresh if strictly future).
         static let systemDeadlineAlarmID = "alarm.ring.system.deadlineID"
         static let systemDeadlineAlarmAt = "alarm.ring.system.deadlineAt"
+        /// Multi-occurrence AlarmKit deadlines (each occurrence owns its own UUID).
+        static let systemDeadlines = "alarm.ring.system.deadlines.v2"
         static let systemEarlyAlarmID = "alarm.ring.system.earlyID"
         static let systemEarlyAlarmAt = "alarm.ring.system.earlyAt"
         static let smartLastHR = "alarm.ring.smart.lastHR"
@@ -87,20 +185,74 @@ final class RingAlarmController {
 
     /// Identifier for the OS-scheduled backup alert.
     private static let notificationID = "alarm.ring.backup"
-    /// Identifier for the immediate notification posted when smart wake fires early.
+    /// Identifier for the immediate notification posted when smart wake fires early or AlarmKit fails.
     private static let smartNotificationID = "alarm.ring.smart"
+    /// How many upcoming deadline occurrences to pre-arm in AlarmKit for repeating alarms.
+    private static let deadlineHorizonCount = 7
     /// The backup alert's text (held to `NotificationBudget` by `AllNotificationsFitTests`).
     nonisolated static let backupCopy = (title: String(localized: "Alarm"), body: String(localized: "Time to wake up."))
-    /// The smart-wake early notification's text (held to `NotificationBudget` by `AllNotificationsFitTests`).
-    nonisolated static let smartWakeCopy = (title: String(localized: "Smart Alarm"), body: String(localized: "Light sleep detected — time to wake up."))
+    /// Title used for early AlarmKit smart wake alarms.
+    nonisolated static let smartWakeTitle = String(localized: "Smart Alarm")
+
+    /// Copy for immediate fallback notifications when AlarmKit isn't confirmed (held to `NotificationBudget`).
+    nonisolated static func smartWakeNotificationCopy(for reason: RingSmartWakeReason?) -> (title: String, body: String) {
+        switch reason {
+        case .motionStir:
+            return (smartWakeTitle, String(localized: "You moved — time to wake up."))
+        case .heartRateRise:
+            return (smartWakeTitle, String(localized: "Your heart rate rose — time to wake up."))
+        case nil:
+            return (smartWakeTitle, String(localized: "Time to wake up."))
+        }
+    }
 
     /// In-memory physiological observations collected during the current smart wake window.
     private var smartSamples: [RingSmartWakeSample] = []
     private var smartSampleTarget: Date?
     private static let maxSmartSamples = 60
 
-    init(defaults: UserDefaults = .standard) {
+    /// Tracks async AlarmKit calls so tests can await completion deterministically.
+    private var systemAlarmTasks: [UUID: Task<Void, Never>] = [:]
+    /// Monotonic token so stale async deadline refreshes never cancel or persist obsolete state.
+    private var deadlineRefreshGeneration = 0
+    /// True after an AlarmKit schedule attempt fails until a subsequent schedule succeeds.
+    private var lastSystemAlarmScheduleFailed = false
+
+    init(defaults: UserDefaults = .standard,
+         systemAlarmScheduler: (any RingSystemAlarmScheduler)? = nil) {
         self.defaults = defaults
+        if let systemAlarmScheduler {
+            self.systemAlarmScheduler = systemAlarmScheduler
+        } else if defaults === UserDefaults.standard {
+            self.systemAlarmScheduler = LiveRingSystemAlarmScheduler()
+        } else {
+            self.systemAlarmScheduler = NoOpRingSystemAlarmScheduler()
+        }
+    }
+
+    /// Current AlarmKit authorization state.
+    var systemAlarmAuthState: RingSystemAlarmAuthState {
+        systemAlarmScheduler.authorizationState
+    }
+
+    /// Explicitly request AlarmKit permission (only invoked by user tap in UI, never automatically).
+    func requestSystemAlarmAuthorization() async -> Bool {
+        let granted = await systemAlarmScheduler.requestAuthorization()
+        refreshBackupNotification(for: alarm)
+        if granted {
+            refreshSystemAlarm(for: alarm, oneShot: oneShotOccurrence, preserveEarlyAlarm: true)
+        }
+        return granted
+    }
+
+    /// Awaits all in-flight AlarmKit scheduling tasks (used by unit tests).
+    func flushSystemAlarmTasksForTesting() async {
+        while !systemAlarmTasks.isEmpty {
+            let pending = Array(systemAlarmTasks.values)
+            for task in pending {
+                await task.value
+            }
+        }
     }
 
     // MARK: - Stored configuration
@@ -141,6 +293,9 @@ final class RingAlarmController {
         smartSampleTarget = nil
         if !preservePendingPhoneAlarm {
             defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
+        }
+        if newValue.wakeMode == .buzz || !newValue.isEnabled {
+            lastSystemAlarmScheduleFailed = false
         }
         refreshBackupNotification(for: newValue)
         refreshSystemAlarm(for: newValue, oneShot: oneShot, preserveEarlyAlarm: preservePendingPhoneAlarm)
@@ -320,8 +475,8 @@ final class RingAlarmController {
             log.notice("alarm MISSED for \(scheduled, privacy: .public) — no runtime inside the grace window")
             if oneShot != nil {
                 turnOff()   // a one-shot never fires for a later occurrence (52g)
-            } else {
-                refreshSystemAlarm(for: a, oneShot: nil, after: scheduled, preserveEarlyAlarm: true)
+            } else if a.wakeMode != .buzz {
+                refreshSystemAlarm(for: a, oneShot: nil, after: scheduled, preserveEarlyAlarm: true, now: now)
             }
 
         case .fireEarly(let scheduled, let earlyBy, let reason):
@@ -346,28 +501,65 @@ final class RingAlarmController {
             let rawDelay = (a.wakeMode == .both) ? a.alarmDelay : 0
             let effectiveDelay = min(rawDelay, max(0, scheduled.timeIntervalSince(now)))
             let shownDelayMinutes = effectiveDelay >= 60 ? Int((effectiveDelay / 60).rounded()) : 0
-            if ringPhone {
-                triggerSmartWakePhoneAlarm(reason: reason,
-                                           delay: effectiveDelay,
-                                           fallbackNotification: a.backupNotification,
-                                           referenceNow: now)
+            if !ringPhone {
+                setOutcome(Self.earlyFiredMessage(scheduled: scheduled,
+                                                  earlyBy: earlyBy,
+                                                  reason: reason,
+                                                  bursts: a.clampedBurstCount,
+                                                  mode: .buzz,
+                                                  delayMinutes: 0))
+                log.notice("smart alarm FIRED early for \(scheduled, privacy: .public), \(Int(earlyBy), privacy: .public)s early (\(reason.rawValue, privacy: .public), mode=buzz)")
+                if oneShot != nil {
+                    turnOff()
+                }
+                return
             }
-            setOutcome(Self.earlyFiredMessage(scheduled: scheduled,
-                                              earlyBy: earlyBy,
-                                              reason: reason,
-                                              bursts: a.clampedBurstCount,
-                                              mode: a.wakeMode,
-                                              delayMinutes: shownDelayMinutes))
+
+            let buzzConfirmedOutcome = Self.earlyFiredMessage(scheduled: scheduled,
+                                                              earlyBy: earlyBy,
+                                                              reason: reason,
+                                                              bursts: a.clampedBurstCount,
+                                                              mode: .buzz,
+                                                              delayMinutes: 0)
+            guard systemAlarmScheduler.authorizationState == .authorized else {
+                postSmartWakeNotification(reason: reason)
+                if a.wakeMode == .alarm {
+                    setOutcome(String(localized: "iPhone alarm unavailable — sent a backup alert instead."))
+                } else {
+                    setOutcome("\(buzzConfirmedOutcome) \(String(localized: "iPhone alarm unavailable — sent a backup alert instead."))")
+                }
+                log.notice("smart alarm phone path unavailable (auth=\(String(describing: self.systemAlarmScheduler.authorizationState), privacy: .public)) — posted backup alert")
+                if oneShot != nil {
+                    turnOff()
+                } else {
+                    refreshBackupNotification(for: a)
+                }
+                return
+            }
+
+            // Honest synchronous state before AlarmKit confirms scheduling.
+            if a.wakeMode == .both {
+                setOutcome(buzzConfirmedOutcome)
+            } else {
+                setOutcome(String(localized: "Scheduling phone alarm…"))
+            }
             log.notice("smart alarm FIRED early for \(scheduled, privacy: .public), \(Int(earlyBy), privacy: .public)s early (\(reason.rawValue, privacy: .public), mode=\(a.wakeMode.rawValue, privacy: .public), delay=\(Int(effectiveDelay), privacy: .public)s)")
+            scheduleEarlyPhoneAlarm(for: a,
+                                    scheduled: scheduled,
+                                    earlyBy: earlyBy,
+                                    reason: reason,
+                                    delay: effectiveDelay,
+                                    shownDelayMinutes: shownDelayMinutes,
+                                    isOneShot: oneShot != nil,
+                                    buzzConfirmedOutcome: buzzConfirmedOutcome,
+                                    referenceNow: now)
             if oneShot != nil {
-                turnOff(preservePendingPhoneAlarm: ringPhone && effectiveDelay > 0)
-            } else if ringPhone {
-                refreshSystemAlarm(for: a, oneShot: nil, after: scheduled, preserveEarlyAlarm: true)
+                turnOff(preservePendingPhoneAlarm: true)
             }
 
         case .fire(let scheduled, let lateBy):
             let buzz = a.wakeMode != .alarm
-            let ringPhone = a.wakeMode != .buzz
+            let phoneConfirmed = hasConfirmedDeadline(for: scheduled)
             if buzz {
                 guard let session, session.supportsVibration else {
                     // Don't mark handled: a ring may reconnect inside the grace window and still make it.
@@ -387,16 +579,29 @@ final class RingAlarmController {
             markHandled(scheduled)
             smartSamples.removeAll()
             smartSampleTarget = nil
-            setOutcome(Self.firedMessage(scheduled: scheduled,
-                                         lateBy: lateBy,
-                                         bursts: a.clampedBurstCount,
-                                         mode: a.wakeMode,
-                                         delayMinutes: 0))
-            log.notice("alarm FIRED for \(scheduled, privacy: .public), \(Int(lateBy), privacy: .public)s late (mode=\(a.wakeMode.rawValue, privacy: .public))")
+            if a.wakeMode == .alarm {
+                if phoneConfirmed {
+                    setOutcome(Self.firedMessage(scheduled: scheduled,
+                                                 lateBy: lateBy,
+                                                 bursts: a.clampedBurstCount,
+                                                 mode: .alarm,
+                                                 delayMinutes: 0))
+                } else {
+                    postSmartWakeNotification(reason: nil)
+                    setOutcome(String(localized: "Couldn't confirm the \(Self.clock(scheduled)) phone alarm — sent a backup alert instead."))
+                }
+            } else {
+                setOutcome(Self.firedMessage(scheduled: scheduled,
+                                             lateBy: lateBy,
+                                             bursts: a.clampedBurstCount,
+                                             mode: .buzz,
+                                             delayMinutes: 0))
+            }
+            log.notice("alarm FIRED for \(scheduled, privacy: .public), \(Int(lateBy), privacy: .public)s late (mode=\(a.wakeMode.rawValue, privacy: .public), phoneConfirmed=\(phoneConfirmed, privacy: .public))")
             if oneShot != nil {
                 turnOff()
-            } else if ringPhone {
-                refreshSystemAlarm(for: a, oneShot: nil, after: scheduled, preserveEarlyAlarm: true)
+            } else if a.wakeMode != .buzz {
+                refreshSystemAlarm(for: a, oneShot: nil, after: scheduled, preserveEarlyAlarm: true, now: now)
             }
         }
     }
@@ -497,6 +702,16 @@ final class RingAlarmController {
 
     // MARK: - The guaranteed half: an OS-scheduled backup alert
 
+    /// True whenever the alarm asks for an iPhone alarm that cannot currently be confirmed
+    /// (AlarmKit unsupported/not authorized/denied, or a scheduling failure), so the OS backup
+    /// notification stays forced ON to avoid waking nobody.
+    func requiresBackupNotification(for alarm: RingAlarm? = nil) -> Bool {
+        let a = alarm ?? self.alarm
+        guard a.wakeMode != .buzz else { return false }
+        if systemAlarmAuthState != .authorized { return true }
+        return lastSystemAlarmScheduleFailed
+    }
+
     /// Ask for notification permission and (re)place the backup alert. Called whenever the alarm
     /// changes and once at launch, because a `UNCalendarNotificationTrigger` is the only part of
     /// this feature that survives the app being suspended, killed, or force-quit.
@@ -508,7 +723,7 @@ final class RingAlarmController {
         // removed. Identifiers are stable, so this is exact rather than a best-effort sweep.
         center.removePendingNotificationRequests(
             withIdentifiers: [Self.notificationID] + (1...7).map { "\(Self.notificationID).\($0)" })
-        guard a.isEnabled, a.backupNotification else { return }
+        guard a.isEnabled, (a.backupNotification || requiresBackupNotification(for: a)) else { return }
         // A one-shot's backup alert is one non-repeating notification at its one occurrence (52g).
         let oneShot = alarm == nil || alarm == self.alarm ? oneShotOccurrence : nil
 
@@ -535,19 +750,63 @@ final class RingAlarmController {
         return content
     }
 
-    private func postSmartWakeNotification() {
+    private func postSmartWakeNotification(reason: RingSmartWakeReason?) {
+        let copy = Self.smartWakeNotificationCopy(for: reason)
         let center = UNUserNotificationCenter.current()
-        let content = Self.makeNotificationContent(title: Self.smartWakeCopy.title, body: Self.smartWakeCopy.body)
+        let content = Self.makeNotificationContent(title: copy.title, body: copy.body)
         center.add(UNNotificationRequest(identifier: Self.smartNotificationID, content: content, trigger: nil))
     }
 
     // MARK: - Real system alarm (AlarmKit, iOS 26+)
 
-    private func alarmUUID(for key: String) -> UUID {
-        if let raw = defaults.string(forKey: key), let id = UUID(uuidString: raw) { return id }
-        let id = UUID()
-        defaults.set(id.uuidString, forKey: key)
-        return id
+    private func loadTrackedDeadlines() -> [ScheduledSystemAlarm] {
+        guard let data = defaults.data(forKey: Key.systemDeadlines),
+              let decoded = try? JSONDecoder().decode([ScheduledSystemAlarm].self, from: data) else {
+            return []
+        }
+        return decoded
+    }
+
+    private func saveTrackedDeadlines(_ entries: [ScheduledSystemAlarm], now: Date = Date()) {
+        if entries.isEmpty {
+            defaults.removeObject(forKey: Key.systemDeadlines)
+        } else if let data = try? JSONEncoder().encode(entries) {
+            defaults.set(data, forKey: Key.systemDeadlines)
+        }
+        if let earliest = entries.map(\.fireAt).filter({ $0 > now }).min() {
+            defaults.set(earliest.timeIntervalSince1970, forKey: Key.systemDeadlineAlarmAt)
+        } else {
+            defaults.removeObject(forKey: Key.systemDeadlineAlarmAt)
+        }
+    }
+
+    private func hasConfirmedDeadline(for scheduled: Date) -> Bool {
+        loadTrackedDeadlines().contains { abs($0.fireAt.timeIntervalSince(scheduled)) < 1 }
+    }
+
+    /// Cancels a legacy single-slot deadline ID from earlier builds only if it is strictly in the future.
+    private func cleanupLegacyDeadlineIfFuture(now: Date) {
+        guard let raw = defaults.string(forKey: Key.systemDeadlineAlarmID),
+              let legacyID = UUID(uuidString: raw) else { return }
+        let legacyAt = defaults.double(forKey: Key.systemDeadlineAlarmAt)
+        if legacyAt > now.timeIntervalSince1970 {
+            systemAlarmScheduler.cancel(id: legacyID)
+        }
+        defaults.removeObject(forKey: Key.systemDeadlineAlarmID)
+    }
+
+    /// Upcoming AlarmKit deadline times strictly after `reference`,
+    /// or `[]` when disabled, `.buzz`-only, or a one-shot already in the past.
+    static func nextSystemDeadlineDates(alarm: RingAlarm,
+                                        oneShot: Date?,
+                                        after reference: Date,
+                                        count: Int = deadlineHorizonCount,
+                                        calendar: Calendar = .current) -> [Date] {
+        guard alarm.isEnabled, alarm.wakeMode != .buzz else { return [] }
+        if let oneShot {
+            return oneShot > reference ? [oneShot] : []
+        }
+        return RingAlarmSchedule.upcomingOccurrences(after: reference, alarm: alarm, count: count, calendar: calendar)
     }
 
     /// Next scheduled AlarmKit deadline time strictly after `reference`,
@@ -556,22 +815,26 @@ final class RingAlarmController {
                                        oneShot: Date?,
                                        after reference: Date,
                                        calendar: Calendar = .current) -> Date? {
-        guard alarm.isEnabled, alarm.wakeMode != .buzz else { return nil }
-        if let oneShot {
-            return oneShot > reference ? oneShot : nil
-        }
-        return RingAlarmSchedule.nextOccurrence(after: reference, alarm: alarm, calendar: calendar)
+        nextSystemDeadlineDates(alarm: alarm, oneShot: oneShot, after: reference, count: 1, calendar: calendar).first
     }
 
-    /// Persisted timestamp of the next armed AlarmKit deadline alarm, if still in the future.
+    /// Persisted timestamp of the earliest upcoming confirmed AlarmKit deadline alarm, if still in the future.
     func scheduledDeadlineAlarmDate(now: Date = Date()) -> Date? {
+        if let earliest = loadTrackedDeadlines().map(\.fireAt).filter({ $0 > now }).min() {
+            return earliest
+        }
         let t = defaults.double(forKey: Key.systemDeadlineAlarmAt)
         guard t > 0 else { return nil }
         let date = Date(timeIntervalSince1970: t)
         return date > now ? date : nil
     }
 
-    /// Fire time of a delayed iPhone follow-up alarm (in `.both` mode) if still pending.
+    /// Confirmed IDs and dates of tracked future AlarmKit deadline alarms (for tests/diagnostics).
+    func scheduledDeadlineAlarmCount(now: Date = Date()) -> Int {
+        loadTrackedDeadlines().filter { $0.fireAt > now }.count
+    }
+
+    /// Fire time of a confirmed delayed iPhone follow-up alarm (in `.both` mode) if still pending.
     func pendingPhoneAlarmDate(now: Date = Date()) -> Date? {
         let t = defaults.double(forKey: Key.systemEarlyAlarmAt)
         guard t > 0 else { return nil }
@@ -582,148 +845,192 @@ final class RingAlarmController {
     var pendingPhoneAlarmAt: Date? { pendingPhoneAlarmDate() }
 
     /// Cancel a pending delayed iPhone alarm (e.g. when the ring buzz already woke you up).
-    /// Leaves tomorrow's repeating `deadlineID` armed.
+    /// Leaves upcoming deadline alarms armed.
     func cancelPendingPhoneAlarm() {
         defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
-        guard defaults === UserDefaults.standard else { return }
-#if canImport(AlarmKit)
-        if #available(iOS 26.0, *) {
-            try? AlarmManager.shared.cancel(id: alarmUUID(for: Key.systemEarlyAlarmID))
+        if let raw = defaults.string(forKey: Key.systemEarlyAlarmID), let id = UUID(uuidString: raw) {
+            systemAlarmScheduler.cancel(id: id)
         }
-#endif
+        defaults.removeObject(forKey: Key.systemEarlyAlarmID)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.smartNotificationID])
+    }
+
+    private func trackSystemAlarmTask(_ block: @escaping @MainActor () async -> Void) {
+        let token = UUID()
+        let task = Task { @MainActor [weak self] in
+            defer { self?.systemAlarmTasks.removeValue(forKey: token) }
+            await block()
+        }
+        systemAlarmTasks[token] = task
     }
 
     private func refreshSystemAlarm(for alarm: RingAlarm,
                                     oneShot: Date?,
                                     after reference: Date = Date(),
-                                    preserveEarlyAlarm: Bool = false) {
-        let nextDeadline = Self.nextSystemDeadlineDate(alarm: alarm, oneShot: oneShot, after: reference)
-        if let nextDeadline {
-            defaults.set(nextDeadline.timeIntervalSince1970, forKey: Key.systemDeadlineAlarmAt)
-        } else {
-            defaults.removeObject(forKey: Key.systemDeadlineAlarmAt)
-        }
-        // Keep unit tests (custom UserDefaults suites) completely free of AlarmKit permission prompts.
-        guard defaults === UserDefaults.standard else { return }
-#if canImport(AlarmKit)
-        if #available(iOS 26.0, *) {
-            let deadlineID = alarmUUID(for: Key.systemDeadlineAlarmID)
-            let earlyID = alarmUUID(for: Key.systemEarlyAlarmID)
-            let manager = AlarmManager.shared
-            try? manager.cancel(id: deadlineID)
-            if !preserveEarlyAlarm {
-                try? manager.cancel(id: earlyID)
+                                    preserveEarlyAlarm: Bool = false,
+                                    now: Date = Date()) {
+        deadlineRefreshGeneration += 1
+        let generation = deadlineRefreshGeneration
+        let existing = loadTrackedDeadlines()
+        cleanupLegacyDeadlineIfFuture(now: now)
+
+        // Never cancel past/ringing alarms (`fireAt <= now`) — Apple's `cancel(id:)` deletes a ringing alarm.
+        let futureExisting = existing.filter { $0.fireAt > now }
+
+        let desiredDates = Self.nextSystemDeadlineDates(alarm: alarm, oneShot: oneShot, after: reference)
+        if desiredDates.isEmpty {
+            for entry in futureExisting {
+                systemAlarmScheduler.cancel(id: entry.id)
             }
-            guard let target = nextDeadline, target > Date() else { return }
-            Task { @MainActor in
-                let authorized = await Self.ensureAlarmKitAuthorization()
-                guard authorized else { return }
-                let attributes = Self.makeAlarmAttributes(title: Self.backupCopy.title)
+            if !preserveEarlyAlarm {
+                if let raw = defaults.string(forKey: Key.systemEarlyAlarmID), let earlyID = UUID(uuidString: raw) {
+                    systemAlarmScheduler.cancel(id: earlyID)
+                }
+                defaults.removeObject(forKey: Key.systemEarlyAlarmID)
+                defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
+            }
+            saveTrackedDeadlines([], now: now)
+            return
+        }
+
+        if !preserveEarlyAlarm {
+            if let raw = defaults.string(forKey: Key.systemEarlyAlarmID), let earlyID = UUID(uuidString: raw) {
+                systemAlarmScheduler.cancel(id: earlyID)
+            }
+            defaults.removeObject(forKey: Key.systemEarlyAlarmID)
+            defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
+        }
+
+        // Cancel only future tracked entries that no longer belong to the schedule; keep matching ones intact.
+        var kept: [ScheduledSystemAlarm] = []
+        for entry in futureExisting {
+            if desiredDates.contains(where: { abs($0.timeIntervalSince(entry.fireAt)) < 1 }) {
+                kept.append(entry)
+            } else {
+                systemAlarmScheduler.cancel(id: entry.id)
+            }
+        }
+        saveTrackedDeadlines(kept, now: now)
+
+        // Never prompt for AlarmKit authorization from background or refresh paths; wait for explicit user opt-in.
+        guard systemAlarmScheduler.authorizationState == .authorized else {
+            refreshBackupNotification(for: alarm)
+            return
+        }
+
+        let missingDates = desiredDates.filter { target in
+            target > now && !kept.contains(where: { abs($0.fireAt.timeIntervalSince(target)) < 1 })
+        }
+        guard !missingDates.isEmpty else { return }
+
+        trackSystemAlarmTask { [weak self] in
+            guard let self else { return }
+            var failed = false
+            var confirmed = self.loadTrackedDeadlines().filter { $0.fireAt > now }
+            for target in missingDates {
+                guard self.deadlineRefreshGeneration == generation else { return }
+                let newID = UUID()
                 do {
-                    _ = try await manager.schedule(id: deadlineID,
-                                                   configuration: .alarm(schedule: .fixed(target),
-                                                                         attributes: attributes))
+                    try await self.systemAlarmScheduler.scheduleFixed(id: newID,
+                                                                      title: Self.backupCopy.title,
+                                                                      fireAt: target)
+                    if self.deadlineRefreshGeneration != generation {
+                        // Schedule was edited or disabled mid-flight; clean up this obsolete future alarm.
+                        self.systemAlarmScheduler.cancel(id: newID)
+                        return
+                    }
+                    confirmed.append(ScheduledSystemAlarm(id: newID, fireAt: target))
+                    self.saveTrackedDeadlines(confirmed, now: now)
                     self.log.notice("AlarmKit deadline scheduled for \(target, privacy: .public) (mode=\(alarm.wakeMode.rawValue, privacy: .public))")
                 } catch {
+                    failed = true
                     self.log.error("AlarmKit deadline schedule failed: \(error.localizedDescription, privacy: .public)")
                 }
             }
+            guard self.deadlineRefreshGeneration == generation else { return }
+            self.lastSystemAlarmScheduleFailed = failed
+            self.refreshBackupNotification(for: self.alarm)
         }
-#endif
     }
 
-    /// Dual wake: rings a real loud iPhone alarm (via AlarmKit on iOS 26+, breaking Silent/Focus)
-    /// either immediately (`.alarm` mode or `0 min` delay) or `delay` seconds after the ring buzz.
-    private func triggerSmartWakePhoneAlarm(reason: RingSmartWakeReason,
-                                            delay: TimeInterval,
-                                            fallbackNotification: Bool,
-                                            referenceNow: Date) {
+    /// Dual wake: schedules a real loud iPhone alarm (via AlarmKit on iOS 26+) FIRST, and only on
+    /// confirmed success cancels today's future deadline UUID so a scheduling failure never leaves
+    /// the wearer with no alarm.
+    private func scheduleEarlyPhoneAlarm(for alarm: RingAlarm,
+                                         scheduled: Date,
+                                         earlyBy: TimeInterval,
+                                         reason: RingSmartWakeReason,
+                                         delay: TimeInterval,
+                                         shownDelayMinutes: Int,
+                                         isOneShot: Bool,
+                                         buzzConfirmedOutcome: String,
+                                         referenceNow: Date) {
         let clampedDelay = max(0, delay)
-        guard defaults === UserDefaults.standard else {
-            if clampedDelay > 0 {
-                defaults.set(referenceNow.addingTimeInterval(clampedDelay).timeIntervalSince1970,
-                             forKey: Key.systemEarlyAlarmAt)
-            } else {
-                defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
-            }
-            if fallbackNotification {
-                postSmartWakeNotification()
-            }
-            return
-        }
-#if canImport(AlarmKit)
-        if #available(iOS 26.0, *) {
-            let deadlineID = alarmUUID(for: Key.systemDeadlineAlarmID)
-            let earlyID = alarmUUID(for: Key.systemEarlyAlarmID)
-            let manager = AlarmManager.shared
-            try? manager.cancel(id: deadlineID)
-            try? manager.cancel(id: earlyID)
-            let fireAt = Date().addingTimeInterval(max(2, clampedDelay))
-            if clampedDelay > 0 {
-                defaults.set(fireAt.timeIntervalSince1970, forKey: Key.systemEarlyAlarmAt)
-            } else {
-                defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
-            }
-            let title = Self.smartWakeCopy.title
-            Task { @MainActor in
-                let authorized = await Self.ensureAlarmKitAuthorization()
-                guard authorized else {
-                    if fallbackNotification { self.postSmartWakeNotification() }
-                    return
+        let earlyID = UUID()
+        let fireAt = referenceNow.addingTimeInterval(max(2, clampedDelay))
+        let title = Self.smartWakeTitle
+
+        trackSystemAlarmTask { [weak self] in
+            guard let self else { return }
+            do {
+                try await self.systemAlarmScheduler.scheduleFixed(id: earlyID, title: title, fireAt: fireAt)
+            } catch {
+                self.lastSystemAlarmScheduleFailed = true
+                self.defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
+                self.defaults.removeObject(forKey: Key.systemEarlyAlarmID)
+                self.postSmartWakeNotification(reason: reason)
+                if alarm.wakeMode == .alarm {
+                    self.setOutcome(String(localized: "Couldn't schedule the phone alarm — sent a backup alert instead."))
+                } else {
+                    self.setOutcome("\(buzzConfirmedOutcome) \(String(localized: "Couldn't schedule the follow-up phone alarm — backup alert sent."))")
                 }
-                let attributes = Self.makeAlarmAttributes(title: title)
-                do {
-                    _ = try await manager.schedule(id: earlyID,
-                                                   configuration: .alarm(schedule: .fixed(fireAt),
-                                                                         attributes: attributes))
-                    self.log.notice("AlarmKit early smart alarm scheduled for \(fireAt, privacy: .public) (\(reason.rawValue, privacy: .public))")
-                } catch {
-                    self.log.error("AlarmKit early schedule failed: \(error.localizedDescription, privacy: .public)")
-                    if fallbackNotification { self.postSmartWakeNotification() }
+                self.refreshBackupNotification(for: self.alarm)
+                self.log.error("AlarmKit early schedule failed: \(error.localizedDescription, privacy: .public)")
+                return
+            }
+
+            // Schedule succeeded — NOW cancel today's future deadline UUID (never if already <= now).
+            self.lastSystemAlarmScheduleFailed = false
+            var tracked = self.loadTrackedDeadlines()
+            var remaining: [ScheduledSystemAlarm] = []
+            for entry in tracked {
+                if abs(entry.fireAt.timeIntervalSince(scheduled)) < 1 {
+                    if entry.fireAt > referenceNow {
+                        self.systemAlarmScheduler.cancel(id: entry.id)
+                    }
+                } else {
+                    remaining.append(entry)
                 }
             }
-            return
-        }
-#endif
-        if fallbackNotification {
-            postSmartWakeNotification()
-        }
-    }
+            tracked = remaining
+            self.saveTrackedDeadlines(tracked, now: referenceNow)
 
-#if canImport(AlarmKit)
-    @available(iOS 26.0, *)
-    private static func ensureAlarmKitAuthorization() async -> Bool {
-        let manager = AlarmManager.shared
-        switch manager.authorizationState {
-        case .authorized:
-            return true
-        case .notDetermined:
-            return (try? await manager.requestAuthorization()) == .authorized
-        case .denied:
-            return false
-        @unknown default:
-            return false
-        }
-    }
+            // Replace any prior pending follow-up alarm ID after the new one is safely scheduled.
+            if let oldRaw = self.defaults.string(forKey: Key.systemEarlyAlarmID),
+               let oldID = UUID(uuidString: oldRaw),
+               oldID != earlyID {
+                self.systemAlarmScheduler.cancel(id: oldID)
+            }
+            self.defaults.set(earlyID.uuidString, forKey: Key.systemEarlyAlarmID)
+            if clampedDelay > 0 {
+                self.defaults.set(fireAt.timeIntervalSince1970, forKey: Key.systemEarlyAlarmAt)
+            } else {
+                self.defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
+            }
 
-    @available(iOS 26.0, *)
-    private static func makeAlarmAttributes(title: String) -> AlarmAttributes<SmartAlarmMetadata> {
-        let alert: AlarmPresentation.Alert
-        if #available(iOS 26.1, *) {
-            alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title))
-        } else {
-            alert = AlarmPresentation.Alert(
-                title: LocalizedStringResource(stringLiteral: title),
-                stopButton: AlarmButton(text: LocalizedStringResource(stringLiteral: String(localized: "Stop")), textColor: .white, systemImageName: "stop.fill")
-            )
+            self.setOutcome(Self.earlyFiredMessage(scheduled: scheduled,
+                                                   earlyBy: earlyBy,
+                                                   reason: reason,
+                                                   bursts: alarm.clampedBurstCount,
+                                                   mode: alarm.wakeMode,
+                                                   delayMinutes: shownDelayMinutes))
+            self.log.notice("AlarmKit early smart alarm scheduled for \(fireAt, privacy: .public) (\(reason.rawValue, privacy: .public))")
+            if !isOneShot {
+                self.refreshSystemAlarm(for: alarm, oneShot: nil, after: scheduled, preserveEarlyAlarm: true, now: referenceNow)
+            }
+            self.refreshBackupNotification(for: self.alarm)
         }
-        return AlarmAttributes<SmartAlarmMetadata>(
-            presentation: AlarmPresentation(alert: alert),
-            tintColor: .indigo
-        )
     }
-#endif
 
     /// The backup alert's calendar triggers. A one-shot (decision 52g): ONE non-repeating trigger at its
     /// one occurrence. Otherwise repeating, one per weekday the alarm runs on; an empty `weekdays` set
@@ -753,7 +1060,7 @@ final class RingAlarmController {
     private static func firedMessage(scheduled: Date,
                                      lateBy: TimeInterval,
                                      bursts: Int,
-                                     mode: RingWakeMode = .both,
+                                     mode: RingWakeMode = .buzz,
                                      delayMinutes: Int = 0) -> String {
         let times = PluralCopy.timesBuzzed(bursts)
         if mode == .alarm {
@@ -779,7 +1086,7 @@ final class RingAlarmController {
                                           earlyBy: TimeInterval,
                                           reason: RingSmartWakeReason,
                                           bursts: Int,
-                                          mode: RingWakeMode = .both,
+                                          mode: RingWakeMode = .buzz,
                                           delayMinutes: Int = 0) -> String {
         let times = PluralCopy.timesBuzzed(bursts)
         let minutes = max(1, Int((earlyBy / 60).rounded()))

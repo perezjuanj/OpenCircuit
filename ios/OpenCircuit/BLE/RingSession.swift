@@ -1081,7 +1081,7 @@ final class RingSession: NSObject {
         monitorTask?.cancel(); monitorTask = nil
         keepaliveTask?.cancel(); keepaliveTask = nil
         activityBoundaryTask?.cancel(); activityBoundaryTask = nil
-        vibrationBurstTask?.cancel(); vibrationBurstTask = nil; endVibrationBurstAssertion()
+        vibrationBurstTask?.cancel(); vibrationBurstTask = nil; vibrationBurstToken = nil; endVibrationBurstAssertion()
         alarmWarmUpTask?.cancel(); alarmWarmUpTask = nil; endAlarmWarmUpAssertion()
         smartAlarmProbeTask?.cancel(); smartAlarmProbeTask = nil; endSmartAlarmProbeAssertion()
         autoMeasureTask?.cancel(); autoMeasureTask = nil
@@ -3181,31 +3181,37 @@ final class RingSession: NSObject {
         guard vibrate(pattern) else { return false }
         guard count > 1 else { return true }
         vibrationBurstTask?.cancel()
-        beginVibrationBurstAssertion()
+        let token = UUID()
+        vibrationBurstToken = token
+        beginVibrationBurstAssertion(token: token)
         vibrationBurstTask = Task { [weak self] in
             defer {
                 MainActor.assumeIsolated {
-                    guard let self else { return }
+                    guard let self, self.vibrationBurstToken == token else { return }
                     self.vibrationBurstTask = nil
+                    self.vibrationBurstToken = nil
                     self.endVibrationBurstAssertion()
                 }
             }
             for _ in 1..<count {
                 try? await Task.sleep(for: .seconds(spacing))
-                guard let self, !Task.isCancelled else { return }
+                guard let self, !Task.isCancelled, self.vibrationBurstToken == token else { return }
                 guard self.vibrate(pattern) else { return }
             }
         }
         return true
     }
 
-    private func beginVibrationBurstAssertion() {
+    private func beginVibrationBurstAssertion(token: UUID) {
         endVibrationBurstAssertion()
         vibrationBurstAssertion = UIApplication.shared.beginBackgroundTask(withName: "ring.alarm.burst") {
             [weak self] in
             MainActor.assumeIsolated {
-                self?.vibrationBurstTask?.cancel()
-                self?.endVibrationBurstAssertion()
+                guard let self, self.vibrationBurstToken == token else { return }
+                self.vibrationBurstTask?.cancel()
+                self.vibrationBurstTask = nil
+                self.vibrationBurstToken = nil
+                self.endVibrationBurstAssertion()
             }
         }
     }
@@ -3231,7 +3237,7 @@ final class RingSession: NSObject {
     }
 
     private func checkRingAlarm() {
-        RingAlarmController.shared.evaluate(session: self, deepHRBaseline: currentSmartWakeDeepHRBaseline())
+        RingAlarmController.shared.evaluate(session: self, deepHRBaseline: smartWakeDeepHRBaselineIfNeeded())
         maybeWarmUpForAlarm()
         maybeProbeSmartAlarmHR()
     }
@@ -3291,7 +3297,7 @@ final class RingSession: NSObject {
                 guard self.ready, self.syncTask == nil, !self.syncing, !self.monitoring,
                       !self.livePreparing, !self.workoutHolding, !self.calibrationCapturing else { return }
                 self.write(Command.statusQuery)     // D0 00 00 — warm, and does NOT walk the pointer
-                RingAlarmController.shared.evaluate(session: self, deepHRBaseline: self.currentSmartWakeDeepHRBaseline())
+                RingAlarmController.shared.evaluate(session: self, deepHRBaseline: self.smartWakeDeepHRBaselineIfNeeded())
                 try? await Task.sleep(for: .seconds(Self.alarmWarmUpPollSeconds))
             }
         }
@@ -3322,6 +3328,16 @@ final class RingSession: NSObject {
         alarmWarmUpAssertion = .invalid
     }
 
+    /// Only reads the sleep store when an active, unhandled smart wake window is open so keepalive
+    /// ticks outside a smart window (or with the alarm off) do zero extra database work.
+    private func smartWakeDeepHRBaselineIfNeeded() -> Double? {
+        guard let target = RingAlarmController.shared.smartWindowTarget(),
+              !RingAlarmController.shared.isHandled(target) else {
+            return nil
+        }
+        return currentSmartWakeDeepHRBaseline()
+    }
+
     /// Rolling deep-sleep HR baseline from prior stored RingConn nights (excluding today if saved),
     /// returning `nil` until at least 3 prior nights exist (cold-start detector handles that case).
     private func currentSmartWakeDeepHRBaseline() -> Double? {
@@ -3335,24 +3351,32 @@ final class RingSession: NSObject {
         return SleepStaging.PersonalBaseline.fromRecentDeepHR(Array(recentDeepHR))?.deepSleepHR
     }
 
-    /// Periodically sample live HR inside an explicitly opted-in smart wake window
-    /// (`smartWindowMinutes > 0`, default `0`). Uses `quickLiveRead: true` (`syncOpen = nil`) so no
-    /// history-open drain runs, and `stopLiveMonitoring(scheduleStatusRefresh: false)` so teardown
-    /// does not issue an extra `0x07` status refresh. Does not weaken `RingPointerQuiet` or
-    /// `idleForAutoMeasure` — outside an opted-in smart window, overnight-quiet is untouched.
-    /// Waits strictly for a fresh lock (`liveHRAt >= cycleStart`) instead of trusting a prior HR latch.
+    /// Periodically sample live HR inside an explicitly opted-in smart wake window when
+    /// `RingSmartWakeProbeGate` (which delegates to `PointerWalkGate`) allows an automatic live read.
+    /// During overnight quiet (21:00–07:00, and 07:00–11:00 until morning walk/open), the gate holds
+    /// the probe so smart wake relies on worn step deltas the ring already pushes.
     private func maybeProbeSmartAlarmHR() {
-        guard smartAlarmProbeTask == nil else { return }
-        guard let target = RingAlarmController.shared.smartWindowTarget(),
-              !RingAlarmController.shared.isHandled(target) else { return }
-        if let last = lastSmartAlarmProbeAt,
-           Date().timeIntervalSince(last) < Self.smartAlarmProbeInterval { return }
-        guard ready, notifySubscribed, !charging, syncTask == nil, !syncing, !monitoring,
-              !livePreparing, !workoutHolding, !calibrationCapturing else { return }
+        let now = Date()
+        let target = RingAlarmController.shared.smartWindowTarget(now: now)
+        let alreadyHandled = target.map { RingAlarmController.shared.isHandled($0) } ?? false
+        let decision = RingSmartWakeProbeGate.decide(
+            probeRunning: smartAlarmProbeTask != nil,
+            inSmartWindow: target != nil,
+            alreadyHandled: alreadyHandled,
+            lastProbeAt: lastSmartAlarmProbeAt,
+            now: now,
+            cooldown: Self.smartAlarmProbeInterval,
+            notifySubscribed: notifySubscribed,
+            charging: charging,
+            link: linkState(syncing: syncTask != nil || syncing),
+            inSleepWindow: isInSleepWindow,
+            clockQuiet: pointerQuiet.clockQuiet
+        )
+        guard decision == .start, let target else { return }
 
         // Pause the 5-minute deadline warm-up while this 25 s HR probe runs, and re-arm it in defer.
         alarmWarmUpTask?.cancel(); alarmWarmUpTask = nil; endAlarmWarmUpAssertion()
-        lastSmartAlarmProbeAt = Date()
+        lastSmartAlarmProbeAt = now
         beginSmartAlarmProbeAssertion()
         ringLog.notice("smart alarm HR probe: starting bounded read for \(target, privacy: .public)")
         smartAlarmProbeTask = Task { [weak self] in
@@ -3433,8 +3457,10 @@ final class RingSession: NSObject {
         smartAlarmProbeAssertion = .invalid
     }
 
-    /// The in-flight multi-buzz burst, so a new alarm (or `invalidate()`) can cancel a stale one.
+    /// The in-flight multi-buzz burst, its identity token, and background-task assertion so a new
+    /// burst replacing an old one never has the old task's cleanup tear down the new burst.
     private var vibrationBurstTask: Task<Void, Never>?
+    private var vibrationBurstToken: UUID?
     private var vibrationBurstAssertion: UIBackgroundTaskIdentifier = .invalid
     /// The in-flight pre-alarm link hold, and the background-task assertion covering its gaps.
     private var alarmWarmUpTask: Task<Void, Never>?
