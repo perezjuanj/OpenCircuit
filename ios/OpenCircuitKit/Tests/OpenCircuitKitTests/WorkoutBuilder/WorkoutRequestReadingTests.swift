@@ -144,3 +144,49 @@ final class TypedValueTests: XCTestCase {
         XCTAssertEqual(TypedValue.editText(WorkoutWeight(kg: 12.5, unit: .kg), in: .kg, locale: de), "12,5")
     }
 }
+
+/// The weight field's draft: saved on commit only, and safe across a unit flip.
+final class WeightDraftTests: XCTestCase {
+    private let us = Locale(identifier: "en_US")
+
+    func testTypingDoesNotSaveUntilCommit() {
+        var draft = WeightDraft(saved: nil, unit: .kg, locale: us)
+        draft.text = "20"
+        XCTAssertNil(draft.saved, "never per keystroke")
+        XCTAssertEqual(draft.commit(locale: us), WorkoutWeight(kg: 20, unit: .kg))
+    }
+
+    func testTypeFlipFlipBackLeave() {
+        var draft = WeightDraft(saved: nil, unit: .lb, locale: us)
+        draft.text = "45"                                  // typed in pounds, not committed
+        draft.unitChanged(to: .kg, locale: us)               // the setting flips
+        XCTAssertEqual(draft.saved?.unit, .lb, "saved in the unit it was typed in")
+        XCTAssertEqual(draft.saved?.kg ?? 0, 45 * 0.45359237, accuracy: 1e-9)
+        XCTAssertEqual(draft.text, "20.41", "shown in kilograms now")
+        draft.unitChanged(to: .lb, locale: us)               // and back
+        XCTAssertEqual(draft.text, "45")
+        let left = draft.commit(locale: us)                  // leaving the screen
+        XCTAssertEqual(left?.kg ?? 0, 45 * 0.45359237, accuracy: 1e-9, "never read as 45 kg")
+        XCTAssertEqual(left?.unit, .lb)
+    }
+
+    func testAnUnreadableDraftIsClearedOnFlip() {
+        var draft = WeightDraft(saved: WorkoutWeight(kg: 10, unit: .kg), unit: .kg, locale: us)
+        draft.text = "12abc"
+        draft.unitChanged(to: .lb, locale: us)
+        XCTAssertEqual(draft.saved, WorkoutWeight(kg: 10, unit: .kg), "the stored weight stays")
+        XCTAssertEqual(draft.text, "22.05", "the bad draft is gone; the stored weight shows in pounds")
+    }
+
+    func testRefusedValuesKeepTheStoredWeight() {
+        var draft = WeightDraft(saved: WorkoutWeight(kg: 10, unit: .kg), unit: .kg, locale: us)
+        draft.text = "600"
+        XCTAssertEqual(draft.commit(locale: us), WorkoutWeight(kg: 10, unit: .kg))
+        XCTAssertEqual(draft.problem, .tooLarge)
+        draft.text = "0"
+        draft.commit(locale: us)
+        XCTAssertEqual(draft.problem, .notPositive)
+        draft.text = ""
+        XCTAssertNil(draft.commit(locale: us), "an empty field clears the weight")
+    }
+}

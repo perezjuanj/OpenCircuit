@@ -65,3 +65,58 @@ public enum TypedValue {
         return formatter.string(from: NSNumber(value: unit.fromKilograms(weight.kg))) ?? ""
     }
 }
+
+/// The weight field's draft (decision 131k). The text the person types stays here and is saved only
+/// on `commit` (focus loss, Return, leaving the screen), never per keystroke. When the unit setting
+/// flips, the draft is saved (or, if it can't be read, cleared) BEFORE the field shows the other unit,
+/// so typed pounds are never read as kilograms.
+public struct WeightDraft: Equatable, Sendable {
+    public private(set) var saved: WorkoutWeight?
+    public private(set) var unit: WeightUnit
+    public var text: String
+    /// The last commit's problem, for one line under the field. nil after a good commit.
+    public private(set) var problem: TypedValue.Problem?
+
+    public init(saved: WorkoutWeight?, unit: WeightUnit, locale: Locale) {
+        self.saved = saved
+        self.unit = unit
+        self.text = saved.map { TypedValue.editText($0, in: unit, locale: locale) } ?? ""
+        self.problem = nil
+    }
+
+    /// Saves the text: empty clears the weight, a valid number replaces it, anything else is refused
+    /// (the stored weight stays and `problem` says why). Returns the weight to store.
+    @discardableResult
+    public mutating func commit(locale: Locale) -> WorkoutWeight? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            saved = nil
+            problem = nil
+            return nil
+        }
+        // Unchanged text: keep the stored value exactly (no round trip through two decimals).
+        if let saved, trimmed == TypedValue.editText(saved, in: unit, locale: locale) {
+            problem = nil
+            return saved
+        }
+        switch TypedValue.weight(trimmed, unit: unit, locale: locale) {
+        case .success(let weight):
+            saved = weight
+            problem = nil
+        case .failure(let p):
+            problem = p
+        }
+        return saved
+    }
+
+    /// The unit setting changed: commit what was typed in the old unit, or clear a draft that can't
+    /// be read, then show the stored weight in the new unit.
+    @discardableResult
+    public mutating func unitChanged(to newUnit: WeightUnit, locale: Locale) -> WorkoutWeight? {
+        guard newUnit != unit else { return saved }
+        commit(locale: locale)
+        unit = newUnit
+        text = saved.map { TypedValue.editText($0, in: newUnit, locale: locale) } ?? ""
+        return saved
+    }
+}
