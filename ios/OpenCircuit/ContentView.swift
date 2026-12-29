@@ -277,10 +277,8 @@ struct ContentView: View {
                 // Also covers a process launched in the background that the user then opens (#243).
                 surfaceHistoryResetNotice()
             }
-            .onChange(of: session?.syncing) { previousSyncing, syncing in
-                if SyncConclusionRule.concluded(previous: previousSyncing, current: syncing) {
-                    Task { await loadTrends(.syncFinished) }
-                }
+            .onChange(of: session?.syncing) { _, syncing in
+                if syncing == false { Task { await loadTrends(.syncFinished) } }
             }
             // The Helio Strap (#215): one modifier, so this chain stays within the type-checker's reach.
             .modifier(HelioDashboardHooks(
@@ -483,20 +481,23 @@ struct ContentView: View {
             // monitoring stops (both persist fresh samples to the store), push whatever's
             // pending to Health. Each metric is watermark-gated, so this never double-writes
             // and is a no-op until the user has authorized Health.
-            // `SyncConclusionRule`: only a true → false transition is a finished sync. The
-            // optional projection also flips to `false` when a FRESH session is installed where
-            // none was (nil → false — every background wake, since the bounded read's teardown
-            // re-arms a standing reconnect), and that used to record a failed "session replaced —
-            // no drain ran" row per healthy background connect. #188's genuine mid-sync swap
-            // still records: it is observed as true → false with empty drain traces.
+            // Only the activity-log row is limited to a finished sync (`SyncConclusionRule`). The
+            // optional projection also flips to `false` when a FRESH session is installed where none
+            // was (nil → false, on every background wake), and that used to record a failed "session
+            // replaced — no drain ran" row per healthy connect. #188's genuine mid-sync swap still
+            // records: it is observed as true → false with empty drain traces.
+            // The Health flush, alerts and reminders keep running on a fresh session too: its flush
+            // is what writes a night the previous session saved but never got into Health.
             .onChange(of: session?.syncing) { previousSyncing, syncing in
-                if SyncConclusionRule.concluded(previous: previousSyncing, current: syncing) {
-                    recordForegroundSync()
+                if syncing == false {
+                    if SyncConclusionRule.concluded(previous: previousSyncing, current: syncing) {
+                        recordForegroundSync()
+                    }
                     flushHealth()
                     evaluateHealthAlerts()   // #73/#85: a fresh sync may cross a threshold
                     // #145: evaluate the sedentary reminder only now, against the freshly-synced
                     // `lastActivityAt` — so it can't fire on stale pre-sync data right after a walk.
-                    // This runs whenever a sync concludes (even if no new frames), so a
+                    // This runs whenever syncing flips to false (even if no new frames), so a
                     // genuinely-inactive user still gets the nudge.
                     evaluateReminders(includeSedentary: true)
                 }
