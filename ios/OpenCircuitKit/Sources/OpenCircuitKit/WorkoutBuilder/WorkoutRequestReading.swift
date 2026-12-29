@@ -1,0 +1,129 @@
+// The text box of the workout builder (#504, decision 131j). Apple's on-device model turns a typed
+// message into the builder's buttons, nothing else: no exercise names, no numbers of its own, no advice.
+// The model itself lives in the app (Foundation Models, iOS 26); this is the model-free glue around it,
+// so the rules are tested with a stub: the prefix, the 200-character cap, "not stated" keeping the
+// current value, minutes clamped to the buttons, one retry with a fresh session, and a 15 s timeout.
+//
+// The message, the reply and any error are never logged, stored or put in diagnostics.
+
+import Foundation
+
+/// What the model read from a message. nil (or empty for a list) = not stated.
+public struct WorkoutRequestReading: Equatable, Sendable {
+    public var minutes: Int?
+    /// nil = not stated. The empty set = "no equipment" was stated.
+    public var gear: Set<Gear>?
+    public var focus: WorkoutFocus?
+    /// nil or empty = not stated.
+    public var skipped: Set<BodyArea>?
+    public var effort: WorkoutEffort?
+
+    public init(minutes: Int? = nil, gear: Set<Gear>? = nil, focus: WorkoutFocus? = nil,
+                skipped: Set<BodyArea>? = nil, effort: WorkoutEffort? = nil) {
+        self.minutes = minutes
+        self.gear = gear
+        self.focus = focus
+        self.skipped = skipped
+        self.effort = effort
+    }
+
+    /// `current` with every stated field replaced. Not stated keeps the current value; minutes are
+    /// clamped to 15...90 on the 5-minute grid.
+    public func applied(to current: WorkoutRequest) -> WorkoutRequest {
+        var out = current
+        if let minutes, minutes > 0 { out.minutes = WorkoutRequest.clampMinutes(minutes) }
+        if let gear { out.gear = gear }
+        if let focus { out.focus = focus }
+        if let skipped, !skipped.isEmpty { out.skipped = skipped }
+        if let effort { out.effort = effort }
+        return out
+    }
+
+    /// Which fields were stated, for "set effort" bookkeeping in the screen.
+    public var statesEffort: Bool { effort != nil }
+}
+
+/// One attempt at reading a message. The app's Foundation Models reader opens a fresh session per call.
+public protocol WorkoutRequestReader: Sendable {
+    func read(prompt: String) async throws -> WorkoutRequestReading
+}
+
+public enum WorkoutRequestReadingGlue {
+    /// Bare gym messages were refused by the system's safety filter 5 times in 10; labelled ones 0 in
+    /// 10 (spike, 2026-12-29). Pinned by a test.
+    public static let prefix = "Workout request from a gym app user: "
+    public static let maxCharacters = 200
+    public static let timeout: Duration = .seconds(15)
+    /// One retry, with a fresh session.
+    public static let attempts = 2
+
+    /// Instructions for the session. The model fills a form; it never advises.
+    public static let instructions = """
+    Read a workout request from a gym app user and fill in the form. Use only what the message says. \
+    If a field is not mentioned, use the not stated value. Body areas the user wants to skip or that \
+    hurt go in the skipped areas. Never give advice.
+    """
+
+    /// The text a person may type: at most 200 characters.
+    public static func capped(_ message: String) -> String { String(message.prefix(maxCharacters)) }
+
+    /// The prompt for `message`: the prefix, then the capped message.
+    public static func prompt(for message: String) -> String {
+        prefix + capped(message).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    public enum Failure: Error, Equatable, Sendable {
+        case empty
+        /// Refused, failed, timed out or unsupported: the screen shows one line and the buttons stay.
+        case couldNotRead
+    }
+
+    /// Reads `message`, at most two attempts within one 15 s budget.
+    public static func read(_ message: String, with reader: some WorkoutRequestReader,
+                            timeout: Duration = timeout) async -> Result<WorkoutRequestReading, Failure> {
+        let text = capped(message).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return .failure(.empty) }
+        let prompt = prefix + text
+        let gate = OnceGate<WorkoutRequestReading?>()
+        let outcome: WorkoutRequestReading? = await withCheckedContinuation { continuation in
+            gate.arm(continuation)
+            let work = Task {
+                for _ in 0..<attempts {
+                    if Task.isCancelled { break }
+                    // Never logged: the error can quote the message.
+                    if let reading = try? await reader.read(prompt: prompt) { gate.finish(reading); return }
+                }
+                gate.finish(nil)
+            }
+            Task {
+                try? await Task.sleep(for: timeout)
+                work.cancel()
+                gate.finish(nil)
+            }
+        }
+        guard let outcome else { return .failure(.couldNotRead) }
+        return .success(outcome)
+    }
+}
+
+/// Resumes a continuation once: the first of the reply and the timeout wins, so a reader that ignores
+/// cancellation can't hold the screen past the timeout.
+private final class OnceGate<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value, Never>?
+    private var pending: Value?
+    private var done = false
+
+    func arm(_ continuation: CheckedContinuation<Value, Never>) {
+        lock.lock(); defer { lock.unlock() }
+        if done, let pending { continuation.resume(returning: pending); self.pending = nil; return }
+        self.continuation = continuation
+    }
+
+    func finish(_ value: Value) {
+        lock.lock(); defer { lock.unlock() }
+        guard !done else { return }
+        done = true
+        if let continuation { continuation.resume(returning: value); self.continuation = nil } else { pending = value }
+    }
+}
