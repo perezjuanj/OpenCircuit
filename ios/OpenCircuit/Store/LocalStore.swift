@@ -1031,7 +1031,14 @@ struct LocalStore {
     /// and watermarked under it — so a second device's backfill that is OLDER than the ring's
     /// watermark is kept instead of silently dropped. The ring (the default) reads and writes
     /// exactly the rows and keys it did before.
-    func ingest(_ samples: [QuantitySample], device: SyncDeviceID = .ringConn) throws -> [QuantitySample] {
+    ///
+    /// `commit: false` stages the rows and the cursor advance without saving, for a caller that
+    /// commits several staged writes in ONE save (the strap's rounds, `HelioStoreSink.persist`): every
+    /// main-context save re-runs each `@Query` and the store-change signal, so one save per round
+    /// instead of two or three is what keeps a long strap sync off the main thread. That caller owns
+    /// the save AND the rollback on failure (`commitStagedHelioRound`).
+    func ingest(_ samples: [QuantitySample], device: SyncDeviceID = .ringConn,
+                commit: Bool = true) throws -> [QuantitySample] {
         // Fetch the cursor rows ONCE and reuse them for both the in-memory cursor and the
         // post-insert upsert — no per-`MetricKind` fetch loop (#33).
         let rows = try storeCursorRows(device: device)
@@ -1111,6 +1118,7 @@ struct LocalStore {
                 context.insert(StoredCursor(kindRaw: key, last: last, deviceID: device.rawValue))
             }
         }
+        guard commit else { return ingested }
         do {
             // Samples + cursor advance commit atomically. On failure, roll back the staged
             // inserts and cursor moves so the next ingest re-stores the same samples (#22).
@@ -3450,8 +3458,9 @@ struct LocalStore {
     static let napRewriteTolerance = TimeInterval(BulkRecord.epochSeconds)
 
     /// The span a nap row's samples cover in Apple Health, or nil when it has none: the recorded
-    /// written span, else (a row written before spans were recorded) its own window.
-    private static func napMirroredSpan(_ row: StoredNap) -> DateInterval? {
+    /// written span, else (a row written before spans were recorded) its own window. Also one of an
+    /// owed night clean's cuts (decision 126c, `LocalStore+OwedNightClean.swift`).
+    static func napMirroredSpan(_ row: StoredNap) -> DateInterval? {
         if row.healthWrittenEnd > row.healthWrittenStart {
             return DateInterval(start: row.healthWrittenStart, end: row.healthWrittenEnd)
         }

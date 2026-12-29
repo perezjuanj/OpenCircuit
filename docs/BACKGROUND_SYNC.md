@@ -167,6 +167,24 @@ RingConn's):
   largest gap of 6 min or more), `history-orphan` lines with the banked range, and `backlog:` lines
   say when it kept asking (`continue`), pulled (`pull`), and set or cleared the pending state. This
   recovers no night already lost.
+- **The ring's detected workouts sync in the background** while Automatic Workout Detection is on. A
+  background drain reads only the vitals channels, commits, and writes Health, and leaves the sport
+  channel (`0x02`) owed, remembered per ring. A separate workout pass then reads that channel. It
+  needs 15 s of background time and no pending night backlog, stops with 5 s left, and gives way to
+  any sync, live read or workout (`SportDrainPolicy`). If it can't finish, later ring wakes retry it,
+  at most every 10 minutes once it has been tried, and an app open syncs even inside its 5-minute
+  throttle. BGTask runs never start one: the next ring wake does. A drain that takes the ring from a
+  running pass first lets the ring finish that stream (3 s of silence once the ring has answered, 10 s
+  at most). Frames of it that still arrive before the new channel's own answer don't count for that
+  channel (`StraySportStream`). What the ring does with a stream longer than that is unknown.
+  A workout is announced once, 5 minutes after its last new record arrived and once the ring's
+  activity session is closed. If the ring's event log can't say, one more empty read decides, at least
+  5 minutes later. A session whose end the ring never reported holds the announcement for up to 4
+  hours. Once a pass has emptied the channel, the next hourly drain is what asks again, so a workout
+  usually surfaces within about an hour of its end.
+  Limits: iOS isn't woken while the ring is in an activity session, and the overnight hold applies, so
+  a workout inside it arrives in the morning. Diagnostics: `history-drain` lines with
+  `trigger=workout-pass`, or `sport=deferred`.
 - **Non-destructive container in the background (#131):** the BGTask handler never builds the
   SwiftData container via the destructive `makeContainer()` wipe-and-recover path — it reuses the
   process-wide container or the non-destructive `makeContainerOrThrow()`, so a transient open
@@ -409,6 +427,43 @@ Safety invariants specific to the strap:
   33), never after a quiet ending (decision 7); the reconnect's catch-up waits out the 30-min
   cooldown. Bluetooth turning off keeps the wish to connect: power-on reconnects. Every reconnect
   re-runs auth and setup with a fresh session (§4–§5, §9).
+- **The strap's own workout records (decision 125, #226).** A run owns its session's history sync,
+  and the workout walk (`ZEPP_PROTOCOL.md` §22) never runs inside an owned sync: there it would come
+  before the Health flush and could cost the night (decision 91g). Since decision 125 a run that ended
+  `.synced` walks AFTER its flush has returned, on the same live session (`StrapWorkoutWalkBudget`): an
+  app-refresh, processing or Sleep Focus run until its `timeout` minus the 4 s alert reserve, a catch-up
+  until its `timeout` (125k). It starts only with at least 5 s left, a figure measured against the
+  simulated strap's round structure, NOT on a real strap. The run's log row is written before the
+  walk, and the walk is not a second sync: no history type, no sync-end hook, no second flush or row,
+  and `lastSyncResult`, `lastSyncAt`, `lastCompletedSync` and `syncsFinished` don't move.
+  - **Over for other runs once its flush returns (125j).** The run releases its hold on the link
+    before the walk. A run that arrives during the walk (another BGTask, a Sleep Focus wake, a
+    catch-up) stops it and then does exactly what it does with no run active: its own cooldowns, sync,
+    flush and Focus end. It never coalesces into a walking run, and the walking run's return clears
+    nothing the new run set.
+  - **A stopped walk never outlives its run (125i).** Every stop (the deadline, the task's end, a sync
+    asked for, a run adopting the session, live heart rate, find, a strap workout) goes through
+    `ZeppWorkoutWalk.stop()`: no round is asked for after it, an open round gets `03 09`, judged
+    records stay, the cursor stops before the open record and is saved at once; never `03 01`. The
+    stop is made 1.5 s (`HelioSession.walkStopReplyWait`) before the deadline, and the walk waits for
+    the reply the strap still owes. After a `03 09` sent mid-transfer the strap first finishes the round
+    (§6.3) and the reply follows the end of that transfer, so each frame of the open round restarts the
+    1.5 s (125n); the wait never runs past 6 s after the first stop (`walkStopCap`), the walk's deadline
+    or an expiry's graces. Silence for 1.5 s, a suspension included, abandons the walk (still owed) and
+    resets the link: a late start reply (`10 01 01 …`) or ack reply (`10 03 01`) names no type (§6.2), so it
+    can't be told from the answer to the next round. The run drops the link itself (in the same call on
+    an expiry) and arms the standing connect; the next run, or the reconnect in front, syncs on a new
+    link. A sync asked for behind the walk has its own progress clock and is never ended or recorded
+    on the walk's account; if the link is reset under it, it runs on the reconnect. A workout's stream,
+    live heart rate or a find keeps the link until it ends. An expiry during the walk starts no alert
+    pass; the synced result, its row and its flush stand.
+  - A completed sync whose walk didn't finish leaves it owed (`strapWorkouts.walkOwed.v1`, per strap;
+    kept by Reset sync state, retired when the strap is forgotten), and an owed walk lifts the
+    activation sync's 5-min throttle at most once per 5 min. A record a locked phone couldn't announce
+    (the Health read is fail-closed, decision 91h) is asked about again when protected data becomes
+    available, when the app comes to the front, and at the end of each run's task, after its alert
+    passes and never in an ended task (`StrapRunFollowUp`, 125l). A background detection never asks
+    for notification permission.
 - **Find stop across processes.** "A find may be running" is persisted (`helio.findStopOwed.v1`),
   so a process the system ends mid-find still sends the `06` on its next connection.
 - **One container.** Every background site resolves its store through
@@ -451,6 +506,13 @@ these make the legitimate wakes we already get finish their work.
   kept pushing the only long window an hour out). Trusted per build only.
 - **Strap wake catch-up:** budget = `min(28 s, backgroundTimeRemaining − 4 s)`, floor 10 s
   (`HelioWakePolicy.catchUpTimeout`), leaving the alert passes room inside the assertion.
+- **Strap workout walk (decision 125):** after the flush of a `.synced` run. A BGTask kind's walk ends
+  4 s (`HelioWakePolicy.afterRunReserve`) before its `timeout`, so the alert passes that follow keep
+  that time; a catch-up's walk ends at its `timeout`, which already excludes the reserve when the
+  assertion has 14 s or more (below that the 10 s floor eats into it). The stop comes 1.5 s earlier,
+  for the strap's owed reply (frames of a round still streaming extend that wait, never past the
+  deadline; a stop there during a long detail round resets the link, and nothing is lost). With under 5 s left the walk waits for the next sync. The announcement
+  re-ask runs after the alert passes.
 
 ---
 

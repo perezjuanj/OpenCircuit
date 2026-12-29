@@ -99,9 +99,6 @@ struct BreathingPosition: Equatable {
     /// Seconds left in the current phase.
     let remaining: TimeInterval
 
-    /// Changes exactly when the phase changes, for the haptic.
-    var phaseID: Int { cycle * 8 + phaseIndex }
-
     /// The countdown shown under the phase word: whole seconds, rounded up, so it never shows 0
     /// while the phase is still running.
     var countdown: Int { max(1, Int(remaining.rounded(.up))) }

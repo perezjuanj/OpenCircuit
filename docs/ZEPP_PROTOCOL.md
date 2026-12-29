@@ -846,6 +846,15 @@ of the record or of the record's span, and nothing above describes it.
   stops it. Reply `05 <status>` (`00` observed as success). 🟡 `SVC/HeartRate:36-47,112-183`.
   🟢 `HW:2026-09-30 (hw 0.132.27.2)`: after auth, this start plus the 1 s `04 02` gave **one `0x2A37` notification per
   second**. (The `05` reply's status was not recorded.)
+- **Field facts, hw 0.132.24.2 (#486, decision 121).** 🟢 Two field diagnostics exports, both hw 0.132.24.2 /
+  fw 3.27.0.1: the same authenticated start answered `05 00`, iOS confirmed the `0x2A37` notify enable, and
+  **no frame at all** arrived in 30 s (`frames=0 dropped=0, start reply 05 00, notify=confirmed`, the build 116
+  export). hw 0.132.27.2 streams on the same firmware (above). 🟡 (user reports, not exports): turning **Heart
+  Rate Broadcast** (HEALTH `0x83`, §18.9) on makes the stream work on those straps. Whether the `04 01` stream
+  itself depends on `0x83` there, or `0x83` makes the strap stream regardless of `04 01`, is 🔴. OpenCircuit's
+  fallback (decision 121): a stream with zero valid frames 8 s after its start turns `0x83` on through §17.8
+  (fresh read, one entry, re-read), sends `04 01` once more, and turns `0x83` off again when the stream ends
+  (only if it turned it on). Nothing new is sent to a strap whose stream delivered a valid frame first.
 - The same endpoint pushes **sleep events**: `06 01` fell asleep, `06 00` woke up. 🟡
   `SVC/HeartRate:74-88` (useful as a sleep-window hint).
 - **Without auth (Tier 0)**: Amazfit documents a **"Heart Rate Push"** switch (Zepp › Device ›
@@ -1736,7 +1745,7 @@ messages carries a timestamp, so a late delivery could not be told from a live o
 | 1 | **fell asleep** `06 01` | `0x001D` heart rate (plaintext) | 🔴 when the strap's own sleep detection decides you fell asleep. Latency, and whether naps (§21) also trigger it, are unknown | the `…0017` subscription. No known setting or subscription; 🔴 whether it depends on a HEALTH sleep switch (`0x11`, §5.5) | raises a "fell asleep" device event. That runs only the user's configured device actions (e.g. an Android broadcast) and **never starts a fetch** | 🟡 format `SVC/HeartRate:40-43,74-88`; event handling `GB/deviceevents/GBDeviceEventSleepStateDetection.java:53-89` (fetched from the pinned commit); 🔴 whether the Helio sends it at all |
 | 2 | **woke up** `06 00` | `0x001D` (plaintext) | 🔴 as row 1, on waking | as row 1 | "woke up" device event, as row 1 | as row 1 |
 | 3 | other `06 xx` | `0x001D` | — | — | logged as unexpected | 🟡 `SVC/HeartRate:84-86` |
-| 4 | **live HR** (standard HRS frames) | `0x2A37` notification | about once a second, only after `04 01` on `0x001D` **and** while the phone keeps sending `04 02` (§7.1). 🔴 whether Heart Rate Broadcast (a persistent setting, HEALTH arg `0x83`, §5.5, §18.9) makes the strap stream to any subscriber without `04 01` | the `0x2A37` subscription plus the 1 s keep-alive | if a frame arrives while Gadgetbridge did not ask for live HR, it sends `04 00` and unsubscribes (a fail-safe) | 🟢 1/s with the keep-alive `HW:2026-09-30 (hw 0.132.27.2)`; 🟡 `SVC/HeartRate:151-172` |
+| 4 | **live HR** (standard HRS frames) | `0x2A37` notification | about once a second, only after `04 01` on `0x001D` **and** while the phone keeps sending `04 02` (§7.1). 🔴 whether Heart Rate Broadcast (a persistent setting, HEALTH arg `0x83`, §5.5, §18.9) makes the strap stream to any subscriber without `04 01`. On hw 0.132.24.2 / fw 3.27.0.1 the same start gave **no frames** with notify confirmed and `05 00` (🟢 two field exports); people report that `0x83` on makes it stream there (🟡, user reports) | the `0x2A37` subscription plus the 1 s keep-alive | if a frame arrives while Gadgetbridge did not ask for live HR, it sends `04 00` and unsubscribes (a fail-safe) | 🟢 1/s with the keep-alive `HW:2026-09-30 (hw 0.132.27.2)`; 🟢 silent `05 00` stream, field exports hw 0.132.24.2 (#486); 🟡 `SVC/HeartRate:151-172` |
 | 5 | **realtime steps** `07` + 13 bytes (steps = u16 LE at offset 1 of the 13) | `0x0016` steps (plaintext) | 🔴 on step changes, only while enabled | `05 01` on `0x0016`, which **persists across connections** (ack `06 <status> <enabled>`) | normally off: Gadgetbridge sends `05 00` at every connect and `05 01` only for its live-activity screen | 🟡 `SVC/Steps:36-40,53-57,73-80,98-110` |
 | 6 | **battery** `04` + 20 bytes (§5.3) | `0x0029` (plaintext) | 🔴 **no unsolicited battery message is known**. Gadgetbridge only ever sees it as the reply to its `03` request at session setup; its handler would accept one at any time | — | updates the battery level and charging flag | 🟡 `SVC/Battery:46-70` |
 | 7 | **charging / not worn** | — | **no message known.** The strap's own state shows up only in history: activity minutes of kind `0x76` (charging) and `0x73` (not worn), §6.5 | — | — | 🟡 (absent from both references); the legacy Huami bands had a device-event characteristic `…0010` with events "fell asleep" `01`, "woke up" `02` and "start non-wear" `06` (`GB/service/devices/huami/HuamiDeviceEvent.java:20-25`, `GB/devices/huami/HuamiService.java:52`), but the Zepp OS code never subscribes to it. 🔴 whether the Helio exposes `…0010` |
@@ -2323,6 +2332,13 @@ Zepp writes `d1` to characteristic `00001531-0000-3512-2118-0009af100700` (not c
 notifications on, gets `10 d1 01 00`, and turns notifications off again: purpose unknown 🔴, not
 needed for the setting.
 
+**Field facts (#486, decision 121).** On hw 0.132.24.2 / fw 3.27.0.1 the §7.1 stream sent no `0x2A37` frame
+with notify confirmed and `05 00` (🟢 two field exports), and people report that Heart Rate Broadcast on makes
+live heart rate work there (🟡, user reports; no export with `0x83` on exists yet). OpenCircuit therefore turns
+`0x83` on only for a stream of its own that stayed silent for 8 s, with exactly the §17.8 sequence above (no new
+opcode, no new write), and turns it off again when that stream ends; a setting the person had on is never turned
+off. Whether `0x83` lifts a silent stream on our own strap (hw 0.132.27.2, which streams without it) is 🔴.
+
 ---
 
 ## 19. Workout detection (#229)
@@ -2588,6 +2604,8 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
 - **Settling**: a nap is judged only once 60 min have passed since it ended, so a later session that
   would stitch onto it (28f) has had its chance. A night stored later still prunes an auto nap it
   overlaps, and a strap night also the strap's auto naps within 60 min of it (decision 76l, below).
+  Until then the app shows it as not final (decision 129, `nap.strapSettling.v1`): no nap row, in no
+  total, never in Apple Health, for at most 6 h after it ended. No sync is asked for because of it.
 - **One night, whatever the gap** (decision 71, #278): the stitch that runs before the nap split
   (`HelioSleepSelection.stitch`) also joins the overnight sleeps of one night key, judged on the
   night joined so far, as long as the joined night is no longer than 20 h. Neither part of such a
@@ -2672,6 +2690,21 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   overlaps the stored nap and is not stored. Not recovered: a nap from before the last night's end.
   The diagnostics line gains `napsFromBlocks=N` and `mainOnlyBlocks=N` in its naps group, only when
   non-zero. 🔴 until §10 item 29 checks a real nap.
+- **Still minutes are not a nap** (decision 127, #497, amends decision 76): kind `0x78` also marks
+  lying or sitting still while awake. A nap candidate made of activity blocks alone (no `0x48`
+  session in it), after every rule above has passed, is judged on heart rate
+  (`ZeppKit/HelioNapHeartRate.swift`): its level is the median of its own kind-sleep minutes'
+  readings (a reading in at least half of them); the sleeping level is the median of the nightly
+  medians of the strap's own stored heart rate over the asleep segments (never a lead-in or awake
+  time) of the strap's nights stored within 14 days before it (at least 3 nights with a level).
+  More than 12.5 bpm above is not stored and never reaches Apple Health; exactly 12.5 still is. Too few
+  readings or nights: stored as before. A nap an earlier sync stored is left as it is, and so is every
+  night: the kept-out window is remembered (`nap.strapKeptOutBlocks.v1`, decision 127j) and stops a
+  night's in-bed lead-in exactly as the nap row would have, until a night would have pruned that row
+  (30 days at most). The 12.5 bpm is
+  PROVISIONAL (decision 129a; it was 5), from one wearer's data: the 2 watch-confirmed naps sat 6 and 12
+  above, and 21 of the 34 unconfirmed ones also pass. A real nap warmer than that is not recorded. The diagnostics line gains `aboveSleepingHR=N` in its naps
+  group, only when non-zero. 🔴 like the rest of this item.
 - **The awake time between fragments** (decision 74, #278): when the night is stored, each gap
   between two of its fragments is filled where the store holds the strap's own heart rate (its
   timeline, time it owns): those minutes are awake and in bed, merged into runs that bridge up to 5
@@ -2690,7 +2723,7 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   own rows showing the wearer lying in bed: a heart-rate sample in the minute (holes of 5 minutes or
   less bridged, as the fill does), fewer than 10 steps in the minute, and a heart rate no more than
   15 bpm above the night's sleeping level (the median heart rate of the first 60 min from the first
-  sleep minute). It is at most 120 min long, and one under 5 min is not added. It never starts before
+  sleep minute). The walk reaches back at most 120 min; one that gets that far with nothing ending it found no bedtime and gives no lead-in (decision 123, #488: the cap is never stored as a bedtime; a night an earlier build already wrote to Apple Health with such a lead-in is left as written unless the strap extends it, and an extension rewrites it once from the start this build derives, so its start moves later in Health, once; an extension that adds no asleep minutes is not rewritten), and one under 5 min is not added. It never starts before
   the end of the latest sleep before it (a stored night or nap of either device, or one of the sync's
   own strap sleeps, a nap to be included) nor before the start of the strap's ownership (28). It is
   one `.awake` and one `.inBed` segment over the same span, before the first fragment: time in bed

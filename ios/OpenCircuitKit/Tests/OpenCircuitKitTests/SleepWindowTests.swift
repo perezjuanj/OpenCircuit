@@ -1,7 +1,7 @@
 import XCTest
 @testable import OpenCircuitKit
 
-// Window math for the sleep-schedule abstraction. Pure date math (UTC calendar so the
+// Window math for the sleep-schedule abstraction. Pure date math (fixed calendars so the
 // assertions are timezone-stable), mirroring what `ManualSleepSchedule` does in the app.
 final class SleepWindowTests: XCTestCase {
 
@@ -31,6 +31,84 @@ final class SleepWindowTests: XCTestCase {
         XCTAssertEqual(w?.end, date("2026-06-15T06:30:00Z"))     // this morning's wake
         XCTAssertEqual(w?.start, date("2026-06-14T22:30:00Z"))   // previous evening's bed
         XCTAssertEqual(w?.duration ?? 0, 8 * 3600, accuracy: 1)
+    }
+
+    func testOvernightScheduleKeepsLocalBedAndWakeAcrossClockChanges() {
+        var calendar = utc
+        calendar.timeZone = TimeZone(identifier: "America/New_York")!
+        let nights = [
+            ("2030-02-03T07:00:00-05:00", "2030-02-02T23:00:00-05:00", 8.0),
+            ("2030-03-10T07:00:00-04:00", "2030-03-09T23:00:00-05:00", 7.0),
+            ("2030-11-03T07:00:00-05:00", "2030-11-02T23:00:00-04:00", 9.0),
+        ]
+        for (wake, bed, hours) in nights {
+            let window = SleepWindow.interval(bedMinutes: 23 * 60, wakeMinutes: 7 * 60,
+                                              nightEndingNear: date(wake), calendar: calendar)
+            XCTAssertEqual(window?.start, date(bed), wake)
+            XCTAssertEqual(window?.end, date(wake), wake)
+            XCTAssertEqual(window?.duration, hours * 3600, wake)
+        }
+    }
+
+    func testNonexistentLocalTimeUsesNextValidTime() {
+        var calendar = utc
+        calendar.timeZone = TimeZone(identifier: "America/New_York")!
+        let firstValidTime = date("2030-03-10T03:00:00-04:00")
+        let missingTime = 2 * 60 + 30
+        let overnight = SleepWindow.interval(bedMinutes: 23 * 60, wakeMinutes: missingTime,
+                                             nightEndingNear: firstValidTime, calendar: calendar)
+        XCTAssertEqual(overnight?.start, date("2030-03-09T23:00:00-05:00"))
+        XCTAssertEqual(overnight?.end, firstValidTime)
+
+        let sameDay = SleepWindow.interval(bedMinutes: missingTime, wakeMinutes: 7 * 60,
+                                           nightEndingNear: firstValidTime, calendar: calendar)
+        XCTAssertEqual(sameDay?.start, firstValidTime)
+        XCTAssertEqual(sameDay?.end, date("2030-03-10T07:00:00-04:00"))
+
+        XCTAssertNil(SleepWindow.interval(bedMinutes: missingTime, wakeMinutes: 3 * 60,
+                                          nightEndingNear: firstValidTime, calendar: calendar))
+    }
+
+    func testRepeatedLocalTimeUsesFirstOccurrence() {
+        var calendar = utc
+        calendar.timeZone = TimeZone(identifier: "America/New_York")!
+        let firstWake = date("2030-11-03T01:30:00-04:00")
+        let secondWake = date("2030-11-03T01:30:00-05:00")
+        let window = SleepWindow.interval(bedMinutes: 23 * 60, wakeMinutes: 90,
+                                          nightEndingNear: secondWake, calendar: calendar)
+        XCTAssertEqual(window?.start, date("2030-11-02T23:00:00-04:00"))
+        XCTAssertEqual(window?.end, firstWake)
+    }
+
+    // Lord Howe skips 02:00-02:29 (a 30-minute change). A boundary inside that gap is the gap's
+    // end on the SAME day, never the next day's 02:xx or no window at all.
+    func testThirtyMinuteGapMovesToTheGapEndOnTheSameDay() {
+        var calendar = utc
+        calendar.timeZone = TimeZone(identifier: "Australia/Lord_Howe")!
+        let gapEnd = date("2026-10-04T02:30:00+11:00")
+        let inGap = 2 * 60 + 15
+
+        let wakeInGap = SleepWindow.interval(bedMinutes: 18 * 60, wakeMinutes: inGap,
+                                             nightEndingNear: date("2026-10-04T01:00:00+10:30"),
+                                             calendar: calendar)
+        XCTAssertEqual(wakeInGap?.start, date("2026-10-03T18:00:00+10:30"))
+        XCTAssertEqual(wakeInGap?.end, gapEnd)
+
+        let bedInGap = SleepWindow.interval(bedMinutes: inGap, wakeMinutes: 9 * 60,
+                                            nightEndingNear: date("2026-10-04T05:00:00+11:00"),
+                                            calendar: calendar)
+        XCTAssertEqual(bedInGap?.start, gapEnd)
+        XCTAssertEqual(bedInGap?.end, date("2026-10-04T09:00:00+11:00"))
+
+        // Just outside the gap resolves normally.
+        let afterGap = SleepWindow.interval(bedMinutes: 18 * 60, wakeMinutes: 2 * 60 + 30,
+                                            nightEndingNear: date("2026-10-04T01:00:00+10:30"),
+                                            calendar: calendar)
+        XCTAssertEqual(afterGap?.end, gapEnd)
+        let beforeGap = SleepWindow.interval(bedMinutes: 18 * 60, wakeMinutes: 60 + 59,
+                                             nightEndingNear: date("2026-10-04T01:00:00+10:30"),
+                                             calendar: calendar)
+        XCTAssertEqual(beforeGap?.end, date("2026-10-04T01:59:00+10:30"))
     }
 
     // bed 01:00 → wake 06:30: a same-day (no midnight cross) window.

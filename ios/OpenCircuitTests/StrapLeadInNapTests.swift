@@ -339,7 +339,7 @@ final class StrapLeadInNapTests: XCTestCase {
     func testANapSeenAfterTheNightIsStoredAndTheUnwrittenNightsLeadInThenStopsAtIt() throws {
         let store = try makeStore()
         try storeHeartRate(-5, 8, store: store)
-        try sync([nightRecord], at: 7.5, store: store)
+        try syncNightAsAnOlderBuildStoredIt(store: store)
         XCTAssertEqual(try leadIn(store), span(-4, -2), "the night first, its lead-in at the cap")
 
         try sync([eveningNap, nightRecord], at: 7.75, store: store)
@@ -378,5 +378,18 @@ final class StrapLeadInNapTests: XCTestCase {
         XCTAssertEqual(stale.start, hour(-4.5))
         XCTAssertEqual(stale.end, lead.start.addingTimeInterval(-1), "the clean ends one second clear of the lead-in")
         XCTAssertLessThan(stale.end, lead.start)
+    }
+}
+
+extension StrapLeadInNapTests {
+    /// Decision 123g: the night stored the way a build before decision 123 left it. Those builds gave
+    /// this fixture's walk (calm heart rate from 17:00, sleep from 22:00) the capped lead-in 20:00–22:00;
+    /// this build finds no bedtime there (123a), so the sync's night is stored and then replaced by that
+    /// same night with the capped lead-in (`withLeadIn(from: cap)`), on the same row.
+    fileprivate func syncNightAsAnOlderBuildStoredIt(store: LocalStore) throws {
+        let night = try XCTUnwrap(try sync([nightRecord], at: 7.5, store: store).nights.first)
+        XCTAssertNil(night.leadIn, "this build: the walk runs into the cap")
+        try store.saveHelioNight(night.withLeadIn(from: hour(-2).addingTimeInterval(-HelioInBedLeadIn.maxLength)),
+                                 device: timeline, replacingStoredCopy: true)
     }
 }

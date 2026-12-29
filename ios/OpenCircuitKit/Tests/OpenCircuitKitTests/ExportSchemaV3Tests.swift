@@ -129,6 +129,45 @@ final class ExportSchemaV3Tests: XCTestCase {
 
     // MARK: - 1. Superset lock
 
+    /// A strap-shaped night: no skin temperature, no scores, no per-stage heart rate, but a
+    /// rating. Every zero sentinel is named, in column order, in BOTH JSON locations and the CSV,
+    /// while the legacy numbers keep their 0.
+    func testUnavailableFieldsNameEveryZeroSentinelInBothJSONLocationsAndTheCSV() throws {
+        let strapShaped = ExportEngine.SleepRow(
+            night: night, asleepMin: 420, deepMin: 80, lightMin: 220,
+            remMin: 100, awakeMin: 0, efficiency: 0.9,
+            inBedStart: t0, inBedEnd: t1, skinTempC: 0, sleepScore: 0, stressScore: 0,
+            feelScore: 6, hrDeep: 0, hrLight: 0, hrRem: 0, hrAwake: 0, movementLevels: [])
+        let expected = ["skinTempC", "sleepScore", "stressScore", "hrDeep", "hrLight", "hrRem", "hrAwake"]
+        XCTAssertEqual(ExportEngine.unavailableSummaryFields(strapShaped), expected)
+        XCTAssertEqual(ExportEngine.unavailableSummaryFields(sleepRow), [])
+        XCTAssertEqual(ExportEngine.unavailableCandidateFields,
+                       ["skinTempC", "sleepScore", "stressScore", "feelScore", "hrDeep", "hrLight", "hrRem", "hrAwake"])
+
+        let session = ExportEngine.SleepSessionRow(
+            sessionID: ExportEngine.sessionID(night: night), night: night,
+            inBedStart: t0, inBedEnd: t1, sleepOnset: t0.addingTimeInterval(600),
+            sleepWake: t1, isManuallyEdited: false,
+            hypnogram: [], summary: strapShaped, osa: nil, coverage: nil, edgeProvenance: nil)
+        let obj = parsed(ExportEngine.toJSON(samples: [], sleep: [strapShaped], daily: [],
+                                             now: t0, sleepSessions: [session]))
+        let sleep = try XCTUnwrap((obj["sleep"] as? [[String: Any]])?.first)
+        let summary = try XCTUnwrap(((obj["sleepSessions"] as? [[String: Any]])?.first)?["summary"] as? [String: Any])
+        for row in [sleep, summary] {
+            XCTAssertEqual(row["unavailableFields"] as? [String], expected)
+            XCTAssertEqual(row["hrDeep"] as? Int, 0)
+            XCTAssertEqual(row["sleepScore"] as? Int, 0)
+            XCTAssertEqual(row["feelScore"] as? Int, 6)
+        }
+
+        let lines = ExportEngine.sleepCSV([strapShaped]).split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines.count, 2)
+        let fields = lines[1].components(separatedBy: ",")
+        XCTAssertEqual(fields.count, 19)
+        XCTAssertEqual(fields[18], expected.joined(separator: "|"))
+        XCTAssertEqual(fields[12], "6")
+    }
+
     func testSchemaV3IsAStrictSupersetOfSchemaV2() {
         let obj = parsed(ExportEngine.toJSON(
             samples: [sampleRow], sleep: [sleepRow],
@@ -138,7 +177,7 @@ final class ExportSchemaV3Tests: XCTestCase {
             daytimeTemperatures: [ExportEngine.DaytimeTemperatureRow(time: t0, celsius: 34.2)],
             historySyncEvidence: [evidenceRow], now: t0))
 
-        // The one deliberate change from v2. Everything else below must be identical.
+        // Legacy keys below keep their values, alongside additive fields.
         XCTAssertEqual(obj["schemaVersion"] as? Int, 3)
         XCTAssertEqual(obj["exportedAt"] as? String, "2023-11-14T22:13:20.000Z")
 
@@ -163,7 +202,7 @@ final class ExportSchemaV3Tests: XCTestCase {
             "skinTempC": 36.5,
             "sleepScore": 82, "stressScore": 40, "feelScore": 7,
             "hrDeep": 55, "hrLight": 60, "hrRem": 64, "hrAwake": 68,
-            "movementLevels": [0, 1, 2]
+            "movementLevels": [0, 1, 2], "unavailableFields": [String]()
         ])
         assertElement(obj, "daily", equals: ["day": dayLabel, "steps": 8_000])
         assertElement(obj, "stepSamples", equals: [
@@ -204,6 +243,7 @@ final class ExportSchemaV3Tests: XCTestCase {
                 "syncAckFlag": NSNull(),
                 "page4CCount": 1,
                 "page47Count": 0,
+                "page47ArchiveFailureCount": 0,
                 // ADDITIVE (2026-08-27), same superset promise as `nightRowOutcome` above. Present
                 // as 0 because `HistoryChannelTrace.init` zeroes them; a trace decoded from a
                 // bundle written before they existed emits NULL here instead, which is the
@@ -928,7 +968,7 @@ final class ExportSchemaV3Tests: XCTestCase {
         "schemaVersion", "channel", "firstOpcode", "lastOpcode", "syncAckFlag",
         // Plain counts of rows/pages/epochs — dimensionless by construction.
         "stagedSleepSegments", "mergedRecordCount", "historySampleCount",
-        "page4CCount", "page47Count", "page4DCount", "sportSampleCount", "endMarkerCount",
+        "page4CCount", "page47Count", "page47ArchiveFailureCount", "page4DCount", "sportSampleCount", "endMarkerCount",
         "recordsAtStart", "recordsAtEnd", "recordsAdded",
         "validWindows", "expectedSamples", "observedSamples",
         // #203 — archive-vs-evidence coverage: plain counts of epochs, and one duration that DOES

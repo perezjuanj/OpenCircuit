@@ -109,6 +109,8 @@ public struct HistoryChannelTrace: Equatable, Codable, Sendable {
     public var reopenRound: Int?
     public var page4CCount = 0
     public var page47Count = 0
+    /// Arrivals that failed to archive. Optional for traces written before this count existed.
+    public var page47ArchiveFailureCount: Int?
     /// `0x4d` pages seen on this channel — the per-epoch SPORT record (#179). The sport channel
     /// (`0x02`) is the only channel that streams it AS HISTORY; it is not the only emitter, because
     /// an OSA assessment also pushes a brief `0x4d` burst at start (`docs/RUNBOOK_OSA_APNEA.md`,
@@ -147,11 +149,33 @@ public struct HistoryChannelTrace: Equatable, Codable, Sendable {
         // from pre-2026-08-27 JSON reads back nil. That is the discriminator described above.
         self.page4DCount = 0
         self.sportSampleCount = 0
+        self.page47ArchiveFailureCount = 0
     }
 
     public var recordsAdded: Int { max(recordsAtEnd - recordsAtStart, 0) }
     /// Any history page at all, sport included — the name promises "any", so `0x4d` counts.
-    public var sawAnyPage: Bool { page4CCount > 0 || page47Count > 0 || (page4DCount ?? 0) > 0 }
+    public var sawAnyPage: Bool { pageCount > 0 }
+    public var pageCount: Int { page4CCount + page47Count + (page4DCount ?? 0) }
+
+    /// Count one inbound ring frame, from the wire: an undecodable page still proves the channel answered.
+    public mutating func note(frame bytes: [UInt8]) {
+        guard let opcode = bytes.first else { return }
+        if firstOpcode == nil { firstOpcode = opcode }
+        lastOpcode = opcode
+        switch opcode {
+        case 0x82:
+            sawSyncAck = true
+            syncAckFlag = bytes.count > 2 ? bytes[2] : nil
+            // byte[1]==0xff (2026-06-28, `82 ff 00 7d`): the ring's history pointer is already at end,
+            // nothing to stream on this channel. byte[1]==0x00 preceded real page streams.
+            if bytes.count > 1, bytes[1] == 0xff { sawEmptyHistorySignal = true }
+        case 0x47: page47Count += 1
+        case 0x4C: page4CCount += 1
+        case 0x4D: page4DCount = (page4DCount ?? 0) + 1
+        case 0x50: endMarkerCount += 1
+        default: break
+        }
+    }
 
     /// `firstOpcode` is stamped by the first frame seen AFTER this trace was installed. A healthy
     /// attempt sees its OWN handshake first — `0x81` (auth challenge) or `0x82` (sync-open ACK). A

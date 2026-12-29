@@ -8,6 +8,7 @@ import OpenCircuitKit
 ///     (the key "why is my sleep blank" signal),
 ///   • the persisted nightly sleep summaries (the symptom the user sees),
 ///   • the sync cursors + activity log (when syncs ran and what each drained),
+///   • the crash reports and background-exit counts iOS delivered (decision 128, both bundles),
 ///   • optionally the raw-frame capture (protocol RE for a new ring generation).
 /// Reachable from Device Info ▸ Diagnostics in Release builds (testers run TestFlight, not Debug),
 /// with a privacy notice and MAC redaction on by default.
@@ -19,6 +20,7 @@ enum DiagnosticsReport {
                       observability: ObservabilityStore = ObservabilityStore(),
                       defaults: UserDefaults = .standard,
                       redactMAC: Bool = true,
+                      crashEvidence: CrashEvidenceStore = .shared,
                       timeZone: TimeZone = .current,
                       now: Date = Date()) -> String {
         let fmt = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
@@ -39,6 +41,7 @@ enum DiagnosticsReport {
         s.append("# Privacy")
         s.append("This file contains your ring's overnight HR / HRV / SpO₂ history and sleep summaries.")
         s.append("It is personal health data — share it only with someone you trust to decode it.")
+        s.append("It also holds the crash reports and exit counts iOS gave the app, if any, with no file paths and no exception messages.")
         s.append("")
 
         // 1) Epoch-archive gap report — the key sleep-loss signal.
@@ -147,6 +150,8 @@ enum DiagnosticsReport {
         // (`probe-answered`, `still-silent`, `suppressed-activity`).
         // `backlog` (decision 103d) is the sleep-backlog driver's set/clear and ask summaries: they
         // explain a drain that kept asking past its `0x50`, or a sync that pulled before it opened.
+        // `sleep-veto` (decision 120d) says when a gate flipped (or the sleep-vitals exemption kept) an
+        // overnight block during staging, and when a stale remnant was declined.
         s.append(contentsOf: historyDrainSection(observability.metricRecords(), format: t))
         s.append("")
 
@@ -197,6 +202,8 @@ enum DiagnosticsReport {
         // 5b) The ring's overnight 07 -> 08 event-log markers beside the stored nights. Their meaning
         // (sleep start / wake?) is unconfirmed; this section exists so tester exports can settle it.
         s.append(contentsOf: sleepMarkerSection(store: store, defaults: defaults, ringActivity: ringActivity, format: t))
+        s.append("")
+        s.append(contentsOf: CrashEvidenceSection.lines(crashEvidence.load(), format: t))
         s.append("")
 
         // 6) Raw-frame capture — only present if the tester enabled it (protocol RE).
@@ -271,7 +278,7 @@ enum DiagnosticsReport {
     static func historyDrainSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String] {
         let drainSources: Set<String> = ["history-drain", "history-orphan", "archive-repair", "osa",
                                          RingBacklogBreadcrumbs.source, RingStreamWatchdogBreadcrumbs.source,
-                                         LocalStore.dayKeyBreadcrumbSource]
+                                         LocalStore.dayKeyBreadcrumbSource, RingSleepVetoBreadcrumbs.source]
         let drainLog = records
             .filter { drainSources.contains($0.source) }
             .sorted { $0.date > $1.date }
@@ -329,6 +336,7 @@ enum DiagnosticsReport {
     static func buildForStrap(firmware: String?, hardware: String?,
                               observability: ObservabilityStore = ObservabilityStore(),
                               focusDefaults: UserDefaults = .standard,
+                              crashEvidence: CrashEvidenceStore = .shared,
                               timeZone: TimeZone = .current,
                               now: Date = Date()) -> String {
         let fmt = MachineFormat.dateFormatter("yyyy-MM-dd HH:mm", timeZone: timeZone)
@@ -345,6 +353,7 @@ enum DiagnosticsReport {
         s.append("# Privacy")
         s.append("This file holds when the app synced and connected, with counts and control bytes.")
         s.append("It holds no health values and no device identifiers.")
+        s.append("It also holds the crash reports and exit counts iOS gave the app, if any, with no file paths and no exception messages.")
         s.append("")
         s.append("# Sync state")
         s.append("  Last successful sync: \(t(observability.lastSuccessfulSync))")
@@ -358,6 +367,8 @@ enum DiagnosticsReport {
         s.append("")
         s.append(contentsOf: strapLinkSection(observability.metricRecords(), format: t)
                  ?? ["# Strap link and wakes", "  (none recorded)"])
+        s.append("")
+        s.append(contentsOf: CrashEvidenceSection.lines(crashEvidence.load(), format: t))
         return s.joined(separator: "\n")
     }
 

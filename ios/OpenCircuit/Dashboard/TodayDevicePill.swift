@@ -77,7 +77,7 @@ enum TodayDeviceCard {
         switch kind {
         case .ready, .syncing: return .up
         case .searching, .connecting, .authenticating, .settingUp: return .working
-        case .bluetoothOff, .bluetoothDenied, .notSetUp, .keyNeeded, .notFound, .keyRejected,
+        case .bluetoothOff, .bluetoothDenied, .notSetUp, .keyNeeded, .notFound, .keyRejected, .keyRefused,
              .strapBusy, .unsupported, .disconnected: return .down
         }
     }

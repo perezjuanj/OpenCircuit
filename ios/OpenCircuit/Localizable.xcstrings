@@ -32830,6 +32830,40 @@
         }
       }
     },
+    "Heart Rate Broadcast is on while measuring." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Herzfrequenz-Übertragung ist während der Messung eingeschaltet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La transmisión de frecuencia cardiaca está activada mientras se mide."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La diffusion de la fréquence cardiaque est activée pendant la mesure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La trasmissione frequenza cardiaca è attiva durante la misurazione."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A transmissão de frequência cardíaca fica ativada durante a medição."
+          }
+        }
+      }
+    },
     "Heart rate recovery" : {
       "localizations" : {
         "de" : {
@@ -45383,6 +45417,40 @@
         }
       }
     },
+    "No heart rate is arriving from the strap. Time, steps and distance still count." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Armband kommt keine Herzfrequenz an. Zeit, Schritte und Distanz zählen weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llega frecuencia cardiaca de la banda. El tiempo, los pasos y la distancia se siguen contando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune fréquence cardiaque n’arrive du bracelet. Le temps, les pas et la distance comptent toujours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalla fascia non arriva la frequenza cardiaca. Tempo, passi e distanza continuano a contare."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma frequência cardíaca está chegando da pulseira. Tempo, passos e distância continuam contando."
+          }
+        }
+      }
+    },
     "No heart rate was recorded, so this workout has no training load." : {
       "localizations" : {
         "de" : {
@@ -46025,6 +46093,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não há quadros brutos de histórico nesse arquivo — ele foi exportado com a captura de quadros desativada, então não há nada para recuperar."
+          }
+        }
+      }
+    },
+    "no reading — try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Messwert — noch mal versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin lectura — inténtalo de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune mesure — réessayez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nessuna lettura — riprova"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sem leitura — tente de novo"
+          }
+        }
+      }
+    },
+    "No reading from the strap. Make sure it's snug, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Messwert vom Armband. Achte darauf, dass es eng sitzt, und versuch es dann noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin lectura de la banda. Asegúrate de que esté bien ajustada y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune mesure du bracelet. Assurez-vous qu’il est bien ajusté, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna lettura dalla fascia. Assicurati che sia ben aderente, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem leitura da pulseira. Verifique se ela está bem ajustada e tente de novo."
           }
         }
       }
@@ -47929,6 +48065,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pouco foi medido na noite passada"
+          }
+        }
+      }
+    },
+    "not final yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch nicht endgültig"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no definitiva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pas encore définitive"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non ancora definitivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ainda não definitiva"
           }
         }
       }
@@ -51550,6 +51720,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O OpenCircuit está gravando as métricas da sua pulseira no app Saúde."
+          }
+        }
+      }
+    },
+    "OpenCircuit may turn it on while measuring your heart rate if the strap sends none without it, and turns it off again afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit kann sie beim Messen deiner Herzfrequenz einschalten, wenn das Armband ohne sie keine sendet, und schaltet sie danach wieder aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit puede activarla mientras mide tu frecuencia cardiaca si la banda no envía ninguna sin ella, y la vuelve a desactivar después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit peut l’activer pendant la mesure de votre fréquence cardiaque si le bracelet n’en envoie aucune sans elle, puis la désactive ensuite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit può attivarla durante la misurazione della frequenza cardiaca se la fascia non ne invia senza di essa, e poi la disattiva di nuovo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit pode ativá-la ao medir sua frequência cardíaca se a pulseira não enviar nenhuma sem ela, e a desativa de novo depois."
           }
         }
       }
@@ -57516,6 +57720,40 @@
         }
       }
     },
+    "Refused on the last try" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim letzten Versuch abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada en el último intento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refusée au dernier essai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rifiutata all’ultimo tentativo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recusada na última tentativa"
+          }
+        }
+      }
+    },
     "Regular sleep and exercise tend to help HRV over time." : {
       "localizations" : {
         "de" : {
@@ -60357,6 +60595,74 @@
         }
       }
     },
+    "Saved at the first sync an hour after you wake up, in case you fall back asleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird bei der ersten Synchronisierung eine Stunde nach dem Aufwachen gespeichert, falls du wieder einschläfst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en la primera sincronización una hora después de despertarte, por si te vuelves a dormir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée à la première synchronisation une heure après votre réveil, au cas où vous vous rendormiriez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene salvato alla prima sincronizzazione un’ora dopo il risveglio, nel caso ti riaddormentassi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva na primeira sincronização uma hora depois de você acordar, caso volte a dormir."
+          }
+        }
+      }
+    },
+    "Saved on the strap itself. OpenCircuit changes a setting only when you do, with one exception: it may turn Heart Rate Broadcast on while measuring your heart rate, and turns it off again afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf dem Armband selbst gespeichert. OpenCircuit ändert eine Einstellung nur, wenn du es tust, mit einer Ausnahme: Beim Messen deiner Herzfrequenz kann es die Herzfrequenz-Übertragung einschalten und schaltet sie danach wieder aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en la propia banda. OpenCircuit solo cambia un ajuste cuando tú lo haces, con una excepción: puede activar la transmisión de frecuencia cardiaca mientras mide tu frecuencia cardiaca y la vuelve a desactivar después."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré sur le bracelet lui-même. OpenCircuit ne modifie un réglage que lorsque vous le faites, à une exception près : il peut activer la diffusion de la fréquence cardiaque pendant la mesure de votre fréquence cardiaque, puis la désactive ensuite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato sulla fascia stessa. OpenCircuit cambia un’impostazione solo quando lo fai tu, con un’eccezione: può attivare la trasmissione frequenza cardiaca mentre misura la tua frequenza cardiaca e poi la disattiva di nuovo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo na própria pulseira. O OpenCircuit só muda um ajuste quando você muda, com uma exceção: ele pode ativar a transmissão de frequência cardíaca ao medir sua frequência cardíaca e a desativa de novo depois."
+          }
+        }
+      }
+    },
     "Saved on the strap itself. OpenCircuit changes a setting only when you do." : {
       "localizations" : {
         "de" : {
@@ -60523,6 +60829,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvo, mas não foi possível ler de novo a lista da pulseira."
+          }
+        }
+      }
+    },
+    "Saved, refused on the last try" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeichert, beim letzten Versuch abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada, rechazada en el último intento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée, refusée au dernier essai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvata, rifiutata all’ultimo tentativo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva, recusada na última tentativa"
           }
         }
       }
@@ -62581,6 +62921,40 @@
         }
       }
     },
+    "Show all (%@)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anzeigen (%@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todo (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout afficher (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra tutto (%@)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar tudo (%@)"
+          }
+        }
+      }
+    },
     "Show cycle calendar" : {
       "localizations" : {
         "de" : {
@@ -62611,6 +62985,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar calendário do ciclo"
+          }
+        }
+      }
+    },
+    "Show fewer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar menos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher moins"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra meno"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar menos"
           }
         }
       }
@@ -63495,6 +63903,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mudança significativa na temperatura da pele (aumento)"
+          }
+        }
+      }
+    },
+    "Signing in here can sign the Zepp app out on this phone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung hier kann die Zepp-App auf diesem iPhone abmelden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión aquí puede cerrar la sesión de la app Zepp en este teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter ici peut déconnecter l’app Zepp sur ce téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedere qui può disconnettere l’app Zepp su questo telefono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrar aqui pode desconectar o app Zepp neste celular."
           }
         }
       }
@@ -68523,6 +68965,40 @@
         }
       }
     },
+    "Strap refused the key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armband hat den Schlüssel abgelehnt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda rechazó la clave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet a refusé la clé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia ha rifiutato la chiave"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira recusou a chave"
+          }
+        }
+      }
+    },
     "Strap settings" : {
       "localizations" : {
         "de" : {
@@ -68587,6 +69063,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo de treino da pulseira indisponível para este esporte; a gravação continua."
+          }
+        }
+      }
+    },
+    "stream not allowed — check pairing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream nicht zugelassen — Kopplung prüfen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmisión no permitida — revisa el enlace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flux non autorisé — vérifiez le jumelage"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flusso non consentito — controlla l’abbinamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmissão não permitida — verifique o pareamento"
+          }
+        }
+      }
+    },
+    "stream not offered — reconnect strap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stream nicht angeboten — Armband neu verbinden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmisión no ofrecida — reconecta la banda"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flux non proposé — reconnectez le bracelet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "flusso non offerto — ricollega la fascia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "transmissão não oferecida — reconecte a pulseira"
           }
         }
       }
@@ -73860,6 +74404,40 @@
         }
       }
     },
+    "The strap didn't allow the heart-rate stream. Look for a Bluetooth pairing request in iPhone Settings, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband hat den Herzfrequenz-Stream nicht zugelassen. Sieh in den iPhone-Einstellungen nach einer Bluetooth-Kopplungsanfrage und versuch es dann noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda no permitió la transmisión de frecuencia cardiaca. Busca una solicitud de enlace Bluetooth en los ajustes del iPhone y vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet n’a pas autorisé le flux de fréquence cardiaque. Cherchez une demande de jumelage Bluetooth dans les réglages de l’iPhone, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non ha consentito il flusso della frequenza cardiaca. Controlla se c’è una richiesta di abbinamento Bluetooth nelle impostazioni dell’iPhone, poi riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira não permitiu a transmissão da frequência cardíaca. Procure uma solicitação de emparelhamento Bluetooth nos ajustes do iPhone e tente de novo."
+          }
+        }
+      }
+    },
     "The strap didn't confirm the change, and the setting couldn't be read back. Reopen this screen to check." : {
       "localizations" : {
         "de" : {
@@ -74570,6 +75148,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A pulseira recusou a chave salva, então não é possível alterar os ajustes dela. Substitua a chave primeiro."
+          }
+        }
+      }
+    },
+    "The strap refused the saved key, which worked before. OpenCircuit tries it again by itself. A common cause is the Zepp app signed in on this phone: sign out of Zepp or turn off its Bluetooth (Settings ▸ Zepp ▸ Bluetooth)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Armband hat den gespeicherten Schlüssel abgelehnt, der vorher funktioniert hat. OpenCircuit versucht es von selbst erneut. Eine häufige Ursache ist die Zepp-App, wenn sie auf diesem iPhone angemeldet ist: Melde dich in Zepp ab oder schalte Bluetooth für Zepp aus (Einstellungen ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda rechazó la clave guardada, que antes funcionaba. OpenCircuit vuelve a intentarlo por sí solo. Una causa frecuente es la app Zepp con la sesión iniciada en este teléfono: cierra la sesión en Zepp o desactiva su Bluetooth (Configuración ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet a refusé la clé enregistrée, qui fonctionnait jusqu’ici. OpenCircuit réessaie de lui-même. Une cause fréquente est l’app Zepp connectée à un compte sur ce téléphone : déconnectez-vous de Zepp ou désactivez son Bluetooth (Réglages ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia ha rifiutato la chiave salvata, che prima funzionava. OpenCircuit riprova da solo. Una causa frequente è l’app Zepp con l’accesso effettuato su questo telefono: esci da Zepp o disattivane il Bluetooth (Impostazioni ▸ Zepp ▸ Bluetooth)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira recusou a chave salva, que funcionava antes. O OpenCircuit tenta de novo sozinho. Uma causa comum é o app Zepp conectado a uma conta neste celular: saia da conta no Zepp ou desative o Bluetooth dele (Ajustes ▸ Zepp ▸ Bluetooth)."
           }
         }
       }
@@ -76407,6 +77019,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este ajuste mudou na pulseira desde que você abriu a tela. Nada foi salvo; confira e tente de novo."
+          }
+        }
+      }
+    },
+    "This strap didn't offer the heart-rate stream on this connection. Reconnect the strap and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Armband hat den Herzfrequenz-Stream auf dieser Verbindung nicht angeboten. Verbinde das Armband neu und versuch es noch mal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La banda no ofreció la transmisión de frecuencia cardiaca en esta conexión. Vuelve a conectar la banda e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet n’a pas proposé le flux de fréquence cardiaque sur cette connexion. Reconnectez le bracelet, puis réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fascia non ha offerto il flusso della frequenza cardiaca su questa connessione. Ricollega la fascia e riprova."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira não ofereceu a transmissão de frequência cardíaca nesta conexão. Reconecte a pulseira e tente de novo."
           }
         }
       }
@@ -86199,6 +86845,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A chave do seu %@ precisa estar salva no OpenCircuit."
+          }
+        }
+      }
+    },
+    "Your %@ refused its key this time. OpenCircuit tries it again by itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein %@ hat seinen Schlüssel diesmal abgelehnt. OpenCircuit versucht es von selbst erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ rechazó su clave esta vez. OpenCircuit vuelve a intentarlo por sí solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ a refusé sa clé cette fois. OpenCircuit réessaie de lui-même."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo %@ ha rifiutato la chiave questa volta. OpenCircuit riprova da solo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu %@ recusou a chave desta vez. O OpenCircuit tenta de novo sozinho."
           }
         }
       }

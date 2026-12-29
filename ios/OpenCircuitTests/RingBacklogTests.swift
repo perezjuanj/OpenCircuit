@@ -69,7 +69,7 @@ final class RingBacklogTests: XCTestCase {
         let withHole = RingSession.drainBreadcrumb(
             trigger: "auto", trace: trace(), corruptPages: 0,
             delivered: [at("10-14 03:00"), at("10-14 03:02"), at("10-14 07:05"), at("10-14 07:07")], timeZone: utc)
-        XCTAssertEqual(withHole, "trigger=auto label=sleep outcome=complete ack=true 4c=3 4cBad=0 47=0 4d=0 sport=0 50=1"
+        XCTAssertEqual(withHole, "trigger=auto label=sleep outcome=complete ack=true 4c=3 4cBad=0 47=0 47ArchiveFailed=0 4d=0 sport=0 50=1"
                        + " added=4 round=0 nudges=0 first=03:00 last=07:07 jump=03:02>07:05")
 
         let whole = RingSession.drainBreadcrumb(

@@ -62,13 +62,6 @@ final class BreathingPatternTests: XCTestCase {
         XCTAssertEqual(box.position(at: 13).fullness, 0)
     }
 
-    func testPhaseIDChangesExactlyAtBoundaries() {
-        let box = BreathingPattern.box
-        XCTAssertEqual(box.position(at: 3.99).phaseID, box.position(at: 0).phaseID)
-        XCTAssertNotEqual(box.position(at: 4).phaseID, box.position(at: 3.99).phaseID)
-        XCTAssertNotEqual(box.position(at: 16).phaseID, box.position(at: 15.99).phaseID)
-    }
-
     func testNegativeTimeClampsToStart() {
         XCTAssertEqual(BreathingPattern.box.position(at: -3).kind, .inhale)
     }

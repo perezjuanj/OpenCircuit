@@ -407,6 +407,7 @@ BASELINE = os.path.join(IOS, 'scripts', 'i18n_audit_baseline.json')
 MACHINE = {
     'OpenCircuit/Diagnostics/': 'diagnostics bundle and developer tools',
     'OpenCircuit/Helio/HelioBreadcrumbs.swift': 'strap-link breadcrumbs',
+    'OpenCircuit/Health/NightHealthCleanBreadcrumbs.swift': 'owed night clean breadcrumbs (decision 126g)',
     'OpenCircuit/Store/LocalStore': 'store breadcrumbs, UserDefaults keys and metric-event details',
     'OpenCircuit/Store/EpochArchiveStore.swift': 'UserDefaults keys',
     'OpenCircuit/Store/StoreRefreshSignal.swift': 'main-thread timing breadcrumbs',
@@ -420,6 +421,7 @@ MACHINE = {
     'OpenCircuit/IndoorRun/IndoorRunHealthWriter.swift': 'HealthKit metadata values',
     'OpenCircuit/Observability/RingDebugToolsSection.swift': 'ring debug tools: developer tooling, reachable in Release only through the 7-tap developer unlock (its probe row is #if DEBUG); English by design',
     'OpenCircuit/Observability/MainThreadStallProbe.swift': 'timing probe',
+    'OpenCircuit/Observability/CrashEvidenceStore.swift': 'crash and exit reports for the diagnostics bundle (decision 128e: English only)',
     'OpenCircuit/CalibrationSupport.swift': 'BP calibration developer tool (hidden in Release, talks to a desktop server)',
     'OpenCircuit/CalibrationSessionView.swift': 'BP calibration developer tool (hidden in Release)',
     'OpenCircuit/Dashboard/KeylineIcon.swift': 'asset names',

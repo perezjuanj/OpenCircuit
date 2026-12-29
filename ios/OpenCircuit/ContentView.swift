@@ -847,9 +847,9 @@ struct ContentView: View {
         }
     }
 
-    /// Whether `liveMeasureCard` has anything to show: the same two branches it draws.
+    /// Whether `liveMeasureCard` has anything to show: the same three branches it draws.
     private var liveMeasureShown: Bool {
-        session?.monitoring == true || strapLive?.measuring == true
+        session?.monitoring == true || strapLive?.measuring == true || strapLive?.noReading == true
     }
 
     /// The liveline live-vitals hero — shown ONLY during an on-demand HR/SpO₂ measurement, when the
@@ -871,6 +871,13 @@ struct ContentView: View {
             LiveMeasureStrip(title: String(localized: "Live heart rate"), value: strapLive.liveHR, unit: .beatsPerMinute, tint: Theme.hr,
                              pulses: true, sessionRange: liveRange, buffer: liveBuffer)
             .modifier(OpensMeasureDetail { path.append(.metric(MeasuredVital.heartRate.detailMetric)) })
+        } else if let strapLive, strapLive.noReading {
+            // Triage 2026-12-18: a Measure that got nothing used to end silently and the strip just
+            // vanished, which a tester read as "stuck on measuring at 0 bpm". Say what happened and
+            // what to do — matched to the recorded cause — and a tap still opens the detail, whose
+            // Measure card can try again.
+            LiveMeasureNoReadingStrip(text: strapLive.noReadingText)
+                .modifier(OpensMeasureDetail { path.append(.metric(MeasuredVital.heartRate.detailMetric)) })
         }
     }
 
@@ -1820,7 +1827,7 @@ struct ContentView: View {
             // Decision 78f: a Sleep Focus end iOS didn't report is noticed on coming to the front; the
             // strap flush below waits for this read (78h N-1).
             SleepFocusDetection.startForegroundCheck()
-            helio.reconnectKnown()
+            helio.reconnectFromForeground()   // decision 122b: a refused key may be tried again now
             return
         }
         guard scanner.hasSavedRing else { return }      // never connected — nothing to do
@@ -1854,7 +1861,9 @@ struct ContentView: View {
         // relaunch within the interval of the last real drain is skipped. Decision 113c: only a drain
         // that really ran counts. `lastSuccessfulSync` is not read here: a background run whose drain
         // the overnight gate held still records one, and that held the morning's open back.
-        if HistoryDrainCadence.foregroundSyncThrottled(lastDrainAt: session.lastHistoryDrainAt, lastOpenDrainAt: lastForegroundSync, now: Date(), interval: Self.autoSyncInterval) {
+        // A drain that left detected workouts on the ring doesn't throttle the open that would fetch them.
+        let drainedRecently = HistoryDrainCadence.foregroundSyncThrottled(lastDrainAt: session.lastHistoryDrainAt, lastOpenDrainAt: lastForegroundSync, now: Date(), interval: Self.autoSyncInterval)
+        if session.openSyncThrottled(drainThrottled: drainedRecently, interval: Self.autoSyncInterval) {
             pendingAutoSync = false   // drained recently (this session OR a prior one) — skip the re-sync
             return
         }

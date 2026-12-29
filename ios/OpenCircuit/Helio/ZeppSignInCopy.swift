@@ -15,6 +15,10 @@ enum ZeppSignInCopy {
     static let accountLimitShort = String(localized: "Works only if you sign in to Zepp with an email and password. If your Zepp account uses Google, Apple, Facebook or another sign-in, this can't sign in: see Troubleshooting at the bottom.")
     static let pairFirst = String(localized: "Pair the strap in the Zepp app first. The key only exists after pairing.")
     static let privacy = String(localized: "Your email and password go straight from this phone to Zepp, once, to read the strap's key. OpenCircuit doesn't save them and signs out of Zepp right after. Syncing never contacts Zepp.")
+    /// Decision 122l: worded "can", with no cause stated.
+    static let mayEndZeppSession = String(localized: "Signing in here can sign the Zepp app out on this phone.")
+    /// The sign-in sheet's footnote: privacy, the Zepp session line, and the "may stop working" line.
+    static var signInFootnote: String { privacy + " " + mayEndZeppSession + " " + mayStopWorking }
     static let mayStopWorking = String(localized: "This uses the same sign-in as the Zepp app. If Zepp changes it, it can stop working; Troubleshooting on the setup screen has another way.")
     static let severalStrapsHeader = String(localized: "More than one Helio Strap on this account")
     static let severalStrapsFooter = String(localized: "Pick the strap you're setting up. The address ending is shown so you can tell them apart.")

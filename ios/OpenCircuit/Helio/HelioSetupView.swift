@@ -71,13 +71,14 @@ struct HelioSetupView: View {
     /// Re-read after every key action: the Keychain isn't observable.
     @State private var hasKey = HelioKeyStore.shared.hasKey
     @State private var keyRejected = HelioKeyStore.shared.isRejected
+    @State private var keyRefused = HelioKeyStore.shared.isRefusedPendingRetry
 
     private var normalized: String? { HelioKeyText.normalized(keyText) }
 
     private var status: HelioStatus {
         HelioStatus.from(connection: connection.state, phase: connection.session?.phase, hasKey: hasKey,
                          keyRejected: keyRejected, hasSavedStrap: HelioConnection.hasSavedStrap,
-                         endedBusy: connection.endedBusy)
+                         endedBusy: connection.endedBusy, keyRefused: keyRefused)
     }
 
     var body: some View {
@@ -94,7 +95,8 @@ struct HelioSetupView: View {
 
             Section {
                 if hasKey && !editingKey {
-                    LabeledContent("Key", value: keyRejected ? String(localized: "Saved, rejected by the strap") : String(localized: "Saved"))
+                    LabeledContent("Key", value: keyRejected ? String(localized: "Saved, rejected by the strap")
+                                   : keyRefused ? String(localized: "Saved, refused on the last try") : String(localized: "Saved"))
                     // Coming back from the ring: the saved key is used as is, never shown or re-pasted.
                     if !choice.isHelio && !keyRejected {
                         Button("Use the Helio Strap") {
@@ -122,8 +124,14 @@ struct HelioSetupView: View {
                     if status.kind == .keyRejected || status.kind == .keyNeeded {
                         Button("Get the key again") { showZeppSignIn = true }
                     }
-                    // Not offered for a rejected key: reconnecting would not retry it (decision 7).
-                    if [.strapBusy, .notFound, .disconnected].contains(status.kind) {
+                    // Decision 122c, 122d: a rejected key is tried once more by hand (at most every 10 s).
+                    if status.kind == .keyRejected {
+                        Button("Try again") {
+                            connection.tryKeyAgain()
+                            refreshKeyState()
+                        }
+                    }
+                    if [.strapBusy, .notFound, .disconnected, .keyRefused].contains(status.kind) {
                         Button("Try again") { connection.reconnectNow() }
                     }
                     if let session = connection.session, session.ready {
@@ -141,6 +149,8 @@ struct HelioSetupView: View {
 
             troubleshooting
         }
+        // Decision 122: an acceptance or a refusal changes the key's state while this screen is open.
+        .onChange(of: connection.session?.phase) { _, _ in refreshKeyState() }
         .navigationTitle("Amazfit Helio Strap")
         .navigationBarTitleDisplayMode(.inline)
         // The app's one sign-in design (onboarding's strap sheet), opened on its sign-in step. It saves
@@ -271,6 +281,7 @@ struct HelioSetupView: View {
     private func refreshKeyState() {
         hasKey = HelioKeyStore.shared.hasKey
         keyRejected = HelioKeyStore.shared.isRejected
+        keyRefused = HelioKeyStore.shared.isRefusedPendingRetry
     }
 
     private func bullet(_ text: String) -> some View {

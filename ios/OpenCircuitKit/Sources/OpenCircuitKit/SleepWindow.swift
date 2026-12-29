@@ -21,10 +21,11 @@ public enum SleepWindow {
     ///   - bedMinutes: bedtime as minutes since local midnight (e.g. 22:30 → 1350).
     ///   - wakeMinutes: wake time as minutes since local midnight (e.g. 06:30 → 390).
     ///   - date: the reference instant; the night *ending near* this is chosen.
-    ///   - calendar: calendar used to resolve local midnight (default `.current`).
+    ///   - calendar: calendar used to resolve local times (default `.current`).
     /// - Returns: a `DateInterval` from bedtime to wake. When the schedule crosses
-    ///   midnight (`bedMinutes >= wakeMinutes`) the bedtime lands on the previous day.
-    ///   Returns `nil` only for a degenerate zero-length schedule (`bed == wake`).
+    ///   midnight, bedtime lands on the previous local day. A skipped time moves to the
+    ///   next valid time on that day; a repeated time uses its first occurrence.
+    ///   Returns `nil` if the boundaries cannot form a positive interval.
     public static func interval(bedMinutes: Int,
                                 wakeMinutes: Int,
                                 nightEndingNear date: Date,
@@ -32,21 +33,43 @@ public enum SleepWindow {
         let bed = ((bedMinutes % minutesPerDay) + minutesPerDay) % minutesPerDay
         let wake = ((wakeMinutes % minutesPerDay) + minutesPerDay) % minutesPerDay
 
-        // Sleep duration, wrapping across midnight. bed==wake → 0 (degenerate; no window).
-        let duration = ((wake - bed) + minutesPerDay) % minutesPerDay
-        guard duration > 0 else { return nil }
+        guard bed != wake else { return nil }
+
+        func boundary(_ minutes: Int, on day: Date) -> Date? {
+            guard let time = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60,
+                                           second: 0, of: day, matchingPolicy: .nextTime,
+                                           repeatedTimePolicy: .first) else { return nil }
+            if calendar.isDate(time, inSameDayAs: day) { return time }
+            return gapEnd(containing: minutes, on: day)
+        }
+
+        // Foundation resolves a time inside some skipped gaps (Lord Howe's 30-minute one) to the
+        // NEXT day instead of the gap's end. When `minutes` lies inside a forward clock change on
+        // `day`, the first valid instant after the gap is the boundary.
+        func gapEnd(containing minutes: Int, on day: Date) -> Date? {
+            let zone = calendar.timeZone
+            guard let change = zone.nextDaylightSavingTimeTransition(after: day.addingTimeInterval(-1)),
+                  calendar.isDate(change, inSameDayAs: day) else { return nil }
+            let jump = (zone.secondsFromGMT(for: change) - zone.secondsFromGMT(for: change.addingTimeInterval(-1))) / 60
+            let wall = calendar.dateComponents([.hour, .minute], from: change)
+            guard jump > 0, let hour = wall.hour, let minute = wall.minute else { return nil }
+            let gapEndMinutes = hour * 60 + minute
+            return (gapEndMinutes - jump..<gapEndMinutes).contains(minutes) ? change : nil
+        }
 
         // Candidate wake instants on the day before / of / after `date`; pick the nearest.
         let midnight = calendar.startOfDay(for: date)
         let candidates: [Date] = (-1...1).compactMap { dayOffset in
             calendar.date(byAdding: .day, value: dayOffset, to: midnight)
-                .map { $0.addingTimeInterval(TimeInterval(wake * 60)) }
+                .flatMap { boundary(wake, on: $0) }
         }
         guard let wakeDate = candidates.min(by: {
             abs($0.timeIntervalSince(date)) < abs($1.timeIntervalSince(date))
         }) else { return nil }
 
-        let bedDate = wakeDate.addingTimeInterval(TimeInterval(-duration * 60))
+        let wakeDay = calendar.startOfDay(for: wakeDate)
+        guard let bedDay = calendar.date(byAdding: .day, value: bed > wake ? -1 : 0, to: wakeDay),
+              let bedDate = boundary(bed, on: bedDay), bedDate < wakeDate else { return nil }
         return DateInterval(start: bedDate, end: wakeDate)
     }
 

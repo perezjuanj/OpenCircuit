@@ -61,6 +61,17 @@ extension LocalStore {
         do { try context.save() } catch { context.rollback(); throw error }
     }
 
+    /// Commit everything a strap round staged (`ingest(commit: false)`,
+    /// `ingestHelioStepMinutes(commit: false)`, `stageHelioCursorWithLedger`) in ONE save, so the
+    /// round's samples, steps and watermark land together or not at all. On failure everything staged
+    /// is rolled back and the watermark stays put, so the next sync fetches the round again (the
+    /// ingest cursor and the step cursor dedupe whatever an earlier round already stored). A round
+    /// that staged nothing saves nothing, so it costs no `@Query` refresh.
+    func commitStagedHelioRound() throws {
+        guard context.hasChanges else { return }
+        do { try context.save() } catch { context.rollback(); throw error }
+    }
+
     private func helioCursorRows(device: SyncDeviceID) -> [StoredCursor] {
         let deviceID = device.rawValue
         let descriptor = FetchDescriptor<StoredCursor>(predicate: #Predicate { $0.deviceID == deviceID })
@@ -73,8 +84,10 @@ extension LocalStore {
     /// `StoredStepSample` over its own minute (so Apple Health gets additive deltas over their real
     /// interval, through the ring's step writer), and add them to the day's `StoredDaily`. Rows and
     /// cursor commit in one save; nothing is kept on failure. Returns the rows added.
+    /// `commit: false` stages them for the caller's single save (`commitStagedHelioRound`).
     @discardableResult
-    func ingestHelioStepMinutes(_ minutes: [QuantitySample], device: SyncDeviceID, now: Date = Date()) throws -> Int {
+    func ingestHelioStepMinutes(_ minutes: [QuantitySample], device: SyncDeviceID, now: Date = Date(),
+                                commit: Bool = true) throws -> Int {
         // Decision 114b: after a time-zone change, re-key the day rows before adding to them, so a
         // background-only process never writes beside a row keyed in the old zone.
         reconcileDayKeysIfZoneChanged(now: now)
@@ -110,6 +123,7 @@ extension LocalStore {
             context.insert(StoredStepSample(start: start, end: minute.end, delta: delta))
         }
         stageHelioCursor(Self.helioStepCursorName, to: newest, device: device)
+        guard commit else { return fresh.count }
         do { try context.save() } catch { context.rollback(); throw error }
         return fresh.count
     }
@@ -321,6 +335,8 @@ final class HelioStoreSink: HelioHistorySink {
     /// taken as the provisional main sleep of a night no stored night covers (stored nowhere).
     private var napsFromBlocksWindows: Set<DateInterval> = []
     private var mainOnlyBlockWindows: Set<DateInterval> = []
+    /// Decision 127f: the block naps kept out this sync as well above sleeping heart rate (counts only).
+    private var napsAboveSleepingHRWindows: Set<DateInterval> = []
     /// Decision 97g (#408): this sync's late main sleeps offered as nights, those kept out of their key
     /// by 97c, and the sleeps that were neither an overnight nor a late main sleep (counts only).
     private var lateMainOfferedWindows: Set<DateInterval> = []
@@ -392,6 +408,18 @@ final class HelioStoreSink: HelioHistorySink {
         Task { @MainActor in await workouts.reconcile() }
     }
 
+    /// Decision 125d: the same ownership rule as `workoutWalkSince`, without its side effect.
+    func workoutWalkDue(timeline: SyncDeviceID, now: Date) -> Bool {
+        guard let owned = LocalStore.ownershipLog().currentStart(of: DeviceOwnershipLog.Family(timeline: timeline)) else { return false }
+        return owned <= now
+    }
+
+    /// Decision 125b: a stopped walk's cursor, saved before its end is seen. The cursor only ever
+    /// covers records judged for good, so this is the value the end would save.
+    func checkpointWorkoutWalk(timeline: SyncDeviceID, now: Date) {
+        workouts.setCursor(workoutCursor?.cursor, for: timeline, now: now)
+    }
+
     func fetchCursors(timeline: SyncDeviceID, now: Date) -> [ZeppFetchType: Date] {
         // Before the plan is built: #239 (stress `0x13`) and decision 45 (PAI `0x0d`). Each is due at
         // most once per hole another build left, and neither can fire for an ordinary quiet stretch.
@@ -439,6 +467,7 @@ final class HelioStoreSink: HelioHistorySink {
         napsTooShortWindows = []
         napsFromBlocksWindows = []
         mainOnlyBlockWindows = []
+        napsAboveSleepingHRWindows = []
         lateMainOfferedWindows = []
         lateMainKeptOutWindows = []
         neitherShapeWindows = []
@@ -448,12 +477,21 @@ final class HelioStoreSink: HelioHistorySink {
     }
 
     func persist(_ round: ZeppFetchRound, timeline: SyncDeviceID, now: Date) -> Bool {
+        // One save per round (findings #7 of the Oct 20 sync review): every write below is STAGED
+        // (`commit: false`, `stageHelioCursorWithLedger`) and `commitStagedHelioRound` saves them
+        // together at the end. Each main-context save re-runs the `@Query`s and the store-change
+        // signal, and an activity round used to make three (samples, steps, watermark). The round is
+        // now also atomic: a failed save rolls back its samples, steps and watermark together, so the
+        // next sync fetches it again instead of keeping half of it. `storeNights` still saves its
+        // nights itself (`saveHelioNight`); only the watermark after it is staged here.
         do {
             switch round.parsed.records {
             case .activity(let minutes):
                 activity += minutes
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
-                try store.ingestHelioStepMinutes(ZeppMetricMapping.stepMinutes(from: round.parsed), device: timeline, now: now)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
+                try store.ingestHelioStepMinutes(ZeppMetricMapping.stepMinutes(from: round.parsed),
+                                                 device: timeline, now: now, commit: false)
             case .sleepSession(let records):
                 sessions += records
                 sleepRoundSeen = true
@@ -465,7 +503,7 @@ final class HelioStoreSink: HelioHistorySink {
                 // awake run.
                 let gated = HelioSkinTemperatureGate.samples(temperatures: minutes, activity: activity,
                                                              sleepWindows: nights.flatMap(\.sleepSpans))
-                _ = try store.ingest(owned(gated, timeline), device: timeline)
+                _ = try store.ingest(owned(gated, timeline), device: timeline, commit: false)
                 // Hold the watermark where a minute may still pass the gate later (no night yet, or
                 // no wear record this sync), so it is fetched again instead of skipped for good.
                 let previous = store.helioFetchCursors(device: timeline)[.temperature]
@@ -474,29 +512,36 @@ final class HelioStoreSink: HelioHistorySink {
                     previous: previous,
                     earliestWearUnknown: HelioSkinTemperatureGate.earliestWearUnknown(temperatures: minutes, activity: activity),
                     latestNightEnd: sessionNightsEnd(timeline: timeline, now: now), now: now)
-                if let held, held != previous { try store.setHelioFetchCursor(.temperature, to: held, device: timeline) }
+                if let held, held != previous { store.stageHelioCursorWithLedger(.temperature, to: held, device: timeline) }
+                try store.commitStagedHelioRound()
                 return true
             case .autoStress(let minutes):
                 if let last = minutes.last(where: { $0.level != nil }), let level = last.level {
                     latestStress = HelioReading(value: Double(level), at: last.time)
                 }
                 // #239: every minute is kept as `.stress` history, in the app only (no Health type).
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
             case .pai(let records):
                 if let last = records.last { latestPAI = HelioReading(value: Double(last.totalPAI), at: last.time) }
                 // Decision 45: every valid record is kept as one `.pai` row, in the app only (no
                 // Health type). The card reads the newest of them, so it survives a sync with no PAI
                 // record — `0x0d` arrives about daily — and every relaunch.
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
             default:
-                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline), device: timeline)
+                _ = try store.ingest(owned(ZeppMetricMapping.storedSamples(from: round.parsed), timeline),
+                                     device: timeline, commit: false)
             }
             let previous = store.helioFetchCursors(device: timeline)[round.type]
             if let next = HelioFetchPlan.advancedCursor(previous: previous, round: round, now: now), next != previous {
-                try store.setHelioFetchCursor(round.type, to: next, device: timeline)
+                store.stageHelioCursorWithLedger(round.type, to: next, device: timeline)
             }
+            try store.commitStagedHelioRound()
             return true
         } catch {
+            // Nothing staged by this round may linger for an unrelated later save to commit.
+            store.context.rollback()
             helioLog.error("helio: storing a \(round.type.displayName, privacy: .public) round failed: \(error.localizedDescription, privacy: .public)")
             return false
         }
@@ -794,6 +839,9 @@ final class HelioStoreSink: HelioHistorySink {
     /// a row Apple Health holds (`saveNap` would re-arm it, and the flush's clean delete what was written).
     private func storeNaps(_ sleeps: [HelioSleepSelection.Night], offered: [HelioSleepSelection.Night],
                            blocks: [HelioSleepSelection.Night] = [], timeline: SyncDeviceID, now: Date) {
+        // Decision 129: the naps still inside their hour, remembered on every way out of here.
+        var settling: [HelioSleepSelection.Night] = []
+        defer { store.updateHelioSettlingNaps(found: settling.map(\.window), read: Set(activity.map(\.time)), now: now) }
         let offeredWindows = Set(offered.map(\.window))
         var candidates: [HelioSleepSelection.Night] = []
         var keptOutOfItsNight: [HelioSleepSelection.Night] = []   // review-224e S-2's case
@@ -824,6 +872,7 @@ final class HelioStoreSink: HelioHistorySink {
             // on a later sync.
             if !heldBlocks(nap).isEmpty, HelioSleepSelection.sleepFollowsWithinNapGap(nap.window, in: activity) {
                 napsUnsettledWindows.insert(nap.window)
+                settling.append(nap)
                 continue
             }
             guard log.ownsWholly(family, from: nap.window.start, to: nap.window.end) else {
@@ -841,6 +890,15 @@ final class HelioStoreSink: HelioHistorySink {
             let fromBlocks = !heldBlocks(nap).isEmpty
             // Decision 76d: already stored by an earlier sync, at least as long: left exactly as it is.
             if fromBlocks, store.autoNapCovers(nap.window) { continue }
+            // Decision 127 (#497): activity blocks alone, well above the strap's sleeping heart rate: still
+            // minutes, no nap. Not stored, so never offered to Health; counted for the diagnostics line.
+            if store.helioNapIsAboveSleepingHeartRate(nap, candidates: candidates, blocks: blocks, minutes: activity, device: timeline) {
+                // 127j: remembered now, before any later derivation of a night, so it stops the lead-in as
+                // the nap row would have (`LocalStore+HelioKeptOutBlocks.swift`).
+                store.rememberHelioKeptOutBlock(nap.window, now: now)
+                napsAboveSleepingHRWindows.insert(nap.window)
+                continue
+            }
             // Best effort: a nap that fails to save is judged again on the next sync (the strap keeps
             // its sessions, decision 8); it never fails the round, whose nights are already stored.
             do { try store.saveHelioNap(nap) } catch {
@@ -853,6 +911,13 @@ final class HelioStoreSink: HelioHistorySink {
             if napLogged.insert(nap.window).inserted {
                 helioLog.notice("helio: \(fromBlocks ? "activity sleep" : "sleep session", privacy: .public) \(span, privacy: .public) stored as a nap")
             }
+        }
+        // Decision 129b: only what the steps above would save once the hour is over, so nothing shown as a
+        // coming nap is one the app already knows it will refuse.
+        settling = (settling + split.unsettled).filter { nap in
+            log.ownsWholly(family, from: nap.window.start, to: nap.window.end)
+                && !store.otherNapOverlaps(nap.window) && !store.autoNapCovers(nap.window)
+                && !store.helioNapIsAboveSleepingHeartRate(nap, candidates: candidates, blocks: blocks, minutes: activity, device: timeline)
         }
         for sleep in split.tooShort where napLogged.insert(sleep.window).inserted {
             // §21.5 step 4: the strap shouldn't send these, so one arriving says the rule is wrong.
@@ -1041,6 +1106,7 @@ final class HelioStoreSink: HelioHistorySink {
         summary.napsTooShort = napsTooShortWindows.count
         summary.napsFromBlocks = napsFromBlocksWindows.count
         summary.mainOnlyBlocks = mainOnlyBlockWindows.count
+        summary.napsAboveSleepingHR = napsAboveSleepingHRWindows.count
         summary.lateMainSleepsOffered = lateMainOfferedWindows.count
         summary.lateMainSleepsKeptOut = lateMainKeptOutWindows.count
         summary.neitherOvernightNorLateMainSleep = neitherShapeWindows.count

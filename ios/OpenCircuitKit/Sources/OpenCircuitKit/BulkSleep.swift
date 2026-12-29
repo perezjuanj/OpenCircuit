@@ -1308,15 +1308,53 @@ public enum BulkSleep {
                                           morningContinuationGap: TimeInterval = morningContinuationMaxGap,
                                           observedGapCoverageCut: Double = observedGapAbsorbCoverageCut,
                                           declinedBridgeMayReanchor: Bool = declinedBridgeMayReanchor,
-                                          motionPolicy: MotionChannelPolicy = .default) -> [BulkRecord] {
+                                          motionPolicy: MotionChannelPolicy = .default,
+                                          declinesStaleRemnant: Bool = true) -> [BulkRecord] {
+        latestNight(from: records, temperatures: temperatures, epoch: epoch,
+                    morningContinuationGap: morningContinuationGap, observedGapCoverageCut: observedGapCoverageCut,
+                    declinedBridgeMayReanchor: declinedBridgeMayReanchor, motionPolicy: motionPolicy,
+                    declinesStaleRemnant: declinesStaleRemnant).records
+    }
+
+    /// What `latestNight` decided: the night-scoped `records` (exactly `latestNightRecords`), every
+    /// block the wear and HR gates judged over the union, and the start of a stale remnant the
+    /// backstop declined, if any. The last two feed decision 120d's `sleep-veto` breadcrumb only.
+    public struct NightScope: Equatable, Sendable {
+        public let records: [BulkRecord]
+        public let vetoes: [SleepVeto]
+        public let declinedRemnantStart: Date?
+
+        public init(records: [BulkRecord], vetoes: [SleepVeto], declinedRemnantStart: Date?) {
+            self.records = records
+            self.vetoes = vetoes
+            self.declinedRemnantStart = declinedRemnantStart
+        }
+    }
+
+    /// `latestNightRecords` with its diagnostics (`NightScope`). Same parameters, same records.
+    ///
+    /// `declinesStaleRemnant == false` switches off the stale-remnant backstop (decision 120c), so the
+    /// anchor is chosen exactly as before it. Only the sleep-edit recompute passes it (decision
+    /// 120i(4)): an edit re-stages ONE stored night inside a scope cut around it, and must get the
+    /// base it always got.
+    public static func latestNight(from records: [BulkRecord],
+                                   temperatures: [TemperatureSample] = [],
+                                   epoch: Int = Command.syncEpoch,
+                                   morningContinuationGap: TimeInterval = morningContinuationMaxGap,
+                                   observedGapCoverageCut: Double = observedGapAbsorbCoverageCut,
+                                   declinedBridgeMayReanchor: Bool = declinedBridgeMayReanchor,
+                                   motionPolicy: MotionChannelPolicy = .default,
+                                   declinesStaleRemnant: Bool = true) -> NightScope {
         // Motion detection needs a time-ordered timeline; sort defensively so the helper is correct
         // for any caller, not only the pre-sorted EpochArchive union.
         let records = records.sorted { $0.counter < $1.counter }
-        let periods = ActivityPeriod.detectFromMotion(motionTimeline(from: records, epoch: epoch,
-                                                                     policy: motionPolicy),
-                                                      temperatureSamples: temperatures,
-                                                      heartRateSamples: heartRateTimeline(from: records, epoch: epoch),
-                                                      sleepVitalTimes: sleepVitalTimeline(from: records, epoch: epoch))
+        let vitalTimes = sleepVitalTimeline(from: records, epoch: epoch)
+        let detection = ActivityPeriod.detectFromMotionReportingVetoes(
+            motionTimeline(from: records, epoch: epoch, policy: motionPolicy),
+            temperatureSamples: temperatures,
+            heartRateSamples: heartRateTimeline(from: records, epoch: epoch),
+            sleepVitalTimes: vitalTimes)
+        let periods = detection.periods
         let sleepBlocks = periods.filter {
             $0.activity == .sleep && $0.duration > ActivityPeriod.minSleepDuration
         }
@@ -1350,7 +1388,9 @@ public enum BulkSleep {
                                                          in: records, epoch: epoch))
             }
         }
-        guard var anchor = nights.max(by: { $0.end < $1.end }) else { return records }
+        guard var anchor = nights.max(by: { $0.end < $1.end }) else {
+            return NightScope(records: records, vetoes: detection.vetoes, declinedRemnantStart: nil)
+        }
         let times = observedGapCoverageCut > 0 ? records.map { $0.date(epoch: epoch) } : []
         // ── THE DECLINED-BRIDGE RE-ANCHOR ────────────────────────────────────────────────────────
         //
@@ -1410,6 +1450,27 @@ public enum BulkSleep {
                                  recordTimes: times, cut: observedGapCoverageCut) {
                 anchor = orphaned
             }
+        }
+        // ── THE STALE-REMNANT BACKSTOP (#482, decision 120c) ─────────────────────────────────────
+        //
+        // A block that starts at the union's first record (within one epoch step of the archive floor)
+        // is the clipped TAIL of an older night: the 30 h archive pruned its onset. It may only be the
+        // night when nothing later is. If the union holds a later overnight run over which the ring
+        // kept its sleep-vitals cadence (`laterSleepVitalsNight`) and detection did not choose it — a
+        // gate vetoed it — then anchoring here stages yesterday's remnant as today's night: kept over
+        // the fuller stored night under the same key, or inserted as a new short night under a vacant
+        // one (two tester mornings, build 114). Decline it: stage nothing this run. 120a makes the
+        // HR-gate case unreachable for those nights; this stays as the backstop for any other veto
+        // (the wear gate, which 120a does not touch).
+        //
+        // ⚠️ It returns an EMPTY slice, not `records`. The function's usual "no night" answer hands
+        // the whole union back, and staging the whole union picks the remnant again (it is the only
+        // sleep block in it), so `records` would not decline anything. Every staging caller treats an
+        // empty slice as "nothing to stage" (`noStagedSegments`); naps are judged on the archive.
+        if declinesStaleRemnant, let floor = records.first?.date(epoch: epoch),
+           anchor.start.timeIntervalSince(floor) <= remnantFloorTolerance,
+           laterSleepVitalsNight(after: anchor.end, in: vitalTimes) != nil {
+            return NightScope(records: [], vetoes: detection.vetoes, declinedRemnantStart: anchor.start)
         }
         // Cluster the night: starting from the latest-ending overnight block, absorb EARLIER overnight
         // blocks that sit within `maxIntraNightGap` of the running cluster start, chaining backward.
@@ -1490,7 +1551,33 @@ public enum BulkSleep {
         let margin: TimeInterval = 30 * 60   // don't clip onset/wake at detection granularity
         let lo = clusterStart.addingTimeInterval(-margin)
         let hi = clusterEnd.addingTimeInterval(margin)
-        return records.filter { let t = $0.date(epoch: epoch); return t >= lo && t <= hi }
+        return NightScope(records: records.filter { let t = $0.date(epoch: epoch); return t >= lo && t <= hi },
+                          vetoes: detection.vetoes, declinedRemnantStart: nil)
+    }
+
+    /// "Within one epoch step of the archive floor" for the stale-remnant backstop (decision 120c).
+    static let remnantFloorTolerance: TimeInterval = TimeInterval(BulkRecord.epochSeconds)
+
+    /// The first overnight run of sleep-vitals epochs that starts at or after `after` (decision 120c):
+    /// `sleepVitalTimes` split wherever two consecutive epochs sit more than
+    /// `ActivityPeriod.hrGateVitalsWindow` apart, longer than `ActivityPeriod.minSleepDuration`,
+    /// overnight by `SleepWindow.isOvernightBlock`, and dense by the HR-gate exemption's own rule
+    /// (`ActivityPeriod.sleepVitalsAreDense`). nil when there is none.
+    static func laterSleepVitalsNight(after: Date, in sleepVitalTimes: [Date]) -> DateInterval? {
+        let times = sleepVitalTimes.filter { $0 >= after }.sorted()
+        guard var runStart = times.first else { return nil }
+        var runs: [DateInterval] = []
+        for (prev, next) in zip(times, times.dropFirst())
+        where next.timeIntervalSince(prev) > ActivityPeriod.hrGateVitalsWindow {
+            runs.append(DateInterval(start: runStart, end: prev))
+            runStart = next
+        }
+        runs.append(DateInterval(start: runStart, end: times[times.count - 1]))
+        return runs.first {
+            $0.duration > ActivityPeriod.minSleepDuration
+                && SleepWindow.isOvernightBlock(start: $0.start, end: $0.end)
+                && ActivityPeriod.sleepVitalsAreDense(from: $0.start, to: $0.end, times)
+        }
     }
 
     /// The OBSERVED-GAP GUARD's one decision, factored out so the backward cluster chain and the

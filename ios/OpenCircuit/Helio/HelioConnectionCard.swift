@@ -11,19 +11,21 @@ struct HelioConnectionCard: View {
     /// appear and whenever the link or session phase moves, not on every render.
     @State private var hasKey = HelioKeyStore.shared.hasKey
     @State private var keyRejected = HelioKeyStore.shared.isRejected
+    @State private var keyRefused = HelioKeyStore.shared.isRefusedPendingRetry
 
     private var session: HelioSession? { connection.session }
 
     private func refreshKeyState() {
         hasKey = HelioKeyStore.shared.hasKey
         keyRejected = HelioKeyStore.shared.isRejected
+        keyRefused = HelioKeyStore.shared.isRefusedPendingRetry
     }
 
     private var status: HelioStatus {
         HelioStatus.from(connection: connection.state, phase: session?.phase,
                          hasKey: hasKey, keyRejected: keyRejected,
                          hasSavedStrap: HelioConnection.hasSavedStrap,
-                         endedBusy: connection.endedBusy)
+                         endedBusy: connection.endedBusy, keyRefused: keyRefused)
     }
 
     var body: some View {
@@ -63,7 +65,8 @@ struct HelioConnectionCard: View {
         case .notSetUp, .keyNeeded, .keyRejected:
             Button(status.kind == .notSetUp ? String(localized: "Set up the strap") : String(localized: "Add the key"), action: onSetUp)
                 .buttonStyle(.borderedProminent)
-        case .notFound, .disconnected, .strapBusy:
+        case .notFound, .disconnected, .strapBusy, .keyRefused:
+            // A refused key (122b): a fresh connection, held to the once-a-minute of opening the app.
             Button("Try again") { connection.reconnectNow() }
                 .buttonStyle(.bordered)
         case .ready, .syncing:

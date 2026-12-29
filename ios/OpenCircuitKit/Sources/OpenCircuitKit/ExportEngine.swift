@@ -11,11 +11,12 @@
 // date-only fields (sleep night, daily rollup day) to keep the file readable.
 //
 // SCHEMA v3 (rich export). v3 is a strict SUPERSET of v2: every key v2 emitted is still
-// emitted, at the same JSON path, with byte-identical bytes — there is no dual emitter and no
-// compatibility mode, so a consumer written against v2 keeps working and `ExportSchemaV3Tests`
-// is what stops that promise from rotting. New material (per-session sleep with its hypnogram,
-// export metadata, sampling coverage, provenance/units/notes) lands only in NEW keys and NEW
-// CSV sections.
+// emitted, at the same JSON path, with the same value, and every v2 CSV column keeps its name and
+// position (an object or row may gain additions, so the bytes are not identical) — there is no
+// dual emitter and no compatibility mode, so a consumer written against v2 keeps working and
+// `ExportSchemaV3Tests` is what stops that promise from rotting. New material (per-session
+// sleep with its hypnogram, export metadata, sampling coverage, provenance/units/notes) lands
+// in new JSON keys, new CSV sections or appended CSV columns.
 //
 // Two timestamp policies, deliberately: the v2 sections keep printing UTC ("…Z") because
 // changing them would break the superset promise, while every NEW section prints the device's
@@ -27,8 +28,10 @@ import Foundation
 
 public enum ExportEngine {
 
-    /// Bumped from 2 unconditionally: v3 is a byte-superset of v2, so there is no variant to
-    /// select between and nothing for a v2 consumer to fall back to.
+    /// Bumped from 2 unconditionally: v3 is a superset of v2 (same keys, values and column
+    /// positions; additions only), so there is no variant to select between and nothing for a v2
+    /// consumer to fall back to. A reader that requires an exact CSV column count must accept
+    /// appended columns.
     public static let schemaVersion = 3
 
     // MARK: - Row types
@@ -528,6 +531,26 @@ public enum ExportEngine {
         value ?? NSNull()
     }
 
+    /// The summary fields whose stored 0 means "no value", in column order. The store writes a
+    /// score only when it is > 0 and per-stage heart rate only from the ring's own staging (a
+    /// strap night never sets it), so 0 is never a measurement for any of these. Their legacy
+    /// numeric fields keep the 0 on the wire; the list is how a reader tells the difference.
+    static let unavailableCandidateFields = ["skinTempC", "sleepScore", "stressScore", "feelScore",
+                                             "hrDeep", "hrLight", "hrRem", "hrAwake"]
+
+    static func unavailableSummaryFields(_ row: SleepRow) -> [String] {
+        var fields: [String] = []
+        if row.skinTempC <= 0 { fields.append("skinTempC") }
+        if row.sleepScore <= 0 { fields.append("sleepScore") }
+        if row.stressScore <= 0 { fields.append("stressScore") }
+        if row.feelScore <= 0 { fields.append("feelScore") }
+        if row.hrDeep <= 0 { fields.append("hrDeep") }
+        if row.hrLight <= 0 { fields.append("hrLight") }
+        if row.hrRem <= 0 { fields.append("hrRem") }
+        if row.hrAwake <= 0 { fields.append("hrAwake") }
+        return fields
+    }
+
     // MARK: - CSV
 
     /// RFC-4180 field escaper. Every CSV field goes through this.
@@ -576,9 +599,9 @@ public enum ExportEngine {
         return lines.joined(separator: "\n")
     }
 
-    /// CSV for nightly sleep summaries. Header includes all stored columns.
+    /// CSV for nightly sleep summaries. `unavailableFields` is appended after the legacy columns.
     public static func sleepCSV(_ rows: [SleepRow]) -> String {
-        var lines = ["night,asleepMin,deepMin,lightMin,remMin,awakeMin,efficiency,inBedStart,inBedEnd,skinTempC,sleepScore,stressScore,feelScore,hrDeep,hrLight,hrRem,hrAwake,movementLevels"]
+        var lines = ["night,asleepMin,deepMin,lightMin,remMin,awakeMin,efficiency,inBedStart,inBedEnd,skinTempC,sleepScore,stressScore,feelScore,hrDeep,hrLight,hrRem,hrAwake,movementLevels,unavailableFields"]
         for r in rows {
             lines.append(csvLine([
                 dateOnly.string(from: r.night),
@@ -591,7 +614,8 @@ public enum ExportEngine {
                 "\(r.sleepScore)", "\(r.stressScore)",
                 "\(r.feelScore)",
                 "\(r.hrDeep)", "\(r.hrLight)", "\(r.hrRem)", "\(r.hrAwake)",
-                r.movementLevels.map(String.init).joined(separator: "|")
+                r.movementLevels.map(String.init).joined(separator: "|"),
+                unavailableSummaryFields(r).joined(separator: "|")
             ]))
         }
         return lines.joined(separator: "\n")
@@ -656,6 +680,7 @@ public enum ExportEngine {
                 var s = "\(c.label):\(c.outcome.rawValue):4c=\(c.page4CCount):47=\(c.page47Count):50=\(c.endMarkerCount):added=\(c.recordsAdded)"
                 if let p4d = c.page4DCount { s += ":4d=\(p4d)" }
                 if let sport = c.sportSampleCount { s += ":sport=\(sport)" }
+                if let failures = c.page47ArchiveFailureCount { s += ":47ArchiveFailed=\(failures)" }
                 return s
             }.joined(separator: "|")
             lines.append(csvLine([
@@ -936,15 +961,16 @@ public enum ExportEngine {
             "hrLight": r.hrLight,
             "hrRem": r.hrRem,
             "hrAwake": r.hrAwake,
-            "movementLevels": r.movementLevels
+            "movementLevels": r.movementLevels,
+            "unavailableFields": unavailableSummaryFields(r)
         ]
     }
 
     /// All three tables as a single JSON blob with an `exportedAt` timestamp.
     /// Returns nil only if JSON serialization fails (should never happen in practice).
     ///
-    /// `metadata` and `sleepSessions` are the schema-v3 additions; both are defaulted so every
-    /// v2-era call site and test compiles and emits the same bytes it always did.
+    /// `metadata` and `sleepSessions` are defaulted so v2-era call sites still work and their
+    /// existing fields retain the same values.
     public static func toJSON(samples: [SampleRow], sleep: [SleepRow],
                               daily: [DailyRow], stepSamples: [StepSampleRow] = [],
                               naps: [NapRow] = [],
@@ -1003,6 +1029,7 @@ public enum ExportEngine {
                     "syncAckFlag": jsonOrNull(channel.syncAckFlag),
                     "page4CCount": channel.page4CCount,
                     "page47Count": channel.page47Count,
+                    "page47ArchiveFailureCount": jsonOrNull(channel.page47ArchiveFailureCount),
                     // ADDITIVE, and NULL rather than 0 on a bundle written before the counters
                     // existed — `jsonOrNull` preserves the one distinction they were added for
                     // ("we counted zero sport pages" vs "this build never counted"). A 0x4d page
@@ -1360,6 +1387,12 @@ public enum ExportEngine {
     /// Honest caveats shipped inside the file. Every one of these is a claim we would otherwise
     /// be making silently by exporting the number at all.
     private static var notes: [String: String] { [
+        "unavailableFields":
+            "Lists which of skinTempC, sleepScore, stressScore, feelScore, hrDeep, hrLight, hrRem " +
+            "and hrAwake have no stored value for this night. " +
+            "Their numeric fields retain 0 for compatibility; ignore those values when listed. " +
+            "The list is an array in JSON and uses | separators in the nightly sleep CSV. " +
+            "An empty list means all eight have a value.",
         "hrvSDNN":
             "The hrvSDNN sample kind carries RMSSD, not SDNN. The ring reports RMSSD and " +
             "HealthKit offers only an SDNN field; no fixed RMSSD→SDNN conversion exists, so the " +

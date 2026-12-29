@@ -62,6 +62,11 @@ protocol StrapWorkoutHeartRateSource: AnyObject {
     var ready: Bool { get }
     var syncing: Bool { get }
     var canStreamHeartRate: Bool { get }
+    /// The running workout stream has produced no valid reading (triage 2026-12-18): the workout
+    /// screen says heart rate isn't arriving instead of showing "--" with no explanation.
+    var workoutHeartRateNoReading: Bool { get }
+    /// Decision 121g: the app's fallback has Heart Rate Broadcast on for the workout's stream.
+    var heartRateBroadcastFallbackOn: Bool { get }
     var heartRateObserver: (@MainActor (Int, Date) -> Void)? { get set }
     /// Beat-to-beat (RR) intervals received on this connection so far (a running total).
     var rrIntervalsReceived: Int { get }
@@ -74,6 +79,12 @@ protocol StrapWorkoutHeartRateSource: AnyObject {
 }
 
 extension HelioSession: StrapWorkoutHeartRateSource {}
+
+/// Test sources model a stream that reads; `HelioSession`'s own flag is the real answer.
+extension StrapWorkoutHeartRateSource {
+    var workoutHeartRateNoReading: Bool { false }
+    var heartRateBroadcastFallbackOn: Bool { false }
+}
 
 /// An indoor run or walk's steps from the strap (#339, decision 84b): the realtime step stream. Apart
 /// from `StrapWorkoutHeartRateSource` so a source without it simply has no steps. `HelioSession` conforms.
@@ -398,6 +409,12 @@ final class StrapWorkoutRecorder {
     var isPaused: Bool { ledger?.isPaused == true }
     /// The strap's link is down right now (a gap is being recorded).
     var linkDown: Bool { ledger?.isInGap == true }
+    /// The strap's stream has produced no valid reading this workout (triage 2026-12-18): the
+    /// session recorded why (its counts-only report); the screen says it plainly. Comes down by
+    /// itself on the first valid frame. Not shown over the link-down notice, which explains itself.
+    var strapHRSilent: Bool { attached?.workoutHeartRateNoReading == true && !linkDown }
+    /// Decision 121g: Heart Rate Broadcast is on for this workout's stream because of the app's fallback.
+    var strapBroadcastOn: Bool { attached?.heartRateBroadcastFallbackOn == true && !linkDown }
 
     /// The reading is too old to show as live (the strap streams once a second).
     var currentHRIsStale: Bool {
@@ -1692,3 +1709,34 @@ struct StrapRecoveryAlert {
 
     func notNow() { recorder.postponeRecovered() }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+extension StrapWorkoutRecorder {
+    /// `-OCDemoScreen strap-workout-active` (DEBUG simulator only): seat this recorder in the
+    /// ACTIVE state over SYNTHETIC values, so the strap's live workout screen can be reviewed by
+    /// screenshot. A simulator has no strap, so no real session can ever reach that screen.
+    ///
+    /// Display state only: no tick loop, no stream, no journal write, no workout mode and no
+    /// HealthKit write. `zonesSnapshot` is seated so `activeZones` never reads the profile.
+    func demoSeatActive(sport: WorkoutSportType,
+                        activeSeconds: TimeInterval,
+                        bpm: Int?,
+                        readings: Int,
+                        breakdown: WorkoutZoneBreakdown,
+                        swings: Int?,
+                        kilocalories: Int?,
+                        modeStatus: StrapWorkoutModeStatus) {
+        selectedSport = sport
+        self.activeSeconds = activeSeconds
+        currentHR = bpm
+        currentHRAt = bpm == nil ? nil : Date()
+        hrSampleCount = readings
+        liveZoneBreakdown = breakdown
+        strapSwings = swings
+        strapKilocalories = kilocalories
+        workoutModeStatus = modeStatus
+        zonesSnapshot = HeartRateZones(percentOfMax: 179)
+        state = .active
+    }
+}
+#endif

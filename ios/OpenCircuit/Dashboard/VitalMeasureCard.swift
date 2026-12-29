@@ -65,7 +65,9 @@ struct VitalMeasureSource {
 
     @MainActor
     private static func facts(of live: StrapLiveHeartRate) -> StrapMeasureFacts {
-        StrapMeasureFacts(canMeasure: live.canMeasure, measuring: live.measuring, liveHR: live.liveHR)
+        StrapMeasureFacts(canMeasure: live.canMeasure, measuring: live.measuring, liveHR: live.liveHR,
+                          noReading: live.noReading, noReadingCause: live.noReadingCause,
+                          streamUnavailable: live.streamUnavailable)
     }
 }
 
@@ -119,6 +121,9 @@ struct VitalMeasureCard: View {
                         .frame(height: 150)
                     if case .strap = state.control {
                         Text(StrapLiveHeartRate.durationCopy).font(.caption2).foregroundStyle(.secondary)
+                        if source.strapLive?.broadcastOn == true {   // decision 121g
+                            Text(StrapLiveHeartRate.broadcastOnCopy).font(.caption2).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

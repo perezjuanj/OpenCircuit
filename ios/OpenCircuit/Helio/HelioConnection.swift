@@ -54,6 +54,12 @@ final class HelioConnection: NSObject {
     @ObservationIgnored private var central: CBCentralManager?
     @ObservationIgnored private var peripheral: CBPeripheral?
     @ObservationIgnored private var characteristics: [ZeppCharacteristic: CBCharacteristic] = [:]
+    /// The services this connection discovered (triage 2026-12-18): read only to say whether the
+    /// standard Heart Rate service (`0x180D`) was there when `0x2A37` wasn't.
+    @ObservationIgnored private var discoveredServiceUUIDs: Set<CBUUID> = []
+    /// `0x2A37` characteristics this connection's discovery found, across all services (decision 121h:
+    /// a count for the live-HR line; `characteristics` keeps only the last one found).
+    @ObservationIgnored private var heartRateCharacteristicsFound = 0
     @ObservationIgnored private var pendingServices = 0
     @ObservationIgnored private var writeQueue: [ZeppWrite] = []
     @ObservationIgnored private var localStore: LocalStore?
@@ -97,6 +103,10 @@ final class HelioConnection: NSObject {
     @ObservationIgnored private var activationSync = HelioActivationSync()
     /// #372: straps that refused the key in this foreground connect (`HelioStrapSearch`).
     @ObservationIgnored private(set) var strapSearch = HelioStrapSearch()
+    /// Decision 122c: when "Try again" asked for the next session (`tryKeyAgain`). Counted only for a
+    /// session made within `HelioKeyAttempt.tryAgainLifetime`, so a reconnect that never completed
+    /// can't hand a much later connection the by-hand spacing.
+    @ObservationIgnored var tryAgainRequestedAt: Date?
 
     private enum PendingAction { case scan, reconnect, resumeRestored }
 
@@ -222,7 +232,7 @@ final class HelioConnection: NSObject {
         // Never leave the strap buzzing (§15.4): the stop goes out, and gets half a second to leave
         // the radio (HelioVerify's margin), before the link is cancelled.
         // A sync in progress gets its `03 09` before the link goes (the strap keeps the data either way).
-        let wasBusy = session?.isFinding == true || session?.syncing == true
+        let wasBusy = session?.isFinding == true || session?.syncing == true || session?.backgroundWalkRunning == true
         session?.stopFind()
         session?.stopLiveHeartRate()
         session?.abortSync()
@@ -256,7 +266,10 @@ final class HelioConnection: NSObject {
         peripheral = nil
         // Its timeline is retired: nothing will flush it again, so its workout exclusions go too
         // (review-238b N-1). Its stored rows stay, as every other forget leaves them.
-        if let timeline = Self.savedTimeline { StrapWorkoutHealthExclusions.retire(timeline: timeline) }
+        if let timeline = Self.savedTimeline {
+            StrapWorkoutHealthExclusions.retire(timeline: timeline)
+            StrapWorkoutWalkOwed().retire(timeline)   // decision 125m: its owed walk goes too
+        }
         UserDefaults.standard.removeObject(forKey: Self.savedPeripheralKey)
     }
 
@@ -286,9 +299,9 @@ final class HelioConnection: NSObject {
 
     /// The strap on this link refused the key in a foreground connect: drop it, skip it, and search
     /// for the key's own strap. Deferred one turn: this runs from inside the session's event handling.
-    private func passOverRefusingStrap() {
+    private func passOverRefusingStrap(otherTraffic: Int) {
         guard let refusing = peripheral else { return }
-        strapSearch.refusedBy(refusing.identifier)
+        strapSearch.refusedBy(refusing.identifier, otherTraffic: otherTraffic)
         helioLog.notice("helio: this strap refused the key; searching for another (\(self.strapSearch.refused.count, privacy: .public) passed over)")
         Task { @MainActor [weak self] in
             guard let self, self.peripheral === refusing else { return }
@@ -303,12 +316,13 @@ final class HelioConnection: NSObject {
     /// key really is wrong for all of them, so decision 7's end state: the key is marked rejected and
     /// the app goes back to the first refusing strap (standard heart rate only).
     private func searchRanOut() {
-        guard let first = strapSearch.ranOut() else {
+        // Decision 122g: the run-out is one refusal of the key, through 122b (a proven key isn't marked).
+        guard let (first, refusal) = strapSearch.ranOut(recordingIn: keyStore, now: Date(), foreground: Self.appIsActive) else {
             state = .notFound
             return
         }
-        keyStore.markRejected()
-        helioLog.notice("helio: no strap nearby accepted the key; key marked rejected")
+        if let refusal { breadcrumbs.keyRefusal(refusal) }
+        helioLog.notice("helio: no strap nearby accepted the key; \(self.keyStore.isRejected ? "key marked rejected" : "refusal recorded, will retry", privacy: .public)")
         guard central?.state == .poweredOn,
               let known = central?.retrievePeripherals(withIdentifiers: [first]).first else {
             state = .notFound
@@ -404,11 +418,26 @@ final class HelioConnection: NSObject {
         session.appInBackground = !Self.appIsActive
         session.passesWrongKeyOn = HelioStrapSearch.passesWrongKeyOn(
             appIsActive: Self.appIsActive, backgroundRunActive: backgroundRunAdoptsNewSessions || activeBackgroundRuns > 0)
+        // Decision 122: why this connection is trying the key, for the retry spacing.
+        session.keyAttempt = HelioKeyAttempt.forConnection(appIsActive: Self.appIsActive, passingOver: strapSearch.isPassingOver,
+                                                           tryAgain: HelioKeyAttempt.tryAgainApplies(requestedAt: tryAgainRequestedAt, now: Date()))
+        tryAgainRequestedAt = nil
         made.session = session
         self.session = session
         // Shortcuts' wake alarm (#260, decision 52b): a request saved while the strap was away is
         // applied right after this connection's setup reads the alarm list.
         StrapWakeAlarmApplier.shared.attach(to: session)
+        // Decision 125i: a background walk abandoned with a reply still owed leaves a link that may not
+        // fetch again. One turn later (this runs from inside the session's handling), drop it and arm the
+        // standing connect; the reconnect syncs (on connect in front, by the next run in the background).
+        session.onLinkResetNeeded = { [weak self, weak session] in
+            Task { @MainActor in
+                // 125n: re-checked now: a stream or workout that started in between keeps the link.
+                guard let self, let session, self.session === session, session.linkResetDue() else { return }
+                self.disconnectForBackground(cancelNow: false)
+                self.rearmAfterTeardown()
+            }
+        }
         session.start()
     }
 
@@ -442,7 +471,7 @@ final class HelioConnection: NSObject {
         let kind: TaskRecord.Kind = UIApplication.shared.applicationState == .active ? .foreground : .backgroundSync
         observability.recordSyncOutcome(kind: kind, success: !result.interrupted && result.roundsFailed == 0,
                                         // i18n: machine (the activity log line)
-                                        detail: "helio: \(result.roundsStored) round(s) stored, \(result.roundsFailed) failed, \(result.nights.count) night(s)")
+                                        detail: "helio: \(result.roundsDetail)")
         guard let store else { return }
         // Decision 78f: a Sleep Focus end iOS didn't report is noticed here, before the flush decides.
         await SleepFocusDetection.check(kind: kind == .foreground ? "foreground" : "postSync")
@@ -588,11 +617,32 @@ struct HelioActivationSync {
     /// the throttle doesn't count it. The workout's own End runs the sync it held back.
     mutating func shouldSync(phase: HelioSession.Phase, syncing: Bool, finding: Bool, liveHeartRate: Bool,
                              lastCompletedSync: Date?, now: Date, workoutHoldsStrap: Bool = false) -> Bool {
-        guard phase == .ready, !syncing, !finding, !liveHeartRate, !workoutHoldsStrap else { return false }
+        decide(phase: phase, syncing: syncing, finding: finding, liveHeartRate: liveHeartRate,
+               lastCompletedSync: lastCompletedSync, now: now, workoutHoldsStrap: workoutHoldsStrap) != .skip
+    }
+
+    enum Decision: Equatable {
+        case skip
+        /// `liftedForOwedWalk`: the throttle held, and an owed workout walk lifted it (decision 125d);
+        /// the caller records the lift (`StrapWorkoutWalkOwed.recordLift`).
+        case sync(liftedForOwedWalk: Bool)
+    }
+
+    /// `shouldSync`, plus decision 125d: a strap whose workout walk is owed (a background sync that
+    /// couldn't walk) lifts the throttle, at most once per `ForegroundAutoSync.interval`
+    /// (`StrapWalkOwedThrottle`, from `lastOwedLift`).
+    mutating func decide(phase: HelioSession.Phase, syncing: Bool, finding: Bool, liveHeartRate: Bool,
+                         lastCompletedSync: Date?, now: Date, workoutHoldsStrap: Bool = false,
+                         walkOwed: Bool = false, lastOwedLift: Date? = nil) -> Decision {
+        guard phase == .ready, !syncing, !finding, !liveHeartRate, !workoutHoldsStrap else { return .skip }
+        var lifted = false
         if let last = [lastStarted, lastCompletedSync].compactMap({ $0 }).max(),
-           now >= last, now.timeIntervalSince(last) < ForegroundAutoSync.interval { return false }
+           now >= last, now.timeIntervalSince(last) < ForegroundAutoSync.interval {
+            guard StrapWalkOwedThrottle.lifts(owed: walkOwed, lastLift: lastOwedLift, now: now) else { return .skip }
+            lifted = true
+        }
         lastStarted = now
-        return true
+        return .sync(liftedForOwedWalk: lifted)
     }
 }
 
@@ -600,11 +650,20 @@ extension HelioConnection {
     /// The app came to the front: the session's own reaction (Tier 0), then the activation sync. A sync
     /// started here is a foreground sync: if the app leaves before it ends, `syncEnded` runs its alert
     /// pass (review-236 S1).
+    /// Decision 125: a walk running after a background run's flush yields to this sync (`syncHistory`
+    /// queues it behind the walk's stop), and an owed walk lifts the throttle once per interval.
     static func becameActive(_ session: HelioSession, gate: inout HelioActivationSync, lastCompletedSync: Date?, now: Date) {
         session.appDidBecomeActive()
-        if gate.shouldSync(phase: session.phase, syncing: session.syncing, finding: session.isFinding,
-                           liveHeartRate: session.liveHeartRateRunning, lastCompletedSync: lastCompletedSync, now: now,
-                           workoutHoldsStrap: StrapWorkoutRecorder.holdsStrapLink) {
+        let owed = session.walkOwed
+        let decision = gate.decide(phase: session.phase, syncing: session.syncing, finding: session.isFinding,
+                                   liveHeartRate: session.liveHeartRateRunning, lastCompletedSync: lastCompletedSync, now: now,
+                                   workoutHoldsStrap: StrapWorkoutRecorder.holdsStrapLink,
+                                   walkOwed: owed.isOwed(session.timeline), lastOwedLift: owed.lastLift(session.timeline))
+        if case .sync(let lifted) = decision {
+            if lifted {
+                owed.recordLift(session.timeline, now: now)
+                helioLog.notice("helio: activation sync: the throttle was lifted for an owed workout walk")
+            }
             session.syncHistory(manual: false)
         }
         session.activationSyncWasDecided()   // decision 81b: live heart rate on open goes after this
@@ -663,10 +722,30 @@ extension HelioConnection {
             breadcrumbs.stepStream(report)
         case .workoutMode(let line):
             breadcrumbs.workoutMode(line)
+        case .liveMeasureNoReading(let report):
+            // Foreground-only by construction (a Measure stream stops on backgrounding), so no wake.
+            breadcrumbs.liveMeasureNoReading(report)
+        case .workoutHeartRateNoReading(let report):
+            // A workout's stream saw nothing valid (triage 2026-12-18): counts and codes only.
+            breadcrumbs.workoutHRNoReading(report)
+        case .heartRateStreamUnavailable(let characteristicDiscovered, let serviceDiscovered, let endpointListed):
+            // Once per connection: the stream can't run here at all (0x2A37 or 0x001D missing).
+            breadcrumbs.heartRateStreamUnavailable(characteristicDiscovered: characteristicDiscovered,
+                                                   serviceDiscovered: serviceDiscovered,
+                                                   endpointListed: endpointListed)
+        case .heartRateBroadcastFallback(let report, let workout):
+            // Decision 121h: a stream the fallback ran on got frames; counts and the outcome word only.
+            breadcrumbs.heartRateBroadcastFallback(report, workout: workout)
+        case .heartRateBroadcastRestore(let outcome):
+            breadcrumbs.heartRateBroadcastRestore(outcome)
         case .authenticated:
             keyAccepted()
-        case .keyRefusedByStrap:
-            passOverRefusingStrap()
+        case .keyRefusedByStrap(let otherTraffic):
+            passOverRefusingStrap(otherTraffic: otherTraffic)
+        case .keyRefusal(let report):
+            breadcrumbs.keyRefusal(report)
+        case .keyAcceptedAfterRefusals(let report):
+            breadcrumbs.keyAccepted(report)
         }
     }
 
@@ -723,7 +802,8 @@ extension HelioConnection: HelioBackgroundLink {
 
     func disconnectForBackground(cancelNow: Bool) {
         // `disconnect()` drops the session before the link goes, so `didDisconnectPeripheral` can't see
-        // a busy strap any more: note it here, so nothing reconnects by itself (decision 7).
+        // a busy strap any more: note it here, so nothing reconnects by itself (decision 7). A refused
+        // key (122b) needs nothing here: `disconnect()` already drops the wish to be connected.
         if session?.phase == .strapBusy { latchBusy() }
         disconnect(cancelNow: cancelNow)
     }
@@ -781,6 +861,12 @@ extension HelioConnection: HelioTransport {
         guard let c = characteristics[characteristic] else { return false }
         return c.properties.contains(.notify) || c.properties.contains(.indicate)
     }
+
+    var heartRateServiceDiscovered: Bool {
+        discoveredServiceUUIDs.contains(CBUUID(string: ZeppGATT.heartRateServiceUUID))
+    }
+
+    var heartRateCharacteristicCount: Int { heartRateCharacteristicsFound }
 
     var maxWriteLength: Int { peripheral?.maximumWriteValueLength(for: .withoutResponse) ?? 20 }
 
@@ -949,6 +1035,9 @@ extension HelioConnection: CBCentralManagerDelegate {
                 latchBusy()
                 wantConnection = false
             }
+            // Decision 122b: a refused key ends like a busy strap, without the busy latch: no reconnect
+            // by itself. The next connection that happens anyway retries it, spaced by the table.
+            if HelioKeyRetryRule.endsStandingConnect(session?.phase) { wantConnection = false }
             session?.linkLost()
             session = nil
             characteristics = [:]
@@ -987,6 +1076,8 @@ extension HelioConnection: CBPeripheralDelegate {
                 return
             }
             pendingServices = services.count
+            discoveredServiceUUIDs = Set(services.map(\.uuid))
+            heartRateCharacteristicsFound = 0
             for service in services { peripheral.discoverCharacteristics(nil, for: service) }
         }
     }
@@ -999,6 +1090,7 @@ extension HelioConnection: CBPeripheralDelegate {
                 guard service.uuid != CBUUID(string: ZeppGATT.firmwareUpdateServiceUUID) else { continue }
                 for known in ZeppCharacteristic.allCases where CBUUID(string: known.uuidString) == characteristic.uuid {
                     characteristics[known] = characteristic
+                    if known == .heartRateMeasurement { heartRateCharacteristicsFound += 1 }
                 }
             }
             pendingServices -= 1
@@ -1011,7 +1103,10 @@ extension HelioConnection: CBPeripheralDelegate {
                                 error: Error?) {
         MainActor.assumeIsolated {
             guard let which = known(characteristic) else { return }
-            session?.notificationStateChanged(which, enabled: characteristic.isNotifying, failed: error != nil)
+            // Triage 2026-12-18: the CBError/CBATTError code rides along (it was lost before, so a
+            // failed 0x2A37 enable couldn't be told from a strap that sent nothing).
+            session?.notificationStateChanged(which, enabled: characteristic.isNotifying, failed: error != nil,
+                                              errorCode: Self.errorCode(error))
         }
     }
 

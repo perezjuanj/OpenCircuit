@@ -255,6 +255,7 @@
     },
     "NSPhotoLibraryAddUsageDescription" : {
       "comment" : "Share card: Save Image adds one picture to Photos (#464)",
+      "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -292,8 +293,7 @@
             "value" : "O OpenCircuit salva na sua biblioteca de fotos a imagem das pontuações que você escolher compartilhar. Ele nunca lê as suas fotos."
           }
         }
-      },
-      "extractionState" : "extracted_with_value"
+      }
     }
   },
   "version" : "1.0"

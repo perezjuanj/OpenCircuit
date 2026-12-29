@@ -175,6 +175,50 @@ final class VitalMeasureStateTests: XCTestCase {
         XCTAssertTrue(s.isLive)
     }
 
+    /// Triage 2026-12-18: a measurement that ended with nothing valid says so where "measuring…"
+    /// was, instead of quietly going back to the stored reading's age. A running attempt wins again.
+    func testTheStrapSaysNoReadingAfterAMeasurementGotNothing() {
+        var strap = StrapMeasureFacts(canMeasure: true, measuring: false, liveHR: nil, noReading: true)
+        var s = VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap)
+        XCTAssertEqual(s.statusText, StrapLiveHeartRate.noReadingShortCopy)
+        XCTAssertNil(s.liveValue)
+        XCTAssertFalse(s.streaming)
+        XCTAssertFalse(s.isLive, "the stored reading still shows, with the notice in the age's place")
+        XCTAssertEqual(s.control, .strap, "the button stays, so trying again is one tap")
+
+        strap.measuring = true   // the next attempt is running: back to "measuring…"
+        s = VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap)
+        XCTAssertEqual(s.statusText, "measuring…")
+    }
+
+    /// Triage 2026-12-18: the status is TRUE to the recorded cause — a refused subscription points
+    /// at pairing, a stream the connection can't run points at reconnecting, and only plain silence
+    /// keeps the snug-fit wording.
+    func testTheStrapNoReadingStatusMatchesTheRecordedCause() {
+        var strap = StrapMeasureFacts(canMeasure: true, measuring: false, liveHR: nil, noReading: true)
+        strap.noReadingCause = .notifyFailed
+        XCTAssertEqual(VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap).statusText,
+                       StrapLiveHeartRate.notAllowedShortCopy)
+        strap.noReadingCause = .streamUnavailable
+        XCTAssertEqual(VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap).statusText,
+                       StrapLiveHeartRate.unavailableShortCopy)
+        strap.noReadingCause = .silence
+        XCTAssertEqual(VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap).statusText,
+                       StrapLiveHeartRate.noReadingShortCopy)
+    }
+
+    /// Triage 2026-12-18: an authenticated connection that can't stream at all says so on the card
+    /// (its control is hidden, which used to be the ONLY sign), without inventing a measurement.
+    func testTheStrapSaysTheStreamIsUnavailableWhenItCannotRunAtAll() {
+        var strap = StrapMeasureFacts(canMeasure: false, measuring: false, liveHR: nil, noReading: false)
+        strap.streamUnavailable = true
+        let s = VitalMeasureState.resolve(.heartRate, ring: nil, strap: strap)
+        XCTAssertEqual(s.statusText, StrapLiveHeartRate.unavailableShortCopy)
+        XCTAssertEqual(s.control, .none)
+        XCTAssertFalse(s.streaming)
+        XCTAssertNil(s.liveValue)
+    }
+
     // MARK: Whether the card is drawn (#259)
 
     /// With no device ready the card still shows the latest recorded reading and its age; only the

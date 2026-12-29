@@ -10,6 +10,9 @@
 // Decision 91h: what guarantees the strap's record of OpenCircuit's OWN workout is never offered is the
 // local `OwnWorkoutWindows` list, not Apple Health. The Health read is fail-closed: a read that failed
 // (or a locked phone) keeps the previous cache and announces nothing; an empty read is not a failure.
+// Decision 125e: a record left unannounced that way is asked about again (`reaskIfOwed`, from
+// `StrapWorkoutAnnounceReask`) when the phone unlocks, when the app comes to the front and at the end of
+// each background run. Since decision 125 the walk also runs in the background, after a run's flush.
 //
 // TWO DUPLICATE SHAPES the owner hit on his own phone, both fixed by `HelioStrapWorkoutKeep.covering`:
 //   • (A) CONTINUATION. The strap opens its own record SECONDS after an OpenCircuit workout ends, with
@@ -273,6 +276,15 @@ final class StrapDetectedWorkouts {
         await announce(now: now)
     }
 
+    /// Decision 125e: `reconcile` again, only while a kept record is still due its one notification
+    /// (a nil Health read held it back, or 125f's background detection couldn't ask for permission).
+    /// Otherwise nothing is read. Concurrent asks can't announce twice: `announce` claims a record
+    /// before its first await, and `announced` is persisted as each one is handled.
+    func reaskIfOwed() async {
+        guard StrapAnnouncementReaskRule.isOwed(items: items, announced: Set(state.announced).union(announcing), now: clock()) else { return }
+        await reconcile()
+    }
+
     private func announce(now: Date) async {
         let done = Set(state.announced).union(announcing)
         let due = items.filter { HelioStrapWorkoutAnnouncement.shouldAnnounce(start: $0.start, end: $0.end, announced: done, now: now) }
@@ -395,17 +407,22 @@ final class StrapDetectedWorkouts {
     }
 
     /// The ring's authorization handling (`RingSession.postAutomaticWorkoutNotification`): asked lazily,
-    /// a declined prompt is final (handled), only a transient enqueue error is retried.
+    /// a declined prompt is final (handled), only a transient enqueue error is retried. Decision 125f:
+    /// never asked with the app not active; the record then stays unannounced (false) and is asked about
+    /// again (`StrapWorkoutAnnounceReask`), which includes the app coming to the front.
     static func postNotification(_ item: StrapDetectedWorkout) async -> Bool {
         let center = UNUserNotificationCenter.current()
-        switch await center.notificationSettings().authorizationStatus {
-        case .authorized, .provisional, .ephemeral:
+        let status = await center.notificationSettings().authorizationStatus
+        switch StrapAnnouncementPermission.action(status: status, appIsActive: UIApplication.shared.applicationState == .active) {
+        case .post:
             break
-        case .notDetermined:
+        case .askThenPost:
             let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
             guard granted else { return true }
-        default:
+        case .settledWithoutPosting:
             return true
+        case .retryLater:
+            return false
         }
         let copy = notificationCopy(duration: item.duration, start: item.start)
         let content = UNMutableNotificationContent()

@@ -627,8 +627,16 @@ final class RingScanner: NSObject {
     /// a transient "Connecting…" is normal; only an explicit tap (Device Info ▸ Disconnect, the
     /// connect-card Cancel, or "Stop reconnecting") lands here.
     func forgetActiveRing() {
+        let ringID = Self.activePeripheralID
         Self.activePeripheralID = nil   // stop the foreground re-arm (hasSavedRing → false)
         disconnect()                    // wantConnection=false, full teardown; disconnect() sets state=.idle
+        if let ringID {
+            do {
+                try PairedHistoryStore(namespace: ringID).removeArchive()
+            } catch {
+                ringLog.error("Could not delete paired history for forgotten ring: \(String(describing: error), privacy: .private)")
+            }
+        }
         // `disconnect()` lands `.idle` from BOTH a live and a connecting link (verified above — it
         // sets `state = .idle` unconditionally), so the card drops any frozen "Connecting…". Re-assert
         // it defensively so a future disconnect() change can't silently wedge a gone ring on screen.

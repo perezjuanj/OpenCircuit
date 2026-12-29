@@ -155,14 +155,31 @@ final class CyclePredictorTests: XCTestCase {
         XCTAssertEqual(cal.startOfDay(for: pred.fertileWindowStart), expectedStart)
     }
 
-    func testPredict_DefaultPeriodDuration_5Days() {
-        // No completed periods → default 5-day duration
+    func testPredict_DefaultPeriodDuration_5CalendarDays() {
+        // No completed periods → the default is a 5-day period AS THE CALENDAR SHOWS IT: start…end
+        // inclusive, so end − start is 4 (the same convention as a logged period, see
+        // testPredict_UsesLoggedPeriodDuration). It used to be 5, which drew 6 predicted days.
         let p1 = CyclePredictor.PeriodEntry(start: daysAgo(28))
         let p2 = CyclePredictor.PeriodEntry(start: daysAgo(0))
         let pred = CyclePredictor.predict(from: [p1, p2])!
 
         let durDays = pred.nextPeriodEnd.timeIntervalSince(pred.nextPeriodStart) / 86_400
-        XCTAssertEqual(durDays, 5, accuracy: 0.01)
+        XCTAssertEqual(durDays, 4, accuracy: 0.01)
+        var day = cal.startOfDay(for: pred.nextPeriodStart)
+        var shown = 0
+        for _ in 0..<10 {
+            if CyclePredictor.isInPredictedPeriod(day, prediction: pred, calendar: cal) { shown += 1 }
+            day = cal.date(byAdding: .day, value: 1, to: day)!
+        }
+        XCTAssertEqual(shown, 5, "the calendar shows 5 predicted period days")
+    }
+
+    func testCycleStats_OneDayPeriodCountsTowardDuration() throws {
+        // A one-day period is logged with end == start; it is a real period, not a logging error.
+        let p1 = CyclePredictor.PeriodEntry(start: daysAgo(30), end: daysAgo(30))
+        let p2 = CyclePredictor.PeriodEntry(start: daysAgo(0))
+        let stats = try XCTUnwrap(CyclePredictor.cycleStats(from: [p1, p2]))
+        XCTAssertEqual(try XCTUnwrap(stats.avgPeriodDurationDays), 0, accuracy: 0.01)
     }
 
     func testPredict_RollsForwardWhenLoggingWentStale() {

@@ -165,6 +165,12 @@ private final class FakeStrapTransport: HelioTransport {
         for n in notifications { inbox.append((n.characteristic, n.bytes, false)) }
     }
 
+    /// As `push`, but delivered BEFORE everything already queued: another app's traffic that iOS
+    /// hands over ahead of the reply this session is waiting for.
+    func pushFront(_ notifications: [FakeZeppDevice.Notification]) {
+        for n in notifications.reversed() { inbox.insert((n.characteristic, n.bytes, false), at: 0) }
+    }
+
     /// A raw notification on a standard characteristic (e.g. `0x2A37`).
     func push(_ characteristic: ZeppCharacteristic, _ bytes: [UInt8]) {
         inbox.append((characteristic, bytes, false))
@@ -337,6 +343,85 @@ final class HelioSessionTests: XCTestCase {
         XCTAssertTrue(try store.pendingHealthSamples().isEmpty, "the ring's timeline is untouched")
     }
 
+    // MARK: another app's Path B fetch on the shared link (build-114 tester, 2026-12-17)
+
+    /// A valid-looking 16-byte Path B start reply on endpoint `0x004B`, as the strap answers the Zepp
+    /// app's own sync on the same iOS link (§6.1; plaintext on the Helio, §3.5). It announces one
+    /// activity record, nothing like the round this session asked for.
+    private func foreignPathBStartReply() -> [UInt8] {
+        [0x10, 0x01, 0x01] + le32(1) + stamp(midnight - 3600) + [0x00]
+    }
+
+    /// Drives a manual sync so the foreign message lands while this session awaits its own start
+    /// reply: syncs, injects `foreign` ahead of the queued real reply, and drains to the end.
+    private func syncWithForeignPathBTraffic(_ device: FakeZeppDevice, store: LocalStore,
+                                             foreign: [[UInt8]]) async throws -> HelioSyncResult {
+        var results: [HelioSyncResult] = []
+        let rig = connect(device, store: store, autoSync: false, finished: { results.append($0) })
+        XCTAssertEqual(rig.session.phase, .ready)
+        rig.session.syncHistory(manual: true)
+        // The two notify confirmations start the fetch and queue the strap's first real start reply.
+        rig.transport.drainSteps(2)
+        rig.transport.pushFront(foreign.flatMap { device.unsolicited(endpoint: 0x004B, $0) })
+        rig.transport.drain()
+        for _ in 0..<200 where results.isEmpty { await Task.yield() }
+        return try XCTUnwrap(results.first)
+    }
+
+    /// Another app's Path B start reply arriving first must not poison this session's round: before
+    /// the fix it was fed into the fetch machine as OUR start reply (HelioSession's `activityFetch`
+    /// case), announced 8 bytes, and the real 480-byte round failed `dataOverflow` — the tester's
+    /// every-sync "2 failed" while Zepp synced alongside.
+    func testAForeignPathBStartReplyDuringTheFetchPoisonsNoRound() async throws {
+        // Baseline: the same strap and sync with no foreign traffic.
+        var baseline: [HelioSyncResult] = []
+        _ = connect(makeStrap(), store: try makeStore(), finished: { baseline.append($0) })
+        for _ in 0..<200 where baseline.isEmpty { await Task.yield() }
+        let expected = try XCTUnwrap(baseline.first)
+        XCTAssertEqual(expected.roundsFailed, 0)
+
+        let store = try makeStore()
+        let device = makeStrap()
+        let result = try await syncWithForeignPathBTraffic(device, store: store,
+                                                           foreign: [foreignPathBStartReply()])
+        XCTAssertEqual(result.roundsFailed, 0, "a foreign 0x004B reply is never this session's round")
+        XCTAssertEqual(result.roundsStored, expected.roundsStored, "every real round still stores")
+        XCTAssertEqual(Set(device.fetchAcks), [0x09], "decision 8: still keep-acked, nothing deleted")
+        let timeline = SyncDeviceID.timeline(for: .zeppOS(model: "Helio Strap"), identityID: strapID)
+        let samples = try store.context.fetch(FetchDescriptor<StoredSample>())
+        XCTAssertEqual(samples.filter { $0.kindRaw == "heartRate" && $0.deviceID == timeline.rawValue }.count, 50,
+                       "the activity round arrived whole despite the foreign reply")
+    }
+
+    /// The sync line counts the foreign traffic (evidence another app is syncing the strap) instead
+    /// of parsing it: `unasked fetch message(s)=N (another app syncing this strap)`.
+    func testForeignPathBMessagesAreCountedForTheSyncLine() async throws {
+        let device = makeStrap()
+        let result = try await syncWithForeignPathBTraffic(device, store: try makeStore(),
+                                                           foreign: [foreignPathBStartReply(),
+                                                                     [0x10, 0x03, 0x01]])
+        XCTAssertEqual(result.foreignFetchMessages, 2)
+        XCTAssertEqual(result.roundsFailed, 0)
+        XCTAssertTrue(result.roundsDetail.contains("unasked fetch message(s)=2 (another app syncing this strap)"),
+                      "got: \(result.roundsDetail)")
+    }
+
+    /// A round that really fails names its type code and failure word on the sync line, so a
+    /// diagnostics bundle says WHICH types fail and why ("2 failed" alone cost a triage this data).
+    func testAFailedRoundNamesItsTypeAndFailureInTheSyncLine() async throws {
+        let device = makeStrap()
+        device.refuseTypes = [.pai]
+        var results: [HelioSyncResult] = []
+        _ = connect(device, store: try makeStore(), finished: { results.append($0) })
+        for _ in 0..<200 where results.isEmpty { await Task.yield() }
+        let result = try XCTUnwrap(results.first)
+        XCTAssertEqual(result.roundsFailed, 1)
+        XCTAssertEqual(result.roundsFailedDetails, ["0d refused"])
+        XCTAssertTrue(result.roundsDetail.contains("1 failed (0d refused)"), "got: \(result.roundsDetail)")
+        XCTAssertEqual(result.foreignFetchMessages, 0)
+        XCTAssertFalse(result.roundsDetail.contains("unasked"), "no foreign traffic, no foreign note")
+    }
+
     // MARK: the night is scored on the phone (#246, decision 48)
 
     /// A whole real sync, through the sink: the night ends with OpenCircuit's own Sleep Score and
@@ -436,7 +521,7 @@ final class HelioSessionTests: XCTestCase {
         var events: [HelioSessionEvent] = []
         let (session, transport) = foregroundSession(someoneElses, keys: keys) { events.append($0) }
         XCTAssertFalse(keys.isRejected, "a refusal by some strap is not proof the key is wrong")
-        XCTAssertEqual(events.filter { $0 == .keyRefusedByStrap }.count, 1)
+        XCTAssertEqual(events.filter { if case .keyRefusedByStrap = $0 { return true } else { return false } }.count, 1)
         XCTAssertFalse(events.contains(.authenticated))
         XCTAssertFalse(someoneElses.authenticated)
         XCTAssertFalse(transport.notifyChanges.contains { $0 == (.heartRateMeasurement, true) },
@@ -460,7 +545,7 @@ final class HelioSessionTests: XCTestCase {
         let (session, _) = foregroundSession(own, keys: keys) { events.append($0) }
         XCTAssertTrue(own.authenticated)
         XCTAssertEqual(events.filter { $0 == .authenticated }.count, 1)
-        XCTAssertFalse(events.contains(.keyRefusedByStrap))
+        XCTAssertFalse(events.contains { if case .keyRefusedByStrap = $0 { return true } else { return false } })
         XCTAssertNotEqual(session.phase, .keyRejected)
         XCTAssertFalse(keys.isRejected)
     }
@@ -3557,5 +3642,271 @@ extension HelioBackgroundSyncTests {
             XCTAssertEqual(run.ending, .synced)
             XCTAssertEqual(Set(writer.lastStrapNights.map(\.finalized)), [finalized], "Focus \(focusAfterEnd) min after the end")
         }
+    }
+}
+
+// MARK: - Live measure: a stream with no valid reading ends itself (triage 2026-12-18)
+
+/// A connected, authenticated session with a hand-driven clock, shared by the live-measure classes
+/// below (their file-private sibling, like `FakeStrapTransport`).
+@MainActor
+private final class LiveMeasureRig {
+    var clock = Date(timeIntervalSince1970: 1_760_000_000)
+    var events: [HelioSessionEvent] = []
+    private(set) var session: HelioSession!
+    private(set) var transport: FakeStrapTransport!
+
+    init(withoutHeartRateCharacteristic: Bool = false) {
+        let device = makeStrap()
+        let transport = FakeStrapTransport(device: device)
+        if withoutHeartRateCharacteristic { transport.available.remove(.heartRateMeasurement) }
+        let keys = MemoryKeyStore(keyHex)
+        let session = HelioSession(transport: transport, identityID: "5B1E4C2A-0000-4000-8000-0000000000B2",
+                                   key: keys.load(), keyStore: keys,
+                                   sink: nil, findState: HelioFindState(),
+                                   onSyncFinished: { _, _ in }, onEvent: { [weak self] in self?.events.append($0) },
+                                   clock: { [unowned self] in self.clock }, autoTick: false, autoSyncOnConnect: false)
+        transport.session = session
+        self.session = session
+        self.transport = transport
+        session.start()
+        transport.drain()
+    }
+
+    func advance(_ seconds: TimeInterval) {
+        clock = clock.addingTimeInterval(seconds)
+        session.tick(now: clock)
+    }
+}
+
+/// The no-reading cutoff, written against session API that exists on master too, so this class runs
+/// unchanged on master's code and shows the defect there: a Measure that got nothing used to hold
+/// "measuring…" for the full 90 s and then revert with nothing said.
+@MainActor
+final class StrapLiveMeasureTimeoutTests: XCTestCase {
+
+    /// A Measure that gets nothing ends itself at the cutoff, not at the 90 s end.
+    func testAMeasureWithNoFramesEndsItselfAtTheCutoff() {
+        let rig = LiveMeasureRig()
+        XCTAssertTrue(rig.session.canStreamHeartRate)
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        XCTAssertTrue(rig.session.liveHeartRateRunning)
+        rig.advance(29)
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "before the cutoff the measurement is still waiting")
+        rig.advance(2)
+        XCTAssertFalse(rig.session.liveHeartRateRunning, "31 s with no valid frame is over, not 'measuring…'")
+    }
+
+    /// The strap's 0-bpm placeholders (§9 row 5) are not readings: a stream of them ends the same way.
+    func testZeroBpmPlaceholderFramesDoNotCountAsReadings() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        for _ in 0..<31 {
+            rig.clock = rig.clock.addingTimeInterval(1)
+            rig.transport.push(.heartRateMeasurement, [0x00, 0x00])
+            rig.transport.drain()
+            rig.session.tick(now: rig.clock)
+        }
+        XCTAssertNil(rig.session.liveHR, "0 bpm is never a reading")
+        XCTAssertFalse(rig.session.liveHeartRateRunning, "a stream of placeholders ends like silence")
+    }
+
+    /// One valid frame keeps the measurement alive to its normal end — the cutoff never cuts a
+    /// working measurement short.
+    func testAValidFrameKeepsTheMeasureRunningToItsNormalEnd() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.clock = rig.clock.addingTimeInterval(5)
+        rig.transport.push(.heartRateMeasurement, [0x00, 62])
+        rig.transport.drain()
+        XCTAssertEqual(rig.session.liveHR, 62)
+        rig.advance(40)   // 45 s in, past the cutoff
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "a measurement with a reading runs its full 90 s")
+        rig.advance(46)   // 91 s in
+        XCTAssertFalse(rig.session.liveHeartRateRunning)
+    }
+}
+
+/// The notice and the counts-only report around the cutoff (the new surface of this fix).
+@MainActor
+final class StrapLiveMeasureNoticeTests: XCTestCase {
+
+    private func noReadingReports(_ rig: LiveMeasureRig) -> [StrapLiveMeasureReport] {
+        rig.events.compactMap { if case .liveMeasureNoReading(let report) = $0 { return report } else { return nil } }
+    }
+
+    /// The timeout flags the notice and reports the counts: what arrived, what was dropped, and the
+    /// strap's `05` reply to the start.
+    func testANoReadingEndFlagsTheNoticeAndReportsTheCounts() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        // The strap acks the start (`05 00` on 0x001D, §7.1) and then streams only placeholders,
+        // one per second until the cutoff ends the measurement at 30 s.
+        rig.transport.push(rig.transport.device.unsolicited(endpoint: 0x001D, [0x05, 0x00]))
+        rig.transport.drain()
+        for _ in 0..<30 {
+            rig.transport.push(.heartRateMeasurement, [0x00, 0x00])
+            rig.transport.drain()
+            rig.advance(1)
+        }
+        XCTAssertFalse(rig.session.liveHeartRateRunning)
+        XCTAssertTrue(rig.session.measureEndedWithoutReading)
+        XCTAssertTrue(StrapLiveHeartRate(session: rig.session).noReading)
+        let reports = noReadingReports(rig)
+        XCTAssertEqual(reports.count, 1, "one report per no-reading end")
+        XCTAssertEqual(reports.first?.validFrames, 0)
+        XCTAssertEqual(reports.first?.droppedFrames, 30)
+        XCTAssertEqual(reports.first?.controlStatus, 0x00)
+        XCTAssertEqual(reports.first.map(\.elapsed) ?? 0, 30, accuracy: 1.5)
+    }
+
+    /// The notice is the timeout's alone: a manual stop mid-measurement doesn't raise it, the next
+    /// start clears it, and leaving the foreground clears it too.
+    func testTheNoticeIsRaisedOnlyByTheTimeoutAndClearedByTheNextStartOrBackground() {
+        let rig = LiveMeasureRig()
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.advance(10)
+        rig.session.stopLiveHeartRate()
+        XCTAssertFalse(rig.session.measureEndedWithoutReading, "the person stopped it; nothing to explain")
+        XCTAssertTrue(noReadingReports(rig).isEmpty)
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.advance(31)
+        XCTAssertTrue(rig.session.measureEndedWithoutReading)
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        XCTAssertFalse(rig.session.measureEndedWithoutReading, "a new attempt clears the notice")
+
+        rig.advance(31)
+        XCTAssertTrue(rig.session.measureEndedWithoutReading)
+        rig.session.appDidEnterBackground()
+        XCTAssertFalse(rig.session.measureEndedWithoutReading, "the notice doesn't outlive the foreground")
+    }
+
+    /// A workout's stream is never cut by the cutoff and never raises the notice: its stall handling
+    /// is the existing restart watchdog (#227).
+    func testAWorkoutStreamIsNeverCutOrFlaggedByTheCutoff() {
+        let rig = LiveMeasureRig()
+        rig.session.startWorkoutHeartRate()
+        XCTAssertTrue(rig.session.liveHeartRateRunning)
+        for _ in 0..<5 { rig.advance(10) }   // 50 s, no frames at all
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "the workout stream restarts, it doesn't end")
+        XCTAssertFalse(rig.session.measureEndedWithoutReading)
+        XCTAssertTrue(noReadingReports(rig).isEmpty)
+    }
+}
+
+// MARK: - The 0x2A37 subscription's fate in the reports (triage 2026-12-18)
+
+/// Branch-side specifics of the stream diagnostics: the recorded notify fate (with its error code),
+/// the report payloads, and the causes the UI differentiates. The master-red proof lives in
+/// `StrapHRStreamDiagnosticsTests`, which uses master-era API only.
+@MainActor
+final class StrapHRStreamReportDetailTests: XCTestCase {
+
+    private func measureReports(_ rig: LiveMeasureRig) -> [StrapLiveMeasureReport] {
+        rig.events.compactMap { if case .liveMeasureNoReading(let report) = $0 { return report } else { return nil } }
+    }
+
+    private func workoutReports(_ rig: LiveMeasureRig) -> [StrapLiveMeasureReport] {
+        rig.events.compactMap { if case .workoutHeartRateNoReading(let report) = $0 { return report } else { return nil } }
+    }
+
+    /// A failed enable's CBError/CBATTError code number reaches the report (it was lost before), the
+    /// Measure ends at once, and the notice names the cause so the copy can be true to it.
+    func testAFailedEnableRecordsTheErrorCodeAndTheCause() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.advance(5)
+        rig.session.notificationStateChanged(.heartRateMeasurement, enabled: false, failed: true, errorCode: 15)
+
+        XCTAssertFalse(rig.session.liveHeartRateRunning)
+        XCTAssertEqual(rig.session.measureNoReadingCause, .notifyFailed)
+        let reports = measureReports(rig)
+        XCTAssertEqual(reports.count, 1)
+        XCTAssertEqual(reports.first?.notify, .failed(code: 15))
+        XCTAssertEqual(reports.first.map(\.elapsed) ?? 0, 5, accuracy: 1.5)
+        XCTAssertTrue(HelioBreadcrumbs.liveMeasureNoReadingText(reports[0]).contains("notify=failed code=15"))
+    }
+
+    /// A confirmed enable reads `confirmed` in the 30 s timeout's report; one that never confirmed
+    /// reads `unconfirmed` — the "no confirmation within N s" record.
+    func testTheTimeoutReportCarriesTheNotifyFate() {
+        let confirmed = LiveMeasureRig()
+        confirmed.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        confirmed.transport.drain()   // the enable's confirmation arrives
+        confirmed.advance(31)
+        XCTAssertEqual(measureReports(confirmed).first?.notify, .confirmed)
+
+        let unconfirmed = LiveMeasureRig()
+        unconfirmed.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        unconfirmed.advance(31)   // nothing delivered: no confirmation within the stream's 30 s
+        XCTAssertEqual(measureReports(unconfirmed).first?.notify, .unconfirmed)
+    }
+
+    /// The workout report carries the counts, the notify fate and the stream's own elapsed time
+    /// (which the restart watchdog must not reset).
+    func testTheWorkoutReportCarriesCountsAndNotifyFate() {
+        let rig = LiveMeasureRig()
+        rig.session.startWorkoutHeartRate()
+        rig.transport.drain()   // notify confirmed; the start's 05 reply arrives
+        for _ in 0..<6 {
+            rig.transport.push(.heartRateMeasurement, [0x00, 0x00])   // placeholders only
+            rig.transport.drain()
+            rig.advance(5)
+        }
+        XCTAssertTrue(rig.session.liveHeartRateRunning, "reported, never stopped")
+        XCTAssertTrue(rig.session.workoutHeartRateNoReading)
+        let reports = workoutReports(rig)
+        XCTAssertEqual(reports.count, 1)
+        XCTAssertEqual(reports.first?.validFrames, 0)
+        XCTAssertEqual(reports.first?.droppedFrames, 6)
+        XCTAssertEqual(reports.first?.notify, .confirmed)
+        XCTAssertEqual(reports.first.map(\.elapsed) ?? 0, 30, accuracy: 1.5)
+
+        // The first valid frame brings the screen notice down (the record itself stays in the log).
+        rig.transport.push(.heartRateMeasurement, [0x00, 88])
+        rig.transport.drain()
+        XCTAssertFalse(rig.session.workoutHeartRateNoReading)
+    }
+
+    /// A start refused outright says which GATT piece is missing, and the per-connection setup
+    /// record carries the same flags.
+    func testARefusedStartAndTheSetupRecordSayWhatIsMissing() {
+        let rig = LiveMeasureRig(withoutHeartRateCharacteristic: true)
+        let setupRecords: [(Bool, Bool, Bool)] = rig.events.compactMap {
+            if case .heartRateStreamUnavailable(let characteristic, let service, let endpoint) = $0 {
+                return (characteristic, service, endpoint)
+            }
+            return nil
+        }
+        XCTAssertEqual(setupRecords.count, 1, "once per connection, at authenticated ready")
+        XCTAssertEqual(setupRecords.first?.0, false, "0x2A37 was not discovered")
+        XCTAssertEqual(setupRecords.first?.2, true, "the 0x001D endpoint is still listed")
+
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        XCTAssertEqual(rig.session.measureNoReadingCause, .streamUnavailable)
+        let report = measureReports(rig).first
+        XCTAssertEqual(report?.characteristicDiscovered, false)
+        XCTAssertEqual(report?.endpointListed, true)
+        XCTAssertEqual(report.map { HelioBreadcrumbs.liveMeasureNoReadingText($0) },
+                       "live HR measure: not started, 0x2A37 not discovered (service 0x180D present)")
+    }
+
+    /// The silence timeout keeps its plain cause, so the snug-fit copy stays for the one case where
+    /// it is true, and the cause-matched Today text follows the session's record.
+    func testTheSilenceTimeoutKeepsThePlainCauseAndTheTodayTextFollows() {
+        let rig = LiveMeasureRig()
+        rig.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        rig.transport.drain()
+        rig.advance(31)
+        XCTAssertEqual(rig.session.measureNoReadingCause, .silence)
+        XCTAssertEqual(StrapLiveHeartRate(session: rig.session).noReadingText, StrapLiveHeartRate.noReadingCopy)
+
+        let refused = LiveMeasureRig()
+        refused.session.startLiveHeartRate(duration: StrapLiveHeartRate.duration)
+        refused.session.notificationStateChanged(.heartRateMeasurement, enabled: false, failed: true, errorCode: 15)
+        XCTAssertEqual(StrapLiveHeartRate(session: refused.session).noReadingText, StrapLiveHeartRate.notAllowedCopy)
     }
 }
