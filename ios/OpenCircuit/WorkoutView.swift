@@ -476,21 +476,23 @@ struct WorkoutView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .disabled(manager.recordingState != .active)
+                // The confirmation sits on the button that asked for it (Juan, 2026-12-30): attached to
+                // the row instead, it anchored to the row's own top edge on a regular-width screen.
+                .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
+                    Button("Pause") { manager.pause() }
+                    Button("Keep Going", role: .cancel) {}
+                } message: {
+                    Text("Time, heart rate and distance stop counting until you resume.")
+                }
                 HoldToEndButton(title: String(localized: "End")) { confirmEnd = true }
+                    .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
+                        Button("End and Save", role: .destructive) { Task { await manager.stop() } }
+                        Button("Keep Going", role: .cancel) {}
+                    } message: {
+                        Text("It will be saved to Apple Health.")
+                    }
             }
             .padding()
-            .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
-                Button("Pause") { manager.pause() }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("Time, heart rate and distance stop counting until you resume.")
-            }
-            .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
-                Button("End and Save", role: .destructive) { Task { await manager.stop() } }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("It will be saved to Apple Health.")
-            }
         }
     }
 
@@ -535,24 +537,6 @@ struct WorkoutView: View {
                     statCell(String(localized: "HR Readings"), "\(summary.hrSampleCount)")
                     if let dist = summary.distanceMeters {
                         statCell(String(localized: "Distance"), UnitsFormatter.distance(dist, unit: distanceUnit, fractionDigits: 2))
-                    }
-                }
-                .padding(.horizontal)
-
-                // Zone chart
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("HR ZONE DISTRIBUTION").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if summary.zoneBreakdown.totalZoneSeconds > 0 {
-                        ForEach(HRZone.allCases, id: \.rawValue) { zone in
-                            ZoneBarRow(
-                                zone: zone,
-                                seconds: summary.zoneBreakdown.seconds(in: zone),
-                                fraction: summary.zoneBreakdown.fraction(in: zone)
-                            )
-                        }
-                    } else {
-                        Text("No HR zone data captured (insufficient readings).")
-                            .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.horizontal)
@@ -606,14 +590,18 @@ struct WorkoutView: View {
                     }
                 }
                 .padding(.horizontal)
-
-                Button("Done") {
-                    manager.reset()
-                    dismiss()
-                }
-                .buttonStyle(.borderedProminent)
-                .padding()
             }
+        }
+        // Juan, 2026-12-30: Done pinned, so it's never a scroll away (matches the run screen, 132q-6).
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button("Done") {
+                manager.reset()
+                dismiss()
+            }
+            .buttonStyle(.borderedProminent)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color(.systemBackground))
         }
     }
 

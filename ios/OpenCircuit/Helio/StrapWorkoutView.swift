@@ -286,21 +286,23 @@ struct StrapWorkoutView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                // The confirmation sits on the button that asked for it (Juan, 2026-12-30): attached to
+                // the row instead, it anchored to the row's own top edge on a regular-width screen.
+                .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
+                    Button("Pause") { recorder.pause() }
+                    Button("Keep Going", role: .cancel) {}
+                } message: {
+                    Text("Time, heart rate and distance stop counting until you resume.")
+                }
                 HoldToEndButton(title: String(localized: "End")) { confirmEnd = true }
+                    .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
+                        Button("End and Save", role: .destructive) { Task { await recorder.end() } }
+                        Button("Keep Going", role: .cancel) {}
+                    } message: {
+                        Text("It will be saved to Apple Health.")
+                    }
             }
             .padding()
-            .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
-                Button("Pause") { recorder.pause() }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("Time, heart rate and distance stop counting until you resume.")
-            }
-            .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
-                Button("End and Save", role: .destructive) { Task { await recorder.end() } }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("It will be saved to Apple Health.")
-            }
         }
     }
 
@@ -348,22 +350,8 @@ struct StrapWorkoutView: View {
                 }
                 .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("HR ZONE DISTRIBUTION").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if summary.zoneBreakdown.totalZoneSeconds > 0 {
-                        ForEach(HRZone.allCases, id: \.rawValue) { zone in
-                            ZoneBarRow(zone: zone, seconds: summary.zoneBreakdown.seconds(in: zone),
-                                       fraction: summary.zoneBreakdown.fraction(in: zone))
-                        }
-                    } else {
-                        Text("No HR zone data captured (no readings from the strap).")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal)
-
-                // Heart rate recovery (#337): the countdown and Skip while the window is open, then
-                // the result or why there is none.
+                // Heart rate recovery (#337): the countdown while the window is open, then the result
+                // or why there is none. Skip/Done is pinned below (Juan, 2026-12-30), not a scroll away.
                 recoverySection
                     .padding(.horizontal)
 
@@ -427,14 +415,21 @@ struct StrapWorkoutView: View {
                     }
                 }
                 .padding(.horizontal)
-
-                // Not while the recovery window is open: Skip ends it first.
-                if !recorder.isMeasuringRecovery {
-                    Button("Done") { recorder.reset(); dismiss() }
-                        .buttonStyle(.borderedProminent)
-                        .padding()
+            }
+        }
+        // Juan, 2026-12-30: one pinned action, never a scroll away — Skip while recovery is measuring
+        // (matches the run screen's one-pinned-button rule, 132q-6), else Done.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Group {
+                if recorder.isMeasuringRecovery {
+                    Button("Skip") { recorder.skipRecovery() }.buttonStyle(.bordered)
+                } else {
+                    Button("Done") { recorder.reset(); dismiss() }.buttonStyle(.borderedProminent)
                 }
             }
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color(.systemBackground))
         }
     }
 
@@ -456,9 +451,6 @@ struct StrapWorkoutView: View {
                 }
                 Text("Stay still for the most accurate recovery reading.")
                     .font(.caption).foregroundStyle(.secondary)
-                Button("Skip") { recorder.skipRecovery() }
-                    .buttonStyle(.bordered)
-                    .frame(maxWidth: .infinity)
             }
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemGroupedBackground)))

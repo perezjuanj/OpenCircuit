@@ -50,18 +50,6 @@ struct WorkoutRunView: View {
         Group {
             if let run = coordinator.run, let recorder = coordinator.recorder {
                 layout(run, recorder: recorder)
-                    .confirmationDialog(WorkoutRunCopy.pauseTitle, isPresented: $confirmPause, titleVisibility: .visible) {
-                        Button(WorkoutRunCopy.pauseConfirm) { coordinator.pause() }
-                        Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
-                    } message: {
-                        Text(WorkoutRunCopy.pauseMessage)
-                    }
-                    .confirmationDialog(WorkoutRunCopy.endTitle, isPresented: $confirmEnd, titleVisibility: .visible) {
-                        Button(WorkoutRunCopy.endConfirm, role: .destructive) { Task { await coordinator.endWorkout() } }
-                        Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
-                    } message: {
-                        Text(WorkoutRunCopy.endMessage)
-                    }
                 .toolbar { toolbar(run) }
                 .sheet(isPresented: $showList) {
                     WorkoutRunListSheet(coordinator: coordinator) { showList = false }
@@ -389,9 +377,18 @@ struct WorkoutRunView: View {
         }
     }
 
+    /// The confirmation sits right on the button that asked for it (Juan, 2026-12-30): on a regular-width
+    /// screen `.confirmationDialog` anchors to wherever its own view ends up, not to the tap; attached up
+    /// on the whole screen that is its top edge, nowhere near Pause or End.
     private func endButton(_ run: WorkoutRun) -> some View {
         HoldToEndButton(title: run.phase == .allDone ? WorkoutRunCopy.endWorkout : WorkoutRunCopy.end) {
             if coordinator.commitEdits() { confirmEnd = true }
+        }
+        .confirmationDialog(WorkoutRunCopy.endTitle, isPresented: $confirmEnd, titleVisibility: .visible) {
+            Button(WorkoutRunCopy.endConfirm, role: .destructive) { Task { await coordinator.endWorkout() } }
+            Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
+        } message: {
+            Text(WorkoutRunCopy.endMessage)
         }
     }
 
@@ -440,6 +437,12 @@ struct WorkoutRunView: View {
                     KeylineGlyph(recorder.isPaused ? .play : .pause, size: 18, relativeTo: .body)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .confirmationDialog(WorkoutRunCopy.pauseTitle, isPresented: $confirmPause, titleVisibility: .visible) {
+                Button(WorkoutRunCopy.pauseConfirm) { coordinator.pause() }
+                Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
+            } message: {
+                Text(WorkoutRunCopy.pauseMessage)
             }
             if run.phase == .exercise || isHold(run) {
                 Button { coordinator.skipExercise() } label: {
