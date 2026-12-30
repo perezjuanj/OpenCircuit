@@ -503,7 +503,7 @@ struct WorkoutView: View {
             VStack(spacing: 20) {
                 // A saved workout's sets (#504, 132m), when its log matches this workout.
                 WorkoutRunSummarySets(device: .ring, start: summary.startDate,
-                                      savedToHealth: manager.finishedWorkoutSavedToHealth)
+                                      savedToHealth: manager.finishedWorkoutSavedToHealth, showsPictures: false)
                     .padding(.horizontal)
                 // Header
                 VStack(spacing: 6) {

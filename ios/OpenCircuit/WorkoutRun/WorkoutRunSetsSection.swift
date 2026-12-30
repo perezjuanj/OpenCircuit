@@ -10,6 +10,8 @@ struct WorkoutRunSetsSection: View {
     let entry: WorkoutSetLogEntry
     /// Whether Apple Health took the workout: only `true` says time, heart rate and calories went there.
     let savedToHealth: Bool?
+    /// Off in the summary right after a workout, where the list should be short; on in the history.
+    var showsPictures = true
 
     @AppStorage(WorkoutWeightUnit.key) private var bodyUnitRaw: String = ""
     @ObservedObject private var library = ExerciseLibrary.shared
@@ -40,7 +42,7 @@ struct WorkoutRunSetsSection: View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
-            ExerciseStill(exerciseId: result.row.exerciseId)
+            if showsPictures { ExerciseStill(exerciseId: result.row.exerciseId) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(library.name(of: result.row)).font(.headline)
                 Text(detail(result)).font(.subheadline).foregroundStyle(.secondary)
@@ -48,7 +50,7 @@ struct WorkoutRunSetsSection: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 10)
+        .padding(.vertical, showsPictures ? 10 : 6)
         .accessibilityElement(children: .combine)
     }
 
@@ -70,12 +72,13 @@ struct WorkoutRunSummarySets: View {
     let device: WorkoutRunDevice?
     let start: Date
     let savedToHealth: Bool?
+    var showsPictures = true
     @ObservedObject private var logs = WorkoutSetLogStore.shared
 
     var body: some View {
         Group {
             if let entry = match {
-                WorkoutRunSetsSection(entry: entry, savedToHealth: savedToHealth)
+                WorkoutRunSetsSection(entry: entry, savedToHealth: savedToHealth, showsPictures: showsPictures)
             }
         }
         .task { if !logs.loaded { await logs.load() } }

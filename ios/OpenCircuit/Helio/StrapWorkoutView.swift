@@ -321,7 +321,7 @@ struct StrapWorkoutView: View {
         return ScrollView {
             VStack(spacing: 20) {
                 // A saved workout's sets (#504, 132m), when its log matches this workout.
-                WorkoutRunSummarySets(device: .strap, start: summary.startDate, savedToHealth: saved)
+                WorkoutRunSummarySets(device: .strap, start: summary.startDate, savedToHealth: saved, showsPictures: false)
                     .padding(.horizontal)
                 VStack(spacing: 6) {
                     Image(systemName: summary.sport.systemImageName).font(.system(size: 40)).foregroundStyle(.blue)
