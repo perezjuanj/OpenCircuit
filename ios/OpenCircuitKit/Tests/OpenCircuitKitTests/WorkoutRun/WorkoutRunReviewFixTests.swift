@@ -159,4 +159,74 @@ final class WorkoutRunReviewFixTests: XCTestCase {
         XCTAssertEqual(r.tick(now: at(-480)).count, 1)
         XCTAssertEqual(r.logged.first?.seconds, 30)
     }
+
 }
+
+/// A failed keep-aside never makes the set log read-only for the rest of the process (review S3).
+final class WorkoutSetLogRecoveryTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    private var dirs: [URL] = []
+
+    override func tearDown() {
+        for dir in dirs {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+            try? FileManager.default.removeItem(at: dir)
+        }
+    }
+
+    private func readOnlyDirWithGarbage() throws -> (URL, URL) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("wsl-s3-\(UUID().uuidString)")
+        dirs.append(dir)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appendingPathComponent(WorkoutSetLogs.fileName)
+        try Data("garbage".utf8).write(to: url)
+        FileManager.default.createFile(atPath: url.appendingPathExtension("lock").path, contents: nil)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: dir.path)
+        return (dir, url)
+    }
+
+    private func entry() -> WorkoutSetLogEntry {
+        WorkoutSetLogEntry(device: .ring, workoutStart: t0, savedWorkoutId: UUID(), savedWorkoutName: "x", planned: [],
+                           updatedAt: t0)
+    }
+
+    /// The review's probe P4: the keep-aside fails once, the problem clears, the next write goes through.
+    func testAFailedKeepAsideIsClearedByTheNextGoodRead() async throws {
+        let (dir, url) = try readOnlyDirWithGarbage()
+        let file = WorkoutSetLogFile(url: url)
+        let first = entry()
+        do {
+            _ = try await file.upsert(first)
+            XCTFail("an unreadable file that couldn't be kept aside was written over")
+        } catch {}
+        let stuck = await file.state
+        XCTAssertEqual(stuck, .unwritable, "its own state, not a fake newer version")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+        try FileManager.default.removeItem(at: url)
+        var wrote = true
+        do { _ = try await file.upsert(first) } catch { wrote = false }
+        let state = await file.state
+        XCTAssertTrue(wrote, "a write after the condition cleared is still refused (state \(state))")
+        XCTAssertEqual(state, .ok)
+        let onDisk = await WorkoutSetLogFile(url: url).load()
+        XCTAssertEqual(onDisk.map(\.id), [first.id])
+    }
+
+    /// While the keep-aside keeps failing the unreadable file is never written over; once it can be
+    /// moved, it is kept aside and the write goes through.
+    func testTheUnreadableFileIsNeverOverwrittenWhileItCannotBeKeptAside() async throws {
+        let (dir, url) = try readOnlyDirWithGarbage()
+        let file = WorkoutSetLogFile(url: url)
+        for _ in 0..<2 { _ = try? await file.upsert(entry()) }
+        XCTAssertEqual(try Data(contentsOf: url), Data("garbage".utf8))
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+        let next = entry()
+        _ = try await file.upsert(next)
+        let state = await file.state
+        guard case .recoveredUnreadable(let aside) = state else { return XCTFail("state \(state)") }
+        XCTAssertEqual(try Data(contentsOf: aside), Data("garbage".utf8))
+        let onDisk = await WorkoutSetLogFile(url: url).load()
+        XCTAssertEqual(onDisk.map(\.id), [next.id])
+    }
+}
+

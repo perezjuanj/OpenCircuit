@@ -25,6 +25,9 @@ final class WorkoutSetLogStore: ObservableObject {
 
     @Published private(set) var entries: [WorkoutSetLogEntry] = []
     @Published private(set) var loaded = false
+    /// The last write failed (review S3): the run screen says so once. The next good write clears it,
+    /// and since every write carries the whole entry, the sets that failed are written with it.
+    @Published private(set) var writeFailed = false
     private(set) var file: WorkoutSetLogFile
     /// The last write, so the next one waits for it: writes land in the order they were asked for.
     private var lastWrite: Task<Void, Never>?
@@ -38,6 +41,7 @@ final class WorkoutSetLogStore: ObservableObject {
         self.file = file
         entries = []
         loaded = false
+        writeFailed = false
         lastWrite = nil
     }
 
@@ -54,9 +58,13 @@ final class WorkoutSetLogStore: ObservableObject {
         let file = file
         let task = Task { @MainActor [weak self] in
             await previous?.value
-            if let list = try? await write(file) {
+            do {
+                let list = try await write(file)
                 self?.entries = list
                 self?.loaded = true
+                if self?.writeFailed == true { self?.writeFailed = false }
+            } catch {
+                if self?.writeFailed == false { self?.writeFailed = true }
             }
         }
         lastWrite = task

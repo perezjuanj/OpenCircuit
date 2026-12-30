@@ -174,10 +174,15 @@ public actor WorkoutSetLogFile {
         case ok
         case recoveredUnreadable(keptAside: URL)
         case newerVersion(Int)
+        /// An unreadable file couldn't be kept aside: nothing is written over it. The next read that
+        /// finds the problem gone clears this.
+        case unwritable
     }
 
     public enum WriteError: Error, Equatable {
         case readOnlyNewerVersion
+        /// The file can't be read and couldn't be kept aside, so it is not written over.
+        case unreadableNotKeptAside
     }
 
     public let url: URL
@@ -202,6 +207,8 @@ public actor WorkoutSetLogFile {
     /// Reads the file into `entries`. Called under the lock.
     private func read() {
         loaded = true
+        // A keep-aside that failed last time is tried again: this read decides (review S3).
+        if state == .unwritable { state = .ok }
         guard FileManager.default.fileExists(atPath: url.path) else { entries = []; return }
         guard let data = try? Data(contentsOf: url) else { keepAside(); return }
         switch WorkoutSetLogs.decode(data) {
@@ -223,7 +230,7 @@ public actor WorkoutSetLogFile {
             try FileManager.default.moveItem(at: url, to: aside)
             state = .recoveredUnreadable(keptAside: aside)
         } catch {
-            state = .newerVersion(Int.max)
+            state = .unwritable
         }
     }
 
@@ -233,6 +240,7 @@ public actor WorkoutSetLogFile {
         withLock {
             read()
             if case .newerVersion = state { failure = WriteError.readOnlyNewerVersion; return }
+            if state == .unwritable { failure = WriteError.unreadableNotKeptAside; return }
             var next = entries
             change(&next)
             next = WorkoutSetLogs.trimmed(next)

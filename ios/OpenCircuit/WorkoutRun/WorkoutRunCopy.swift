@@ -89,6 +89,7 @@ enum WorkoutRunCopy {
     static let skipped = String(localized: "Skipped")
     static let current = String(localized: "Now")
     static let paused = String(localized: "Paused. The rest and the hold wait until you resume.")
+    static let setNotSaved = String(localized: "This set couldn't be saved.")
     static let pauseTitle = String(localized: "Pause this workout?")
     static let pauseConfirm = String(localized: "Pause")
     static let keepGoing = String(localized: "Keep Going")

@@ -10,7 +10,8 @@ import SwiftUI
 struct WorkoutRunView: View {
     let coordinator: WorkoutRunCoordinator
 
-    @ObservedObject private var logs = WorkoutSetLogStore.shared
+    /// The coordinator's set log (the shared one in the app).
+    @ObservedObject private var logs: WorkoutSetLogStore
     @AppStorage(WorkoutWeightUnit.key) private var bodyUnitRaw: String = ""
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showList = false
@@ -21,6 +22,11 @@ struct WorkoutRunView: View {
     @State private var height: CGFloat = 800
 
     private var unit: WeightUnit { WorkoutWeightUnit.unit(bodyUnitRaw) }
+
+    init(coordinator: WorkoutRunCoordinator) {
+        self.coordinator = coordinator
+        _logs = ObservedObject(wrappedValue: coordinator.store)
+    }
 
     /// The side of the picture and of the rest ring: 220 pt on the larger phones, less on an iPhone SE.
     private var mediaSide: CGFloat {
@@ -89,6 +95,15 @@ struct WorkoutRunView: View {
             allDone(run)
         }
         stats(run, recorder: recorder)
+        if logs.writeFailed {
+            // Said once, in plain words; the set stays in memory and is written with the next one.
+            HStack(alignment: .top, spacing: 8) {
+                KeylineGlyph(.circleAlert, size: 16, relativeTo: .caption).foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                Text(WorkoutRunCopy.setNotSaved).font(.footnote).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal)
+        }
         if run.isPaused {
             HStack(alignment: .top, spacing: 8) {
                 KeylineGlyph(.pause, size: 16, relativeTo: .caption).foregroundStyle(.orange)

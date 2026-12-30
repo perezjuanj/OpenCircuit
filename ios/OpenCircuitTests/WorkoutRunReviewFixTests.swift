@@ -439,3 +439,62 @@ private func settle() async {
     try? await Task.sleep(for: .milliseconds(30))
     for _ in 0..<5 { await Task.yield() }
 }
+
+// MARK: - Review S3: a write that fails is said once on the run screen, and the set is written with the next one
+
+@MainActor
+final class WorkoutRunSaveFailureHostedTests: XCTestCase {
+    private var lockedDir: URL?
+
+    override func setUp() async throws {
+        AccessibilityTestSupport.enableAutomation()
+    }
+
+    override func tearDown() async throws {
+        if let lockedDir { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: lockedDir.path) }
+    }
+
+    func testAFailedWriteIsShownOnceAndTheSetIsWrittenWithTheNextOne() async throws {
+        let url = fixURL()
+        let dir = url.deletingLastPathComponent()
+        let store = WorkoutSetLogStore(file: WorkoutSetLogFile(url: url))
+        let c = WorkoutRunCoordinator(store: store, notifier: FakeRestNotifier())
+        c.buzz = {}
+        c.savedWorkouts = nil
+        c.recoverableStarts = { [] }
+        let recorder = AgingRunRecorder()
+        let w = fixWorkout([fixItem("wger-1951", sets: 3, rest: 0)])
+        _ = await c.start(w, rows: fixRows(w), recorder: recorder) { recorder.workoutStart = Date(); return true }
+        await store.flush()
+        let (window, vc) = host(WorkoutRunView(coordinator: c))
+        defer { window.isHidden = true; Task { await recorder.end() } }
+        spin(0.4)
+        let line = "This set couldn't be saved."
+        XCTAssertFalse(AccessibilityTestSupport.labels(in: vc.view).contains(line))
+
+        // The folder turns read-only: the first set's write fails.
+        lockedDir = dir
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: dir.path)
+        c.setDone()
+        await store.flush()
+        spin(0.4)
+        XCTAssertEqual(c.run?.logged.count, 1, "the set stays in memory")
+        let shown = AccessibilityTestSupport.labels(in: vc.view).filter { $0 == line }
+        XCTAssertEqual(shown.count, 1, "said once, in plain words; labels: \(AccessibilityTestSupport.labels(in: vc.view))")
+
+        // A second failure doesn't add a second line.
+        c.setDone()
+        await store.flush()
+        spin(0.4)
+        XCTAssertEqual(AccessibilityTestSupport.labels(in: vc.view).filter { $0 == line }.count, 1)
+
+        // The folder is writable again: the next set writes every set so far, and the line goes.
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+        c.setDone()
+        await store.flush()
+        spin(0.4)
+        let onDisk = await WorkoutSetLogFile(url: url).load()
+        XCTAssertEqual(onDisk.first?.sets.count, 3, "the sets that failed are written with the next one")
+        XCTAssertFalse(AccessibilityTestSupport.labels(in: vc.view).contains(line))
+    }
+}
