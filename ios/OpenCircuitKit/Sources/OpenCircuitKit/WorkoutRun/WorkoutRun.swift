@@ -382,6 +382,14 @@ public struct WorkoutRun: Equatable, Sendable {
 
     // MARK: Time
 
+    /// Tells the run about a later clock reading it wasn't given. The app looks at the clock far more often
+    /// than it stores the run, so without this a clock set back is only noticed when it lands before the
+    /// last action (132q-4). It changes no countdown by itself; paused, nothing counts down.
+    public mutating func noteClock(_ seen: Date) {
+        guard pausedAt == nil, seen > (latestClock ?? .distantPast) else { return }
+        latestClock = seen
+    }
+
     /// Follows the clock: a hold that reached zero switches side or logs its set, a rest that reached its
     /// end goes back to the exercise. Catches up on everything that happened while the app was away.
     @discardableResult

@@ -40,6 +40,9 @@ final class WorkoutRunCoordinator {
     /// The rest end the pending notification is for.
     @ObservationIgnored private(set) var scheduledRestEnd: Date?
     @ObservationIgnored private var loop: Task<Void, Never>?
+    /// The latest clock reading, from every tick and action. Kept here because a tick without an event
+    /// doesn't publish the run: it would redraw the screen four times a second.
+    @ObservationIgnored private var lastSeen: Date?
     private var starting = false
     /// True while a change of the recorder is being watched.
     @ObservationIgnored private var observing = false
@@ -101,12 +104,23 @@ final class WorkoutRunCoordinator {
         }
         let at = now()
         if recorder.isPaused && !current.isPaused {
+            current = noted(current, at: at)
             current.pause(at: at)
             apply(current)
         } else if !recorder.isPaused && current.isPaused {
+            current = noted(current, at: at)
             current.resume(at: at)
             apply(current)
         }
+    }
+
+    /// `run` as it stands at `at`: told of the latest reading first when the clock went backwards since,
+    /// so a rest or a hold never gets longer (132q-4).
+    private func noted(_ run: WorkoutRun, at: Date) -> WorkoutRun {
+        var run = run
+        if let lastSeen, at < lastSeen { run.noteClock(lastSeen) }
+        lastSeen = at
+        return run
     }
 
     private func observeRecorder() {
@@ -140,10 +154,13 @@ final class WorkoutRunCoordinator {
     func tick() {
         reconcile()
         guard var current = run else { return }
-        let events = current.tick(now: now())
-        guard !events.isEmpty else { return }
+        let at = now()
+        let wentBack = lastSeen.map { at < $0 } ?? false
+        current = noted(current, at: at)
+        let events = current.tick(now: at)
+        guard !events.isEmpty || wentBack else { return }
         apply(current)
-        buzz()
+        if !events.isEmpty { buzz() }
     }
 
     /// Ends the run: the log is written one last time and closed, the notification goes, and the saved
@@ -163,6 +180,7 @@ final class WorkoutRunCoordinator {
         run = nil
         entry = nil
         recorder = nil
+        lastSeen = nil
         weightEdit = nil
         countEdit = nil
     }
@@ -329,7 +347,9 @@ final class WorkoutRunCoordinator {
         let typedCount = countEdit.map { ($0.rowId, $0.kind) }
         guard commitEdits(), var next = run else { return }
         let typed = next
-        guard next.undo(at: now()) != nil else { return }
+        let at = now()
+        next = noted(next, at: at)
+        guard next.undo(at: at) != nil else { return }
         if let id = typedWeightRow { next.setDraftWeight(typed.draft(id).weight, for: id) }
         if let count = typedCount {
             let (id, kind) = count
@@ -365,6 +385,7 @@ final class WorkoutRunCoordinator {
 
     private func mutate(_ change: (inout WorkoutRun) -> Void) {
         guard var current = run else { return }
+        current = noted(current, at: now())
         change(&current)
         apply(current)
     }

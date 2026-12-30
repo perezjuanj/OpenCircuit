@@ -633,7 +633,89 @@ final class StrapRecoveryAnswersTests: XCTestCase {
     }
 }
 
-// MARK: - Review N1: a leftover rest notification is cancelled at launch when no run is live
+// MARK: - Second review B1: a clock set back between two taps
+
+/// 132q-4 as the app runs it: the coordinator ticks four times a second and publishes only events, so the
+/// run itself last saw the clock at the last tap. Setting the clock back to a time AFTER that tap must
+/// count as a set-back too.
+@MainActor
+final class WorkoutRunClockSetBackTests: XCTestCase {
+    private var t = f0
+
+    private func started(_ item: WorkoutItem) async -> (WorkoutRunCoordinator, FakeRunRecorder) {
+        t = f0
+        let c = fixCoordinator(now: { [unowned self] in self.t })
+        let rec = FakeRunRecorder()
+        let w = fixWorkout([item])
+        let ok = await c.start(w, rows: fixRows(w), recorder: rec) { rec.workoutStart = f0; return true }
+        XCTAssertTrue(ok)
+        return (c, rec)
+    }
+
+    private func tick(_ c: WorkoutRunCoordinator, from: Double, through: Double) {
+        for s in stride(from: from, through: through, by: 0.25) { t = f0.addingTimeInterval(s); c.tick() }
+    }
+
+    func testARestNeverGetsLonger() async {
+        let (c, rec) = await started(fixItem("a", rest: 90))
+        c.setDone()
+        tick(c, from: 0.25, through: 80)
+        XCTAssertEqual(c.run?.restRemaining(at: t) ?? -1, 10, accuracy: 0.01)
+        t = f0.addingTimeInterval(10)   // 70 s back, still after the tap
+        c.tick()
+        XCTAssertEqual(c.run?.phase, .exercise, "the rest is over, not 80 s long again")
+        XCTAssertNil(c.scheduledRestEnd)
+        await rec.end()
+    }
+
+    func testAHoldNeverGetsLongerAndLogsWhatWasHeld() async {
+        let (c, rec) = await started(fixItem("p", hold: 30, rest: 0))
+        c.startHold()
+        tick(c, from: 0.25, through: 25)
+        t = f0.addingTimeInterval(5)
+        c.tick()
+        XCTAssertEqual(c.run?.logged.first?.seconds, 25)
+        await rec.end()
+    }
+
+    /// An action that lands before the next tick sees the set-back as well.
+    func testAnActionRightAfterTheSetBackDoesNotStretchTheRest() async {
+        let (c, rec) = await started(fixItem("a", rest: 90))
+        c.setDone()
+        tick(c, from: 0.25, through: 80)
+        t = f0.addingTimeInterval(10)
+        c.adjustRest(by: 15)
+        XCTAssertEqual(c.run?.phase, .exercise)
+        await rec.end()
+    }
+
+    /// Time-sync jitter ends nothing and adds nothing.
+    func testJitterKeepsWhatWasLeft() async {
+        let (c, rec) = await started(fixItem("a", rest: 90))
+        c.setDone()
+        tick(c, from: 0.25, through: 80)
+        t = f0.addingTimeInterval(79.5)
+        c.tick()
+        XCTAssertEqual(c.run?.restRemaining(at: t) ?? -1, 10, accuracy: 0.01)
+        await rec.end()
+    }
+
+    /// The clock set back during a pause leaves the rest as it was at the pause.
+    func testASetBackDuringAPauseKeepsTheRest() async {
+        let (c, rec) = await started(fixItem("a", rest: 90))
+        c.setDone()
+        tick(c, from: 0.25, through: 30)
+        c.pause()
+        tick(c, from: 30.25, through: 40)
+        t = f0.addingTimeInterval(5)
+        c.tick()
+        c.resume()
+        XCTAssertEqual(c.run?.restRemaining(at: t) ?? -1, 60, accuracy: 0.01)
+        c.tick()
+        XCTAssertEqual(c.run?.restRemaining(at: t) ?? -1, 60, accuracy: 0.01)
+        await rec.end()
+    }
+}
 
 @MainActor
 final class WorkoutRunLaunchTests: XCTestCase {
