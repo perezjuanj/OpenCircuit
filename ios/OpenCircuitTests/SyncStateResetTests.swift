@@ -60,7 +60,8 @@ final class SyncStateResetTests: XCTestCase {
         "hk.workoutCredits.revision", "obs.lastSuccessfulSync", "obs.bgLastRun", "reminder.lastRingDataAt",
         "diagnostics.captureHistoryFrames", "autoMeasure.enabled", "liveHeartRate.onOpen.v1.helioStrap",
         // Decision 131m: the workout builder's remembered gear and minutes (settings the person made;
-        // the saved workouts are a file, out of the reset's reach).
+        // the saved workouts are a file, out of the reset's reach). Decision 132o: so is the set log
+        // (`WorkoutSetLogs.json`), and it adds no key here.
         "workoutBuilder.gear.v1", "workoutBuilder.minutes.v1",
     ]
 

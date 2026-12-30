@@ -41,6 +41,16 @@ what the app does and does not do with your data.
   exports you make, and never written to or read from Apple Health. The builder remembers
   the equipment and minutes you last picked. It reads today's Recovery result only to start
   at an easier effort on a low day.
+- **Sets you log while following a saved workout**: for each set, the exercise, the set
+  number, the reps or seconds, any weight, and the time you logged it, linked to the
+  workout's start time and the device that recorded it. They are kept in one file on your
+  device, included in health-data exports you make, and never written to or read from
+  Apple Health (the workout itself, with its time, heart rate and calories, goes to Apple
+  Health as before). Deleting the workout in the app's workout history deletes its sets.
+- **A rest timer notification** (if you allow notifications): while you follow a saved
+  workout, one local notification is scheduled for the end of each rest. It holds the next
+  exercise's name and set, stays on your device, and is cancelled when the rest is skipped
+  or the workout ends.
 - **Notifications** (if you allow them) are scheduled on your device for the health
   alerts and reminders you turn on.
 

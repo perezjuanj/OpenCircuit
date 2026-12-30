@@ -55,7 +55,7 @@ enum WorkoutRunCopy {
     static let reps = String(localized: "Reps")
     static let seconds = String(localized: "Seconds")
     static let addWeight = String(localized: "Add weight")
-    static let time = String(localized: "Time")
+    static let time = String(localized: "Duration")
     static let bpm = String(localized: "bpm")
     static func bpmZone(_ zone: Int) -> String { String(localized: "bpm, Zone \(String(zone))") }
     static let sets = String(localized: "Sets")
@@ -72,7 +72,6 @@ enum WorkoutRunCopy {
     }
     static let setDone = String(localized: "Set done")
     static let startHold = String(localized: "Start hold")
-    static let holdLeft = String(localized: "Hold")
     static func side(_ n: Int) -> String {
         n == 1 ? String(localized: "First side") : String(localized: "Second side")
     }

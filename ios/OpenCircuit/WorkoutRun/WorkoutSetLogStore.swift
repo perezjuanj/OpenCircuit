@@ -84,6 +84,14 @@ final class WorkoutSetLogStore: ObservableObject {
         enqueue { try await $0.delete(device: device, start: start) }
     }
 
+    /// A workout deleted from the history (132o): its log goes too, on either device (the history can't
+    /// always tell which one recorded it, and two workouts never start within a second on one phone).
+    @discardableResult
+    func deleteLogs(ofWorkoutStartingAt start: Date) -> Task<Void, Never> {
+        delete(device: .ring, start: start)
+        return delete(device: .strap, start: start)
+    }
+
     /// Waits for every write asked for so far (tests, and the history's delete).
     func flush() async { await lastWrite?.value }
 
