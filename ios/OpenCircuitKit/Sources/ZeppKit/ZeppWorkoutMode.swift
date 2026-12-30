@@ -175,8 +175,8 @@ public enum ZeppWorkoutState: Equatable, Sendable {
     /// `10 06 01 00 01 <u32 start, Unix s> <u8 sport>`.
     case running(startTime: UInt32, sport: UInt8)
     /// Decision 134: an accepted reply with a state byte other than idle and running, followed by a
-    /// start and a sport in the running layout. The byte's meaning is 🔴 (never captured; a paused
-    /// workout is the likely one). Never read as idle, and only ever acted on when the start and sport
+    /// start and a sport in the running layout. `03` is a paused workout (🟢 own strap, 2026-12-30);
+    /// any other byte is 🔴. Never read as idle, and only ever acted on when the start and sport
     /// are exactly ours (`ZeppWorkoutModeMarker.isHeldForUs`).
     case held(state: UInt8, startTime: UInt32, sport: UInt8)
     /// A state reply this spec can't place (another status, a state byte with no start and sport after
@@ -337,8 +337,7 @@ public struct ZeppWorkoutModeMarker: Codable, Equatable, Sendable {
     }
 
     /// Decision 134: the strap still holds THIS workout in a state other than running: our sport and our
-    /// exact start time. Never the start-unconfirmed window: the state byte's meaning is unknown, so
-    /// only an exact match is proof.
+    /// exact start time. Never the start-unconfirmed window: only an exact match is proof.
     public func isHeldForUs(_ state: ZeppWorkoutState) -> Bool {
         guard case .held(_, let start, let sport) = state else { return false }
         return sport == sportCode && start == startTime

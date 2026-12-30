@@ -148,7 +148,7 @@ extension HelioVerifier {
             }
         case (.ending, 0x03):
             if workout.phase == .ending, endStage == 1 {
-                // Decision 134: ask what a PAUSED workout reads as (the state byte is 🔴) before ending
+                // Decision 134: ask what a PAUSED workout reads as (`03`, §18.9) before ending
                 // it. The end never depends on the answer: without one it goes out after 3 s.
                 log("workout: paused; state query (06 00)")
                 send(workoutEndpoint, [0x06, 0x00])

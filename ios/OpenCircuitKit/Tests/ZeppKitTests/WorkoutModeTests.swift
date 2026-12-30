@@ -547,6 +547,12 @@ final class WorkoutModeMachineTests: XCTestCase {
         }
     }
 
+    /// The strap's own reply to `06 00` for a paused workout (own strap, 2026-12-30), also after a reconnect.
+    func testTheStrapsPausedReplyIsHeld() {
+        XCTAssertEqual(ZeppWorkoutState.parse(hex("10 06 01 00 03 a7 93 35 6b e3")),
+                       .held(state: 0x03, startTime: 0x6b3593a7, sport: 0xe3))
+    }
+
     func testAPausedWorkoutStillGoingInTheAppIsCarriedOn() {
         var m = Machine()
         _ = m.reconcile(marker(), owner: Machine.Owner(startTime: start, activeSeconds: 950, paused: true), now: t0)
