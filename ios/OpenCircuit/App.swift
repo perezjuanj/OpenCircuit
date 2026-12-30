@@ -72,6 +72,9 @@ struct OpenCircuitApp: App {
                 // is off. (`RingAlarmController`)
                 // The ring's wake-up alarm drives the ring only; with the Helio Strap active the ring
                 // is never touched (decision 1), and the strap's alarms live on the strap.
+                // Reconcile AlarmKit deadlines before evaluating so an early wake on app open
+                // doesn't get its generation bumped and cancelled right after starting.
+                RingAlarmController.shared.reconcileSystemAlarms()
                 if ActiveDeviceChoiceStore.shared.isRing {
                     RingAlarmController.shared.evaluate(session: RingScanner.shared.session)
                 }
