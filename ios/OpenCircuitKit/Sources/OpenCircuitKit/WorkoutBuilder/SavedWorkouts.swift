@@ -33,7 +33,11 @@ public enum SavedWorkouts {
     /// The file format's version. Bump it whenever a new gear, body area, focus or effort value is
     /// added: an older app reading a saved workout with a value it doesn't know finds the whole file
     /// unreadable and keeps it aside, while a newer version number makes it read-only instead.
-    public static let currentVersion = 1
+    /// Version 2 (decision 135c): rows with per-set weights, per-set reps or a stated bodyweight.
+    /// `encode` writes 2 only when such a row exists, because an older build decodes the new keys
+    /// silently and its next save would flatten them without a word; version 2 makes it read-only
+    /// instead. Files without such rows stay version 1, so older builds keep full use of them.
+    public static let currentVersion = 2
     public static let cap = 200
     public static let nameLimit = 60
 
@@ -51,11 +55,19 @@ public enum SavedWorkouts {
         case unreadable
     }
 
+    /// The lowest version whose build can read `workouts` without losing data (135c).
+    static func version(for workouts: [SavedWorkout]) -> Int {
+        let usesPerSet = workouts.contains { workout in
+            workout.items.contains { $0.perSetWeights != nil || $0.perSetReps != nil || $0.bodyweight != nil }
+        }
+        return usesPerSet ? 2 : 1
+    }
+
     public static func encode(_ workouts: [SavedWorkout]) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        return try encoder.encode(File(version: currentVersion, workouts: workouts))
+        return try encoder.encode(File(version: version(for: workouts), workouts: workouts))
     }
 
     public static func decode(_ data: Data) -> Decoded {

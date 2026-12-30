@@ -1,0 +1,502 @@
+// Matching the written rows to the bank and building the plan (#504, decisions 135b, 135f-135h).
+// Name first: the text's equipment only chooses between candidates; a gear tag never blocks a
+// confident name match and never overrides what the text says. No confident match keeps the row with
+// the person's own words and numbers under a bank-impossible id. Unstated values use the app's own
+// defaults; a weight is never guessed; out-of-range values are clamped to the app's limit AND named in
+// a notice, never quietly.
+
+import Foundation
+
+public enum ExactWorkoutMatch {
+
+    /// What the exact path hands the editor.
+    public struct Output: Equatable, Sendable {
+        public var name: String?
+        public var items: [WorkoutItem]
+        public var notices: [Notice]
+
+        public init(name: String?, items: [WorkoutItem], notices: [Notice]) {
+            self.name = name
+            self.items = items
+            self.notices = notices
+        }
+    }
+
+    public enum ClampField: Equatable, Sendable { case sets, reps, hold, rest, weight }
+
+    /// Everything the person should see about how their text was read. Rendered to words by the app.
+    public enum Notice: Equatable, Sendable {
+        /// A value outside the app's limits was clamped to the limit and is named here (135h).
+        case clamped(row: String, field: ClampField, from: Double, to: Double)
+        /// A written rep range: the plan keeps the lower bound.
+        case repRange(row: String, lower: Int, upper: Int)
+        /// The general rest was a range: rows without their own rest use the lower bound.
+        case generalRestRange(lower: Int, upper: Int)
+        /// A fragment with a number (or a known unsupported word) that wasn't understood.
+        case unread(row: String, fragment: String)
+        /// "these N exercises" and a different number were read.
+        case countMismatch(stated: Int, built: Int)
+        /// A per-set list longer or shorter than the row's sets.
+        case perSetCountMismatch(row: String)
+    }
+
+    /// The id prefix of a row kept as written: impossible in the bank, so run, log, history and export
+    /// treat it as a named row without a picture (131l).
+    public static let typedIdPrefix = "typed-"
+
+    public static func typedId(for text: String) -> String {
+        let slug = normalize(text).split(separator: " ").joined(separator: "-").prefix(40)
+        return typedIdPrefix + (slug.isEmpty ? "row" : String(slug))
+    }
+
+    // MARK: - Build (the draft -> WorkoutItems)
+
+    public static func build(_ draft: ExactWorkoutText.Draft, bank: [Exercise],
+                             language: ExerciseLanguage, fallbackUnit: WeightUnit) -> Output {
+        var notices: [Notice] = []
+        var items: [WorkoutItem] = []
+        // A unit written anywhere in the message covers unitless weights; only with none anywhere does
+        // the display unit step in (the app's own default, never a guessed number).
+        let messageUnit = draft.entries.compactMap { entry -> WeightUnit? in
+            entry.weight?.unit ?? entry.perSetWeights?.compactMap { $0?.unit }.first
+        }.first
+        let unitFallback = messageUnit ?? fallbackUnit
+
+        var usedGeneralRest = false
+        for entry in draft.entries {
+            let rowName = entry.text
+            let exercise = match(entry, bank: bank)
+            for fragment in entry.unread {
+                notices.append(.unread(row: rowName, fragment: fragment))
+            }
+
+            // Sets.
+            var sets = entry.sets ?? entry.perSetReps?.count
+            if sets == nil, let exercise {
+                sets = WorkoutPlanner.prescription(exercise, effort: .normal, position: Int.max).sets
+            }
+            var finalSets = sets ?? 3
+            if !WorkoutItem.setRange.contains(finalSets) {
+                let clamped = min(max(finalSets, WorkoutItem.setRange.lowerBound), WorkoutItem.setRange.upperBound)
+                notices.append(.clamped(row: rowName, field: .sets, from: Double(finalSets), to: Double(clamped)))
+                finalSets = clamped
+            }
+
+            // Hold or reps.
+            var hold: Int? = entry.holdSeconds
+            var reps: Int? = nil
+            var perSetReps = entry.perSetReps
+            if hold == nil {
+                if let written = entry.reps {
+                    reps = written
+                    if let upper = entry.repsUpper {
+                        notices.append(.repRange(row: rowName, lower: written, upper: upper))
+                    }
+                } else if let perSetReps {
+                    reps = perSetReps.last
+                } else if let exercise {
+                    let p = WorkoutPlanner.prescription(exercise, effort: .normal, position: Int.max)
+                    reps = p.reps
+                    hold = p.holdSeconds
+                } else {
+                    reps = 10
+                }
+            }
+            if let h = hold, !WorkoutItem.holdRange.contains(h) {
+                let clamped = min(max(h, WorkoutItem.holdRange.lowerBound), WorkoutItem.holdRange.upperBound)
+                notices.append(.clamped(row: rowName, field: .hold, from: Double(h), to: Double(clamped)))
+                hold = clamped
+            }
+            if hold != nil { reps = nil; perSetReps = nil }
+            if let r = reps, !WorkoutItem.repRange.contains(r) {
+                let clamped = min(max(r, WorkoutItem.repRange.lowerBound), WorkoutItem.repRange.upperBound)
+                notices.append(.clamped(row: rowName, field: .reps, from: Double(r), to: Double(clamped)))
+                reps = clamped
+            }
+            if var list = perSetReps {
+                var changed = false
+                for (i, r) in list.enumerated() where !WorkoutItem.repRange.contains(r) {
+                    let clamped = min(max(r, WorkoutItem.repRange.lowerBound), WorkoutItem.repRange.upperBound)
+                    notices.append(.clamped(row: rowName, field: .reps, from: Double(r), to: Double(clamped)))
+                    list[i] = clamped
+                    changed = true
+                }
+                if list.count != finalSets {
+                    notices.append(.perSetCountMismatch(row: rowName))
+                    if list.count > finalSets { list = Array(list.prefix(finalSets)); changed = true }
+                }
+                if changed || list != perSetReps { perSetReps = list }
+                reps = list.last
+            }
+
+            // Rest: the row's own, else the general one, else the app's default for the exercise.
+            var rest: Int
+            if let own = entry.restSeconds {
+                rest = own
+            } else if let general = draft.restSeconds {
+                rest = general
+                usedGeneralRest = true
+            } else if let exercise {
+                rest = WorkoutPlanner.prescription(exercise, effort: .normal, position: Int.max).restSeconds
+            } else {
+                rest = 90
+            }
+            if !WorkoutItem.restRange.contains(rest) {
+                let clamped = min(max(rest, WorkoutItem.restRange.lowerBound), WorkoutItem.restRange.upperBound)
+                notices.append(.clamped(row: rowName, field: .rest, from: Double(rest), to: Double(clamped)))
+                rest = clamped
+            }
+
+            // Weights: never guessed; clamped to the app's limit and named when over it.
+            func stored(_ written: ExactWorkoutText.Weight?) -> WorkoutWeight? {
+                guard let written, written.value > 0 else { return nil }
+                let unit = written.unit ?? unitFallback
+                var kg = unit.toKilograms(written.value)
+                if kg > TypedValue.maxKilograms {
+                    notices.append(.clamped(row: rowName, field: .weight, from: written.value,
+                                            to: unit.fromKilograms(TypedValue.maxKilograms)))
+                    kg = TypedValue.maxKilograms
+                }
+                return WorkoutWeight(kg: kg, unit: unit)
+            }
+
+            var weight = stored(entry.weight)
+            var perSetWeights: [WorkoutWeight?]?
+            if let written = entry.perSetWeights {
+                var list = written.map(stored)
+                if list.count != finalSets {
+                    if list.count > finalSets {
+                        notices.append(.perSetCountMismatch(row: rowName))
+                        list = Array(list.prefix(finalSets))
+                    } else {
+                        list += Array(repeating: nil, count: finalSets - list.count)
+                    }
+                }
+                perSetWeights = list
+                weight = list.compactMap { $0 }.last ?? weight
+            }
+
+            // A written weight wins over a bodyweight word (both in one row is a contradiction; the
+            // number is kept, so nothing the person typed is lost).
+            let anyWeight = weight != nil || (perSetWeights?.contains { $0 != nil } ?? false)
+            let bodyweight = entry.bodyweight && !anyWeight
+            var item = WorkoutItem(exerciseId: exercise?.id ?? typedId(for: rowName),
+                                   savedName: exercise.map { $0.name(in: language) } ?? rowName,
+                                   sets: finalSets, reps: reps, holdSeconds: hold, restSeconds: rest,
+                                   weight: bodyweight ? nil : weight)
+            item.perSetReps = perSetReps
+            item.perSetWeights = bodyweight ? nil : perSetWeights
+            item.bodyweight = bodyweight ? true : nil
+            items.append(item)
+        }
+
+        if usedGeneralRest, let lower = draft.restSeconds, let upper = draft.restUpperSeconds {
+            notices.append(.generalRestRange(lower: lower, upper: upper))
+        }
+        if let stated = draft.statedCount, stated != items.count {
+            notices.append(.countMismatch(stated: stated, built: items.count))
+        }
+        for fragment in draft.unread {
+            notices.append(.unread(row: "", fragment: fragment))
+        }
+        return Output(name: draft.name, items: items, notices: notices)
+    }
+
+    // MARK: - Matching one entry (135f)
+
+    public static func match(_ entry: ExactWorkoutText.Entry, bank: [Exercise]) -> Exercise? {
+        let query = tokens(entry.text)
+        guard !query.isEmpty else { return nil }
+        let byId = Dictionary(bank.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+
+        // The alias table first: common shorthand. The text's equipment may veto an alias (a
+        // parenthetical that names other gear falls through to the candidates).
+        if let id = aliases[normalize(entry.text)], let exercise = byId[id] {
+            if entry.equipment.isEmpty || !exercise.gear.isDisjoint(with: entry.equipment) {
+                return exercise
+            }
+        }
+
+        var candidates = bank.filter { exercise in
+            languagesTokens(exercise).contains { names in
+                query.allSatisfy { q in names.contains { same($0, q) } }
+            }
+        }
+        if candidates.count > 1, !entry.equipment.isEmpty {
+            let filtered = candidates.filter { !$0.gear.isDisjoint(with: entry.equipment) }
+            // The hint only narrows; it never empties (a tag never blocks a name match).
+            if !filtered.isEmpty { candidates = filtered }
+        }
+        if candidates.count == 1 { return candidates[0] }
+        guard candidates.count > 1 else { return nil }
+        // Extra words beyond the query decide: an equipment word the text hinted costs nothing.
+        func score(_ exercise: Exercise) -> Int {
+            languagesTokens(exercise).map { names in
+                names.filter { name in !query.contains(where: { same(name, $0) }) }
+                    .reduce(0) { total, extra in
+                        if let gear = gearToken(extra), entry.equipment.contains(gear) { return total }
+                        return total + 1
+                    }
+            }.min() ?? Int.max
+        }
+        let scored = candidates.map { (score($0), $0) }.sorted { $0.0 < $1.0 }
+        guard let best = scored.first, scored.count > 1 else { return scored.first?.1 }
+        return scored[1].0 > best.0 ? best.1 : nil
+    }
+
+    /// The closest exercises to a kept-as-written row, best first: shared words (the last word of the
+    /// query weighs double, it is usually the movement), then the text's equipment, then fewer extra
+    /// words. For the unmatched-row picker (135g).
+    public static func closest(to text: String, bank: [Exercise], language: ExerciseLanguage,
+                               limit: Int = 8) -> [Exercise] {
+        var entry = ExactWorkoutText.Entry()
+        entry.text = text
+        // Pull the equipment words out the same way the parser does.
+        let parsed = ExactWorkoutText.parse(text + " 1x1")
+        let equipment = parsed.entries.first?.equipment ?? []
+        let cleaned = parsed.entries.first?.text ?? text
+        let query = tokens(cleaned)
+        guard !query.isEmpty else { return [] }
+        let head = query.last
+        func rank(_ exercise: Exercise) -> (Double, Int) {
+            var bestShared = 0.0
+            var fewestExtra = Int.max
+            for names in languagesTokens(exercise) {
+                var shared = 0.0
+                for q in query where names.contains(where: { same($0, q) }) {
+                    shared += (q == head ? 2 : 1)
+                }
+                let extra = names.filter { name in !query.contains(where: { same(name, $0) }) }
+                    .reduce(0) { total, extraToken in
+                        if let gear = gearToken(extraToken), equipment.contains(gear) { return total }
+                        return total + 1
+                    }
+                if shared > bestShared || (shared == bestShared && extra < fewestExtra) {
+                    bestShared = shared
+                    fewestExtra = extra
+                }
+            }
+            if !equipment.isEmpty, !exercise.gear.isDisjoint(with: equipment) { bestShared += 0.5 }
+            return (bestShared, fewestExtra)
+        }
+        return bank.map { ($0, rank($0)) }
+            .filter { $0.1.0 > 0 }
+            .sorted {
+                if $0.1.0 != $1.1.0 { return $0.1.0 > $1.1.0 }
+                return $0.1.1 < $1.1.1
+            }
+            .prefix(limit).map(\.0)
+    }
+
+    /// The person picked `exercise` for a kept-as-written row: their sets, reps, weights and rest stay
+    /// exactly as they wrote them; only the exercise changes (135g; unlike `WorkoutPlanner.swapped`).
+    public static func pick(_ item: WorkoutItem, exercise: Exercise, language: ExerciseLanguage) -> WorkoutItem {
+        var out = item
+        out.exerciseId = exercise.id
+        out.savedName = exercise.name(in: language)
+        return out
+    }
+
+    // MARK: - Names
+
+    static func normalize(_ text: String) -> String {
+        tokens(text).joined(separator: " ")
+    }
+
+    /// Folded, dashes and punctuation to spaces, filler words dropped.
+    static func tokens(_ text: String) -> [String] {
+        var folded = ExactWorkoutText.fold(text)
+        for dash in ExactWorkoutText.dashCharacters {
+            folded = folded.replacingOccurrences(of: String(dash), with: " ")
+        }
+        let parts = folded.split { !$0.isLetter && !$0.isNumber }
+        return parts.map(String.init).filter { !fillerWords.contains($0) }
+    }
+
+    /// Two name words are the same when they match exactly or up to a plural/ending
+    /// (press/presses, kniebeuge/kniebeugen, liegestutz/liegestutze, curl/curls).
+    static func same(_ a: String, _ b: String) -> Bool {
+        if a == b { return true }
+        guard a.count > 3, b.count > 3 else { return false }
+        for suffix in ["es", "s", "en", "n", "e"] {
+            if a.hasSuffix(suffix), String(a.dropLast(suffix.count)) == b { return true }
+            if b.hasSuffix(suffix), String(b.dropLast(suffix.count)) == a { return true }
+        }
+        return false
+    }
+
+    static let fillerWords: Set<String> = ["the", "a", "an", "with", "to", "on", "mit", "der", "die",
+                                           "das", "ein", "eine", "am", "an", "im", "con", "el", "la",
+                                           "los", "las", "un", "una", "en", "de", "del", "avec", "le",
+                                           "les", "au", "aux", "du", "des", "alla", "alle", "ai", "agli",
+                                           "il", "lo", "gli", "sur", "da", "di", "com", "o", "os", "as",
+                                           "um", "uma", "no", "na", "nos", "nas", "sin", "senza", "sem"]
+
+    static func gearToken(_ token: String) -> Gear? { ExactWorkoutText.gearWords[token] }
+
+    /// The exercise's name words per language (each language one set).
+    static func languagesTokens(_ exercise: Exercise) -> [[String]] {
+        var out: [[String]] = [tokens(exercise.name)]
+        for language in ExerciseLanguage.allCases where language != .en {
+            let name = exercise.name(in: language)
+            if name != exercise.name { out.append(tokens(name)) }
+        }
+        return out
+    }
+
+    // MARK: - Aliases (common gym shorthand -> a bank id; skipped when the bank lacks the id)
+
+    /// Keys are normalized (`normalize`). The table never overrides a parenthetical that names other
+    /// equipment (see `match`). Ids the bank may gain later (one-arm row, russian twist) are listed so
+    /// they match the moment the bank carries them.
+    static let aliases: [String: String] = [
+        // en
+        "bench press": "wger-73",
+        "flat bench press": "wger-73",
+        "incline bench press": "wger-538",
+        "incline press": "wger-538",
+        "squat": "everkinetic-485",
+        "back squat": "everkinetic-485",
+        "front squat": "wger-257",
+        "deadlift": "wger-184",
+        "romanian deadlift": "wger-507",
+        "rdl": "wger-507",
+        "sumo deadlift": "wger-1088",
+        "tricep pushdown": "wger-1900",
+        "triceps pushdown": "wger-1900",
+        "pushdown": "wger-1900",
+        "cable pushdown": "wger-1900",
+        "rope pushdown": "wger-1900",
+        "tricep extension": "wger-1336",
+        "triceps extension": "wger-1336",
+        "skullcrusher": "wger-246",
+        "skullcrushers": "wger-246",
+        "skull crusher": "wger-246",
+        "skull crushers": "wger-246",
+        "ohp": "wger-1893",
+        "overhead press": "wger-1893",
+        "military press": "wger-1893",
+        "lat pulldown": "gw-neutral-pulldown-upright",
+        "pulldown": "gw-neutral-pulldown-upright",
+        "pull up": "wger-475",
+        "pullup": "wger-475",
+        "pull ups": "wger-475",
+        "pullups": "wger-475",
+        "chin up": "wger-152",
+        "chinup": "wger-152",
+        "push up": "wger-1551",
+        "pushup": "wger-1551",
+        "push ups": "wger-1551",
+        "pushups": "wger-1551",
+        "curl": "wger-92",
+        "curls": "wger-92",
+        "bicep curl": "wger-92",
+        "biceps curl": "wger-92",
+        "bicep curls": "wger-92",
+        "lateral raise": "wger-348",
+        "side raise": "wger-348",
+        "lateral raises": "wger-348",
+        "lunge": "wger-999",
+        "lunges": "wger-999",
+        "face pull": "gw-cable-face-pull",
+        "face pulls": "gw-cable-face-pull",
+        "row": "wger-81",
+        "bent over row": "wger-83",
+        "bent over rows": "wger-83",
+        "hip thrust": "wger-1642",
+        "leg curl": "wger-365",
+        "calf raise": "wger-1243",
+        "calf raises": "wger-1243",
+        "russian twist": "wger-1193",
+        "russian twists": "wger-1193",
+        "one arm row": "wger-1186",
+        "single arm row": "wger-1186",
+        "one arm dumbbell row": "wger-1186",
+        "single arm dumbbell row": "wger-1186",
+        "one arm bent over row": "wger-1186",
+        "dips": "wger-1000",
+        "dip": "wger-1000",
+        "shrug": "wger-572",
+        "shrugs": "wger-572",
+        // de
+        "kniebeuge": "everkinetic-485",
+        "kniebeugen": "everkinetic-485",
+        "kreuzheben": "wger-184",
+        "rumanisches kreuzheben": "wger-507",
+        "klimmzug": "wger-475",
+        "klimmzuge": "wger-475",
+        "liegestutz": "wger-1551",
+        "liegestutze": "wger-1551",
+        "schulterdrucken": "wger-1893",
+        "seitheben": "wger-348",
+        "ausfallschritt": "wger-999",
+        "ausfallschritte": "wger-999",
+        "rudern": "wger-81",
+        "vorgebeugtes rudern": "wger-83",
+        "trizepsdrucken": "wger-1900",
+        "bizepscurl": "wger-92",
+        "bizepscurls": "wger-92",
+        // es
+        "sentadilla": "everkinetic-485",
+        "sentadillas": "everkinetic-485",
+        "peso muerto": "wger-184",
+        "peso muerto rumano": "wger-507",
+        "dominada": "wger-475",
+        "dominadas": "wger-475",
+        "flexion": "wger-1551",
+        "flexiones": "wger-1551",
+        "press militar": "wger-1893",
+        "elevaciones laterales": "wger-348",
+        "zancada": "wger-999",
+        "zancadas": "wger-999",
+        "remo": "wger-81",
+        "curl de biceps": "wger-92",
+        "extension de triceps": "wger-1900",
+        "plancha": "wger-458",
+        // fr
+        "developpe couche": "wger-73",
+        "souleve de terre": "wger-184",
+        "souleve de terre roumain": "wger-507",
+        "traction": "wger-475",
+        "tractions": "wger-475",
+        "pompe": "wger-1551",
+        "pompes": "wger-1551",
+        "developpe militaire": "wger-1893",
+        "elevations laterales": "wger-348",
+        "fente": "wger-999",
+        "fentes": "wger-999",
+        "rowing": "wger-81",
+        "curl biceps": "wger-92",
+        "planche": "wger-458",
+        // it
+        "panca piana": "wger-73",
+        "stacco": "wger-184",
+        "stacco da terra": "wger-184",
+        "stacco rumeno": "wger-507",
+        "trazioni": "wger-475",
+        "flessioni": "wger-1551",
+        "lento avanti": "wger-1893",
+        "alzate laterali": "wger-348",
+        "affondo": "wger-999",
+        "affondi": "wger-999",
+        "rematore": "wger-81",
+        // pt
+        "agachamento": "everkinetic-485",
+        "agachamentos": "everkinetic-485",
+        "levantamento terra": "wger-184",
+        "barra fixa": "wger-475",
+        "flexao": "wger-1551",
+        "flexao de braco": "wger-1551",
+        "desenvolvimento": "wger-1893",
+        "elevacao lateral": "wger-348",
+        "avanco": "wger-999",
+        "remada": "wger-81",
+        "remada curvada": "wger-83",
+        "rosca direta": "wger-92",
+        "rosca": "wger-92",
+        "prancha": "wger-458",
+        "triceps corda": "wger-1900",
+        "supino": "wger-73",
+        "supino reto": "wger-73",
+    ]
+}

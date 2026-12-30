@@ -137,10 +137,31 @@ public enum WorkoutSetLogs {
     /// 132n: the saved workout's rows with the weight of their last logged set (by row id, the last one
     /// tapped). A row whose
     /// last set had no weight is left as it was; reps, sets and rest stay as planned. nil = nothing changes.
+    /// A row with per-set weights takes each logged set's weight into its own entry and is never
+    /// flattened to one number; its flat weight mirrors the last stated set (135d).
     public static func carryWeights(_ entry: WorkoutSetLogEntry, into workout: SavedWorkout) -> SavedWorkout? {
         var out = workout
         var changed = false
         for (i, item) in out.items.enumerated() {
+            if var perSet = item.perSetWeights {
+                // The last set TAPPED per set number (132q-3).
+                var rowChanged = false
+                for set in entry.sets where set.rowId == item.id {
+                    guard let weight = set.weight, set.setNumber >= 1 else { continue }
+                    if set.setNumber > perSet.count {
+                        perSet += Array(repeating: nil, count: set.setNumber - perSet.count)
+                    }
+                    if perSet[set.setNumber - 1] != weight {
+                        perSet[set.setNumber - 1] = weight
+                        rowChanged = true
+                    }
+                }
+                guard rowChanged else { continue }
+                out.items[i].perSetWeights = perSet
+                out.items[i].weight = perSet.compactMap { $0 }.last ?? item.weight
+                changed = true
+                continue
+            }
             // The last set TAPPED (132q-3): the order logged, whatever the times say.
             guard let last = entry.sets.last(where: { $0.rowId == item.id }),
                   let weight = last.weight, weight != item.weight else { continue }
