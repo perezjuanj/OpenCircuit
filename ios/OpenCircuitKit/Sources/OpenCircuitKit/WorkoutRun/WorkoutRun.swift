@@ -222,8 +222,10 @@ public struct WorkoutRun: Equatable, Sendable {
                                      setNumber: done(row.id) + 1,
                                      reps: row.isHold ? nil : (reps ?? draft.reps ?? row.item.reps),
                                      seconds: row.isHold ? (seconds ?? draft.seconds ?? row.item.holdSeconds) : nil,
-                                     weight: weight ?? draft.weight, at: clock(now))
+                                     weight: weight ?? draft.weight, at: now)
         record(entry, before: before)
+        // The set carries the real time of the tap (132q-3); the rest counts on the run's clock, which
+        // stands still during a pause.
         advance(after: row, at: clock(now))
         return true
     }
@@ -243,18 +245,20 @@ public struct WorkoutRun: Equatable, Sendable {
     public mutating func finishHold(at now: Date) -> Bool {
         guard case .hold(let hold) = phase, let row = currentRow else { return false }
         let held = Int(min(Double(hold.target), max(0, clock(now).timeIntervalSince(hold.startedAt))).rounded(.down))
-        completeHold(row: row, hold: hold, seconds: held, at: clock(now))
+        completeHold(row: row, hold: hold, seconds: held, at: now, restFrom: clock(now))
         return true
     }
 
-    private mutating func completeHold(row: Row, hold: Hold, seconds: Int, at time: Date) {
+    /// `time` is what the set carries (the tap, or the hold's end); `restFrom` is where the rest counts
+    /// from on the run's clock.
+    private mutating func completeHold(row: Row, hold: Hold, seconds: Int, at time: Date, restFrom: Date) {
         let before = holdOrigin ?? Snapshot(current: current, logged: logged, skipped: skipped, phase: .exercise, drafts: drafts)
         holdOrigin = nil
         let entry = WorkoutLoggedSet(rowId: row.id, exerciseId: row.item.exerciseId, name: row.name,
                                      setNumber: done(row.id) + 1, reps: nil, seconds: seconds,
                                      weight: hold.weight, at: time)
         record(entry, before: before)
-        advance(after: row, at: time)
+        advance(after: row, at: restFrom)
     }
 
     private mutating func record(_ entry: WorkoutLoggedSet, before: Snapshot) {
@@ -302,7 +306,7 @@ public struct WorkoutRun: Equatable, Sendable {
                     phase = .hold(hold)
                     events.append(.holdSideOver)
                 } else {
-                    completeHold(row: row, hold: hold, seconds: hold.target, at: end)
+                    completeHold(row: row, hold: hold, seconds: hold.target, at: end, restFrom: end)
                     if let last = logged.last { events.append(.holdDone(last)) }
                 }
             case .rest(let rest):

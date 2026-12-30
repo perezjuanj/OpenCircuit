@@ -102,17 +102,14 @@ public enum WorkoutSetLogs {
 
     // MARK: Reading the history
 
-    /// The last logged weight per exercise, newest set first; sets logged without a weight don't count.
+    /// The last logged weight per exercise: from the newest workout that logged one, its last set
+    /// tapped (the order logged, not the times, which a clock change can tie or reverse; 132q-3). Sets
+    /// logged without a weight don't count.
     public static func lastWeights(_ entries: [WorkoutSetLogEntry], excluding: UUID? = nil) -> [String: WorkoutWeight] {
-        var out: [String: Date] = [:]
         var weights: [String: WorkoutWeight] = [:]
-        for entry in entries where entry.id != excluding {
+        for entry in entries.sorted(by: { $0.workoutStart < $1.workoutStart }) where entry.id != excluding {
             for set in entry.sets {
-                guard let weight = set.weight else { continue }
-                if (out[set.exerciseId] ?? .distantPast) <= set.at {
-                    out[set.exerciseId] = set.at
-                    weights[set.exerciseId] = weight
-                }
+                if let weight = set.weight { weights[set.exerciseId] = weight }
             }
         }
         return weights
@@ -125,7 +122,7 @@ public enum WorkoutSetLogs {
         let previous = entries.filter { $0.id != excluding && $0.sets.contains { $0.exerciseId == exerciseId } }
             .max { $0.lastActivity < $1.lastActivity }
         guard let sets = previous?.sets.filter({ $0.exerciseId == exerciseId }), !sets.isEmpty else { return nil }
-        return sets.first { $0.setNumber == setNumber } ?? sets.max { $0.at < $1.at }
+        return sets.first { $0.setNumber == setNumber } ?? sets.last
     }
 
     /// When each saved workout was last done: its newest entry with a logged set.
@@ -137,13 +134,15 @@ public enum WorkoutSetLogs {
         return out
     }
 
-    /// 132n: the saved workout's rows with the weight of their last logged set (by row id). A row whose
+    /// 132n: the saved workout's rows with the weight of their last logged set (by row id, the last one
+    /// tapped). A row whose
     /// last set had no weight is left as it was; reps, sets and rest stay as planned. nil = nothing changes.
     public static func carryWeights(_ entry: WorkoutSetLogEntry, into workout: SavedWorkout) -> SavedWorkout? {
         var out = workout
         var changed = false
         for (i, item) in out.items.enumerated() {
-            guard let last = entry.sets.filter({ $0.rowId == item.id }).max(by: { $0.at < $1.at }),
+            // The last set TAPPED (132q-3): the order logged, whatever the times say.
+            guard let last = entry.sets.last(where: { $0.rowId == item.id }),
                   let weight = last.weight, weight != item.weight else { continue }
             out.items[i].weight = weight
             changed = true
