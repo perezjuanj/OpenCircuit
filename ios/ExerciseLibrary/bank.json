@@ -191,7 +191,8 @@
    "skipFor": [
     "ankle",
     "hip",
-    "knee"
+    "knee",
+    "shoulder"
    ],
    "family": "squat",
    "level": "standard",
@@ -2906,7 +2907,8 @@
     "dumbbells"
    ],
    "skipFor": [
-    "elbow"
+    "elbow",
+    "shoulder"
    ],
    "family": "press",
    "level": "standard",
@@ -4091,7 +4093,8 @@
     "dumbbells"
    ],
    "skipFor": [
-    "lowerBack"
+    "lowerBack",
+    "shoulder"
    ],
    "family": "row",
    "level": "standard",
@@ -4184,7 +4187,9 @@
     "dumbbells",
     "bench"
    ],
-   "skipFor": [],
+   "skipFor": [
+    "shoulder"
+   ],
    "family": "row",
    "level": "standard",
    "perSide": false,
@@ -4265,7 +4270,8 @@
     "barbell"
    ],
    "skipFor": [
-    "lowerBack"
+    "lowerBack",
+    "shoulder"
    ],
    "family": "row",
    "level": "standard",
@@ -4351,7 +4357,8 @@
     "cables"
    ],
    "skipFor": [
-    "lowerBack"
+    "lowerBack",
+    "shoulder"
    ],
    "family": "row",
    "level": "standard",
@@ -4433,7 +4440,9 @@
    "gear": [
     "machines"
    ],
-   "skipFor": [],
+   "skipFor": [
+    "shoulder"
+   ],
    "family": "row",
    "level": "standard",
    "perSide": false,
@@ -4618,7 +4627,9 @@
    "gear": [
     "cables"
    ],
-   "skipFor": [],
+   "skipFor": [
+    "shoulder"
+   ],
    "family": "rear",
    "level": "standard",
    "perSide": false,
@@ -4702,7 +4713,9 @@
    "gear": [
     "bands"
    ],
-   "skipFor": [],
+   "skipFor": [
+    "shoulder"
+   ],
    "family": "rear",
    "level": "standard",
    "perSide": false,
@@ -4780,7 +4793,9 @@
    "gear": [
     "bands"
    ],
-   "skipFor": [],
+   "skipFor": [
+    "shoulder"
+   ],
    "family": "rear",
    "level": "standard",
    "perSide": false,
@@ -6731,6 +6746,7 @@
    "gear": [],
    "skipFor": [
     "knee",
+    "shoulder",
     "wrist"
    ],
    "family": "wger-1572",
@@ -7216,7 +7232,9 @@
    "gear": [
     "cables"
    ],
-   "skipFor": [],
+   "skipFor": [
+    "shoulder"
+   ],
    "family": "wger-1194",
    "level": "standard",
    "perSide": true,
@@ -7386,7 +7404,8 @@
    ],
    "skipFor": [
     "elbow",
-    "lowerBack"
+    "lowerBack",
+    "shoulder"
    ],
    "family": "triceps",
    "level": "standard",

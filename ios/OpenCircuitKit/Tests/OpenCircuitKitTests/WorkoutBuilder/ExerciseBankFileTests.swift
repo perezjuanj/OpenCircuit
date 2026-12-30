@@ -88,6 +88,39 @@ final class ExerciseBankFileTests: XCTestCase {
         }
     }
 
+    /// Skip shoulder: every exercise that lists shoulders among its worked muscles, primary or
+    /// secondary, is filtered out when the person skips the shoulder.
+    func testEveryShoulderWorkingExerciseSkipsForShoulder() {
+        var tagged = 0
+        for e in bank.exercises where (e.muscles.primary + e.muscles.secondary).contains(.shoulders) {
+            XCTAssertTrue(e.skipFor.contains(.shoulder), "\(e.id) works the shoulders but doesn't skip for shoulder")
+            tagged += 1
+        }
+        XCTAssertGreaterThan(tagged, 0)
+        for id in ["wger-1084", "wger-81", "gw-cable-face-pull", "wger-203", "everkinetic-946"] {
+            XCTAssertEqual(WorkoutBuilderFixture.byId[id]?.skipFor.contains(.shoulder), true, id)
+        }
+    }
+
+    /// What is left with only dumbbells and the shoulder skipped, per focus: the different allowed
+    /// moves in the focus's slots, and the rows a 40-minute normal workout gets. Printed for the record.
+    func testDumbbellsWithShoulderSkippedStillBuildsEveryFocus() {
+        for focus in WorkoutFocus.allCases {
+            let request = WorkoutRequest(minutes: 40, gear: [.dumbbells], focus: focus, skipped: [.shoulder])
+            let slots = Set(WorkoutPlanner.slots(for: focus))
+            let moves = WorkoutPlanner.filter(bank.exercises, request).filter { slots.contains($0.slot) }
+            let rows: Int
+            if case .workout(let items) = WorkoutPlanner.build(request, bank: bank.exercises,
+                                                               history: RotationHistory(), seed: 1) {
+                rows = items.count
+            } else {
+                rows = 0
+            }
+            print("SHOULDER-SKIP focus=\(focus.rawValue) moves=\(moves.count) families=\(Set(moves.map(\.family)).count) rows40=\(rows)")
+            XCTAssertGreaterThan(rows, 0, "\(focus)")
+        }
+    }
+
     func testWeightRowsFollowTheGear() throws {
         let squat = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-1951"])
         let goblet = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-203"])
