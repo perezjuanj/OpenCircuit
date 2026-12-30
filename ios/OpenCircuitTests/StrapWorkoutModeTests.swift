@@ -1098,9 +1098,11 @@ final class StrapWorkoutModeSessionTests: XCTestCase {
     func testBreadcrumbsCarryControlBytesAndOutcomesOnly() {
         let lines = [ZeppWorkoutModeMachine.Event.running, .unavailable(.noFrames), .unavailable(.noReply(.start)),
                      .unavailable(.refused(.start, status: 5)), .unavailable(.notIdle), .ended, .endUnconfirmed,
-                     .reconciled(.carriedOn), .reconciled(.endedForApp), .reconciled(.idle), .reconciled(.foreign)]
+                     .reconciled(.carriedOn), .reconciled(.endedForApp), .reconciled(.idle), .reconciled(.foreign),
+                     .reconciled(.noReply), .reconciled(.unplaced(shape: "status 01, state 00 05, 5 B"))]
             .compactMap(HelioSession.workoutModeBreadcrumb)
-        XCTAssertEqual(lines.count, 11)
+        XCTAssertEqual(lines.count, 13)
+        XCTAssertNotEqual(lines[11], lines[12], "no answer and an answer we can't place read differently")
         XCTAssertNil(HelioSession.workoutModeBreadcrumb(.frame(ZeppWorkoutLiveFrame(
             fields: 0x0e, activeSeconds: 60, heartRate: 140, kilocalories: 45, averageHeartRate: 130,
             maximumHeartRate: 150, swings: 42))), "never a value")
