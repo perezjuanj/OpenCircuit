@@ -180,8 +180,13 @@ public enum ExactWorkoutMatch {
             // number is kept, so nothing the person typed is lost).
             let anyWeight = weight != nil || (perSetWeights?.contains { $0 != nil } ?? false)
             let bodyweight = entry.bodyweight && !anyWeight
+            // An unmatched row keeps the person's whole words, equipment included ("One arm row
+            // (single dumbbell)"), so the screen shows what they wrote and the picker can rank
+            // closest matches by their equipment word too (135g).
+            let writtenName = entry.equipmentWords.isEmpty
+                ? rowName : rowName + " (" + entry.equipmentWords.joined(separator: " ") + ")" // i18n: machine
             var item = WorkoutItem(exerciseId: exercise?.id ?? typedId(for: rowName),
-                                   savedName: exercise.map { $0.name(in: language) } ?? rowName,
+                                   savedName: exercise.map { $0.name(in: language) } ?? writtenName,
                                    sets: finalSets, reps: reps, holdSeconds: hold, restSeconds: rest,
                                    weight: bodyweight ? nil : weight)
             item.perSetReps = perSetReps

@@ -33,6 +33,9 @@ public enum ExactWorkoutText {
         public var text: String = ""
         /// Equipment words found in this entry: they only choose between name candidates (135f).
         public var equipment: Set<Gear> = []
+        /// The same equipment, in the person's own words and order ("single dumbbell"), so an
+        /// unmatched row can keep them on screen and the picker can rank by them (135g).
+        public var equipmentWords: [String] = []
         /// The entry says bodyweight: no weight is asked for, whatever the matched gear tag says.
         public var bodyweight = false
         public var sets: Int?
@@ -626,6 +629,7 @@ public enum ExactWorkoutText {
                 let saysBodyweight = phraseIn(words, bodyweightPhrases)
                 if !gears.isEmpty || saysBodyweight || words.contains("single") {
                     b.entry.equipment.formUnion(gears)
+                    b.entry.equipmentWords.append(contentsOf: inner.filter { $0.number == nil }.map(\.text))
                     if saysBodyweight { b.entry.bodyweight = true }
                     if inner.contains(where: { $0.number != nil }) {
                         b.entry.unread.append(inner.map(\.text).joined(separator: " "))

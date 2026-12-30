@@ -265,6 +265,58 @@ final class ExactWorkoutMatchTests: XCTestCase {
     // MARK: - Helpers
 
     private func lbw(_ v: Double) -> WorkoutWeight { WorkoutWeight(kg: WeightUnit.lb.toKilograms(v), unit: .lb) }
+
+    // MARK: - Steer 2026-12-30: the one-arm row and the mistagged Russian twist
+
+    /// Upstream has no one-arm dumbbell row: the row keeps the person's whole words (equipment
+    /// included), is never turned into the two-arm Dumbbell row, and the picker's closest list
+    /// puts Dumbbell row first because of their own "single dumbbell" words.
+    func testOneArmRowKeepsItsWordsAndTheClosestListPutsDumbbellRowFirst() {
+        let out = built("""
+        1. One Arm Bent Over Row (single dumbbell) — 3 sets x 8 reps: set 1 at 45 lb, sets 2-3 at 40 lb, 75s rest
+        """)
+        let row = out.items[0]
+        XCTAssertTrue(row.exerciseId.hasPrefix(ExactWorkoutMatch.typedIdPrefix), row.exerciseId)
+        XCTAssertNotEqual(row.exerciseId, "wger-81", "never silently the two-arm Dumbbell row")
+        XCTAssertEqual(row.savedName, "One Arm Bent Over Row (single dumbbell)", "the person's whole words")
+        XCTAssertEqual(row.sets, 3)
+        XCTAssertEqual(row.reps, 8)
+        XCTAssertEqual(row.restSeconds, 75)
+        XCTAssertEqual(row.perSetWeights, [lbw(45), lbw(40), lbw(40)])
+        let closest = ExactWorkoutMatch.closest(to: row.savedName, bank: bank, language: .en)
+        XCTAssertEqual(closest.first?.id, "wger-81", "Dumbbell row first: \(closest.map(\.id))")
+    }
+
+    /// The bank's Russian twist will carry a dumbbells gear tag (its picture shows one). The text
+    /// says bodyweight: the tag never blocks the confident name match and never overrides the text,
+    /// so the row matches and stays bodyweight with no weight asked for. Equipment in the text only
+    /// chooses BETWEEN candidates; it never adds or removes something the person wrote.
+    func testAGearTagNeverBlocksAConfidentNameMatchNorOverridesTheText() throws {
+        let tagged = try JSONDecoder().decode(Exercise.self, from: Data("""
+        {"id": "wger-1193", "name": "Russian twist", "names": {"de": "Russian Twist", "es": "Giro ruso",
+         "fr": "Russian twist", "it": "Russian twist", "pt": "Giro russo"}, "slot": "core",
+         "gear": ["dumbbells"], "skipFor": [], "family": "twist", "level": "standard",
+         "perSide": false, "still": "still", "animated": false, "stepsLicense": "CC-BY-SA 4.0",
+         "muscles": {"primary": ["obliques"], "secondary": ["abs"]}, "steps": {"en": ["Twist."]}}
+        """.utf8))
+        let grown = bank + [tagged]
+        let out = ExactWorkoutMatch.build(ExactWorkoutText.parse("Russian Twist (bodyweight) — 3 sets x 20 reps, 45s rest"),
+                                          bank: grown, language: .en, fallbackUnit: .lb)
+        let row = out.items[0]
+        XCTAssertEqual(row.exerciseId, "wger-1193", "the gear tag never blocks the name match")
+        XCTAssertEqual(row.bodyweight, true, "the text's bodyweight wins over the tag")
+        XCTAssertNil(row.weight, "no weight is asked for")
+        XCTAssertNil(row.perSetWeights)
+        XCTAssertEqual(row.sets, 3)
+        XCTAssertEqual(row.reps, 20)
+        XCTAssertEqual(row.restSeconds, 45)
+        // And the text's equipment never invents a weight on a row that stated none.
+        let plain = ExactWorkoutMatch.build(ExactWorkoutText.parse("Russian Twist — 3 sets x 20 reps, 45s rest"),
+                                            bank: grown, language: .en, fallbackUnit: .lb)
+        XCTAssertEqual(plain.items[0].exerciseId, "wger-1193")
+        XCTAssertNil(plain.items[0].weight)
+        XCTAssertNil(plain.items[0].bodyweight, "bodyweight is only set when the person said it")
+    }
 }
 
 /// The documented-default property (the brief's proof line): every number in a built plan appears in
