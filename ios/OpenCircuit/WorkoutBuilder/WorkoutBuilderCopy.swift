@@ -78,6 +78,9 @@ enum WorkoutBuilderCopy {
     static let weight = String(localized: "Weight")
     static let weightFootnote = String(localized: "Leave empty for no weight. Saved when you leave the field.")
     static let exerciseInfo = String(localized: "About this exercise")
+    /// VoiceOver names the exercise, so the rotor doesn't list eight identical buttons (review N1).
+    static func about(_ exercise: String) -> String { String(localized: "About \(exercise)") }
+    static func swap(_ exercise: String) -> String { String(localized: "Swap \(exercise)") }
     static func weightProblem(_ p: TypedValue.Problem) -> String {
         switch p {
         case .notANumber: return String(localized: "That isn't a number. The weight wasn't changed.")

@@ -399,7 +399,7 @@ struct WorkoutRowView: View {
             }
             .buttonStyle(.borderless)
             .frame(minWidth: 44, minHeight: 44)
-            .accessibilityLabel(WorkoutBuilderCopy.exerciseInfo)
+            .accessibilityLabel(WorkoutBuilderCopy.about(library.name(of: item)))
         } else {
             ExerciseStill(exerciseId: item.exerciseId)
         }
@@ -433,7 +433,7 @@ struct WorkoutRowView: View {
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(WorkoutBuilderCopy.swap)
+        .accessibilityLabel(WorkoutBuilderCopy.swap(library.name(of: item)))
         .disabled(exercise == nil)
     }
 
