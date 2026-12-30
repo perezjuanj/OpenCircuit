@@ -25723,7 +25723,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das konnte nicht als Workout gelesen werden. Liste Übungen mit Sätzen und Wiederholungen auf, etwa Bankdrücken 3x10, eine pro Zeile."
+            "value" : "Das konnte nicht als Training gelesen werden. Liste Übungen mit Sätzen und Wiederholungen auf, etwa Bankdrücken 3x10, eine pro Zeile."
           }
         },
         "es" : {
@@ -25735,7 +25735,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de le lire comme une séance. Listez des exercices avec séries et répétitions, comme développé couché 3x10, un par ligne."
+            "value" : "Impossible de le lire comme un entraînement. Listez des exercices avec séries et répétitions, comme développé couché 3x10, un par ligne."
           }
         },
         "it" : {
@@ -60594,7 +60594,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Workout einfügen oder eintippen: Übungen mit Sätzen und Wiederholungen"
+            "value" : "Training einfügen oder eintippen: Übungen mit Sätzen und Wiederholungen"
           }
         },
         "es" : {
@@ -60606,7 +60606,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collez ou tapez une séance : exercices avec séries et répétitions"
+            "value" : "Collez ou tapez un entraînement : exercices avec séries et répétitions"
           }
         },
         "it" : {
@@ -66107,7 +66107,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausen als %@-%@ s geschrieben: Zeilen ohne eigene Pause verwenden %@ s."
+            "value" : "Pausen als %@-%@ Sek. geschrieben: Zeilen ohne eigene Pause verwenden %@ Sek."
           }
         },
         "es" : {
