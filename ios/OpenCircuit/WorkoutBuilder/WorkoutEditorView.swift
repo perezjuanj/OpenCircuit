@@ -45,6 +45,9 @@ struct WorkoutEditorView: View {
     private var showsPlan: Bool { model.plan == .items && model.reading != .reading }
     /// At accessibility text sizes the bottom bar would cover a third of the screen: Save moves up.
     private var savesFromToolbar: Bool { typeSize.isAccessibilitySize }
+    /// ...and Options moves into the header beside Shuffle, so the toolbar holds only Cancel and Save:
+    /// on an iPhone SE in German three items don't fit and Save went into the overflow menu.
+    private var optionsInHeader: Bool { typeSize.isAccessibilitySize && model.hasOptions }
 
     var body: some View {
         List {
@@ -77,7 +80,7 @@ struct WorkoutEditorView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button(WorkoutBuilderCopy.cancel) { onClose() }
             }
-            if model.hasOptions {
+            if model.hasOptions && !optionsInHeader {
                 ToolbarItem(placement: .primaryAction) {
                     Button(WorkoutBuilderCopy.optionsTitle) { showOptions = true }
                         .disabled(model.reading == .reading)
@@ -213,8 +216,14 @@ struct WorkoutEditorView: View {
             .frame(minHeight: 44)
             if !model.items.isEmpty {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { planLine.lineLimit(1); Spacer(minLength: 0); shuffleButton }
-                    VStack(alignment: .leading, spacing: 0) { planLine; shuffleButton }
+                    HStack(spacing: 12) { planLine.lineLimit(1); Spacer(minLength: 0); shuffleButton; headerOptionsButton }
+                    VStack(alignment: .leading, spacing: 0) {
+                        planLine
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 20) { shuffleButton; headerOptionsButton }
+                            VStack(alignment: .leading, spacing: 0) { shuffleButton; headerOptionsButton }
+                        }
+                    }
                 }
             }
         }
@@ -247,6 +256,21 @@ struct WorkoutEditorView: View {
             }
             .buttonStyle(.borderless)
             .accessibilityHint(WorkoutBuilderCopy.shuffleHint)
+        }
+    }
+
+    /// Options in the header, at accessibility text sizes only (see `optionsInHeader`).
+    @ViewBuilder
+    private var headerOptionsButton: some View {
+        if optionsInHeader {
+            Button { showOptions = true } label: {
+                Text(WorkoutBuilderCopy.optionsTitle).font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .disabled(model.reading == .reading)
         }
     }
 
@@ -285,6 +309,8 @@ struct WorkoutEditorView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(WorkoutBuilderCopy.nothingFitsTitle).font(.headline)
                     Text(WorkoutBuilderCopy.nothingFits(reason)).font(.subheadline).foregroundStyle(.secondary)
+                    // No header here, so at accessibility sizes Options lives in this section instead.
+                    headerOptionsButton
                 }
                 .padding(.vertical, 4)
             }
