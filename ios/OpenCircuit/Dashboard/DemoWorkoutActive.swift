@@ -12,6 +12,7 @@
 #if DEBUG && targetEnvironment(simulator)
 import CoreLocation
 import Foundation
+import HealthKit
 import OpenCircuitKit
 import SwiftUI
 import ZeppKit
@@ -105,7 +106,7 @@ struct DemoStrapWorkoutActive: View {
 
 // MARK: - Running a saved workout (#504 part 2)
 
-/// `-OCDemoScreen workout-page | workout-run | workout-rest | workout-hold | workout-run-summary` (with
+/// `-OCDemoScreen workout-page | workout-run | workout-rest | workout-hold | workout-run-done | workout-run-summary` (with
 /// `-OCDemoSavedWorkouts 1` or more): the workout page and the run screen over the ring's SIMULATED
 /// state (`demoSeatActive`), with a set log in a temporary file (the real file is never touched) that
 /// holds one SYNTHETIC earlier workout, so "Last time" shows. `-OCDemoRunRecorder 1` makes the
@@ -114,7 +115,8 @@ struct DemoStrapWorkoutActive: View {
 @MainActor
 enum DemoWorkoutRun {
     nonisolated static let recorderKey = "OCDemoRunRecorder"
-    nonisolated static let screens: Set<String> = ["workout-page", "workout-run", "workout-rest", "workout-hold", "workout-run-summary"]
+    nonisolated static let screens: Set<String> = ["workout-page", "workout-run", "workout-rest", "workout-hold",
+                                                   "workout-run-done", "workout-run-summary", "workout-run-history"]
 
     nonisolated static var requested: Bool {
         DemoData.isRequested && (screens.contains(UserDefaults.standard.string(forKey: "OCDemoScreen") ?? "")
@@ -186,11 +188,17 @@ enum DemoWorkoutRun {
 
     @ViewBuilder
     static func screen(_ id: String) -> some View {
-        if id == "workout-page" {
-            DemoWorkoutPage()
-        } else {
-            DemoWorkoutRunScreen(id: id)
+        // The app's accent, as ContentView sets it, so the shots match the running app.
+        Group {
+            if id == "workout-page" {
+                DemoWorkoutPage()
+            } else if id == "workout-run-history" {
+                DemoWorkoutRunHistory()
+            } else {
+                DemoWorkoutRunScreen(id: id)
+            }
         }
+        .tint(Theme.accent)
     }
 }
 
@@ -219,7 +227,7 @@ private struct DemoWorkoutPage: View {
     }
 }
 
-/// `-OCDemoScreen workout-run | workout-rest | workout-hold | workout-run-summary`: the ring's workout sheet
+/// `-OCDemoScreen workout-run | workout-rest | workout-hold | workout-run-done | workout-run-summary`: the ring's workout sheet
 /// with a run of the first saved demo workout, moved to the moment asked for.
 private struct DemoWorkoutRunScreen: View {
     let id: String
@@ -253,6 +261,13 @@ private struct DemoWorkoutRunScreen: View {
                     coordinator.jump(to: hold.id)
                     coordinator.startHold()
                 }
+            case "workout-run-done":
+                for _ in 0..<200 {
+                    guard let run = coordinator.run else { break }
+                    if case .allDone = run.phase { break }
+                    coordinator.setDone()
+                    coordinator.skipRest()
+                }
             case "workout-run-summary":
                 for _ in 0..<4 { coordinator.setDone(); coordinator.skipRest() }
                 await coordinator.endWorkout()
@@ -262,6 +277,26 @@ private struct DemoWorkoutRunScreen: View {
             }
             ready = true
         }
+    }
+}
+
+/// `-OCDemoScreen workout-run-history`: the history's detail of the earlier SYNTHETIC workout in the demo log,
+/// so its sets section shows (a simulator's Health has no workouts).
+private struct DemoWorkoutRunHistory: View {
+    @ObservedObject private var logs = WorkoutSetLogStore.shared
+
+    var body: some View {
+        Group {
+            if let entry = logs.entries.first {
+                WorkoutDetailView(item: WorkoutHistoryReader.Item(
+                    id: UUID(), activityType: .traditionalStrengthTraining, start: entry.workoutStart,
+                    end: entry.closedAt ?? entry.lastActivity, activeKcal: 186, distanceMeters: nil, avgHR: 112,
+                    maxHR: 141, pauses: []))
+            } else {
+                ProgressView()
+            }
+        }
+        .task { if !logs.loaded { await logs.load() } }
     }
 }
 
