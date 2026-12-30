@@ -212,7 +212,8 @@ enum DemoWorkoutRun {
 /// `-OCDemoScreen workout-run-paused`: the strap's sheet with a run of the first saved demo workout,
 /// one set logged, the workout paused. The recorder is a real `StrapWorkoutRecorder` started on the
 /// SIMULATED source below (no Bluetooth, no Health write, no journal file), its clock set 12:34 back for
-/// the start so the time on screen is a real one. Its one reading goes stale while paused: "--".
+/// the start so the time on screen is a real one. It ticks: after Resume the time moves and a reading
+/// comes each second; paused, none comes and the last one goes stale: "--".
 private struct DemoStrapRunPaused: View {
     @ObservedObject private var store = SavedWorkoutStore.shared
     @State private var source = DemoStrapRunSource()
@@ -239,7 +240,7 @@ private struct DemoStrapRunPaused: View {
                                              location: DemoWorkoutLocation(), liveActivity: nil,
                                              orphanStop: StrapWorkoutOrphanStop(suite), ownWindows: OwnWorkoutWindows(suite),
                                              clock: { Date().addingTimeInterval(offset.seconds) },
-                                             autoTick: false, managesIdleTimer: false)
+                                             autoTick: true, managesIdleTimer: false)
             strap.selectedSport = .strengthTraining
             let coordinator = WorkoutRunCoordinator.shared
             await coordinator.store.load()
@@ -259,6 +260,12 @@ private struct DemoStrapRunPaused: View {
             coordinator.skipRest()
             strap.pause()
             recorder = strap
+            // A reading a second while the workout runs, none while it is paused (the strap off the
+            // body), so Resume and Pause show the time moving and stopping and the heart rate going stale.
+            while !Task.isCancelled, strap.isRecording {
+                try? await Task.sleep(for: .seconds(1))
+                if strap.isRecording && !strap.isPaused { source.heartRateObserver?(108 + Int.random(in: 0...6), Date()) }
+            }
         }
     }
 }
