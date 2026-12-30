@@ -152,10 +152,8 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
         let avoided = modelAvoided.union(scan.avoided)
         let (focus, emphasis) = WorkoutRequestReadingGlue.focusAndEmphasis(trained: trained, avoided: avoided)
         let effort: WorkoutEffort? = form.effort == .notStated ? nil : WorkoutEffort(rawValue: form.effort.rawValue)
-        let skipped = Set(form.skipped.compactMap { pick -> BodyArea? in
-            guard WorkoutRequestReadingGlue.quoted(pick.quote, in: message) else { return nil }
-            return BodyArea(rawValue: pick.area.rawValue)
-        })
+        let skipped = WorkoutRequestReadingGlue.skips(
+            model: form.skipped.compactMap { pick in BodyArea(rawValue: pick.area.rawValue).map { ($0, pick.quote) } }, in: message)
         return WorkoutRequestReading(minutes: form.minutes > 0 ? form.minutes : nil, gear: gear, focus: focus,
                                      emphasis: emphasis,
                                      wantsCore: WorkoutRequestReadingGlue.namesCore(trained: trained, avoided: avoided, focus: focus),

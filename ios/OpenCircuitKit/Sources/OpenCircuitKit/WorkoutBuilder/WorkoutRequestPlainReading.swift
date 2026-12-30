@@ -98,30 +98,16 @@ extension WorkoutRequestReadingGlue {
     ]
     /// Nobody trains these, so naming one always means "look after it" (except in "knee raises").
     private static let joints: Set<BodyArea> = [.knee, .wrist, .elbow, .ankle, .neck]
+    private static let articles: Set<String> = [
+        "the", "my", "left", "right", "der", "die", "das", "den", "mein", "meine", "meinen", "el", "la", "los", "las", "mi", "mis",
+        "le", "les", "l", "mon", "ma", "mes", "il", "lo", "gli", "i", "o", "a", "os", "as", "meu", "minha",
+    ]
     private static let clauseWords: Set<String> = ["and", "but", "und", "aber", "y", "pero", "et", "mais", "e", "ma", "mas"]
 
     /// The request as far as the closed word lists go; nil when they find nothing, or when something
     /// hurts and the message doesn't say what in words listed here.
     public static func plainReading(of message: String) -> WorkoutRequestReading? {
-        var skipped = Set<BodyArea>()
-        var consumed: [String] = []
-        for clause in clauses(message) {
-            let c = " " + clause + " "
-            let sore = sorenessNeedles.contains { c.contains(" " + $0) }
-            let refused = clause.split(separator: " ").contains { negators.contains(String($0)) }
-            var found = Set<BodyArea>()
-            for (area, needles) in areaWords {
-                guard let needle = needles.first(where: { c.contains(" " + $0) }), let r = c.range(of: " " + needle) else { continue }
-                let after = c[r.upperBound...].split(separator: " ").prefix(2)
-                let isExercise = after.contains { $0.hasPrefix("raise") || $0.hasPrefix("thrust") || $0.hasPrefix("press") }
-                if sore || (refused && !isExercise) || (joints.contains(area) && !isExercise) { found.insert(area) }
-            }
-            if sore && found.isEmpty { return nil }
-            if !found.isEmpty {
-                skipped.formUnion(found)
-                consumed.append(clause)
-            }
-        }
+        guard let (skipped, consumed) = plainSkips(in: message) else { return nil }
         let scan = scanned(message: message, consumedQuotes: consumed)
         let (focus, emphasis) = focusAndEmphasis(trained: scan.trained.subtracting(scan.avoided), avoided: scan.avoided)
         let gear = namedGear(in: message)
@@ -132,14 +118,61 @@ extension WorkoutRequestReadingGlue {
                                      skipped: skipped.isEmpty ? nil : skipped)
     }
 
+    /// The areas to skip that the message names, and the clauses that name them; nil when something
+    /// hurts that the lists can't place.
+    static func plainSkips(in message: String) -> (areas: Set<BodyArea>, clauses: [String])? {
+        var skipped = Set<BodyArea>()
+        var consumed: [String] = []
+        var afterSkip = false
+        for (clause, joined) in clauses(message) {
+            let c = " " + clause + " "
+            let sore = sorenessNeedles.contains { c.contains(" " + $0) }
+            let refused = clause.split(separator: " ").contains { negators.contains(String($0)) }
+            // "protect the ankle and the hip": the second half is only a name joined by "and", so it
+            // goes with the first. "My knees hurt, train back and shoulders" doesn't.
+            let continues = afterSkip && joined
+                && clause.split(separator: " ").filter { !articles.contains(String($0)) }.count == 1
+            var found = Set<BodyArea>()
+            for (area, needles) in areaWords {
+                guard let needle = needles.first(where: { c.contains(" " + $0) }), let r = c.range(of: " " + needle) else { continue }
+                let after = c[r.upperBound...].split(separator: " ").prefix(2)
+                let isExercise = after.contains { $0.hasPrefix("raise") || $0.hasPrefix("thrust") || $0.hasPrefix("press") }
+                if sore || (continues && !isExercise) || (refused && !isExercise) || (joints.contains(area) && !isExercise) { found.insert(area) }
+            }
+            if sore && found.isEmpty { return nil }
+            afterSkip = !found.isEmpty
+            if !found.isEmpty {
+                skipped.formUnion(found)
+                consumed.append(clause)
+            }
+        }
+        return (skipped, consumed)
+    }
+
+    /// The areas to skip: what the model quoted, named by the quote's own words when they name an area
+    /// (it returned "gomito", the elbow, as the wrist), plus every area Swift reads by itself (133n).
+    public static func skips(model: [(area: BodyArea, quote: String)], in message: String) -> Set<BodyArea> {
+        var out = plainSkips(in: message)?.areas ?? []
+        for pick in model where quoted(pick.quote, in: message) {
+            let q = " " + folded(pick.quote) + " "
+            let named = areaWords.filter { $0.1.contains { q.contains(" " + $0) } }.map(\.0)
+            out.formUnion(named.isEmpty ? [pick.area] : named)
+        }
+        return out
+    }
+
     /// The message cut at punctuation and at "and"/"but", each part folded.
-    private static func clauses(_ message: String) -> [String] {
-        message.components(separatedBy: CharacterSet(charactersIn: ",.;:!?\n()")).flatMap { part -> [String] in
+    /// `joined` = it follows the part before it with one of those words, not punctuation.
+    private static func clauses(_ message: String) -> [(text: String, joined: Bool)] {
+        // "so" and "then" start a new thought, like a comma: "my knees hurt so back and biceps".
+        let text = message.replacingOccurrences(of: " so ", with: ", ", options: .caseInsensitive)
+            .replacingOccurrences(of: " then ", with: ", ", options: .caseInsensitive)
+        return text.components(separatedBy: CharacterSet(charactersIn: ",.;:!?\n()")).flatMap { part -> [(text: String, joined: Bool)] in
             var out: [[String]] = [[]]
             for word in folded(part).split(separator: " ").map(String.init) {
                 if clauseWords.contains(word) { out.append([]) } else { out[out.count - 1].append(word) }
             }
-            return out.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }
+            return out.enumerated().filter { !$0.element.isEmpty }.map { ($0.element.joined(separator: " "), $0.offset > 0) }
         }
     }
 

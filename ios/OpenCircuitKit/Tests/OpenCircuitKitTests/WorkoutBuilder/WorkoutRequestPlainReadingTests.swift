@@ -74,6 +74,23 @@ final class WorkoutRequestPlainReadingTests: XCTestCase {
         XCTAssertNil(r)
     }
 
+    /// 133n: a sore area the message names is skipped whatever the model made of it.
+    func testNamedSoreAreasAreAlwaysSkipped() {
+        func skips(_ m: String, _ model: [(area: BodyArea, quote: String)] = []) -> Set<BodyArea> {
+            WorkoutRequestReadingGlue.skips(model: model, in: m)
+        }
+        XCTAssertEqual(skips("40 minuti con kettlebell, ho male al gomito", [(.wrist, "ho male al gomito")]), [.elbow])
+        XCTAssertEqual(skips("treino de 50 minutos na academia, poupar o tornozelo e o quadril", [(.ankle, "poupar o tornozelo")]), [.ankle, .hip])
+        XCTAssertEqual(skips("Ganzkörper ohne Geräte, Handgelenk schonen"), [.wrist])
+        XCTAssertEqual(skips("legs, my Achilles hurts", [(.ankle, "my Achilles hurts")]), [.ankle], "the model places what the lists can't")
+        XCTAssertEqual(skips("chest day", [(.shoulder, "my shoulder hurts")]), [], "a quote that isn't there")
+        // Training a muscle is never a reason to skip it.
+        for m in ["leg workout focused on hamstrings", "back and biceps", "chest and shoulders, no equipment", "glutes and back",
+                  "my knees hurt, train back and shoulders", "my knee hurts, shoulders and triceps", "my knees hurt so back and biceps", "my knee hurts and I want to train shoulders", "shoulders and triceps", "Rücken und Schultern", "back day but keep it short"] {
+            XCTAssertTrue(skips(m).isSubset(of: [.knee]), "\(m): \(skips(m))")
+        }
+    }
+
     func testNamedAbsAreInThePlan() throws {
         let url = try XCTUnwrap(Self.bankURL)
         let bank = try ExerciseBank.decode(Data(contentsOf: url)).exercises
