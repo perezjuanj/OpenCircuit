@@ -252,7 +252,15 @@ struct WorkoutRunView: View {
         .padding(.top, 24)
     }
 
+    /// Re-read at least once a second whatever else changes (132q-2): a reading turns stale by the clock
+    /// alone, and while the workout is paused with no new reading nothing else redraws the screen.
     private func stats(_ run: WorkoutRun, recorder: any WorkoutRunRecording) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            statsRow(run, recorder: recorder)
+        }
+    }
+
+    private func statsRow(_ run: WorkoutRun, recorder: any WorkoutRunRecording) -> some View {
         let bpm = recorder.heartRate
         let zone = recorder.heartRateZone?.rawValue
         let layout = typeSize.isAccessibilitySize
