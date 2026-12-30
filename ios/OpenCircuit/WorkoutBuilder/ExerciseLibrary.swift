@@ -205,6 +205,9 @@ final class ExerciseAnimationGate {
 /// exercise has no animation (the holds), or when the file is missing.
 struct ExerciseAnimation: View {
     let exerciseId: String
+    /// The still's side, for the exercises without an animation: the run screen asks for a smaller
+    /// one than the exercise page, so the picture never spills over the name under it.
+    var stillSize: CGFloat = 260
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var library = ExerciseLibrary.shared
     /// False while a scroll view has moved the picture out of its visible area: the animation stops
@@ -219,7 +222,7 @@ struct ExerciseAnimation: View {
                     .padding(8)
                     .accessibilityLabel(WorkoutBuilderCopy.animationLabel)
             } else {
-                ExerciseStill(exerciseId: exerciseId, size: 260)
+                ExerciseStill(exerciseId: exerciseId, size: stillSize)
             }
         }
         .aspectRatio(1, contentMode: .fit)

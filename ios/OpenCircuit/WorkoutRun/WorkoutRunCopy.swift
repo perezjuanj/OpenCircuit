@@ -114,7 +114,8 @@ enum WorkoutRunCopy {
 
     // MARK: Rest (132h)
 
-    static let rest = String(localized: "Rest")
+    static let rest = String(localized: "workoutRun.rest", defaultValue: "Rest",
+                                    comment: "Title of the run screen while resting between sets. Must not read like pausing the workout.")
     static func restOf(_ total: String) -> String { String(localized: "of \(total)") }
     static let lessRest = String(localized: "−15 s")
     static let moreRest = String(localized: "+15 s")

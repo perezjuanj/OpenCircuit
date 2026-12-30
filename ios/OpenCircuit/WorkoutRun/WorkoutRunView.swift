@@ -16,8 +16,17 @@ struct WorkoutRunView: View {
     @State private var showList = false
     @State private var confirmPause = false
     @State private var confirmEnd = false
+    /// The screen's height, so the picture and the rest ring shrink on the small phones and the
+    /// readouts under them stay in view above the pinned controls.
+    @State private var height: CGFloat = 800
 
     private var unit: WeightUnit { WorkoutWeightUnit.unit(bodyUnitRaw) }
+
+    /// The side of the picture and of the rest ring: 220 pt on the larger phones, less on an iPhone SE.
+    private var mediaSide: CGFloat {
+        let most: CGFloat = typeSize.isAccessibilitySize ? 160 : 220
+        return min(most, max(130, (height * 0.25).rounded()))
+    }
 
     var body: some View {
         Group {
@@ -36,6 +45,7 @@ struct WorkoutRunView: View {
                 ProgressView()
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .onAppear { RestNotification.runScreenInFront = true }
         .onDisappear { RestNotification.runScreenInFront = false }
     }
@@ -86,8 +96,9 @@ struct WorkoutRunView: View {
 
     private func exercise(_ run: WorkoutRun, row: WorkoutRun.Row) -> some View {
         VStack(spacing: 12) {
-            ExerciseAnimation(exerciseId: row.item.exerciseId)
-                .frame(maxHeight: typeSize.isAccessibilitySize ? 160 : 280)
+            let side = mediaSide
+            ExerciseAnimation(exerciseId: row.item.exerciseId, stillSize: side - 16)
+                .frame(maxWidth: side, maxHeight: side)
                 .padding(.horizontal)
             Text(row.name)
                 .font(.title2.weight(.bold))
@@ -174,7 +185,7 @@ struct WorkoutRunView: View {
                     }
                     .padding(24)
                 }
-                .frame(maxWidth: typeSize.isAccessibilitySize ? 220 : 260, maxHeight: 260)
+                .frame(maxWidth: mediaSide, maxHeight: mediaSide)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(WorkoutRunCopy.accessibilityRestLeft(Self.clock(Int(left.rounded(.up)))))
             }
@@ -334,7 +345,7 @@ struct WorkoutRunView: View {
                 if recorder.isPaused { coordinator.resume() } else { confirmPause = true }
             } label: {
                 Label {
-                    Text(recorder.isPaused ? WorkoutRunCopy.resume : WorkoutRunCopy.pause)
+                    Text(recorder.isPaused ? WorkoutRunCopy.resume : WorkoutRunCopy.pause).lineLimit(1).minimumScaleFactor(0.7)
                 } icon: {
                     KeylineGlyph(recorder.isPaused ? .play : .pause, size: 18, relativeTo: .body)
                 }
@@ -342,14 +353,14 @@ struct WorkoutRunView: View {
             }
             if run.phase == .exercise || isHold(run) {
                 Button { coordinator.skipExercise() } label: {
-                    Label { Text(WorkoutRunCopy.skip) } icon: { KeylineGlyph(.skipForward, size: 18, relativeTo: .body) }
+                    Label { Text(WorkoutRunCopy.skip).lineLimit(1).minimumScaleFactor(0.7) } icon: { KeylineGlyph(.skipForward, size: 18, relativeTo: .body) }
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .accessibilityHint(WorkoutRunCopy.skipHint)
             }
             if run.canUndo {
                 Button { coordinator.undo() } label: {
-                    Label { Text(WorkoutRunCopy.undo) } icon: { KeylineGlyph(.undo, size: 18, relativeTo: .body) }
+                    Label { Text(WorkoutRunCopy.undo).lineLimit(1).minimumScaleFactor(0.7) } icon: { KeylineGlyph(.undo, size: 18, relativeTo: .body) }
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .accessibilityHint(WorkoutRunCopy.undoHint)
@@ -389,10 +400,12 @@ struct RunWeightStepper: View {
         VStack(spacing: 4) {
             Text(WorkoutRunCopy.weightTitle(unit)).font(.subheadline).foregroundStyle(.secondary)
             HStack(spacing: 4) {
-                stepButton(.minus, label: WorkoutRunCopy.weightStepDown) {
-                    onChange(WorkoutWeightStep.down(weight, unit: unit))
+                // No weight: nothing to take off, and "Add weight" gets the room the minus would take.
+                if weight != nil {
+                    stepButton(.minus, label: WorkoutRunCopy.weightStepDown) {
+                        onChange(WorkoutWeightStep.down(weight, unit: unit))
+                    }
                 }
-                .disabled(weight == nil)
                 if typing {
                     TextField(WorkoutRunCopy.addWeight, text: $draft.text)
                         .keyboardType(.decimalPad)
@@ -407,7 +420,9 @@ struct RunWeightStepper: View {
                         Text(weight.map { TypedValue.editText($0, in: unit, locale: locale) } ?? WorkoutRunCopy.addWeight)
                             .font(weight == nil ? .headline : .title.weight(.bold))
                             .monospacedDigit()
-                            .lineLimit(1).minimumScaleFactor(0.5)
+                            // "Add weight" may take two lines in the longer languages, never an ellipsis.
+                            .lineLimit(weight == nil ? 2 : 1).minimumScaleFactor(weight == nil ? 0.6 : 0.5)
+                            .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.plain)

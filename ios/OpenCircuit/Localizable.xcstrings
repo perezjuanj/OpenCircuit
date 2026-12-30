@@ -11363,7 +11363,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 Sekunden weniger Pause"
+            "value" : "15 Sekunden weniger Satzpause"
           }
         },
         "es" : {
@@ -11381,7 +11381,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 secondi di pausa in meno"
+            "value" : "15 secondi di recupero in meno"
           }
         },
         "pt-BR" : {
@@ -11397,7 +11397,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 Sekunden mehr Pause"
+            "value" : "15 Sekunden mehr Satzpause"
           }
         },
         "es" : {
@@ -11415,7 +11415,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 secondi di pausa in più"
+            "value" : "15 secondi di recupero in più"
           }
         },
         "pt-BR" : {
@@ -59790,7 +59790,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausiert. Pause und Halten warten, bis du fortsetzt."
+            "value" : "Pausiert. Satzpause und Halten warten, bis du fortsetzt."
           }
         },
         "es" : {
@@ -59808,7 +59808,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In pausa. Pausa e tenuta aspettano finché non riprendi."
+            "value" : "In pausa. Recupero e tenuta aspettano finché non riprendi."
           }
         },
         "pt-BR" : {
@@ -64407,7 +64407,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause vorbei"
+            "value" : "Satzpause vorbei"
           }
         },
         "es" : {
@@ -64425,7 +64425,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa finita"
+            "value" : "Recupero finito"
           }
         },
         "pt-BR" : {
@@ -64441,7 +64441,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause, noch %@"
+            "value" : "Satzpause, noch %@"
           }
         },
         "es" : {
@@ -64459,7 +64459,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa, mancano %@"
+            "value" : "Recupero, mancano %@"
           }
         },
         "pt-BR" : {
@@ -70934,7 +70934,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause überspringen"
+            "value" : "Satzpause überspringen"
           }
         },
         "es" : {
@@ -70952,7 +70952,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salta la pausa"
+            "value" : "Salta il recupero"
           }
         },
         "pt-BR" : {
@@ -92088,6 +92088,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tipo de treino"
+          }
+        }
+      }
+    },
+    "workoutRun.rest" : {
+      "comment" : "Title of the run screen while resting between sets. Must not read like pausing the workout.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satzpause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso"
           }
         }
       }

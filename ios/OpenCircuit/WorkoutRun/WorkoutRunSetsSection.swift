@@ -13,6 +13,7 @@ struct WorkoutRunSetsSection: View {
 
     @AppStorage(WorkoutWeightUnit.key) private var bodyUnitRaw: String = ""
     @ObservedObject private var library = ExerciseLibrary.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var unit: WeightUnit { WorkoutWeightUnit.unit(bodyUnitRaw) }
 
@@ -35,7 +36,10 @@ struct WorkoutRunSetsSection: View {
     }
 
     private func row(_ result: WorkoutSetLogs.RowResult) -> some View {
-        HStack(spacing: 12) {
+        // At the accessibility sizes the picture goes above the text, so the name keeps the full width.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             ExerciseStill(exerciseId: result.row.exerciseId)
             VStack(alignment: .leading, spacing: 2) {
                 Text(library.name(of: result.row)).font(.headline)
@@ -43,6 +47,7 @@ struct WorkoutRunSetsSection: View {
             }
             Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
     }
