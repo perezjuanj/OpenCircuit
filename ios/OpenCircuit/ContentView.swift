@@ -8,6 +8,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isWideSplit) private var isWide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The system's minimum list row height, read outside Today's list (which lowers it to 0).
     @Environment(\.defaultMinListRowHeight) private var systemMinRowHeight
     /// Which wearable the app drives (#215, decision 1). The ring's scanner is read only while the
@@ -116,6 +117,8 @@ struct ContentView: View {
     /// First-run onboarding gate (#103): false until the user finishes/skips the welcome flow, then
     /// it never auto-shows again. Re-openable from the profile screen's About section.
     @AppStorage(OnboardingView.completedKey) private var onboardingCompleted = false
+    /// Live-observes the ring alarm config so the Sleep tab card updates immediately after edits.
+    @AppStorage(RingAlarmController.Key.alarm) private var storedRingAlarmData = Data()
     /// Typed navigation-stack path for the Today tab. Reorderable cards push by appending a `Route`
     /// instead of wrapping in a `NavigationLink`, so the enclosing `List` doesn't draw its own row
     /// chevron on top of each card's custom one.
@@ -886,6 +889,9 @@ struct ContentView: View {
                                  metricUnit: "h", metricDecimals: 1)
                     }
                     sleepCard
+                    if showsSmartAlarmSleepCard {
+                        smartAlarmSleepCard
+                    }
                     // Browse any of the last 30 nights with its stage chart (#216).
                     DetailLink { SleepNightsBrowserView() } label: {
                         card {
@@ -968,6 +974,97 @@ struct ContentView: View {
                 sleepTrendsPane
             }
         }
+    }
+
+    private var showsSmartAlarmSleepCard: Bool {
+        guard ringActive else { return false }
+#if DEBUG && targetEnvironment(simulator)
+        return true
+#else
+        if let gen = session?.firmwareInfo.generation, gen != .unknown {
+            return RingVibration.isSupported(gen)
+        }
+        return RingMetadataStore().load().generation == RingGeneration.gen3.rawValue
+#endif
+    }
+
+    private var smartAlarmSleepCard: some View {
+        let alarm = (try? JSONDecoder().decode(RingAlarm.self, from: storedRingAlarmData)) ?? RingAlarm()
+        let window = alarm.clampedSmartWindowMinutes
+        let endDate = Calendar.current.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date())
+        let startParts = alarm.smartWindowStartComponents
+        let startDate = Calendar.current.date(bySettingHour: startParts.hour, minute: startParts.minute, second: 0, of: Date())
+        let formattedTime = endDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
+        let formattedStart = startDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
+        let statusText = alarm.isEnabled ? (window > 0 ? "\(formattedStart) – \(formattedTime)" : formattedTime) : String(localized: "Off")
+        let effectiveMode = RingAlarmController.shared.effectiveWakeMode(for: alarm)
+        return DetailLink { RingVibrationView(session: session) } label: {
+            card {
+                VStack(alignment: .leading, spacing: 6) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        HStack {
+                            Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                        Text("SMART WAKE ALARM")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(statusText)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(alarm.isEnabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        HStack(spacing: 8) {
+                            Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
+                            Text("SMART WAKE ALARM").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Spacer()
+                            Text(statusText)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(alarm.isEnabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                    }
+                    if alarm.isEnabled, window > 0 {
+                        switch effectiveMode {
+                        case .alarm:
+                            Text("Phone alarm when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .both:
+                            Text("Ring buzz and phone alarm when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .buzz:
+                            Text("Silent ring buzz when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else if alarm.isEnabled {
+                        switch effectiveMode {
+                        case .alarm:
+                            Text("Phone alarm at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .both:
+                            Text("Ring buzz and phone alarm at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .buzz:
+                            Text("Silent ring buzz at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else {
+                        Text("Wake up when you move with a silent buzz on your ring")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     /// The wide right pane's default, and what the "Sleep Trends" row reopens.

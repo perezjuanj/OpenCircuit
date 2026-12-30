@@ -97,15 +97,24 @@ struct HelioDeviceInfoView: View {
             }
 
             if ringAlarm.isEnabled {
+                let forceBackup = RingAlarmController.shared.requiresBackupNotification(for: ringAlarm)
                 Section {
-                    Toggle("Your ring alarm's phone backup", isOn: Binding(
-                        get: { ringAlarm.backupNotification },
-                        set: { on in
-                            ringAlarm.backupNotification = on
-                            // The same setter the ring's alarm screen uses: it re-places or removes
-                            // the iOS notification. The alarm itself is left as it is.
-                            RingAlarmController.shared.alarm = ringAlarm
-                        }))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Your ring alarm's phone backup", isOn: Binding(
+                            get: { forceBackup || ringAlarm.backupNotification },
+                            set: { on in
+                                ringAlarm.backupNotification = on
+                                // The same setter the ring's alarm screen uses: it re-places or removes
+                                // the iOS notification. The alarm itself is left as it is.
+                                RingAlarmController.shared.alarm = ringAlarm
+                            }))
+                        .disabled(forceBackup)
+                        if forceBackup {
+                            Text("Kept on because an iPhone alarm isn't confirmed.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                 } header: {
                     Text("Ring alarm")
                 } footer: {
@@ -182,7 +191,8 @@ struct HelioDeviceInfoView: View {
     }
 
     private var ringAlarmFooter: String {
-        guard ringAlarm.backupNotification else {
+        let forceBackup = RingAlarmController.shared.requiresBackupNotification(for: ringAlarm)
+        guard forceBackup || ringAlarm.backupNotification else {
             return String(localized: "Off: your ring's wake-up alarm won't send this iPhone a notification. The alarm itself is kept.")
         }
         // One whole sentence with and without the time (#397, decision 101a).
