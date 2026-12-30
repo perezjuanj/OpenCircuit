@@ -152,6 +152,78 @@ final class WorkoutEditorModelTests: XCTestCase {
         XCTAssertEqual(m.reading, .couldNotRead, "no model: the same line")
     }
 
+    /// Answers when it is told to, so a test can act while the message is being read.
+    private final class HeldReader: WorkoutRequestReader, @unchecked Sendable {
+        let result: WorkoutRequestReading
+        private let gate = AsyncStream<Void>.makeStream()
+        init(_ result: WorkoutRequestReading) { self.result = result }
+        func answer() { gate.continuation.yield(); gate.continuation.finish() }
+        func read(prompt: String) async throws -> WorkoutRequestReading {
+            for await _ in gate.stream { break }
+            return result
+        }
+    }
+
+    private func startReading(_ m: WorkoutEditorModel, _ reader: HeldReader) async -> Task<Void, Never> {
+        let task = Task { await m.read("30 minutes", with: reader) }
+        while m.reading != .reading { await Task.yield() }
+        return task
+    }
+
+    func testALateAnswerKeepsWhatThePersonChangedMeanwhile() async {
+        WorkoutBuilderSettings.remember(WorkoutRequest(gear: Set(Gear.allCases)), defaults)
+        let m = model()
+        let reader = HeldReader(WorkoutRequestReading(minutes: 30, skipped: [.wrist]))
+        let task = await startReading(m, reader)
+        m.change { $0.skipped = [.knee] }
+        reader.answer()
+        await task.value
+        XCTAssertEqual(m.request?.minutes, 30)
+        XCTAssertEqual(m.request?.skipped, [.knee], "their later choice wins")
+        XCTAssertFalse(m.items.isEmpty)
+        XCTAssertTrue(m.items.allSatisfy { library.exercise($0.exerciseId)?.skipFor.contains(.knee) == false })
+    }
+
+    func testALateAnswerAsksBeforeReplacingAnEditedRow() async throws {
+        rememberDumbbells()
+        let m = model()
+        let reader = HeldReader(WorkoutRequestReading(minutes: 60))
+        let task = await startReading(m, reader)
+        m.remove(try XCTUnwrap(m.items.first).id)
+        let theirs = m.items
+        reader.answer()
+        await task.value
+        XCTAssertEqual(m.items, theirs)
+        XCTAssertEqual(m.pendingRequest?.minutes, 60)
+    }
+
+    func testAnAnswerAfterTheScreenClosedChangesNothing() async {
+        rememberDumbbells()
+        let m = model()
+        let before = m.request
+        let reader = HeldReader(WorkoutRequestReading(minutes: 75, gear: [.bands]))
+        let task = await startReading(m, reader)
+        task.cancel()
+        reader.answer()
+        await task.value
+        XCTAssertEqual(m.request, before)
+        XCTAssertEqual(WorkoutBuilderSettings.rememberedGear(defaults), [.dumbbells])
+    }
+
+    func testASavedWorkoutAsksBeforeItsRowsAreReplaced() async throws {
+        rememberDumbbells()
+        await model().save()
+        let saved = try XCTUnwrap(store.workouts.first)
+        let m = model(.edit, workout: saved)
+        m.change { $0.minutes = 45 }
+        XCTAssertEqual(m.items, saved.items)
+        XCTAssertNotNil(m.pendingRequest)
+        m.cancelPending()
+        m.shuffle()
+        XCTAssertTrue(m.pendingShuffle)
+        XCTAssertEqual(m.items, saved.items)
+    }
+
     // MARK: 131l save
 
     func testTwoQuickTapsOnSaveMakeOneWorkout() async {
@@ -174,6 +246,23 @@ final class WorkoutEditorModelTests: XCTestCase {
         XCTAssertTrue(names.contains(WorkoutBuilderCopy.defaultName(WorkoutRequest(minutes: 30, gear: [.dumbbells]))))
     }
 
+    func testTheTitleFollowsTheOptionsUntilThePersonTypesOne() async throws {
+        rememberDumbbells()
+        let m = model()
+        let first = m.name
+        XCTAssertEqual(first, WorkoutBuilderCopy.defaultName(m.request))
+        m.typeName(first) // a field writing back what it was given
+        m.change { $0.focus = .lowerBody }
+        XCTAssertNotEqual(m.name, first)
+        XCTAssertEqual(m.name, WorkoutBuilderCopy.defaultName(m.request), "the title follows the new options")
+        m.typeName("Tuesday legs")
+        m.change { $0.focus = .core }
+        XCTAssertEqual(m.name, "Tuesday legs", "a typed title stays")
+        m.typeName("  ")
+        await m.save()
+        XCTAssertEqual(store.workouts.first?.name, m.fallbackName, "an empty title is never saved")
+    }
+
     func testEditingKeepsTheSavedRowsAndTheirIds() async throws {
         rememberDumbbells()
         let built = model()
@@ -188,9 +277,9 @@ final class WorkoutEditorModelTests: XCTestCase {
         XCTAssertEqual(store.workouts.first?.items.count, saved.items.count - 1)
     }
 
-    func testFromScratchShowsNoButtonsAndAddsRows() throws {
+    func testFromScratchHasNoOptionsAndAddsRows() throws {
         let m = model(.scratch)
-        XCTAssertFalse(m.showsButtons)
+        XCTAssertFalse(m.hasOptions)
         XCTAssertFalse(m.canSave, "an empty workout can't be saved")
         let squat = try XCTUnwrap(library.exercises.first { $0.slot == .squat })
         m.add(squat)

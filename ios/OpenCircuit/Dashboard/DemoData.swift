@@ -416,7 +416,7 @@ struct DemoScreenModifier: ViewModifier {
             DemoShareCard()   // #464, `-OCDemoShareLayout portrait|square|story`, `-OCDemoShareState scored|missing`
         } else if id == "today-scores-states" {
             DemoTodayScoresStates()
-        } else if id.hasPrefix("workout-builder") || id == "workout-editor" || id == "exercise" || id == "workout-list" {
+        } else if id.hasPrefix("workout-builder") || id == "workout-editor" || id == "workout-options" || id == "exercise" || id == "workout-list" {
             DemoWorkouts.screen(id)   // #504: `-OCDemoSavedWorkouts 0|1|4` seeds the list
         } else if id == "bodyAge" || id == "bodyAge-tile" {
             DemoBodyAgeScreen(tileOnly: id == "bodyAge-tile")   // #426, `-OCDemoBodyAgeState`
@@ -493,6 +493,9 @@ enum DemoWorkouts {
                 m.change { $0.focus = .core; $0.skipped = Set(BodyArea.allCases) }
                 return m
             }(), onClose: {})
+        case "workout-options":
+            WorkoutOptionsView(request: WorkoutRequest(minutes: 40, gear: [.dumbbells], skipped: [.shoulder]),
+                               lowRecoveryNote: false, onCancel: {}, onBuild: { _ in })
         case "workout-editor":
             if let workout = workouts().first {
                 WorkoutEditorView(model: WorkoutEditorModel(mode: .edit, workout: workout), onClose: {})

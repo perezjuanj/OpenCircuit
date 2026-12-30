@@ -25,7 +25,7 @@ enum WorkoutBuilderCopy {
     static let cancel = String(localized: "Cancel")
     static let save = String(localized: "Save")
     static let shuffle = String(localized: "Shuffle")
-    static let shuffleHint = String(localized: "Draws other exercises for the same buttons")
+    static let shuffleHint = String(localized: "Draws other exercises for the same options")
     static let chooseEquipment = String(localized: "Choose equipment")
     static let noEquipment = String(localized: "No equipment")
     static let equipmentTitle = String(localized: "Equipment")
@@ -34,12 +34,13 @@ enum WorkoutBuilderCopy {
     static let focusTitle = String(localized: "Focus")
     static let effortTitle = String(localized: "Effort")
     static let skipTitle = String(localized: "Skip areas")
-    static let skipNothing = String(localized: "Skip nothing")
+    static let noAreas = String(localized: "No areas")
+    static let optionsTitle = String(localized: "Options")
     static let skipFootnote = String(localized: "Leaves out exercises that load these areas. A filter only: it says nothing about whether an exercise suits you.")
-    static let minutesTitle = String(localized: "Time")
+    static let minutesTitle = String(localized: "Duration")
     static let needsGearLine = String(localized: "Choose your equipment to build a workout. No equipment is a choice too.")
     static let reading = String(localized: "Reading your request…")
-    static let couldNotRead = String(localized: "Couldn't read that. Set it with the buttons below.")
+    static let couldNotRead = String(localized: "Couldn't read that. Set it in Options.")
     static let lowRecoveryLine = String(localized: "Effort starts at easier because today's Recovery needs improvement.")
     static let replaceTitle = String(localized: "Replace your changes?")
     static let replaceMessage = String(localized: "This builds a new plan, and your changes to this one are lost.")
@@ -48,7 +49,7 @@ enum WorkoutBuilderCopy {
     static let estimateFootnote = String(localized: "Times are estimates from OpenCircuit's own defaults: 40 s a set, rests between sets, and a minute per exercise.")
 
     // MARK: Nothing fits
-    static let nothingFitsTitle = String(localized: "Nothing fits these buttons")
+    static let nothingFitsTitle = String(localized: "Nothing fits these options")
     static func nothingFits(_ reason: NothingFitsReason) -> String {
         switch reason {
         case .equipment: return String(localized: "No exercise for this focus uses only the equipment you picked. Add equipment or change the focus.")
@@ -65,11 +66,11 @@ enum WorkoutBuilderCopy {
     static let remove = String(localized: "Remove")
     static let moveUp = String(localized: "Move up")
     static let moveDown = String(localized: "Move down")
-    static let noSwap = String(localized: "Nothing else fits this slot with these buttons.")
+    static let noSwap = String(localized: "Nothing else fits this slot with these options.")
     static let swapTitle = String(localized: "Swap exercise")
     static let emptyPlan = String(localized: "No exercises yet. Add one to start.")
     static let unknownExercise = String(localized: "Not in this version's exercise list")
-    static let nameField = String(localized: "Name")
+    static let nameField = String(localized: "Workout name")
     static let sets = String(localized: "Sets")
     static let reps = String(localized: "Reps")
     static let hold = String(localized: "Hold")
@@ -94,7 +95,7 @@ enum WorkoutBuilderCopy {
 
     // MARK: Add exercise (131e)
     static let addTitle = String(localized: "Add exercise")
-    static let suggested = String(localized: "Fits your buttons")
+    static let suggested = String(localized: "Fits your options")
     static let allExercises = String(localized: "All exercises")
     static let searchPrompt = String(localized: "Search exercises")
     static let addAnyway = String(localized: "You can still add it.")
@@ -214,19 +215,6 @@ enum WorkoutBuilderCopy {
         }
     }
 
-    static func skipChip(_ a: BodyArea) -> String {
-        switch a {
-        case .shoulder: return String(localized: "Skip shoulder")
-        case .knee: return String(localized: "Skip knee")
-        case .lowerBack: return String(localized: "Skip lower back")
-        case .wrist: return String(localized: "Skip wrist")
-        case .hip: return String(localized: "Skip hip")
-        case .neck: return String(localized: "Skip neck")
-        case .elbow: return String(localized: "Skip elbow")
-        case .ankle: return String(localized: "Skip ankle")
-        }
-    }
-
     static func uses(_ a: BodyArea) -> String {
         switch a {
         case .shoulder: return String(localized: "Uses the shoulder")
@@ -313,6 +301,24 @@ enum WorkoutBuilderCopy {
         String(localized: "About \(String(m)) min")
     }
 
-    static let accessibilityBuild = String(localized: "Builds a workout from the buttons")
+    /// The line under the title: "About 40 min · Skips: Shoulder".
+    static func planLine(minutes: Int, skipped: Set<BodyArea>) -> String {
+        guard !skipped.isEmpty else { return aboutMinutes(minutes) }
+        return "\(aboutMinutes(minutes)) · \(skips(skipped))" // i18n: machine
+    }
+
+    static func skips(_ areas: Set<BodyArea>) -> String {
+        String(localized: "Skips: \(areaList(areas))")
+    }
+
+    static func areaList(_ areas: Set<BodyArea>) -> String {
+        areas.sorted().map(area).joined(separator: ", ")
+    }
+
+    static func gearList(_ gear: Set<Gear>) -> String {
+        gear.sorted().map(self.gear).joined(separator: ", ")
+    }
+
+    static let accessibilityBuild = String(localized: "Opens the options for a new workout")
     static let accessibilityOpen = String(localized: "Opens the workout to change it")
 }

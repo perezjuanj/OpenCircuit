@@ -1,6 +1,6 @@
 // The builder and editor's state (#504, decisions 131d to 131l). One model for the three ways in:
-// build from the buttons (optionally from a typed message), start from scratch, or edit a saved
-// workout. The buttons always sit above the plan; the text box only fills them.
+// build from the options (optionally from a typed message), start from scratch, or edit a saved
+// workout. The options live in one sheet (`WorkoutOptionsView`); the text box only fills them.
 
 import Foundation
 import OpenCircuitKit
@@ -31,23 +31,25 @@ final class WorkoutEditorModel: ObservableObject {
     let workoutId: UUID
     private let createdAt: Date
 
-    /// nil for a workout started from scratch (no buttons shown).
+    /// nil for a workout started from scratch (no options).
     @Published private(set) var request: WorkoutRequest?
     @Published var items: [WorkoutItem] = []
     @Published private(set) var plan: Plan = .items
-    @Published var name: String = ""
+    @Published private(set) var name: String = ""
     /// The person changed a row since the plan was built.
     @Published private(set) var edited = false
     @Published private(set) var reading: Reading = .idle
     @Published private(set) var lowRecoveryNote = false
     @Published private(set) var saving = false
     @Published var saveError: String?
-    /// A button change waiting for "Replace your changes?".
+    /// Changed options waiting for "Replace your changes?".
     @Published var pendingRequest: WorkoutRequest?
     @Published var pendingShuffle = false
 
     private var effortSetByPerson = false
     private var nameEditedByPerson = false
+    /// The rows are still those of the saved workout this editor opened.
+    private var rowsAreSaved = false
     private let store: SavedWorkoutStore
     private let library: ExerciseLibrary
     private let seed: () -> UInt64
@@ -75,6 +77,7 @@ final class WorkoutEditorModel: ObservableObject {
             name = w.name
             nameEditedByPerson = true
             effortSetByPerson = true
+            rowsAreSaved = true
             plan = .items
         case .scratch:
             workoutId = UUID()
@@ -96,11 +99,11 @@ final class WorkoutEditorModel: ObservableObject {
         }
     }
 
-    // MARK: Buttons
+    // MARK: Options
 
-    var showsButtons: Bool { request != nil }
+    var hasOptions: Bool { request != nil }
 
-    /// A button changed. With row edits, it asks first (`pendingRequest`).
+    /// The options changed. With row edits, it asks first (`pendingRequest`).
     func change(_ update: (inout WorkoutRequest) -> Void, effortTouched: Bool = false) {
         guard var next = request else { return }
         update(&next)
@@ -109,11 +112,14 @@ final class WorkoutEditorModel: ObservableObject {
             effortSetByPerson = true
             lowRecoveryNote = false
         }
-        if edited && !items.isEmpty {
-            pendingRequest = next
-        } else {
-            apply(next)
-        }
+        applyAskingFirst(next)
+    }
+
+    /// The rows are the person's own: they changed one, or they come from a saved workout.
+    private var rowsAreTheirs: Bool { (edited || rowsAreSaved) && !items.isEmpty }
+
+    private func applyAskingFirst(_ next: WorkoutRequest) {
+        if rowsAreTheirs { pendingRequest = next } else { apply(next) }
     }
 
     func confirmPending() {
@@ -136,7 +142,7 @@ final class WorkoutEditorModel: ObservableObject {
 
     /// "Shuffle": a new draw away from the exercises on screen. With row edits, it asks first.
     func shuffle() {
-        if edited && !items.isEmpty { pendingShuffle = true } else { rebuildShuffled() }
+        if rowsAreTheirs { pendingShuffle = true } else { rebuildShuffled() }
     }
 
     private func rebuildShuffled() {
@@ -168,6 +174,7 @@ final class WorkoutEditorModel: ObservableObject {
             items = list
         }
         edited = false
+        rowsAreSaved = false
         if !nameEditedByPerson { name = WorkoutBuilderCopy.defaultName(request) }
     }
 
@@ -179,19 +186,26 @@ final class WorkoutEditorModel: ObservableObject {
     // MARK: Text box (131j)
 
     func read(_ message: String, with reader: (any WorkoutRequestReader)?, timeout: Duration = WorkoutRequestReadingGlue.timeout) async {
-        guard let reader, let current = request else {
+        guard let reader, let asked = request else {
             reading = .couldNotRead
             return
         }
         reading = .reading
-        switch await WorkoutRequestReadingGlue.read(message, with: reader, timeout: timeout) {
+        let outcome = await WorkoutRequestReadingGlue.read(message, with: reader, timeout: timeout)
+        // The screen closed meanwhile: a late answer changes nothing, not even the remembered equipment.
+        guard !Task.isCancelled, let current = request else {
+            reading = .idle
+            return
+        }
+        switch outcome {
         case .success(let result):
             reading = .idle
             if result.statesEffort {
                 effortSetByPerson = true
                 lowRecoveryNote = false
             }
-            apply(result.applied(to: current))
+            let next = result.applied(to: current).keeping(changesFrom: asked, to: current)
+            if next != request { applyAskingFirst(next) }
         case .failure(.empty):
             reading = .idle
         case .failure(.couldNotRead):
@@ -244,7 +258,17 @@ final class WorkoutEditorModel: ObservableObject {
                              bank: library.byId)
     }
 
-    func nameEdited() { nameEditedByPerson = true }
+    /// The person typed in the title. Until then the title follows the options. A title they clear goes
+    /// back to following them, and `save()` never stores an empty one. A field that writes back the text
+    /// it was given is not an edit.
+    func typeName(_ new: String) {
+        guard new != name else { return }
+        name = new
+        nameEditedByPerson = !new.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// What an empty title saves as; shown as its placeholder.
+    var fallbackName: String { WorkoutBuilderCopy.defaultName(request) }
 
     var estimateMinutes: Int {
         Int((Double(WorkoutPlanner.estimateSeconds(items, bank: library.byId)) / 60).rounded())

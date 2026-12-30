@@ -84,6 +84,18 @@ final class WorkoutBuilderSourceTests: XCTestCase {
                        "no session is kept anywhere else")
     }
 
+    // MARK: The title
+
+    /// The title heads the screen, above the plan, and only the person's own typing pins it.
+    func testTheTitleHeadsTheEditor() throws {
+        let source = code(try read("OpenCircuit/WorkoutBuilder/WorkoutEditorView.swift"))
+        let header = try XCTUnwrap(source.range(of: "if showsPlan { header }"))
+        let plan = try XCTUnwrap(source.range(of: "planSection"))
+        XCTAssertLessThan(header.lowerBound, plan.lowerBound)
+        XCTAssertFalse(source.contains(".onChange(of: model.name)"), "a title set by the model isn't an edit")
+        XCTAssertFalse(source.contains(".background(.bar)"), "no glass behind the Save button")
+    }
+
     // MARK: Scope of part 1
 
     func testNothingHereTouchesHealthOrTheRecorders() throws {

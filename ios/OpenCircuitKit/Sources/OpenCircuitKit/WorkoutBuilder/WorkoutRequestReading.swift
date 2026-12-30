@@ -14,7 +14,7 @@ public struct WorkoutRequestReading: Equatable, Sendable {
     /// nil = not stated. The empty set = "no equipment" was stated.
     public var gear: Set<Gear>?
     public var focus: WorkoutFocus?
-    /// nil or empty = not stated.
+    /// nil, empty or every area = not stated.
     public var skipped: Set<BodyArea>?
     public var effort: WorkoutEffort?
 
@@ -34,13 +34,28 @@ public struct WorkoutRequestReading: Equatable, Sendable {
         if let minutes, minutes > 0 { out.minutes = WorkoutRequest.clampMinutes(minutes) }
         if let gear { out.gear = gear }
         if let focus { out.focus = focus }
-        if let skipped, !skipped.isEmpty { out.skipped = skipped }
+        // Every area at once is a misreading ("I'm wiped, something light" came back so), never a wish.
+        if let skipped, !skipped.isEmpty, skipped.count < BodyArea.allCases.count { out.skipped = skipped }
         if let effort { out.effort = effort }
         return out
     }
 
     /// Which fields were stated, for "set effort" bookkeeping in the screen.
     public var statesEffort: Bool { effort != nil }
+}
+
+extension WorkoutRequest {
+    /// This request, except that whatever the person changed while a message was being read
+    /// (`asked` became `current`) stays as they set it: their later choice wins over a late answer.
+    public func keeping(changesFrom asked: WorkoutRequest, to current: WorkoutRequest) -> WorkoutRequest {
+        var out = self
+        if current.minutes != asked.minutes { out.minutes = current.minutes }
+        if current.gear != asked.gear { out.gear = current.gear }
+        if current.focus != asked.focus { out.focus = current.focus }
+        if current.skipped != asked.skipped { out.skipped = current.skipped }
+        if current.effort != asked.effort { out.effort = current.effort }
+        return out
+    }
 }
 
 /// One attempt at reading a message. The app's Foundation Models reader opens a fresh session per call.

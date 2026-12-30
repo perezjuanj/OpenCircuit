@@ -191,7 +191,8 @@ struct WorkoutSheet: View {
             switch route {
             case .build(let message):
                 WorkoutEditorView(model: WorkoutEditorModel(mode: .build, recoveryNeedsImprovement: recoveryNeedsImprovement),
-                                  initialMessage: message, reader: WorkoutRequestModel.reader(), onClose: onClose)
+                                  initialMessage: message, reader: WorkoutRequestModel.reader(),
+                                  asksOptionsFirst: message == nil, onClose: onClose)
             case .scratch:
                 WorkoutEditorView(model: WorkoutEditorModel(mode: .scratch), onClose: onClose)
             case .edit(let id):

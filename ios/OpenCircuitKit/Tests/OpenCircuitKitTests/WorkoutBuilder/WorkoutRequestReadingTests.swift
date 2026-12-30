@@ -91,6 +91,12 @@ final class WorkoutRequestReadingTests: XCTestCase {
         XCTAssertEqual(WorkoutRequestReading(gear: [], focus: .pull).applied(to: current), expected)
     }
 
+    func testEveryAreaAtOnceCountsAsNotStated() {
+        let current = WorkoutRequest(minutes: 40, gear: [], skipped: [.knee])
+        XCTAssertEqual(WorkoutRequestReading(skipped: Set(BodyArea.allCases)).applied(to: current).skipped, [.knee])
+        XCTAssertEqual(WorkoutRequestReading(skipped: [.hip, .ankle]).applied(to: current).skipped, [.hip, .ankle])
+    }
+
     func testOutOfRangeMinutesAreClamped() {
         let current = WorkoutRequest(minutes: 40, gear: [])
         XCTAssertEqual(WorkoutRequestReading(minutes: 5).applied(to: current).minutes, 15)
