@@ -369,6 +369,9 @@ public final class WorkoutSessionAggregator: @unchecked Sendable {
     ///   - userAge: The age behind the default zones (Automatic max HR, % of max) when `zones` is nil.
     ///   - zones: The user's zones (`HeartRateZoneSettings` resolved for this workout). The app always
     ///     passes them; nil is the default zones for `userAge`.
+    /// When the session started: the date its summary starts at (read only).
+    public var sessionStartDate: Date { startDate }
+
     public init(startDate: Date, userAge: Int, zones: HeartRateZones? = nil) {
         self.startDate = startDate
         self.zones = zones ?? HeartRateZones(percentOfMax: MaxHeartRate.automatic(age: max(userAge, 1)))

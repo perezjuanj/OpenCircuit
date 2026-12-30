@@ -13,6 +13,8 @@ struct WorkoutEditorView: View {
     /// "Build workout" without a message asks for the options before it shows a plan.
     private let asksOptionsFirst: Bool
     var onClose: () -> Void
+    /// After a Save of a new workout: its page opens (decision 132b), so Save and Start are one tap apart.
+    var onSaved: ((UUID) -> Void)?
 
     @ObservedObject private var library = ExerciseLibrary.shared
     @AppStorage(WorkoutWeightUnit.key) private var bodyUnitRaw: String = ""
@@ -31,8 +33,10 @@ struct WorkoutEditorView: View {
     @FocusState private var naming: Bool
 
     init(model: @autoclosure @escaping () -> WorkoutEditorModel, initialMessage: String? = nil,
-         reader: (any WorkoutRequestReader)? = nil, asksOptionsFirst: Bool = false, onClose: @escaping () -> Void) {
+         reader: (any WorkoutRequestReader)? = nil, asksOptionsFirst: Bool = false,
+         onSaved: ((UUID) -> Void)? = nil, onClose: @escaping () -> Void) {
         _model = StateObject(wrappedValue: model())
+        self.onSaved = onSaved
         self.initialMessage = initialMessage
         self.reader = reader
         self.asksOptionsFirst = asksOptionsFirst
@@ -192,7 +196,8 @@ struct WorkoutEditorView: View {
 
     private func saveAndClose() {
         Task {
-            if await model.save() { onClose() }
+            guard await model.save() else { return }
+            if let onSaved { onSaved(model.workoutId) } else { onClose() }
         }
     }
 

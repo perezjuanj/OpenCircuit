@@ -47,6 +47,11 @@ struct WorkoutView: View {
     private var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distUnitRaw) ?? .metric }
 
     /// True while a session is starting/active (recording in progress).
+    /// The running workout has a saved workout's run (#504, 132d).
+    private var runOwnsWorkout: Bool {
+        WorkoutRunCoordinator.shared.owns(device: .ring, start: manager.runWorkoutStart)
+    }
+
     private var isRecording: Bool {
         switch manager.recordingState {
         case .starting, .active: return true
@@ -65,7 +70,13 @@ struct WorkoutView: View {
                         idleView
                     }
                 case .starting, .active:
-                    activeView
+                    // A saved workout's run (#504, 132d) shows in place of the live screen; a workout
+                    // started the old way looks as before.
+                    if runOwnsWorkout {
+                        WorkoutRunView(coordinator: .shared)
+                    } else {
+                        activeView
+                    }
                 case .finishing:
                     ProgressView("Saving workout…")
                         .padding()
@@ -100,7 +111,13 @@ struct WorkoutView: View {
                     // be blocked: the session lives in ContentView, so closing this only puts the
                     // recording in the background. Named "Minimize" so it can't be misread as
                     // "finish" — ending a workout is only ever the red Stop button below.
-                    if isRecording {
+                    if isRecording && !runOwnsWorkout {
+                        Button("Minimize") { dismiss() }
+                    }
+                }
+                // The run screen keeps the list button on the right, so Minimize moves left.
+                ToolbarItem(placement: .topBarLeading) {
+                    if isRecording && runOwnsWorkout {
                         Button("Minimize") { dismiss() }
                     }
                 }
@@ -481,6 +498,10 @@ struct WorkoutView: View {
     private func summaryView(_ summary: WorkoutSummary) -> some View {
         ScrollView {
             VStack(spacing: 20) {
+                // A saved workout's sets (#504, 132m), when its log matches this workout.
+                WorkoutRunSummarySets(device: .ring, start: summary.startDate,
+                                      savedToHealth: manager.finishedWorkoutSavedToHealth)
+                    .padding(.horizontal)
                 // Header
                 VStack(spacing: 6) {
                     Image(systemName: summary.sport.systemImageName)

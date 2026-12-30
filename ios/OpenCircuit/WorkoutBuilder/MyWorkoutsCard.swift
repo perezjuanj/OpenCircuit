@@ -2,7 +2,7 @@
 // card, in both layouts, with either device or none. The text box (only when the on-device model is
 // available in the app's language), Build workout, Start from scratch, and up to three saved workouts
 // with See all. ContentView hides the card while a workout records, so the way back to it stays on top.
-// No Start or play button: running a saved workout is part 2.
+// A saved workout opens its page, which has the Start button (decision 132b).
 
 import OpenCircuitKit
 import SwiftUI
@@ -122,9 +122,9 @@ struct MyWorkoutsCard: View {
         if !shown.isEmpty {
             Divider()
             ForEach(shown) { workout in
-                Button { route = .edit(workout.id) } label: { SavedWorkoutRow(workout: workout) }
+                Button { route = .page(workout.id) } label: { SavedWorkoutRow(workout: workout) }
                     .buttonStyle(.plain)
-                    .accessibilityHint(WorkoutBuilderCopy.accessibilityOpen)
+                    .accessibilityHint(WorkoutRunCopy.accessibilityOpenPage)
                 if workout.id != shown.last?.id { Divider() }
             }
             Button { route = .list } label: {
@@ -146,6 +146,7 @@ struct MyWorkoutsCard: View {
 struct SavedWorkoutRow: View {
     let workout: SavedWorkout
     @ObservedObject private var library = ExerciseLibrary.shared
+    @ObservedObject private var logs = WorkoutSetLogStore.shared
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -159,8 +160,16 @@ struct SavedWorkoutRow: View {
                 Text(workout.name).font(.headline).foregroundStyle(.primary)
                 Text(WorkoutBuilderCopy.summary(exercises: workout.items.count, minutes: minutes))
                     .font(.subheadline).foregroundStyle(.secondary)
+                // Decision 132n: when it was last done, from the set log.
+                if let last = WorkoutSetLogs.lastDone(logs.entries)[workout.id] {
+                    Text(WorkoutRunCopy.lastDone(last)).font(.subheadline).foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The row opens the page with Start (132b).
+            KeylineGlyph(.play, size: 16, relativeTo: .body)
+                .foregroundStyle(Theme.accent)
+                .accessibilityHidden(true)
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
@@ -177,6 +186,7 @@ enum WorkoutSheetRoute: Identifiable, Hashable {
     case build(message: String?)
     case scratch
     case edit(UUID)
+    case page(UUID)
     case list
 
     var id: String {
@@ -184,6 +194,7 @@ enum WorkoutSheetRoute: Identifiable, Hashable {
         case .build: return "build"
         case .scratch: return "scratch"
         case .edit(let id): return "edit-\(id.uuidString)" // i18n: machine
+        case .page(let id): return "page-\(id.uuidString)" // i18n: machine
         case .list: return "list"
         }
     }
@@ -195,25 +206,38 @@ struct WorkoutSheet: View {
     var recoveryNeedsImprovement: Bool
     var onClose: () -> Void
     @ObservedObject private var store = SavedWorkoutStore.shared
+    /// A new workout just saved: its page replaces the builder (decision 132b).
+    @State private var savedId: UUID?
 
     var body: some View {
         NavigationStack {
+            if let savedId {
+                WorkoutPageView(workoutId: savedId, onClose: onClose)
+            } else {
+                routed
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var routed: some View {
             switch route {
             case .build(let message):
                 WorkoutEditorView(model: WorkoutEditorModel(mode: .build, recoveryNeedsImprovement: recoveryNeedsImprovement),
                                   initialMessage: message, reader: WorkoutRequestModel.reader(),
-                                  asksOptionsFirst: message == nil, onClose: onClose)
+                                  asksOptionsFirst: message == nil, onSaved: { savedId = $0 }, onClose: onClose)
             case .scratch:
-                WorkoutEditorView(model: WorkoutEditorModel(mode: .scratch), onClose: onClose)
+                WorkoutEditorView(model: WorkoutEditorModel(mode: .scratch), onSaved: { savedId = $0 }, onClose: onClose)
             case .edit(let id):
                 if let workout = store.workouts.first(where: { $0.id == id }) {
                     WorkoutEditorView(model: WorkoutEditorModel(mode: .edit, workout: workout), onClose: onClose)
                 } else {
                     SavedWorkoutsListView(onClose: onClose)
                 }
+            case .page(let id):
+                WorkoutPageView(workoutId: id, onClose: onClose)
             case .list:
                 SavedWorkoutsListView(onClose: onClose)
             }
-        }
     }
 }

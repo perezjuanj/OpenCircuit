@@ -22,6 +22,11 @@ struct StrapWorkoutView: View {
     @AppStorage("units.distance") private var distUnitRaw = DistanceUnit.localeDefault.rawValue
     private var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distUnitRaw) ?? .metric }
 
+    /// The running workout has a saved workout's run (#504, 132d).
+    private var runOwnsWorkout: Bool {
+        WorkoutRunCoordinator.shared.owns(device: .strap, start: recorder.isRecording ? recorder.ledger?.start : nil)
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -33,7 +38,13 @@ struct StrapWorkoutView: View {
                         idleView
                     }
                 case .active:
-                    activeView
+                    // A saved workout's run (#504, 132d) in place of the live screen; a workout started
+                    // the old way looks as before.
+                    if runOwnsWorkout {
+                        WorkoutRunView(coordinator: .shared)
+                    } else {
+                        activeView
+                    }
                 case .finishing:
                     ProgressView("Saving workout…").padding()
                 case .measuringRecovery(let summary, let saved), .finished(let summary, let saved):
@@ -56,10 +67,12 @@ struct StrapWorkoutView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if recorder.state == .idle { Button("Cancel") { dismiss() } }
+                    // The run screen keeps the list button on the right, so Minimize moves left.
+                    if recorder.isRecording && runOwnsWorkout { Button("Minimize") { dismiss() } }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     // As the ring's: closing the sheet only puts the recording in the background.
-                    if recorder.isRecording { Button("Minimize") { dismiss() } }
+                    if recorder.isRecording && !runOwnsWorkout { Button("Minimize") { dismiss() } }
                 }
             }
         }
@@ -302,6 +315,9 @@ struct StrapWorkoutView: View {
         let summary = result.summary
         return ScrollView {
             VStack(spacing: 20) {
+                // A saved workout's sets (#504, 132m), when its log matches this workout.
+                WorkoutRunSummarySets(device: .strap, start: summary.startDate, savedToHealth: saved)
+                    .padding(.horizontal)
                 VStack(spacing: 6) {
                     Image(systemName: summary.sport.systemImageName).font(.system(size: 40)).foregroundStyle(.blue)
                     Text(summary.sport.displayName).font(.title2.weight(.bold))
@@ -599,8 +615,16 @@ struct StrapWorkoutHooks: ViewModifier {
                 get: { recoveryAlert.isPresented },
                 set: { recoveryAlert.setPresented($0) })
             ) {
-                Button("Save to Health") { recoveryAlert.save() }
-                Button("Discard", role: .destructive) { recoveryAlert.discard() }
+                // The start is read when the alert is drawn: the binding may clear the workout first (#296).
+                // A saved workout's set log is kept on Save and deleted on Discard (#504, 132l).
+                Button("Save to Health") { [start = recorder.recoverable?.ledger.start] in
+                    recoveryAlert.save()
+                    WorkoutRunCoordinator.shared.recoverySaved(device: .strap, start: start)
+                }
+                Button("Discard", role: .destructive) { [start = recorder.recoverable?.ledger.start] in
+                    recoveryAlert.discard()
+                    WorkoutRunCoordinator.shared.recoveryDiscarded(device: .strap, start: start)
+                }
                 Button("Not Now", role: .cancel) { recoveryAlert.notNow() }
             } message: {
                 if let recovered = recorder.recoverable { Text(Self.message(recovered)) }

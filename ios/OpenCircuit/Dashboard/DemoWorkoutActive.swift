@@ -103,6 +103,174 @@ struct DemoStrapWorkoutActive: View {
     }
 }
 
+// MARK: - Running a saved workout (#504 part 2)
+
+/// `-OCDemoScreen workout-page | workout-run | workout-rest | workout-hold | workout-run-summary` (with
+/// `-OCDemoSavedWorkouts 1` or more): the workout page and the run screen over the ring's SIMULATED
+/// state (`demoSeatActive`), with a set log in a temporary file (the real file is never touched) that
+/// holds one SYNTHETIC earlier workout, so "Last time" shows. `-OCDemoRunRecorder 1` makes the
+/// dashboard's Start begin on that simulated state too, for driving the whole flow by UI test.
+/// Notifications are never asked for or posted here.
+@MainActor
+enum DemoWorkoutRun {
+    nonisolated static let recorderKey = "OCDemoRunRecorder"
+    nonisolated static let screens: Set<String> = ["workout-page", "workout-run", "workout-rest", "workout-hold", "workout-run-summary"]
+
+    nonisolated static var requested: Bool {
+        DemoData.isRequested && (screens.contains(UserDefaults.standard.string(forKey: "OCDemoScreen") ?? "")
+            || UserDefaults.standard.bool(forKey: recorderKey))
+    }
+
+    nonisolated static func logFileIfRequested() -> WorkoutSetLogFile? {
+        guard requested else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("DemoWorkoutSetLogs.json")
+        try? FileManager.default.removeItem(at: url)
+        if let earlier = earlierEntry(), let data = try? WorkoutSetLogs.encode([earlier]) { try? data.write(to: url) }
+        return WorkoutSetLogFile(url: url)
+    }
+
+    static func notifierIfRequested() -> RestNotifying? {
+        requested ? SilentRestNotifier() : nil
+    }
+
+    /// A closed entry from three days ago over the first demo workout's exercises, 2.5 kg lighter.
+    nonisolated private static func earlierEntry() -> WorkoutSetLogEntry? {
+        guard let workout = DemoWorkouts.workouts().first else { return nil }
+        let start = Date().addingTimeInterval(-3 * 86_400)
+        var sets: [WorkoutLoggedSet] = []
+        for (index, item) in workout.items.enumerated() {
+            for n in 1...item.sets {
+                let weight = item.weight.map { WorkoutWeight(kg: max(2.5, $0.kg - 2.5), unit: $0.unit) }
+                sets.append(WorkoutLoggedSet(rowId: item.id, exerciseId: item.exerciseId, name: item.savedName,
+                                             setNumber: n, reps: item.reps, seconds: item.holdSeconds,
+                                             weight: weight, at: start.addingTimeInterval(Double(index * 300 + n * 90))))
+            }
+        }
+        return WorkoutSetLogEntry(device: .ring, workoutStart: start, savedWorkoutId: UUID(),
+                                  savedWorkoutName: workout.name, planned: workout.items, sets: sets,
+                                  closedAt: start.addingTimeInterval(2400), updatedAt: start.addingTimeInterval(2400))
+    }
+
+    /// The dashboard's Start on the ring's simulated state (`-OCDemoRunRecorder 1`).
+    static func launcherIfRequested(ringManager: WorkoutSessionManager, open: @escaping @MainActor () -> Void) -> WorkoutRunLauncher? {
+        guard DemoData.isRequested, UserDefaults.standard.bool(forKey: recorderKey) else { return nil }
+        let block: WorkoutRunStartBlock? = ringManager.runWorkoutStart != nil ? .workoutRunning : nil
+        return WorkoutRunLauncher(block: block) { workout in
+            let started = await start(workout, on: ringManager)
+            if started {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(450))
+                    open()
+                }
+            }
+            return started
+        }
+    }
+
+    private static func start(_ workout: SavedWorkout, on manager: WorkoutSessionManager) async -> Bool {
+        await WorkoutRunCoordinator.shared.start(workout, rows: WorkoutRunRows.rows(for: workout, library: .shared),
+                                                 recorder: RingRunRecorder(manager)) {
+            switch manager.recordingState {
+            case .finished, .error: manager.reset()
+            default: break
+            }
+            guard case .idle = manager.recordingState else { return false }
+            manager.selectedSport = .strengthTraining
+            manager.demoSeatActive(sport: .strengthTraining, elapsed: 0, bpm: 112, readings: 0,
+                                   breakdown: WorkoutZoneBreakdown(warmUpSeconds: 0, fatBurnSeconds: 0, aerobicSeconds: 0,
+                                                                   anaerobicSeconds: 0, extremeSeconds: 0),
+                                   distanceMeters: nil, keepAliveUnavailable: false)
+            return true
+        }
+    }
+
+    @ViewBuilder
+    static func screen(_ id: String) -> some View {
+        if id == "workout-page" {
+            DemoWorkoutPage()
+        } else {
+            DemoWorkoutRunScreen(id: id)
+        }
+    }
+}
+
+/// Posts nothing and asks nothing: the demo's notifier.
+@MainActor
+private final class SilentRestNotifier: RestNotifying {
+    func askOnceIfNeverAsked() async {}
+    func schedule(at date: Date, title: String, body: String) {}
+    func cancel() {}
+}
+
+/// `-OCDemoScreen workout-page`: the first saved demo workout's page, Start enabled.
+private struct DemoWorkoutPage: View {
+    @ObservedObject private var store = SavedWorkoutStore.shared
+
+    var body: some View {
+        Group {
+            if let id = store.workouts.first?.id {
+                WorkoutPageView(workoutId: id, onClose: {})
+            } else {
+                ProgressView()
+            }
+        }
+        .environment(\.workoutRunLauncher, WorkoutRunLauncher(block: nil) { _ in false })
+        .task { if !store.loaded { await store.load() } }
+    }
+}
+
+/// `-OCDemoScreen workout-run | workout-rest | workout-hold | workout-run-summary`: the ring's workout sheet
+/// with a run of the first saved demo workout, moved to the moment asked for.
+private struct DemoWorkoutRunScreen: View {
+    let id: String
+    @ObservedObject private var store = SavedWorkoutStore.shared
+    @State private var manager = WorkoutSessionManager()
+    @State private var ready = false
+
+    var body: some View {
+        Group {
+            if ready {
+                WorkoutView(session: nil, manager: manager)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            if !store.loaded { await store.load() }
+            await ExerciseLibrary.shared.loaded()
+            guard let workout = store.workouts.first else { return }
+            let coordinator = WorkoutRunCoordinator.shared
+            if coordinator.run == nil {
+                await coordinator.store.load()
+                _ = await DemoWorkoutRun.startForScreen(workout, on: manager)
+            }
+            switch id {
+            case "workout-rest":
+                coordinator.setWeight(WorkoutWeight(kg: 16, unit: .kg))
+                coordinator.setDone()
+            case "workout-hold":
+                if let hold = coordinator.run?.rows.first(where: \.isHold) {
+                    coordinator.jump(to: hold.id)
+                    coordinator.startHold()
+                }
+            case "workout-run-summary":
+                for _ in 0..<4 { coordinator.setDone(); coordinator.skipRest() }
+                await coordinator.endWorkout()
+            default:
+                coordinator.setDone()
+                coordinator.skipRest()
+            }
+            ready = true
+        }
+    }
+}
+
+extension DemoWorkoutRun {
+    static func startForScreen(_ workout: SavedWorkout, on manager: WorkoutSessionManager) async -> Bool {
+        await start(workout, on: manager)
+    }
+}
+
 // MARK: - A stand-in viewport for a display the simulator can't light
 
 /// `-OCDemoViewport 951x669` (optionally `951x669@regular` / `@compact`): render the demo screen in
