@@ -28,20 +28,35 @@ struct WorkoutRunView: View {
         _logs = ObservedObject(wrappedValue: coordinator.store)
     }
 
+    private var restSide: CGFloat { typeSize.isAccessibilitySize ? 180 : mediaSide }
+
+    /// An iPhone SE or a phone as short (132q-7): the rest screen puts minus and plus beside its ring.
+    private var compactHeight: Bool { height < 700 && !typeSize.isAccessibilitySize }
+
     /// The side of the picture and of the rest ring: 220 pt on the larger phones, less on an iPhone SE.
     private var mediaSide: CGFloat {
-        let most: CGFloat = typeSize.isAccessibilitySize ? 160 : 220
+        // At accessibility sizes the picture gives its room to the steppers (132q-6).
+        if typeSize.isAccessibilitySize { return 110 }
+        let most: CGFloat = 220
         return min(most, max(130, (height * 0.25).rounded()))
     }
 
     var body: some View {
         Group {
             if let run = coordinator.run, let recorder = coordinator.recorder {
-                LiveWorkoutScaffold(spacing: 16) {
-                    readouts(run, recorder: recorder)
-                } controls: {
-                    controls(run, recorder: recorder)
-                }
+                layout(run, recorder: recorder)
+                    .confirmationDialog(WorkoutRunCopy.pauseTitle, isPresented: $confirmPause, titleVisibility: .visible) {
+                        Button(WorkoutRunCopy.pauseConfirm) { coordinator.pause() }
+                        Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
+                    } message: {
+                        Text(WorkoutRunCopy.pauseMessage)
+                    }
+                    .confirmationDialog(WorkoutRunCopy.endTitle, isPresented: $confirmEnd, titleVisibility: .visible) {
+                        Button(WorkoutRunCopy.endConfirm, role: .destructive) { Task { await coordinator.endWorkout() } }
+                        Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
+                    } message: {
+                        Text(WorkoutRunCopy.endMessage)
+                    }
                 .toolbar { toolbar(run) }
                 .sheet(isPresented: $showList) {
                     WorkoutRunListSheet(coordinator: coordinator) { showList = false }
@@ -119,13 +134,16 @@ struct WorkoutRunView: View {
             ExerciseAnimation(exerciseId: row.item.exerciseId, stillSize: side - 16)
                 .frame(maxWidth: side, maxHeight: side)
                 .padding(.horizontal)
+            // Capped at the second accessibility size, so the steppers stay in view at the largest ones.
             Text(row.name)
                 .font(.title2.weight(.bold))
                 .multilineTextAlignment(.center)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .accessibilityAddTraits(.isHeader)
             Text(setLine(run, row: row))
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             if case .hold(let hold) = run.phase {
                 holdCountdown(run, hold: hold, row: row)
             } else {
@@ -183,47 +201,65 @@ struct WorkoutRunView: View {
     }
 
     private func restView(_ run: WorkoutRun, rest: WorkoutRun.Rest) -> some View {
-        VStack(spacing: 16) {
-            TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                let left = run.restRemaining(at: context.date)
-                let fraction = rest.total > 0 ? min(1, max(0, left / Double(rest.total))) : 0
-                ZStack {
-                    Circle().stroke(Color.secondary.opacity(0.25), lineWidth: 12)
-                    Circle().trim(from: 0, to: fraction)
-                        .stroke(Theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                    VStack(spacing: 2) {
-                        Text(Self.clock(Int(left.rounded(.up))))
-                            .font(.system(size: 64, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .lineLimit(1).minimumScaleFactor(0.4)
-                        Text(WorkoutRunCopy.restOf(Self.clock(rest.total)))
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .padding(24)
+        VStack(spacing: compactHeight ? 12 : 16) {
+            if compactHeight {
+                // An iPhone SE: minus and plus beside the ring, so the stats under the card stay in view.
+                HStack(spacing: 12) {
+                    restButton(less: true, run: run)
+                    restRing(run, rest: rest)
+                    restButton(less: false, run: run)
                 }
-                .frame(maxWidth: mediaSide, maxHeight: mediaSide)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(WorkoutRunCopy.accessibilityRestLeft(Self.clock(Int(left.rounded(.up)))))
+            } else {
+                restRing(run, rest: rest)
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    restButton(less: true, run: run)
+                    restButton(less: false, run: run)
+                }
             }
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
-            layout {
-                Button { coordinator.adjustRest(by: -WorkoutRun.restStep) } label: {
-                    Text(WorkoutRunCopy.lessRest).font(.headline).frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-                .accessibilityLabel(WorkoutRunCopy.lessRestLabel)
-                Button { coordinator.adjustRest(by: WorkoutRun.restStep) } label: {
-                    Text(WorkoutRunCopy.moreRest).font(.headline).frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.bordered)
-                .accessibilityLabel(WorkoutRunCopy.moreRestLabel)
-            }
-            .disabled(run.isPaused)
             if let row = run.currentRow { nextCard(run, row: row) }
         }
         .padding(.horizontal)
+    }
+
+    private func restRing(_ run: WorkoutRun, rest: WorkoutRun.Rest) -> some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let left = run.restRemaining(at: context.date)
+            let fraction = rest.total > 0 ? min(1, max(0, left / Double(rest.total))) : 0
+            ZStack {
+                Circle().stroke(Color.secondary.opacity(0.25), lineWidth: 12)
+                Circle().trim(from: 0, to: fraction)
+                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack(spacing: 2) {
+                    Text(Self.clock(Int(left.rounded(.up))))
+                        .font(.system(size: 64, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.4)
+                    Text(WorkoutRunCopy.restOf(Self.clock(rest.total)))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                }
+                .padding(24)
+            }
+            // The ring keeps its size at accessibility sizes: nothing on the rest screen competes with it.
+            .frame(maxWidth: restSide, maxHeight: restSide)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(WorkoutRunCopy.accessibilityRestLeft(Self.clock(Int(left.rounded(.up)))))
+        }
+    }
+
+    private func restButton(less: Bool, run: WorkoutRun) -> some View {
+        Button { coordinator.adjustRest(by: less ? -WorkoutRun.restStep : WorkoutRun.restStep) } label: {
+            Text(less ? WorkoutRunCopy.lessRest : WorkoutRunCopy.moreRest)
+                .font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.bordered)
+        .accessibilityLabel(less ? WorkoutRunCopy.lessRestLabel : WorkoutRunCopy.moreRestLabel)
+        .disabled(run.isPaused)
     }
 
     private func nextCard(_ run: WorkoutRun, row: WorkoutRun.Row) -> some View {
@@ -307,26 +343,48 @@ struct WorkoutRunView: View {
 
     // MARK: Controls
 
-    private func controls(_ run: WorkoutRun, recorder: any WorkoutRunRecording) -> some View {
-        VStack(spacing: 8) {
-            primary(run)
-            secondaryRow(run, recorder: recorder)
-            HoldToEndButton(title: run.phase == .allDone ? WorkoutRunCopy.endWorkout : WorkoutRunCopy.end) {
-                if coordinator.commitEdits() { confirmEnd = true }
+    /// Default text sizes: the readouts above, every control pinned under them (scrolling only when the
+    /// screen is too short). Accessibility sizes (132q-6): only the primary button is pinned; Pause,
+    /// Skip, Undo and End scroll with the rest, so the steppers keep the room.
+    @ViewBuilder
+    private func layout(_ run: WorkoutRun, recorder: any WorkoutRunRecording) -> some View {
+        if typeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(spacing: 16) {
+                    readouts(run, recorder: recorder)
+                    VStack(spacing: 8) {
+                        secondaryRow(run, recorder: recorder)
+                        endButton(run)
+                    }
+                    .padding(.horizontal)
+                    .padding(.bottom)
+                }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if run.phase != .allDone {
+                    primary(run)
+                        .padding(.horizontal)
+                        .padding(.vertical, 8)
+                        .background(Color(.systemBackground))
+                }
+            }
+        } else {
+            LiveWorkoutScaffold(spacing: compactHeight ? 12 : 16) {
+                readouts(run, recorder: recorder)
+            } controls: {
+                VStack(spacing: 8) {
+                    primary(run)
+                    secondaryRow(run, recorder: recorder)
+                    endButton(run)
+                }
+                .padding()
             }
         }
-        .padding()
-        .confirmationDialog(WorkoutRunCopy.pauseTitle, isPresented: $confirmPause, titleVisibility: .visible) {
-            Button(WorkoutRunCopy.pauseConfirm) { coordinator.pause() }
-            Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
-        } message: {
-            Text(WorkoutRunCopy.pauseMessage)
-        }
-        .confirmationDialog(WorkoutRunCopy.endTitle, isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button(WorkoutRunCopy.endConfirm, role: .destructive) { Task { await coordinator.endWorkout() } }
-            Button(WorkoutRunCopy.keepGoing, role: .cancel) {}
-        } message: {
-            Text(WorkoutRunCopy.endMessage)
+    }
+
+    private func endButton(_ run: WorkoutRun) -> some View {
+        HoldToEndButton(title: run.phase == .allDone ? WorkoutRunCopy.endWorkout : WorkoutRunCopy.end) {
+            if coordinator.commitEdits() { confirmEnd = true }
         }
     }
 
