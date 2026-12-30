@@ -80882,36 +80882,36 @@
         }
       }
     },
-    "The workout builder's pictures, exercise names and steps come from Open Exercises 3D (yupipi93), taken unchanged at one commit and kept in the app. They are under the CC BY-SA 4.0 licence, not under the app's licence. Some step texts and translations were written or corrected by OpenCircuit and are marked as changed. The body in the pictures builds on Z-Anatomy and BodyParts3D. The sets, reps, rests and times are OpenCircuit's own defaults, not published figures." : {
+    "The workout builder's pictures and exercise steps come from Open Exercises 3D (yupipi93), taken at one commit and kept in the app. They are under the CC BY-SA 4.0 licence, not under the app's licence. The pictures are unchanged. OpenCircuit chose the exercise names, starting from the source's, and wrote or corrected some step texts and translations, which are marked as changed. The body in the pictures builds on Z-Anatomy and BodyParts3D. The sets, reps, rests and times are OpenCircuit's own defaults, not published figures." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Bilder, Übungsnamen und Schritte des Trainingsplaners stammen aus Open Exercises 3D (yupipi93), unverändert aus einem Commit übernommen und in der App gespeichert. Sie stehen unter der Lizenz CC BY-SA 4.0, nicht unter der Lizenz der App. Einige Schritttexte und Übersetzungen wurden von OpenCircuit geschrieben oder korrigiert und sind als geändert gekennzeichnet. Der Körper in den Bildern baut auf Z-Anatomy und BodyParts3D auf. Sätze, Wiederholungen, Pausen und Zeiten sind eigene Standardwerte von OpenCircuit, keine veröffentlichten Werte."
+            "value" : "Die Bilder und Übungsschritte des Trainingsplaners stammen aus Open Exercises 3D (yupipi93), aus einem Commit übernommen und in der App gespeichert. Sie stehen unter der Lizenz CC BY-SA 4.0, nicht unter der Lizenz der App. Die Bilder sind unverändert. OpenCircuit hat die Übungsnamen ausgewählt, ausgehend von denen der Quelle, und einige Schritttexte und Übersetzungen geschrieben oder korrigiert; diese sind als geändert gekennzeichnet. Der Körper in den Bildern baut auf Z-Anatomy und BodyParts3D auf. Sätze, Wiederholungen, Pausen und Zeiten sind eigene Standardwerte von OpenCircuit, keine veröffentlichten Werte."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las imágenes, los nombres de los ejercicios y los pasos del creador de entrenamientos provienen de Open Exercises 3D (yupipi93), tomados sin cambios de un commit y guardados en la app. Están bajo la licencia CC BY-SA 4.0, no bajo la licencia de la app. OpenCircuit escribió o corrigió algunos textos de pasos y traducciones, que están marcados como modificados. El cuerpo de las imágenes se basa en Z-Anatomy y BodyParts3D. Las series, repeticiones, descansos y tiempos son valores predeterminados propios de OpenCircuit, no cifras publicadas."
+            "value" : "Las imágenes y los pasos de los ejercicios del creador de entrenamientos provienen de Open Exercises 3D (yupipi93), tomados de un commit y guardados en la app. Están bajo la licencia CC BY-SA 4.0, no bajo la licencia de la app. Las imágenes no tienen cambios. OpenCircuit eligió los nombres de los ejercicios, a partir de los de la fuente, y escribió o corrigió algunos textos de pasos y traducciones, que están marcados como modificados. El cuerpo de las imágenes se basa en Z-Anatomy y BodyParts3D. Las series, repeticiones, descansos y tiempos son valores predeterminados propios de OpenCircuit, no cifras publicadas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les images, les noms d’exercices et les consignes pas à pas du créateur d’entraînements proviennent d’Open Exercises 3D (yupipi93), repris sans modification à partir d’un commit et conservés dans l’app. Ils sont sous licence CC BY-SA 4.0, et non sous la licence de l’app. Certains textes de consignes et certaines traductions ont été écrits ou corrigés par OpenCircuit et sont signalés comme modifiés. Le corps des images s’appuie sur Z-Anatomy et BodyParts3D. Les séries, répétitions, temps de repos et durées sont les valeurs par défaut d’OpenCircuit, pas des chiffres publiés."
+            "value" : "Les images et les consignes pas à pas des exercices du créateur d’entraînements proviennent d’Open Exercises 3D (yupipi93), reprises à partir d’un commit et conservées dans l’app. Elles sont sous licence CC BY-SA 4.0, et non sous la licence de l’app. Les images sont inchangées. OpenCircuit a choisi les noms des exercices, en partant de ceux de la source, et a écrit ou corrigé certains textes de consignes et certaines traductions, qui sont signalés comme modifiés. Le corps des images s’appuie sur Z-Anatomy et BodyParts3D. Les séries, répétitions, temps de repos et durées sont les valeurs par défaut d’OpenCircuit, pas des chiffres publiés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le immagini, i nomi degli esercizi e i passaggi del generatore di allenamenti provengono da Open Exercises 3D (yupipi93), presi invariati da un commit e conservati nell’app. Sono sotto licenza CC BY-SA 4.0, non sotto la licenza dell’app. Alcuni testi dei passaggi e alcune traduzioni sono stati scritti o corretti da OpenCircuit e sono contrassegnati come modificati. Il corpo nelle immagini si basa su Z-Anatomy e BodyParts3D. Serie, ripetizioni, pause e tempi sono valori predefiniti di OpenCircuit, non dati pubblicati."
+            "value" : "Le immagini e i passaggi degli esercizi del generatore di allenamenti provengono da Open Exercises 3D (yupipi93), presi da un commit e conservati nell’app. Sono sotto licenza CC BY-SA 4.0, non sotto la licenza dell’app. Le immagini sono invariate. OpenCircuit ha scelto i nomi degli esercizi, partendo da quelli della fonte, e ha scritto o corretto alcuni testi dei passaggi e alcune traduzioni, che sono contrassegnati come modificati. Il corpo nelle immagini si basa su Z-Anatomy e BodyParts3D. Serie, ripetizioni, pause e tempi sono valori predefiniti di OpenCircuit, non dati pubblicati."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As imagens, os nomes dos exercícios e os passos do criador de treinos vêm do Open Exercises 3D (yupipi93), copiados sem alterações de um commit e mantidos no app. Estão sob a licença CC BY-SA 4.0, não sob a licença do app. Alguns textos de passos e traduções foram escritos ou corrigidos pelo OpenCircuit e estão marcados como alterados. O corpo nas imagens se baseia no Z-Anatomy e no BodyParts3D. As séries, repetições, descansos e tempos são padrões do próprio OpenCircuit, não números publicados."
+            "value" : "As imagens e os passos dos exercícios do criador de treinos vêm do Open Exercises 3D (yupipi93), copiados de um commit e mantidos no app. Estão sob a licença CC BY-SA 4.0, não sob a licença do app. As imagens não foram alteradas. O OpenCircuit escolheu os nomes dos exercícios, a partir dos da fonte, e escreveu ou corrigiu alguns textos de passos e traduções, que estão marcados como alterados. O corpo nas imagens se baseia no Z-Anatomy e no BodyParts3D. As séries, repetições, descansos e tempos são padrões do próprio OpenCircuit, não números publicados."
           }
         }
       }

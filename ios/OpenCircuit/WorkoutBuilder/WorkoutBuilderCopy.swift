@@ -140,7 +140,7 @@ enum WorkoutBuilderCopy {
 
     // MARK: Sources & Methods entry (131p)
     static let sourcesTitle = String(localized: "Exercise pictures and steps")
-    static let sourcesBody = String(localized: "The workout builder's pictures, exercise names and steps come from Open Exercises 3D (yupipi93), taken unchanged at one commit and kept in the app. They are under the CC BY-SA 4.0 licence, not under the app's licence. Some step texts and translations were written or corrected by OpenCircuit and are marked as changed. The body in the pictures builds on Z-Anatomy and BodyParts3D. The sets, reps, rests and times are OpenCircuit's own defaults, not published figures.")
+    static let sourcesBody = String(localized: "The workout builder's pictures and exercise steps come from Open Exercises 3D (yupipi93), taken at one commit and kept in the app. They are under the CC BY-SA 4.0 licence, not under the app's licence. The pictures are unchanged. OpenCircuit chose the exercise names, starting from the source's, and wrote or corrected some step texts and translations, which are marked as changed. The body in the pictures builds on Z-Anatomy and BodyParts3D. The sets, reps, rests and times are OpenCircuit's own defaults, not published figures.")
 
     // MARK: Values
     static func focus(_ f: WorkoutFocus) -> String {

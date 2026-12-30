@@ -111,6 +111,25 @@ final class WorkoutBuilderSourceTests: XCTestCase {
 
     // MARK: Words (131g, 131o)
 
+    /// F1: the Sources & Methods paragraph says OpenCircuit chose the exercise names, in every language.
+    func testSourcesBodySaysOpenCircuitChoseTheNames() throws {
+        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: ios.appendingPathComponent("OpenCircuit/Localizable.xcstrings"))) as? [String: Any]
+        let strings = try XCTUnwrap(catalog?["strings"] as? [String: Any])
+        let copy = try read("OpenCircuit/WorkoutBuilder/WorkoutBuilderCopy.swift")
+        let marker = "static let sourcesBody = String(localized: \""
+        let tail = try XCTUnwrap(copy.components(separatedBy: marker).dropFirst().first)
+        let key = try XCTUnwrap(tail.components(separatedBy: "\")").first)
+        XCTAssertTrue(key.contains("OpenCircuit chose the exercise names"))
+        XCTAssertFalse(key.contains("unchanged at one commit"))
+        let locs = try XCTUnwrap((strings[key] as? [String: Any])?["localizations"] as? [String: Any], "sourcesBody is in the catalog")
+        let expected = ["de": "Übungsnamen ausgewählt", "es": "eligió los nombres", "fr": "a choisi les noms",
+                        "it": "ha scelto i nomi", "pt-BR": "escolheu os nomes"]
+        for (lang, phrase) in expected {
+            let value = ((locs[lang] as? [String: Any])?["stringUnit"] as? [String: Any])?["value"] as? String ?? ""
+            XCTAssertTrue(value.contains(phrase), "\(lang): \(value)")
+        }
+    }
+
     func testTheCopyNeverMakesHealthClaims() throws {
         let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: ios.appendingPathComponent("OpenCircuit/Localizable.xcstrings"))) as? [String: Any]
         let strings = try XCTUnwrap(catalog?["strings"] as? [String: Any])
