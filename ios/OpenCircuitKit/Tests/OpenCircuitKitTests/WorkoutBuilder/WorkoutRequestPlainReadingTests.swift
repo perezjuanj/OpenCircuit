@@ -91,6 +91,17 @@ final class WorkoutRequestPlainReadingTests: XCTestCase {
         }
     }
 
+    /// "My shoulder is acting up" says sore without any word that was in the lists; a message the
+    /// model refuses must still skip the shoulder (steer 2026-12-30).
+    func testAShoulderActingUpIsASoreShoulder() throws {
+        XCTAssertEqual(WorkoutRequestReadingGlue.skips(model: [], in: "my shoulder is acting up"), [.shoulder])
+        let reading = try XCTUnwrap(WorkoutRequestReadingGlue.plainReading(
+            of: "40 min, just dumbbells, my shoulder is acting up"))
+        XCTAssertEqual(reading.skipped, [.shoulder])
+        XCTAssertEqual(reading.gear, [.dumbbells])
+        XCTAssertEqual(reading.minutes, 40)
+    }
+
     func testNamedAbsAreInThePlan() throws {
         let url = try XCTUnwrap(Self.bankURL)
         let bank = try ExerciseBank.decode(Data(contentsOf: url)).exercises
