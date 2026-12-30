@@ -176,7 +176,9 @@ struct WorkoutRunView: View {
                     Text(WorkoutRunCopy.side(hold.side)).font(.headline).foregroundStyle(.secondary)
                 }
             }
-            .accessibilityElement(children: .combine)
+            // "First side, 0:26 left": VoiceOver says how much of the hold is left (132q-5).
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(WorkoutRunCopy.accessibilityHoldLeft(Self.clock(left), side: row.perSide ? hold.side : nil))
         }
     }
 

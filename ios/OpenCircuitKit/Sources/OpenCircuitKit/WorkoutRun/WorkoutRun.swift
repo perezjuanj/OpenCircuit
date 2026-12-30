@@ -79,6 +79,21 @@ public struct WorkoutRun: Equatable, Sendable {
         /// Seconds per side.
         public let target: Int
         public let weight: WorkoutWeight?
+        /// Seconds the first side was held, once the second side runs (132q-5: the set logs the
+        /// shorter side).
+        public var firstSideSeconds: Int? = nil
+
+        /// What the set logs once the side it is on ended after `held` seconds.
+        func setSeconds(lastSide held: Int) -> Int { firstSideSeconds.map { min($0, held) } ?? held }
+
+        /// The second side starts at `time`, the first having been held `held` seconds.
+        func secondSide(from time: Date, firstHeld held: Int) -> Hold {
+            var next = self
+            next.firstSideSeconds = held
+            next.side = 2
+            next.startedAt = time
+            return next
+        }
     }
 
     public struct Rest: Equatable, Sendable {
@@ -236,16 +251,14 @@ public struct WorkoutRun: Equatable, Sendable {
             case .rest:
                 phase = .exercise
                 events.append(.restOver)
-            case .hold(var hold):
+            case .hold(let hold):
                 guard let row = currentRow else { break }
+                let held = Int(min(Double(hold.target), max(0, known.timeIntervalSince(hold.startedAt))).rounded(.down))
                 if row.perSide && hold.side == 1 {
-                    hold.side = 2
-                    hold.startedAt = now
-                    phase = .hold(hold)
+                    phase = .hold(hold.secondSide(from: now, firstHeld: held))
                     events.append(.holdSideOver)
                 } else {
-                    let held = Int(min(Double(hold.target), max(0, known.timeIntervalSince(hold.startedAt))).rounded(.down))
-                    completeHold(row: row, hold: hold, seconds: held, at: now, restFrom: now)
+                    completeHold(row: row, hold: hold, seconds: hold.setSeconds(lastSide: held), at: now, restFrom: now)
                     if let last = logged.last { events.append(.holdDone(last)) }
                 }
             case .exercise, .allDone:
@@ -313,13 +326,19 @@ public struct WorkoutRun: Equatable, Sendable {
         return true
     }
 
-    /// "Set done" during a hold: logs the seconds really held on the side it is on.
+    /// "Set done" during a hold. On the first side of an each-side hold it goes to the second side
+    /// (132q-5); otherwise it logs the seconds really held (the shorter side, for an each-side hold).
+    /// True when a set was logged.
     @discardableResult
     public mutating func finishHold(at now: Date) -> Bool {
         _ = see(now)
         guard case .hold(let hold) = phase, let row = currentRow else { return false }
         let held = Int(min(Double(hold.target), max(0, clock(now).timeIntervalSince(hold.startedAt))).rounded(.down))
-        completeHold(row: row, hold: hold, seconds: held, at: now, restFrom: clock(now))
+        if row.perSide && hold.side == 1 {
+            phase = .hold(hold.secondSide(from: clock(now), firstHeld: held))
+            return false
+        }
+        completeHold(row: row, hold: hold, seconds: hold.setSeconds(lastSide: held), at: now, restFrom: clock(now))
         return true
     }
 
@@ -378,12 +397,10 @@ public struct WorkoutRun: Equatable, Sendable {
                 let end = hold.startedAt.addingTimeInterval(TimeInterval(hold.target))
                 guard now >= end, let row = currentRow else { return events }
                 if row.perSide && hold.side == 1 {
-                    hold.side = 2
-                    hold.startedAt = end
-                    phase = .hold(hold)
+                    phase = .hold(hold.secondSide(from: end, firstHeld: hold.target))
                     events.append(.holdSideOver)
                 } else {
-                    completeHold(row: row, hold: hold, seconds: hold.target, at: end, restFrom: end)
+                    completeHold(row: row, hold: hold, seconds: hold.setSeconds(lastSide: hold.target), at: end, restFrom: end)
                     if let last = logged.last { events.append(.holdDone(last)) }
                 }
             case .rest(let rest):

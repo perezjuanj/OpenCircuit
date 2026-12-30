@@ -160,6 +160,61 @@ final class WorkoutRunReviewFixTests: XCTestCase {
         XCTAssertEqual(r.logged.first?.seconds, 30)
     }
 
+    // MARK: 132q-5: each-side holds
+
+    /// "Set done" on the first side goes to the second side; the set logs the shorter side.
+    func testSetDoneOnTheFirstSideGoesToTheSecondSide() {
+        var r = run([item("p", sets: 2, hold: 30, rest: 0)], perSide: ["p"])
+        r.startHold(at: at(0))
+        XCTAssertFalse(r.finishHold(at: at(12)), "no set logged yet")
+        XCTAssertEqual(r.logged, [], "the second side was never held")
+        guard case .hold(let hold) = r.phase else { return XCTFail("\(r.phase)") }
+        XCTAssertEqual(hold.side, 2)
+        XCTAssertEqual(r.holdRemaining(at: at(12)), 30, "the second side counts its full length")
+        let events = r.tick(now: at(42))
+        guard case .holdDone(let set)? = events.last else { return XCTFail("\(events)") }
+        XCTAssertEqual(set.seconds, 12, "the shorter of the two sides")
+        XCTAssertEqual(r.done(r.rows[0].id), 1)
+    }
+
+    func testAFullFirstSideAndAShortSecondSideLogTheSecond() {
+        var r = run([item("p", sets: 2, hold: 30, rest: 0)], perSide: ["p"])
+        r.startHold(at: at(0))
+        XCTAssertEqual(r.tick(now: at(30)), [.holdSideOver])
+        XCTAssertTrue(r.finishHold(at: at(50)))
+        XCTAssertEqual(r.logged.first?.seconds, 20)
+    }
+
+    func testBothSidesEarlyLogTheShorter() {
+        var r = run([item("p", sets: 1, hold: 30, rest: 0)], perSide: ["p"])
+        r.startHold(at: at(0))
+        r.finishHold(at: at(25))
+        r.finishHold(at: at(45))
+        XCTAssertEqual(r.logged.first?.seconds, 20)
+        XCTAssertEqual(r.phase, .allDone)
+    }
+
+    /// Undo of an each-side set goes back to before "Start hold", as for any hold.
+    func testUndoOfAnEachSideSetGoesBackToBeforeTheHold() {
+        var r = run([item("p", sets: 2, hold: 30, rest: 0)], perSide: ["p"])
+        let before = r.snapshot
+        r.startHold(at: at(0))
+        r.finishHold(at: at(10))
+        r.finishHold(at: at(20))
+        XCTAssertNotNil(r.undo(at: at(21)))
+        XCTAssertEqual(r.snapshot, before)
+    }
+
+    /// A pause during the first side, then "Set done": the seconds held stop at the pause.
+    func testAPausedFirstSideCountsUntilThePause() {
+        var r = run([item("p", sets: 1, hold: 30, rest: 0)], perSide: ["p"])
+        r.startHold(at: at(0))
+        r.pause(at: at(8))
+        r.finishHold(at: at(100))
+        r.resume(at: at(200))
+        r.finishHold(at: at(215))
+        XCTAssertEqual(r.logged.first?.seconds, 8)
+    }
 }
 
 /// A failed keep-aside never makes the set log read-only for the rest of the process (review S3).

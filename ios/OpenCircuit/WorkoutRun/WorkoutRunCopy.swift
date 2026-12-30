@@ -75,6 +75,14 @@ enum WorkoutRunCopy {
     static func side(_ n: Int) -> String {
         n == 1 ? String(localized: "First side") : String(localized: "Second side")
     }
+    /// "First side, 0:26 left"; "Hold, 0:26 left" when the hold isn't done each side.
+    static func accessibilityHoldLeft(_ text: String, side: Int?) -> String {
+        switch side {
+        case 1: return String(localized: "First side, \(text) left")
+        case 2: return String(localized: "Second side, \(text) left")
+        default: return String(localized: "Hold, \(text) left")
+        }
+    }
     static let pause = String(localized: "Pause")
     static let resume = String(localized: "Resume")
     static let skip = String(localized: "Skip")

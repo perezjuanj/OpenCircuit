@@ -663,3 +663,32 @@ final class WorkoutRunLaunchTests: XCTestCase {
         await recorder.end()
     }
 }
+
+// MARK: - 132q-5: VoiceOver says how much of a hold is left
+
+@MainActor
+final class WorkoutRunHoldAccessibilityHostedTests: XCTestCase {
+    override func setUp() async throws {
+        AccessibilityTestSupport.enableAutomation()
+    }
+
+    func testTheHoldCountdownSaysWhatIsLeftAndWhichSide() async throws {
+        let c = fixCoordinator()
+        let recorder = AgingRunRecorder()
+        let w = fixWorkout([fixItem("wger-1951", sets: 2, hold: 30, rest: 0)])
+        _ = await c.start(w, rows: fixRows(w, perSide: ["wger-1951"]), recorder: recorder) {
+            recorder.workoutStart = Date()
+            return true
+        }
+        recorder.isPaused = true
+        c.reconcile()
+        c.resume()
+        c.startHold()
+        c.pause()   // the countdown stands still at 0:30 for the reading
+        let (window, vc) = host(WorkoutRunView(coordinator: c))
+        defer { window.isHidden = true; Task { await recorder.end() } }
+        spin(0.6)
+        let labels = AccessibilityTestSupport.labels(in: vc.view)
+        XCTAssertTrue(labels.contains("First side, 0:30 left"), "labels: \(labels)")
+    }
+}
