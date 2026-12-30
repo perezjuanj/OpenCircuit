@@ -46,12 +46,12 @@ struct WorkoutView: View {
     @AppStorage("units.distance") private var distUnitRaw = DistanceUnit.localeDefault.rawValue
     private var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distUnitRaw) ?? .metric }
 
-    /// True while a session is starting/active (recording in progress).
     /// The running workout has a saved workout's run (#504, 132d).
     private var runOwnsWorkout: Bool {
         WorkoutRunCoordinator.shared.owns(device: .ring, start: manager.runWorkoutStart)
     }
 
+    /// True while a session is starting/active (recording in progress).
     private var isRecording: Bool {
         switch manager.recordingState {
         case .starting, .active: return true
