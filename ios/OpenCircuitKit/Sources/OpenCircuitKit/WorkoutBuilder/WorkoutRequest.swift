@@ -11,6 +11,27 @@ public enum WorkoutEffort: String, Codable, CaseIterable, Sendable {
     case easier, normal, harder
 }
 
+/// A named muscle to lean into (decision 133f). Optional: most requests have none. The build stays
+/// inside the focus; the emphasis only biases picks and extra sets toward these muscles.
+public enum WorkoutEmphasis: String, Codable, CaseIterable, Sendable {
+    case chest, back, shoulders, biceps, triceps, arms, quads, hamstrings, glutes
+
+    /// The muscle groups this emphasis prefers, as the bank tags them.
+    public var muscleGroups: Set<MuscleGroup> {
+        switch self {
+        case .chest: return [.chest]
+        case .back: return [.lats, .traps]
+        case .shoulders: return [.shoulders]
+        case .biceps: return [.biceps]
+        case .triceps: return [.triceps]
+        case .arms: return [.biceps, .triceps, .forearms]
+        case .quads: return [.quads]
+        case .hamstrings: return [.hamstrings]
+        case .glutes: return [.glutes]
+        }
+    }
+}
+
 public struct WorkoutRequest: Codable, Equatable, Hashable, Sendable {
     public static let minMinutes = 15
     public static let maxMinutes = 90
@@ -26,14 +47,18 @@ public struct WorkoutRequest: Codable, Equatable, Hashable, Sendable {
     /// built). The empty set is a real pick: "No equipment".
     public var gear: Set<Gear>?
     public var focus: WorkoutFocus
+    /// A muscle to lean into, or nil (decision 133f). Decodes as nil from requests saved before it
+    /// existed, and is left out of the JSON while nil, so older builds keep reading new saves.
+    public var emphasis: WorkoutEmphasis?
     public var skipped: Set<BodyArea>
     public var effort: WorkoutEffort
 
     public init(minutes: Int = defaultMinutes, gear: Set<Gear>? = nil, focus: WorkoutFocus = .fullBody,
-                skipped: Set<BodyArea> = [], effort: WorkoutEffort = .normal) {
+                emphasis: WorkoutEmphasis? = nil, skipped: Set<BodyArea> = [], effort: WorkoutEffort = .normal) {
         self.minutes = Self.clampMinutes(minutes)
         self.gear = gear
         self.focus = focus
+        self.emphasis = emphasis
         self.skipped = skipped
         self.effort = effort
     }

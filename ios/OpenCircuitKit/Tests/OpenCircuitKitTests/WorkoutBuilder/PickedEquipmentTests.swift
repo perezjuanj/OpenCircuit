@@ -68,19 +68,20 @@ final class PickedEquipmentTests: XCTestCase {
         }
     }
 
-    /// No equipment picked: the same workouts as before 131r (pinned from the build before the change).
+    /// No equipment picked: deterministic builds with no equipment tier in play (goldens from the
+    /// decision-133 planner; regenerated whenever the asks change on purpose).
     func testNoEquipmentPickedIsUnchanged() {
         let golden: [(WorkoutFocus, UInt64, [String])] = [
-            (.fullBody, 1, ["wger-1951", "wger-1733", "wger-1551", "gw-single-leg-glute-bridge", "wger-999", "wger-1243", "everkinetic-1036"]),
-            (.fullBody, 7, ["wger-1951", "wger-1733", "wger-1086", "gw-single-leg-glute-bridge", "wger-999", "wger-1243", "wger-1572"]),
-            (.fullBody, 42, ["wger-1951", "wger-1733", "wger-1551", "gw-single-leg-glute-bridge", "wger-999", "wger-1243", "wger-1091"]),
-            (.upperBody, 1, ["wger-1551", "everkinetic-1036", "gw-dead-bug-heel-slide", "wger-580", "wger-1091", "wger-1572"]),
-            (.upperBody, 42, ["wger-1551", "wger-458", "wger-167", "gw-dead-bug-heel-slide", "wger-1572", "wger-580"]),
-            (.lowerBody, 1, ["wger-1951", "wger-1733", "wger-265", "wger-999", "wger-1243", "wger-458", "everkinetic-1036", "gw-dead-bug-heel-slide"]),
-            (.lowerBody, 7, ["wger-1951", "wger-1733", "gw-single-leg-glute-bridge", "wger-999", "wger-1243", "wger-458", "wger-167"]),
-            (.push, 7, ["wger-1551", "wger-1572", "everkinetic-1036", "wger-580", "wger-1091", "gw-dead-bug-heel-slide"]),
-            (.pull, 42, ["wger-458", "gw-dead-bug-heel-slide", "wger-167", "wger-1572", "wger-580"]),
-            (.core, 7, ["wger-1091", "wger-580", "wger-1572", "everkinetic-1036", "gw-dead-bug-heel-slide"]),
+            (.fullBody, 1, ["wger-1951", "wger-1551", "gw-single-leg-glute-bridge", "wger-999", "wger-636", "wger-1000", "everkinetic-1036"]),
+            (.fullBody, 7, ["wger-1951", "wger-1086", "gw-single-leg-glute-bridge", "wger-999", "wger-636", "wger-1000", "wger-458"]),
+            (.fullBody, 42, ["wger-1951", "wger-1551", "gw-single-leg-glute-bridge", "wger-999", "wger-636", "wger-1000", "wger-1091"]),
+            (.upperBody, 1, ["wger-1551", "wger-1086", "wger-636", "wger-1000", "everkinetic-1036"]),
+            (.upperBody, 42, ["wger-1551", "wger-1086", "wger-636", "wger-1000", "wger-1091"]),
+            (.lowerBody, 1, ["wger-1951", "wger-1392", "wger-999", "wger-265", "wger-1243", "everkinetic-1036"]),
+            (.lowerBody, 7, ["wger-1951", "wger-1392", "wger-999", "wger-265", "gw-single-leg-calf-raise", "wger-458"]),
+            (.push, 7, ["wger-1551", "wger-1086", "wger-1000", "wger-1572"]),
+            (.pull, 42, ["wger-636", "wger-458"]),
+            (.core, 7, ["wger-1091", "wger-580", "wger-1572", "everkinetic-1036", "gw-dead-bug-heel-slide", "wger-458", "wger-167"]),
         ]
         for (focus, seed, ids) in golden {
             let r = WorkoutRequest(minutes: 40, gear: [], focus: focus)
@@ -138,9 +139,10 @@ final class PickedEquipmentTests: XCTestCase {
     }
 
     func testCoreSlotIsExempt() {
-        // With cables the one cable core exercise doesn't take the core slot every time: the core pick
-        // still rotates over the bodyweight ones.
-        let r = WorkoutRequest(minutes: 40, gear: [.cables], focus: .fullBody)
+        // With cables the one cable core exercise doesn't take the first core pick every time: the
+        // core picks still rotate over the bodyweight ones (the same `preferEquipment: slot != .core`
+        // path serves every focus's core ask).
+        let r = WorkoutRequest(minutes: 40, gear: [.cables], focus: .core)
         var firstCore: [String] = []
         for seed in 0..<50 {
             guard case .workout(let items) = WorkoutPlanner.build(r, bank: bank, history: RotationHistory(),
