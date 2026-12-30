@@ -79,9 +79,10 @@ struct MyWorkoutsCard: View {
                             // instead, and a pasted line break becomes a space.
                             if new.contains(where: \.isNewline) {
                                 let typedReturn = new.count == old.count + 1
-                                message = WorkoutRequestReadingGlue.capped(
+                                let joined = WorkoutRequestReadingGlue.capped(
                                     new.split(whereSeparator: \.isNewline).joined(separator: " "))
-                                if typedReturn { submit() }
+                                message = joined
+                                if typedReturn { submit(joined) }
                             } else if new.count > WorkoutRequestReadingGlue.maxCharacters {
                                 message = WorkoutRequestReadingGlue.capped(new)
                             }
@@ -101,8 +102,10 @@ struct MyWorkoutsCard: View {
         }
     }
 
-    private func submit() {
-        let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+    private func submit() { submit(message) }
+
+    private func submit(_ typed: String) {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         typing = false
         route = .build(message: text)
