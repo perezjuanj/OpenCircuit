@@ -121,6 +121,21 @@ final class ExerciseBankFileTests: XCTestCase {
         }
     }
 
+    /// French addresses the reader with "vous", like the rest of the app; Spanish is the app's
+    /// neutral Latin American Spanish (docs/l10n-glossary.md).
+    func testFrenchSaysVousAndSpanishIsLatinAmerican() {
+        let tu = "\\b(tu|ton|ta|tes|toi|te)\\b|\\bt’|\\bt'|-toi\\b"
+        let spainOnly = "\\b(coger|coge|cógelo|tumba|túmbate|gemelos|suelo|vale|usted|vosotros|ordenador|móvil|pesa rusa)\\b"
+        for e in bank.exercises {
+            for step in e.steps["fr"] ?? [] {
+                XCTAssertNil(step.range(of: tu, options: [.regularExpression, .caseInsensitive]), "\(e.id) fr: \(step)")
+            }
+            for text in (e.steps["es"] ?? []) + [e.names["es"] ?? ""] {
+                XCTAssertNil(text.range(of: spainOnly, options: [.regularExpression, .caseInsensitive]), "\(e.id) es: \(text)")
+            }
+        }
+    }
+
     func testWeightRowsFollowTheGear() throws {
         let squat = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-1951"])
         let goblet = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-203"])
