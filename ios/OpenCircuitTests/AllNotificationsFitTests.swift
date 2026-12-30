@@ -105,6 +105,7 @@ final class AllNotificationsFitTests: XCTestCase {
         "OpenCircuit/RingAlarmController.swift": 1,
         "OpenCircuit/BLE/RingSession.swift": 2,
         "OpenCircuit/Helio/StrapDetectedWorkouts.swift": 1,
+        "OpenCircuit/WorkoutRun/RestNotifier.swift": 1,   // "Rest is over" (#504, 132i): WorkoutRunAppTests checks its copy
     ]
 
     func testEveryNotificationPostingSiteIsCovered() throws {
