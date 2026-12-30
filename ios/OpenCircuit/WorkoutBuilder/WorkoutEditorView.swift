@@ -16,6 +16,9 @@ struct WorkoutEditorView: View {
     @AppStorage(WorkoutWeightUnit.key) private var bodyUnitRaw: String = ""
     @State private var editing: WorkoutItem?
     @State private var swapping: WorkoutItem?
+    /// The exercise page opened from a row's picture (a button, so the List draws no chevron).
+    @State private var showingExercise: ExerciseRoute?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var adding = false
     @State private var showGear = false
     @State private var showSkip = false
@@ -76,7 +79,9 @@ struct WorkoutEditorView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if !model.items.isEmpty {
+            // At accessibility text sizes the bar would cover a third of the screen; Save stays in
+            // the toolbar.
+            if !model.items.isEmpty && !typeSize.isAccessibilitySize {
                 Button { saveAndClose() } label: {
                     Text(WorkoutBuilderCopy.save).font(.headline).frame(maxWidth: .infinity, minHeight: 50)
                 }
@@ -132,7 +137,7 @@ struct WorkoutEditorView: View {
         } message: {
             Text(model.saveError ?? "")
         }
-        .navigationDestination(for: ExerciseRoute.self) { route in
+        .navigationDestination(item: $showingExercise) { route in
             ExercisePageView(exerciseId: route.id)
         }
         .task {
@@ -274,6 +279,7 @@ struct WorkoutEditorView: View {
                 Section {
                     ForEach(model.items) { item in
                         WorkoutRowView(item: item, unit: unit,
+                                       onInfo: { showingExercise = ExerciseRoute(id: item.exerciseId) },
                                        onEdit: { editing = item },
                                        onSwap: { swapping = item },
                                        onRemove: { model.remove(item.id) },
@@ -302,6 +308,7 @@ struct ExerciseRoute: Hashable { let id: String }
 struct WorkoutRowView: View {
     let item: WorkoutItem
     let unit: WeightUnit
+    var onInfo: () -> Void
     var onEdit: () -> Void
     var onSwap: () -> Void
     var onRemove: () -> Void
@@ -310,47 +317,82 @@ struct WorkoutRowView: View {
 
     private var exercise: Exercise? { library.exercise(item.exerciseId) }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            if exercise != nil {
-                NavigationLink(value: ExerciseRoute(id: item.exerciseId)) {
-                    ExerciseStill(exerciseId: item.exerciseId)
-                }
-                .buttonStyle(.plain)
-                .frame(minWidth: 44, minHeight: 44)
-                .accessibilityLabel(WorkoutBuilderCopy.exerciseInfo)
-            } else {
-                ExerciseStill(exerciseId: item.exerciseId)
-            }
-            Button(action: onEdit) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(library.name(of: item)).font(.headline).foregroundStyle(.primary)
-                    if exercise == nil {
-                        Text(WorkoutBuilderCopy.unknownExercise).font(.caption).foregroundStyle(.secondary)
+        Group {
+            // At accessibility text sizes the picture and the controls sit above the text, so the
+            // name gets the full width instead of one word per line.
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 12) {
+                        picture
+                        Spacer(minLength: 0)
+                        grip
+                        swapButton
                     }
-                    detailLine
-                    Text(WorkoutBuilderCopy.restLine(item.restSeconds)).font(.subheadline).foregroundStyle(.secondary)
+                    texts
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    picture
+                    texts
+                    grip
+                    swapButton
+                }
             }
-            .buttonStyle(.plain)
-            KeylineGlyph(.gripVertical, size: 16, relativeTo: .body)
-                .foregroundStyle(.tertiary)
-            Button(action: onSwap) {
-                KeylineGlyph(.arrowSwap, size: 20, relativeTo: .body)
-                    .foregroundStyle(Theme.accent)
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(WorkoutBuilderCopy.swap)
-            .disabled(exercise == nil)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: WorkoutBuilderCopy.remove) { onRemove() }
         .accessibilityAction(named: WorkoutBuilderCopy.moveUp) { onMove(-1) }
         .accessibilityAction(named: WorkoutBuilderCopy.moveDown) { onMove(1) }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        if exercise != nil {
+            Button(action: onInfo) {
+                ExerciseStill(exerciseId: item.exerciseId)
+            }
+            .buttonStyle(.borderless)
+            .frame(minWidth: 44, minHeight: 44)
+            .accessibilityLabel(WorkoutBuilderCopy.exerciseInfo)
+        } else {
+            ExerciseStill(exerciseId: item.exerciseId)
+        }
+    }
+
+    private var texts: some View {
+        Button(action: onEdit) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(library.name(of: item)).font(.headline).foregroundStyle(.primary)
+                if exercise == nil {
+                    Text(WorkoutBuilderCopy.unknownExercise).font(.caption).foregroundStyle(.secondary)
+                }
+                detailLine
+                Text(WorkoutBuilderCopy.restLine(item.restSeconds)).font(.subheadline).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var grip: some View {
+        KeylineGlyph(.gripVertical, size: 16, relativeTo: .body)
+            .foregroundStyle(.tertiary)
+    }
+
+    private var swapButton: some View {
+        Button(action: onSwap) {
+            KeylineGlyph(.arrowSwap, size: 20, relativeTo: .body)
+                .foregroundStyle(Theme.accent)
+                .frame(minWidth: 44, minHeight: 44)
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(WorkoutBuilderCopy.swap)
+        .disabled(exercise == nil)
     }
 
     @ViewBuilder

@@ -59,17 +59,30 @@ struct MyWorkoutsCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 8) {
                 KeylineGlyph(.sparkles, size: 16, relativeTo: .body).foregroundStyle(Theme.accent).padding(.top, 2)
-                TextField(WorkoutBuilderCopy.textBoxPlaceholder, text: $message, axis: .vertical)
-                    .lineLimit(1...4)
-                    .focused($typing)
-                    .submitLabel(.go)
-                    .onSubmit(submit)
-                    .onChange(of: message) { _, new in
-                        if new.count > WorkoutRequestReadingGlue.maxCharacters {
-                            message = WorkoutRequestReadingGlue.capped(new)
-                        }
+                // The placeholder drawn as wrapping text under the field: a field's own prompt is cut
+                // to one line. In a ZStack, so the box grows to the placeholder's height.
+                ZStack(alignment: .topLeading) {
+                    if message.isEmpty {
+                        Text(WorkoutBuilderCopy.textBoxPlaceholder)
+                            .foregroundStyle(.tertiary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
-                    .accessibilityLabel(WorkoutBuilderCopy.textBoxLabel)
+                    TextField(text: $message, axis: .vertical) { EmptyView() }
+                        .lineLimit(1...4)
+                        .focused($typing)
+                        .submitLabel(.go)
+                        .onSubmit(submit)
+                        .onChange(of: message) { _, new in
+                            if new.count > WorkoutRequestReadingGlue.maxCharacters {
+                                message = WorkoutRequestReadingGlue.capped(new)
+                            }
+                        }
+                        .accessibilityLabel(WorkoutBuilderCopy.textBoxLabel)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { typing = true }
             }
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(uiColor: .tertiarySystemFill)))
@@ -124,15 +137,20 @@ struct SavedWorkoutRow: View {
     let workout: SavedWorkout
     @ObservedObject private var library = ExerciseLibrary.shared
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: 12) {
+        // At accessibility text sizes the picture sits above the text, which then gets the full width.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
             ExerciseStill(exerciseId: workout.items.first?.exerciseId ?? "")
             VStack(alignment: .leading, spacing: 2) {
                 Text(workout.name).font(.headline).foregroundStyle(.primary)
                 Text(WorkoutBuilderCopy.summary(exercises: workout.items.count, minutes: minutes))
                     .font(.subheadline).foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())

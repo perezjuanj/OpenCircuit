@@ -22,25 +22,28 @@ struct SavedWorkoutsListView: View {
                 Section { Text(WorkoutBuilderCopy.noWorkoutsYet).font(.subheadline).foregroundStyle(.secondary) }
             }
             ForEach(store.workouts) { workout in
-                Button { editingId = workout.id } label: { SavedWorkoutRow(workout: workout) }
-                    .buttonStyle(.plain)
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { deleting = workout } label: {
-                            Label { Text(WorkoutBuilderCopy.delete) } icon: { Image(keyline: .bin) }
-                        }
+                // The row and its "more" menu side by side, so large text never runs under the menu.
+                HStack(spacing: 4) {
+                    Button { editingId = workout.id } label: { SavedWorkoutRow(workout: workout) }
+                        .buttonStyle(.plain)
+                    Menu { actions(workout) } label: {
+                        KeylineGlyph(.moreHorizontal, size: 20, relativeTo: .body)
+                            .foregroundStyle(.secondary)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
-                    .contextMenu { actions(workout) }
-                    .accessibilityAction(named: WorkoutBuilderCopy.rename) { startRename(workout) }
-                    .accessibilityAction(named: WorkoutBuilderCopy.duplicate) { duplicate(workout) }
-                    .accessibilityAction(named: WorkoutBuilderCopy.delete) { deleting = workout }
-                    .overlay(alignment: .trailing) {
-                        Menu { actions(workout) } label: {
-                            KeylineGlyph(.moreHorizontal, size: 20, relativeTo: .body)
-                                .foregroundStyle(.secondary)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel(workout.name)
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(workout.name)
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) { deleting = workout } label: {
+                        Label { Text(WorkoutBuilderCopy.delete) } icon: { Image(keyline: .bin) }
                     }
+                }
+                .contextMenu { actions(workout) }
+                .accessibilityElement(children: .contain)
+                .accessibilityAction(named: WorkoutBuilderCopy.rename) { startRename(workout) }
+                .accessibilityAction(named: WorkoutBuilderCopy.duplicate) { duplicate(workout) }
+                .accessibilityAction(named: WorkoutBuilderCopy.delete) { deleting = workout }
             }
         }
         .navigationTitle(WorkoutBuilderCopy.listTitle)
