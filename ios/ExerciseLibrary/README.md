@@ -49,13 +49,13 @@ The changes below are adaptations, shared under the same CC BY-SA 4.0 licence.
 | `wger-265` | Glute bridge | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `gw-single-leg-glute-bridge` | Single-leg glute bridge | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-1652` | Dumbbell Romanian deadlift | dropped the "repeat for the desired number" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit |
-| `wger-1736` | Single-leg dumbbell deadlift | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit |
+| `wger-1736` | Single-leg dumbbell deadlift | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit; the "repeat for the desired number" line shortened to its side switch in every language by OpenCircuit |
 | `wger-1642` | Dumbbell hip thrust | rewritten; de, es, fr, it and pt-BR translated from the English by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-1088` | Dumbbell sumo deadlift | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-507` | Barbell Romanian deadlift | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-184` | Barbell deadlift | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-1003` | Kettlebell deadlift | rewritten; de, es, fr, it and pt-BR translated from the English by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit |
-| `wger-960` | Kettlebell swing | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit |
+| `wger-960` | Kettlebell swing | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit; "repeat the movement for the desired number of repetitions" dropped from the last line in every language by OpenCircuit |
 | `gw-machine-hip-thrust` | Machine hip thrust | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-365` | Lying leg curl | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `everkinetic-474` | Seated leg curl | dropped the "repeat for the desired number" line; fr steps rewritten in the vous form by OpenCircuit; it wording corrected by OpenCircuit |
@@ -74,7 +74,7 @@ The changes below are adaptations, shared under the same CC BY-SA 4.0 licence.
 | `everkinetic-249` | Band crossover | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-454` | Pike push-up | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-567` | Dumbbell shoulder press | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
-| `everkinetic-167` | One-arm shoulder press | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
+| `everkinetic-167` | One-arm shoulder press | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; the "repeat for the desired number" line shortened to its side switch in every language by OpenCircuit |
 | `wger-1893` | Barbell overhead press | fr steps rewritten in the vous form by OpenCircuit |
 | `wger-543` | Machine shoulder press | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-81` | Dumbbell row | dropped the "repeat for the desired number" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
@@ -98,7 +98,7 @@ The changes below are adaptations, shared under the same CC BY-SA 4.0 licence.
 | `wger-92` | Dumbbell curl | dropped the "repeat for the desired number" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit |
 | `wger-272` | Hammer curl | fr steps rewritten in the vous form by OpenCircuit |
 | `wger-91` | Barbell curl | rewritten; de, es, fr, it and pt-BR translated from the English by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit |
-| `everkinetic-1012` | Band curl | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit |
+| `everkinetic-1012` | Band curl | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit; "for the desired number of repetitions" dropped from the last line, which keeps the arm switch in every language by OpenCircuit |
 | `wger-95` | Cable curl | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-1336` | Dumbbell overhead triceps extension | fr steps rewritten in the vous form by OpenCircuit |
 | `wger-1900` | Rope pushdown | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
@@ -111,7 +111,7 @@ The changes below are adaptations, shared under the same CC BY-SA 4.0 licence.
 | `gw-dead-bug-heel-slide` | Dead bug heel slide | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-1572` | Bird dog | pt-BR wording corrected by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-167` | Crunch | rewritten; de, es, fr, it and pt-BR translated from the English by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
-| `everkinetic-1036` | Bicycle crunch | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
+| `everkinetic-1036` | Bicycle crunch | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; "for the desired number of repetitions" dropped from the last line, which keeps the side switch in every language by OpenCircuit |
 | `wger-1091` | Plank shoulder taps | fr steps rewritten in the vous form by OpenCircuit |
 | `wger-297` | Hollow hold | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |
 | `wger-978` | Hanging knee raise | fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit |

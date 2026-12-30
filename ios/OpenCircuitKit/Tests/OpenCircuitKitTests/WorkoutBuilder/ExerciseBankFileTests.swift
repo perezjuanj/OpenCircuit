@@ -149,6 +149,22 @@ final class ExerciseBankFileTests: XCTestCase {
         }
     }
 
+    /// No step ends a list with "repeat for the desired number of repetitions", in any language; a
+    /// side switch such a line carried stays.
+    func testNoRepeatForTheDesiredNumberLines() throws {
+        let phrases = ["en": "desired number", "de": "gewünschte", "es": "desead", "fr": "souhaité",
+                       "it": "desiderat", "pt": "desejad"]
+        for e in bank.exercises {
+            for (lang, phrase) in phrases {
+                for step in e.steps[lang] ?? [] {
+                    XCTAssertFalse(step.lowercased().contains(phrase), "\(e.id) \(lang): \(step)")
+                }
+            }
+        }
+        XCTAssertEqual(WorkoutBuilderFixture.byId["wger-1736"]?.steps["en"]?.last, "Then switch sides.")
+        XCTAssertEqual(WorkoutBuilderFixture.byId["everkinetic-167"]?.steps["en"]?.last, "Then switch to the other arm.")
+    }
+
     func testWeightRowsFollowTheGear() throws {
         let squat = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-1951"])
         let goblet = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-203"])
