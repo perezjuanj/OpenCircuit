@@ -203,6 +203,7 @@ final class RingAlarmController {
     private let systemAlarmScheduler: any RingSystemAlarmScheduler
     private let backupNotificationPoster: any RingBackupNotificationPoster
     private let calendarProvider: () -> Calendar
+    private let nowProvider: () -> Date
     private let notificationCenter: NotificationCenter
     private nonisolated(unsafe) var timeZoneObserver: (any NSObjectProtocol)?
 
@@ -277,9 +278,11 @@ final class RingAlarmController {
          systemAlarmScheduler: (any RingSystemAlarmScheduler)? = nil,
          backupNotificationPoster: (any RingBackupNotificationPoster)? = nil,
          calendarProvider: @escaping () -> Calendar = { .autoupdatingCurrent },
+         nowProvider: @escaping () -> Date = { Date() },
          notificationCenter: NotificationCenter = .default) {
         self.defaults = defaults
         self.calendarProvider = calendarProvider
+        self.nowProvider = nowProvider
         self.notificationCenter = notificationCenter
         if let systemAlarmScheduler {
             self.systemAlarmScheduler = systemAlarmScheduler
@@ -340,7 +343,8 @@ final class RingAlarmController {
         let granted = await systemAlarmScheduler.requestAuthorization()
         refreshBackupNotification(for: alarm)
         if granted {
-            refreshSystemAlarm(for: alarm, oneShot: oneShotOccurrence, preserveEarlyAlarm: true)
+            let now = nowProvider()
+            refreshSystemAlarm(for: alarm, oneShot: oneShotOccurrence, after: now, preserveEarlyAlarm: true, now: now)
         }
         notifyStateChanged()
         return granted
@@ -389,16 +393,14 @@ final class RingAlarmController {
         }
         // Changing the time must not leave the OLD occurrence looking unhandled (which would
         // fire the moment the user finished editing) nor the new one looking handled.
-        defaults.set(Date().timeIntervalSince1970, forKey: Key.lastHandled)
+        let now = nowProvider()
+        defaults.set(now.timeIntervalSince1970, forKey: Key.lastHandled)
         smartSamples.removeAll()
         smartSampleTarget = nil
-        if !preservePendingPhoneAlarm {
-            defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
-        }
         if newValue.wakeMode == .buzz || !newValue.isEnabled {
             setLastSystemAlarmScheduleFailed(false)
         }
-        let schedulingAsync = refreshSystemAlarm(for: newValue, oneShot: oneShot, preserveEarlyAlarm: preservePendingPhoneAlarm)
+        let schedulingAsync = refreshSystemAlarm(for: newValue, oneShot: oneShot, after: now, preserveEarlyAlarm: preservePendingPhoneAlarm, now: now)
         if newValue.backupNotification || !schedulingAsync {
             refreshBackupNotification(for: newValue)
         }
@@ -556,11 +558,15 @@ final class RingAlarmController {
     /// scheduling failure followed by restart, a permission re-grant in Settings, or a time zone change).
     func reconcileSystemAlarms(now: Date = Date()) {
         let a = alarm
+        let tracked = loadTrackedDeadlines()
+        let hasLegacy = defaults.string(forKey: Key.systemDeadlineAlarmID) != nil
+        if (!a.isEnabled || a.wakeMode == .buzz) && tracked.isEmpty && !hasLegacy {
+            return
+        }
         let oneShot = oneShotOccurrence
         let reference = effectiveDeadlineReference(now: now)
         let recentCutoff = now.addingTimeInterval(-RingAlarmSchedule.defaultGrace)
         if let liveIDs = systemAlarmScheduler.scheduledAlarmIDs() {
-            let tracked = loadTrackedDeadlines()
             let pruned = tracked.filter { ($0.fireAt <= now && $0.fireAt > recentCutoff) || liveIDs.contains($0.id) }
             if pruned.count != tracked.count {
                 saveTrackedDeadlines(pruned, now: now)
@@ -1022,13 +1028,18 @@ final class RingAlarmController {
 
     private func cancelPendingEarlyAlarmIfFuture(now: Date) {
         let earlyAt = defaults.double(forKey: Key.systemEarlyAlarmAt)
+        let rawID = defaults.string(forKey: Key.systemEarlyAlarmID)
+        let hadEarly = earlyAt > 0 || rawID != nil
         if earlyAt > now.timeIntervalSince1970,
-           let raw = defaults.string(forKey: Key.systemEarlyAlarmID),
+           let raw = rawID,
            let earlyID = UUID(uuidString: raw) {
             systemAlarmScheduler.cancel(id: earlyID)
         }
         defaults.removeObject(forKey: Key.systemEarlyAlarmID)
         defaults.removeObject(forKey: Key.systemEarlyAlarmAt)
+        if hadEarly {
+            notifyStateChanged()
+        }
     }
 
     private func trackSystemAlarmTask(_ block: @escaping @MainActor () async -> Void) {
@@ -1141,6 +1152,7 @@ final class RingAlarmController {
                                          isOneShot: Bool,
                                          buzzConfirmedOutcome: String,
                                          referenceNow: Date) {
+        deadlineRefreshGeneration += 1
         let generation = deadlineRefreshGeneration
         let clampedDelay = max(0, delay)
         let earlyID = UUID()

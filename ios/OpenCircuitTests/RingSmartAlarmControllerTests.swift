@@ -41,12 +41,20 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
     var suspendScheduleHandler: ((UUID, Date) async throws -> Void)?
     private(set) var events: [Event] = []
     private(set) var scheduled: [UUID: Date] = [:]
+    private(set) var scheduledAlarmIDsQueryCount = 0
 
     init(authorizationState: RingSystemAlarmAuthState = .authorized) {
         self.authorizationState = authorizationState
     }
 
-    func resetEvents() { events.removeAll() }
+    func resetEvents() {
+        events.removeAll()
+        scheduledAlarmIDsQueryCount = 0
+    }
+
+    func clearScheduledWithoutEvents() {
+        scheduled.removeAll()
+    }
 
     func requestAuthorization() async -> Bool {
         events.append(.authRequest)
@@ -74,7 +82,8 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
     }
 
     func scheduledAlarmIDs() -> Set<UUID>? {
-        Set(scheduled.keys)
+        scheduledAlarmIDsQueryCount += 1
+        return Set(scheduled.keys)
     }
 }
 
@@ -1050,5 +1059,270 @@ final class RingSmartAlarmControllerTests: XCTestCase {
 
         XCTAssertGreaterThan(firedCount, 0, "stateDidChangeNotification must fire when async deadline scheduling completes")
         XCTAssertFalse(c.requiresBackupNotification())
+    }
+
+    func testConfirmedFollowUpAlarmCancelledOnTurnOffTimeEditAndShortcutsClear() async throws {
+        enum Action: String, CaseIterable { case turnOff, changeTime, shortcutsClear }
+        for action in Action.allCases {
+            let aSuite = "\(suite).followup.\(action.rawValue)"
+            let aDefaults = UserDefaults(suiteName: aSuite)!
+            aDefaults.removePersistentDomain(forName: aSuite)
+            defer { aDefaults.removePersistentDomain(forName: aSuite) }
+
+            var now = noon
+            let aScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+            let c = RingAlarmController(defaults: aDefaults,
+                                        systemAlarmScheduler: aScheduler,
+                                        nowProvider: { now })
+            c.alarm = RingAlarm(
+                isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 30, wakeMode: .both, alarmDelayMinutes: 5
+            )
+            await c.flushSystemAlarmTasksForTesting()
+
+            let target = at(1, 7, 0)
+            let fireAt = at(1, 6, 45)
+            now = fireAt
+            c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+            c.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: fireAt)
+            await c.flushSystemAlarmTasksForTesting()
+
+            let followUpAt = try XCTUnwrap(c.pendingPhoneAlarmDate(now: fireAt))
+            XCTAssertEqual(followUpAt, fireAt.addingTimeInterval(300))
+            let earlyID = try XCTUnwrap(aScheduler.scheduled.first { abs($0.value.timeIntervalSince(followUpAt)) < 1 }?.key)
+            XCTAssertTrue(followUpAt < target)
+
+            // Advance to 1 minute after early buzz (follow-up is still 4 min in the future).
+            now = fireAt.addingTimeInterval(60)
+            aScheduler.resetEvents()
+
+            switch action {
+            case .turnOff:
+                var edited = c.alarm
+                edited.isEnabled = false
+                c.alarm = edited
+            case .changeTime:
+                var edited = c.alarm
+                edited.hour = 8
+                c.alarm = edited
+            case .shortcutsClear:
+                c.turnOff()
+            }
+            await c.flushSystemAlarmTasksForTesting()
+
+            XCTAssertTrue(aScheduler.events.contains(.cancel(earlyID)),
+                          "\(action.rawValue): confirmed future follow-up alarm must be cancelled in AlarmKit")
+            XCTAssertNil(aScheduler.scheduled[earlyID],
+                         "\(action.rawValue): follow-up alarm must no longer be scheduled")
+            XCTAssertNil(c.pendingPhoneAlarmDate(now: now),
+                         "\(action.rawValue): pending follow-up banner state must be cleared")
+            XCTAssertNil(aDefaults.string(forKey: RingAlarmController.Key.systemEarlyAlarmID),
+                         "\(action.rawValue): stored early alarm ID must be cleared")
+        }
+    }
+
+    func testPastFollowUpAlarmIsNotCancelledWhenTurningOffOrEditing() async throws {
+        let pSuite = suite + ".past-followup"
+        let pDefaults = UserDefaults(suiteName: pSuite)!
+        pDefaults.removePersistentDomain(forName: pSuite)
+        defer { pDefaults.removePersistentDomain(forName: pSuite) }
+
+        var now = noon
+        let pScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        let c = RingAlarmController(defaults: pDefaults,
+                                    systemAlarmScheduler: pScheduler,
+                                    nowProvider: { now })
+        c.alarm = RingAlarm(
+            isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 30, wakeMode: .both, alarmDelayMinutes: 5
+        )
+        await c.flushSystemAlarmTasksForTesting()
+
+        let fireAt = at(1, 6, 45)
+        now = fireAt
+        c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        c.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: fireAt)
+        await c.flushSystemAlarmTasksForTesting()
+
+        let followUpAt = try XCTUnwrap(c.pendingPhoneAlarmDate(now: fireAt))
+        let earlyID = try XCTUnwrap(pScheduler.scheduled.first { abs($0.value.timeIntervalSince(followUpAt)) < 1 }?.key)
+
+        // Advance past the follow-up fire time (alarm is already ringing / past).
+        now = followUpAt.addingTimeInterval(60)
+        pScheduler.resetEvents()
+
+        var off = c.alarm
+        off.isEnabled = false
+        c.alarm = off
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertFalse(pScheduler.events.contains(.cancel(earlyID)),
+                       "past/ringing follow-up alarm must NEVER be cancelled")
+        XCTAssertNotNil(pScheduler.scheduled[earlyID])
+        XCTAssertNil(pDefaults.string(forKey: RingAlarmController.Key.systemEarlyAlarmID))
+    }
+
+    func testAppOpenOrderAllowsEarlyWakeInAlarmAndBothModes() async throws {
+        for mode: RingWakeMode in [.alarm, .both] {
+            let mSuite = "\(suite).appopen.\(mode.rawValue)"
+            let mDefaults = UserDefaults(suiteName: mSuite)!
+            mDefaults.removePersistentDomain(forName: mSuite)
+            defer { mDefaults.removePersistentDomain(forName: mSuite) }
+
+            let mScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+            var now = noon
+            let c = RingAlarmController(defaults: mDefaults,
+                                        systemAlarmScheduler: mScheduler,
+                                        nowProvider: { now })
+            c.alarm = RingAlarm(
+                isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 30, wakeMode: mode, alarmDelayMinutes: 5
+            )
+            await c.flushSystemAlarmTasksForTesting()
+
+            let target = at(1, 7, 0)
+            let fireAt = at(1, 6, 45)
+            now = fireAt
+            c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+            mScheduler.resetEvents()
+
+            // Exact App.swift .active order: reconcile -> evaluate -> refreshBackupNotification.
+            c.reconcileSystemAlarms(now: fireAt)
+            c.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: fireAt)
+            c.refreshBackupNotification()
+            await c.flushSystemAlarmTasksForTesting()
+
+            let expectedFireAt = mode == .alarm ? fireAt.addingTimeInterval(2) : fireAt.addingTimeInterval(300)
+            let scheduledEarly = mScheduler.scheduled.first { abs($0.value.timeIntervalSince(expectedFireAt)) < 1 }
+            XCTAssertNotNil(scheduledEarly, "\(mode.rawValue): early phone alarm must fire at \(expectedFireAt), not deadline \(target)")
+            XCTAssertNotEqual(c.lastOutcome, "Scheduling phone alarm…", "\(mode.rawValue): outcome must not stall on scheduling")
+            if mode == .both {
+                XCTAssertEqual(c.pendingPhoneAlarmDate(now: fireAt), expectedFireAt)
+                XCTAssertTrue(c.lastOutcome?.contains("Phone alarm follows in 5 min") == true, c.lastOutcome ?? "nil")
+            } else {
+                XCTAssertTrue(c.lastOutcome?.contains("Phone alarm triggered") == true, c.lastOutcome ?? "nil")
+            }
+        }
+    }
+
+    func testReconcileSkipsAlarmKitQueriesWhenOffOrBuzzWithNothingTracked() {
+        for config in [
+            RingAlarm(isEnabled: false, hour: 7, minute: 0, wakeMode: .alarm),
+            RingAlarm(isEnabled: true, hour: 7, minute: 0, wakeMode: .buzz),
+        ] {
+            let qSuite = "\(suite).query.\(config.isEnabled).\(config.wakeMode.rawValue)"
+            let qDefaults = UserDefaults(suiteName: qSuite)!
+            qDefaults.removePersistentDomain(forName: qSuite)
+            defer { qDefaults.removePersistentDomain(forName: qSuite) }
+
+            let qCenter = NotificationCenter()
+            let qScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+            let c = RingAlarmController(defaults: qDefaults,
+                                        systemAlarmScheduler: qScheduler,
+                                        notificationCenter: qCenter)
+            c.alarm = config
+            qScheduler.resetEvents()
+
+            c.reconcileSystemAlarms()
+            c.reconcileOnAppOpen()
+            qCenter.post(name: NSNotification.Name.NSSystemTimeZoneDidChange, object: nil)
+
+            XCTAssertEqual(qScheduler.scheduledAlarmIDsQueryCount, 0,
+                           "must not query AlarmKit when alarm is off or .buzz with nothing tracked")
+            XCTAssertTrue(qScheduler.events.isEmpty)
+        }
+    }
+
+    func testReconcilePrunesStaleTrackedIDsAfterRestoreToNewPhone() async {
+        let rSuite = suite + ".restore-prune"
+        let rDefaults = UserDefaults(suiteName: rSuite)!
+        rDefaults.removePersistentDomain(forName: rSuite)
+        defer { rDefaults.removePersistentDomain(forName: rSuite) }
+
+        let rScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        let c = RingAlarmController(defaults: rDefaults, systemAlarmScheduler: rScheduler)
+        c.alarm = RingAlarm(
+            isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 0, wakeMode: .alarm
+        )
+        await c.flushSystemAlarmTasksForTesting()
+        XCTAssertEqual(c.scheduledDeadlineAlarmCount(), 7)
+        XCTAssertFalse(c.requiresBackupNotification())
+
+        // Simulate restore onto a new phone: UserDefaults keeps 7 tracked IDs while AlarmKit holds 0.
+        rScheduler.clearScheduledWithoutEvents()
+        rScheduler.failAllSchedules = true
+        c.reconcileOnAppOpen()
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(c.scheduledDeadlineAlarmCount(), 0, "stale tracked IDs missing from AlarmKit must be pruned")
+        XCTAssertTrue(c.requiresBackupNotification(), "backup alert must be forced on when restored phone has 0 alarms")
+
+        rScheduler.failAllSchedules = false
+        c.reconcileOnAppOpen()
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(rScheduler.scheduled.count, 7)
+        XCTAssertFalse(c.requiresBackupNotification())
+    }
+
+    func testEarlyScheduleFailureAfterMidFlightEditIgnoresStaleCatch() async throws {
+        let eSuite = suite + ".stale-catch"
+        let eDefaults = UserDefaults(suiteName: eSuite)!
+        eDefaults.removePersistentDomain(forName: eSuite)
+        defer { eDefaults.removePersistentDomain(forName: eSuite) }
+
+        let eScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        let ePoster = FakeBackupNotificationPoster(allowed: true)
+        var now = noon
+        let c = RingAlarmController(defaults: eDefaults,
+                                    systemAlarmScheduler: eScheduler,
+                                    backupNotificationPoster: ePoster,
+                                    nowProvider: { now })
+        c.alarm = RingAlarm(
+            isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 30, wakeMode: .both, alarmDelayMinutes: 5
+        )
+        await c.flushSystemAlarmTasksForTesting()
+
+        let fireAt = at(1, 6, 45)
+        now = fireAt
+        var resumeFailure: CheckedContinuation<Void, Never>?
+        var didEnterSchedule: CheckedContinuation<Void, Never>?
+        eScheduler.suspendScheduleHandler = { _, _ in
+            didEnterSchedule?.resume()
+            didEnterSchedule = nil
+            await withCheckedContinuation { cont in
+                resumeFailure = cont
+            }
+            throw FakeSystemAlarmScheduler.ScheduleFailure()
+        }
+
+        let buzzer = FakeSmartBuzzer()
+        c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        let entered = Task { @MainActor in
+            await withCheckedContinuation { cont in
+                didEnterSchedule = cont
+                c.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+            }
+        }
+        await entered.value
+
+        // Edit the alarm to 8:00 while the 7:00 early AlarmKit schedule is still in flight.
+        eScheduler.suspendScheduleHandler = nil
+        var edited = c.alarm
+        edited.hour = 8
+        c.alarm = edited
+        for _ in 0..<200 where eScheduler.scheduled.count < 7 {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        await Task.yield()
+        XCTAssertEqual(eScheduler.scheduled.count, 7)
+        let outcomeBefore = c.lastOutcome
+        XCTAssertFalse(c.requiresBackupNotification(now: now))
+
+        // Now let the stale 7:00 early schedule throw.
+        resumeFailure?.resume()
+        resumeFailure = nil
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertTrue(ePoster.posted.isEmpty, "stale catch must not post a fallback notification")
+        XCTAssertEqual(c.lastOutcome, outcomeBefore, "stale catch must not overwrite outcome")
+        XCTAssertFalse(c.requiresBackupNotification(now: now), "stale catch must not flip failure flag for the new schedule")
     }
 }
