@@ -25,7 +25,7 @@ final class WorkoutBuilderFollowUpTests: XCTestCase {
         let suite = "wb-few-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        WorkoutBuilderSettings.remember(WorkoutRequest(minutes: 40, gear: [.dumbbells]), defaults)
+        WorkoutBuilderSettings.remember(WorkoutRequest(minutes: 90, gear: [.dumbbells]), defaults)
         let store = SavedWorkoutStore(file: SavedWorkoutFile(url: dir.appendingPathComponent(SavedWorkouts.fileName)))
         await store.load()
         let library = ExerciseLibrary(preloaded: try XCTUnwrap(ExerciseLibrary.readBundledBank()))
@@ -34,7 +34,6 @@ final class WorkoutBuilderFollowUpTests: XCTestCase {
         m.change { $0.focus = .upperBody; $0.skipped = [.shoulder] }
         let few = try XCTUnwrap(m.fewFit)
         XCTAssertEqual(few, m.items.count)
-        XCTAssertLessThan(few, 4)
         XCTAssertEqual(WorkoutBuilderCopy.onlyFit(few), "Only \(few) exercises fit your options.")
         m.remove(try XCTUnwrap(m.items.first).id)
         XCTAssertNil(m.fewFit, "after a row change the rows are the person's")

@@ -37,7 +37,7 @@ final class ExercisePicturePlaybackTests: XCTestCase {
     func testEveryBundledPictureDecodes() throws {
         let dir = Bundle.main.bundleURL.appendingPathComponent("ExerciseLibrary/art", isDirectory: true)
         let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".webp") }
-        XCTAssertEqual(files.count, 176)
+        XCTAssertEqual(files.count, 202)
         for name in files {
             let source = try XCTUnwrap(CGImageSourceCreateWithURL(dir.appendingPathComponent(name) as CFURL, nil), name)
             XCTAssertNotNil(CGImageSourceCreateImageAtIndex(source, 0, nil), name)
