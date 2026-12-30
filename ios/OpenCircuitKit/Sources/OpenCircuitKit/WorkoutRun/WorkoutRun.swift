@@ -471,3 +471,21 @@ public enum WorkoutRunStart {
         return nil
     }
 }
+
+// MARK: - The rest notification (132i)
+
+/// One local notification at the rest's end. After every change to the run the app compares the
+/// notification date before and after (`WorkoutRun.restNotificationDate`): unchanged, nothing happens; a
+/// rest that started schedules once; skip, pause, end, undo or a jump cancel; minus or plus 15 s and a
+/// resume move it (cancel, then one new one). At most one is ever pending.
+public enum RestNotificationPlan {
+    public struct Change: Equatable, Sendable {
+        public let cancel: Bool
+        public let schedule: Date?
+    }
+
+    public static func change(from old: Date?, to new: Date?) -> Change {
+        guard old != new else { return Change(cancel: false, schedule: nil) }
+        return Change(cancel: old != nil, schedule: new)
+    }
+}

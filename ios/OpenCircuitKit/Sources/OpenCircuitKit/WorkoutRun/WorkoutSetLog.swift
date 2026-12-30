@@ -51,6 +51,13 @@ public struct WorkoutSetLogEntry: Codable, Equatable, Identifiable, Sendable {
 
     /// The time of its last set, or the workout's start when none was logged.
     public var lastActivity: Date { sets.map(\.at).max() ?? workoutStart }
+
+    /// The run's sets and skips, as of `at`: what is written after every set, skip and undo.
+    public mutating func record(_ run: WorkoutRun, at: Date) {
+        sets = run.logged
+        skipped = run.rows.map(\.id).filter { run.skipped.contains($0) }
+        updatedAt = at
+    }
 }
 
 public enum WorkoutSetLogs {
