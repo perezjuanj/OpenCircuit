@@ -484,9 +484,18 @@ struct ContentView: View {
             // monitoring stops (both persist fresh samples to the store), push whatever's
             // pending to Health. Each metric is watermark-gated, so this never double-writes
             // and is a no-op until the user has authorized Health.
-            .onChange(of: session?.syncing) { _, syncing in
+            // Only the activity-log row is limited to a finished sync (`SyncConclusionRule`). The
+            // optional projection also flips to `false` when a FRESH session is installed where none
+            // was (nil → false, on every background wake), and that used to record a failed "session
+            // replaced — no drain ran" row per healthy connect. #188's genuine mid-sync swap still
+            // records: it is observed as true → false with empty drain traces.
+            // The Health flush, alerts and reminders keep running on a fresh session too: its flush
+            // is what writes a night the previous session saved but never got into Health.
+            .onChange(of: session?.syncing) { previousSyncing, syncing in
                 if syncing == false {
-                    recordForegroundSync()
+                    if SyncConclusionRule.concluded(previous: previousSyncing, current: syncing) {
+                        recordForegroundSync()
+                    }
                     flushHealth()
                     evaluateHealthAlerts()   // #73/#85: a fresh sync may cross a threshold
                     // #145: evaluate the sedentary reminder only now, against the freshly-synced
@@ -1975,7 +1984,11 @@ struct ContentView: View {
     /// A history sync just finished — record its outcome so "Last successful sync" reflects
     /// manual/auto refreshes too, not only BGTask runs. Success = the session actually received
     /// frames on this connection. Labelled by where the app WAS when it finished (this runs from a
-    /// SwiftUI `onChange`, which also fires while backgrounded).
+    /// SwiftUI `onChange`, which also fires while backgrounded). Reached ONLY through
+    /// `SyncConclusionRule.concluded` (true → false): a fresh session appearing with no sync in
+    /// flight (nil → false) is session lifecycle, not an outcome, and records nothing — it used to
+    /// land one failed "session replaced" row per healthy background connect (and per overnight
+    /// wake, whose drain the quiet gate holds before `syncing` ever flips).
     private func recordForegroundSync() {
         // Read the DRAIN TRACES, not live session state (#188). The old test was
         // `session?.lastFrameAt != nil`, and `lastFrameAt` is stamped by EVERY inbound frame and
