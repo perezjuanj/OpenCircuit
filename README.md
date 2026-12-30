@@ -288,6 +288,10 @@ Copies released before this change were published under the MIT License and rema
 available under it. Third-party code keeps its own license (see
 [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md)).
 
+The exercise pictures and steps in [`ios/ExerciseLibrary/`](ios/ExerciseLibrary/README.md) are from
+[Open Exercises 3D](https://github.com/yupipi93/open-exercises-3d) and are licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not under OpenCircuit's license.
+
 ## Legal / safety
 
 For interoperability and personal data ownership. You own the wearable and your data.

@@ -1,6 +1,6 @@
 # Privacy Policy — OpenCircuit
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-29_
 
 OpenCircuit is an independent, **local-first** app that reads health metrics from a
 compatible wearable (a RingConn Gen 2 or Gen 3 smart ring, or an Amazfit Helio Strap)
@@ -36,6 +36,11 @@ what the app does and does not do with your data.
   tracking when screen is off", to keep indoor workouts recording while your phone is
   locked (no location is stored then). It is never used at any other time and routes
   are not uploaded.
+- **Workouts you build and save**: their names, exercises, sets, reps, rests and any
+  weights you type. They are kept in one file on your device, included in health-data
+  exports you make, and never written to or read from Apple Health. The builder remembers
+  the equipment and minutes you last picked. It reads today's Recovery result only to start
+  at an easier effort on a low day.
 - **Notifications** (if you allow them) are scheduled on your device for the health
   alerts and reminders you turn on.
 
@@ -66,6 +71,11 @@ Apple's **on-device** language model to put your numbers into words:
   rewords them, and the app's own sentences show whenever it doesn't. The last accepted
   wording is kept on your device, next to the numbers it was written from, so it shows
   straight away until those numbers change.
+
+- **Workout requests:** the optional text box on the "My workouts" card reads a message you
+  type, such as "40 minutes with dumbbells, skip my knee", into the builder's buttons. The
+  message is not stored, logged or included in exports or diagnostics; only the buttons it
+  filled are used.
 
 The model runs **on your iPhone**: nothing is sent to OpenCircuit, Apple, or anyone else.
 The app never uses Apple's server-side (Private Cloud Compute) model. With Apple
