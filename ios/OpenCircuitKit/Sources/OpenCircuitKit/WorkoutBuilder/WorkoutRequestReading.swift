@@ -51,17 +51,20 @@ public protocol WorkoutRequestReader: Sendable {
 public enum WorkoutRequestReadingGlue {
     /// Bare gym messages were refused by the system's safety filter 5 times in 10; labelled ones 0 in
     /// 10 (spike, 2026-12-29). Pinned by a test.
-    public static let prefix = "Workout request from a gym app user: "
+    public static let prefix = "Workout request from a gym app user: " // i18n: machine
     public static let maxCharacters = 200
     public static let timeout: Duration = .seconds(15)
     /// One retry, with a fresh session.
     public static let attempts = 2
 
-    /// Instructions for the session. The model fills a form; it never advises.
+    /// Instructions for the session. The model fills a form; it never advises. Short on purpose: the
+    /// first wording (which named pain and advice) was refused by the system's safety filter on 6 of 20
+    /// ordinary gym messages and filled all eight skipped areas on 4 more; this one: 0 refusals, skipped
+    /// areas right on 18 of the same 20 (real-model probe, 2026-12-29).
+    // i18n: machine (model instructions stay English, like TodayBrief, 99d)
     public static let instructions = """
-    Read a workout request from a gym app user and fill in the form. Use only what the message says. \
-    If a field is not mentioned, use the not stated value. Body areas the user wants to skip or that \
-    hurt go in the skipped areas. Never give advice.
+    Extract workout preferences from the person's message. Never guess: if something is not mentioned, \
+    use the not-stated value.
     """
 
     /// The text a person may type: at most 200 characters.

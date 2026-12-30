@@ -170,8 +170,8 @@ public final class Exercise: Codable, Equatable, Hashable, Identifiable, Sendabl
         skipMask = BodyArea.mask(skipFor)
     }
 
-    public var stillFileName: String { "\(id)-still.webp" }
-    public var animationFileName: String? { animated ? "\(id)-animation.webp" : nil }
+    public var stillFileName: String { "\(id)-still.webp" } // i18n: machine
+    public var animationFileName: String? { animated ? "\(id)-animation.webp" : nil } // i18n: machine
 }
 
 /// The decoded bank file.
