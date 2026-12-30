@@ -1,0 +1,473 @@
+// Following a saved workout (#504, decision 132): which exercise and set is next, the sets logged so far,
+// the rest between sets, holds, pause, skip, jump and undo. A pure value with injected time, so every
+// rule is tested without a clock, a screen or a recorder.
+//
+// Times are absolute: a rest ends at a date and a hold counts from the date it started, so the run is
+// right after the app was suspended, minimized or the phone locked. A pause (the workout's own, mirrored
+// here) freezes both and shifts them by its length when it ends, so a pause never eats rest.
+//
+// The run never reads or writes Apple Health, and it never ends the workout: after the last set it says
+// all sets are done and waits.
+
+import Foundation
+
+/// Which recorder the run follows.
+public enum WorkoutRunDevice: String, Codable, CaseIterable, Sendable {
+    case ring, strap
+}
+
+/// One logged set (decision 132k): what the person tapped, never a guess.
+public struct WorkoutLoggedSet: Codable, Equatable, Hashable, Sendable {
+    /// The planned row (`WorkoutItem.id`).
+    public var rowId: UUID
+    public var exerciseId: String
+    public var name: String
+    /// 1-based within its row.
+    public var setNumber: Int
+    /// Reps done, for a reps row.
+    public var reps: Int?
+    /// Seconds held, for a hold.
+    public var seconds: Int?
+    /// nil = logged without a weight.
+    public var weight: WorkoutWeight?
+    public var at: Date
+
+    public init(rowId: UUID, exerciseId: String, name: String, setNumber: Int, reps: Int?, seconds: Int?,
+                weight: WorkoutWeight?, at: Date) {
+        self.rowId = rowId
+        self.exerciseId = exerciseId
+        self.name = name
+        self.setNumber = setNumber
+        self.reps = reps
+        self.seconds = seconds
+        self.weight = weight
+        self.at = at
+    }
+}
+
+public struct WorkoutRun: Equatable, Sendable {
+    /// A planned row as the run needs it.
+    public struct Row: Equatable, Sendable {
+        public let item: WorkoutItem
+        /// The bank's name in the app's language, or the saved name for an id the bank lacks.
+        public let name: String
+        /// Done one side, then the other ("each side"); a hold counts down each side in turn.
+        public let perSide: Bool
+
+        public init(item: WorkoutItem, name: String, perSide: Bool) {
+            self.item = item
+            self.name = name
+            self.perSide = perSide
+        }
+
+        public var id: UUID { item.id }
+        public var isHold: Bool { item.holdSeconds != nil }
+    }
+
+    /// What the next set starts from: the steppers' values.
+    public struct Draft: Equatable, Sendable {
+        public var weight: WorkoutWeight?
+        public var reps: Int?
+        public var seconds: Int?
+    }
+
+    public struct Hold: Equatable, Sendable {
+        /// When the current side's countdown started (moved later by every pause).
+        public var startedAt: Date
+        /// 1, then 2 for a per-side hold.
+        public var side: Int
+        /// Seconds per side.
+        public let target: Int
+        public let weight: WorkoutWeight?
+    }
+
+    public struct Rest: Equatable, Sendable {
+        /// When the rest is over (moved later by every pause, and by plus and minus 15 s).
+        public var endsAt: Date
+        /// The rest's length so far, for "of 1:30".
+        public var total: Int
+    }
+
+    public enum Phase: Equatable, Sendable {
+        case exercise
+        case hold(Hold)
+        case rest(Rest)
+        /// Nothing left that isn't skipped. Never ends the workout by itself (132j).
+        case allDone
+    }
+
+    /// Something the screen acts on (a buzz, a line), coming out of `tick`.
+    public enum Event: Equatable, Sendable {
+        case restOver
+        case holdSideOver
+        case holdDone(WorkoutLoggedSet)
+    }
+
+    /// Everything undo puts back. The workout's pause is not in it: undo never pauses or resumes.
+    public struct Snapshot: Equatable, Sendable {
+        public let current: Int
+        public let logged: [WorkoutLoggedSet]
+        public let skipped: Set<UUID>
+        public let phase: Phase
+        public let drafts: [UUID: Draft]
+    }
+
+    public static let restStep = 15
+
+    public let rows: [Row]
+    public private(set) var current: Int
+    public private(set) var logged: [WorkoutLoggedSet] = []
+    /// Rows the person skipped: their sets left undone, picked up again from the list.
+    public private(set) var skipped: Set<UUID> = []
+    public private(set) var phase: Phase = .exercise
+    /// The workout is paused since then.
+    public private(set) var pausedAt: Date?
+    public private(set) var drafts: [UUID: Draft]
+    private var undoStack: [Snapshot] = []
+    /// The state when the running hold was started: what undo of its set puts back.
+    private var holdOrigin: Snapshot?
+
+    /// `lastWeights`: the last logged weight per exercise id (from earlier workouts' logs). A row starts
+    /// from it, else from the saved workout's weight, else no weight ("Add weight"), never a guess (132f).
+    public init(rows: [Row], lastWeights: [String: WorkoutWeight] = [:]) {
+        self.rows = rows
+        current = 0
+        var drafts: [UUID: Draft] = [:]
+        for row in rows {
+            drafts[row.id] = Draft(weight: lastWeights[row.item.exerciseId] ?? row.item.weight,
+                                   reps: row.item.reps, seconds: row.item.holdSeconds)
+        }
+        self.drafts = drafts
+        if rows.isEmpty || nextPosition(from: 0) == nil { phase = .allDone } else { current = nextPosition(from: 0)! }
+    }
+
+    // MARK: Reading
+
+    public var snapshot: Snapshot {
+        Snapshot(current: current, logged: logged, skipped: skipped, phase: phase, drafts: drafts)
+    }
+
+    public var currentRow: Row? { rows.indices.contains(current) ? rows[current] : nil }
+
+    public func done(_ rowId: UUID) -> Int { logged.reduce(0) { $0 + ($1.rowId == rowId ? 1 : 0) } }
+
+    public func remaining(_ row: Row) -> Int { max(0, row.item.sets - done(row.id)) }
+
+    public func isFinished(_ row: Row) -> Bool { remaining(row) == 0 }
+
+    /// The set the current row is on (1-based), never past its last.
+    public var currentSetNumber: Int {
+        guard let row = currentRow else { return 0 }
+        return min(done(row.id) + 1, row.item.sets)
+    }
+
+    public var totalSets: Int { rows.reduce(0) { $0 + max(0, $1.item.sets) } }
+    public var doneSets: Int { logged.count }
+    public var isPaused: Bool { pausedAt != nil }
+    public var canUndo: Bool { !undoStack.isEmpty }
+    /// Sets left undone in skipped rows, for the all-done screen.
+    public var skippedSetsLeft: Int { rows.filter { skipped.contains($0.id) }.reduce(0) { $0 + remaining($1) } }
+
+    public func draft(_ rowId: UUID) -> Draft { drafts[rowId] ?? Draft() }
+
+    /// The clock the run counts on: frozen at the pause while paused.
+    private func clock(_ now: Date) -> Date { pausedAt ?? now }
+
+    /// Seconds of rest left, never negative.
+    public func restRemaining(at now: Date) -> TimeInterval {
+        guard case .rest(let rest) = phase else { return 0 }
+        return max(0, rest.endsAt.timeIntervalSince(clock(now)))
+    }
+
+    /// Seconds of the current hold side left, never negative.
+    public func holdRemaining(at now: Date) -> TimeInterval {
+        guard case .hold(let hold) = phase else { return 0 }
+        return max(0, TimeInterval(hold.target) - max(0, clock(now).timeIntervalSince(hold.startedAt)))
+    }
+
+    /// When the rest-is-over notification should fire: the rest's end while it runs, nil otherwise
+    /// (no rest, or paused). The app schedules, moves and cancels exactly one notification by this.
+    public var restNotificationDate: Date? {
+        guard pausedAt == nil, case .rest(let rest) = phase else { return nil }
+        return rest.endsAt
+    }
+
+    // MARK: Steppers
+
+    public mutating func setDraftWeight(_ weight: WorkoutWeight?, for rowId: UUID) {
+        guard drafts[rowId] != nil else { return }
+        drafts[rowId]?.weight = weight
+    }
+
+    public mutating func setDraftReps(_ reps: Int?, for rowId: UUID) {
+        guard drafts[rowId] != nil else { return }
+        drafts[rowId]?.reps = reps.map { min(max($0, WorkoutItem.repRange.lowerBound), WorkoutItem.repRange.upperBound) }
+    }
+
+    public mutating func setDraftSeconds(_ seconds: Int?, for rowId: UUID) {
+        guard drafts[rowId] != nil else { return }
+        drafts[rowId]?.seconds = seconds.map { min(max($0, 1), WorkoutItem.holdRange.upperBound) }
+    }
+
+    // MARK: Sets
+
+    /// "Set done" on the exercise screen: logs the current row's next set with what is on the steppers
+    /// (or the values given). False when there is no set to log.
+    @discardableResult
+    public mutating func logSet(reps: Int? = nil, seconds: Int? = nil, weight: WorkoutWeight?? = nil, at now: Date) -> Bool {
+        guard phase == .exercise, let row = currentRow, !isFinished(row) else { return false }
+        let draft = self.draft(row.id)
+        let before = snapshot
+        let entry = WorkoutLoggedSet(rowId: row.id, exerciseId: row.item.exerciseId, name: row.name,
+                                     setNumber: done(row.id) + 1,
+                                     reps: row.isHold ? nil : (reps ?? draft.reps ?? row.item.reps),
+                                     seconds: row.isHold ? (seconds ?? draft.seconds ?? row.item.holdSeconds) : nil,
+                                     weight: weight ?? draft.weight, at: clock(now))
+        record(entry, before: before)
+        advance(after: row, at: clock(now))
+        return true
+    }
+
+    /// "Start hold": counts down the row's seconds (each side in turn where per side).
+    @discardableResult
+    public mutating func startHold(at now: Date) -> Bool {
+        guard phase == .exercise, let row = currentRow, row.isHold, !isFinished(row) else { return false }
+        let target = max(1, draft(row.id).seconds ?? row.item.holdSeconds ?? 1)
+        holdOrigin = snapshot
+        phase = .hold(Hold(startedAt: clock(now), side: 1, target: target, weight: draft(row.id).weight))
+        return true
+    }
+
+    /// "Set done" during a hold: logs the seconds really held on the side it is on.
+    @discardableResult
+    public mutating func finishHold(at now: Date) -> Bool {
+        guard case .hold(let hold) = phase, let row = currentRow else { return false }
+        let held = Int(min(Double(hold.target), max(0, clock(now).timeIntervalSince(hold.startedAt))).rounded(.down))
+        completeHold(row: row, hold: hold, seconds: held, at: clock(now))
+        return true
+    }
+
+    private mutating func completeHold(row: Row, hold: Hold, seconds: Int, at time: Date) {
+        let before = holdOrigin ?? Snapshot(current: current, logged: logged, skipped: skipped, phase: .exercise, drafts: drafts)
+        holdOrigin = nil
+        let entry = WorkoutLoggedSet(rowId: row.id, exerciseId: row.item.exerciseId, name: row.name,
+                                     setNumber: done(row.id) + 1, reps: nil, seconds: seconds,
+                                     weight: hold.weight, at: time)
+        record(entry, before: before)
+        advance(after: row, at: time)
+    }
+
+    private mutating func record(_ entry: WorkoutLoggedSet, before: Snapshot) {
+        undoStack.append(before)
+        logged.append(entry)
+    }
+
+    /// After a logged set: rest (unless it was the last set left, or the rest is 0), then the next set.
+    private mutating func advance(after row: Row, at time: Date) {
+        guard let next = nextPosition(from: current) else {
+            phase = .allDone
+            return
+        }
+        current = next
+        let rest = max(0, row.item.restSeconds)
+        phase = rest > 0 ? .rest(Rest(endsAt: time.addingTimeInterval(TimeInterval(rest)), total: rest)) : .exercise
+    }
+
+    /// The first row from `start` on (then from the top) with a set left that isn't skipped.
+    private func nextPosition(from start: Int) -> Int? {
+        guard !rows.isEmpty else { return nil }
+        for offset in 0..<rows.count {
+            let i = (max(0, start) + offset) % rows.count
+            if !isFinished(rows[i]) && !skipped.contains(rows[i].id) { return i }
+        }
+        return nil
+    }
+
+    // MARK: Time
+
+    /// Follows the clock: a hold that reached zero switches side or logs its set, a rest that reached its
+    /// end goes back to the exercise. Catches up on everything that happened while the app was away.
+    @discardableResult
+    public mutating func tick(now: Date) -> [Event] {
+        guard pausedAt == nil else { return [] }
+        var events: [Event] = []
+        while true {
+            switch phase {
+            case .hold(var hold):
+                let end = hold.startedAt.addingTimeInterval(TimeInterval(hold.target))
+                guard now >= end, let row = currentRow else { return events }
+                if row.perSide && hold.side == 1 {
+                    hold.side = 2
+                    hold.startedAt = end
+                    phase = .hold(hold)
+                    events.append(.holdSideOver)
+                } else {
+                    completeHold(row: row, hold: hold, seconds: hold.target, at: end)
+                    if let last = logged.last { events.append(.holdDone(last)) }
+                }
+            case .rest(let rest):
+                guard now >= rest.endsAt else { return events }
+                phase = .exercise
+                events.append(.restOver)
+            case .exercise, .allDone:
+                return events
+            }
+        }
+    }
+
+    // MARK: Rest
+
+    public mutating func skipRest(at now: Date) {
+        guard case .rest = phase else { return }
+        phase = .exercise
+    }
+
+    /// Minus or plus 15 s. A rest taken down to nothing is over.
+    public mutating func adjustRest(by seconds: Int, at now: Date) {
+        guard case .rest(var rest) = phase else { return }
+        rest.endsAt = rest.endsAt.addingTimeInterval(TimeInterval(seconds))
+        rest.total = max(0, rest.total + seconds)
+        if rest.endsAt <= clock(now) { phase = .exercise } else { phase = .rest(rest) }
+    }
+
+    // MARK: Skip, jump, undo
+
+    /// "Skip": the current row's other sets stay undone and the run moves on. They can be picked up from
+    /// the list.
+    public mutating func skipExercise(at now: Date) {
+        switch phase {
+        case .exercise, .hold: break
+        case .rest, .allDone: return
+        }
+        guard let row = currentRow else { return }
+        holdOrigin = nil
+        skipped.insert(row.id)
+        if let next = nextPosition(from: current) {
+            current = next
+            phase = .exercise
+        } else {
+            phase = .allDone
+        }
+    }
+
+    /// From the list: go to any row with a set left (a skipped one too, which is picked up again).
+    @discardableResult
+    public mutating func jump(to rowId: UUID, at now: Date) -> Bool {
+        guard let i = rows.firstIndex(where: { $0.id == rowId }), !isFinished(rows[i]) else { return false }
+        holdOrigin = nil
+        skipped.remove(rowId)
+        current = i
+        phase = .exercise
+        return true
+    }
+
+    /// Takes back the last logged set: everything as it was just before it, except the workout's pause.
+    @discardableResult
+    public mutating func undo(at now: Date) -> WorkoutLoggedSet? {
+        guard let before = undoStack.popLast(), let removed = logged.last else { return nil }
+        current = before.current
+        logged = before.logged
+        skipped = before.skipped
+        phase = before.phase
+        drafts = before.drafts
+        holdOrigin = nil
+        return removed
+    }
+
+    // MARK: Pause (the workout's)
+
+    public mutating func pause(at now: Date) {
+        guard pausedAt == nil else { return }
+        pausedAt = now
+    }
+
+    /// Resuming moves the rest's end and the hold's start later by the pause's length.
+    public mutating func resume(at now: Date) {
+        guard let pausedAt else { return }
+        let shift = max(0, now.timeIntervalSince(pausedAt))
+        switch phase {
+        case .rest(var rest):
+            rest.endsAt = rest.endsAt.addingTimeInterval(shift)
+            phase = .rest(rest)
+        case .hold(var hold):
+            hold.startedAt = hold.startedAt.addingTimeInterval(shift)
+            phase = .hold(hold)
+        case .exercise, .allDone:
+            break
+        }
+        self.pausedAt = nil
+    }
+}
+
+// MARK: - Weight steps (132f)
+
+public enum WorkoutWeightStep {
+    /// 2.5 kg, or 5 lb when the unit is pounds.
+    public static func size(_ unit: WeightUnit) -> Double { unit == .kg ? 2.5 : 5 }
+
+    /// One step up; from no weight, one step.
+    public static func up(_ weight: WorkoutWeight?, unit: WeightUnit) -> WorkoutWeight {
+        let shown = weight.map { unit.fromKilograms($0.kg) } ?? 0
+        let next = min(unit.fromKilograms(TypedValue.maxKilograms), shown + size(unit))
+        return WorkoutWeight(kg: unit.toKilograms(next), unit: unit)
+    }
+
+    /// One step down; reaching 0 clears the weight (logged without one).
+    public static func down(_ weight: WorkoutWeight?, unit: WeightUnit) -> WorkoutWeight? {
+        guard let weight else { return nil }
+        let next = unit.fromKilograms(weight.kg) - size(unit)
+        guard next > 0.001 else { return nil }
+        return WorkoutWeight(kg: unit.toKilograms(next), unit: unit)
+    }
+}
+
+// MARK: - Start (132c)
+
+/// Why a saved workout can't start this moment: the page says it in one line and Start stays disabled
+/// until it clears by itself.
+public enum WorkoutRunStartBlock: Equatable, Sendable {
+    case workoutRunning
+    case interruptedWorkoutWaiting
+    case noDevice
+    case strapNeedsKey
+    case syncing
+}
+
+public enum WorkoutRunStart {
+    public struct Context: Equatable, Sendable {
+        /// Either recorder records (starting, active or saving) in this process.
+        public var recording: Bool
+        /// An "Interrupted workout" alert waits for an answer.
+        public var recoveryWaiting: Bool
+        /// The chosen device is connected and ready.
+        public var deviceReady: Bool
+        /// The strap is chosen and ready but has no key for its live heart rate.
+        public var strapWithoutKey: Bool
+        /// The device's sync (or the ring's workout hold) owns the link.
+        public var syncing: Bool
+        /// The shortcut's own gate (`workoutShortcutDeviceReady`): the last word.
+        public var shortcutGateOpen: Bool
+
+        public init(recording: Bool, recoveryWaiting: Bool, deviceReady: Bool, strapWithoutKey: Bool = false,
+                    syncing: Bool, shortcutGateOpen: Bool) {
+            self.recording = recording
+            self.recoveryWaiting = recoveryWaiting
+            self.deviceReady = deviceReady
+            self.strapWithoutKey = strapWithoutKey
+            self.syncing = syncing
+            self.shortcutGateOpen = shortcutGateOpen
+        }
+    }
+
+    /// nil = Start may start. The order is what a person needs to know first.
+    public static func block(_ c: Context) -> WorkoutRunStartBlock? {
+        if c.recording { return .workoutRunning }
+        if c.recoveryWaiting { return .interruptedWorkoutWaiting }
+        if !c.deviceReady { return .noDevice }
+        if c.strapWithoutKey { return .strapNeedsKey }
+        if c.syncing { return .syncing }
+        // The shortcut's gate covers a recorder still saving the last workout: it counts as running.
+        if !c.shortcutGateOpen { return .workoutRunning }
+        return nil
+    }
+}
