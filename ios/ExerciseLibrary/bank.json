@@ -1304,7 +1304,7 @@
      "Empuja con la pierna de delante para volver y luego cambia de pierna."
     ],
     "fr": [
-     "Mettez-vous debout, les pieds joints, et tenez le kettlebell contre la poitrine à deux mains.",
+     "Mettez-vous debout, les pieds joints, et tenez la kettlebell contre la poitrine à deux mains.",
      "Faites un grand pas et descendez les hanches jusqu’à ce que les deux genoux soient fléchis à environ 90 degrés.",
      "Gardez le dos droit et le buste vertical.",
      "Poussez sur la jambe avant pour revenir, puis changez de jambe."
@@ -1405,7 +1405,7 @@
     ],
     "it": [
      "Inizia stando in piedi con i piedi alla larghezza delle spalle e un bilanciere appoggiato sulla parte superiore della schiena.",
-     "Fai un passo indietro con il piede destro, atterrando sulla pianta del piede.",
+     "Fai un passo indietro con il piede destro, atterrando sull'avampiede.",
      "Piega entrambe le ginocchia per abbassare il corpo finché la coscia sinistra non è parallela al suolo.",
      "Spingi attraverso il tallone sinistro per tornare alla posizione di partenza.",
      "Ripeti con l'altra gamba."
@@ -1419,7 +1419,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Rear Lunges with Barbell",
     "de": "Rückwärts-Ausfallschritte mit Langhantel",
@@ -1656,7 +1656,7 @@
     "it": [
      "Stai con i piedi a larghezza delle spalle, tenendo un manubrio in ogni mano con una presa prona.",
      "Tenendo la schiena dritta e il core attivo, piegati in avanti dalle anche e abbassa i manubri verso terra, permettendo alle ginocchia di piegarsi leggermente.",
-     "Abbassa i manubri finché non senti uno stiramento ai muscoli femorali, poi spingi attraverso i talloni e attiva i glutei per tornare alla posizione iniziale."
+     "Abbassa i manubri finché non senti un allungamento ai muscoli femorali, poi spingi attraverso i talloni e attiva i glutei per tornare alla posizione iniziale."
     ],
     "pt": [
      "Fique em pé com os pés na largura dos ombros, segurando um halter em cada mão com pegada pronada.",
@@ -2013,7 +2013,7 @@
     ],
     "it": [
      "Mettiti in piedi con i piedi alla larghezza del bacino, tenendo un bilanciere davanti alle cosce in presa prona.",
-     "Con la schiena piatta e le ginocchia leggermente piegate, porta indietro i fianchi e abbassa il bilanciere lungo le gambe finché senti uno stiramento nei femorali.",
+     "Con la schiena piatta e le ginocchia leggermente piegate, porta indietro i fianchi e abbassa il bilanciere lungo le gambe finché senti un allungamento nei femorali.",
      "Spingi i fianchi in avanti per rialzarti e riporta il bilanciere alla posizione di partenza."
     ],
     "pt": [
@@ -2023,7 +2023,7 @@
     ]
    },
    "stepsLicense": "CC-BY-SA-4.0",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Romanian Deadlift",
     "de": "Rumänisches Kreuzheben",
@@ -2181,10 +2181,10 @@
      "Vuelve a flexionar la cadera para bajar la kettlebell. No redondees la espalda."
     ],
     "fr": [
-     "Tenez-vous debout, les pieds à la largeur des hanches, le kettlebell entre les chevilles.",
+     "Tenez-vous debout, les pieds à la largeur des hanches, la kettlebell entre les chevilles.",
      "Penchez-vous en avant depuis les hanches, les genoux légèrement fléchis et le dos droit, et saisissez la poignée à deux mains.",
      "Serrez les abdos et les fessiers et redressez-vous complètement.",
-     "Penchez-vous à nouveau depuis les hanches pour descendre le kettlebell. Ne faites pas le dos rond."
+     "Penchez-vous à nouveau depuis les hanches pour descendre la kettlebell. Ne faites pas le dos rond."
     ],
     "it": [
      "Stai in piedi con i piedi alla larghezza dei fianchi e il kettlebell tra le caviglie.",
@@ -2280,11 +2280,11 @@
     ],
     "fr": [
      "Tenez-vous debout, les pieds écartés à la largeur des épaules, les orteils légèrement tournés vers l’extérieur.",
-     "Tenez le kettlebell des deux mains devant votre corps, les bras étendus.",
+     "Tenez la kettlebell des deux mains devant votre corps, les bras étendus.",
      "Fléchissez légèrement les genoux et basculez au niveau des hanches en poussant vos fesses vers l’arrière.",
-     "Balancez le kettlebell vers l’arrière entre vos jambes, en gardant les bras tendus et le dos plat.",
-     "Poussez vos hanches vers l’avant et balancez le kettlebell jusqu’à hauteur d’épaule, en utilisant l’élan généré par vos hanches.",
-     "Laissez le kettlebell revenir en balancier entre vos jambes."
+     "Balancez la kettlebell vers l’arrière entre vos jambes, en gardant les bras tendus et le dos plat.",
+     "Poussez vos hanches vers l’avant et balancez la kettlebell jusqu’à hauteur d’épaule, en utilisant l’élan généré par vos hanches.",
+     "Laissez la kettlebell revenir en balancier entre vos jambes."
     ],
     "it": [
      "Stai con i piedi alla larghezza delle spalle, le dita dei piedi leggermente rivolte verso l'esterno.",
@@ -3227,7 +3227,7 @@
     "it": [
      "Sdraiati disteso su una panca con un manubrio in ogni mano, i palmi uno verso l'altro.",
      "Allunga le braccia dritte sopra il petto, con una leggera piega dei gomiti.",
-     "Mantenendo una leggera piega dei gomiti, abbassa le braccia ai lati in un ampio arco finché non senti uno stiramento al petto.",
+     "Mantenendo una leggera piega dei gomiti, abbassa le braccia ai lati in un ampio arco finché non senti un allungamento al petto.",
      "Fermati un attimo, poi inverti il movimento e riporta i manubri alla posizione iniziale."
     ],
     "pt": [
@@ -3492,7 +3492,7 @@
      "Siediti con la schiena e la testa contro l'imbottitura e i piedi saldi a terra o sul poggiapiedi.",
      "Impugna le maniglie all'altezza del petto, con i gomiti leggermente sotto l'altezza delle spalle.",
      "Espira e spingi le maniglie in avanti finché le braccia sono distese, senza bloccare i gomiti.",
-     "Inspira e ritorna lentamente finché senti uno stiramento al petto, senza appoggiare i pesi."
+     "Inspira e ritorna lentamente finché senti un allungamento al petto, senza appoggiare i pesi."
     ],
     "pt": [
      "Sente-se com as costas e a cabeça apoiadas no encosto e os pés firmes no chão ou no apoio para os pés.",
@@ -3502,7 +3502,7 @@
     ]
    },
    "stepsLicense": "CC-BY-SA-4.0",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Chest Press",
     "de": "Brustpresse",
@@ -4782,7 +4782,7 @@
      "Kehre langsam in die Ausgangsposition zurück."
     ],
     "es": [
-     "Colócate de pie frente a la banda, anclada a la altura de la cara, y agárrala.",
+     "Colócate de pie frente a la banda elástica, anclada a la altura de la cara, y agárrala.",
      "Tira de los codos hacia la cara, altos y abiertos.",
      "Junta los omóplatos.",
      "Vuelve despacio a la posición inicial."
@@ -4807,7 +4807,7 @@
     ]
    },
    "stepsLicense": "CC-BY-SA-4.0",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
    "upstreamName": {
     "en": "Face pulls with yellow/green band",
     "de": "Face Pulls mit gelbem/grünem Band",
@@ -4860,7 +4860,7 @@
      "Drück die Schulterblätter zusammen und geh dann langsam zurück."
     ],
     "es": [
-     "Ponte de pie bien recto y sujeta la banda delante de ti a la altura del pecho, con los codos un poco flexionados.",
+     "Ponte de pie bien recto y sujeta la banda elástica delante de ti a la altura del pecho, con los codos un poco flexionados.",
      "Separa las manos hasta que los brazos queden abiertos a los lados, a la altura de los hombros.",
      "Junta las escápulas y luego vuelve despacio."
     ],
@@ -5112,7 +5112,7 @@
      "Agarra con las palmas enfrentadas y los brazos estirados.",
      "Suelta el aire y lleva los codos hacia abajo, cerca del cuerpo.",
      "Acerca el agarre a la parte alta del pecho sin mover el tronco.",
-     "Toma aire y sube despacio hasta estirar los brazos."
+     "Toma aire y deja que el agarre suba despacio hasta estirar los brazos."
     ],
     "fr": [
      "Asseyez-vous droit, les cuisses sous le coussin et les pieds au sol.",
@@ -5203,7 +5203,7 @@
      "Inclínate un poco hacia atrás y saca el pecho.",
      "Suelta el aire y baja la barra hasta la parte alta del pecho, con los codos hacia abajo.",
      "Aprieta la espalda un segundo.",
-     "Toma aire y sube la barra despacio hasta estirar los brazos."
+     "Toma aire y deja que la barra suba despacio hasta estirar los brazos."
     ],
     "fr": [
      "Asseyez-vous, calez les cuisses sous le coussin et tenez la barre paumes vers vous.",
@@ -5627,7 +5627,7 @@
      "Senke die Arme langsam zurück in die Ausgangsposition."
     ],
     "es": [
-     "Colócate de pie sobre la banda de modo que las asas queden a la altura de la parte alta del muslo.",
+     "Colócate de pie sobre la banda elástica de modo que las asas queden a la altura de la parte alta del muslo.",
      "Con la espalda recta y el abdomen metido, sube las manos hasta la clavícula.",
      "Arriba, los codos y los brazos deben quedar paralelos al piso.",
      "Baja los brazos despacio hasta la posición inicial."
@@ -5947,7 +5947,7 @@
      "Wechsle die Arme weiter ab."
     ],
     "es": [
-     "Ponte de pie con los pies separados a la anchura de los hombros y sostén la banda con un agarre supino, con las palmas hacia arriba.",
+     "Ponte de pie con los pies separados a la anchura de los hombros y sostén la banda elástica con un agarre supino, con las palmas hacia arriba.",
      "Mantén los codos cerca de los costados y flexiona lentamente un brazo hacia el hombro, apretando el bíceps en la parte superior.",
      "Baja el brazo de vuelta a la posición inicial y repite con el otro brazo.",
      "Sigue alternando los brazos."
@@ -6199,7 +6199,7 @@
      "Inclina un poco el tronco hacia adelante.",
      "Suelta el aire y estira los codos hacia abajo, separando los extremos de la cuerda al final.",
      "Aprieta el tríceps un segundo.",
-     "Toma aire y sube las manos despacio hasta que los antebrazos queden a 90 grados."
+     "Toma aire y deja que las manos suban despacio hasta que los antebrazos queden a 90 grados."
     ],
     "fr": [
      "Tenez la corde paumes face à face, les coudes collés contre les côtes.",
@@ -6452,7 +6452,7 @@
      "Marquez une pause de 1 à 2 secondes, puis redescendez lentement."
     ],
     "it": [
-     "Posizionati sulla macchina per i polpacci in modo da poter abbassare completamente i talloni e stirare i polpacci.",
+     "Posizionati sulla macchina per i polpacci in modo da poter abbassare completamente i talloni e allungare i polpacci.",
      "Stai in posizione eretta, senza inarcare la zona lombare e senza piegare le gambe.",
      "Spingiti in alto il più possibile.",
      "Fai una pausa di 1 o 2 secondi, poi scendi lentamente."
@@ -6465,7 +6465,7 @@
     ]
    },
    "stepsLicense": "CC-BY-SA-4.0",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Standing Calf Raises",
     "de": "Wadenheben Stehend",
@@ -7417,13 +7417,13 @@
      "Sujeta una barra Z y acuéstate en un banco plano con la cabeza cerca del extremo del banco.",
      "Extiende los brazos con la barra sobre el pecho.",
      "Flexiona los codos para bajar la barra despacio hacia la frente y empújala hacia arriba justo antes de que la toque.",
-     "Mantén quietos los brazos para que solo trabajen los tríceps."
+     "Mantén quieta la parte superior de los brazos para que solo trabajen los tríceps."
     ],
     "fr": [
      "Tenez une barre EZ et allongez-vous sur un banc plat, la tête près de l’extrémité du banc.",
      "Tendez les bras avec la barre au-dessus de la poitrine.",
      "Fléchissez les coudes pour descendre lentement la barre vers le front, et repoussez-la juste avant qu’elle ne le touche.",
-     "Gardez les bras immobiles pour que seuls les triceps travaillent."
+     "Gardez le haut des bras immobile pour que seuls les triceps travaillent."
     ],
     "it": [
      "Tieni un bilanciere EZ e sdraiati su una panca piana con la testa vicino all'estremità della panca.",
