@@ -53,8 +53,8 @@ final class WorkoutCoachPlanTests: XCTestCase {
         XCTAssertTrue(problems.isEmpty, problems.prefix(12).joined(separator: "\n"))
     }
 
-    /// Juan's case: a 40-minute dumbbell pull day was one row, one curl and three core exercises.
-    func testJuansPullDumbbellsDayIsMostlyPullWork(){
+    /// The reported case: a 40-minute dumbbell pull day was one row, one curl and three core exercises.
+    func testADumbbellPullDayIsMostlyPullWork() {
         for seed in UInt64(0)..<12 {
             let r = WorkoutRequest(minutes: 40, gear: [.dumbbells], focus: .pull)
             guard case .workout(let items) = WorkoutPlanner.build(r, bank: bank, history: RotationHistory(), seed: seed) else {
@@ -388,6 +388,53 @@ final class WorkoutCoachPlanTests: XCTestCase {
     }
 
     /// (e) Isolation rest is 60 s, compounds keep 90, core 45 -- everywhere.
+    // MARK: 133k
+
+    func testAPushDayNeverTrainsRearDelts() {
+        let problems = builds { r, _, exercises in
+            r.focus == .push && exercises.contains { $0.family == "rear" } ? ["rear delts on a push day"] : []
+        }
+        XCTAssertTrue(problems.isEmpty, problems.prefix(12).joined(separator: "\n"))
+        // Swap and Add follow the same rule.
+        let r = WorkoutRequest(gear: Set(Gear.allCases), focus: .push)
+        let raise = WorkoutPlanner.newItem(byId["wger-256"]!)
+        XCTAssertFalse(WorkoutPlanner.swapOffers(for: raise, in: [raise], request: r, bank: bank).contains { $0.family == "rear" })
+        XCTAssertFalse(WorkoutPlanner.addSuggestions(for: [], request: r, bank: bank).contains { $0.family == "rear" })
+    }
+
+    func testAPullUpBarBringsPullUps() {
+        for seed in Self.seeds {
+            for minutes in Self.minutesList {
+                let r = WorkoutRequest(minutes: minutes, gear: [.pullUpBar], focus: .pull)
+                guard case .workout(let items) = WorkoutPlanner.build(r, bank: bank, history: RotationHistory(), seed: seed) else {
+                    return XCTFail("expected a workout")
+                }
+                XCTAssertEqual(byId[items[0].exerciseId]?.family, "pullup", "\(items.map(\.savedName))")
+            }
+        }
+    }
+
+    func testABarbellPushDayPressesOverhead() {
+        for seed in Self.seeds {
+            for minutes in [40, 60, 90] {
+                let r = WorkoutRequest(minutes: minutes, gear: [.barbell, .bench], focus: .push)
+                guard case .workout(let items) = WorkoutPlanner.build(r, bank: bank, history: RotationHistory(), seed: seed) else {
+                    return XCTFail("expected a workout")
+                }
+                XCTAssertTrue(items.contains { byId[$0.exerciseId]?.slot == .pushV }, "\(items.map(\.savedName))")
+            }
+        }
+    }
+
+    func testThreeLoadedPullsLeaveNoRoomForABodyweightOne() {
+        let problems = builds { r, _, exercises in
+            let loaded = exercises.filter { ($0.slot == .pullH || $0.slot == .pullV) && $0.kind == .compound && !$0.gear.isEmpty }
+            let bodyweight = exercises.contains { $0.slot != .core && $0.gear.isEmpty }
+            return r.focus == .pull && loaded.count >= 3 && bodyweight ? ["bodyweight pull beside three loaded ones"] : []
+        }
+        XCTAssertTrue(problems.isEmpty, problems.prefix(12).joined(separator: "\n"))
+    }
+
     func testRestFollowsTheKind() {
         let problems = builds { _, items, exercises in
             var out: [String] = []

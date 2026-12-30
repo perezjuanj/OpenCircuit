@@ -68,7 +68,9 @@ final class WorkoutPlannerTests: XCTestCase {
     private func inside(_ e: Exercise, _ r: WorkoutRequest) -> Bool {
         let owned = r.gear ?? []
         return e.gear.allSatisfy { owned.contains($0) } && !e.skipFor.contains { r.skipped.contains($0) }
-            && (e.level == .standard || r.effort == .harder)
+            && (e.level == .standard || r.effort == .harder
+                // 133k: a normal day with a pull-up bar and no cables gets its pull-ups.
+                || (r.effort == .normal && e.slot == .pullV && !owned.contains(.cables)))
     }
 
     private func violations(_ items: [WorkoutItem], _ r: WorkoutRequest) -> [String] {
@@ -153,10 +155,12 @@ final class WorkoutPlannerTests: XCTestCase {
 
     func testHarderOnlyWhenEffortIsHarder() {
         let pullUp = byId["wger-475"]!
-        XCTAssertFalse(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .normal)))
+        XCTAssertFalse(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar, .cables], effort: .normal)))
+        XCTAssertTrue(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .normal)), "133k")
+        XCTAssertFalse(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .easier)))
         XCTAssertTrue(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .harder)))
         // A bank where only a harder exercise fits: "nothing fits" names effort.
-        XCTAssertEqual(WorkoutPlanner.build(WorkoutRequest(gear: [.pullUpBar], focus: .pull), bank: [pullUp],
+        XCTAssertEqual(WorkoutPlanner.build(WorkoutRequest(gear: [.pullUpBar], focus: .pull, effort: .easier), bank: [pullUp],
                                             history: RotationHistory(), seed: 1),
                        .nothingFits(.effort))
         guard case .workout = WorkoutPlanner.build(WorkoutRequest(gear: [.pullUpBar], focus: .pull, effort: .harder),
@@ -208,8 +212,10 @@ final class WorkoutPlannerTests: XCTestCase {
         let item = WorkoutPlanner.newItem(byId["wger-1640"]!) // family squat
         XCTAssertEqual(WorkoutPlanner.marks(for: goblet, in: [item], request: WorkoutRequest(gear: [.dumbbells]), bank: byId),
                        [.sameKindAs(exerciseId: "wger-1640")])
-        XCTAssertTrue(WorkoutPlanner.marks(for: byId["wger-475"]!, in: [], request: WorkoutRequest(gear: [.pullUpBar]), bank: byId)
+        XCTAssertTrue(WorkoutPlanner.marks(for: byId["wger-475"]!, in: [], request: WorkoutRequest(gear: [.pullUpBar, .cables]), bank: byId)
             .contains(.harder))
+        XCTAssertFalse(WorkoutPlanner.marks(for: byId["wger-475"]!, in: [], request: WorkoutRequest(gear: [.pullUpBar]), bank: byId)
+            .contains(.harder), "133k")
     }
 
     // MARK: Sets and estimate (131g)

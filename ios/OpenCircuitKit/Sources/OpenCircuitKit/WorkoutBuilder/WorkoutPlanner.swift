@@ -227,14 +227,25 @@ public enum WorkoutPlanner {
     static func allows(_ exercise: Exercise, gear: UInt16, skipped: UInt16, effort: WorkoutEffort) -> Bool {
         exercise.gearMask & ~gear == 0
             && exercise.skipMask & skipped == 0
-            && (exercise.level != .harder || effort == .harder)
+            && !tooHard(exercise, gear: gear, effort: effort)
+    }
+
+    /// `harder` exercises wait for harder effort, except that a normal day with a pull-up bar and no
+    /// cables gets its pull-ups: nothing else picked pulls from above (133k).
+    static func tooHard(_ exercise: Exercise, gear: UInt16, effort: WorkoutEffort) -> Bool {
+        guard exercise.level == .harder, effort != .harder else { return false }
+        return !(effort == .normal && exercise.slot == .pullV && gear & Gear.mask([.cables]) == 0)
     }
 
     /// `allows` for one request over many exercises.
     static func filter(_ bank: [Exercise], _ request: WorkoutRequest) -> [Exercise] {
         guard let gear = request.gear else { return [] }
         let g = Gear.mask(gear), s = BodyArea.mask(request.skipped)
-        return bank.filter { allows($0, gear: g, skipped: s, effort: request.effort) }
+        // Rear delts are pull work, so a push day never draws them (133k).
+        return bank.filter {
+            allows($0, gear: g, skipped: s, effort: request.effort)
+                && !(request.focus == .push && $0.family == rearDeltFamily)
+        }
     }
 
     // MARK: Sets (131g)
@@ -250,6 +261,8 @@ public enum WorkoutPlanner {
     /// One session never programs more than this many sets whose primary muscles include one muscle
     /// (decision 133e). An OpenCircuit ceiling, not a published figure.
     public static let maxSetsPerMuscle = 12
+
+    static let rearDeltFamily = "rear" // i18n: machine
 
     static func baseSets(_ slot: ExerciseSlot) -> Int { 3 }
 
@@ -444,7 +457,13 @@ public enum WorkoutPlanner {
                     guard presses < 4 else { continue }
                 }
                 let setsSoFar = setsByPrimaryMuscle(picks)
+                // (133k) Three loaded rows or pulldowns leave no place for a bodyweight pull.
+                let pullsLoaded = request.focus == .pull && picks.filter {
+                    ($0.exercise.slot == .pullH || $0.exercise.slot == .pullV)
+                        && $0.exercise.kind == .compound && $0.exercise.gearMask != 0
+                }.count >= 3
                 let allowed = (bySlot[ask.slot] ?? []).filter { e in
+                    if pullsLoaded, e.slot != .core, e.gearMask == 0 { return false }
                     guard !usedIds.contains(e.id), familyCount[e.family, default: 0] < 2 else { return false }
                     // 133e: never add an exercise that would push a primary muscle past the ceiling.
                     let sets = Self.prescription(e, effort: request.effort, position: 0).sets
@@ -715,7 +734,7 @@ public enum WorkoutPlanner {
             out += exercise.gear.subtracting(gear).sorted().map(AddMark.needs)
         }
         out += exercise.skipFor.intersection(request.skipped).sorted().map(AddMark.uses)
-        if exercise.level == .harder && request.effort != .harder { out.append(.harder) }
+        if tooHard(exercise, gear: Gear.mask(request.gear ?? []), effort: request.effort) { out.append(.harder) }
         if let twin = items.first(where: { bank[$0.exerciseId]?.family == exercise.family }) {
             out.append(.sameKindAs(exerciseId: twin.exerciseId))
         }
