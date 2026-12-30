@@ -31,7 +31,12 @@ struct WorkoutRunView: View {
     private var restSide: CGFloat { typeSize.isAccessibilitySize ? 180 : mediaSide }
 
     /// An iPhone SE or a phone as short (132q-7): the rest screen puts minus and plus beside its ring.
-    private var compactHeight: Bool { height < 700 && !typeSize.isAccessibilitySize }
+    /// Read from the screen, not this view: the sheet's own height is under 700 pt on most phones.
+    private var compactHeight: Bool { Self.screenHeight < 700 && !typeSize.isAccessibilitySize }
+
+    private static var screenHeight: CGFloat {
+        (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.height ?? 800
+    }
 
     /// The side of the picture and of the rest ring: 220 pt on the larger phones, less on an iPhone SE.
     private var mediaSide: CGFloat {
