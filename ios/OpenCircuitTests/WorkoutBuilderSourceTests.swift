@@ -72,6 +72,14 @@ final class WorkoutBuilderSourceTests: XCTestCase {
         for word in ["print(", "Logger", "os_log", "NSLog", "UserDefaults", "write("] {
             XCTAssertFalse(code(kit).contains(word), "the request glue uses \(word)")
         }
+        // 135k: the exact path's parser and matcher read the message in memory and nothing else.
+        for file in ["ExactWorkoutText.swift", "ExactWorkoutMatch.swift"] {
+            let source = code(try read("OpenCircuitKit/Sources/OpenCircuitKit/WorkoutBuilder/\(file)"))
+            for word in ["print(", "Logger", "os_log", "NSLog", "UserDefaults", "write(", "URLSession",
+                         "Diagnostics", "Breadcrumb", "FileManager"] {
+                XCTAssertFalse(source.contains(word), "\(file) uses \(word)")
+            }
+        }
     }
 
     func testEachReadUsesAFreshGreedySession() throws {

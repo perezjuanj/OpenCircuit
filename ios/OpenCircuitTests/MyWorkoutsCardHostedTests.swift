@@ -55,17 +55,23 @@ final class MyWorkoutsCardHostedTests: XCTestCase {
         return AccessibilityTestSupport.labels(in: vc.view)
     }
 
-    func testTheButtonsShowAtEveryWidthAndTheTextBoxOnlyWithTheModel() async throws {
+    /// Decision 135i: the box shows on EVERY phone, because a written list of exercises is read by
+    /// plain Swift; only the footnote (and the describe-a-workout path) depends on the model.
+    func testTheButtonsShowAtEveryWidthAndTheTextBoxAlways() async throws {
         try await useFile(with: 0)
         for width in [390.0, 320.0, 507.0] {
             let without = labels(MyWorkoutsCard(recoveryNeedsImprovement: false, textBoxAvailable: false), width: width)
             XCTAssertTrue(without.contains { $0.contains(WorkoutBuilderCopy.cardTitle) }, "\(width): \(without)")
             XCTAssertTrue(without.contains(WorkoutBuilderCopy.build), "\(width): \(without)")
             XCTAssertTrue(without.contains(WorkoutBuilderCopy.scratch), "\(width): \(without)")
-            XCTAssertFalse(without.contains(WorkoutBuilderCopy.textBoxLabel), "no model, no text box: \(without)")
+            XCTAssertTrue(without.contains(WorkoutBuilderCopy.textBoxLabel),
+                          "the box shows without the model too (135i): \(without)")
+            XCTAssertTrue(without.contains { $0.contains(WorkoutBuilderCopy.textBoxFootnoteNoModel) },
+                          "its footnote doesn't claim Apple Intelligence: \(without)")
 
             let with = labels(MyWorkoutsCard(recoveryNeedsImprovement: false, textBoxAvailable: true), width: width)
             XCTAssertTrue(with.contains(WorkoutBuilderCopy.textBoxLabel), "\(width): \(with)")
+            XCTAssertTrue(with.contains { $0.contains(WorkoutBuilderCopy.textBoxFootnote) }, "\(width): \(with)")
         }
     }
 

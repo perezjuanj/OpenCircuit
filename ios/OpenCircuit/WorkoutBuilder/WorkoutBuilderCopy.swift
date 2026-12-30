@@ -309,12 +309,76 @@ enum WorkoutBuilderCopy {
         String(localized: "\(String(s)) s")
     }
 
-    /// "3 × 10", "3 × 30 s".
+    /// "3 × 10", "3 × 30 s", "4 × 10/8/6/6".
     static func setsLine(_ item: WorkoutItem) -> String {
         if let hold = item.holdSeconds {
             return String(localized: "\(String(item.sets)) × \(seconds(hold))")
         }
+        if let perSet = item.perSetReps, !perSet.isEmpty {
+            return String(localized: "\(String(item.sets)) × \(perSet.map(String.init).joined(separator: "/"))")
+        }
         return String(localized: "\(String(item.sets)) × \(String(item.reps ?? 0))")
+    }
+
+    /// A row's weight as shown: "65/65/60 lb" for per-set weights (a set without one shows –),
+    /// "Bodyweight" when the person said so, else the one weight.
+    static func weightLine(_ item: WorkoutItem, unit: WeightUnit) -> String? {
+        if item.bodyweight == true { return bodyweight }
+        if let perSet = item.perSetWeights, perSet.contains(where: { $0 != nil }) {
+            let values = perSet.map { w -> String in
+                guard let w else { return "–" } // i18n: machine
+                return w.unit.fromKilograms(w.kg).formatted(.number.precision(.fractionLength(0...1)))
+            }.joined(separator: "/")
+            let shownUnit = perSet.compactMap { $0?.unit }.first ?? unit
+            return shownUnit == .kg ? String(localized: "\(values) kg") : String(localized: "\(values) lb")
+        }
+        return item.weight.map { weightText($0, unit: unit) }
+    }
+
+    // MARK: The exact path (decision 135)
+
+    static let textBoxPlaceholderNoModel = String(localized: "Paste or type a workout: exercises with sets and reps")
+    static let textBoxFootnoteNoModel = String(localized: "A written list of exercises is built exactly as typed. Nothing is sent off your phone or saved.")
+    static func tooLong(_ count: Int) -> String {
+        String(localized: "That's \(String(count)) characters; the box fits \(String(ExactWorkoutText.maxCharacters)). Shorten the message.")
+    }
+    static func tooLongForModel(_ count: Int) -> String {
+        String(localized: "That's \(String(count)) characters; a description fits \(String(WorkoutRequestReadingGlue.maxCharacters)). A written list of exercises with sets and reps can be longer.")
+    }
+    static let couldNotReadList = String(localized: "Couldn't read that as a workout. List exercises with sets and reps, like bench press 3x10, one per line.")
+    static let unmatchedPickHint = String(localized: "Tap the arrows to pick the exercise it means.")
+    static let closestMatches = String(localized: "Closest matches")
+    static let pickTitle = String(localized: "Pick exercise")
+    static func setField(_ n: Int) -> String { String(localized: "Set \(String(n))") }
+    static let differentWeightsFootnote = String(localized: "Each set has its own weight. Leave one empty for no weight.")
+    static let differentRepsFootnote = String(localized: "Each set has its own reps.")
+
+    /// One notice line (decision 135h, 135l): how the text was read, shown under the title.
+    static func notice(_ n: ExactWorkoutMatch.Notice) -> String {
+        func value(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(0...1))) }
+        switch n {
+        case .clamped(let row, let field, let from, let to):
+            let what: String
+            switch field {
+            case .sets: what = String(localized: "sets")
+            case .reps: what = String(localized: "reps")
+            case .hold: what = String(localized: "hold seconds")
+            case .rest: what = String(localized: "rest seconds")
+            case .weight: what = String(localized: "weight")
+            }
+            return String(localized: "\(row): \(what) \(value(from)) is outside the app's range, saved as \(value(to)).")
+        case .repRange(let row, let lower, let upper):
+            return String(localized: "\(row): the app stores one rep target, so \(String(lower))-\(String(upper)) was saved as \(String(lower)).")
+        case .generalRestRange(let lower, let upper):
+            return String(localized: "Rests written as \(String(lower))-\(String(upper)) s: rows without their own rest use \(String(lower)) s.")
+        case .unread(let row, let fragment):
+            if row.isEmpty { return String(localized: "Couldn't read “\(fragment)”, so it wasn't used.") }
+            return String(localized: "\(row): couldn't read “\(fragment)”, so it wasn't used.")
+        case .countMismatch(let stated, let built):
+            return String(localized: "The message says \(String(stated)) exercises; \(String(built)) were read. Check the list.")
+        case .perSetCountMismatch(let row):
+            return String(localized: "\(row): the per-set list doesn't match the number of sets.")
+        }
     }
 
     static func restLine(_ seconds: Int) -> String {

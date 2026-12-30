@@ -81,13 +81,21 @@ final class WorkoutBuilderFollowUpTests: XCTestCase {
                       "nothing fits has no header, so Options stays reachable there")
     }
 
-    // MARK: The card's Return key
+    // MARK: The card's Return key (131q kept; 135i changed what a paste does)
 
-    func testReturnInTheCardsTextBoxSubmits() throws {
+    /// The Return key still submits, but a PASTED line break is kept now (a list's lines carry its
+    /// exercises) and nothing is ever cut in the field: too long is said on screen instead.
+    func testReturnInTheCardsTextBoxSubmitsAndAPasteKeepsItsLineBreaks() throws {
         let card = try source("OpenCircuit/WorkoutBuilder/MyWorkoutsCard.swift")
         let change = try XCTUnwrap(card.range(of: ".onChange(of: message) { old, new in"))
-        let body = String(card[change.lowerBound...].prefix(800))
-        XCTAssertTrue(body.contains("new.contains(where: \\.isNewline)"))
-        XCTAssertTrue(body.contains("if typedReturn { submit(joined) }"))
+        let body = String(card[change.lowerBound...].prefix(900))
+        XCTAssertTrue(body.contains("new.filter(\\.isNewline).count == old.filter(\\.isNewline).count + 1"),
+                      "only the typed Return submits")
+        XCTAssertTrue(body.contains("submit(text)"))
+        XCTAssertFalse(body.contains("joined(separator: \" \")"), "a pasted line break is never turned into a space")
+        XCTAssertFalse(body.contains("capped("), "nothing is cut silently (135i)")
+        // Both limits are said on screen, with the count, before anything is built.
+        XCTAssertTrue(card.contains("WorkoutBuilderCopy.tooLong(text.count)"))
+        XCTAssertTrue(card.contains("WorkoutBuilderCopy.tooLongForModel(text.count)"))
     }
 }

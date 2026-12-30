@@ -23,7 +23,7 @@ public enum SavedWorkoutsExport {
                 "createdAt": iso.string(from: w.createdAt),
                 "savedAt": iso.string(from: w.savedAt),
                 "exercises": w.items.map { item -> [String: Any] in
-                    [
+                    var row: [String: Any] = [
                         "exerciseId": item.exerciseId,
                         "name": item.savedName,
                         "sets": item.sets,
@@ -33,6 +33,13 @@ public enum SavedWorkoutsExport {
                         "weightKg": item.weight.map { $0.kg as Any } ?? NSNull(),
                         "weightTypedIn": item.weight.map { $0.unit.rawValue as Any } ?? NSNull(),
                     ]
+                    // Per-set targets and a stated bodyweight (decision 135b), only where they exist.
+                    if let perSet = item.perSetWeights {
+                        row["perSetWeightsKg"] = perSet.map { $0.map { $0.kg as Any } ?? NSNull() }
+                    }
+                    if let perSetReps = item.perSetReps { row["perSetReps"] = perSetReps }
+                    if item.bodyweight == true { row["bodyweight"] = true }
+                    return row
                 },
             ]
             if let r = w.request {
@@ -51,9 +58,10 @@ public enum SavedWorkoutsExport {
     }
 
     /// CSV, one row per exercise. Header:
-    /// `workoutId,workoutName,createdAt,savedAt,position,exerciseId,exerciseName,sets,reps,holdSeconds,restSeconds,weightKg,weightTypedIn`.
+    /// `workoutId,workoutName,createdAt,savedAt,position,exerciseId,exerciseName,sets,reps,holdSeconds,restSeconds,weightKg,weightTypedIn,perSetWeightsKg,perSetReps,bodyweight`.
+    /// Per-set weights are `/`-joined kg values (blank where a set has none), per-set reps `/`-joined.
     public static func csv(_ workouts: [SavedWorkout]) -> String {
-        var lines = ["workoutId,workoutName,createdAt,savedAt,position,exerciseId,exerciseName,sets,reps,holdSeconds,restSeconds,weightKg,weightTypedIn"]
+        var lines = ["workoutId,workoutName,createdAt,savedAt,position,exerciseId,exerciseName,sets,reps,holdSeconds,restSeconds,weightKg,weightTypedIn,perSetWeightsKg,perSetReps,bodyweight"]
         for w in workouts.sorted(by: { $0.createdAt < $1.createdAt }) {
             for (position, item) in w.items.enumerated() {
                 lines.append([
@@ -61,6 +69,11 @@ public enum SavedWorkoutsExport {
                     String(position + 1), field(item.exerciseId), field(item.savedName), String(item.sets),
                     item.reps.map(String.init) ?? "", item.holdSeconds.map(String.init) ?? "", String(item.restSeconds),
                     item.weight.map { MachineFormat.fixed($0.kg, digits: 3) } ?? "", item.weight?.unit.rawValue ?? "",
+                    item.perSetWeights.map { list in
+                        list.map { $0.map { MachineFormat.fixed($0.kg, digits: 3) } ?? "" }.joined(separator: "/")
+                    } ?? "",
+                    item.perSetReps.map { $0.map(String.init).joined(separator: "/") } ?? "",
+                    item.bodyweight == true ? "true" : "",
                 ].joined(separator: ","))
             }
         }

@@ -215,6 +215,36 @@ final class WorkoutEditorModel: ObservableObject {
         if buildWaitingForLibrary { rebuild(seed: seed()) }
     }
 
+    // MARK: The exact path (decision 135)
+
+    /// How the typed list was read: clamps, unread fragments, a count mismatch. Shown under the title.
+    @Published private(set) var exactNotices: [String] = []
+
+    /// Builds the message EXACTLY as written (decision 135): every row in order with its own numbers,
+    /// nothing added, dropped, reordered or balanced. The planner's coaching rules do not run here.
+    /// Needs the bank: the view calls it after `library.loaded()`.
+    func buildExact(_ message: String) {
+        let unit = WorkoutWeightUnit.unit(defaults.string(forKey: WorkoutWeightUnit.key))
+        let output = ExactWorkoutMatch.build(ExactWorkoutText.parse(message), bank: library.exercises,
+                                             language: library.language, fallbackUnit: unit)
+        request = nil
+        items = output.items
+        plan = .items
+        fewFit = nil
+        lowRecoveryNote = false
+        exactNotices = output.notices.map(WorkoutBuilderCopy.notice)
+        if let name = output.name, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            typeName(String(name.prefix(SavedWorkouts.nameLimit)))
+        }
+        edited = false
+        rowsAreSaved = false
+    }
+
+    /// Replaces a kept-as-written row with the exercise the person picked, keeping their numbers (135g).
+    func pick(_ item: WorkoutItem, exercise: Exercise) {
+        update(ExactWorkoutMatch.pick(item, exercise: exercise, language: library.language))
+    }
+
     // MARK: Text box (131j)
 
     func read(_ message: String, with reader: (any WorkoutRequestReader)?, timeout: Duration = WorkoutRequestReadingGlue.timeout) async {

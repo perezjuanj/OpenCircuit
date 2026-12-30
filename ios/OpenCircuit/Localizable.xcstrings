@@ -7341,6 +7341,40 @@
         }
       }
     },
+    "%@: %@ %@ is outside the app's range, saved as %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ %@ liegt außerhalb des App-Bereichs, gespeichert als %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ %@ está fuera del rango de la app, guardado como %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : %@ %@ dépasse la plage de l'app, enregistré comme %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ %@ è fuori dall'intervallo dell'app, salvato come %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ %@ está fora do intervalo do app, salvo como %@."
+          }
+        }
+      }
+    },
     "%@: %@. %@. %@ %@" : {
       "localizations" : {
         "de" : {
@@ -7371,6 +7405,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@. %@. %@ %@"
+          }
+        }
+      }
+    },
+    "%@: couldn't read “%@”, so it wasn't used." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: „%@“ konnte nicht gelesen werden und wurde nicht verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no se pudo leer «%@», así que no se usó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : impossible de lire « %@ », donc non utilisé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: non è stato possibile leggere “%@”, quindi non è stato usato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: não foi possível ler “%@”, então não foi usado."
+          }
+        }
+      }
+    },
+    "%@: the app stores one rep target, so %@-%@ was saved as %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: die App speichert ein Wiederholungsziel, darum wurde %@-%@ als %@ gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: la app guarda un solo objetivo de repeticiones, así que %@-%@ se guardó como %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : l'app garde une seule cible de répétitions, donc %@-%@ a été enregistré comme %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: l'app salva un solo obiettivo di ripetizioni, quindi %@-%@ è stato salvato come %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: o app guarda um único alvo de repetições, então %@-%@ foi salvo como %@."
+          }
+        }
+      }
+    },
+    "%@: the per-set list doesn't match the number of sets." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: die Liste pro Satz passt nicht zur Anzahl der Sätze."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: la lista por serie no coincide con el número de series."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : la liste par série ne correspond pas au nombre de séries."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: l'elenco per serie non corrisponde al numero di serie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: a lista por série não corresponde ao número de séries."
           }
         }
       }
@@ -13122,6 +13258,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já há um treino em andamento."
+          }
+        }
+      }
+    },
+    "A written list of exercises is built exactly as typed. Nothing is sent off your phone or saved." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine geschriebene Übungsliste wird genau so gebaut, wie sie dasteht. Nichts verlässt dein iPhone oder wird gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una lista escrita de ejercicios se crea exactamente como está escrita. Nada sale de tu iPhone ni se guarda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une liste d'exercices écrite est construite exactement telle quelle. Rien ne quitte votre iPhone et rien n'est enregistré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un elenco scritto di esercizi viene creato esattamente com'è scritto. Nulla lascia il tuo iPhone e nulla viene salvato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma lista escrita de exercícios é criada exatamente como foi digitada. Nada sai do seu iPhone nem é salvo."
           }
         }
       }
@@ -24284,6 +24454,40 @@
         }
       }
     },
+    "Closest matches" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ähnlichste Treffer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coincidencias más cercanas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correspondances les plus proches"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrispondenze più vicine"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correspondências mais próximas"
+          }
+        }
+      }
+    },
     "cm" : {
       "localizations" : {
         "de" : {
@@ -25446,6 +25650,40 @@
         }
       }
     },
+    "Couldn't read “%@”, so it wasn't used." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht gelesen werden und wurde nicht verwendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer «%@», así que no se usó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire « %@ », donc non utilisé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggere “%@”, quindi non è stato usato."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler “%@”, então não foi usado."
+          }
+        }
+      }
+    },
     "Couldn't read Apple Health history on this build." : {
       "localizations" : {
         "de" : {
@@ -25476,6 +25714,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível ler o histórico do app Saúde nesta versão."
+          }
+        }
+      }
+    },
+    "Couldn't read that as a workout. List exercises with sets and reps, like bench press 3x10, one per line." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das konnte nicht als Workout gelesen werden. Liste Übungen mit Sätzen und Wiederholungen auf, etwa Bankdrücken 3x10, eine pro Zeile."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer como entrenamiento. Enumera ejercicios con series y repeticiones, como press de banca 3x10, uno por línea."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de le lire comme une séance. Listez des exercices avec séries et répétitions, comme développé couché 3x10, un par ligne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggerlo come allenamento. Elenca esercizi con serie e ripetizioni, come panca piana 3x10, uno per riga."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler como um treino. Liste exercícios com séries e repetições, como supino 3x10, um por linha."
           }
         }
       }
@@ -29342,6 +29614,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A temperatura da pele durante o sono de cada noite é comparada com a sua média das 30 noites anteriores; uma diferença de até 1 °C conta como habitual. O status dos sinais vitais compara cada sinal vital com a sua própria faixa recente. Os sinais de febre exigem ao mesmo tempo um aumento da temperatura da pele de pelo menos 1 °C e uma frequência cardíaca em repouso pelo menos 8 bpm acima da sua média de 7 dias."
+          }
+        }
+      }
+    },
+    "Each set has its own reps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Satz hat seine eigenen Wiederholungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada serie tiene sus propias repeticiones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque série a ses propres répétitions."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni serie ha le sue ripetizioni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada série tem suas próprias repetições."
+          }
+        }
+      }
+    },
+    "Each set has its own weight. Leave one empty for no weight." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Satz hat sein eigenes Gewicht. Leer lassen für keins."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada serie tiene su propio peso. Deja una vacía para no usar peso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque série a son propre poids. Laissez vide pour aucun."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni serie ha il suo peso. Lascia vuoto per nessun peso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada série tem seu próprio peso. Deixe vazio para nenhum."
           }
         }
       }
@@ -37740,6 +38080,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segure"
+          }
+        }
+      }
+    },
+    "hold seconds" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haltesekunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "segundos de mantenimiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "secondes de maintien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "secondi di tenuta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "segundos de isometria"
           }
         }
       }
@@ -60215,6 +60589,40 @@
         }
       }
     },
+    "Paste or type a workout: exercises with sets and reps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout einfügen oder eintippen: Übungen mit Sätzen und Wiederholungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega o escribe un entrenamiento: ejercicios con series y repeticiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collez ou tapez une séance : exercices avec séries et répétitions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incolla o scrivi un allenamento: esercizi con serie e ripetizioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cole ou digite um treino: exercícios com séries e repetições"
+          }
+        }
+      }
+    },
     "Paste the key from the guide." : {
       "localizations" : {
         "de" : {
@@ -60897,6 +61305,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escolha tudo o que você tem. Só são escolhidos exercícios que usam o que você selecionou."
+          }
+        }
+      }
+    },
+    "Pick exercise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übung auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir ejercicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir l'exercice"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli esercizio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher exercício"
           }
         }
       }
@@ -64838,6 +65280,40 @@
         }
       }
     },
+    "reps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "repeticiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "répétitions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ripetizioni"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "repetições"
+          }
+        }
+      }
+    },
     "Reps" : {
       "localizations" : {
         "de" : {
@@ -65246,6 +65722,40 @@
         }
       }
     },
+    "rest seconds" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausensekunden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "segundos de descanso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "secondes de repos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "secondi di recupero"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "segundos de descanso"
+          }
+        }
+      }
+    },
     "Rest, %@ left" : {
       "localizations" : {
         "de" : {
@@ -65588,6 +66098,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restrito"
+          }
+        }
+      }
+    },
+    "Rests written as %@-%@ s: rows without their own rest use %@ s." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausen als %@-%@ s geschrieben: Zeilen ohne eigene Pause verwenden %@ s."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansos escritos como %@-%@ s: las filas sin descanso propio usan %@ s."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos écrits %@-%@ s : les lignes sans repos propre utilisent %@ s."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperi scritti come %@-%@ s: le righe senza recupero proprio usano %@ s."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descansos escritos como %@-%@ s: linhas sem descanso próprio usam %@ s."
           }
         }
       }
@@ -68495,6 +69039,40 @@
         }
       }
     },
+    "Set %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satz %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série %@"
+          }
+        }
+      }
+    },
     "Set %@ of %@" : {
       "localizations" : {
         "de" : {
@@ -69183,6 +69761,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Defina sua altura em Perfil para estimar a distância pelos seus passos."
+          }
+        }
+      }
+    },
+    "sets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sätze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "series"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "séries"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "serie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "séries"
           }
         }
       }
@@ -79282,6 +79894,40 @@
         }
       }
     },
+    "Tap the arrows to pick the exercise it means." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf die Pfeile, um die gemeinte Übung auszuwählen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca las flechas para elegir el ejercicio al que se refiere."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez les flèches pour choisir l'exercice voulu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca le frecce per scegliere l'esercizio inteso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque nas setas para escolher o exercício correspondente."
+          }
+        }
+      }
+    },
     "Tap to add or remove days. Clear them all for every day." : {
       "localizations" : {
         "de" : {
@@ -80072,6 +80718,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esse intervalo é curto demais para uma noite."
+          }
+        }
+      }
+    },
+    "That's %@ characters; a description fits %@. A written list of exercises with sets and reps can be longer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind %@ Zeichen; eine Beschreibung fasst %@. Eine geschriebene Übungsliste mit Sätzen und Wiederholungen darf länger sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son %@ caracteres; una descripción admite %@. Una lista escrita de ejercicios con series y repeticiones puede ser más larga."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela fait %@ caractères ; une description en accepte %@. Une liste écrite d'exercices avec séries et répétitions peut être plus longue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono %@ caratteri; una descrizione ne contiene %@. Un elenco scritto di esercizi con serie e ripetizioni può essere più lungo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São %@ caracteres; uma descrição comporta %@. Uma lista escrita de exercícios com séries e repetições pode ser maior."
+          }
+        }
+      }
+    },
+    "That's %@ characters; the box fits %@. Shorten the message." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind %@ Zeichen; das Feld fasst %@. Kürze die Nachricht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son %@ caracteres; el cuadro admite %@. Acorta el mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela fait %@ caractères ; le champ en accepte %@. Raccourcissez le message."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono %@ caratteri; il campo ne contiene %@. Accorcia il messaggio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São %@ caracteres; o campo comporta %@. Encurte a mensagem."
           }
         }
       }
@@ -81416,6 +82130,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A mediana das suas noites recentes, entre 0 e 60 minutos."
+          }
+        }
+      }
+    },
+    "The message says %@ exercises; %@ were read. Check the list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nachricht nennt %@ Übungen; gelesen wurden %@. Prüfe die Liste."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mensaje dice %@ ejercicios; se leyeron %@. Revisa la lista."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le message annonce %@ exercices ; %@ ont été lus. Vérifiez la liste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il messaggio indica %@ esercizi; ne sono stati letti %@. Controlla l'elenco."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mensagem diz %@ exercícios; %@ foram lidos. Confira a lista."
           }
         }
       }
