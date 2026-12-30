@@ -54364,6 +54364,74 @@
         }
       }
     },
+    "Only %@ exercises fit your options." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur %@ Übungen passen zu deinen Optionen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo %@ ejercicios se ajustan a tus opciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls %@ exercices correspondent à vos options."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo %@ esercizi sono adatti alle tue opzioni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só %@ exercícios se encaixam nas suas opções."
+          }
+        }
+      }
+    },
+    "Only 1 exercise fits your options." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur 1 Übung passt zu deinen Optionen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo 1 ejercicio se ajusta a tus opciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul 1 exercice correspond à vos options."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo 1 esercizio è adatto alle tue opzioni."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só 1 exercício se encaixa nas suas opções."
+          }
+        }
+      }
+    },
     "Only harder exercises fit. Set effort to harder to use them, or change the equipment." : {
       "localizations" : {
         "de" : {

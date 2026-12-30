@@ -229,6 +229,11 @@ struct WorkoutEditorView: View {
                     }
                 }
             }
+            // 132p: a short build says so; nothing outside the options is added to fill the time.
+            if let few = model.fewFit {
+                Text(WorkoutBuilderCopy.onlyFit(few)).font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

@@ -46,6 +46,11 @@ enum WorkoutBuilderCopy {
     static let replaceMessage = String(localized: "This builds a new plan, and your changes to this one are lost.")
     static let replace = String(localized: "Replace")
     static let keepEditing = String(localized: "Keep my changes")
+    /// 132p. One whole sentence per count; N other than 1 reads as the plural in every shipped language.
+    static func onlyFit(_ n: Int) -> String {
+        n == 1 ? String(localized: "Only 1 exercise fits your options.")
+            : String(localized: "Only \(String(n)) exercises fit your options.")
+    }
     static let estimateFootnote = String(localized: "Times are estimates from OpenCircuit's own defaults: 40 s a set, rests between sets, and a minute per exercise.")
 
     // MARK: Nothing fits

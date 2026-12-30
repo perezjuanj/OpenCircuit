@@ -40,6 +40,9 @@ final class WorkoutEditorModel: ObservableObject {
     @Published private(set) var edited = false
     @Published private(set) var reading: Reading = .idle
     @Published private(set) var lowRecoveryNote = false
+    /// Decision 132p: the build came out short ("Only 3 exercises fit your options."). Cleared by any
+    /// row change, after which the rows are the person's own.
+    @Published private(set) var fewFit: Int?
     @Published private(set) var saving = false
     @Published var saveError: String?
     /// Changed options waiting for "Replace your changes?".
@@ -192,12 +195,15 @@ final class WorkoutEditorModel: ObservableObject {
         case .needsGear:
             plan = .needsGear
             items = []
+            fewFit = nil
         case .nothingFits(let reason):
             plan = .nothingFits(reason)
             items = []
+            fewFit = nil
         case .workout(let list):
             plan = .items
             items = list
+            fewFit = WorkoutPlanner.fewFit(list, askedMinutes: request.minutes, bank: library.byId)
         }
         edited = false
         rowsAreSaved = false
@@ -256,16 +262,19 @@ final class WorkoutEditorModel: ObservableObject {
         guard let i = items.firstIndex(where: { $0.id == item.id }), items[i] != item else { return }
         items[i] = item
         edited = true
+        fewFit = nil
     }
 
     func remove(_ id: UUID) {
         items.removeAll { $0.id == id }
         edited = true
+        fewFit = nil
     }
 
     func move(from source: IndexSet, to destination: Int) {
         items.move(fromOffsets: source, toOffset: destination)
         edited = true
+        fewFit = nil
     }
 
     func swapOffers(for item: WorkoutItem) -> [Exercise] {
@@ -281,6 +290,7 @@ final class WorkoutEditorModel: ObservableObject {
         items.append(WorkoutPlanner.newItem(exercise, effort: request?.effort ?? .normal, weights: store.lastWeights,
                                             language: library.language))
         edited = true
+        fewFit = nil
         if plan != .items { plan = .items }
     }
 

@@ -231,6 +231,18 @@ public enum WorkoutPlanner {
         items.reduce(0) { $0 + seconds($1, perSide: bank[$1.exerciseId]?.perSide ?? false) }
     }
 
+    /// Decision 132p: a build that came out short says so. The row count when there are fewer than 4
+    /// rows and the estimate is more than 10 minutes under the asked time; nil otherwise. Nothing
+    /// outside the options is ever added to fill the time.
+    public static let fewRows = 4
+    public static let fewRowsShortfallSeconds = 10 * 60
+
+    public static func fewFit(_ items: [WorkoutItem], askedMinutes: Int, bank: [String: Exercise]) -> Int? {
+        guard !items.isEmpty, items.count < fewRows else { return nil }
+        let short = askedMinutes * 60 - estimateSeconds(items, bank: bank)
+        return short > fewRowsShortfallSeconds ? items.count : nil
+    }
+
     // MARK: Build (131f, 131g, 131h)
 
     private struct Pick {
