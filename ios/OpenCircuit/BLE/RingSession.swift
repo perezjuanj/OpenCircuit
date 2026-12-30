@@ -3179,8 +3179,11 @@ final class RingSession: NSObject {
     @discardableResult
     func vibrateBurst(_ pattern: VibrationPattern, count: Int, spacing: TimeInterval) -> Bool {
         guard vibrate(pattern) else { return false }
-        guard count > 1 else { return true }
         vibrationBurstTask?.cancel()
+        vibrationBurstTask = nil
+        vibrationBurstToken = nil
+        endVibrationBurstAssertion()
+        guard count > 1 else { return true }
         let token = UUID()
         vibrationBurstToken = token
         beginVibrationBurstAssertion(token: token)
@@ -3380,8 +3383,10 @@ final class RingSession: NSObject {
             var ownsCycle = false
             defer {
                 if let self {
-                    if ownsCycle, self.autoMeasuring, self.monitoring, self.liveMode == .hr {
-                        self.stopLiveMonitoring(scheduleStatusRefresh: false)
+                    if ownsCycle, self.autoMeasuring {
+                        if self.monitoring, self.liveMode == .hr {
+                            self.stopLiveMonitoring(scheduleStatusRefresh: false)
+                        }
                         self.autoMeasuring = false
                     }
                     self.smartAlarmProbeTask = nil
@@ -3418,8 +3423,10 @@ final class RingSession: NSObject {
                 }
                 try? await Task.sleep(for: .seconds(1))
             }
-            if ownsCycle, self.autoMeasuring, self.monitoring, self.liveMode == .hr {
-                self.stopLiveMonitoring(scheduleStatusRefresh: false)
+            if ownsCycle, self.autoMeasuring {
+                if self.monitoring, self.liveMode == .hr {
+                    self.stopLiveMonitoring(scheduleStatusRefresh: false)
+                }
                 self.autoMeasuring = false
                 ownsCycle = false
             }

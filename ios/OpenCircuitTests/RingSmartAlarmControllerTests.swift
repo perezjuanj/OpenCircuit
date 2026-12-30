@@ -38,6 +38,7 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
     var authorizationState: RingSystemAlarmAuthState
     var failNextSchedule = false
     var failAllSchedules = false
+    var suspendScheduleHandler: ((UUID, Date) async throws -> Void)?
     private(set) var events: [Event] = []
     private(set) var scheduled: [UUID: Date] = [:]
 
@@ -53,6 +54,9 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
     }
 
     func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws {
+        if let handler = suspendScheduleHandler {
+            try await handler(id, fireAt)
+        }
         if failAllSchedules {
             throw ScheduleFailure()
         }
@@ -836,5 +840,215 @@ final class RingSmartAlarmControllerTests: XCTestCase {
             return false
         }
         XCTAssertFalse(rearmedToday, "already-handled occurrence must not be re-armed on app open")
+    }
+
+    func testEarlyScheduleEditedMidFlightCancelsOrphanedAlarmAndDoesNotOverwriteNewSchedule() async throws {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let nextTarget = try XCTUnwrap(RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config))
+        let fireAt = nextTarget.addingTimeInterval(-15 * 60)
+        var capturedEarlyID: UUID?
+        var resumeSchedule: CheckedContinuation<Void, Never>?
+        var didEnterSchedule: CheckedContinuation<Void, Never>?
+        scheduler.resetEvents()
+        scheduler.suspendScheduleHandler = { id, _ in
+            capturedEarlyID = id
+            didEnterSchedule?.resume()
+            didEnterSchedule = nil
+            await withCheckedContinuation { cont in
+                resumeSchedule = cont
+            }
+        }
+
+        let buzzer = FakeSmartBuzzer()
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        let entered = Task { @MainActor in
+            await withCheckedContinuation { cont in
+                didEnterSchedule = cont
+                controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+            }
+        }
+        await entered.value
+        let earlyID = try XCTUnwrap(capturedEarlyID)
+
+        // User edits & disables the alarm while AlarmKit scheduleFixed is still suspended.
+        scheduler.suspendScheduleHandler = nil
+        var edited = controller.alarm
+        edited.isEnabled = false
+        edited.hour = 8
+        controller.alarm = edited
+
+        resumeSchedule?.resume()
+        resumeSchedule = nil
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertTrue(scheduler.events.contains(.cancel(earlyID)),
+                      "orphaned early alarm must be cancelled when edited/disabled mid-flight")
+        XCTAssertNil(scheduler.scheduled[earlyID])
+        XCTAssertFalse(controller.alarm.isEnabled)
+        XCTAssertEqual(controller.alarm.hour, 8)
+        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
+    }
+
+    func testReconcileOnAppOpenPreservesTodaysDeadlineAfterEarlyScheduleFailure() async throws {
+        // Repeating alarm: early follow-up fails at T-15m, app opens at T-10m -> keep today's safety-net deadline.
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let nextTarget = try XCTUnwrap(RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config))
+        let todayDeadlineID = try XCTUnwrap(scheduler.scheduled.first { abs($0.value.timeIntervalSince(nextTarget)) < 1 }?.key)
+        scheduler.resetEvents()
+        scheduler.failNextSchedule = true
+
+        let fireAt = nextTarget.addingTimeInterval(-15 * 60)
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertNotNil(scheduler.scheduled[todayDeadlineID])
+        scheduler.resetEvents()
+        controller.reconcileOnAppOpen(now: nextTarget.addingTimeInterval(-10 * 60))
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertFalse(scheduler.events.contains(.cancel(todayDeadlineID)),
+                       "repeating safety-net deadline must stay armed across reconcile after early failure")
+        XCTAssertNotNil(scheduler.scheduled[todayDeadlineID])
+
+        // One-shot alarm: early follow-up fails at T-15m, app opens at T-10m -> keep one-shot deadline.
+        let oneShotSuite = suite + ".oneshot-reconcile"
+        let oneShotDefaults = UserDefaults(suiteName: oneShotSuite)!
+        oneShotDefaults.removePersistentDomain(forName: oneShotSuite)
+        defer { oneShotDefaults.removePersistentDomain(forName: oneShotSuite) }
+
+        let osScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        let osController = RingAlarmController(defaults: oneShotDefaults, systemAlarmScheduler: osScheduler)
+        osController.alarm = RingAlarm(
+            isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 30, wakeMode: .both
+        )
+        let stored = osController.setFromShortcut(hour: 7, minute: 0, weekdays: [], once: true, now: noon)
+        await osController.flushSystemAlarmTasksForTesting()
+
+        let osTarget = try XCTUnwrap(stored.oneShot)
+        let osDeadlineID = try XCTUnwrap(osScheduler.scheduled.first { abs($0.value.timeIntervalSince(osTarget)) < 1 }?.key)
+        osScheduler.resetEvents()
+        osScheduler.failNextSchedule = true
+
+        let osFireAt = osTarget.addingTimeInterval(-15 * 60)
+        osController.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: osFireAt)
+        osController.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: osFireAt)
+        await osController.flushSystemAlarmTasksForTesting()
+
+        XCTAssertNotNil(osScheduler.scheduled[osDeadlineID])
+        osScheduler.resetEvents()
+        osController.reconcileOnAppOpen(now: osTarget.addingTimeInterval(-10 * 60))
+        await osController.flushSystemAlarmTasksForTesting()
+
+        XCTAssertFalse(osScheduler.events.contains(.cancel(osDeadlineID)),
+                       "one-shot safety-net deadline must stay armed across reconcile after early failure")
+        XCTAssertNotNil(osScheduler.scheduled[osDeadlineID])
+    }
+
+    func testGraceWindowReconcileDoesNotLoseConfirmedDeadlineConfirmation() async throws {
+        let gSuite = suite + ".grace"
+        let gDefaults = UserDefaults(suiteName: gSuite)!
+        gDefaults.removePersistentDomain(forName: gSuite)
+        defer { gDefaults.removePersistentDomain(forName: gSuite) }
+
+        let gScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        let gPoster = FakeBackupNotificationPoster(allowed: true)
+        let c = RingAlarmController(defaults: gDefaults,
+                                    systemAlarmScheduler: gScheduler,
+                                    backupNotificationPoster: gPoster)
+        c.alarm = RingAlarm(
+            isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 0, wakeMode: .alarm
+        )
+        await c.flushSystemAlarmTasksForTesting()
+
+        let target = try XCTUnwrap(RingAlarmSchedule.nextOccurrence(after: Date(), alarm: c.alarm))
+        // Simulate AlarmKit no longer listing the just-fired deadline when the app opens at T+5s.
+        if let entry = gScheduler.scheduled.first(where: { abs($0.value.timeIntervalSince(target)) < 1 }) {
+            gScheduler.cancel(id: entry.key)
+        }
+        c.reconcileOnAppOpen(now: target.addingTimeInterval(5))
+        await c.flushSystemAlarmTasksForTesting()
+
+        c.evaluate(session: FakeSmartBuzzer(), now: target.addingTimeInterval(10))
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertTrue(gPoster.posted.isEmpty, "must not send bogus fallback notification inside grace window")
+        XCTAssertTrue(c.lastOutcome?.contains("Phone alarm triggered") == true, c.lastOutcome ?? "nil")
+    }
+
+    func testEarlyFollowUpWithinTwoSecondsOfDeadlineNeverSchedulesPastDeadline() async throws {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let target = try XCTUnwrap(RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config))
+        let fireAt = target.addingTimeInterval(-1)
+        scheduler.resetEvents()
+
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let scheduledEarly = scheduler.events.compactMap { event -> Date? in
+            if case .schedule(_, let date) = event { return date }
+            return nil
+        }.first
+        let actual = try XCTUnwrap(scheduledEarly)
+        XCTAssertLessThanOrEqual(actual, target, "early follow-up must never schedule past the hard deadline")
+    }
+
+    func testNewMorningSmartWindowClearsPriorDaySensorSummary() throws {
+        // Day 1: record both HR and steps.
+        controller.recordSmartWakeObservation(hr: 58, stepDelta: 2, at: at(1, 6, 40))
+        let day1 = try XCTUnwrap(controller.smartSensorSummary)
+        XCTAssertTrue(day1.contains("HR 58 bpm"), day1)
+        XCTAssertTrue(day1.contains("+2 steps"), day1)
+
+        // Day 2: new wake window receives steps only -> Day 1's stale HR must be cleared.
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 1, at: at(2, 6, 35))
+        let day2 = try XCTUnwrap(controller.smartSensorSummary)
+        XCTAssertFalse(day2.contains("HR 58 bpm"), "prior day's stale HR must be cleared: \(day2)")
+        XCTAssertTrue(day2.contains("+1 steps"), day2)
+        XCTAssertTrue(day2.contains("1 sample"), day2)
+    }
+
+    func testStateDidChangeNotificationFiresWhenAsyncDeadlineScheduleCompletes() async {
+        let nSuite = suite + ".notify"
+        let nDefaults = UserDefaults(suiteName: nSuite)!
+        nDefaults.removePersistentDomain(forName: nSuite)
+        defer { nDefaults.removePersistentDomain(forName: nSuite) }
+
+        let nCenter = NotificationCenter()
+        let nScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        var firedCount = 0
+        let token = nCenter.addObserver(forName: RingAlarmController.stateDidChangeNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                firedCount += 1
+            }
+        }
+        defer { nCenter.removeObserver(token) }
+
+        let c = RingAlarmController(defaults: nDefaults,
+                                    systemAlarmScheduler: nScheduler,
+                                    notificationCenter: nCenter)
+        c.alarm = RingAlarm(
+            isEnabled: true, hour: 7, minute: 0, backupNotification: false, smartWindowMinutes: 0, wakeMode: .alarm
+        )
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertGreaterThan(firedCount, 0, "stateDidChangeNotification must fire when async deadline scheduling completes")
+        XCTAssertFalse(c.requiresBackupNotification())
     }
 }

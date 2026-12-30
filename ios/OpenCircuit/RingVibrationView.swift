@@ -15,6 +15,7 @@ struct RingVibrationView: View {
     var session: RingSession?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     /// Not `@State`: the controller is a shared singleton whose state lives in UserDefaults, so
     /// there is nothing for SwiftUI to observe. `alarm` below is the editable copy the view drives.
     private var controller: RingAlarmController { .shared }
@@ -45,13 +46,30 @@ struct RingVibrationView: View {
         .navigationTitle("Vibration")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            alarmAuthState = controller.systemAlarmAuthState
+            syncFromController()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            syncFromController()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: RingAlarmController.stateDidChangeNotification)) { _ in
+            syncFromController()
         }
         .onChange(of: alarm) { _, newValue in
+            guard newValue != controller.alarm else { return }
             controller.alarm = newValue
             alarmAuthState = controller.systemAlarmAuthState
             session?.recheckRingAlarm()
         }
+    }
+
+    private func syncFromController() {
+        let latest = controller.alarm
+        if latest != alarm {
+            alarm = latest
+        }
+        alarmAuthState = controller.systemAlarmAuthState
+        alarmRefreshTick += 1
     }
 
     // MARK: - App alerts
@@ -369,8 +387,7 @@ struct RingVibrationView: View {
     private var smartWindowRangeText: String? {
         let minutes = alarm.clampedSmartWindowMinutes
         guard minutes > 0 else { return nil }
-        let start = alarmDate.addingTimeInterval(-TimeInterval(minutes * 60))
-        return "\(start.formatted(date: .omitted, time: .shortened)) – \(alarmDate.formatted(date: .omitted, time: .shortened))"
+        return "\(smartStartDate.formatted(date: .omitted, time: .shortened)) – \(alarmDate.formatted(date: .omitted, time: .shortened))"
     }
 
     private var smartStartDate: Date {

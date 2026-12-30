@@ -981,8 +981,8 @@ struct ContentView: View {
 #if DEBUG && targetEnvironment(simulator)
         return true
 #else
-        if let gen = session?.firmwareInfo.generation, RingVibration.isSupported(gen) {
-            return true
+        if let gen = session?.firmwareInfo.generation, gen != .unknown {
+            return RingVibration.isSupported(gen)
         }
         return RingMetadataStore().load().generation == RingGeneration.gen3.rawValue
 #endif
@@ -992,9 +992,10 @@ struct ContentView: View {
         let alarm = (try? JSONDecoder().decode(RingAlarm.self, from: storedRingAlarmData)) ?? RingAlarm()
         let window = alarm.clampedSmartWindowMinutes
         let endDate = Calendar.current.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date())
+        let startParts = alarm.smartWindowStartComponents
+        let startDate = Calendar.current.date(bySettingHour: startParts.hour, minute: startParts.minute, second: 0, of: Date())
         let formattedTime = endDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
-        let formattedStart = endDate
-            .map { $0.addingTimeInterval(-TimeInterval(window * 60)).formatted(date: .omitted, time: .shortened) } ?? ""
+        let formattedStart = startDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
         let statusText = alarm.isEnabled ? (window > 0 ? "\(formattedStart) – \(formattedTime)" : formattedTime) : String(localized: "Off")
         let effectiveMode = RingAlarmController.shared.effectiveWakeMode(for: alarm)
         return DetailLink { RingVibrationView(session: session) } label: {
