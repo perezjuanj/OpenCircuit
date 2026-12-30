@@ -144,10 +144,13 @@ struct WorkoutEditorView: View {
                 }
             }
         }
-        .confirmationDialog(WorkoutBuilderCopy.replaceTitle,
-                            isPresented: Binding(get: { model.pendingRequest != nil || model.pendingShuffle },
-                                                 set: { if !$0 { model.cancelPending() } }),
-                            titleVisibility: .visible) {
+        // An alert, not a confirmation dialog: iOS 26 shows a dialog as a popover with only the
+        // destructive button, so "Keep my changes" was never on screen (review N4). Only its two
+        // buttons close it, and SwiftUI may run the setter before a button's action, so the setter
+        // does nothing: a setter that cancelled could empty the question before Replace read it.
+        .alert(WorkoutBuilderCopy.replaceTitle,
+               isPresented: Binding(get: { model.pendingRequest != nil || model.pendingShuffle },
+                                    set: { _ in })) {
             Button(WorkoutBuilderCopy.replace, role: .destructive) { model.confirmPending() }
             Button(WorkoutBuilderCopy.keepEditing, role: .cancel) { model.cancelPending() }
         } message: {
