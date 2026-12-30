@@ -345,7 +345,6 @@ enum WorkoutBuilderCopy {
     static func tooLongForModel(_ count: Int) -> String {
         String(localized: "That's \(String(count)) characters; a description fits \(String(WorkoutRequestReadingGlue.maxCharacters)). A written list of exercises with sets and reps can be longer.")
     }
-    static let couldNotReadList = String(localized: "Couldn't read that as a workout. List exercises with sets and reps, like bench press 3x10, one per line.")
     static let unmatchedPickHint = String(localized: "Tap the arrows to pick the exercise it means.")
     static let closestMatches = String(localized: "Closest matches")
     static let pickTitle = String(localized: "Pick exercise")

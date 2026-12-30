@@ -308,14 +308,12 @@ public enum ExactWorkoutMatch {
         tokens(text).joined(separator: " ")
     }
 
-    /// Folded, dashes and punctuation to spaces, filler words dropped.
+    /// Folded, dashes and punctuation to spaces, filler words dropped. The folding is the typed-request
+    /// readers' own `WorkoutRequestReading.folded` (steer 2026-12-30: reuse it, never a copy), so bank
+    /// names and typed names normalise identically on both paths.
     static func tokens(_ text: String) -> [String] {
-        var folded = ExactWorkoutText.fold(text)
-        for dash in ExactWorkoutText.dashCharacters {
-            folded = folded.replacingOccurrences(of: String(dash), with: " ")
-        }
-        let parts = folded.split { !$0.isLetter && !$0.isNumber }
-        return parts.map(String.init).filter { !fillerWords.contains($0) }
+        WorkoutRequestReadingGlue.folded(text).split(separator: " ").map(String.init)
+            .filter { !fillerWords.contains($0) }
     }
 
     /// Two name words are the same when they match exactly or up to a plural/ending

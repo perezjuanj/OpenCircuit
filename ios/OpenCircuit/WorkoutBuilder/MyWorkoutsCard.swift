@@ -133,16 +133,15 @@ struct MyWorkoutsCard: View {
     private func submit(_ typed: String) {
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        // Which path (135a): a written list of exercises is read exactly, by plain Swift; anything
-        // else goes to the on-device model where there is one. Too long is said, never cut (135i).
+        // Which path (135a): a written list of exercises is read exactly, by plain Swift. The
+        // decision comes BEFORE the request readers and their 200-character cap, so a typed-out
+        // workout never reaches them. Anything else is a description for the model, or for the
+        // plain Swift reading the glue falls back to. Too long is said, never cut (135i).
         if ExactWorkoutText.isExact(text) {
             guard text.count <= ExactWorkoutText.maxCharacters else {
                 boxNotice = WorkoutBuilderCopy.tooLong(text.count)
                 return
             }
-        } else if !textBoxAvailable {
-            boxNotice = WorkoutBuilderCopy.couldNotReadList
-            return
         } else if text.count > WorkoutRequestReadingGlue.maxCharacters {
             boxNotice = WorkoutBuilderCopy.tooLongForModel(text.count)
             return
