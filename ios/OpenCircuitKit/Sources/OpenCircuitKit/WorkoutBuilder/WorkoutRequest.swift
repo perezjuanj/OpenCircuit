@@ -50,15 +50,20 @@ public struct WorkoutRequest: Codable, Equatable, Hashable, Sendable {
     /// A muscle to lean into, or nil (decision 133f). Decodes as nil from requests saved before it
     /// existed, and is left out of the JSON while nil, so older builds keep reading new saves.
     public var emphasis: WorkoutEmphasis?
+    /// true when the message asked for abs beside another focus ("arms and abs"), so the core exercise
+    /// is never dropped for time (133m). Otherwise nil, and left out of the JSON.
+    public var wantsCore: Bool?
     public var skipped: Set<BodyArea>
     public var effort: WorkoutEffort
 
     public init(minutes: Int = defaultMinutes, gear: Set<Gear>? = nil, focus: WorkoutFocus = .fullBody,
-                emphasis: WorkoutEmphasis? = nil, skipped: Set<BodyArea> = [], effort: WorkoutEffort = .normal) {
+                emphasis: WorkoutEmphasis? = nil, wantsCore: Bool? = nil, skipped: Set<BodyArea> = [],
+                effort: WorkoutEffort = .normal) {
         self.minutes = Self.clampMinutes(minutes)
         self.gear = gear
         self.focus = focus
         self.emphasis = emphasis
+        self.wantsCore = wantsCore
         self.skipped = skipped
         self.effort = effort
     }

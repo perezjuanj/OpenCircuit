@@ -126,16 +126,9 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
     static func reading(_ form: Form, prompt: String) -> WorkoutRequestReading {
         let message = prompt.hasPrefix(WorkoutRequestReadingGlue.prefix)
             ? String(prompt.dropFirst(WorkoutRequestReadingGlue.prefix.count)) : prompt
-        var gear: Set<Gear>?
-        // A vague message often came back with a gear pick it never named; "notStated" is its way out.
-        let named = form.gear.filter { $0 != .notStated }
-        if !named.isEmpty {
-            if named.contains(.fullGym) {
-                gear = Set(Gear.allCases)
-            } else {
-                gear = Set(named.compactMap { Gear(rawValue: $0.rawValue) })
-            }
-        }
+        // The model still names equipment the message doesn't ("chest day" came back with a bench), so
+        // Swift reads it from the message (133l). The field stays: it keeps equipment out of the others.
+        let gear = WorkoutRequestReadingGlue.namedGear(in: message)
         func words<P>(_ picks: [P], name: (P) -> String, quote: (P) -> String) -> Set<WorkoutRequestReadingGlue.TrainWord> {
             Set(picks.compactMap { pick in
                 guard WorkoutRequestReadingGlue.quoted(quote(pick), in: message) else { return nil }
@@ -164,7 +157,9 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
             return BodyArea(rawValue: pick.area.rawValue)
         })
         return WorkoutRequestReading(minutes: form.minutes > 0 ? form.minutes : nil, gear: gear, focus: focus,
-                                     emphasis: emphasis, skipped: skipped.isEmpty ? nil : skipped, effort: effort)
+                                     emphasis: emphasis,
+                                     wantsCore: WorkoutRequestReadingGlue.namesCore(trained: trained, avoided: avoided, focus: focus),
+                                     skipped: skipped.isEmpty ? nil : skipped, effort: effort)
     }
 }
 #endif

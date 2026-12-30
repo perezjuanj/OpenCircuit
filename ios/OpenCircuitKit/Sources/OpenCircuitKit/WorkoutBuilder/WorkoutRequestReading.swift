@@ -16,16 +16,20 @@ public struct WorkoutRequestReading: Equatable, Sendable {
     public var focus: WorkoutFocus?
     /// A named muscle to lean into (decision 133f), carried with the focus.
     public var emphasis: WorkoutEmphasis?
+    /// true = abs were named beside another focus (133m), carried with the focus.
+    public var wantsCore: Bool?
     /// nil, empty or every area = not stated.
     public var skipped: Set<BodyArea>?
     public var effort: WorkoutEffort?
 
     public init(minutes: Int? = nil, gear: Set<Gear>? = nil, focus: WorkoutFocus? = nil,
-                emphasis: WorkoutEmphasis? = nil, skipped: Set<BodyArea>? = nil, effort: WorkoutEffort? = nil) {
+                emphasis: WorkoutEmphasis? = nil, wantsCore: Bool? = nil, skipped: Set<BodyArea>? = nil,
+                effort: WorkoutEffort? = nil) {
         self.minutes = minutes
         self.gear = gear
         self.focus = focus
         self.emphasis = emphasis
+        self.wantsCore = wantsCore
         self.skipped = skipped
         self.effort = effort
     }
@@ -36,10 +40,14 @@ public struct WorkoutRequestReading: Equatable, Sendable {
     public func applied(to current: WorkoutRequest) -> WorkoutRequest {
         var out = current
         if let minutes, minutes > 0 { out.minutes = WorkoutRequest.clampMinutes(minutes) }
-        if let gear { out.gear = gear }
+        if let gear {
+            // A bench alone is an addition to what the person has, not all of it ("chest day with a bench").
+            out.gear = gear == [.bench] ? (current.gear ?? []).union(gear) : gear
+        }
         if let focus {
             out.focus = focus
             out.emphasis = emphasis
+            out.wantsCore = wantsCore
         } else if let emphasis {
             out.emphasis = emphasis
         }
@@ -65,7 +73,7 @@ extension WorkoutRequest {
         var out: Set<Field> = []
         if minutes != other.minutes { out.insert(.minutes) }
         if gear != other.gear { out.insert(.gear) }
-        if focus != other.focus || emphasis != other.emphasis { out.insert(.focus) }
+        if focus != other.focus || emphasis != other.emphasis || wantsCore != other.wantsCore { out.insert(.focus) }
         if skipped != other.skipped { out.insert(.skipped) }
         if effort != other.effort { out.insert(.effort) }
         return out
@@ -80,6 +88,7 @@ extension WorkoutRequest {
         if fields.contains(.focus) {
             out.focus = theirs.focus
             out.emphasis = theirs.emphasis
+            out.wantsCore = theirs.wantsCore
         }
         if fields.contains(.skipped) { out.skipped = theirs.skipped }
         if fields.contains(.effort) { out.effort = theirs.effort }
@@ -170,7 +179,7 @@ public enum WorkoutRequestReadingGlue {
         .core: ["core", "abs", "abdom", "addom", "bauch", "rumpf", "gainage", "plank", "obliqu", "crunch", "six pack", "sixpack"],
     ]
 
-    private static func folded(_ s: String) -> String {
+    static func folded(_ s: String) -> String {
         let f = s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
         let parts = f.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
         return parts.joined(separator: " ")
@@ -218,7 +227,7 @@ public enum WorkoutRequestReadingGlue {
         return (trained, avoided)
     }
 
-    private static let negators: Set<String> = [
+    static let negators: Set<String> = [
         "no", "not", "dont", "without", "nothing", "none", "never", "avoid", "skip",
         "kein", "keine", "keinen", "nicht", "nichts", "ohne",
         "sin", "nada", "evita", "evitar", "evito",
@@ -312,6 +321,12 @@ public enum WorkoutRequestReadingGlue {
         return (focus, emphasis)
     }
 
+    /// Whether abs were named to train beside another focus (133m); nil when not.
+    public static func namesCore(trained: Set<TrainWord>, avoided: Set<TrainWord>, focus: WorkoutFocus?) -> Bool? {
+        guard let focus, focus != .core else { return nil }
+        return trained.subtracting(avoided).isDisjoint(with: [.core, .abs]) ? nil : true
+    }
+
     /// The text a person may type: at most 200 characters.
     public static func capped(_ message: String) -> String { String(message.prefix(maxCharacters)) }
 
@@ -322,11 +337,12 @@ public enum WorkoutRequestReadingGlue {
 
     public enum Failure: Error, Equatable, Sendable {
         case empty
-        /// Refused, failed, timed out or unsupported: the screen shows one line and the buttons stay.
+        /// Refused, failed, timed out or unsupported, and nothing Swift can read by itself either: the
+        /// screen shows one line and the buttons stay.
         case couldNotRead
     }
 
-    /// Reads `message`, at most two attempts within one 15 s budget.
+    /// Reads `message`, at most two attempts within one 15 s budget; then what Swift reads alone (133l).
     public static func read(_ message: String, with reader: some WorkoutRequestReader,
                             timeout: Duration = timeout) async -> Result<WorkoutRequestReading, Failure> {
         let text = capped(message).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -349,7 +365,7 @@ public enum WorkoutRequestReadingGlue {
                 gate.finish(nil)
             }
         }
-        guard let outcome else { return .failure(.couldNotRead) }
+        guard let outcome = outcome ?? plainReading(of: text) else { return .failure(.couldNotRead) }
         return .success(outcome)
     }
 }

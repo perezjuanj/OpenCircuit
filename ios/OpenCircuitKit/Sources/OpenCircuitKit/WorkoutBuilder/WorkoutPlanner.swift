@@ -185,6 +185,13 @@ public enum WorkoutPlanner {
     static func plan(for request: WorkoutRequest) -> (asks: [PlanAsk], priority: Int) {
         var list = asks(for: request.focus)
         var priority = min(4, list.count)
+        // Abs asked for by name are picked right after the two main lifts, so time never drops them
+        // even at 20 minutes (133m). They still come last in the workout.
+        if request.wantsCore == true, request.focus != .core {
+            list.removeAll { $0.slot == .core }
+            list.insert(PlanAsk(.core), at: min(2, list.count))
+            priority = min(priority + 1, list.count)
+        }
         guard let emphasis = request.emphasis else { return (list, priority) }
         let muscles = emphasis.muscleGroups
         let slots: [ExerciseSlot]
