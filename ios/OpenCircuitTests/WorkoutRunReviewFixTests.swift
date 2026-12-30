@@ -559,7 +559,16 @@ private final class U1Location: WorkoutLocationTracking {
 
 @MainActor
 final class StrapRecoveryAnswersTests: XCTestCase {
-    private var keep: [AnyObject] = []
+    private var keep: [StrapWorkoutRecorder] = []
+
+    override func tearDown() {
+        // The "killed" recorder still holds the strap in this process: every later strap test would refuse
+        // to sync.
+        for recorder in keep where recorder.isRecording { recorder.cancel() }
+        keep.removeAll()
+        XCTAssertFalse(StrapWorkoutRecorder.holdsStrapLink, "no test may leave the strap held")
+        super.tearDown()
+    }
 
     private func recorder(_ journal: U1Journal) -> StrapWorkoutRecorder {
         let suite = UserDefaults(suiteName: "u1-\(UUID().uuidString)")!
