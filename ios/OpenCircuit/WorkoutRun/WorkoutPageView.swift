@@ -38,9 +38,20 @@ struct WorkoutPageView: View {
                 }
             }
         }
-        .navigationTitle(workout?.name ?? WorkoutBuilderCopy.listTitle)
+        // The heading shows the name once; the bar's title stays empty but VoiceOver still reads it.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                if let workout {
+                    Color.clear.frame(width: 1, height: 1)
+                        .accessibilityElement()
+                        .accessibilityLabel(workout.name)
+                        .accessibilityAddTraits(.isHeader)
+                } else {
+                    Text(WorkoutBuilderCopy.listTitle).font(.headline)
+                }
+            }
             ToolbarItem(placement: .cancellationAction) {
                 if let onClose { Button(WorkoutBuilderCopy.done) { onClose() } }
             }
