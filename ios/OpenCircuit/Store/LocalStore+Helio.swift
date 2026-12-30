@@ -146,9 +146,12 @@ extension LocalStore {
     ///
     /// `replacingStoredCopy` (decision 79e): the stored copy of this night is replaced, not merged
     /// (`helioStoredLeadInIsStale`).
+    ///
+    /// `temperatureSpans` (decision 136): the spans the skin temperature is judged over, when not the
+    /// night's own sleep spans (a night with an earlier evening part joined: the record's own).
     @discardableResult
     func saveHelioNight(_ night: HelioSleepSelection.Night, device: SyncDeviceID,
-                        replacingStoredCopy: Bool = false) throws -> SleepPersistOutcome {
+                        replacingStoredCopy: Bool = false, temperatureSpans: [DateInterval]? = nil) throws -> SleepPersistOutcome {
         let segments = night.segments
         let window = night.window
         var extras = SleepNightExtras()
@@ -156,7 +159,7 @@ extension LocalStore {
         let temperatures = helioTemperatures(in: window, device: device)
         // Decision 71i: judged over the night's in-bed spans, so a joined night's awake gap is no sleep.
         // Decision 74c: its sleep fragments' spans, never an awake run of the fill.
-        switch HelioSkinTemperatureGate.nightlyVerdict(samples: temperatures, inBedSpans: night.sleepSpans) {
+        switch HelioSkinTemperatureGate.nightlyVerdict(samples: temperatures, inBedSpans: temperatureSpans ?? night.sleepSpans) {
         case .published(let mean): extras.skinTempC = mean
         case .rejectedCoverage: extras.skinTempWithheld = true
         case .notMeasured: break
@@ -344,6 +347,9 @@ final class HelioStoreSink: HelioHistorySink {
     private var neitherShapeWindows: Set<DateInterval> = []
     /// Decision 104g: the sleeps this sync promoted over a shorter written night (104a), by window.
     private var promotedWindows: Set<DateInterval> = []
+    /// Decision 136i: what the evening join did for each night offered this sync, by the night's
+    /// stitched window (the last judgement of it wins). Counts only.
+    private var eveningJoinCounts: [DateInterval: HelioEveningJoin.Counts] = [:]
     private var latestStress: HelioReading?
     private var latestPAI: HelioReading?
 
@@ -472,6 +478,7 @@ final class HelioStoreSink: HelioHistorySink {
         lateMainKeptOutWindows = []
         neitherShapeWindows = []
         promotedWindows = []
+        eveningJoinCounts = [:]
         latestStress = nil
         latestPAI = nil
     }
@@ -665,81 +672,42 @@ final class HelioStoreSink: HelioHistorySink {
         // The ownership check again, on the stitched window: a backstop (`ownedNights` already kept
         // only the strap's own sleeps).
         for staged in HelioSleepSelection.nightsToWrite(offered, manuallyEdited: edited)
-        where log.owner(ofNightFrom: staged.window.start, to: staged.window.end) == family
-            && !storedNights.contains(where: { $0.windowWithoutLeadIn == staged.window }) {
-            // Decision 74 (#278): the awake time between the night's fragments, from the stored heart
-            // rate (the activity round, which ingests it, runs before this sleep round). Inside the
-            // window, so every window rule below judges the night exactly as before.
-            let filled = store.helioAwakeFilled(staged, device: timeline)
-            // Decision 77 (#328): the in-bed lead-in before the first fragment, from the stored heart
-            // rate and steps (77b), judged after the stitch and the nap split (77c: `staged` is already
-            // stitched, and the sync's other sleeps, naps to be included, clamp it). It moves the
-            // window's start only. 77f: a night already in Apple Health is never rewritten for it.
-            // Written with this very lead-in, it passes as before; written without one (an earlier
-            // build, or before the heart rate was stored), it goes on WITHOUT a lead-in, exactly as
-            // before decision 77, so the card and Health keep agreeing; any other start-only
-            // difference is kept out below (28f, 58b). Only an extension (58b) takes its lead-in along.
-            // Decision 77j: the clamp also takes this sync's activity-block sleeps that may be naps (more
-            // than `napGap` before the night's sleep; a closer one is never a nap, 76b), so the lead-in
-            // stops at the end of a block nap `storeNaps` is about to judge, never swallowing it.
-            let blockNaps = join.aloneNights.map(\.window)
-                .filter { staged.window.start.timeIntervalSince($0.end) > HelioSleepSelection.napGap }
-            let withLeadIn = store.helioWithLeadIn(filled, sleeps: nights.map(\.window) + blockNaps, device: timeline)
-            var night = withLeadIn
-            // Decision 28f stitches sessions 60 min or less apart into one night, and decision 71b
-            // (#278) the overnight sleeps of one night key whatever the gap, so a night can grow after
-            // it was written to Apple Health (back to bed after a mid-night awakening, after the Sleep
-            // Focus finalization or the settle margin let the first part through), and the strap lets the
-            // phone read a night still in progress (decision 58, #274), so a night written early can
-            // be far shorter than the final record. The written night stands against anything that
-            // does not EXTEND it (decision 58b): a different night for its key is kept out unless it
-            // overlaps the written span and ends at least 10 min later (`strapNightExtends`). That
-            // one is stored like any other, and its flush goes through the writer's signature rewrite
-            // (`mirrorSettledNight`: write first, then delete the old span, nap-safe), behind the same
-            // settle margin. Anything else is kept out, so Health gets no second write of it and
-            // nothing written is silently replaced or shortened. A night not yet written still
-            // stitches. A stitched session is not stored as a row of its own: it is 60 min or less
-            // from the night, or an overnight sleep of the night's own key (71c), so it is part of the
-            // main sleep, never a nap (#231, `storeNaps` never sees it). A night joined over a later
-            // part overlaps the written first part and ends later, so it is an extension like any
-            // other (71e). One joined over an EARLIER part ends where the written night ends, so it is
-            // no extension and is kept out: a night an earlier build split as "earlier part = strap
-            // nap, later part = the night in Health" stays split, nothing counted twice (71h, a known
-            // gap; this build's own stitch never makes that split).
-            //
-            // Decision 104a (#278): one exception to "the written night stands", judged where it was
-            // kept out. A sleep the stitch left APART from the written night (disjoint from its span),
-            // of the same key, ending in its wake window, longer asleep, both wholly the strap's,
-            // becomes the night, and the written sleep becomes an ordinary nap (104b) whose old night
-            // write is cleaned from Apple Health once the new night is written (104c). Decision 104p:
-            // a written sleep that can't be a nap is dropped instead (no nap row, the same clean).
-            var extending: DateInterval?
-            var promotion: StrapNightPromotion?
-            if let written = store.writtenNightSpan(for: filled) {
-                if !Self.sameSpan(written, withLeadIn.window), Self.sameSpan(written, filled.window) {
-                    night = filled
-                }
-                if !Self.sameSpan(written, night.window) {
-                    if LocalStore.strapNightExtends(night.window, written: written) {
-                        extending = written
-                    } else if let promoted = store.helioPromotion(of: filled, written: written,
-                                                                  sleeps: nights.map(\.window) + blockNaps,
-                                                                  family: family, device: timeline, now: now) {
-                        night = promoted.night
-                        promotion = promoted
-                    } else {
-                        if keptApartLogged.insert(staged.window).inserted {
-                            helioLog.notice("helio: sleep \(Self.clockSpan(night.window, in: night.recordedTimeZone), privacy: .public) would change a night already in Apple Health (\(Self.clockSpan(written, in: night.recordedTimeZone), privacy: .public)) without extending it; the written night stands")
-                        }
-                        // Decision 104e (i): a kept-out sleep longer than its key's stored night is
-                        // re-derived once, from the strap's records, on the next sync.
-                        if let stranded = store.helioStrandedNightKey(keptOut: filled, written: written, family: family) {
-                            store.noteStrandedNight(stranded, device: timeline)
-                        }
-                        continue
-                    }
-                }
+        where log.owner(ofNightFrom: staged.window.start, to: staged.window.end) == family {
+            // Decision 136 (#278): the night's first evening sleep joins it when the wearer stayed in bed
+            // (`helioEveningJoin`: from this sync's sleeps, else the stored nap, else the stored night's
+            // own earlier fragments, 136e). 136h: before the awake fill and the lead-in, so both see the
+            // joined night. 136g: forward only. A night already in Apple Health takes the join only when
+            // Health holds the joined night already or the strap extends it (58b); otherwise, and never
+            // into a promotion (104a), the night goes on exactly as it would without the join.
+            let joined = store.helioEveningJoin(staged, sleeps: nights, blocks: join.aloneNights, device: timeline)
+            guard !storedNights.contains(where: { $0.windowWithoutLeadIn == staged.window || $0.windowWithoutLeadIn == joined.night.window })
+            else { continue }
+            var plan = nightPlan(joined.night, nights: nights, blocks: join.aloneNights, family: family, timeline: timeline, now: now)
+            var counts = joined.counts
+            if joined.night != staged, plan.isKeptOut || plan.promotion != nil {
+                plan = nightPlan(staged, nights: nights, blocks: join.aloneNights, family: family, timeline: timeline, now: now)
+                counts = HelioEveningJoin.Counts(notJoined: joined.counts.joined + joined.counts.notJoined)
             }
+            eveningJoinCounts[staged.window] = counts.isEmpty ? nil : counts
+            let filled = plan.filled
+            let night = plan.night
+            let extending = plan.extending
+            let promotion = plan.promotion
+            if let written = plan.keptOutOf {
+                if keptApartLogged.insert(staged.window).inserted {
+                    helioLog.notice("helio: sleep \(Self.clockSpan(night.window, in: night.recordedTimeZone), privacy: .public) would change a night already in Apple Health (\(Self.clockSpan(written, in: night.recordedTimeZone), privacy: .public)) without extending it; the written night stands")
+                }
+                // Decision 104e (i): a kept-out sleep longer than its key's stored night is
+                // re-derived once, from the strap's records, on the next sync.
+                if let stranded = store.helioStrandedNightKey(keptOut: filled, written: written, family: family) {
+                    store.noteStrandedNight(stranded, device: timeline)
+                }
+                continue
+            }
+            // Decision 136: a joined night's skin temperature is judged over the record's own sleep, as
+            // without the join. The temperature gate kept no minute of an earlier part (it was no sleep
+            // window when its minutes were fetched), so that part would only thin the coverage.
+            let temperatureSpans = plan.base == staged ? nil : staged.sleepSpans
             let before = (try? store.sleepSummaryOverlapping(start: night.window.start, end: night.window.end))
                 .map { DateInterval(start: $0.inBedStart, end: max($0.inBedStart, $0.inBedEnd)) }
             // Decision 79e (#331 item 1): a night stored before the sync that first sees a nap more than
@@ -749,7 +717,8 @@ final class HelioStoreSink: HelioHistorySink {
             // lead-in stops at the nap (77c). A written night is left as 77f leaves it: no rewrite path.
             // Decision 104a: a promotion replaces the written night's row, whatever the merge would keep.
             let replacing = promotion != nil || (extending == nil && store.helioReplacesStoredCopy(with: night, sleep: filled))
-            let outcome = try store.saveHelioNight(night, device: timeline, replacingStoredCopy: replacing)
+            let outcome = try store.saveHelioNight(night, device: timeline, replacingStoredCopy: replacing,
+                                                   temperatureSpans: temperatureSpans)
             // Keyed by the stitched sleep's own window (what `storeNaps` looks up), never the lead-in's.
             nightOutcomes[staged.window] = outcome
             if outcome == .inserted || outcome == .updated { storedNights.append(night) }
@@ -776,6 +745,87 @@ final class HelioStoreSink: HelioHistorySink {
         // #231: then the naps, judged against the nights as they are stored NOW, so a nap is never
         // chosen over a night (the nights above were stored first, and nothing here touches a night).
         storeNaps(nights, offered: offered, blocks: join.aloneNights, timeline: timeline, now: now)
+    }
+
+    /// What `storeNights` does with one night (`nightPlan`): store `night`, or keep it out of the night
+    /// already in Apple Health (`keptOutOf`, 28f/58b).
+    private struct NightPlan {
+        /// The night the plan started from (this sync's stitched night, or that night with its earlier
+        /// parts joined, decision 136).
+        var base: HelioSleepSelection.Night
+        /// `base` with decision 74's awake fill.
+        var filled: HelioSleepSelection.Night
+        /// What is stored: `filled` with its lead-in (77), or the promoted night (104a).
+        var night: HelioSleepSelection.Night
+        var extending: DateInterval?
+        var promotion: StrapNightPromotion?
+        /// The written span that keeps the night out, when it is kept out.
+        var keptOutOf: DateInterval?
+        var isKeptOut: Bool { keptOutOf != nil }
+    }
+
+    /// The steps `storeNights` takes for one night before it stores it, with no side effect, so the night
+    /// with its earlier parts joined (decision 136) and the night without them can both be judged and only
+    /// one acted on:
+    /// - decision 74 (#278): the awake time between the night's fragments, from the stored heart rate (the
+    ///   activity round, which ingests it, runs before this sleep round). Inside the window, so every
+    ///   window rule below judges the night exactly as before;
+    /// - decision 77 (#328): the in-bed lead-in before the first fragment, from the stored heart rate and
+    ///   steps (77b), judged after the stitch and the nap split (77c: `base` is already stitched, and the
+    ///   sync's other sleeps, naps to be included, clamp it). It moves the window's start only. 77f: a night
+    ///   already in Apple Health is never rewritten for it. Written with this very lead-in, it passes as
+    ///   before; written without one (an earlier build, or before the heart rate was stored), it goes on
+    ///   WITHOUT a lead-in, exactly as before decision 77, so the card and Health keep agreeing; any other
+    ///   start-only difference is kept out below (28f, 58b). Only an extension (58b) takes its lead-in
+    ///   along. Decision 77j: the clamp also takes this sync's activity-block sleeps that may be naps (more
+    ///   than `napGap` before the night's sleep; a closer one is never a nap, 76b), so the lead-in stops at
+    ///   the end of a block nap `storeNaps` is about to judge, never swallowing it;
+    /// - decision 28f stitches sessions 60 min or less apart into one night, and decision 71b (#278) the
+    ///   overnight sleeps of one night key whatever the gap, so a night can grow after it was written to
+    ///   Apple Health (back to bed after a mid-night awakening, after the Sleep Focus finalization or the
+    ///   settle margin let the first part through), and the strap lets the phone read a night still in
+    ///   progress (decision 58, #274), so a night written early can be far shorter than the final record.
+    ///   The written night stands against anything that does not EXTEND it (decision 58b): a different
+    ///   night for its key is kept out unless it overlaps the written span and ends at least 10 min later
+    ///   (`strapNightExtends`). That one is stored like any other, and its flush goes through the writer's
+    ///   signature rewrite (`mirrorSettledNight`: write first, then delete the old span, nap-safe), behind
+    ///   the same settle margin. Anything else is kept out, so Health gets no second write of it and
+    ///   nothing written is silently replaced or shortened. A night not yet written still stitches. A
+    ///   stitched session is not stored as a row of its own: it is 60 min or less from the night, or an
+    ///   overnight sleep of the night's own key (71c), so it is part of the main sleep, never a nap (#231,
+    ///   `storeNaps` never sees it). A night joined over a later part overlaps the written first part and
+    ///   ends later, so it is an extension like any other (71e). One joined over an EARLIER part ends where
+    ///   the written night ends, so it is no extension and is kept out: a night an earlier build split as
+    ///   "earlier part = strap nap, later part = the night in Health" stays split, nothing counted twice
+    ///   (71h, a known gap; this build's own stitch never makes that split);
+    /// - decision 104a (#278): one exception to "the written night stands", judged where it was kept out.
+    ///   A sleep the stitch left APART from the written night (disjoint from its span), of the same key,
+    ///   ending in its wake window, longer asleep, both wholly the strap's, becomes the night, and the
+    ///   written sleep becomes an ordinary nap (104b) whose old night write is cleaned from Apple Health
+    ///   once the new night is written (104c). Decision 104p: a written sleep that can't be a nap is
+    ///   dropped instead (no nap row, the same clean).
+    private func nightPlan(_ base: HelioSleepSelection.Night, nights: [HelioSleepSelection.Night],
+                           blocks: [HelioSleepSelection.Night], family: DeviceOwnershipLog.Family,
+                           timeline: SyncDeviceID, now: Date) -> NightPlan {
+        let filled = store.helioAwakeFilled(base, device: timeline)
+        let blockNaps = blocks.map(\.window).filter { base.window.start.timeIntervalSince($0.end) > HelioSleepSelection.napGap }
+        let withLeadIn = store.helioWithLeadIn(filled, sleeps: nights.map(\.window) + blockNaps, device: timeline)
+        var plan = NightPlan(base: base, filled: filled, night: withLeadIn)
+        guard let written = store.writtenNightSpan(for: filled) else { return plan }
+        if !Self.sameSpan(written, withLeadIn.window), Self.sameSpan(written, filled.window) {
+            plan.night = filled
+        }
+        guard !Self.sameSpan(written, plan.night.window) else { return plan }
+        if LocalStore.strapNightExtends(plan.night.window, written: written) {
+            plan.extending = written
+        } else if let promoted = store.helioPromotion(of: filled, written: written, sleeps: nights.map(\.window) + blockNaps,
+                                                      family: family, device: timeline, now: now) {
+            plan.night = promoted.night
+            plan.promotion = promoted
+        } else {
+            plan.keptOutOf = written
+        }
+        return plan
     }
 
     /// Decision 97c (#408): whether the late main sleep `late` may be offered as a night: it never takes a
@@ -1101,6 +1151,11 @@ final class HelioStoreSink: HelioHistorySink {
         for outcome in nightOutcomes.values { summary.outcomes[outcome, default: 0] += 1 }
         summary.keptOut58b = keptApartLogged.count
         summary.demoted = promotedWindows.count
+        for counts in eveningJoinCounts.values {
+            summary.eveningJoinedAsleep += counts.joinedAsleep
+            summary.eveningJoinedAwake += counts.joinedAwake
+            summary.eveningNotJoined += counts.notJoined
+        }
         summary.napsStored = napsStoredWindows.count
         summary.napsUnsettled = napsUnsettledWindows.count
         summary.napsTooShort = napsTooShortWindows.count
