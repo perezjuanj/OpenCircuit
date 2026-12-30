@@ -5,9 +5,9 @@ import XCTest
 final class ExerciseBankFileTests: XCTestCase {
     private let bank = WorkoutBuilderFixture.bank
 
-    func testNinetyUniqueIds() {
-        XCTAssertEqual(bank.exercises.count, 90)
-        XCTAssertEqual(Set(bank.exercises.map(\.id)).count, 90)
+    func testUniqueIdsAndCount() {
+        XCTAssertEqual(bank.exercises.count, 103)
+        XCTAssertEqual(Set(bank.exercises.map(\.id)).count, 103)
     }
 
     func testSourcePinnedToTheCommit() {
@@ -28,6 +28,7 @@ final class ExerciseBankFileTests: XCTestCase {
             XCTAssertTrue(Set(e["gear"] as? [String] ?? ["?"]).isSubset(of: gear), "\(e["id"]!)")
             XCTAssertTrue(Set(e["skipFor"] as? [String] ?? ["?"]).isSubset(of: areas), "\(e["id"]!)")
             XCTAssertTrue(["standard", "harder"].contains(e["level"] as? String ?? ""), "\(e["id"]!)")
+            XCTAssertTrue(["compound", "isolation"].contains(e["kind"] as? String ?? ""), "\(e["id"]!)")
         }
         // Every slot has at least one exercise.
         XCTAssertEqual(Set(bank.exercises.map(\.slot)), Set(ExerciseSlot.allCases))
@@ -45,9 +46,9 @@ final class ExerciseBankFileTests: XCTestCase {
             if e.animated { animated += 1 }
         }
         XCTAssertEqual(bank.exercises.filter { $0.hold != nil }.count, 4)
-        XCTAssertEqual(animated, 86)
+        XCTAssertEqual(animated, 99)
         let files = (try? fm.contentsOfDirectory(atPath: art.path)) ?? []
-        XCTAssertEqual(files.count, 176, "art/ holds the staged files and nothing else")
+        XCTAssertEqual(files.count, 202, "art/ holds the staged files and nothing else")
     }
 
     func testAllSixLanguagesHaveTheSameNumberOfSteps() {
