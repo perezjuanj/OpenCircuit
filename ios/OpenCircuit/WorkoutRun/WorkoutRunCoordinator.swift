@@ -405,9 +405,12 @@ final class WorkoutRunCoordinator {
         store.delete(device: device, start: start)
     }
 
-    /// At launch: entries whose workout is gone are closed at their last set. A workout an alert may
-    /// still offer keeps its entry open, so "Not now" leaves it open.
+    /// At launch: a leftover rest notification goes, and entries whose workout is gone are closed at
+    /// their last set. A workout an alert may still offer keeps its entry open, so "Not now" leaves it
+    /// open.
     func launch() async {
+        // A "Rest is over" a killed run left pending would fire for a run that no longer exists (132i).
+        if run == nil { notifier.cancel() }
         if !store.loaded { await store.load() }
         var keep = recoverableStarts()
         if let entry, run != nil { keep.append((entry.device, entry.workoutStart)) }

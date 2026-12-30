@@ -618,15 +618,12 @@ struct StrapWorkoutHooks: ViewModifier {
                 get: { recoveryAlert.isPresented },
                 set: { recoveryAlert.setPresented($0) })
             ) {
-                // The start is read when the alert is drawn: the binding may clear the workout first (#296).
                 // A saved workout's set log is kept on Save and deleted on Discard (#504, 132l).
-                Button("Save to Health") { [start = recorder.recoverable?.ledger.start] in
-                    recoveryAlert.save()
-                    WorkoutRunCoordinator.shared.recoverySaved(device: .strap, start: start)
+                Button("Save to Health") {
+                    StrapRecoveryAnswers.save(recoveryAlert, recorder: recorder, runs: .shared)
                 }
-                Button("Discard", role: .destructive) { [start = recorder.recoverable?.ledger.start] in
-                    recoveryAlert.discard()
-                    WorkoutRunCoordinator.shared.recoveryDiscarded(device: .strap, start: start)
+                Button("Discard", role: .destructive) {
+                    StrapRecoveryAnswers.discard(recoveryAlert, recorder: recorder, runs: .shared)
                 }
                 Button("Not Now", role: .cancel) { recoveryAlert.notNow() }
             } message: {
@@ -716,5 +713,24 @@ struct StrapWristPicker: View {
             }
             .pickerStyle(.segmented)
         }
+    }
+}
+
+/// The interrupted-workout alert's Save and Discard, with the saved workout's set log (#504, 132l): kept
+/// on Save, deleted on Discard. The log is found by the workout's start, read from the recorder's offer
+/// at the tap: SwiftUI may run the alert's `isPresented` setter (which hides `recoverable`) before or
+/// after the button's action (#296), and the offer outlives that hide, as the ring's snapshot does.
+@MainActor
+enum StrapRecoveryAnswers {
+    static func save(_ alert: StrapRecoveryAlert, recorder: StrapWorkoutRecorder, runs: WorkoutRunCoordinator) {
+        let start = recorder.offeredRecoveryStart ?? recorder.recoverable?.ledger.start
+        alert.save()
+        runs.recoverySaved(device: .strap, start: start)
+    }
+
+    static func discard(_ alert: StrapRecoveryAlert, recorder: StrapWorkoutRecorder, runs: WorkoutRunCoordinator) {
+        let start = recorder.offeredRecoveryStart ?? recorder.recoverable?.ledger.start
+        alert.discard()
+        runs.recoveryDiscarded(device: .strap, start: start)
     }
 }

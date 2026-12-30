@@ -1,8 +1,10 @@
+import CoreLocation
 import Observation
 import SwiftUI
 import UIKit
 import XCTest
 import OpenCircuitKit
+import ZeppKit
 @testable import OpenCircuit
 
 // After the first review of the run screen (#504, decision 132q): the rendered heart rate turns "--" by
@@ -496,5 +498,168 @@ final class WorkoutRunSaveFailureHostedTests: XCTestCase {
         let onDisk = await WorkoutSetLogFile(url: url).load()
         XCTAssertEqual(onDisk.first?.sets.count, 3, "the sets that failed are written with the next one")
         XCTAssertFalse(AccessibilityTestSupport.labels(in: vc.view).contains(line))
+    }
+}
+
+// MARK: - Review U1: the strap's recovery answers find the set log whatever order SwiftUI runs things in
+
+@MainActor
+private final class U1Source: StrapWorkoutHeartRateSource {
+    let timeline = SyncDeviceID.timeline(for: .zeppOS(model: "Helio Strap"), identityID: "U1-STRAP")
+    var isLinkConnected = true
+    var ready = true
+    var syncing = false
+    var canStreamHeartRate = true
+    var workoutHeartRateNoReading = false
+    var heartRateBroadcastFallbackOn = false
+    var heartRateObserver: (@MainActor (Int, Date) -> Void)?
+    var rrIntervalsReceived = 0
+    func startWorkoutHeartRate() {}
+    func stopWorkoutHeartRate() {}
+    func sendOwedOrphanStop() {}
+    func syncHistory(manual: Bool) {}
+}
+
+@MainActor
+private final class U1Health: StrapWorkoutHealthWriting {
+    func save(_ write: StrapWorkoutWrite) async -> Bool { true }
+}
+
+@MainActor
+private final class U1Journal: StrapWorkoutJournalStoring {
+    var journal: StrapWorkoutJournal?
+    var samples: [HRSample] = []
+    var parked: [StrapWorkoutParked] = []
+    func loadJournal() -> StrapWorkoutJournal? { journal }
+    func saveJournal(_ journal: StrapWorkoutJournal) { self.journal = journal }
+    func appendSamples(_ samples: [HRSample]) { self.samples += samples }
+    func loadSamples() -> [HRSample] { samples }
+    func clearRunning() { journal = nil; samples = [] }
+    func parkRunning() { if let journal { parked.append(StrapWorkoutParked(journal: journal, samples: samples)) }; journal = nil }
+    func loadParked() -> [StrapWorkoutParked] { parked }
+    func saveParked(_ parked: [StrapWorkoutParked]) { self.parked = parked }
+    func loadLanding() -> [StrapWorkoutLandingBatch] { [] }
+    func saveLanding(_ batches: [StrapWorkoutLandingBatch]) {}
+}
+
+@MainActor
+private final class U1HRStore: StrapWorkoutHRStore {
+    func insertWorkoutHeartRate(_ samples: [HRSample], timeline: SyncDeviceID) throws {}
+}
+
+private final class U1Location: WorkoutLocationTracking {
+    var gpsActive = false
+    var distanceMeters: Double?
+    var route: [CLLocation] = []
+    var keepAliveUnavailable = false
+    func start(route: Bool) {}
+    func setPaused(_ paused: Bool) {}
+    func stop() {}
+}
+
+@MainActor
+final class StrapRecoveryAnswersTests: XCTestCase {
+    private var keep: [AnyObject] = []
+
+    private func recorder(_ journal: U1Journal) -> StrapWorkoutRecorder {
+        let suite = UserDefaults(suiteName: "u1-\(UUID().uuidString)")!
+        let source = U1Source()
+        let r = StrapWorkoutRecorder(
+            source: { source }, health: U1Health(), journal: journal, hrStore: { U1HRStore() },
+            location: U1Location(), liveActivity: nil,
+            profile: { UserProfile(age: 40, weightKg: 70, heightCm: 175, sex: .male) }, indoorKeepAlive: { false },
+            orphanStop: StrapWorkoutOrphanStop(suite), ownWindows: OwnWorkoutWindows(suite),
+            autoTick: false, managesIdleTimer: false)
+        keep.append(r)
+        return r
+    }
+
+    /// A strap workout killed mid-run with a saved workout's log open, and the next launch's recorder
+    /// offering it back.
+    private func interrupted() async throws -> (StrapWorkoutRecorder, WorkoutRunCoordinator, URL, Date) {
+        let journal = U1Journal()
+        let dead = recorder(journal)
+        dead.selectedSport = .strengthTraining
+        dead.start()
+        let start = try XCTUnwrap(journal.journal?.ledger.start)
+        journal.samples = [HRSample(bpm: 120, start: start.addingTimeInterval(1), end: start.addingTimeInterval(2))]
+        let launch = recorder(journal)
+        launch.resolveOrphan(now: start.addingTimeInterval(3600))
+        XCTAssertNotNil(launch.recoverable, "offered at the launch")
+
+        let url = fixURL()
+        let store = WorkoutSetLogStore(file: WorkoutSetLogFile(url: url))
+        let runs = WorkoutRunCoordinator(store: store, notifier: FakeRestNotifier())
+        runs.savedWorkouts = nil
+        store.upsert(WorkoutSetLogEntry(device: .strap, workoutStart: start, savedWorkoutId: UUID(), savedWorkoutName: "S",
+                                        planned: [], updatedAt: start))
+        await store.flush()
+        return (launch, runs, url, start)
+    }
+
+    func testDiscardDeletesTheLogWhenTheDismissalRunsFirst() async throws {
+        let (launch, runs, url, _) = try await interrupted()
+        let alert = StrapRecoveryAlert(recorder: launch, onSaved: {})
+        alert.setPresented(false)                 // SwiftUI runs the setter first
+        StrapRecoveryAnswers.discard(alert, recorder: launch, runs: runs)
+        await runs.store.flush()
+        let onDisk = await WorkoutSetLogFile(url: url).load()
+        XCTAssertTrue(onDisk.isEmpty, "the discarded workout's log was left behind")
+    }
+
+    func testDiscardDeletesTheLogWhenTheActionRunsFirst() async throws {
+        let (launch, runs, url, _) = try await interrupted()
+        let alert = StrapRecoveryAlert(recorder: launch, onSaved: {})
+        StrapRecoveryAnswers.discard(alert, recorder: launch, runs: runs)
+        alert.setPresented(false)
+        await runs.store.flush()
+        let onDisk = await WorkoutSetLogFile(url: url).load()
+        XCTAssertTrue(onDisk.isEmpty)
+    }
+
+    func testSaveKeepsAndClosesTheLogInEitherOrder() async throws {
+        for setterFirst in [true, false] {
+            let (launch, runs, url, start) = try await interrupted()
+            let alert = StrapRecoveryAlert(recorder: launch, onSaved: {})
+            if setterFirst { alert.setPresented(false) }
+            StrapRecoveryAnswers.save(alert, recorder: launch, runs: runs)
+            if !setterFirst { alert.setPresented(false) }
+            await runs.store.flush()
+            let onDisk = await WorkoutSetLogFile(url: url).load()
+            XCTAssertEqual(onDisk.count, 1, "setterFirst=\(setterFirst)")
+            XCTAssertTrue(onDisk.first?.matches(device: .strap, start: start) == true)
+            XCTAssertNotNil(onDisk.first?.closedAt, "setterFirst=\(setterFirst): the saved workout's log is closed")
+        }
+    }
+}
+
+// MARK: - Review N1: a leftover rest notification is cancelled at launch when no run is live
+
+@MainActor
+final class WorkoutRunLaunchTests: XCTestCase {
+    func testLaunchCancelsALeftoverRestNotification() async {
+        let notifier = FakeRestNotifier()
+        let c = WorkoutRunCoordinator(store: WorkoutSetLogStore(file: WorkoutSetLogFile(url: fixURL())), notifier: notifier)
+        c.savedWorkouts = nil
+        c.recoverableStarts = { [] }
+        await c.launch()
+        XCTAssertEqual(notifier.cancels, 1, "a killed run's 'Rest is over' stays pending")
+    }
+
+    func testLaunchLeavesALiveRunsNotificationAlone() async {
+        let notifier = FakeRestNotifier()
+        let c = WorkoutRunCoordinator(store: WorkoutSetLogStore(file: WorkoutSetLogFile(url: fixURL())), notifier: notifier)
+        c.buzz = {}
+        c.savedWorkouts = nil
+        c.recoverableStarts = { [] }
+        let recorder = FakeRunRecorder()
+        let w = fixWorkout([fixItem("a", sets: 2, rest: 60)])
+        _ = await c.start(w, rows: fixRows(w), recorder: recorder) { recorder.workoutStart = f0; return true }
+        c.setDone()
+        XCTAssertEqual(notifier.scheduled.count, 1)
+        let cancels = notifier.cancels
+        await c.launch()
+        XCTAssertEqual(notifier.cancels, cancels, "the live rest's notification was cancelled")
+        await recorder.end()
     }
 }

@@ -746,8 +746,11 @@ final class WorkoutRunSourceTests: XCTestCase {
         XCTAssertTrue(content.contains("WorkoutRunCoordinator.shared.recoverySaved(device: .ring, start: recovered.start)"))
         XCTAssertTrue(content.contains("WorkoutRunCoordinator.shared.recoveryDiscarded(device: .ring, start: start)"))
         let strap = try read("OpenCircuit/Helio/StrapWorkoutView.swift")
-        XCTAssertTrue(strap.contains("WorkoutRunCoordinator.shared.recoverySaved(device: .strap, start: start)"))
-        XCTAssertTrue(strap.contains("WorkoutRunCoordinator.shared.recoveryDiscarded(device: .strap, start: start)"))
+        // The strap's buttons go through `StrapRecoveryAnswers`, which reads the start from the offer (review U1).
+        XCTAssertTrue(strap.contains("StrapRecoveryAnswers.save(recoveryAlert, recorder: recorder, runs: .shared)"))
+        XCTAssertTrue(strap.contains("StrapRecoveryAnswers.discard(recoveryAlert, recorder: recorder, runs: .shared)"))
+        XCTAssertTrue(strap.contains("runs.recoverySaved(device: .strap, start: start)"))
+        XCTAssertTrue(strap.contains("runs.recoveryDiscarded(device: .strap, start: start)"))
     }
 }
 
