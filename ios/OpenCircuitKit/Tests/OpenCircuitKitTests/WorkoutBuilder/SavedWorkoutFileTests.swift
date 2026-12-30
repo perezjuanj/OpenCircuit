@@ -51,6 +51,27 @@ final class SavedWorkoutFileTests: XCTestCase {
         XCTAssertEqual(v4, ["New"])
     }
 
+    /// N3: three unreadable files kept aside in the same second: none replaces an earlier one.
+    func testKeptAsideFilesNeverReplaceEachOther() async throws {
+        var contents: [Data] = []
+        for n in 1...3 {
+            let junk = Data("garbage-\(n)".utf8)
+            contents.append(junk)
+            try junk.write(to: url)
+            let file = SavedWorkoutFile(url: url, now: { Date(timeIntervalSince1970: 1_000_000) })
+            _ = await file.load()
+            let state = await file.state
+            guard case .recoveredUnreadable(let aside) = state else { return XCTFail("file \(n): \(state)") }
+            XCTAssertEqual(try Data(contentsOf: aside), junk)
+        }
+        let kept = try FileManager.default.contentsOfDirectory(atPath: dir.path)
+            .filter { $0.hasPrefix("SavedWorkouts.unreadable-1000000") }
+        XCTAssertEqual(kept.count, 3, "\(kept)")
+        let keptData = try Set(kept.map { try Data(contentsOf: dir.appendingPathComponent($0)) })
+        XCTAssertEqual(keptData, Set(contents))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
     func testWrongShapeCountsAsUnreadable() async throws {
         try Data(#"{"version":1,"workouts":[{"oops":true}]}"#.utf8).write(to: url)
         let file = SavedWorkoutFile(url: url, now: { Date(timeIntervalSince1970: 5) })

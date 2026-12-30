@@ -30,6 +30,9 @@ public struct SavedWorkout: Codable, Equatable, Hashable, Identifiable, Sendable
 
 public enum SavedWorkouts {
     public static let fileName = "SavedWorkouts.json"
+    /// The file format's version. Bump it whenever a new gear, body area, focus or effort value is
+    /// added: an older app reading a saved workout with a value it doesn't know finds the whole file
+    /// unreadable and keeps it aside, while a newer version number makes it read-only instead.
     public static let currentVersion = 1
     public static let cap = 200
     public static let nameLimit = 60
@@ -136,10 +139,13 @@ public actor SavedWorkoutFile {
     private func keepAside() {
         workouts = []
         let stamp = Int(now().timeIntervalSince1970)
-        let aside = url.deletingLastPathComponent()
-            .appendingPathComponent("SavedWorkouts.unreadable-\(stamp).json")
+        let dir = url.deletingLastPathComponent()
+        var aside = dir.appendingPathComponent("SavedWorkouts.unreadable-\(stamp).json")
+        // Never replace an earlier kept-aside file: a second one in the same second gets a unique name.
+        if FileManager.default.fileExists(atPath: aside.path) {
+            aside = dir.appendingPathComponent("SavedWorkouts.unreadable-\(stamp)-\(UUID().uuidString).json")
+        }
         do {
-            if FileManager.default.fileExists(atPath: aside.path) { try FileManager.default.removeItem(at: aside) }
             try FileManager.default.moveItem(at: url, to: aside)
             state = .recoveredUnreadable(keptAside: aside)
         } catch {

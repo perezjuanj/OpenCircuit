@@ -217,9 +217,14 @@ public enum WorkoutPlanner {
     /// 40 s a set (its seconds for a hold), doubled when done per side, plus rest between sets, plus
     /// 60 s for the exercise.
     public static func seconds(_ item: WorkoutItem, perSide: Bool) -> Int {
-        let sets = max(item.sets, 0)
-        let work = (item.holdSeconds ?? secondsPerSet) * (perSide ? 2 : 1)
-        return sets * work + max(sets - 1, 0) * max(item.restSeconds, 0) + secondsPerExercise
+        seconds(sets: item.sets, holdSeconds: item.holdSeconds, restSeconds: item.restSeconds, perSide: perSide)
+    }
+
+    /// The one estimate formula; `build` uses it on prescriptions, `seconds(_:perSide:)` on rows.
+    static func seconds(sets: Int, holdSeconds: Int?, restSeconds: Int, perSide: Bool) -> Int {
+        let sets = max(sets, 0)
+        let work = (holdSeconds ?? secondsPerSet) * (perSide ? 2 : 1)
+        return sets * work + max(sets - 1, 0) * max(restSeconds, 0) + secondsPerExercise
     }
 
     public static func estimateSeconds(_ items: [WorkoutItem], bank: [String: Exercise]) -> Int {
@@ -263,8 +268,8 @@ public enum WorkoutPlanner {
             var total = 0
             for (position, pick) in ordered(picks).enumerated() {
                 let p = prescription(pick.exercise, effort: request.effort, position: position, extraSets: pick.extraSets)
-                let work = (p.holdSeconds ?? secondsPerSet) * (pick.exercise.perSide ? 2 : 1)
-                total += p.sets * work + max(p.sets - 1, 0) * p.restSeconds + secondsPerExercise
+                total += seconds(sets: p.sets, holdSeconds: p.holdSeconds, restSeconds: p.restSeconds,
+                                 perSide: pick.exercise.perSide)
             }
             return total
         }
