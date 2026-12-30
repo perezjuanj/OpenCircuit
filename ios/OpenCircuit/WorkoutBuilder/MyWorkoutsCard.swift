@@ -155,7 +155,7 @@ enum WorkoutSheetRoute: Identifiable, Hashable {
         switch self {
         case .build: return "build"
         case .scratch: return "scratch"
-        case .edit(let id): return "edit-\(id.uuidString)"
+        case .edit(let id): return "edit-\(id.uuidString)" // i18n: machine
         case .list: return "list"
         }
     }

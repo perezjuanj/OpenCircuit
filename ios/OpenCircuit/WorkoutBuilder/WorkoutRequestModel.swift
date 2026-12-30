@@ -43,6 +43,7 @@ enum WorkoutRequestModel {
 struct OnDeviceRequestReader: WorkoutRequestReader {
 
     @Generable enum GearChoice: String, CaseIterable {
+        case notStated
         case dumbbells, barbell, kettlebell, bench, bands, pullUpBar, cables, machines
         case noEquipment, fullGym
     }
@@ -57,15 +58,15 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
     }
 
     @Generable struct Form {
-        @Guide(description: "Minutes the user has. 0 if not stated.", .range(0...240))
+        @Guide(description: "Minutes the message states. 0 if it states none.", .range(0...240)) // i18n: machine
         var minutes: Int
-        @Guide(description: "Equipment the user says they have. Empty if not stated. noEquipment if they have none.")
+        @Guide(description: "Only equipment the message names. notStated if it names none. noEquipment only if it says there is no equipment.") // i18n: machine
         var gear: [GearChoice]
-        @Guide(description: "What to train. notStated if not stated.")
+        @Guide(description: "What to train, only if the message says so. Otherwise notStated.") // i18n: machine
         var focus: FocusChoice
-        @Guide(description: "Body areas the user wants to skip or says hurt. Empty if none mentioned.")
+        @Guide(description: "Body areas the user wants to skip or says hurt. Empty if none mentioned.") // i18n: machine
         var skipped: [AreaChoice]
-        @Guide(description: "How hard. notStated if not stated.")
+        @Guide(description: "How hard, only if the message says so. Otherwise notStated.") // i18n: machine
         var effort: EffortChoice
     }
 
@@ -80,11 +81,13 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
 
     static func reading(_ form: Form) -> WorkoutRequestReading {
         var gear: Set<Gear>?
-        if !form.gear.isEmpty {
-            if form.gear.contains(.fullGym) {
+        // A vague message often came back with a gear pick it never named; "notStated" is its way out.
+        let named = form.gear.filter { $0 != .notStated }
+        if !named.isEmpty {
+            if named.contains(.fullGym) {
                 gear = Set(Gear.allCases)
             } else {
-                gear = Set(form.gear.compactMap { Gear(rawValue: $0.rawValue) })
+                gear = Set(named.compactMap { Gear(rawValue: $0.rawValue) })
             }
         }
         let focus: WorkoutFocus? = form.focus == .notStated ? nil : WorkoutFocus(rawValue: form.focus.rawValue)
