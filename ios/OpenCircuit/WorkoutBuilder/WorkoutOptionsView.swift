@@ -29,6 +29,14 @@ struct WorkoutOptionsView: View {
                     ForEach(WorkoutFocus.allCases, id: \.self) { Text(WorkoutBuilderCopy.focus($0)).tag($0) }
                 }
                 .frame(minHeight: 44)
+                // Decision 133f: a muscle to lean into; a misread one is visible here and in the title.
+                Picker(WorkoutBuilderCopy.emphasisTitle, selection: $draft.emphasis) {
+                    Text(WorkoutBuilderCopy.noEmphasis).tag(WorkoutEmphasis?.none)
+                    ForEach(WorkoutEmphasis.allCases, id: \.self) {
+                        Text(WorkoutBuilderCopy.emphasis($0)).tag(WorkoutEmphasis?.some($0))
+                    }
+                }
+                .frame(minHeight: 44)
                 Picker(WorkoutBuilderCopy.effortTitle, selection: $draft.effort) {
                     ForEach(WorkoutEffort.allCases, id: \.self) { Text(WorkoutBuilderCopy.effort($0)).tag($0) }
                 }
