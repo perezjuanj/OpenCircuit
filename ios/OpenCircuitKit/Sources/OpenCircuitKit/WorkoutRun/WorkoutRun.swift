@@ -113,6 +113,9 @@ public struct WorkoutRun: Equatable, Sendable {
     }
 
     public static let restStep = 15
+    /// A clock reading this much earlier than the latest one is the phone's clock set back (132q-4);
+    /// less is time-sync jitter.
+    public static let clockSlack: TimeInterval = 1
 
     public let rows: [Row]
     public private(set) var current: Int
@@ -123,6 +126,8 @@ public struct WorkoutRun: Equatable, Sendable {
     /// The workout is paused since then.
     public private(set) var pausedAt: Date?
     public private(set) var drafts: [UUID: Draft]
+    /// The latest clock reading the run has seen, to notice the phone's clock being set back.
+    public private(set) var latestClock: Date?
     private var undoStack: [Snapshot] = []
     /// The state when the running hold was started: what undo of its set puts back.
     private var holdOrigin: Snapshot?
@@ -173,16 +178,82 @@ public struct WorkoutRun: Equatable, Sendable {
     /// The clock the run counts on: frozen at the pause while paused.
     private func clock(_ now: Date) -> Date { pausedAt ?? now }
 
-    /// Seconds of rest left, never negative.
-    public func restRemaining(at now: Date) -> TimeInterval {
-        guard case .rest(let rest) = phase else { return 0 }
-        return max(0, rest.endsAt.timeIntervalSince(clock(now)))
+    /// How a reading compares with the latest one seen. A pause stops the countdowns, so while paused
+    /// the clock may do what it likes.
+    private enum ClockReading { case forward, jitter(TimeInterval), setBack }
+
+    private func reading(_ now: Date) -> ClockReading {
+        guard pausedAt == nil, let latestClock, now < latestClock else { return .forward }
+        let back = latestClock.timeIntervalSince(now)
+        return back > Self.clockSlack ? .setBack : .jitter(back)
     }
 
-    /// Seconds of the current hold side left, never negative.
+    /// The time the countdowns are read at: the run's clock, never earlier than the latest reading
+    /// (jitter adds nothing), and nil once the clock was set back (the countdown is over).
+    private func countdownClock(_ now: Date) -> Date? {
+        switch reading(now) {
+        case .forward: return clock(now)
+        case .jitter: return latestClock
+        case .setBack: return nil
+        }
+    }
+
+    /// Seconds of rest left: never negative and never more than the rest's length (132q-4).
+    public func restRemaining(at now: Date) -> TimeInterval {
+        guard case .rest(let rest) = phase, let time = countdownClock(now) else { return 0 }
+        return min(TimeInterval(max(0, rest.total)), max(0, rest.endsAt.timeIntervalSince(time)))
+    }
+
+    /// Seconds of the current hold side left: never negative and never more than the side's length.
     public func holdRemaining(at now: Date) -> TimeInterval {
-        guard case .hold(let hold) = phase else { return 0 }
-        return max(0, TimeInterval(hold.target) - max(0, clock(now).timeIntervalSince(hold.startedAt)))
+        guard case .hold(let hold) = phase, let time = countdownClock(now) else { return 0 }
+        return max(0, TimeInterval(hold.target) - max(0, time.timeIntervalSince(hold.startedAt)))
+    }
+
+    /// Notes a clock reading, before every action and tick. The phone's clock set back (132q-4): the run
+    /// can't know how much real time passed, and a rest or a hold must never get longer, so the
+    /// countdown is over: a rest returns to the exercise, a hold's side ends with the seconds known to
+    /// be held. Jitter moves the countdowns back by itself, so it adds nothing either.
+    private mutating func see(_ now: Date) -> [Event] {
+        var events: [Event] = []
+        switch reading(now) {
+        case .forward:
+            break
+        case .jitter(let back):
+            switch phase {
+            case .rest(var rest):
+                rest.endsAt = rest.endsAt.addingTimeInterval(-back)
+                phase = .rest(rest)
+            case .hold(var hold):
+                hold.startedAt = hold.startedAt.addingTimeInterval(-back)
+                phase = .hold(hold)
+            case .exercise, .allDone:
+                break
+            }
+        case .setBack:
+            let known = latestClock ?? now
+            switch phase {
+            case .rest:
+                phase = .exercise
+                events.append(.restOver)
+            case .hold(var hold):
+                guard let row = currentRow else { break }
+                if row.perSide && hold.side == 1 {
+                    hold.side = 2
+                    hold.startedAt = now
+                    phase = .hold(hold)
+                    events.append(.holdSideOver)
+                } else {
+                    let held = Int(min(Double(hold.target), max(0, known.timeIntervalSince(hold.startedAt))).rounded(.down))
+                    completeHold(row: row, hold: hold, seconds: held, at: now, restFrom: now)
+                    if let last = logged.last { events.append(.holdDone(last)) }
+                }
+            case .exercise, .allDone:
+                break
+            }
+        }
+        latestClock = now
+        return events
     }
 
     /// When the rest-is-over notification should fire: the rest's end while it runs, nil otherwise
@@ -215,6 +286,7 @@ public struct WorkoutRun: Equatable, Sendable {
     /// (or the values given). False when there is no set to log.
     @discardableResult
     public mutating func logSet(reps: Int? = nil, seconds: Int? = nil, weight: WorkoutWeight?? = nil, at now: Date) -> Bool {
+        _ = see(now)
         guard phase == .exercise, let row = currentRow, !isFinished(row) else { return false }
         let draft = self.draft(row.id)
         let before = snapshot
@@ -233,6 +305,7 @@ public struct WorkoutRun: Equatable, Sendable {
     /// "Start hold": counts down the row's seconds (each side in turn where per side).
     @discardableResult
     public mutating func startHold(at now: Date) -> Bool {
+        _ = see(now)
         guard phase == .exercise, let row = currentRow, row.isHold, !isFinished(row) else { return false }
         let target = max(1, draft(row.id).seconds ?? row.item.holdSeconds ?? 1)
         holdOrigin = snapshot
@@ -243,6 +316,7 @@ public struct WorkoutRun: Equatable, Sendable {
     /// "Set done" during a hold: logs the seconds really held on the side it is on.
     @discardableResult
     public mutating func finishHold(at now: Date) -> Bool {
+        _ = see(now)
         guard case .hold(let hold) = phase, let row = currentRow else { return false }
         let held = Int(min(Double(hold.target), max(0, clock(now).timeIntervalSince(hold.startedAt))).rounded(.down))
         completeHold(row: row, hold: hold, seconds: held, at: now, restFrom: clock(now))
@@ -293,8 +367,11 @@ public struct WorkoutRun: Equatable, Sendable {
     /// end goes back to the exercise. Catches up on everything that happened while the app was away.
     @discardableResult
     public mutating func tick(now: Date) -> [Event] {
-        guard pausedAt == nil else { return [] }
-        var events: [Event] = []
+        guard pausedAt == nil else {
+            latestClock = now
+            return []
+        }
+        var events = see(now)
         while true {
             switch phase {
             case .hold(var hold):
@@ -322,12 +399,14 @@ public struct WorkoutRun: Equatable, Sendable {
     // MARK: Rest
 
     public mutating func skipRest(at now: Date) {
+        _ = see(now)
         guard case .rest = phase else { return }
         phase = .exercise
     }
 
     /// Minus or plus 15 s. A rest taken down to nothing is over.
     public mutating func adjustRest(by seconds: Int, at now: Date) {
+        _ = see(now)
         guard case .rest(var rest) = phase else { return }
         rest.endsAt = rest.endsAt.addingTimeInterval(TimeInterval(seconds))
         rest.total = max(0, rest.total + seconds)
@@ -339,6 +418,7 @@ public struct WorkoutRun: Equatable, Sendable {
     /// "Skip": the current row's other sets stay undone and the run moves on. They can be picked up from
     /// the list.
     public mutating func skipExercise(at now: Date) {
+        _ = see(now)
         switch phase {
         case .exercise, .hold: break
         case .rest, .allDone: return
@@ -357,6 +437,7 @@ public struct WorkoutRun: Equatable, Sendable {
     /// From the list: go to any row with a set left (a skipped one too, which is picked up again).
     @discardableResult
     public mutating func jump(to rowId: UUID, at now: Date) -> Bool {
+        _ = see(now)
         guard let i = rows.firstIndex(where: { $0.id == rowId }), !isFinished(rows[i]) else { return false }
         holdOrigin = nil
         skipped.remove(rowId)
@@ -368,6 +449,7 @@ public struct WorkoutRun: Equatable, Sendable {
     /// Takes back the last logged set: everything as it was just before it, except the workout's pause.
     @discardableResult
     public mutating func undo(at now: Date) -> WorkoutLoggedSet? {
+        _ = see(now)
         guard let before = undoStack.popLast(), let removed = logged.last else { return nil }
         current = before.current
         logged = before.logged
@@ -382,13 +464,17 @@ public struct WorkoutRun: Equatable, Sendable {
 
     public mutating func pause(at now: Date) {
         guard pausedAt == nil else { return }
+        _ = see(now)
         pausedAt = now
     }
 
-    /// Resuming moves the rest's end and the hold's start later by the pause's length.
+    /// Resuming moves the rest's end and the hold's start by the pause's length on the clock: later
+    /// after a pause, and earlier when the clock was set back during it, so what was left at the pause
+    /// is exactly what is left after it (132q-4).
     public mutating func resume(at now: Date) {
         guard let pausedAt else { return }
-        let shift = max(0, now.timeIntervalSince(pausedAt))
+        latestClock = now
+        let shift = now.timeIntervalSince(pausedAt)
         switch phase {
         case .rest(var rest):
             rest.endsAt = rest.endsAt.addingTimeInterval(shift)

@@ -85,4 +85,78 @@ final class WorkoutRunReviewFixTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(WorkoutSetLogs.carryWeights(tied, into: saved)).items[0].weight, kg22)
         XCTAssertEqual(WorkoutSetLogs.lastWeights([tied])["a"], kg22)
     }
+
+    // MARK: 132q-4: a clock set backwards never lengthens a rest or a hold
+
+    /// The review's probe P1, as written: the clock set back an hour during a 90 s rest.
+    func testTheClockSetBackAnHourDuringARestNeverStretchesIt() {
+        var r = run([item("a", rest: 90)])
+        r.logSet(at: at(0))
+        let left = r.restRemaining(at: at(-3600 + 10))
+        XCTAssertLessThanOrEqual(left, 90, "rest left after the clock went back an hour: \(left) s")
+        XCTAssertEqual(r.tick(now: at(-3600 + 100)), [.restOver], "a 90 s rest is over 100 s of real time later")
+    }
+
+    /// A small step back in the middle of a rest, seen by the screen's tick: what is left never grows.
+    func testASmallStepBackMidRestNeverAddsTime() {
+        var r = run([item("a", rest: 90)])
+        r.logSet(at: at(0))
+        XCTAssertEqual(r.tick(now: at(30)), [])
+        let before = r.restRemaining(at: at(30))
+        for back in [5.0, 29.0, 600.0] {
+            var copy = r
+            let now = at(30 - back)
+            XCTAssertLessThanOrEqual(copy.restRemaining(at: now), before, "\(back) s back")
+            _ = copy.tick(now: now)
+            XCTAssertLessThanOrEqual(copy.restRemaining(at: now), before, "\(back) s back, after the tick")
+            XCTAssertLessThanOrEqual(copy.restRemaining(at: now.addingTimeInterval(1)), before)
+        }
+    }
+
+    /// Time-sync jitter under a second is not a clock change: the rest just goes on.
+    func testJitterUnderASecondIsNotAClockChange() {
+        var r = run([item("a", rest: 90)])
+        r.logSet(at: at(0))
+        XCTAssertEqual(r.tick(now: at(30)), [])
+        XCTAssertEqual(r.tick(now: at(29.6)), [])
+        XCTAssertEqual(r.restRemaining(at: at(29.6)), 60, accuracy: 0.001, "never more than the rest's length left")
+        XCTAssertLessThanOrEqual(r.restRemaining(at: at(29.6)), 90)
+    }
+
+    /// A hold: the clock set back an hour 10 s into a 30 s hold.
+    func testTheClockSetBackDuringAHoldNeverStretchesIt() {
+        var r = run([item("p", sets: 2, hold: 30, rest: 0)])
+        r.startHold(at: at(0))
+        XCTAssertEqual(r.tick(now: at(10)), [])
+        XCTAssertLessThanOrEqual(r.holdRemaining(at: at(-3590)), 20)
+        let events = r.tick(now: at(-3590))
+        XCTAssertEqual(events.count, 1, "the hold is over: \(events)")
+        XCTAssertEqual(r.logged.first?.seconds, 10, "the seconds known to be held, not a guess")
+        XCTAssertEqual(r.phase, .exercise)
+    }
+
+    /// A rest whose clock went back while the workout was paused: nothing counts during a pause, so
+    /// what was left at the pause is what is left after it, no more.
+    func testTheClockSetBackDuringAPauseKeepsTheRestAsItWas() {
+        var r = run([item("a", rest: 90)])
+        r.logSet(at: at(0))
+        r.pause(at: at(30))
+        XCTAssertEqual(r.restRemaining(at: at(-3000)), 60)
+        r.resume(at: at(-3000))
+        XCTAssertEqual(r.restRemaining(at: at(-3000)), 60, accuracy: 0.001)
+        XCTAssertEqual(r.tick(now: at(-2941)), [])
+        XCTAssertEqual(r.tick(now: at(-2940)), [.restOver])
+    }
+
+    /// A hold paused, the clock set back, then resumed: the hold goes on from where it stood.
+    func testTheClockSetBackDuringAPausedHoldKeepsTheHoldAsItWas() {
+        var r = run([item("p", sets: 1, hold: 30, rest: 0)])
+        r.startHold(at: at(0))
+        r.pause(at: at(10))
+        r.resume(at: at(-500))
+        XCTAssertEqual(r.holdRemaining(at: at(-500)), 20, accuracy: 0.001)
+        XCTAssertEqual(r.tick(now: at(-481)), [])
+        XCTAssertEqual(r.tick(now: at(-480)).count, 1)
+        XCTAssertEqual(r.logged.first?.seconds, 30)
+    }
 }
