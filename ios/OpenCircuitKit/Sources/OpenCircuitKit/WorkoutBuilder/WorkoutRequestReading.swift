@@ -45,16 +45,39 @@ public struct WorkoutRequestReading: Equatable, Sendable {
 }
 
 extension WorkoutRequest {
+    /// One of the five options, for "which ones did the person choose".
+    public enum Field: CaseIterable, Hashable, Sendable {
+        case minutes, gear, focus, skipped, effort
+    }
+
+    /// The options whose value differs between this request and `other`.
+    public func changedFields(to other: WorkoutRequest) -> Set<Field> {
+        var out: Set<Field> = []
+        if minutes != other.minutes { out.insert(.minutes) }
+        if gear != other.gear { out.insert(.gear) }
+        if focus != other.focus { out.insert(.focus) }
+        if skipped != other.skipped { out.insert(.skipped) }
+        if effort != other.effort { out.insert(.effort) }
+        return out
+    }
+
+    /// This request with `fields` taken from `theirs`: the options the person chose stay as they set
+    /// them, even when a choice was changed and then changed back to where it was.
+    public func keeping(_ fields: Set<Field>, from theirs: WorkoutRequest) -> WorkoutRequest {
+        var out = self
+        if fields.contains(.minutes) { out.minutes = theirs.minutes }
+        if fields.contains(.gear) { out.gear = theirs.gear }
+        if fields.contains(.focus) { out.focus = theirs.focus }
+        if fields.contains(.skipped) { out.skipped = theirs.skipped }
+        if fields.contains(.effort) { out.effort = theirs.effort }
+        return out
+    }
+
     /// This request, except that whatever the person changed while a message was being read
     /// (`asked` became `current`) stays as they set it: their later choice wins over a late answer.
+    /// Compares end states only; a caller that saw each choice uses `keeping(_:from:)`.
     public func keeping(changesFrom asked: WorkoutRequest, to current: WorkoutRequest) -> WorkoutRequest {
-        var out = self
-        if current.minutes != asked.minutes { out.minutes = current.minutes }
-        if current.gear != asked.gear { out.gear = current.gear }
-        if current.focus != asked.focus { out.focus = current.focus }
-        if current.skipped != asked.skipped { out.skipped = current.skipped }
-        if current.effort != asked.effort { out.effort = current.effort }
-        return out
+        keeping(asked.changedFields(to: current), from: current)
     }
 }
 
