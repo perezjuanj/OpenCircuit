@@ -15,9 +15,16 @@ struct MyWorkoutsCard: View {
 
     @ObservedObject private var store = SavedWorkoutStore.shared
     @ObservedObject private var library = ExerciseLibrary.shared
-    @State private var message = ""
+    @State private var message: String
     @State private var route: WorkoutSheetRoute?
     @FocusState private var typing: Bool
+
+    init(recoveryNeedsImprovement: Bool, textBoxAvailable: Bool = WorkoutRequestModel.isAvailable,
+         initialMessage: String = "") {
+        self.recoveryNeedsImprovement = recoveryNeedsImprovement
+        self.textBoxAvailable = textBoxAvailable
+        _message = State(initialValue: initialMessage)
+    }
 
     var body: some View {
         OCCard(spacing: 12) {
@@ -31,11 +38,12 @@ struct MyWorkoutsCard: View {
 
             if textBoxAvailable { textBox }
 
-            Button { route = .build(message: nil) } label: {
-                Text(WorkoutBuilderCopy.build).font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+            Button(action: primaryAction) {
+                Text(hasTyped ? WorkoutBuilderCopy.textBoxSubmit : WorkoutBuilderCopy.build)
+                    .font(.headline).frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
-            .accessibilityHint(WorkoutBuilderCopy.accessibilityBuild)
+            .accessibilityHint(hasTyped ? WorkoutBuilderCopy.accessibilityBuildFromText : WorkoutBuilderCopy.accessibilityBuild)
 
             Button { route = .scratch } label: {
                 Text(WorkoutBuilderCopy.scratch).frame(maxWidth: .infinity, minHeight: 44)
@@ -94,12 +102,17 @@ struct MyWorkoutsCard: View {
             }
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(uiColor: .tertiarySystemFill)))
-            if !message.trimmingCharacters(in: .whitespaces).isEmpty {
-                Button(WorkoutBuilderCopy.textBoxSubmit, action: submit)
-                    .frame(minHeight: 44)
-            }
             Text(WorkoutBuilderCopy.textBoxFootnote).font(.caption).foregroundStyle(.secondary)
         }
+    }
+
+    /// Whether there's a typed message to build from. The one card button reads and does one or the
+    /// other: text typed builds from it; empty opens Options for a from-scratch workout. There is no
+    /// second button, so what's in the box is always what the button means.
+    private var hasTyped: Bool { !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private func primaryAction() {
+        if hasTyped { submit() } else { route = .build(message: nil) }
     }
 
     private func submit() { submit(message) }

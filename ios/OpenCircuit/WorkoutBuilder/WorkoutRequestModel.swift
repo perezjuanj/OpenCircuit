@@ -64,7 +64,7 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
         var gear: [GearChoice]
         @Guide(description: "What to train, only if the message says so. Otherwise notStated.") // i18n: machine
         var focus: FocusChoice
-        @Guide(description: "Body areas the user wants to skip or says hurt. Empty if none mentioned.") // i18n: machine
+        @Guide(description: "Body areas the message explicitly says to skip, protect, or that hurt. Wanting to TRAIN a muscle (legs, hamstrings, glutes, chest, back, shoulders, arms) is not a reason to list it or a nearby joint. Empty unless the message names pain or an area to avoid.") // i18n: machine
         var skipped: [AreaChoice]
         @Guide(description: "How hard, only if the message says so. Otherwise notStated.") // i18n: machine
         var effort: EffortChoice

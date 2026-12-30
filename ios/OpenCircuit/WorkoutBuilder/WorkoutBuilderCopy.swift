@@ -328,5 +328,6 @@ enum WorkoutBuilderCopy {
     }
 
     static let accessibilityBuild = String(localized: "Opens the options for a new workout")
+    static let accessibilityBuildFromText = String(localized: "Builds a workout from what you typed above")
     static let accessibilityOpen = String(localized: "Opens the workout to change it")
 }

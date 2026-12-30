@@ -102,7 +102,9 @@ public enum WorkoutRequestReadingGlue {
     // i18n: machine (model instructions stay English, like TodayBrief, 99d)
     public static let instructions = """
     Extract workout preferences from the person's message. Never guess: if something is not mentioned, \
-    use the not-stated value.
+    use the not-stated value. Naming a muscle or body part to TRAIN (legs, hamstrings, chest, back, \
+    arms) is never a reason to list a body area to skip. List a body area to skip only when the \
+    message says to avoid it, protect it, or that it hurts.
     """
 
     /// The text a person may type: at most 200 characters.
