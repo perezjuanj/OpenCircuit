@@ -1,9 +1,12 @@
-// The text box's model (#504, decision 131j): Apple's ON-DEVICE language model (Foundation Models,
-// `SystemLanguageModel.default`) turns a typed message into the builder's buttons. Guided generation
-// into a struct with exactly the request's fields plus "not stated" values; greedy sampling; a fresh
-// session per attempt; one retry and a 15 s timeout (the Kit's `WorkoutRequestReadingGlue`). The
-// server-side model is never used. The message, the reply and errors are never logged, stored or put
-// in diagnostics (`WorkoutBuilderSourceTests` greps this file).
+// The text box's model (#504, decisions 131j and 133g): Apple's ON-DEVICE language model
+// (Foundation Models, `SystemLanguageModel.default`) lists what a typed message NAMES -- muscles or
+// areas to train, kinds to avoid, areas to protect -- each with a quote from the message. Swift
+// drops every entry whose quote is not in the message, then maps the rest to the builder's buttons
+// (`WorkoutRequestReadingGlue.focusAndEmphasis`), so the model never chooses the focus and a vague
+// message changes nothing. Greedy sampling; a fresh session per attempt; one retry and a 15 s
+// timeout (the Kit's `WorkoutRequestReadingGlue`). The server-side model is never used. The message,
+// the reply and errors are never logged, stored or put in diagnostics (`WorkoutBuilderSourceTests`
+// greps this file).
 //
 // Shown only when the model is available AND supports the app's language. Weak-linked: the app still
 // runs on iOS 17.
@@ -47,8 +50,12 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
         case dumbbells, barbell, kettlebell, bench, bands, pullUpBar, cables, machines
         case noEquipment, fullGym
     }
-    @Generable enum FocusChoice: String, CaseIterable {
-        case notStated, fullBody, upperBody, lowerBody, push, pull, core
+    @Generable enum AreaWord: String, CaseIterable {
+        case fullBody, upperBody, lowerBody, legs, push, pull, core
+    }
+    @Generable enum MuscleWord: String, CaseIterable {
+        case chest, back, lats, shoulders, biceps, triceps, arms
+        case quads, hamstrings, glutes, calves, abs
     }
     @Generable enum AreaChoice: String, CaseIterable {
         case shoulder, knee, lowerBack, wrist, hip, neck, elbow, ankle
@@ -57,15 +64,50 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
         case notStated, easier, normal, harder
     }
 
+    /// A named thing plus the message words that name it. Swift checks the quote (decision 133g).
+    @Generable struct AreaPick {
+        @Guide(description: "One broad area or kind of training the message names.") // i18n: machine
+        var name: AreaWord
+        @Guide(description: "The exact words of the message that name it.") // i18n: machine
+        var quote: String
+    }
+    @Generable struct MusclePick {
+        @Guide(description: "One muscle or body part the message names.") // i18n: machine
+        var name: MuscleWord
+        @Guide(description: "The exact words of the message that name it.") // i18n: machine
+        var quote: String
+    }
+    @Generable struct AvoidPick {
+        @Guide(description: "One kind of exercise or body part the message says not to do.") // i18n: machine
+        var name: AvoidWord
+        @Guide(description: "The exact words of the message that say so.") // i18n: machine
+        var quote: String
+    }
+    @Generable enum AvoidWord: String, CaseIterable {
+        case upperBody, lowerBody, legs, push, pull, core
+        case chest, back, lats, shoulders, biceps, triceps, arms
+        case quads, hamstrings, glutes, calves, abs
+    }
+    @Generable struct SkipPick {
+        @Guide(description: "A body area the message says hurts, or to avoid or protect.") // i18n: machine
+        var area: AreaChoice
+        @Guide(description: "The exact words of the message that say so.") // i18n: machine
+        var quote: String
+    }
+
     @Generable struct Form {
         @Guide(description: "Minutes the message states. 0 if it states none.", .range(0...240)) // i18n: machine
         var minutes: Int
-        @Guide(description: "Only equipment the message names. notStated if it names none. noEquipment only if it says there is no equipment.") // i18n: machine
+        @Guide(description: "Only equipment the message names. notStated if it names none. noEquipment only if it says there is no equipment.", .maximumCount(9)) // i18n: machine
         var gear: [GearChoice]
-        @Guide(description: "What to train, only if the message says so. Otherwise notStated. If it names both a broad area (upper/lower body) and a narrower push/pull/core word inside it, pick the narrower one.") // i18n: machine
-        var focus: FocusChoice
-        @Guide(description: "Body areas the message explicitly says to skip, protect, or that hurt. Wanting to TRAIN a muscle (legs, hamstrings, glutes, chest, back, shoulders, arms) is not a reason to list it or a nearby joint. Empty unless the message names pain or an area to avoid.") // i18n: machine
-        var skipped: [AreaChoice]
+        @Guide(description: "Broad areas or kinds of training the message asks for: full body, upper body, lower body, legs, push, pull, core. List each named one (upper body AND push when the message names both), each with its quote. Empty if it names none.", .maximumCount(4)) // i18n: machine
+        var areas: [AreaPick]
+        @Guide(description: "Every single muscle or body part the message names to train (chest AND shoulders when it names both), each with its quote. Empty if it names none.", .maximumCount(6)) // i18n: machine
+        var muscles: [MusclePick]
+        @Guide(description: "Kinds of exercise or body parts the message says NOT to do (no pulling, skip legs), each with its quote. Empty otherwise.", .maximumCount(4)) // i18n: machine
+        var avoid: [AvoidPick]
+        @Guide(description: "Body areas the message says hurt, or to avoid or protect, each with its quote. Wanting to TRAIN a muscle is never one. Empty unless the message names pain or an area to avoid.", .maximumCount(8)) // i18n: machine
+        var skipped: [SkipPick]
         @Guide(description: "How hard, only if the message says so. Otherwise notStated.") // i18n: machine
         var effort: EffortChoice
     }
@@ -74,12 +116,16 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
         let model = SystemLanguageModel.default
         // A fresh session per attempt: a refused reply never sits in the retry's context.
         let session = LanguageModelSession(model: model, instructions: WorkoutRequestReadingGlue.instructions)
-        let options = GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 200)
+        let options = GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 256)
         let form = try await session.respond(to: prompt, generating: Form.self, options: options).content
-        return Self.reading(form)
+        return Self.reading(form, prompt: prompt)
     }
 
-    static func reading(_ form: Form) -> WorkoutRequestReading {
+    /// The reading, with every quoted entry checked against the message (the prompt minus the
+    /// fixed prefix): the model never adds what the person didn't write.
+    static func reading(_ form: Form, prompt: String) -> WorkoutRequestReading {
+        let message = prompt.hasPrefix(WorkoutRequestReadingGlue.prefix)
+            ? String(prompt.dropFirst(WorkoutRequestReadingGlue.prefix.count)) : prompt
         var gear: Set<Gear>?
         // A vague message often came back with a gear pick it never named; "notStated" is its way out.
         let named = form.gear.filter { $0 != .notStated }
@@ -90,11 +136,35 @@ struct OnDeviceRequestReader: WorkoutRequestReader {
                 gear = Set(named.compactMap { Gear(rawValue: $0.rawValue) })
             }
         }
-        let focus: WorkoutFocus? = form.focus == .notStated ? nil : WorkoutFocus(rawValue: form.focus.rawValue)
+        func words<P>(_ picks: [P], name: (P) -> String, quote: (P) -> String) -> Set<WorkoutRequestReadingGlue.TrainWord> {
+            Set(picks.compactMap { pick in
+                guard WorkoutRequestReadingGlue.quoted(quote(pick), in: message) else { return nil }
+                return WorkoutRequestReadingGlue.TrainWord(rawValue: name(pick))
+            })
+        }
+        let modelTrained = words(form.areas, name: \.name.rawValue, quote: \.quote)
+            .filter { word in
+                form.areas.contains { $0.name.rawValue == word.rawValue
+                    && WorkoutRequestReadingGlue.areaNamed(word, inQuote: $0.quote) }
+            }
+            .union(words(form.muscles, name: \.name.rawValue, quote: \.quote))
+        let modelAvoided = words(form.avoid, name: \.name.rawValue, quote: \.quote)
+        let skipQuotes = form.skipped.filter { WorkoutRequestReadingGlue.quoted($0.quote, in: message) }.map(\.quote)
+        let avoidQuotes = form.avoid.filter { WorkoutRequestReadingGlue.quoted($0.quote, in: message) }.map(\.quote)
+        // The model's verified words plus Swift's own scan of the closed vocabulary (133g): the scan
+        // catches the compact phrasings the model drops, and its negation check turns "no pulling"
+        // into an avoided side.
+        let scan = WorkoutRequestReadingGlue.scanned(message: message, consumedQuotes: skipQuotes + avoidQuotes)
+        let trained = modelTrained.union(scan.trained.subtracting(scan.avoided))
+        let avoided = modelAvoided.union(scan.avoided)
+        let (focus, emphasis) = WorkoutRequestReadingGlue.focusAndEmphasis(trained: trained, avoided: avoided)
         let effort: WorkoutEffort? = form.effort == .notStated ? nil : WorkoutEffort(rawValue: form.effort.rawValue)
-        let skipped = Set(form.skipped.compactMap { BodyArea(rawValue: $0.rawValue) })
+        let skipped = Set(form.skipped.compactMap { pick -> BodyArea? in
+            guard WorkoutRequestReadingGlue.quoted(pick.quote, in: message) else { return nil }
+            return BodyArea(rawValue: pick.area.rawValue)
+        })
         return WorkoutRequestReading(minutes: form.minutes > 0 ? form.minutes : nil, gear: gear, focus: focus,
-                                     skipped: skipped.isEmpty ? nil : skipped, effort: effort)
+                                     emphasis: emphasis, skipped: skipped.isEmpty ? nil : skipped, effort: effort)
     }
 }
 #endif

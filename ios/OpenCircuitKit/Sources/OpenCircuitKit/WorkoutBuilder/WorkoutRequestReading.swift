@@ -14,26 +14,35 @@ public struct WorkoutRequestReading: Equatable, Sendable {
     /// nil = not stated. The empty set = "no equipment" was stated.
     public var gear: Set<Gear>?
     public var focus: WorkoutFocus?
+    /// A named muscle to lean into (decision 133f), carried with the focus.
+    public var emphasis: WorkoutEmphasis?
     /// nil, empty or every area = not stated.
     public var skipped: Set<BodyArea>?
     public var effort: WorkoutEffort?
 
     public init(minutes: Int? = nil, gear: Set<Gear>? = nil, focus: WorkoutFocus? = nil,
-                skipped: Set<BodyArea>? = nil, effort: WorkoutEffort? = nil) {
+                emphasis: WorkoutEmphasis? = nil, skipped: Set<BodyArea>? = nil, effort: WorkoutEffort? = nil) {
         self.minutes = minutes
         self.gear = gear
         self.focus = focus
+        self.emphasis = emphasis
         self.skipped = skipped
         self.effort = effort
     }
 
     /// `current` with every stated field replaced. Not stated keeps the current value; minutes are
-    /// clamped to 15...90 on the 5-minute grid.
+    /// clamped to 15...90 on the 5-minute grid. A stated focus carries its emphasis (or none), so a
+    /// leftover emphasis never rides into a different focus.
     public func applied(to current: WorkoutRequest) -> WorkoutRequest {
         var out = current
         if let minutes, minutes > 0 { out.minutes = WorkoutRequest.clampMinutes(minutes) }
         if let gear { out.gear = gear }
-        if let focus { out.focus = focus }
+        if let focus {
+            out.focus = focus
+            out.emphasis = emphasis
+        } else if let emphasis {
+            out.emphasis = emphasis
+        }
         // Every area at once is a misreading ("I'm wiped, something light" came back so), never a wish.
         if let skipped, !skipped.isEmpty, skipped.count < BodyArea.allCases.count { out.skipped = skipped }
         if let effort { out.effort = effort }
@@ -50,12 +59,13 @@ extension WorkoutRequest {
         case minutes, gear, focus, skipped, effort
     }
 
-    /// The options whose value differs between this request and `other`.
+    /// The options whose value differs between this request and `other`. The emphasis rides with the
+    /// focus: they change and are kept together.
     public func changedFields(to other: WorkoutRequest) -> Set<Field> {
         var out: Set<Field> = []
         if minutes != other.minutes { out.insert(.minutes) }
         if gear != other.gear { out.insert(.gear) }
-        if focus != other.focus { out.insert(.focus) }
+        if focus != other.focus || emphasis != other.emphasis { out.insert(.focus) }
         if skipped != other.skipped { out.insert(.skipped) }
         if effort != other.effort { out.insert(.effort) }
         return out
@@ -67,7 +77,10 @@ extension WorkoutRequest {
         var out = self
         if fields.contains(.minutes) { out.minutes = theirs.minutes }
         if fields.contains(.gear) { out.gear = theirs.gear }
-        if fields.contains(.focus) { out.focus = theirs.focus }
+        if fields.contains(.focus) {
+            out.focus = theirs.focus
+            out.emphasis = theirs.emphasis
+        }
         if fields.contains(.skipped) { out.skipped = theirs.skipped }
         if fields.contains(.effort) { out.effort = theirs.effort }
         return out
@@ -95,19 +108,209 @@ public enum WorkoutRequestReadingGlue {
     /// One retry, with a fresh session.
     public static let attempts = 2
 
-    /// Instructions for the session. The model fills a form; it never advises. Short on purpose: the
-    /// first wording (which named pain and advice) was refused by the system's safety filter on 6 of 20
-    /// ordinary gym messages and filled all eight skipped areas on 4 more; this one: 0 refusals, skipped
-    /// areas right on 18 of the same 20 (real-model probe, 2026-12-29).
+    /// Instructions for the session. The model fills a form; it never advises and never chooses the
+    /// focus (Swift maps the named muscles, decision 133g). Wording matters to the system's safety
+    /// filter: the first wording here told the model to "copy the exact words" into each quote and
+    /// was refused ("May contain sensitive content") on 6 of 6 short gym messages; a softer "the
+    /// quote field holds the message words" still refused 3 of 6; saying nothing about quotes in the
+    /// instructions and leaving them to each field's schema description: 0 of 6, and 0 refusals over
+    /// the 60 dev messages (real-model probe, 2026-12-30, `reqprobe-focus/protoD`).
     // i18n: machine (model instructions stay English, like TodayBrief, 99d)
     public static let instructions = """
-    Extract workout preferences from the person's message. Never guess: if something is not mentioned, \
-    use the not-stated value. Naming a muscle or body part to TRAIN (legs, hamstrings, chest, back, \
-    arms) is never a reason to list a body area to skip. List a body area to skip only when the \
-    message says to avoid it, protect it, or that it hurts. When the message names both a broad area \
-    (upper body, lower body) and a narrower push/pull/core word inside it (push, press, pull, row, \
-    core), use the narrower one: it is the real ask, the broad word is just what it's part of.
+    Extract workout preferences from the person's message. Never guess: anything the message does \
+    not say is notStated or an empty list. Naming a muscle or body part to TRAIN (legs, hamstrings, \
+    chest, back, arms) is never a reason to list a body area to skip. List a body area to skip only \
+    when the message says it hurts, or to avoid or protect it. When the message says NOT to do a \
+    kind of exercise, put that kind in avoid.
     """
+
+    /// The words the model may list as named-to-train or named-to-avoid (133g). Swift maps them to
+    /// the focus and emphasis; the model never picks either directly.
+    public enum TrainWord: String, CaseIterable, Sendable {
+        case fullBody, upperBody, lowerBody, push, pull, core
+        case chest, back, lats, shoulders, biceps, triceps, arms
+        case legs, quads, hamstrings, glutes, calves, abs
+    }
+
+    /// Case-, diacritic- and punctuation-insensitive "the quote really is in the message". Entries
+    /// that fail it are dropped: the model proves every listed word with the text it read (133g),
+    /// which stops invented values on vague messages.
+    public static func quoted(_ quote: String, in message: String) -> Bool {
+        let q = folded(quote)
+        guard !q.isEmpty else { return false }
+        return folded(message).contains(q)
+    }
+
+    /// The quote must also NAME a broad area for the area words (fullBody, upperBody, lowerBody,
+    /// legs, push, pull, core): their vocabulary is closed across the app's six languages, so Swift
+    /// can check it, and the model otherwise classifies a vague message into an area it never named
+    /// ("surprise me" came back fullBody with a passing quote). Muscle words stay unchecked: their
+    /// slang is open (hammies, ischios, Po), and a wrong muscle only biases picks inside the focus.
+    /// Matching is word-boundary-at-start on folded text, so "Beintag" and "piernas" match "bein"
+    /// and "pierna", but "college" never matches "leg".
+    public static func areaNamed(_ word: TrainWord, inQuote quote: String) -> Bool {
+        guard let needles = areaNeedles[word] else { return true }
+        let q = " " + folded(quote)
+        return needles.contains { q.contains(" " + $0) }
+    }
+
+    private static let areaNeedles: [TrainWord: [String]] = [
+        .fullBody: ["full body", "fullbody", "whole body", "total body", "ganzkorper", "ganzer korper",
+                    "ganzen korper", "todo el cuerpo", "cuerpo completo", "cuerpo entero", "tout le corps",
+                    "corps entier", "corps complet", "tutto il corpo", "corpo intero", "allenamento completo",
+                    "treino completo", "corpo inteiro", "corpo todo"],
+        .upperBody: ["upper body", "upperbody", "oberkorper", "tren superior", "parte superior", "torso",
+                     "haut du corps", "parte superiore", "parte de cima", "membros superiores", "superiores"],
+        .lowerBody: ["lower body", "lowerbody", "unterkorper", "tren inferior", "parte inferior",
+                     "bas du corps", "parte inferiore", "membros inferiores", "inferiores",
+                     "leg", "bein", "pierna", "jambe", "gamba", "gambe", "perna"],
+        .legs: ["leg", "bein", "pierna", "jambe", "gamba", "gambe", "perna"],
+        .push: ["push", "press", "pressa", "druck", "drucken", "empuj", "empurr", "pousse", "developpe", "spint", "spingere"],
+        .pull: ["pull", "zieh", "zug", "tiron", "tirar", "tirage", "tirer", "trazion", "traction", "traccion", "tirata", "puxa", "puxar", "jalon", "rema", "remo", "remad", "row", "ruder"],
+        .core: ["core", "abs", "abdom", "addom", "bauch", "rumpf", "gainage", "plank", "obliqu", "crunch", "six pack", "sixpack"],
+    ]
+
+    private static func folded(_ s: String) -> String {
+        let f = s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let parts = f.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        return parts.joined(separator: " ")
+    }
+
+    /// Decision 133g taken to its end: Swift also READS the closed vocabulary straight from the
+    /// message. The model kept returning empty lists for compact phrasings ("Brusttag", "du tirage",
+    /// "giornata di spinta"), yet every one of those words is in the closed lists below, so the scan
+    /// recognizes them deterministically and the model's verified words are unioned on top. Words
+    /// inside a skip or avoid quote never count ("my shoulder's been bugging me" trains nothing),
+    /// and a negator within the three words before a needle flips it to avoided ("nichts fürs
+    /// Drücken", "pas de développé", "no pulling").
+    public static func scanned(message: String, consumedQuotes: [String])
+        -> (trained: Set<TrainWord>, avoided: Set<TrainWord>) {
+        var m = " " + folded(message) + " "
+        for quote in consumedQuotes {
+            let q = folded(quote)
+            if !q.isEmpty { m = m.replacingOccurrences(of: q, with: " ") }
+        }
+        var trained = Set<TrainWord>()
+        var avoided = Set<TrainWord>()
+        for (word, needles) in areaNeedles.merging(muscleNeedles, uniquingKeysWith: { a, _ in a }) {
+            for needle in needles {
+                guard let r = m.range(of: " " + needle) else { continue }
+                let matchedWord = m[m.index(after: r.lowerBound)...].prefix { $0 != " " }
+                // "back squat" names legs, not the back; pt "quadril" is the hip, not the quads.
+                if word == .back {
+                    let after = m[r.upperBound...].split(separator: " ").first.map(String.init) ?? ""
+                    if after.hasPrefix("squat") || matchedWord.dropFirst(4).hasPrefix("squat") { continue }
+                }
+                if word == .quads, matchedWord.hasPrefix("quadril") { continue }
+                // En "leg" must be the word itself: it "leggero" and fr "léger" are not leg days.
+                // De "bein" likewise never fires on "beinahe"/"beinhaltet".
+                if needle == "leg", !["leg", "legs"].contains(String(matchedWord)) { continue }
+                if needle == "bein", matchedWord.hasPrefix("beinah") || matchedWord.hasPrefix("beinhalt") { continue }
+                let before = m[..<r.lowerBound].split(separator: " ").suffix(3).map(String.init)
+                if before.contains(where: negators.contains) {
+                    avoided.insert(word)
+                } else {
+                    trained.insert(word)
+                }
+                break
+            }
+        }
+        return (trained, avoided)
+    }
+
+    private static let negators: Set<String> = [
+        "no", "not", "dont", "without", "nothing", "none", "never", "avoid", "skip",
+        "kein", "keine", "keinen", "nicht", "nichts", "ohne",
+        "sin", "nada", "evita", "evitar", "evito",
+        "pas", "sans", "aucun", "aucune", "rien", "eviter", "evitez",
+        "senza", "niente", "evitare",
+        "sem", "nao",
+    ]
+
+    /// The muscle words' closed vocabulary (folded, matched at a word start). Deliberately without
+    /// the words that collide with everyday talk ("curl" would catch leg curls, "po" would catch
+    /// "position"), and "back"/"espalda"/"dos" rely on the pain words landing in skip quotes first.
+    private static let muscleNeedles: [TrainWord: [String]] = [
+        .chest: ["chest", "pec", "brust", "pecho", "poitrine", "pectora", "petto", "pettoral", "peito", "peitoral"],
+        .back: ["back", "rucken", "espalda", "dorsal", "dos", "lat ", "lats", "schiena", "costas"],
+        .shoulders: ["shoulder", "delt", "schulter", "hombro", "epaule", "spalle", "spalla", "ombro", "deltoid", "deltoide"],
+        .biceps: ["bicep", "bizeps", "bicipit"],
+        .triceps: ["tricep", "trizeps", "tricipit"],
+        .arms: ["arm", "arme", "brazo", "bras", "braccia", "braccio", "braco"],
+        .quads: ["quad", "cuadricep", "quadricep", "quadricip"],
+        .hamstrings: ["hamstring", "hammie", "beinbeuger", "kniesehne", "isquio", "ischio", "femoral", "posterior de coxa", "posteriores"],
+        .glutes: ["glute", "gluteo", "glutei", "gesass", "fessier", "nadega"],
+        .calves: ["calf", "calves", "wade", "waden", "pantorrilla", "mollet", "polpacc", "panturrilha"],
+        .abs: ["oblique", "obliqu", "sixpack", "six pack"],
+    ]
+
+    /// The focus and emphasis for what the message named (133g). `avoided` subtracts: "upper body,
+    /// no pulling" is a push day. Nothing named = nil, never a guess.
+    public static func focusAndEmphasis(trained: Set<TrainWord>, avoided: Set<TrainWord>)
+        -> (focus: WorkoutFocus?, emphasis: WorkoutEmphasis?) {
+        let pushWords: Set<TrainWord> = [.push, .chest, .shoulders, .triceps]
+        let pullWords: Set<TrainWord> = [.pull, .back, .lats, .biceps]
+        let lowerWords: Set<TrainWord> = [.lowerBody, .legs, .quads, .hamstrings, .glutes, .calves]
+        let coreWords: Set<TrainWord> = [.core, .abs]
+        let upperWords: Set<TrainWord> = [.upperBody, .arms]
+        let s = trained.subtracting(avoided)
+        let pushHit = !s.isDisjoint(with: pushWords)
+        let pullHit = !s.isDisjoint(with: pullWords)
+        let lowerHit = !s.isDisjoint(with: lowerWords)
+        let upperHit = pushHit || pullHit || !s.isDisjoint(with: upperWords)
+        var focus: WorkoutFocus?
+        if s.contains(.fullBody) {
+            focus = .fullBody
+        } else if upperHit && lowerHit {
+            focus = .fullBody
+        } else if lowerHit {
+            focus = .lowerBody
+        } else if s.contains(.push) && !s.contains(.pull) {
+            focus = .push
+        } else if s.contains(.pull) && !s.contains(.push) {
+            focus = .pull
+        } else if s.contains(.arms) || (pushHit && pullHit) {
+            focus = .upperBody
+        } else if pushHit {
+            focus = .push
+        } else if pullHit {
+            focus = .pull
+        } else if upperHit {
+            focus = .upperBody
+        } else if !s.isDisjoint(with: coreWords) {
+            focus = .core
+        }
+        // "No pulling" turns an upper day into push; "no legs" turns full body into upper.
+        let avoidPush = !avoided.isDisjoint(with: pushWords)
+        let avoidPull = !avoided.isDisjoint(with: pullWords)
+        let avoidLower = !avoided.isDisjoint(with: lowerWords)
+        let avoidUpper = !avoided.isDisjoint(with: upperWords) || (avoidPush && avoidPull)
+        switch focus {
+        case .upperBody where avoidPull && !avoidPush: focus = .push
+        case .upperBody where avoidPush && !avoidPull: focus = .pull
+        case .fullBody where avoidLower && !avoidUpper: focus = .upperBody
+        case .fullBody where avoidUpper && !avoidLower: focus = .lowerBody
+        default: break
+        }
+        // One named muscle inside the focus becomes the emphasis; two or more stay a plain day.
+        var candidates = Set<WorkoutEmphasis>()
+        for word in s {
+            switch word {
+            case .chest: candidates.insert(.chest)
+            case .back, .lats: candidates.insert(.back)
+            case .shoulders: candidates.insert(.shoulders)
+            case .biceps: candidates.insert(.biceps)
+            case .triceps: candidates.insert(.triceps)
+            case .arms: candidates.insert(.arms)
+            case .quads: candidates.insert(.quads)
+            case .hamstrings: candidates.insert(.hamstrings)
+            case .glutes: candidates.insert(.glutes)
+            default: break
+            }
+        }
+        let emphasis = focus == .core ? nil : (candidates.count == 1 ? candidates.first : nil)
+        return (focus, emphasis)
+    }
 
     /// The text a person may type: at most 200 characters.
     public static func capped(_ message: String) -> String { String(message.prefix(maxCharacters)) }
