@@ -207,12 +207,15 @@ struct ExerciseAnimation: View {
     let exerciseId: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var library = ExerciseLibrary.shared
+    /// False while a scroll view has moved the picture out of its visible area: the animation stops
+    /// there and starts again when the picture comes back (decision 131b).
+    @State private var onScreen = true
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20, style: .continuous).fill(ExercisePictureStyle.tile)
             if !reduceMotion, let url = library.animationURL(exerciseId) {
-                AnimatedWebPView(url: url)
+                AnimatedWebPView(url: url, isOnScreen: onScreen)
                     .padding(8)
                     .accessibilityLabel(WorkoutBuilderCopy.animationLabel)
             } else {
@@ -221,25 +224,41 @@ struct ExerciseAnimation: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: 420)
+        .onGeometryChange(for: Bool.self) { proxy in
+            Self.isVisible(size: proxy.size, scrollViewBounds: proxy.bounds(of: .scrollView))
+        } action: { visible in
+            onScreen = visible
+        }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Visible unless the enclosing scroll view's visible bounds (in the picture's own coordinates)
+    /// miss the picture entirely. Outside a scroll view it counts as visible.
+    nonisolated static func isVisible(size: CGSize, scrollViewBounds: CGRect?) -> Bool {
+        guard let visible = scrollViewBounds else { return true }
+        return visible.intersects(CGRect(origin: .zero, size: size))
     }
 }
 
 /// Plays an animated WebP with ImageIO (`CGAnimateImageDataWithBlock`, iOS 13+), the files as shipped.
-/// Starts on appear, stops on disappear, and stops when another animation starts.
+/// Starts on appear, stops on disappear, stops while scrolled off screen, and stops when another
+/// animation starts.
 struct AnimatedWebPView: UIViewRepresentable {
     let url: URL
+    var isOnScreen = true
 
     func makeUIView(context: Context) -> AnimatedWebPImageView {
         let view = AnimatedWebPImageView()
         view.contentMode = .scaleAspectFit
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        view.isOnScreen = isOnScreen
         view.url = url
         return view
     }
 
     func updateUIView(_ view: AnimatedWebPImageView, context: Context) {
+        if view.isOnScreen != isOnScreen { view.isOnScreen = isOnScreen }
         if view.url != url { view.url = url }
     }
 
@@ -250,8 +269,18 @@ struct AnimatedWebPView: UIViewRepresentable {
 
 final class AnimatedWebPImageView: UIImageView {
     var url: URL? { didSet { if oldValue != url { restart() } } }
+    /// Set by the SwiftUI side from the scroll position: off screen stops, back on screen restarts.
+    var isOnScreen = true {
+        didSet {
+            guard oldValue != isOnScreen else { return }
+            if isOnScreen { restart() } else { stop() }
+        }
+    }
     private let token = UUID()
     private var stopFlag: StopFlag?
+
+    /// An animation is running (tests).
+    var isPlaying: Bool { stopFlag != nil }
 
     final class StopFlag: @unchecked Sendable {
         private let lock = NSLock()
@@ -267,7 +296,7 @@ final class AnimatedWebPImageView: UIImageView {
 
     func restart() {
         stop()
-        guard window != nil, let url, let data = try? Data(contentsOf: url) else { return }
+        guard window != nil, isOnScreen, let url, let data = try? Data(contentsOf: url) else { return }
         // The first frame at once, so the view is never blank while the animation starts.
         if image == nil, let source = CGImageSourceCreateWithData(data as CFData, nil),
            let first = CGImageSourceCreateImageAtIndex(source, 0, nil) {
