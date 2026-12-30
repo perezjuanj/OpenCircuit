@@ -292,16 +292,11 @@ final class ExactWorkoutMatchTests: XCTestCase {
     /// so the row matches and stays bodyweight with no weight asked for. Equipment in the text only
     /// chooses BETWEEN candidates; it never adds or removes something the person wrote.
     func testAGearTagNeverBlocksAConfidentNameMatchNorOverridesTheText() throws {
-        let tagged = try JSONDecoder().decode(Exercise.self, from: Data("""
-        {"id": "wger-1193", "name": "Russian twist", "names": {"de": "Russian Twist", "es": "Giro ruso",
-         "fr": "Russian twist", "it": "Russian twist", "pt": "Giro russo"}, "slot": "core",
-         "gear": ["dumbbells"], "skipFor": [], "family": "twist", "level": "standard",
-         "perSide": false, "still": "still", "animated": false, "stepsLicense": "CC-BY-SA 4.0",
-         "muscles": {"primary": ["obliques"], "secondary": ["abs"]}, "steps": {"en": ["Twist."]}}
-        """.utf8))
-        let grown = bank + [tagged]
+        // The bank's own Russian twist: its picture shows a dumbbell, so its tag is dumbbells.
+        let tagged = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-1193"])
+        XCTAssertEqual(tagged.gear, [.dumbbells], "the premise this test pins: the tag is dumbbells")
         let out = ExactWorkoutMatch.build(ExactWorkoutText.parse("Russian Twist (bodyweight) — 3 sets x 20 reps, 45s rest"),
-                                          bank: grown, language: .en, fallbackUnit: .lb)
+                                          bank: bank, language: .en, fallbackUnit: .lb)
         let row = out.items[0]
         XCTAssertEqual(row.exerciseId, "wger-1193", "the gear tag never blocks the name match")
         XCTAssertEqual(row.bodyweight, true, "the text's bodyweight wins over the tag")
@@ -312,7 +307,7 @@ final class ExactWorkoutMatchTests: XCTestCase {
         XCTAssertEqual(row.restSeconds, 45)
         // And the text's equipment never invents a weight on a row that stated none.
         let plain = ExactWorkoutMatch.build(ExactWorkoutText.parse("Russian Twist — 3 sets x 20 reps, 45s rest"),
-                                            bank: grown, language: .en, fallbackUnit: .lb)
+                                            bank: bank, language: .en, fallbackUnit: .lb)
         XCTAssertEqual(plain.items[0].exerciseId, "wger-1193")
         XCTAssertNil(plain.items[0].weight)
         XCTAssertNil(plain.items[0].bodyweight, "bodyweight is only set when the person said it")
