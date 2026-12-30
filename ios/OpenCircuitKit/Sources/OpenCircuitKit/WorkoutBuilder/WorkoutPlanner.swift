@@ -239,10 +239,12 @@ public enum WorkoutPlanner {
     }
 
     /// Builds a workout for `request`. `seed` makes the random part reproducible; `weights` are the
-    /// last saved weight per exercise (new rows start from them, else no weight).
+    /// last saved weight per exercise (new rows start from them, else no weight). `avoiding` is what
+    /// Shuffle draws away from (the exercises on screen): they come last in every slot, even after a
+    /// bodyweight exercise (decision 131r).
     public static func build(_ request: WorkoutRequest, bank: [Exercise], history: RotationHistory,
                              seed: UInt64, weights: [String: WorkoutWeight] = [:],
-                             language: ExerciseLanguage = .en) -> WorkoutPlan {
+                             language: ExerciseLanguage = .en, avoiding: Set<String> = []) -> WorkoutPlan {
         guard request.gear != nil else { return .needsGear }
         let slots = slots(for: request.focus)
         var bySlot: [ExerciseSlot: [Exercise]] = [:]
@@ -279,7 +281,8 @@ public enum WorkoutPlanner {
                 if round > 0 && current >= target { break }
                 let candidates = (bySlot[slot] ?? []).filter { !used.contains($0.family) }
                 guard !candidates.isEmpty else { continue }
-                let choice = rotationPick(candidates, history: history, rng: &rng)
+                let choice = rotationPick(candidates, history: history, rng: &rng,
+                                          preferEquipment: slot != .core, avoiding: avoiding)
                 let next = Pick(exercise: choice, slotIndex: index, order: picks.count, id: uuid(&uuidRng))
                 let after = estimate(picks + [next])
                 if after > limit { stopped = true; break }
@@ -329,9 +332,23 @@ public enum WorkoutPlanner {
         return .effort
     }
 
-    /// Least recently built into a saved workout first; ties by a seeded draw over id order.
+    /// Within a slot (decisions 131h, 131r): what Shuffle avoids comes last; then, unless the slot is
+    /// core, exercises that use some of the picked equipment come before those that need none; then
+    /// the one least recently built into a saved workout; ties by a seeded draw over id order. Every
+    /// candidate already obeys 131e, so an allowed exercise with any gear uses the picked equipment.
+    /// Each tier only narrows the list, so with no equipment picked the draw is the same as before.
     static func rotationPick(_ candidates: [Exercise], history: RotationHistory,
-                             rng: inout SeededGenerator) -> Exercise {
+                             rng: inout SeededGenerator, preferEquipment: Bool = false,
+                             avoiding: Set<String> = []) -> Exercise {
+        var candidates = candidates
+        if !avoiding.isEmpty {
+            let fresh = candidates.filter { !avoiding.contains($0.id) }
+            if !fresh.isEmpty { candidates = fresh }
+        }
+        if preferEquipment {
+            let equipped = candidates.filter { $0.gearMask != 0 }
+            if !equipped.isEmpty { candidates = equipped }
+        }
         let when = { (e: Exercise) in history.lastUsed[e.id] ?? .distantPast }
         let oldest = candidates.map(when).min() ?? .distantPast
         let tied = candidates.filter { when($0) == oldest }.sorted { $0.id < $1.id }
@@ -351,7 +368,8 @@ public enum WorkoutPlanner {
     // MARK: Edits (131e)
 
     /// Exercises the row can be swapped for: the same slot, inside the request, of no family another
-    /// row already has.
+    /// row already has. Those that use the picked equipment first (decision 131r), then least
+    /// recently used.
     public static func swapOffers(for item: WorkoutItem, in items: [WorkoutItem], request: WorkoutRequest,
                                   bank: [Exercise], byId: [String: Exercise]? = nil,
                                   history: RotationHistory = RotationHistory()) -> [Exercise] {
@@ -362,7 +380,8 @@ public enum WorkoutPlanner {
         let offers = filter(bank, request).filter {
             $0.id != current.id && $0.slot == current.slot && !others.contains($0.family)
         }
-        return leastRecentFirst(offers, history: history)
+        let ordered = leastRecentFirst(offers, history: history)
+        return ordered.filter { $0.gearMask != 0 } + ordered.filter { $0.gearMask == 0 }
     }
 
     /// Never used first, then oldest; ties keep the bank's order.

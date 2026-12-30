@@ -147,13 +147,13 @@ final class WorkoutEditorModel: ObservableObject {
 
     private func rebuildShuffled() {
         let onScreen = items.map(\.exerciseId)
-        rebuild(seed: seed(), history: store.history.markingUsed(onScreen, at: now()))
+        rebuild(seed: seed(), history: store.history.markingUsed(onScreen, at: now()), avoiding: Set(onScreen))
     }
 
     /// The bank wasn't loaded when a build was asked for: build when it is.
     private var buildWaitingForLibrary = false
 
-    private func rebuild(seed: UInt64, history: RotationHistory? = nil) {
+    private func rebuild(seed: UInt64, history: RotationHistory? = nil, avoiding: Set<String> = []) {
         guard let request else { return }
         guard !library.exercises.isEmpty else {
             buildWaitingForLibrary = true
@@ -162,7 +162,7 @@ final class WorkoutEditorModel: ObservableObject {
         }
         buildWaitingForLibrary = false
         switch WorkoutPlanner.build(request, bank: library.exercises, history: history ?? store.history, seed: seed,
-                                    weights: store.lastWeights, language: library.language) {
+                                    weights: store.lastWeights, language: library.language, avoiding: avoiding) {
         case .needsGear:
             plan = .needsGear
             items = []
