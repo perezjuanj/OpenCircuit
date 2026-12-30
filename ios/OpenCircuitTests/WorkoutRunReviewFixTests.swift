@@ -692,3 +692,35 @@ final class WorkoutRunHoldAccessibilityHostedTests: XCTestCase {
         XCTAssertTrue(labels.contains("First side, 0:30 left"), "labels: \(labels)")
     }
 }
+
+// MARK: - "Last time: 10 reps", in every language
+
+final class WorkoutRunLastTimeCopyTests: XCTestCase {
+    private func set(reps: Int? = nil, seconds: Int? = nil, kg: Double? = nil) -> WorkoutLoggedSet {
+        WorkoutLoggedSet(rowId: UUID(), exerciseId: "a", name: "a", setNumber: 1, reps: reps, seconds: seconds,
+                         weight: kg.map { WorkoutWeight(kg: $0, unit: .kg) }, at: f0)
+    }
+
+    func testTheLineNamesWhatTheNumberIs() {
+        XCTAssertEqual(WorkoutRunCopy.lastTime(set(reps: 10), unit: .kg), "Last time: 10 reps")
+        XCTAssertEqual(WorkoutRunCopy.lastTime(set(reps: 1), unit: .kg), "Last time: 1 rep")
+        XCTAssertEqual(WorkoutRunCopy.lastTime(set(seconds: 30), unit: .kg), "Last time: 30 s")
+        XCTAssertEqual(WorkoutRunCopy.lastTime(set(reps: 10, kg: 20), unit: .kg), "Last time: 20 kg × 10 reps")
+        XCTAssertEqual(WorkoutRunCopy.lastTime(set(reps: 1, kg: 20), unit: .kg), "Last time: 20 kg × 1 rep")
+        XCTAssertEqual(WorkoutRunCopy.lastTime(set(seconds: 45, kg: 10), unit: .kg), "Last time: 10 kg × 45 s")
+    }
+
+    func testEveryLastTimeSentenceHasAllFiveLanguages() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenCircuit/Localizable.xcstrings")
+        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let strings = try XCTUnwrap(catalog?["strings"] as? [String: Any])
+        let keys = strings.keys.filter { $0.hasPrefix("Last time") }
+        XCTAssertEqual(Set(keys), ["Last time: %@", "Last time: %@ × %@", "Last time: %@ × 1 rep",
+                                   "Last time: %@ × %@ reps", "Last time: 1 rep", "Last time: %@ reps"])
+        for key in keys {
+            let locs = (strings[key] as? [String: Any])?["localizations"] as? [String: Any] ?? [:]
+            for lang in ["de", "es", "fr", "it", "pt-BR"] { XCTAssertNotNil(locs[lang], "\(key) in \(lang)") }
+        }
+    }
+}

@@ -37,12 +37,21 @@ enum WorkoutRunCopy {
         perSide ? String(localized: "Set \(String(n)) of \(String(total)), each side")
             : String(localized: "Set \(String(n)) of \(String(total))")
     }
+    /// "Last time: 10 reps", "Last time: 30 s", "Last time: 20 kg × 10 reps": one whole sentence per
+    /// case, so every language words the count its own way.
     static func lastTime(_ set: WorkoutLoggedSet, unit: WeightUnit) -> String {
-        let amount = setAmount(set)
-        if let weight = set.weight {
-            return String(localized: "Last time \(WorkoutBuilderCopy.weightText(weight, unit: unit)) × \(amount)")
+        let weight = set.weight.map { WorkoutBuilderCopy.weightText($0, unit: unit) }
+        if let seconds = set.seconds {
+            let held = WorkoutBuilderCopy.seconds(seconds)
+            if let weight { return String(localized: "Last time: \(weight) × \(held)") }
+            return String(localized: "Last time: \(held)")
         }
-        return String(localized: "Last time \(amount)")
+        let reps = set.reps ?? 0
+        if let weight {
+            return reps == 1 ? String(localized: "Last time: \(weight) × 1 rep")
+                : String(localized: "Last time: \(weight) × \(String(reps)) reps")
+        }
+        return reps == 1 ? String(localized: "Last time: 1 rep") : String(localized: "Last time: \(String(reps)) reps")
     }
     /// "10" for reps, "30 s" for a hold.
     static func setAmount(_ set: WorkoutLoggedSet) -> String {
