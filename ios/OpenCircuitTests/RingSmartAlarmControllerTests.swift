@@ -37,6 +37,7 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
 
     var authorizationState: RingSystemAlarmAuthState
     var failNextSchedule = false
+    var failAllSchedules = false
     private(set) var events: [Event] = []
     private(set) var scheduled: [UUID: Date] = [:]
 
@@ -52,6 +53,9 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
     }
 
     func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws {
+        if failAllSchedules {
+            throw ScheduleFailure()
+        }
         if failNextSchedule {
             failNextSchedule = false
             throw ScheduleFailure()
@@ -63,6 +67,10 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
     func cancel(id: UUID) {
         events.append(.cancel(id))
         scheduled.removeValue(forKey: id)
+    }
+
+    func scheduledAlarmIDs() -> Set<UUID>? {
+        Set(scheduled.keys)
     }
 }
 
@@ -657,5 +665,176 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         XCTAssertEqual(buzzer.bursts, [3])
         XCTAssertEqual(controller.pendingPhoneAlarmDate(now: fireAt), target)
         XCTAssertTrue(controller.lastOutcome?.contains("Phone alarm follows in 2 min") == true, controller.lastOutcome ?? "nil")
+    }
+
+    func testOneShotEarlyWakeFailureKeepsTodaysDeadlineArmedAndReportsBackup() async throws {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        let stored = controller.setFromShortcut(hour: 7, minute: 0, weekdays: [], once: true, now: noon)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let target = try XCTUnwrap(stored.oneShot)
+        let deadlineID = try XCTUnwrap(scheduler.scheduled.first { abs($0.value.timeIntervalSince(target)) < 1 }?.key)
+        scheduler.resetEvents()
+        scheduler.failNextSchedule = true
+
+        let fireAt = target.addingTimeInterval(-15 * 60)
+        let buzzer = FakeSmartBuzzer()
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(buzzer.bursts, [3])
+        XCTAssertFalse(scheduler.events.contains(.cancel(deadlineID)),
+                       "one-shot deadline must stay armed when follow-up schedule throws")
+        XCTAssertNotNil(scheduler.scheduled[deadlineID])
+        XCTAssertTrue(controller.alarm.isEnabled, "one-shot must stay enabled until follow-up confirms")
+        XCTAssertNil(controller.pendingPhoneAlarmDate(now: fireAt))
+        XCTAssertTrue(controller.requiresBackupNotification())
+        XCTAssertTrue(controller.lastOutcome?.contains("Couldn't schedule") == true, controller.lastOutcome ?? "nil")
+    }
+
+    func testTimeZoneChangeMovesFixedPhoneAlarmsToNewLocalWallClock() async {
+        let tzSuite = suite + ".tz"
+        let tzDefaults = UserDefaults(suiteName: tzSuite)!
+        tzDefaults.removePersistentDomain(forName: tzSuite)
+        defer { tzDefaults.removePersistentDomain(forName: tzSuite) }
+
+        var nyCal = Calendar(identifier: .gregorian)
+        nyCal.timeZone = TimeZone(identifier: "America/New_York")!
+        var londonCal = Calendar(identifier: .gregorian)
+        londonCal.timeZone = TimeZone(identifier: "Europe/London")!
+
+        var activeCal = nyCal
+        let tzCenter = NotificationCenter()
+        let tzScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        let c = RingAlarmController(defaults: tzDefaults,
+                                    systemAlarmScheduler: tzScheduler,
+                                    calendarProvider: { activeCal },
+                                    notificationCenter: tzCenter)
+        c.alarm = RingAlarm(
+            isEnabled: true,
+            hour: 7,
+            minute: 0,
+            weekdays: [],
+            backupNotification: false,
+            smartWindowMinutes: 30,
+            wakeMode: .both
+        )
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(tzScheduler.scheduled.count, 7)
+        let nyIDs = Set(tzScheduler.scheduled.keys)
+        for fireAt in tzScheduler.scheduled.values {
+            let parts = nyCal.dateComponents([.hour, .minute], from: fireAt)
+            XCTAssertEqual(parts.hour, 7)
+            XCTAssertEqual(parts.minute, 0)
+        }
+
+        // Switch device time zone to London and fire NSSystemTimeZoneDidChange.
+        activeCal = londonCal
+        tzScheduler.resetEvents()
+        tzCenter.post(name: NSNotification.Name.NSSystemTimeZoneDidChange, object: nil)
+        await c.flushSystemAlarmTasksForTesting()
+
+        for oldID in nyIDs {
+            XCTAssertTrue(tzScheduler.events.contains(.cancel(oldID)), "NY-time deadline should be cancelled")
+        }
+        XCTAssertEqual(tzScheduler.scheduled.count, 7)
+        for fireAt in tzScheduler.scheduled.values {
+            let parts = londonCal.dateComponents([.hour, .minute], from: fireAt)
+            XCTAssertEqual(parts.hour, 7, "London alarm must fire at 07:00 London, not 12:00 London")
+            XCTAssertEqual(parts.minute, 0)
+        }
+    }
+
+    func testAppOpenRearmsMissingPhoneAlarmsAfterRestartFollowingFailure() async {
+        let rSuite = suite + ".restart"
+        let rDefaults = UserDefaults(suiteName: rSuite)!
+        rDefaults.removePersistentDomain(forName: rSuite)
+        defer { rDefaults.removePersistentDomain(forName: rSuite) }
+
+        let rScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+        rScheduler.failAllSchedules = true
+        let first = RingAlarmController(defaults: rDefaults, systemAlarmScheduler: rScheduler)
+        first.alarm = RingAlarm(
+            isEnabled: true,
+            hour: 7,
+            minute: 0,
+            backupNotification: false,
+            smartWindowMinutes: 0,
+            wakeMode: .alarm
+        )
+        await first.flushSystemAlarmTasksForTesting()
+        XCTAssertEqual(rScheduler.scheduled.count, 0)
+
+        // Simulate fresh app launch: in-memory failure flag is reset to false.
+        let restarted = RingAlarmController(defaults: rDefaults, systemAlarmScheduler: rScheduler)
+        XCTAssertTrue(restarted.requiresBackupNotification(),
+                      "backup alert must remain forced on after restart when no deadline is confirmed")
+
+        rScheduler.failAllSchedules = false
+        restarted.reconcileOnAppOpen()
+        await restarted.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(rScheduler.scheduled.count, 7)
+        XCTAssertFalse(restarted.requiresBackupNotification())
+    }
+
+    func testAppOpenRearmsMissingPhoneAlarmsAfterPermissionRegrantedInSettings() async {
+        let pSuite = suite + ".regrant"
+        let pDefaults = UserDefaults(suiteName: pSuite)!
+        pDefaults.removePersistentDomain(forName: pSuite)
+        defer { pDefaults.removePersistentDomain(forName: pSuite) }
+
+        let pScheduler = FakeSystemAlarmScheduler(authorizationState: .denied)
+        let c = RingAlarmController(defaults: pDefaults, systemAlarmScheduler: pScheduler)
+        c.alarm = RingAlarm(
+            isEnabled: true,
+            hour: 7,
+            minute: 0,
+            backupNotification: false,
+            smartWindowMinutes: 0,
+            wakeMode: .alarm
+        )
+        await c.flushSystemAlarmTasksForTesting()
+        XCTAssertEqual(pScheduler.scheduled.count, 0)
+        XCTAssertTrue(c.requiresBackupNotification())
+
+        // User re-enables Alarms in Settings and opens the app.
+        pScheduler.authorizationState = .authorized
+        c.reconcileOnAppOpen()
+        await c.flushSystemAlarmTasksForTesting()
+
+        XCTAssertEqual(pScheduler.scheduled.count, 7)
+        XCTAssertFalse(c.requiresBackupNotification())
+    }
+
+    func testAppOpenDoesNotRearmAlreadyHandledTodayDeadlineAfterEarlyWake() async throws {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let nextTarget = RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config)!
+        let fireAt = nextTarget.addingTimeInterval(-15 * 60)
+        controller.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+        controller.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: fireAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        scheduler.resetEvents()
+        controller.reconcileOnAppOpen(now: fireAt.addingTimeInterval(60))
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let rearmedToday = scheduler.events.contains { event in
+            if case .schedule(_, let date) = event {
+                return abs(date.timeIntervalSince(nextTarget)) < 1
+            }
+            return false
+        }
+        XCTAssertFalse(rearmedToday, "already-handled occurrence must not be re-armed on app open")
     }
 }

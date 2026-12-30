@@ -75,7 +75,7 @@ struct OpenCircuitApp: App {
                 if ActiveDeviceChoiceStore.shared.isRing {
                     RingAlarmController.shared.evaluate(session: RingScanner.shared.session)
                 }
-                RingAlarmController.shared.refreshBackupNotification()
+                RingAlarmController.shared.reconcileOnAppOpen()
                 return
             }
             guard phase == .background else { return }

@@ -59,6 +59,9 @@ protocol RingSystemAlarmScheduler: AnyObject {
     func requestAuthorization() async -> Bool
     func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws
     func cancel(id: UUID)
+    /// Returns the IDs AlarmKit currently holds, or `nil` if the query threw (so callers don't
+    /// mistake a transient error for missing alarms).
+    func scheduledAlarmIDs() -> Set<UUID>?
 }
 
 private final class NoOpRingSystemAlarmScheduler: RingSystemAlarmScheduler {
@@ -66,6 +69,7 @@ private final class NoOpRingSystemAlarmScheduler: RingSystemAlarmScheduler {
     func requestAuthorization() async -> Bool { false }
     func scheduleFixed(id: UUID, title: String, fireAt: Date) async throws {}
     func cancel(id: UUID) {}
+    func scheduledAlarmIDs() -> Set<UUID>? { [] }
 }
 
 private final class LiveRingSystemAlarmScheduler: RingSystemAlarmScheduler {
@@ -109,6 +113,16 @@ private final class LiveRingSystemAlarmScheduler: RingSystemAlarmScheduler {
             try? AlarmManager.shared.cancel(id: id)
         }
 #endif
+    }
+
+    func scheduledAlarmIDs() -> Set<UUID>? {
+#if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            guard let alarms = try? AlarmManager.shared.alarms else { return nil }
+            return Set(alarms.map(\.id))
+        }
+#endif
+        return []
     }
 
 #if canImport(AlarmKit)
@@ -188,6 +202,9 @@ final class RingAlarmController {
     private let defaults: UserDefaults
     private let systemAlarmScheduler: any RingSystemAlarmScheduler
     private let backupNotificationPoster: any RingBackupNotificationPoster
+    private let calendarProvider: () -> Calendar
+    private let notificationCenter: NotificationCenter
+    private nonisolated(unsafe) var timeZoneObserver: (any NSObjectProtocol)?
 
     enum Key {
         static let alarm = "alarm.ring.config"
@@ -253,8 +270,12 @@ final class RingAlarmController {
 
     init(defaults: UserDefaults = .standard,
          systemAlarmScheduler: (any RingSystemAlarmScheduler)? = nil,
-         backupNotificationPoster: (any RingBackupNotificationPoster)? = nil) {
+         backupNotificationPoster: (any RingBackupNotificationPoster)? = nil,
+         calendarProvider: @escaping () -> Calendar = { .current },
+         notificationCenter: NotificationCenter = .default) {
         self.defaults = defaults
+        self.calendarProvider = calendarProvider
+        self.notificationCenter = notificationCenter
         if let systemAlarmScheduler {
             self.systemAlarmScheduler = systemAlarmScheduler
         } else if defaults === UserDefaults.standard {
@@ -268,6 +289,21 @@ final class RingAlarmController {
             self.backupNotificationPoster = LiveRingBackupNotificationPoster()
         } else {
             self.backupNotificationPoster = NoOpRingBackupNotificationPoster()
+        }
+        self.timeZoneObserver = notificationCenter.addObserver(
+            forName: NSNotification.Name.NSSystemTimeZoneDidChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.handleTimeZoneChange()
+            }
+        }
+    }
+
+    deinit {
+        if let timeZoneObserver {
+            notificationCenter.removeObserver(timeZoneObserver)
         }
     }
 
@@ -486,12 +522,41 @@ final class RingAlarmController {
         return t > 0 ? Date(timeIntervalSince1970: t) : nil
     }
 
+    /// Reconciles persisted AlarmKit deadlines against what AlarmKit actually holds and what the
+    /// current alarm + time zone expect, re-arming any missing future occurrences (e.g. after a
+    /// scheduling failure followed by restart, a permission re-grant in Settings, or a time zone change).
+    func reconcileSystemAlarms(now: Date = Date()) {
+        let a = alarm
+        let oneShot = oneShotOccurrence
+        let reference = lastHandledOccurrence.map { max(now, $0) } ?? now
+        if let liveIDs = systemAlarmScheduler.scheduledAlarmIDs() {
+            let tracked = loadTrackedDeadlines()
+            let pruned = tracked.filter { $0.fireAt <= now || liveIDs.contains($0.id) }
+            if pruned.count != tracked.count {
+                saveTrackedDeadlines(pruned, now: now)
+            }
+        }
+        refreshSystemAlarm(for: a, oneShot: oneShot, after: reference, preserveEarlyAlarm: true, now: now)
+    }
+
+    /// App-open reconciliation: re-arms missing phone alarms and refreshes the OS backup alert.
+    func reconcileOnAppOpen(now: Date = Date()) {
+        reconcileSystemAlarms(now: now)
+        refreshBackupNotification()
+    }
+
+    /// Time-zone reconciliation: moves `.fixed` phone alarms to the new local wall clock.
+    func handleTimeZoneChange(now: Date = Date()) {
+        reconcileSystemAlarms(now: now)
+        refreshBackupNotification()
+    }
+
     /// The next time the alarm is set to go off, for the settings screen.
     func nextFireDate(now: Date = Date()) -> Date? {
         let a = alarm
         guard a.isEnabled else { return nil }
         if let oneShot = oneShotOccurrence { return oneShot > now ? oneShot : nil }
-        return RingAlarmSchedule.nextOccurrence(after: now, alarm: a)
+        return RingAlarmSchedule.nextOccurrence(after: now, alarm: a, calendar: calendarProvider())
     }
 
     // MARK: - Firing
@@ -508,7 +573,8 @@ final class RingAlarmController {
                                 now: now,
                                 lastHandledAt: lastHandledOccurrence,
                                 samples: smartSamples,
-                                deepHRBaseline: deepHRBaseline) {
+                                deepHRBaseline: deepHRBaseline,
+                                calendar: calendarProvider()) {
         case .idle, .monitoring:
             return
 
@@ -588,9 +654,8 @@ final class RingAlarmController {
                                     isOneShot: oneShot != nil,
                                     buzzConfirmedOutcome: buzzConfirmedOutcome,
                                     referenceNow: now)
-            if oneShot != nil {
-                turnOff(preservePendingPhoneAlarm: true)
-            }
+            // Keep a one-shot alarm enabled until `scheduleEarlyPhoneAlarm` confirms the follow-up;
+            // turning it off here would cancel the original deadline before the replacement exists.
 
         case .fire(let scheduled, let lateBy):
             let mode = effectiveWakeMode(for: a)
@@ -652,7 +717,7 @@ final class RingAlarmController {
 
     /// The upcoming alarm if we are inside its smart wake window (respecting one-shot scoping).
     func smartWindowTarget(now: Date = Date()) -> Date? {
-        let target = RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: now)
+        let target = RingAlarmSchedule.smartWindowTarget(alarm: alarm, now: now, calendar: calendarProvider())
         if let oneShot = oneShotOccurrence, target != oneShot { return nil }
         return target
     }
@@ -699,7 +764,7 @@ final class RingAlarmController {
     /// The upcoming alarm if we are inside its warm-up window — the cue for `RingSession` to start
     /// holding the link open. nil at every other moment, including when the alarm is off.
     func warmUpTarget(now: Date = Date()) -> Date? {
-        let target = RingAlarmSchedule.warmUpTarget(alarm: alarm, now: now)
+        let target = RingAlarmSchedule.warmUpTarget(alarm: alarm, now: now, calendar: calendarProvider())
         // A one-shot warms up for its own occurrence only.
         if let oneShot = oneShotOccurrence, target != oneShot { return nil }
         return target
@@ -747,13 +812,26 @@ final class RingAlarmController {
     // MARK: - The guaranteed half: an OS-scheduled backup alert
 
     /// True whenever the alarm asks for an iPhone alarm that cannot currently be confirmed
-    /// (AlarmKit unsupported/not authorized/denied, or a scheduling failure), so the OS backup
-    /// notification stays forced ON to avoid waking nobody.
-    func requiresBackupNotification(for alarm: RingAlarm? = nil) -> Bool {
+    /// (AlarmKit unsupported/not authorized/denied, a scheduling failure, or no confirmed next
+    /// occurrence persisted on disk), so the OS backup notification stays forced ON even across
+    /// app restarts until a phone alarm is actually armed.
+    func requiresBackupNotification(for alarm: RingAlarm? = nil, now: Date = Date()) -> Bool {
         let a = alarm ?? self.alarm
-        guard a.wakeMode != .buzz else { return false }
+        guard a.isEnabled, a.wakeMode != .buzz else { return false }
         if systemAlarmAuthState != .authorized { return true }
-        return lastSystemAlarmScheduleFailed
+        if lastSystemAlarmScheduleFailed { return true }
+        let oneShot = (alarm == nil || alarm == self.alarm) ? oneShotOccurrence : nil
+        let reference = lastHandledOccurrence.map { max(now, $0) } ?? now
+        if let nextExpected = Self.nextSystemDeadlineDates(alarm: a,
+                                                           oneShot: oneShot,
+                                                           after: reference,
+                                                           count: 1,
+                                                           calendar: calendarProvider()).first,
+           !hasConfirmedDeadline(for: nextExpected),
+           pendingPhoneAlarmDate(now: now) == nil {
+            return true
+        }
+        return false
     }
 
     /// Ask for notification permission and (re)place the backup alert. Called whenever the alarm
@@ -771,7 +849,7 @@ final class RingAlarmController {
         // A one-shot's backup alert is one non-repeating notification at its one occurrence (52g).
         let oneShot = alarm == nil || alarm == self.alarm ? oneShotOccurrence : nil
 
-        let triggers = Self.backupTriggers(alarm: a, oneShot: oneShot)
+        let triggers = Self.backupTriggers(alarm: a, oneShot: oneShot, calendar: calendarProvider())
 
         center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
             guard granted else { return }
@@ -920,7 +998,10 @@ final class RingAlarmController {
         // Never cancel past/ringing alarms (`fireAt <= now`) — Apple's `cancel(id:)` deletes a ringing alarm.
         let futureExisting = existing.filter { $0.fireAt > now }
 
-        let desiredDates = Self.nextSystemDeadlineDates(alarm: alarm, oneShot: oneShot, after: reference)
+        let desiredDates = Self.nextSystemDeadlineDates(alarm: alarm,
+                                                        oneShot: oneShot,
+                                                        after: reference,
+                                                        calendar: calendarProvider())
         if desiredDates.isEmpty {
             for entry in futureExisting {
                 systemAlarmScheduler.cancel(id: entry.id)
@@ -1077,7 +1158,9 @@ final class RingAlarmController {
                                                    mode: mode,
                                                    delayMinutes: shownDelayMinutes))
             self.log.notice("AlarmKit early smart alarm scheduled for \(fireAt, privacy: .public) (\(reason.rawValue, privacy: .public))")
-            if !isOneShot {
+            if isOneShot {
+                self.turnOff(preservePendingPhoneAlarm: true)
+            } else {
                 self.refreshSystemAlarm(for: alarm, oneShot: nil, after: scheduled, preserveEarlyAlarm: true, now: referenceNow)
             }
             self.refreshBackupNotification(for: self.alarm)
