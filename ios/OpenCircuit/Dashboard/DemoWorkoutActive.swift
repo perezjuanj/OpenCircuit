@@ -106,6 +106,9 @@ struct DemoStrapWorkoutActive: View {
 
 // MARK: - Running a saved workout (#504 part 2)
 
+/// `-OCDemoScreen workout-run-paused` is the strap's sheet instead, over a strap recorder really started on
+/// a SIMULATED source (its pause works, the ring's simulated state has none), paused twelve minutes in.
+///
 /// `-OCDemoScreen workout-page | workout-run | workout-rest | workout-hold | workout-run-done | workout-run-summary` (with
 /// `-OCDemoSavedWorkouts 1` or more): the workout page and the run screen over the ring's SIMULATED
 /// state (`demoSeatActive`), with a set log in a temporary file (the real file is never touched) that
@@ -116,7 +119,8 @@ struct DemoStrapWorkoutActive: View {
 enum DemoWorkoutRun {
     nonisolated static let recorderKey = "OCDemoRunRecorder"
     nonisolated static let screens: Set<String> = ["workout-page", "workout-run", "workout-rest", "workout-hold",
-                                                   "workout-run-done", "workout-run-summary", "workout-run-history"]
+                                                   "workout-run-done", "workout-run-summary", "workout-run-history",
+                                                   "workout-run-paused"]
 
     nonisolated static var requested: Bool {
         DemoData.isRequested && (screens.contains(UserDefaults.standard.string(forKey: "OCDemoScreen") ?? "")
@@ -178,7 +182,8 @@ enum DemoWorkoutRun {
             }
             guard case .idle = manager.recordingState else { return false }
             manager.selectedSport = .strengthTraining
-            manager.demoSeatActive(sport: .strengthTraining, elapsed: 0, bpm: 112, readings: 0,
+            // A real elapsed time on the screen, not 0:00 (the simulated state doesn't tick).
+            manager.demoSeatActive(sport: .strengthTraining, elapsed: 754, bpm: 112, readings: 0,
                                    breakdown: WorkoutZoneBreakdown(warmUpSeconds: 0, fatBurnSeconds: 0, aerobicSeconds: 0,
                                                                    anaerobicSeconds: 0, extremeSeconds: 0),
                                    distanceMeters: nil, keepAliveUnavailable: false)
@@ -194,12 +199,90 @@ enum DemoWorkoutRun {
                 DemoWorkoutPage()
             } else if id == "workout-run-history" {
                 DemoWorkoutRunHistory()
+            } else if id == "workout-run-paused" {
+                DemoStrapRunPaused()
             } else {
                 DemoWorkoutRunScreen(id: id)
             }
         }
         .tint(Theme.accent)
     }
+}
+
+/// `-OCDemoScreen workout-run-paused`: the strap's sheet with a run of the first saved demo workout,
+/// one set logged, the workout paused. The recorder is a real `StrapWorkoutRecorder` started on the
+/// SIMULATED source below (no Bluetooth, no Health write, no journal file), its clock set 12:34 back for
+/// the start so the time on screen is a real one. Its one reading goes stale while paused: "--".
+private struct DemoStrapRunPaused: View {
+    @ObservedObject private var store = SavedWorkoutStore.shared
+    @State private var source = DemoStrapRunSource()
+    @State private var clockOffset = DemoClockOffset()
+    @State private var recorder: StrapWorkoutRecorder?
+
+    var body: some View {
+        Group {
+            if let recorder {
+                StrapWorkoutView(recorder: recorder, session: nil)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            if !store.loaded { await store.load() }
+            await ExerciseLibrary.shared.loaded()
+            guard let workout = store.workouts.first, recorder == nil else { return }
+            let source = source, offset = clockOffset
+            // Its own defaults suite: the demo never touches the app's owed-stop flag or workout windows.
+            let suite = UserDefaults(suiteName: "demo-run-strap") ?? .standard
+            let strap = StrapWorkoutRecorder(source: { source }, health: DemoStrapWorkoutHealth(),
+                                             journal: DemoStrapWorkoutJournal(), hrStore: { nil },
+                                             location: DemoWorkoutLocation(), liveActivity: nil,
+                                             orphanStop: StrapWorkoutOrphanStop(suite), ownWindows: OwnWorkoutWindows(suite),
+                                             clock: { Date().addingTimeInterval(offset.seconds) },
+                                             autoTick: false, managesIdleTimer: false)
+            strap.selectedSport = .strengthTraining
+            let coordinator = WorkoutRunCoordinator.shared
+            await coordinator.store.load()
+            offset.seconds = -754
+            let started = await coordinator.start(workout, rows: WorkoutRunRows.rows(for: workout, library: .shared),
+                                                  recorder: StrapRunRecorder(strap)) {
+                strap.start()
+                return strap.isRecording
+            }
+            offset.seconds = 0
+            guard started else { return }
+            source.heartRateObserver?(112, Date())
+            if let weighted = coordinator.run?.rows.first(where: { $0.item.weight != nil }) {
+                coordinator.jump(to: weighted.id)
+            }
+            coordinator.setDone()
+            coordinator.skipRest()
+            strap.pause()
+            recorder = strap
+        }
+    }
+}
+
+/// The clock offset the paused demo's recorder reads (a reference, so the closure sees changes; set
+/// only on the main actor, before and after the start).
+private final class DemoClockOffset: @unchecked Sendable {
+    var seconds: TimeInterval = 0
+}
+
+/// A strap that is connected, ready and streams on request: what `StrapWorkoutRecorder.start()` needs.
+@MainActor
+private final class DemoStrapRunSource: StrapWorkoutHeartRateSource {
+    let timeline = SyncDeviceID.timeline(for: .zeppOS(model: "Helio Strap"), identityID: "DEMO-RUN-STRAP")
+    var isLinkConnected = true
+    var ready = true
+    var syncing = false
+    var canStreamHeartRate = true
+    var heartRateObserver: (@MainActor (Int, Date) -> Void)?
+    var rrIntervalsReceived = 0
+    func startWorkoutHeartRate() {}
+    func stopWorkoutHeartRate() {}
+    func sendOwedOrphanStop() {}
+    func syncHistory(manual: Bool) {}
 }
 
 /// Posts nothing and asks nothing: the demo's notifier.
@@ -254,7 +337,10 @@ private struct DemoWorkoutRunScreen: View {
             }
             switch id {
             case "workout-rest":
-                coordinator.setWeight(WorkoutWeight(kg: 16, unit: .kg))
+                // The rest after a set of an exercise that takes a weight, at its saved weight.
+                if let weighted = coordinator.run?.rows.first(where: { $0.item.weight != nil }) {
+                    coordinator.jump(to: weighted.id)
+                }
                 coordinator.setDone()
             case "workout-hold":
                 if let hold = coordinator.run?.rows.first(where: \.isHold) {
