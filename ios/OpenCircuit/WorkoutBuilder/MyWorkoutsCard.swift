@@ -74,8 +74,15 @@ struct MyWorkoutsCard: View {
                         .focused($typing)
                         .submitLabel(.go)
                         .onSubmit(submit)
-                        .onChange(of: message) { _, new in
-                            if new.count > WorkoutRequestReadingGlue.maxCharacters {
+                        .onChange(of: message) { old, new in
+                            // A field that grows with its text adds a line on Return: Return submits
+                            // instead, and a pasted line break becomes a space.
+                            if new.contains(where: \.isNewline) {
+                                let typedReturn = new.count == old.count + 1
+                                message = WorkoutRequestReadingGlue.capped(
+                                    new.split(whereSeparator: \.isNewline).joined(separator: " "))
+                                if typedReturn { submit() }
+                            } else if new.count > WorkoutRequestReadingGlue.maxCharacters {
                                 message = WorkoutRequestReadingGlue.capped(new)
                             }
                         }
