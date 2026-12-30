@@ -135,7 +135,9 @@ struct WorkoutRunView: View {
 
     private func exercise(_ run: WorkoutRun, row: WorkoutRun.Row) -> some View {
         VStack(spacing: 12) {
-            let side = mediaSide
+            // On an iPhone SE the picture gives 40 pt to the paused line, which would otherwise sit under
+            // the pinned controls (132q-7). The rest ring keeps its size.
+            let side = compactHeight ? 110 : mediaSide
             ExerciseAnimation(exerciseId: row.item.exerciseId, stillSize: side - 16)
                 .frame(maxWidth: side, maxHeight: side)
                 .padding(.horizontal)
