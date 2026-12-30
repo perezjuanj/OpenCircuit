@@ -996,8 +996,7 @@ struct ContentView: View {
         let formattedStart = endDate
             .map { $0.addingTimeInterval(-TimeInterval(window * 60)).formatted(date: .omitted, time: .shortened) } ?? ""
         let statusText = alarm.isEnabled ? (window > 0 ? "\(formattedStart) – \(formattedTime)" : formattedTime) : String(localized: "Off")
-        let phoneAuthorized = RingAlarmController.shared.systemAlarmAuthState == .authorized
-        let effectiveMode: RingWakeMode = phoneAuthorized ? alarm.wakeMode : .buzz
+        let effectiveMode = RingAlarmController.shared.effectiveWakeMode(for: alarm)
         return DetailLink { RingVibrationView(session: session) } label: {
             card {
                 VStack(alignment: .leading, spacing: 6) {

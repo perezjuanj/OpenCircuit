@@ -1,4 +1,5 @@
 import XCTest
+import UserNotifications
 import OpenCircuitKit
 @testable import OpenCircuit
 
@@ -62,6 +63,22 @@ private final class FakeSystemAlarmScheduler: RingSystemAlarmScheduler {
     func cancel(id: UUID) {
         events.append(.cancel(id))
         scheduled.removeValue(forKey: id)
+    }
+}
+
+@MainActor
+private final class FakeBackupNotificationPoster: RingBackupNotificationPoster {
+    var allowed: Bool
+    private(set) var posted: [(id: String, title: String, body: String)] = []
+
+    init(allowed: Bool = true) {
+        self.allowed = allowed
+    }
+
+    func postImmediate(identifier: String, content: UNMutableNotificationContent) async -> Bool {
+        guard allowed else { return false }
+        posted.append((identifier, content.title, content.body))
+        return true
     }
 }
 
@@ -340,48 +357,158 @@ final class RingSmartAlarmControllerTests: XCTestCase {
         XCTAssertTrue(controller.lastOutcome?.contains("Phone alarm triggered") == true, controller.lastOutcome ?? "nil")
     }
 
-    func testAlarmModeWithDeniedOrUnsupportedAlarmKitKeepsBackupAlertAndReportsHonestFailure() async {
-        let deniedScheduler = FakeSystemAlarmScheduler(authorizationState: .denied)
-        let deniedDefaults = UserDefaults(suiteName: suite + ".denied")!
-        deniedDefaults.removePersistentDomain(forName: suite + ".denied")
-        defer { deniedDefaults.removePersistentDomain(forName: suite + ".denied") }
+    func testAlarmModeFallsBackToRingBuzzWhenPermissionIsLostOrUnsupported() async {
+        let cases: [(auth: RingSystemAlarmAuthState, early: Bool, label: String)] = [
+            (.denied, false, "denied at deadline"),
+            (.notDetermined, false, "notDetermined at deadline"),
+            (.unsupported, false, "unsupported at deadline"),
+            (.denied, true, "denied at early movement wake"),
+        ]
+        for (idx, tc) in cases.enumerated() {
+            let tcSuite = suite + ".fallback.\(idx)"
+            let tcDefaults = UserDefaults(suiteName: tcSuite)!
+            tcDefaults.removePersistentDomain(forName: tcSuite)
+            defer { tcDefaults.removePersistentDomain(forName: tcSuite) }
 
-        let c = RingAlarmController(defaults: deniedDefaults, systemAlarmScheduler: deniedScheduler)
-        c.alarm = RingAlarm(
-            isEnabled: true,
-            hour: 7,
-            minute: 0,
-            backupNotification: false,
-            smartWindowMinutes: 30,
-            wakeMode: .alarm
-        )
-        await c.flushSystemAlarmTasksForTesting()
+            let tcScheduler = FakeSystemAlarmScheduler(authorizationState: tc.auth)
+            let tcPoster = FakeBackupNotificationPoster(allowed: false)
+            let c = RingAlarmController(defaults: tcDefaults,
+                                        systemAlarmScheduler: tcScheduler,
+                                        backupNotificationPoster: tcPoster)
+            c.alarm = RingAlarm(
+                isEnabled: true,
+                hour: 7,
+                minute: 0,
+                backupNotification: false,
+                smartWindowMinutes: 30,
+                wakeMode: .alarm
+            )
+            await c.flushSystemAlarmTasksForTesting()
 
-        XCTAssertTrue(c.requiresBackupNotification())
-        XCTAssertTrue(deniedScheduler.scheduled.isEmpty)
+            XCTAssertEqual(c.alarm.wakeMode, .alarm, "saved mode must stay .alarm (\(tc.label))")
+            XCTAssertEqual(c.effectiveWakeMode(), .buzz, tc.label)
+            XCTAssertTrue(c.requiresBackupNotification(), "backup alert must stay forced on (\(tc.label))")
+            XCTAssertTrue(tcScheduler.scheduled.isEmpty, tc.label)
 
-        // Early wake with denied AlarmKit must NOT claim phone alarm triggered.
-        let fireAt = at(1, 6, 45)
-        c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
-        c.evaluate(session: nil, deepHRBaseline: 52, now: fireAt)
-        await c.flushSystemAlarmTasksForTesting()
+            let buzzer = FakeSmartBuzzer()
+            if tc.early {
+                let fireAt = at(1, 6, 45)
+                c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+                c.evaluate(session: buzzer, deepHRBaseline: 52, now: fireAt)
+            } else {
+                c.evaluate(session: buzzer, deepHRBaseline: 52, now: at(1, 7, 1))
+            }
+            await c.flushSystemAlarmTasksForTesting()
 
-        XCTAssertTrue(c.lastOutcome?.contains("unavailable") == true, c.lastOutcome ?? "nil")
-        XCTAssertFalse(c.lastOutcome?.contains("Phone alarm triggered") == true, c.lastOutcome ?? "nil")
+            XCTAssertEqual(buzzer.bursts, [3], "ring must buzz when AlarmKit permission is gone (\(tc.label))")
+            XCTAssertEqual(c.alarm.wakeMode, .alarm, "saved mode must not be overwritten (\(tc.label))")
+            XCTAssertTrue(c.requiresBackupNotification(), "backup alert stays forced on (\(tc.label))")
+            XCTAssertTrue(tcPoster.posted.isEmpty, tc.label)
+            XCTAssertFalse(c.lastOutcome?.contains("backup alert") == true, "\(tc.label): \(c.lastOutcome ?? "nil")")
+        }
+    }
 
-        // Deadline fire with unconfirmed AlarmKit must also report honestly.
-        let c2 = RingAlarmController(defaults: deniedDefaults, systemAlarmScheduler: deniedScheduler)
-        c2.alarm = RingAlarm(
-            isEnabled: true,
-            hour: 7,
-            minute: 0,
-            backupNotification: false,
-            smartWindowMinutes: 0,
-            wakeMode: .alarm
-        )
-        c2.evaluate(session: nil, deepHRBaseline: nil, now: at(1, 7, 1))
-        XCTAssertTrue(c2.lastOutcome?.contains("Couldn't confirm") == true, c2.lastOutcome ?? "nil")
-        XCTAssertFalse(c2.lastOutcome?.contains("Phone alarm triggered") == true, c2.lastOutcome ?? "nil")
+    func testBackupAlertOutcomeOnlyClaimsSentWhenNotificationsAreAllowed() async {
+        // 1. Authorized AlarmKit fails early schedule in .alarm mode: notifications ON vs OFF.
+        for allowed in [true, false] {
+            let tcSuite = suite + ".notif.early.\(allowed)"
+            let tcDefaults = UserDefaults(suiteName: tcSuite)!
+            tcDefaults.removePersistentDomain(forName: tcSuite)
+            defer { tcDefaults.removePersistentDomain(forName: tcSuite) }
+
+            let tcScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+            let tcPoster = FakeBackupNotificationPoster(allowed: allowed)
+            let c = RingAlarmController(defaults: tcDefaults,
+                                        systemAlarmScheduler: tcScheduler,
+                                        backupNotificationPoster: tcPoster)
+            c.alarm = RingAlarm(
+                isEnabled: true,
+                hour: 7,
+                minute: 0,
+                backupNotification: false,
+                smartWindowMinutes: 30,
+                wakeMode: .alarm
+            )
+            await c.flushSystemAlarmTasksForTesting()
+
+            let target = RingAlarmSchedule.nextOccurrence(after: Date(), alarm: c.alarm)!
+            let fireAt = target.addingTimeInterval(-15 * 60)
+            tcScheduler.failNextSchedule = true
+            c.recordSmartWakeObservation(hr: nil, stepDelta: 5, at: fireAt)
+            c.evaluate(session: nil, deepHRBaseline: 52, now: fireAt)
+            await c.flushSystemAlarmTasksForTesting()
+
+            XCTAssertEqual(tcPoster.posted.count, allowed ? 1 : 0)
+            if allowed {
+                XCTAssertTrue(c.lastOutcome?.contains("sent a backup alert") == true, c.lastOutcome ?? "nil")
+            } else {
+                XCTAssertTrue(c.lastOutcome?.contains("notifications are off") == true, c.lastOutcome ?? "nil")
+                XCTAssertFalse(c.lastOutcome?.contains("sent a backup alert") == true, c.lastOutcome ?? "nil")
+            }
+        }
+
+        // 2. Authorized AlarmKit unconfirmed deadline in .alarm mode: notifications ON vs OFF.
+        for allowed in [true, false] {
+            let tcSuite = suite + ".notif.deadline.\(allowed)"
+            let tcDefaults = UserDefaults(suiteName: tcSuite)!
+            tcDefaults.removePersistentDomain(forName: tcSuite)
+            defer { tcDefaults.removePersistentDomain(forName: tcSuite) }
+
+            let tcScheduler = FakeSystemAlarmScheduler(authorizationState: .authorized)
+            let tcPoster = FakeBackupNotificationPoster(allowed: allowed)
+            let c = RingAlarmController(defaults: tcDefaults,
+                                        systemAlarmScheduler: tcScheduler,
+                                        backupNotificationPoster: tcPoster)
+            c.alarm = RingAlarm(
+                isEnabled: true,
+                hour: 7,
+                minute: 0,
+                backupNotification: false,
+                smartWindowMinutes: 0,
+                wakeMode: .alarm
+            )
+            await c.flushSystemAlarmTasksForTesting()
+
+            // Force an unconfirmed occurrence far beyond the initial 7-day horizon.
+            c.evaluate(session: nil, deepHRBaseline: nil, now: at(10, 7, 1))
+            await c.flushSystemAlarmTasksForTesting()
+
+            XCTAssertEqual(tcPoster.posted.count, allowed ? 1 : 0)
+            if allowed {
+                XCTAssertTrue(c.lastOutcome?.contains("sent a backup alert") == true, c.lastOutcome ?? "nil")
+            } else {
+                XCTAssertTrue(c.lastOutcome?.contains("notifications are off") == true, c.lastOutcome ?? "nil")
+                XCTAssertFalse(c.lastOutcome?.contains("sent a backup alert") == true, c.lastOutcome ?? "nil")
+            }
+        }
+    }
+
+    func testMissedRepeatingAlarmRearmsNextOccurrenceWithoutCancellingPastID() async throws {
+        var config = controller.alarm
+        config.wakeMode = .both
+        config.alarmDelayMinutes = 5
+        controller.alarm = config
+        await controller.flushSystemAlarmTasksForTesting()
+
+        let initialIDs = Set(scheduler.scheduled.keys)
+        XCTAssertEqual(initialIDs.count, 7)
+        let firstTarget = RingAlarmSchedule.nextOccurrence(after: Date(), alarm: config)!
+        let missedID = try XCTUnwrap(scheduler.scheduled.first { abs($0.value.timeIntervalSince(firstTarget)) < 1 }?.key)
+        scheduler.resetEvents()
+
+        let missedAt = firstTarget.addingTimeInterval(20 * 60) // past 15-min grace
+        controller.evaluate(session: FakeSmartBuzzer(), deepHRBaseline: 52, now: missedAt)
+        await controller.flushSystemAlarmTasksForTesting()
+
+        XCTAssertTrue(controller.lastOutcome?.contains("Missed") == true, controller.lastOutcome ?? "nil")
+        XCTAssertFalse(scheduler.events.contains(.cancel(missedID)), "past missed alarm ID must not be cancelled")
+        let newlyScheduled = scheduler.events.compactMap { event -> (UUID, Date)? in
+            if case .schedule(let id, let date) = event { return (id, date) }
+            return nil
+        }
+        XCTAssertFalse(newlyScheduled.isEmpty, "missed repeating alarm must re-arm the horizon")
+        XCTAssertTrue(initialIDs.isDisjoint(with: Set(newlyScheduled.map(\.0))), "re-armed occurrence must use a fresh UUID")
+        XCTAssertEqual(controller.scheduledDeadlineAlarmCount(now: missedAt), 7)
     }
 
     func testRepeatingModePreArmsMultipleUpcomingOccurrences() async {

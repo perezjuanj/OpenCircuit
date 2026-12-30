@@ -528,6 +528,21 @@ public enum RingSmartWakeProbeGate {
         case skipPointerQuiet
     }
 
+    /// Non-pointer, non-link preconditions checked before asking `RingPointerQuiet` so a held
+    /// probe is only recorded when a probe would genuinely have started.
+    public static func preconditionsMet(probeRunning: Bool,
+                                        inSmartWindow: Bool,
+                                        alreadyHandled: Bool,
+                                        lastProbeAt: Date?,
+                                        now: Date,
+                                        cooldown: TimeInterval,
+                                        notifySubscribed: Bool,
+                                        charging: Bool) -> Bool {
+        guard !probeRunning, inSmartWindow, !alreadyHandled else { return false }
+        if let lastProbeAt, now.timeIntervalSince(lastProbeAt) < cooldown { return false }
+        return notifySubscribed && !charging
+    }
+
     public static func decide(probeRunning: Bool,
                               inSmartWindow: Bool,
                               alreadyHandled: Bool,

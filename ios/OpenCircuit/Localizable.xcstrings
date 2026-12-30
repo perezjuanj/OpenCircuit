@@ -2140,6 +2140,41 @@
         }
       }
     },
+    "Couldn't confirm the %@ phone alarm, and notifications are off." : {
+      "comment" : "Alarm outcome when AlarmKit deadline alarm wasn't confirmed and notifications are off",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iPhone-Weckalarm um %@ konnte nicht bestätigt werden, und Mitteilungen sind deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo confirmar la alarma del iPhone de las %@ y las notificaciones están desactivadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de confirmer l’alarme iPhone de %@ et les notifications sont désactivées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile confermare la sveglia su iPhone delle %@ e le notifiche sono disattivate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar o alarme do iPhone das %@ e as notificações estão desativadas."
+          }
+        }
+      }
+    },
     "Couldn't schedule the follow-up phone alarm — backup alert sent." : {
       "comment" : "Appended alarm outcome when follow-up AlarmKit schedule failed",
       "localizations" : {
@@ -2175,6 +2210,41 @@
         }
       }
     },
+    "Couldn't schedule the follow-up phone alarm, and notifications are off." : {
+      "comment" : "Appended alarm outcome when follow-up AlarmKit schedule failed and notifications are off",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der anschließende iPhone-Weckalarm konnte nicht geplant werden, und Mitteilungen sind deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo programar la alarma de seguimiento en el iPhone y las notificaciones están desactivadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de programmer l’alarme iPhone de suivi et les notifications sont désactivées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile programmare la sveglia successiva su iPhone e le notifiche sono disattivate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível agendar o alarme complementar no iPhone e as notificações estão desativadas."
+          }
+        }
+      }
+    },
     "Couldn't schedule the phone alarm — sent a backup alert instead." : {
       "comment" : "Alarm outcome when AlarmKit early schedule failed in Alarm mode",
       "localizations" : {
@@ -2206,6 +2276,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível agendar o alarme do iPhone — um alerta de backup foi enviado."
+          }
+        }
+      }
+    },
+    "Couldn't schedule the phone alarm, and notifications are off." : {
+      "comment" : "Alarm outcome when AlarmKit early schedule failed in Alarm mode and notifications are off",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iPhone-Weckalarm konnte nicht geplant werden, und Mitteilungen sind deaktiviert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo programar la alarma del iPhone y las notificaciones están desactivadas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de programmer l’alarme iPhone et les notifications sont désactivées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile programmare la sveglia su iPhone e le notifiche sono disattivate."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível agendar o alarme do iPhone e as notificações estão desativadas."
           }
         }
       }
@@ -2280,41 +2385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Já acordei — cancelar"
-          }
-        }
-      }
-    },
-    "iPhone alarm unavailable — sent a backup alert instead." : {
-      "comment" : "Alarm outcome when AlarmKit authorization is unavailable or denied",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone-Weckalarm nicht verfügbar — stattdessen wurde eine Backup-Benachrichtigung gesendet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarma del iPhone no disponible — se envió un aviso de respaldo en su lugar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarme iPhone indisponible — une alerte de secours a été envoyée à la place."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sveglia su iPhone non disponibile — inviato invece un avviso di backup."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alarme do iPhone indisponível — um alerta de backup foi enviado."
           }
         }
       }

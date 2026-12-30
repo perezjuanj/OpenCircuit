@@ -572,6 +572,32 @@ struct RingSmartWakeTests {
             windowStart: windowStart, deepHRBaseline: 52.5) == .heartRateRise)
     }
 
+    @Test func baselineSecondRulePlusThreeBpmLimitIsExact() {
+        let windowStart = Self.date(2026, 9, 1, 6, 0)
+        let t0 = windowStart.addingTimeInterval(600)
+        let t1 = t0.addingTimeInterval(60)
+        let t2 = t1.addingTimeInterval(60)
+
+        // Baseline 52.0 with earlier minimum 48:
+        // (48, 54, 54) is +6 over min but only +2.0 over baseline (< +3.0) -> stays monitoring.
+        #expect(RingSmartWakeDetector.detectLightSleep(
+            samples: [
+                RingSmartWakeSample(at: t0, hr: 48),
+                RingSmartWakeSample(at: t1, hr: 54),
+                RingSmartWakeSample(at: t2, hr: 54),
+            ],
+            windowStart: windowStart, deepHRBaseline: 52.0) == nil)
+
+        // (48, 55, 55) is +7 over min and exactly +3.0 over baseline (below +5.0 first rule) -> fires.
+        #expect(RingSmartWakeDetector.detectLightSleep(
+            samples: [
+                RingSmartWakeSample(at: t0, hr: 48),
+                RingSmartWakeSample(at: t1, hr: 55),
+                RingSmartWakeSample(at: t2, hr: 55),
+            ],
+            windowStart: windowStart, deepHRBaseline: 52.0) == .heartRateRise)
+    }
+
     @Test func baselineSixtySecondGapIsExact() {
         let windowStart = Self.date(2026, 9, 1, 6, 0)
         let t0 = windowStart.addingTimeInterval(600)
@@ -699,6 +725,31 @@ struct RingSmartWakeProbeGateTests {
         #expect(checkGate(inSleepWindow: true, clockQuiet: false) == .skipPointerQuiet)
         #expect(checkGate(inSleepWindow: false, clockQuiet: true) == .skipPointerQuiet)
         #expect(checkGate(inSleepWindow: true, clockQuiet: true) == .skipPointerQuiet)
+
+        #expect(RingSmartWakeProbeGate.preconditionsMet(
+            probeRunning: false, inSmartWindow: true, alreadyHandled: false,
+            lastProbeAt: now.addingTimeInterval(-300), now: now, cooldown: 300,
+            notifySubscribed: true, charging: false))
+        #expect(!RingSmartWakeProbeGate.preconditionsMet(
+            probeRunning: false, inSmartWindow: true, alreadyHandled: false,
+            lastProbeAt: now.addingTimeInterval(-299), now: now, cooldown: 300,
+            notifySubscribed: true, charging: false))
+        #expect(!RingSmartWakeProbeGate.preconditionsMet(
+            probeRunning: true, inSmartWindow: true, alreadyHandled: false,
+            lastProbeAt: nil, now: now, cooldown: 300,
+            notifySubscribed: true, charging: false))
+        #expect(!RingSmartWakeProbeGate.preconditionsMet(
+            probeRunning: false, inSmartWindow: true, alreadyHandled: true,
+            lastProbeAt: nil, now: now, cooldown: 300,
+            notifySubscribed: true, charging: false))
+        #expect(!RingSmartWakeProbeGate.preconditionsMet(
+            probeRunning: false, inSmartWindow: true, alreadyHandled: false,
+            lastProbeAt: nil, now: now, cooldown: 300,
+            notifySubscribed: false, charging: false))
+        #expect(!RingSmartWakeProbeGate.preconditionsMet(
+            probeRunning: false, inSmartWindow: true, alreadyHandled: false,
+            lastProbeAt: nil, now: now, cooldown: 300,
+            notifySubscribed: true, charging: true))
     }
 
     @Test func overnightQuietBlocksMorningSmartWakeProbes() {

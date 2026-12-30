@@ -3186,8 +3186,7 @@ final class RingSession: NSObject {
         beginVibrationBurstAssertion(token: token)
         vibrationBurstTask = Task { [weak self] in
             defer {
-                MainActor.assumeIsolated {
-                    guard let self, self.vibrationBurstToken == token else { return }
+                if let self, self.vibrationBurstToken == token {
                     self.vibrationBurstTask = nil
                     self.vibrationBurstToken = nil
                     self.endVibrationBurstAssertion()
@@ -3352,14 +3351,15 @@ final class RingSession: NSObject {
     }
 
     /// Periodically sample live HR inside an explicitly opted-in smart wake window when
-    /// `RingSmartWakeProbeGate` (which delegates to `PointerWalkGate`) allows an automatic live read.
-    /// During overnight quiet (21:00–07:00, and 07:00–11:00 until morning walk/open), the gate holds
-    /// the probe so smart wake relies on worn step deltas the ring already pushes.
+    /// `RingPointerQuiet.autoMeasureMayStart` allows an automatic live read.
+    /// Preconditions are checked first so `pointer-quiet:` only records a hold when a probe would
+    /// genuinely have started; during overnight quiet the gate holds the probe so smart wake relies
+    /// on worn step deltas the ring already pushes.
     private func maybeProbeSmartAlarmHR() {
         let now = Date()
         let target = RingAlarmController.shared.smartWindowTarget(now: now)
         let alreadyHandled = target.map { RingAlarmController.shared.isHandled($0) } ?? false
-        let decision = RingSmartWakeProbeGate.decide(
+        guard RingSmartWakeProbeGate.preconditionsMet(
             probeRunning: smartAlarmProbeTask != nil,
             inSmartWindow: target != nil,
             alreadyHandled: alreadyHandled,
@@ -3367,12 +3367,9 @@ final class RingSession: NSObject {
             now: now,
             cooldown: Self.smartAlarmProbeInterval,
             notifySubscribed: notifySubscribed,
-            charging: charging,
-            link: linkState(syncing: syncTask != nil || syncing),
-            inSleepWindow: isInSleepWindow,
-            clockQuiet: pointerQuiet.clockQuiet
-        )
-        guard decision == .start, let target else { return }
+            charging: charging
+        ), let target else { return }
+        guard pointerQuiet.autoMeasureMayStart(link: linkState(syncing: syncTask != nil || syncing), inSleepWindow: isInSleepWindow) else { return }
 
         // Pause the 5-minute deadline warm-up while this 25 s HR probe runs, and re-arm it in defer.
         alarmWarmUpTask?.cancel(); alarmWarmUpTask = nil; endAlarmWarmUpAssertion()
@@ -3382,8 +3379,7 @@ final class RingSession: NSObject {
         smartAlarmProbeTask = Task { [weak self] in
             var ownsCycle = false
             defer {
-                MainActor.assumeIsolated {
-                    guard let self else { return }
+                if let self {
                     if ownsCycle, self.autoMeasuring, self.monitoring, self.liveMode == .hr {
                         self.stopLiveMonitoring(scheduleStatusRefresh: false)
                         self.autoMeasuring = false
