@@ -163,6 +163,8 @@ final class WorkoutRunCoordinator {
         run = nil
         entry = nil
         recorder = nil
+        weightEdit = nil
+        countEdit = nil
     }
 
     private func carryWeights(_ closed: WorkoutSetLogEntry) {
@@ -172,25 +174,140 @@ final class WorkoutRunCoordinator {
         Task { try? await savedWorkouts.save(updated) }
     }
 
+    // MARK: Typed values (132q-1)
+
+    /// What can be typed on the run screen.
+    enum CountKind: Equatable { case reps, seconds }
+
+    /// The weight being typed, with the row it belongs to (the row on screen when typing began).
+    struct WeightEdit: Equatable {
+        let rowId: UUID
+        var draft: WeightDraft
+        let locale: Locale
+    }
+
+    /// Reps or seconds being typed, with the row they belong to.
+    struct CountEdit: Equatable {
+        let rowId: UUID
+        let kind: CountKind
+        var text: String
+        var problem: TypedValue.Problem?
+        let locale: Locale
+    }
+
+    /// The open weight field, if any. The screen draws it from here, so it survives Minimize.
+    var weightEdit: WeightEdit?
+    /// The open reps or seconds field, if any.
+    var countEdit: CountEdit?
+
+    /// Opens the weight field of `rowId` with its draft's weight.
+    func beginWeight(for rowId: UUID, unit: WeightUnit, locale: Locale) {
+        guard let run, weightEdit?.rowId != rowId else { return }
+        if weightEdit != nil { _ = commitWeight() }
+        weightEdit = WeightEdit(rowId: rowId, draft: WeightDraft(saved: run.draft(rowId).weight, unit: unit, locale: locale),
+                                locale: locale)
+    }
+
+    /// Opens the reps or seconds field of `rowId` with its draft's value.
+    func beginCount(_ kind: CountKind, for rowId: UUID, locale: Locale) {
+        guard let run, let row = run.rows.first(where: { $0.id == rowId }), countEdit?.rowId != rowId else { return }
+        if countEdit != nil { _ = commitCount() }
+        let draft = run.draft(rowId)
+        let value = kind == .reps ? (draft.reps ?? row.item.reps ?? 0) : (draft.seconds ?? row.item.holdSeconds ?? 0)
+        countEdit = CountEdit(rowId: rowId, kind: kind, text: String(value), problem: nil, locale: locale)
+    }
+
+    /// Saves the typed weight to the row it belongs to and closes the field. An invalid value keeps the
+    /// field open with its problem and returns false.
+    @discardableResult
+    func commitWeight() -> Bool {
+        guard var edit = weightEdit else { return true }
+        let saved = edit.draft.commit(locale: edit.locale)
+        guard edit.draft.problem == nil else {
+            weightEdit = edit
+            return false
+        }
+        weightEdit = nil
+        mutate { $0.setDraftWeight(saved, for: edit.rowId) }
+        return true
+    }
+
+    /// Saves the typed reps or seconds to the row they belong to and closes the field. An invalid value
+    /// keeps the field open with its problem and returns false.
+    @discardableResult
+    func commitCount() -> Bool {
+        guard var edit = countEdit else { return true }
+        let range = edit.kind == .reps ? WorkoutItem.repRange : WorkoutItem.holdRange
+        switch RunTypedCount.parse(edit.text, range: range, locale: edit.locale) {
+        case .success(let n):
+            countEdit = nil
+            switch edit.kind {
+            case .reps: mutate { $0.setDraftReps(n, for: edit.rowId) }
+            case .seconds: mutate { $0.setDraftSeconds(n, for: edit.rowId) }
+            }
+            return true
+        case .failure(let problem):
+            edit.problem = problem
+            countEdit = edit
+            return false
+        }
+    }
+
+    /// Every action on the run screen calls this first: what is in the fields goes to the rows it
+    /// belongs to, never to the row that is current afterwards. False (and nothing done) while a field
+    /// holds an invalid value: it stays open and shows its problem.
+    @discardableResult
+    func commitEdits() -> Bool {
+        let weight = commitWeight()
+        let count = commitCount()
+        return weight && count
+    }
+
+    /// The unit setting flipped while the weight was being typed: what was typed is saved in the old
+    /// unit (or cleared when it can't be read), then the field shows the new unit.
+    func weightUnitChanged(to unit: WeightUnit) {
+        guard var edit = weightEdit else { return }
+        let saved = edit.draft.unitChanged(to: unit, locale: edit.locale)
+        weightEdit = edit
+        if edit.draft.problem == nil { mutate { $0.setDraftWeight(saved, for: edit.rowId) } }
+    }
+
     // MARK: Actions (the run screen)
 
+    /// The current row's weight (the demo screens and tests; the screen's steppers go through
+    /// `stepWeight` and the typed-value path, which name their row).
     func setWeight(_ weight: WorkoutWeight?) {
         guard let id = run?.currentRow?.id else { return }
         mutate { $0.setDraftWeight(weight, for: id) }
     }
 
-    func setReps(_ reps: Int?) {
-        guard let id = run?.currentRow?.id else { return }
-        mutate { $0.setDraftReps(reps, for: id) }
+    /// Minus or plus on the weight of `rowId`: a value being typed is saved first and stepped from.
+    func stepWeight(up: Bool, for rowId: UUID, unit: WeightUnit) {
+        guard commitEdits(), let run else { return }
+        let weight = run.draft(rowId).weight
+        let next = up ? WorkoutWeightStep.up(weight, unit: unit) : WorkoutWeightStep.down(weight, unit: unit)
+        mutate { $0.setDraftWeight(next, for: rowId) }
     }
 
-    func setSeconds(_ seconds: Int?) {
-        guard let id = run?.currentRow?.id else { return }
-        mutate { $0.setDraftSeconds(seconds, for: id) }
+    /// Minus or plus on the reps or seconds of `rowId`.
+    func stepCount(_ kind: CountKind, by delta: Int, for rowId: UUID) {
+        guard commitEdits(), let run, let row = run.rows.first(where: { $0.id == rowId }) else { return }
+        let draft = run.draft(rowId)
+        switch kind {
+        case .reps:
+            let range = WorkoutItem.repRange
+            let value = min(range.upperBound, max(range.lowerBound, (draft.reps ?? row.item.reps ?? 0) + delta))
+            mutate { $0.setDraftReps(value, for: rowId) }
+        case .seconds:
+            let range = WorkoutItem.holdRange
+            let value = min(range.upperBound, max(range.lowerBound, (draft.seconds ?? row.item.holdSeconds ?? 0) + delta))
+            mutate { $0.setDraftSeconds(value, for: rowId) }
+        }
     }
 
     /// "Set done": a hold logs the seconds really held, anything else the draft.
     func setDone() {
+        guard commitEdits() else { return }
         let at = now()
         if case .hold = run?.phase {
             mutate { _ = $0.finishHold(at: at) }
@@ -199,28 +316,49 @@ final class WorkoutRunCoordinator {
         }
     }
 
-    func startHold() { let at = now(); mutate { _ = $0.startHold(at: at) } }
-    func skipRest() { let at = now(); mutate { $0.skipRest(at: at) } }
-    func adjustRest(by seconds: Int) { let at = now(); mutate { $0.adjustRest(by: seconds, at: at) } }
-    func skipExercise() { let at = now(); mutate { $0.skipExercise(at: at) } }
-    func jump(to rowId: UUID) { let at = now(); mutate { _ = $0.jump(to: rowId, at: at) } }
-    func undo() { let at = now(); mutate { _ = $0.undo(at: at) } }
+    func startHold() { guard commitEdits() else { return }; let at = now(); mutate { _ = $0.startHold(at: at) } }
+    func skipRest() { guard commitEdits() else { return }; let at = now(); mutate { $0.skipRest(at: at) } }
+    func adjustRest(by seconds: Int) { guard commitEdits() else { return }; let at = now(); mutate { $0.adjustRest(by: seconds, at: at) } }
+    func skipExercise() { guard commitEdits() else { return }; let at = now(); mutate { $0.skipExercise(at: at) } }
+    func jump(to rowId: UUID) { guard commitEdits() else { return }; let at = now(); mutate { _ = $0.jump(to: rowId, at: at) } }
+
+    /// Undo takes back the last logged set and puts the steppers back as they were before it; a value
+    /// typed since is the person's newest word for its row, so it is put back on that row afterwards.
+    func undo() {
+        let typedWeightRow = weightEdit?.rowId
+        let typedCount = countEdit.map { ($0.rowId, $0.kind) }
+        guard commitEdits(), var next = run else { return }
+        let typed = next
+        guard next.undo(at: now()) != nil else { return }
+        if let id = typedWeightRow { next.setDraftWeight(typed.draft(id).weight, for: id) }
+        if let count = typedCount {
+            let (id, kind) = count
+            if kind == .reps { next.setDraftReps(typed.draft(id).reps, for: id) } else { next.setDraftSeconds(typed.draft(id).seconds, for: id) }
+        }
+        apply(next)
+    }
 
     /// The run screen's Pause and Resume act on the recorder, as its own screen's do; the run follows.
     func pause() {
+        guard commitEdits() else { return }
         recorder?.pause()
         reconcile()
     }
 
     func resume() {
+        guard commitEdits() else { return }
         recorder?.resume()
         reconcile()
     }
 
+    /// Minimize (the sheet's toolbar): what is typed is saved first; false keeps the screen up while a
+    /// field holds an invalid value.
+    func prepareToMinimize() -> Bool { commitEdits() }
+
     /// End from the run screen, after the hold and the confirmation: the recorder ends its workout as
-    /// its own End does, and the run follows.
+    /// its own End does, and the run follows. The screen calls `commitEdits()` before it asks.
     func endWorkout() async {
-        guard let recorder else { return }
+        guard let recorder, commitEdits() else { return }
         await recorder.end()
         reconcile()
     }

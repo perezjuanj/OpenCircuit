@@ -118,7 +118,8 @@ struct WorkoutView: View {
                 // The run screen keeps the list button on the right, so Minimize moves left.
                 ToolbarItem(placement: .topBarLeading) {
                     if isRecording && runOwnsWorkout {
-                        Button("Minimize") { dismiss() }
+                        // A value still being typed is saved first; an invalid one keeps the screen up (132q-1).
+                        Button("Minimize") { if WorkoutRunCoordinator.shared.prepareToMinimize() { dismiss() } }
                     }
                 }
             }

@@ -47,7 +47,11 @@ struct WorkoutRunView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .onAppear { RestNotification.runScreenInFront = true }
-        .onDisappear { RestNotification.runScreenInFront = false }
+        .onDisappear {
+            RestNotification.runScreenInFront = false
+            // Minimized by a swipe: what is typed is saved to its own row; an invalid value stays open.
+            coordinator.commitEdits()
+        }
     }
 
     @ToolbarContentBuilder
@@ -65,7 +69,7 @@ struct WorkoutRunView: View {
             .font(.headline)
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button { showList = true } label: {
+            Button { if coordinator.commitEdits() { showList = true } } label: {
                 KeylineGlyph(.list, size: 22, relativeTo: .body).frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(WorkoutRunCopy.allExercises)
@@ -132,19 +136,15 @@ struct WorkoutRunView: View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            RunWeightStepper(weight: draft.weight, unit: unit) { coordinator.setWeight($0) }
+            RunWeightStepper(coordinator: coordinator, rowId: row.id, weight: draft.weight, unit: unit)
             if row.isHold {
-                RunCountStepper(title: WorkoutRunCopy.seconds, value: draft.seconds ?? row.item.holdSeconds ?? 0,
-                                range: WorkoutItem.holdRange, step: 5,
-                                downLabel: WorkoutRunCopy.secondsStepDown, upLabel: WorkoutRunCopy.secondsStepUp) {
-                    coordinator.setSeconds($0)
-                }
+                RunCountStepper(coordinator: coordinator, rowId: row.id, kind: .seconds, title: WorkoutRunCopy.seconds,
+                                value: draft.seconds ?? row.item.holdSeconds ?? 0, range: WorkoutItem.holdRange, step: 5,
+                                downLabel: WorkoutRunCopy.secondsStepDown, upLabel: WorkoutRunCopy.secondsStepUp)
             } else {
-                RunCountStepper(title: WorkoutRunCopy.reps, value: draft.reps ?? row.item.reps ?? 0,
-                                range: WorkoutItem.repRange, step: 1,
-                                downLabel: WorkoutRunCopy.repsStepDown, upLabel: WorkoutRunCopy.repsStepUp) {
-                    coordinator.setReps($0)
-                }
+                RunCountStepper(coordinator: coordinator, rowId: row.id, kind: .reps, title: WorkoutRunCopy.reps,
+                                value: draft.reps ?? row.item.reps ?? 0, range: WorkoutItem.repRange, step: 1,
+                                downLabel: WorkoutRunCopy.repsStepDown, upLabel: WorkoutRunCopy.repsStepUp)
             }
         }
     }
@@ -295,7 +295,7 @@ struct WorkoutRunView: View {
             primary(run)
             secondaryRow(run, recorder: recorder)
             HoldToEndButton(title: run.phase == .allDone ? WorkoutRunCopy.endWorkout : WorkoutRunCopy.end) {
-                confirmEnd = true
+                if coordinator.commitEdits() { confirmEnd = true }
             }
         }
         .padding()
@@ -350,7 +350,7 @@ struct WorkoutRunView: View {
             ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
             Button {
-                if recorder.isPaused { coordinator.resume() } else { confirmPause = true }
+                if recorder.isPaused { coordinator.resume() } else if coordinator.commitEdits() { confirmPause = true }
             } label: {
                 Label {
                     Text(recorder.isPaused ? WorkoutRunCopy.resume : WorkoutRunCopy.pause).lineLimit(1).minimumScaleFactor(0.7)
@@ -393,38 +393,45 @@ struct WorkoutRunView: View {
 // MARK: - Steppers
 
 /// Weight: minus, the number (tap to type it), plus. Steps of 2.5 kg or 5 lb; stepping down to 0 clears
-/// the weight. No weight reads "Add weight", never a guessed number (132f).
+/// the weight. No weight reads "Add weight", never a guessed number (132f). What is typed lives in the
+/// coordinator with the row it belongs to, so every action on the screen saves it first (132q-1).
 struct RunWeightStepper: View {
+    let coordinator: WorkoutRunCoordinator
+    let rowId: UUID
     let weight: WorkoutWeight?
     let unit: WeightUnit
-    let onChange: (WorkoutWeight?) -> Void
 
     @Environment(\.locale) private var locale
-    @State private var typing = false
-    @State private var draft = WeightDraft(saved: nil, unit: .kg, locale: .current)
     @FocusState private var focused: Bool
+
+    private var edit: WorkoutRunCoordinator.WeightEdit? {
+        coordinator.weightEdit?.rowId == rowId ? coordinator.weightEdit : nil
+    }
 
     var body: some View {
         VStack(spacing: 4) {
             Text(WorkoutRunCopy.weightTitle(unit)).font(.subheadline).foregroundStyle(.secondary)
             HStack(spacing: 4) {
                 // No weight: nothing to take off, and "Add weight" gets the room the minus would take.
-                if weight != nil {
+                if weight != nil || edit != nil {
                     stepButton(.minus, label: WorkoutRunCopy.weightStepDown) {
-                        onChange(WorkoutWeightStep.down(weight, unit: unit))
+                        coordinator.stepWeight(up: false, for: rowId, unit: unit)
                     }
                 }
-                if typing {
-                    TextField(WorkoutRunCopy.addWeight, text: $draft.text)
+                if edit != nil {
+                    TextField(WorkoutRunCopy.addWeight, text: Binding(
+                        get: { coordinator.weightEdit?.draft.text ?? "" },
+                        set: { coordinator.weightEdit?.draft.text = $0 }))
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.center)
                         .font(.title.weight(.bold))
                         .focused($focused)
-                        .onSubmit(commit)
+                        .onSubmit { coordinator.commitWeight() }
+                        .onAppear { focused = true }
                         .frame(minHeight: 44)
                         .accessibilityLabel(WorkoutRunCopy.weightTitle(unit))
                 } else {
-                    Button(action: beginTyping) {
+                    Button { coordinator.beginWeight(for: rowId, unit: unit, locale: locale) } label: {
                         Text(weight.map { TypedValue.editText($0, in: unit, locale: locale) } ?? WorkoutRunCopy.addWeight)
                             .font(weight == nil ? .headline : .title.weight(.bold))
                             .monospacedDigit()
@@ -439,10 +446,10 @@ struct RunWeightStepper: View {
                     .accessibilityHint(WorkoutRunCopy.typeValueHint)
                 }
                 stepButton(.plus, label: WorkoutRunCopy.weightStepUp) {
-                    onChange(WorkoutWeightStep.up(weight, unit: unit))
+                    coordinator.stepWeight(up: true, for: rowId, unit: unit)
                 }
             }
-            if let problem = draft.problem {
+            if let problem = edit?.draft.problem {
                 Text(WorkoutBuilderCopy.weightProblem(problem)).font(.footnote).foregroundStyle(.orange)
                     .multilineTextAlignment(.center)
             }
@@ -451,34 +458,16 @@ struct RunWeightStepper: View {
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(uiColor: .secondarySystemBackground)))
         .toolbar {
-            if typing {
+            if edit != nil {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button(WorkoutBuilderCopy.done) { focused = false }
                 }
             }
         }
-        // Focus loss and leaving save the draft (the typed-value rules); a unit flip saves it first.
-        .onChange(of: focused) { _, now in if !now { commit() } }
-        .onChange(of: unit) { _, newUnit in
-            guard typing else { return }
-            let saved = draft.unitChanged(to: newUnit, locale: locale)
-            if draft.problem == nil { onChange(saved) }
-        }
-        .onDisappear { if typing { commit() } }
-    }
-
-    private func beginTyping() {
-        draft = WeightDraft(saved: weight, unit: unit, locale: locale)
-        typing = true
-        focused = true
-    }
-
-    private func commit() {
-        guard typing else { return }
-        let saved = draft.commit(locale: locale)
-        if draft.problem == nil { onChange(saved) }
-        typing = false
+        // Focus loss and Return save the draft (the typed-value rules); a unit flip saves it first.
+        .onChange(of: focused) { _, now in if !now { coordinator.commitWeight() } }
+        .onChange(of: unit) { _, newUnit in if edit != nil { coordinator.weightUnitChanged(to: newUnit) } }
     }
 
     private func stepButton(_ icon: KeylineIcon, label: String, action: @escaping () -> Void) -> some View {
@@ -492,37 +481,44 @@ struct RunWeightStepper: View {
 
 /// Reps or seconds: minus, the number (tap to type it), plus.
 struct RunCountStepper: View {
+    let coordinator: WorkoutRunCoordinator
+    let rowId: UUID
+    let kind: WorkoutRunCoordinator.CountKind
     let title: String
     let value: Int
     let range: ClosedRange<Int>
     let step: Int
     let downLabel: String
     let upLabel: String
-    let onChange: (Int) -> Void
 
     @Environment(\.locale) private var locale
-    @State private var typing = false
-    @State private var text = ""
-    @State private var problem: TypedValue.Problem?
     @FocusState private var focused: Bool
+
+    private var edit: WorkoutRunCoordinator.CountEdit? {
+        guard let edit = coordinator.countEdit, edit.rowId == rowId, edit.kind == kind else { return nil }
+        return edit
+    }
 
     var body: some View {
         VStack(spacing: 4) {
             Text(title).font(.subheadline).foregroundStyle(.secondary)
             HStack(spacing: 4) {
-                stepButton(.minus, label: downLabel) { onChange(max(range.lowerBound, value - step)) }
-                    .disabled(value <= range.lowerBound)
-                if typing {
-                    TextField(title, text: $text)
+                stepButton(.minus, label: downLabel) { coordinator.stepCount(kind, by: -step, for: rowId) }
+                    .disabled(edit == nil && value <= range.lowerBound)
+                if edit != nil {
+                    TextField(title, text: Binding(
+                        get: { coordinator.countEdit?.text ?? "" },
+                        set: { coordinator.countEdit?.text = $0 }))
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.center)
                         .font(.title.weight(.bold))
                         .focused($focused)
-                        .onSubmit(commit)
+                        .onSubmit { coordinator.commitCount() }
+                        .onAppear { focused = true }
                         .frame(minHeight: 44)
                         .accessibilityLabel(title)
                 } else {
-                    Button(action: beginTyping) {
+                    Button { coordinator.beginCount(kind, for: rowId, locale: locale) } label: {
                         Text(String(value))
                             .font(.title.weight(.bold)).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.5)
@@ -533,10 +529,10 @@ struct RunCountStepper: View {
                     .accessibilityValue(String(value))
                     .accessibilityHint(WorkoutRunCopy.typeValueHint)
                 }
-                stepButton(.plus, label: upLabel) { onChange(min(range.upperBound, value + step)) }
-                    .disabled(value >= range.upperBound)
+                stepButton(.plus, label: upLabel) { coordinator.stepCount(kind, by: step, for: rowId) }
+                    .disabled(edit == nil && value >= range.upperBound)
             }
-            if let problem {
+            if let problem = edit?.problem {
                 Text(WorkoutBuilderCopy.repsProblem(problem)).font(.footnote).foregroundStyle(.orange)
                     .multilineTextAlignment(.center)
             }
@@ -545,34 +541,14 @@ struct RunCountStepper: View {
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(uiColor: .secondarySystemBackground)))
         .toolbar {
-            if typing {
+            if edit != nil {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button(WorkoutBuilderCopy.done) { focused = false }
                 }
             }
         }
-        .onChange(of: focused) { _, now in if !now { commit() } }
-        .onDisappear { if typing { commit() } }
-    }
-
-    private func beginTyping() {
-        text = String(value)
-        problem = nil
-        typing = true
-        focused = true
-    }
-
-    private func commit() {
-        guard typing else { return }
-        switch RunTypedCount.parse(text, range: range, locale: locale) {
-        case .success(let n):
-            problem = nil
-            onChange(n)
-        case .failure(let p):
-            problem = p
-        }
-        typing = false
+        .onChange(of: focused) { _, now in if !now { coordinator.commitCount() } }
     }
 
     private func stepButton(_ icon: KeylineIcon, label: String, action: @escaping () -> Void) -> some View {

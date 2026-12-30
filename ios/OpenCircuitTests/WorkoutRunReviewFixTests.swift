@@ -124,3 +124,318 @@ final class WorkoutRunStaleHeartRateHostedTests: XCTestCase {
                        "the screen still holds the old reading as live")
     }
 }
+
+// MARK: - 132q-1: a value still being typed counts for the action that follows it
+
+/// Types into the run screen's fields and taps its buttons the way a person does with the keyboard
+/// still up: the tap's action runs while the field still has focus.
+@MainActor
+private struct RunScreenDriver {
+    let view: UIView
+
+    /// The button labelled `label` (a stepper's title and its number share a label; only the number
+    /// is a button).
+    private func element(_ label: String) -> NSObject? {
+        AccessibilityTestSupport.elements(in: view).last {
+            $0.accessibilityLabel == label && $0.accessibilityTraits.contains(.button)
+        }
+    }
+
+    private func textFields(in root: UIView) -> [UITextField] {
+        root.subviews.flatMap { sub -> [UITextField] in
+            (sub as? UITextField).map { [$0] } ?? textFields(in: sub)
+        }
+    }
+
+    /// Opens the field behind the number labelled `label`, replaces its text and leaves it focused.
+    func type(_ text: String, into label: String) -> Bool {
+        guard let number = element(label) else { XCTFail("no button \(label)"); return false }
+        guard number.accessibilityActivate() else { XCTFail("\(label) refused activation"); return false }
+        spin(0.5)
+        guard let field = textFields(in: view).first else { XCTFail("no text field after tapping \(label)"); return false }
+        _ = field.becomeFirstResponder()
+        spin(0.2)
+        field.text = ""
+        field.insertText(text)
+        spin(0.3)
+        return true
+    }
+
+    func tap(_ label: String) -> Bool {
+        guard let button = element(label) else { XCTFail("no button \(label)"); return false }
+        guard button.accessibilityActivate() else { XCTFail("\(label) refused activation"); return false }
+        spin(0.4)
+        return true
+    }
+
+    var labels: [String] { AccessibilityTestSupport.labels(in: view) }
+}
+
+@MainActor
+final class WorkoutRunTypedValueHostedTests: XCTestCase {
+    private var unit: WeightUnit { WorkoutWeightUnit.unit(UserDefaults.standard.string(forKey: WorkoutWeightUnit.key)) }
+    private var weightLabel: String { WorkoutRunCopy.weightTitle(unit) }
+
+    override func setUp() async throws {
+        AccessibilityTestSupport.enableAutomation()
+    }
+
+    private func started(_ w: SavedWorkout) async -> (WorkoutRunCoordinator, AgingRunRecorder) {
+        let c = fixCoordinator()
+        let recorder = AgingRunRecorder()
+        _ = await c.start(w, rows: fixRows(w), recorder: recorder) {
+            recorder.workoutStart = Date()
+            return true
+        }
+        return (c, recorder)
+    }
+
+    private func shown(_ weight: WorkoutWeight?) -> Double? {
+        weight.map { (unit.fromKilograms($0.kg) * 100).rounded() / 100 }
+    }
+
+    /// A middle set: the weight being typed when "Set done" is tapped is the logged set's weight.
+    func testAWeightTypedOnAMiddleSetIsLoggedWithThatSet() async throws {
+        let (c, recorder) = await started(fixWorkout([fixItem("wger-1951", sets: 3, rest: 60)]))
+        let (window, vc) = host(WorkoutRunView(coordinator: c))
+        defer { window.isHidden = true; Task { await recorder.end() } }
+        spin(0.4)
+        let screen = RunScreenDriver(view: vc.view)
+        XCTAssertTrue(screen.type("22.5", into: weightLabel), "labels: \(screen.labels)")
+        XCTAssertTrue(screen.tap(WorkoutRunCopy.setDone), "labels: \(screen.labels)")
+        XCTAssertEqual(c.run?.logged.count, 1)
+        XCTAssertEqual(shown(c.run?.logged.first?.weight), 22.5, "the set was logged without the typed weight")
+    }
+
+    /// An exercise's last set: the typed weight is that set's, and never lands on the next exercise.
+    func testAWeightTypedOnAnExercisesLastSetStaysWithIt() async throws {
+        let w = fixWorkout([fixItem("wger-1951", sets: 1, rest: 60), fixItem("wger-1952", sets: 2, rest: 60)])
+        let (c, recorder) = await started(w)
+        let (window, vc) = host(WorkoutRunView(coordinator: c))
+        defer { window.isHidden = true; Task { await recorder.end() } }
+        spin(0.4)
+        let screen = RunScreenDriver(view: vc.view)
+        XCTAssertTrue(screen.type("22.5", into: weightLabel), "labels: \(screen.labels)")
+        XCTAssertTrue(screen.tap(WorkoutRunCopy.setDone), "labels: \(screen.labels)")
+        spin(0.4)
+        XCTAssertEqual(shown(c.run?.logged.first?.weight), 22.5, "the last set was logged without the typed weight")
+        XCTAssertNil(c.run?.draft(w.items[1].id).weight, "the typed weight landed on the next exercise")
+    }
+
+    /// Reps typed on an exercise's last set: that set's reps, not the next exercise's.
+    func testRepsTypedOnAnExercisesLastSetStayWithIt() async throws {
+        let w = fixWorkout([fixItem("wger-1951", sets: 1, reps: 10, rest: 60), fixItem("wger-1952", sets: 2, reps: 8, rest: 60)])
+        let (c, recorder) = await started(w)
+        let (window, vc) = host(WorkoutRunView(coordinator: c))
+        defer { window.isHidden = true; Task { await recorder.end() } }
+        spin(0.4)
+        let screen = RunScreenDriver(view: vc.view)
+        XCTAssertTrue(screen.type("12", into: WorkoutRunCopy.reps), "labels: \(screen.labels)")
+        XCTAssertTrue(screen.tap(WorkoutRunCopy.setDone), "labels: \(screen.labels)")
+        spin(0.4)
+        XCTAssertEqual(c.run?.logged.first?.reps, 12, "the set was logged with the old reps")
+        XCTAssertEqual(c.run?.draft(w.items[1].id).reps, 8, "the typed reps landed on the next exercise")
+    }
+
+    /// An invalid value stops the action, keeps the field open and says what is wrong.
+    func testAnInvalidValueStopsSetDoneAndKeepsTheFieldOpen() async throws {
+        let (c, recorder) = await started(fixWorkout([fixItem("wger-1951", sets: 3, rest: 60)]))
+        let (window, vc) = host(WorkoutRunView(coordinator: c))
+        defer { window.isHidden = true; Task { await recorder.end() } }
+        spin(0.4)
+        let screen = RunScreenDriver(view: vc.view)
+        XCTAssertTrue(screen.type("9999", into: weightLabel), "labels: \(screen.labels)")
+        XCTAssertTrue(screen.tap(WorkoutRunCopy.setDone), "labels: \(screen.labels)")
+        XCTAssertEqual(c.run?.logged.count, 0, "Set done went ahead with an invalid weight")
+        XCTAssertFalse(RunScreenDriver(view: vc.view).labels.isEmpty)
+        XCTAssertTrue(screen.labels.contains(WorkoutBuilderCopy.weightProblem(.tooLarge)) ||
+                      AccessibilityTestSupport.elements(in: vc.view).contains { ($0.accessibilityLabel ?? "") == WorkoutBuilderCopy.weightProblem(.tooLarge) },
+                      "the problem is shown; labels: \(screen.labels)")
+    }
+}
+
+/// Every action on the run screen, with a value typed and not yet saved: it goes to the row it was
+/// typed on, never to the row that is current afterwards, and an invalid one stops the action.
+@MainActor
+final class WorkoutRunTypedValueTests: XCTestCase {
+    private let posix = Locale(identifier: "en_US_POSIX")
+
+    private enum Field: CaseIterable { case weight, reps }
+
+    private enum Action: String, CaseIterable {
+        case setDone, skip, jump, pause, undo, minimize, list
+    }
+
+    private func make(lastSet: Bool) async -> (WorkoutRunCoordinator, FakeRunRecorder, SavedWorkout) {
+        let c = fixCoordinator(now: { f0 })
+        let recorder = FakeRunRecorder()
+        let w = fixWorkout([fixItem("a", sets: lastSet ? 1 : 2, reps: 10, rest: 60),
+                            fixItem("b", sets: 2, reps: 8, rest: 60)])
+        _ = await c.start(w, rows: fixRows(w), recorder: recorder) {
+            recorder.workoutStart = f0
+            return true
+        }
+        return (c, recorder, w)
+    }
+
+    private func type(_ field: Field, _ text: String, on rowId: UUID, in c: WorkoutRunCoordinator) {
+        switch field {
+        case .weight:
+            c.beginWeight(for: rowId, unit: .kg, locale: posix)
+            c.weightEdit?.draft.text = text
+        case .reps:
+            c.beginCount(.reps, for: rowId, locale: posix)
+            c.countEdit?.text = text
+        }
+    }
+
+    private func perform(_ action: Action, _ c: WorkoutRunCoordinator, jumpTo: UUID) -> Bool {
+        switch action {
+        case .setDone: c.setDone()
+        case .skip: c.skipExercise()
+        case .jump: c.jump(to: jumpTo)
+        case .pause: c.pause()
+        case .undo: c.undo()
+        case .minimize: return c.prepareToMinimize()
+        case .list: return c.commitEdits()   // the list button opens the list only after this
+        }
+        return true
+    }
+
+    func testEveryActionSavesTheTypedValueToItsOwnRow() async {
+        for field in Field.allCases {
+            for lastSet in [false, true] {
+                for action in Action.allCases {
+                    let (c, recorder, w) = await make(lastSet: lastSet)
+                    let a = w.items[0].id, b = w.items[1].id
+                    let what = "\(field) \(action) lastSet=\(lastSet)"
+                    type(field, field == .weight ? "22.5" : "12", on: a, in: c)
+                    XCTAssertTrue(perform(action, c, jumpTo: b), what)
+                    XCTAssertNil(c.weightEdit, "\(what): the field is closed")
+                    XCTAssertNil(c.countEdit, "\(what): the field is closed")
+                    guard let run = c.run else { XCTFail("\(what): the run is gone"); continue }
+                    switch field {
+                    case .weight:
+                        XCTAssertEqual(run.draft(a).weight?.kg, 22.5, "\(what): the typed weight is on its row")
+                        XCTAssertNil(run.draft(b).weight, "\(what): the typed weight landed on the next row")
+                    case .reps:
+                        XCTAssertEqual(run.draft(a).reps, 12, "\(what): the typed reps are on their row")
+                        XCTAssertEqual(run.draft(b).reps, 8, "\(what): the typed reps landed on the next row")
+                    }
+                    if action == .setDone {
+                        XCTAssertEqual(run.logged.count, 1, what)
+                        if field == .weight { XCTAssertEqual(run.logged.first?.weight?.kg, 22.5, what) }
+                        else { XCTAssertEqual(run.logged.first?.reps, 12, what) }
+                    }
+                    if action == .pause { XCTAssertTrue(recorder.isPaused, what) }
+                    await recorder.end()
+                }
+            }
+        }
+    }
+
+    func testAnInvalidValueStopsEveryActionAndStaysOpenWithItsProblem() async {
+        for field in Field.allCases {
+            for action in Action.allCases {
+                let (c, recorder, w) = await make(lastSet: true)
+                let a = w.items[0].id, b = w.items[1].id
+                let what = "\(field) \(action)"
+                type(field, field == .weight ? "abc" : "0", on: a, in: c)
+                let before = c.run
+                let went = perform(action, c, jumpTo: b)
+                if action == .minimize || action == .list { XCTAssertFalse(went, what) }
+                XCTAssertEqual(c.run, before, "\(what): the action went ahead")
+                XCTAssertFalse(recorder.isPaused, what)
+                switch field {
+                case .weight: XCTAssertEqual(c.weightEdit?.draft.problem, .notANumber, "\(what): open with its problem")
+                case .reps: XCTAssertEqual(c.countEdit?.problem, .notPositive, "\(what): open with its problem")
+                }
+                await recorder.end()
+            }
+        }
+    }
+
+    /// End: the field is saved before the confirmation; an invalid value keeps the workout running.
+    func testEndSavesFirstAndAnInvalidValueKeepsTheWorkoutRunning() async {
+        let (c, recorder, w) = await make(lastSet: false)
+        type(.weight, "abc", on: w.items[0].id, in: c)
+        await c.endWorkout()
+        XCTAssertEqual(recorder.ends, 0, "an invalid value let End go ahead")
+        XCTAssertNotNil(c.weightEdit)
+        c.weightEdit?.draft.text = "30"
+        await c.endWorkout()
+        XCTAssertEqual(recorder.ends, 1)
+        await settle()
+        XCTAssertNil(c.run)
+    }
+
+    /// Start hold with the seconds and the weight typed: the hold counts them.
+    func testStartHoldUsesTheTypedSecondsAndWeight() async {
+        let c = fixCoordinator(now: { f0 })
+        let recorder = FakeRunRecorder()
+        let w = fixWorkout([fixItem("p", sets: 1, hold: 30, rest: 0), fixItem("b", sets: 1, hold: 40, rest: 0)])
+        _ = await c.start(w, rows: fixRows(w), recorder: recorder) { recorder.workoutStart = f0; return true }
+        let p = w.items[0].id
+        c.beginCount(.seconds, for: p, locale: posix)
+        c.countEdit?.text = "20"
+        c.beginWeight(for: p, unit: .kg, locale: posix)
+        c.weightEdit?.draft.text = "5"
+        c.startHold()
+        guard case .hold(let hold) = c.run?.phase else { return XCTFail("no hold: \(String(describing: c.run?.phase))") }
+        XCTAssertEqual(hold.target, 20)
+        XCTAssertEqual(hold.weight?.kg, 5)
+        XCTAssertEqual(c.run?.draft(w.items[1].id).seconds, 40)
+        await recorder.end()
+    }
+
+    /// Undo after an exercise's last set, with a value typed on the next exercise: the set comes back,
+    /// and the value stays with the row it was typed on.
+    func testUndoKeepsAValueTypedSinceOnItsRow() async {
+        let (c, recorder, w) = await make(lastSet: true)
+        let a = w.items[0].id, b = w.items[1].id
+        c.setDone()
+        c.skipRest()
+        XCTAssertEqual(c.run?.currentRow?.id, b)
+        type(.weight, "40", on: b, in: c)
+        c.undo()
+        XCTAssertEqual(c.run?.logged.count, 0)
+        XCTAssertEqual(c.run?.currentRow?.id, a)
+        XCTAssertNil(c.run?.draft(a).weight, "the value typed on the next exercise landed on the undone one")
+        XCTAssertEqual(c.run?.draft(b).weight?.kg, 40)
+        await recorder.end()
+    }
+
+    /// Minimize and come back: an invalid value is still there with its problem, a valid one is saved.
+    func testAFieldSurvivesMinimize() async {
+        let (c, recorder, w) = await make(lastSet: false)
+        type(.reps, "999", on: w.items[0].id, in: c)
+        XCTAssertFalse(c.prepareToMinimize())
+        XCTAssertEqual(c.countEdit?.problem, .tooLarge)
+        c.countEdit?.text = "15"
+        XCTAssertTrue(c.prepareToMinimize())
+        XCTAssertEqual(c.run?.draft(w.items[0].id).reps, 15)
+        await recorder.end()
+    }
+
+    /// The unit flips while a weight is typed: saved in the old unit, shown in the new one.
+    func testAUnitFlipWhileTypingSavesInTheOldUnit() async {
+        let (c, recorder, w) = await make(lastSet: false)
+        let a = w.items[0].id
+        type(.weight, "20", on: a, in: c)
+        c.weightUnitChanged(to: .lb)
+        XCTAssertEqual(c.run?.draft(a).weight?.kg, 20)
+        XCTAssertEqual(c.weightEdit?.draft.text, TypedValue.editText(WorkoutWeight(kg: 20, unit: .kg), in: .lb, locale: posix))
+        c.weightUnitChanged(to: .kg)
+        XCTAssertTrue(c.commitEdits())
+        XCTAssertEqual(c.run?.draft(a).weight?.kg ?? 0, 20, accuracy: 0.01)
+        await recorder.end()
+    }
+}
+
+/// Lets the observation hop and the store's queued writes run.
+@MainActor
+private func settle() async {
+    for _ in 0..<5 { await Task.yield() }
+    try? await Task.sleep(for: .milliseconds(30))
+    for _ in 0..<5 { await Task.yield() }
+}

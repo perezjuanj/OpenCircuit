@@ -68,7 +68,10 @@ struct StrapWorkoutView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     if recorder.state == .idle { Button("Cancel") { dismiss() } }
                     // The run screen keeps the list button on the right, so Minimize moves left.
-                    if recorder.isRecording && runOwnsWorkout { Button("Minimize") { dismiss() } }
+                    // A value still being typed is saved first; an invalid one keeps the screen up (132q-1).
+                    if recorder.isRecording && runOwnsWorkout {
+                        Button("Minimize") { if WorkoutRunCoordinator.shared.prepareToMinimize() { dismiss() } }
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     // As the ring's: closing the sheet only puts the recording in the background.
