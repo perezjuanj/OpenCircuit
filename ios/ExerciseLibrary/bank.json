@@ -952,7 +952,7 @@
     ],
     "it": [
      "Stai con i piedi a larghezza delle spalle, tenendo un manubrio in ciascuna mano.",
-     "Fai un passo indietro con il piede destro, abbassando il corpo in posizione di affondamento.",
+     "Fai un passo indietro con il piede destro, abbassando il corpo in posizione di affondo.",
      "Piega il ginocchio sinistro e abbassa il corpo finché la coscia sinistra non è parallela al suolo.",
      "Fermati un attimo, poi spingi attraverso il tallone sinistro per tornare alla posizione di partenza.",
      "Ripeti dall'altro lato, facendo un passo indietro con il piede sinistro."
@@ -966,7 +966,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Dumbbell Rear Lunge",
     "de": "Rückwärtiger Ausfallschritt mit Kurzhanteln",
@@ -1129,7 +1129,7 @@
     ],
     "it": [
      "Tieni un manubrio per mano e appoggia il collo di un piede su una panca dietro di te.",
-     "Stai in piedi sull'altra gamba, a un passo dalla panca, con il busto eretto.",
+     "Stai in piedi sull'altra gamba, un passo davanti alla panca, con il busto eretto.",
      "Scendi flettendo il ginocchio davanti, come in uno squat su una gamba.",
      "Spingi con il piede davanti per risalire, poi cambia gamba."
     ],
@@ -1141,7 +1141,7 @@
     ]
    },
    "stepsLicense": "CC-BY-SA-4.0",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Bulgarian Squat with Dumbbells",
     "de": "Bulgarische Kniebeuge mit Kurzhanteln",
@@ -1654,9 +1654,9 @@
      "Abaissez les haltères jusqu’à ce que vous ressentiez un étirement dans vos ischio-jambiers, puis poussez sur vos talons et gainez vos fessiers pour revenir à la position de départ."
     ],
     "it": [
-     "Stai con i piedi a larghezza delle spalle, tenendo un manubrio in ogni mano con una presa sopra la testa.",
-     "Tenendo la schiena dritta e il core attivo, incurvati ai fianchi e abbassa i manubri verso terra, permettendo alle ginocchia di piegarsi leggermente.",
-     "Abbassa i manubri finché non senti uno stiramento ai muscoli femorale, poi spingi attraverso i talloni e attiva i glutei per tornare alla posizione iniziale."
+     "Stai con i piedi a larghezza delle spalle, tenendo un manubrio in ogni mano con una presa prona.",
+     "Tenendo la schiena dritta e il core attivo, piegati in avanti dalle anche e abbassa i manubri verso terra, permettendo alle ginocchia di piegarsi leggermente.",
+     "Abbassa i manubri finché non senti uno stiramento ai muscoli femorali, poi spingi attraverso i talloni e attiva i glutei per tornare alla posizione iniziale."
     ],
     "pt": [
      "Fique em pé com os pés na largura dos ombros, segurando um halter em cada mão com pegada pronada.",
@@ -1665,7 +1665,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Dumbbell Romanian Deadlift",
     "de": "Rumänisches Kreuzheben mit Kurzhanteln",
@@ -1758,7 +1758,7 @@
      "Tieni la schiena dritta, inclina in avanti i fianchi e abbassa il manubrio verso terra.",
      "Allo stesso tempo, estendi la gamba destra dritta dietro di te, mantenendo una leggera piega del ginocchio sinistro.",
      "Abbassa il manubrio finché il busto e la gamba destra non sono paralleli al suolo.",
-     "Fermati un attimo, poi attiva glutei e ispicchi femorale per tornare alla posizione iniziale.",
+     "Fermati un attimo, poi attiva glutei e femorali per tornare alla posizione iniziale.",
      "Ripeti per il numero desiderato di ripetizioni, poi cambia lato."
     ],
     "pt": [
@@ -1772,7 +1772,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Single-Leg Deadlift with Dumbbell",
     "de": "Einbeiniges Kreuzheben mit Kurzhantel",
@@ -2287,10 +2287,10 @@
      "Laissez le kettlebell revenir en balancier entre vos jambes et répétez le mouvement pour le nombre de répétitions souhaité."
     ],
     "it": [
-     "Stare con i piedi alla larghezza delle spalle, le dita dei piedi leggermente rivolte verso l'esterno.",
+     "Stai con i piedi alla larghezza delle spalle, le dita dei piedi leggermente rivolte verso l'esterno.",
      "Tieni il kettlebell con entrambe le mani davanti al corpo, con le braccia tese.",
      "Piega leggermente le ginocchia e fai perno sui fianchi, spingendo indietro i glutei.",
-     "Fai oscillare il kettlebell tra le gambe, mantenendo le braccia dritte e la schiena piatta.",
+     "Fai oscillare il kettlebell indietro tra le gambe, mantenendo le braccia dritte e la schiena piatta.",
      "Porta i fianchi in avanti e fai oscillare il kettlebell all'altezza delle spalle, sfruttando lo slancio generato dai fianchi.",
      "Lascia che il kettlebell oscilli indietro tra le gambe e ripeti il movimento per il numero desiderato di ripetizioni."
     ],
@@ -2304,7 +2304,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Kettlebell Swing",
     "de": "Kettlebell Swing",
@@ -2558,7 +2558,7 @@
     "it": [
      "Regola la macchina per adattarla al tuo corpo e siediti con la schiena contro lo schienale.",
      "Posiziona la parte inferiore delle gambe sotto la leva imbottita, appena sopra le caviglie.",
-     "Afferrare le maniglie ai lati della macchina per sostenersi.",
+     "Afferra le maniglie ai lati della macchina per sostenerti.",
      "Mantenendo ferma la parte superiore delle gambe, espira e piega le gambe il più possibile.",
      "Mantieni la posizione contratta per una breve pausa mentre contrai i muscoli posteriori della coscia.",
      "Inspira e abbassa lentamente la leva nella posizione iniziale."
@@ -2573,7 +2573,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit",
+   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Seated Leg Curl",
     "de": "Beinbeugen sitzend",
@@ -3225,7 +3225,7 @@
      "Marquez une pause, puis inversez le mouvement et ramenez les haltères vers le haut jusqu’à la position de départ."
     ],
     "it": [
-     "Sdraiati disteso su una panchina con un manubrio in ogni mano, i palmi uno verso l'altro.",
+     "Sdraiati disteso su una panca con un manubrio in ogni mano, i palmi uno verso l'altro.",
      "Allunga le braccia dritte sopra il petto, con una leggera piega dei gomiti.",
      "Mantenendo una leggera piega dei gomiti, abbassa le braccia ai lati in un ampio arco finché non senti uno stiramento al petto.",
      "Fermati un attimo, poi inverti il movimento e riporta i manubri alla posizione iniziale."
@@ -3238,7 +3238,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Fly With Dumbbells",
     "de": "Fliegende KH Flachbank",
@@ -3407,7 +3407,7 @@
     "it": [
      "Installa una panca inclinata con un angolo di 45 gradi.",
      "Sdraiati sulla panca con i piedi appoggiati a terra.",
-     "Afferrare il bilanciere con una presa prona, leggermente più larga della larghezza delle spalle.",
+     "Afferra il bilanciere con una presa prona, leggermente più larga della larghezza delle spalle.",
      "Togli il bilanciere e abbassalo lentamente verso il petto, mantenendo i gomiti ad un angolo di 45 gradi.",
      "Fermati per un momento in basso, quindi riporta il bilanciere nella posizione iniziale."
     ],
@@ -3420,7 +3420,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Incline Bench Press - Barbell",
     "de": "Schrägbankdrücken LH",
@@ -4622,8 +4622,8 @@
      "Marquez une pause en haut, puis abaissez-vous lentement pour revenir à la position de départ."
     ],
     "it": [
-     "Installa una barra all'altezza della vita o usa un trainer per le sospensioni.",
-     "Mettiti di fronte alla barra o al trainer in sospensione, con i piedi alla larghezza delle spalle.",
+     "Installa una barra all'altezza della vita o usa delle cinghie per l'allenamento in sospensione.",
+     "Mettiti di fronte alla barra o alle cinghie, con i piedi alla larghezza delle spalle.",
      "Afferra la barra o le maniglie con una presa prona, leggermente più larga della larghezza delle spalle.",
      "Appoggiati all'indietro, mantenendo il corpo dritto e i talloni a terra.",
      "Tira il petto verso la barra o le maniglie, stringendo insieme le scapole.",
@@ -4639,7 +4639,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "dropped the \"repeat for the desired number\" line; pt-BR wording corrected by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "dropped the \"repeat for the desired number\" line; pt-BR wording corrected by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Inverted Rows",
     "de": "Inverted Rows (umgekehrtes Rudern)",
@@ -5036,7 +5036,7 @@
     "it": [
      "Appenditi a una barra per trazioni con i palmi rivolti verso di te e le mani distanti alla larghezza delle spalle.",
      "Attiva il core e tira il corpo verso la barra, iniziando con il petto.",
-     "Continua a tirare finché il mento non è sopra il bilanciere.",
+     "Continua a tirare finché il mento non è sopra la barra.",
      "Fermati un attimo in cima, poi abbassa lentamente il corpo fino alla posizione iniziale."
     ],
     "pt": [
@@ -5047,7 +5047,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Chin Up",
     "de": "Chin-ups",
@@ -5724,7 +5724,7 @@
     ],
     "it": [
      "Stai dritto con un manubrio in ogni mano, palmi rivolti in avanti e braccia completamente estese.",
-     "Mantenendo ferme le braccia superiori, espira e arriccia i pesi mentre contrahi i bicipiti.",
+     "Mantenendo ferma la parte superiore delle braccia, espira e fletti i gomiti per sollevare i pesi mentre contrai i bicipiti.",
      "Continua ad alzare i pesi finché i bicipiti non sono completamente contratti e i manubri non sono all'altezza delle spalle.",
      "Mantieni la posizione contratta per una breve pausa mentre stringi i bicipiti.",
      "Inspira e inizia lentamente ad abbassare i manubri fino alla posizione iniziale."
@@ -5738,7 +5738,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "dropped the \"repeat for the desired number\" line; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Biceps Curls With Dumbbell",
     "de": "Bizeps KH-Curls",
@@ -5959,9 +5959,9 @@
      "Continuez à alterner les bras pour le nombre de répétitions souhaité."
     ],
     "it": [
-     "Stare con i piedi alla larghezza delle spalle e tenere la fascia con una presa subdola, con i palmi rivolti verso l'alto.",
+     "Stai con i piedi alla larghezza delle spalle e tieni l'elastico con una presa supina, con i palmi rivolti verso l'alto.",
      "Tieni i gomiti vicini ai fianchi e piega lentamente un braccio verso la spalla, contraendo i bicipiti nella parte superiore.",
-     "Abbassare nuovamente il braccio nella posizione iniziale e ripetere con l'altro braccio.",
+     "Riporta il braccio nella posizione iniziale e ripeti con l'altro braccio.",
      "Continua ad alternare le braccia per il numero di ripetizioni desiderato."
     ],
     "pt": [
@@ -5972,7 +5972,7 @@
     ]
    },
    "stepsLicense": "MIT",
-   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Quick Alternating Biceps Curls with Band",
     "de": "Schnelles abwechselndes Bizepscurl mit Band",
@@ -7429,7 +7429,7 @@
      "Tieni un bilanciere EZ e sdraiati su una panca piana con la testa vicino all'estremità della panca.",
      "Estendi le braccia con il bilanciere sopra il petto.",
      "Piega i gomiti per abbassare lentamente il bilanciere verso la fronte e spingilo di nuovo verso l'alto poco prima che la tocchi.",
-     "Tieni fermi i bracci in modo che lavorino solo i tricipiti."
+     "Tieni ferma la parte superiore delle braccia, in modo che lavorino solo i tricipiti."
     ],
     "pt": [
      "Segure uma barra W e deite-se em um banco reto com a cabeça perto da ponta do banco.",
@@ -7439,7 +7439,7 @@
     ]
    },
    "stepsLicense": "CC-BY-SA-4.0",
-   "stepsChanged": "pt-BR wording corrected by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit",
+   "stepsChanged": "pt-BR wording corrected by OpenCircuit; fr steps rewritten in the vous form by OpenCircuit; es wording adapted to neutral Latin American Spanish by OpenCircuit; it wording corrected by OpenCircuit",
    "upstreamName": {
     "en": "Skullcrusher SZ-bar",
     "de": "Frenchpress SZ-Stange",

@@ -136,6 +136,19 @@ final class ExerciseBankFileTests: XCTestCase {
         }
     }
 
+    /// Italian wrong-meaning errors found in review stay fixed: overhand is "presa prona", underhand
+    /// "presa supina", the pull-up bar is "barra", a gym bench is "panca".
+    func testItalianGripAndGearWords() throws {
+        let it = { (id: String) in WorkoutBuilderFixture.byId[id]?.steps["it"] ?? [] }
+        XCTAssertTrue(try XCTUnwrap(it("wger-1652").first).contains("presa prona"))
+        XCTAssertTrue(try XCTUnwrap(it("everkinetic-1012").first).contains("presa supina"))
+        XCTAssertFalse(it("wger-152")[2].contains("bilanciere"))
+        let all = bank.exercises.flatMap { $0.steps["it"] ?? [] }.joined(separator: " ")
+        for wrong in ["presa sopra la testa", "presa subdola", "panchina", "ispicchi", "affondamento", "contrahi", " i bracci "] {
+            XCTAssertFalse(all.contains(wrong), wrong)
+        }
+    }
+
     func testWeightRowsFollowTheGear() throws {
         let squat = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-1951"])
         let goblet = try XCTUnwrap(WorkoutBuilderFixture.byId["wger-203"])
