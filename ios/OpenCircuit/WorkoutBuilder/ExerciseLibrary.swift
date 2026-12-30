@@ -94,19 +94,54 @@ final class ExerciseLibrary: ObservableObject {
 
     // MARK: Stills, cached
 
-    private let stills = NSCache<NSString, UIImage>()
+    /// List stills are decoded as thumbnails for this size at the screen scale (a 56 pt tile), not at
+    /// the files' full 491 x 614 pixels. A tile up to `thumbnailLimit` points uses one.
+    static let thumbnailPoints: CGFloat = 56
+    static let thumbnailLimit: CGFloat = 64
+    /// The cache's budget in bytes of decoded pixels: every list thumbnail at 3x (about 90 KB each, so
+    /// about 8 MB for all 90) plus a few full-size page stills (about 1.2 MB each).
+    static let stillCacheBudget = 16 * 1024 * 1024
 
-    /// The still, decoded off the main actor and cached.
-    func still(_ id: String) async -> UIImage? {
-        if let cached = stills.object(forKey: id as NSString) { return cached }
+    private let stills: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.totalCostLimit = ExerciseLibrary.stillCacheBudget
+        return cache
+    }()
+
+    /// The cache's cost limit as set (tests).
+    var stillCacheCostLimit: Int { stills.totalCostLimit }
+
+    /// The pixel size of the thumbnail for a tile of `points` at `scale`, or nil for the full size.
+    nonisolated static func thumbnailPixels(forTile points: CGFloat, scale: CGFloat) -> Int? {
+        guard points <= thumbnailLimit else { return nil }
+        return Int((max(points, thumbnailPoints) * max(scale, 1)).rounded(.up))
+    }
+
+    /// The still, decoded off the main actor and cached: a thumbnail whose longer side is
+    /// `thumbnailPixels` for lists, the full size (the exercise page) when nil.
+    func still(_ id: String, thumbnailPixels: Int? = nil) async -> UIImage? {
+        let key = "\(id)@\(thumbnailPixels.map(String.init) ?? "full")" as NSString
+        if let cached = stills.object(forKey: key) { return cached }
         guard let url = stillURL(id) else { return nil }
-        let image = await Task.detached(priority: .utility) { () -> UIImage? in
-            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                  let cg = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-            return UIImage(cgImage: cg)
+        let decoded = await Task.detached(priority: .utility) { () -> (UIImage, Int)? in
+            guard let cg = Self.decodeStill(url, thumbnailPixels: thumbnailPixels) else { return nil }
+            return (UIImage(cgImage: cg), cg.bytesPerRow * cg.height)
         }.value
-        if let image { stills.setObject(image, forKey: id as NSString) }
+        guard let (image, cost) = decoded else { return nil }
+        stills.setObject(image, forKey: key, cost: cost)
         return image
+    }
+
+    nonisolated static func decodeStill(_ url: URL, thumbnailPixels: Int?) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        guard let pixels = thumbnailPixels else { return CGImageSourceCreateImageAtIndex(source, 0, nil) }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: pixels,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 }
 
@@ -115,6 +150,7 @@ struct ExerciseStill: View {
     let exerciseId: String
     var size: CGFloat = 56
     @ObservedObject private var library = ExerciseLibrary.shared
+    @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage?
     @State private var looked = false
 
@@ -131,7 +167,8 @@ struct ExerciseStill: View {
         .accessibilityElement()
         .accessibilityLabel(image == nil ? WorkoutBuilderCopy.pictureMissing : WorkoutBuilderCopy.pictureLabel)
         .task(id: exerciseId) {
-            image = await library.still(exerciseId)
+            image = await library.still(exerciseId,
+                                        thumbnailPixels: ExerciseLibrary.thumbnailPixels(forTile: size, scale: displayScale))
             looked = true
         }
     }
