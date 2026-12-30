@@ -1,0 +1,190 @@
+// "My workouts" on the Activity tab (#504, decision 131n): directly above the ring's or strap's WORKOUT
+// card, in both layouts, with either device or none. The text box (only when the on-device model is
+// available in the app's language), Build workout, Start from scratch, and up to three saved workouts
+// with See all. ContentView hides the card while a workout records, so the way back to it stays on top.
+// No Start or play button: running a saved workout is part 2.
+
+import OpenCircuitKit
+import SwiftUI
+
+struct MyWorkoutsCard: View {
+    /// Today's Recovery tier as Today already published it (read only, never computed here).
+    var recoveryNeedsImprovement: Bool
+    /// Injected so tests can hide or show the text box without the model.
+    var textBoxAvailable: Bool = WorkoutRequestModel.isAvailable
+
+    @ObservedObject private var store = SavedWorkoutStore.shared
+    @ObservedObject private var library = ExerciseLibrary.shared
+    @State private var message = ""
+    @State private var route: WorkoutSheetRoute?
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        OCCard(spacing: 12) {
+            HStack(spacing: 8) {
+                KeylineGlyph(.dumbbell, size: 18, relativeTo: .headline).foregroundStyle(Theme.accent)
+                Text(WorkoutBuilderCopy.cardTitle).font(.headline)
+                Spacer()
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+
+            if textBoxAvailable { textBox }
+
+            Button { route = .build(message: nil) } label: {
+                Text(WorkoutBuilderCopy.build).font(.headline).frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityHint(WorkoutBuilderCopy.accessibilityBuild)
+
+            Button { route = .scratch } label: {
+                Text(WorkoutBuilderCopy.scratch).frame(maxWidth: .infinity, minHeight: 44)
+            }
+
+            if let notice = store.notice {
+                Text(notice).font(.footnote).foregroundStyle(.secondary)
+            }
+            saved
+        }
+        .task {
+            library.load()
+            if !store.loaded { await store.load() }
+        }
+        .sheet(item: $route) { route in
+            WorkoutSheet(route: route, recoveryNeedsImprovement: recoveryNeedsImprovement) { self.route = nil }
+        }
+    }
+
+    private var textBox: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
+                KeylineGlyph(.sparkles, size: 16, relativeTo: .body).foregroundStyle(Theme.accent).padding(.top, 2)
+                TextField(WorkoutBuilderCopy.textBoxPlaceholder, text: $message, axis: .vertical)
+                    .lineLimit(1...4)
+                    .focused($typing)
+                    .submitLabel(.go)
+                    .onSubmit(submit)
+                    .onChange(of: message) { _, new in
+                        if new.count > WorkoutRequestReadingGlue.maxCharacters {
+                            message = WorkoutRequestReadingGlue.capped(new)
+                        }
+                    }
+                    .accessibilityLabel(WorkoutBuilderCopy.textBoxLabel)
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color(uiColor: .tertiarySystemFill)))
+            if !message.trimmingCharacters(in: .whitespaces).isEmpty {
+                Button(WorkoutBuilderCopy.textBoxSubmit, action: submit)
+                    .frame(minHeight: 44)
+            }
+            Text(WorkoutBuilderCopy.textBoxFootnote).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func submit() {
+        let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        typing = false
+        route = .build(message: text)
+        // The message is never kept: it lives only in this field until the builder reads it.
+        message = ""
+    }
+
+    @ViewBuilder
+    private var saved: some View {
+        let shown = Array(store.workouts.prefix(3))
+        if store.loaded && shown.isEmpty && store.notice == nil {
+            Text(WorkoutBuilderCopy.noWorkoutsYet).font(.subheadline).foregroundStyle(.secondary)
+        }
+        if !shown.isEmpty {
+            Divider()
+            ForEach(shown) { workout in
+                Button { route = .edit(workout.id) } label: { SavedWorkoutRow(workout: workout) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(WorkoutBuilderCopy.accessibilityOpen)
+                if workout.id != shown.last?.id { Divider() }
+            }
+            Button { route = .list } label: {
+                HStack {
+                    Text(WorkoutBuilderCopy.seeAll)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.accent)
+        }
+    }
+}
+
+/// A saved workout in a list: the first exercise's still, the name, the count and the estimate.
+struct SavedWorkoutRow: View {
+    let workout: SavedWorkout
+    @ObservedObject private var library = ExerciseLibrary.shared
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ExerciseStill(exerciseId: workout.items.first?.exerciseId ?? "")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(workout.name).font(.headline).foregroundStyle(.primary)
+                Text(WorkoutBuilderCopy.summary(exercises: workout.items.count, minutes: minutes))
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var minutes: Int {
+        Int((Double(WorkoutPlanner.estimateSeconds(workout.items, bank: library.byId)) / 60).rounded())
+    }
+}
+
+/// What the card opens.
+enum WorkoutSheetRoute: Identifiable, Hashable {
+    case build(message: String?)
+    case scratch
+    case edit(UUID)
+    case list
+
+    var id: String {
+        switch self {
+        case .build: return "build"
+        case .scratch: return "scratch"
+        case .edit(let id): return "edit-\(id.uuidString)"
+        case .list: return "list"
+        }
+    }
+}
+
+/// The sheet's content: each route in its own navigation stack.
+struct WorkoutSheet: View {
+    let route: WorkoutSheetRoute
+    var recoveryNeedsImprovement: Bool
+    var onClose: () -> Void
+    @ObservedObject private var store = SavedWorkoutStore.shared
+
+    var body: some View {
+        NavigationStack {
+            switch route {
+            case .build(let message):
+                WorkoutEditorView(model: WorkoutEditorModel(mode: .build, recoveryNeedsImprovement: recoveryNeedsImprovement),
+                                  initialMessage: message, reader: WorkoutRequestModel.reader(), onClose: onClose)
+            case .scratch:
+                WorkoutEditorView(model: WorkoutEditorModel(mode: .scratch), onClose: onClose)
+            case .edit(let id):
+                if let workout = store.workouts.first(where: { $0.id == id }) {
+                    WorkoutEditorView(model: WorkoutEditorModel(mode: .edit, workout: workout), onClose: onClose)
+                } else {
+                    SavedWorkoutsListView(onClose: onClose)
+                }
+            case .list:
+                SavedWorkoutsListView(onClose: onClose)
+            }
+        }
+    }
+}

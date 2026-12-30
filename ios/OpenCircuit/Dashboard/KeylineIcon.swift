@@ -17,6 +17,11 @@ enum KeylineIcon: String, CaseIterable {
     case circle, bluetooth, info, check, lock
     case battery, plug
     case sun, plus, share
+    // The workout builder (#504), from the @iconify-json/keyline-icons 1.2.33 npm package.
+    case dumbbell, shuffle, copy, bin
+    case arrowSwap = "arrow-swap"
+    case gripVertical = "grip-vertical"
+    case moreHorizontal = "more-horizontal"
 
     /// The asset-catalog name (the `Keyline` folder provides a namespace).
     var assetName: String { "Keyline/\(rawValue)" }

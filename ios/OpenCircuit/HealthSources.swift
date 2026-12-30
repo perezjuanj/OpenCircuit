@@ -300,6 +300,19 @@ struct HealthSourcesView: View {
                     }
                 }
             }
+            // The workout builder's pictures and steps (#504, decision 131p): a credit, not a method, so
+            // it sits after the methods and outside `HealthSources.all` (whose links are DOIs or PubMed).
+            Section(WorkoutBuilderCopy.sourcesTitle) {
+                Text(WorkoutBuilderCopy.sourcesBody).font(.subheadline)
+                Link(destination: ExerciseCredit.sourceURL) {
+                    Label { Text(WorkoutBuilderCopy.creditSource).font(.footnote) } icon: { Image(systemName: "book.closed") }
+                }
+                .accessibilityHint("Opens the source in Safari")
+                Link(destination: ExerciseCredit.licenceURL) {
+                    Label { Text(WorkoutBuilderCopy.creditLicence).font(.footnote) } icon: { Image(systemName: "book.closed") }
+                }
+                .accessibilityHint("Opens the source in Safari")
+            }
         }
         .navigationTitle("Sources & Methods")
         .navigationBarTitleDisplayMode(.inline)

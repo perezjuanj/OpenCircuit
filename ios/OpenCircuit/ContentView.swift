@@ -1002,6 +1002,12 @@ struct ContentView: View {
                                  points: stepPts, value: Int(last.1).formatted(), unit: String(localized: "steps"),
                                  metricUnit: "", metricDecimals: 0)
                     }
+                    // "My workouts" (#504, decision 131n): build and save a strength workout, directly
+                    // above the WORKOUT card on either device or none. Hidden while a workout records,
+                    // so the way back to it stays on top.
+                    if !workoutIsRecording && !strapWorkouts.isRecording {
+                        MyWorkoutsCard(recoveryNeedsImprovement: todayScores?.recovery.result?.tier == .needsImprovement)
+                    }
                     // Workouts record the ring's live heart rate and native sport mode: ring only (#215).
                     if ringActive { workoutCard }
                     // The strap's workout (#227): its live heart rate and the phone's GPS. Still shown

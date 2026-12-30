@@ -19,6 +19,8 @@ import Foundation
 /// night's lead-in is, not when a sync runs (`StrapKeptOutBlockLeadInTests` pins the keep).
 /// Nor the settling naps (`nap.strapSettling.v1`, decision 129): they are what a sync found, shown on screen.
 /// Nor the crash and exit reports file (`crash-and-exit-reports.v1.json`, decision 128d): it is evidence.
+/// Nor the saved workouts (`SavedWorkouts.json`) and the builder's remembered gear and minutes
+/// (`workoutBuilder.gear.v1`, `workoutBuilder.minutes.v1`, decision 131m): settings the person made.
 /// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
 /// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),
 /// and `sleep.mirror.owedCleanBreadcrumbBudget.v1` is diagnostics state, not a gate

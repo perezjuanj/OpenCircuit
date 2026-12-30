@@ -150,7 +150,8 @@ enum ExportBuilder {
                       mode: Mode,
                       format: Format,
                       now: Date = Date(),
-                      scheduleWake: ScheduleWake? = nil) throws -> Outcome {
+                      scheduleWake: ScheduleWake? = nil,
+                      savedWorkouts: [SavedWorkout]? = nil) throws -> Outcome {
         // Resolved ONCE for the whole file: it is a `UserDefaults` read plus pure date math, and a
         // per-night resolve would repeat both across up to `maxExportDays` nights on the main actor.
         let scheduleWake = scheduleWake ?? manualScheduleWake()
@@ -432,6 +433,9 @@ enum ExportBuilder {
                        archives: archivesForCoverage, now: now, scheduleWake: scheduleWake)
         }
 
+        // Workouts the person built and saved (#504, decision 131m), read from their own file.
+        let savedWorkouts = savedWorkouts ?? SavedWorkoutStore.readForExport()
+
         let content: String
         switch format {
         case .csv:
@@ -462,12 +466,15 @@ enum ExportBuilder {
                 // stages are our own estimate, that only the average SpO2 is validated, or that
                 // `hrvSDNN` holds RMSSD — while the screen said every section was labelled.
                 "",
-                ExportEngine.provenanceCSV(includesSleepSessions: !sessionRows.isEmpty),
+                ExportEngine.provenanceCSV(includesSleepSessions: !sessionRows.isEmpty,
+                                           includesSavedWorkouts: !savedWorkouts.isEmpty),
                 "",
                 ExportEngine.unitsCSV(),
                 "",
                 ExportEngine.notesCSV()
             ].joined(separator: "\n")
+                // Appended last (positional compatibility), and only when there are saved workouts.
+                + (savedWorkouts.isEmpty ? "" : "\n\n" + SavedWorkoutsExport.csv(savedWorkouts))
         case .json:
             guard let json = ExportEngine.toJSON(samples: sampleRows, sleep: sleepRows,
                                                  daily: dailyRows,
@@ -478,7 +485,8 @@ enum ExportBuilder {
                                                  now: now,
                                                  metadata: meta,
                                                  sleepSessions: sessionRows,
-                                                 epochArchives: archiveRows) else {
+                                                 epochArchives: archiveRows,
+                                                 savedWorkouts: savedWorkouts) else {
                 throw Failure.serializationFailed
             }
             content = json
