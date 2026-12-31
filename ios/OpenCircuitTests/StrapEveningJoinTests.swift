@@ -1259,6 +1259,75 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).store, 0)
     }
 
+    // MARK: 136r: the refusal before the save, and only for the strap's nap
+
+    private struct SaveStopped: Error {}
+
+    /// The wearer deletes the strap nap before the record, and the app stops between the refusal and
+    /// the delete's save (a save that fails): the nap is still there, the refusal is written, and the
+    /// part never joins the night. It stays the nap it is, counted once.
+    func testADeleteStoppedBeforeItsSaveLeavesTheRefusalAndThePartStaysANap() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncs(stillGap, from: -5, to: -1, store: store, health: health)
+        let nap = try XCTUnwrap(try napRows(store).first, "the part is a nap before the record")
+        LocalStore.napWriteSave = { _ in throw SaveStopped() }
+        defer { LocalStore.napWriteSave = { try $0.save() } }
+        store.deleteNaps([nap], reason: "wearer")
+        LocalStore.napWriteSave = { try $0.save() }
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)], "the save stopped: the nap stays")
+        XCTAssertTrue(HelioEveningMemory.read().refused.contains { $0.intersects(span(-3, -2)) }, "the refusal is already written")
+        try await syncs(stillGap, from: -1 + 1.0 / 6, to: 12, store: store, health: health)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(store)).inBedStart, hour(-2), "not joined (at most the lead-in)")
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).store, 0)
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).health, 0)
+        XCTAssertEqual(try storeAsleepMinutes(in: span(-3, -2), store), 60, "the nap's sleep, once")
+        XCTAssertEqual(try asleepInBothNightAndNap(store), 0)
+        XCTAssertEqual(health.asleepInBothNightAndNap, 0)
+    }
+
+    /// The same stop between the refusal and an edit's save: the edit is not saved, the refusal is, and
+    /// the part never joins.
+    func testAnEditStoppedBeforeItsSaveLeavesTheRefusalAndThePartStaysANap() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncs(stillGap, from: -5, to: -1, store: store, health: health)
+        LocalStore.napWriteSave = { _ in throw SaveStopped() }
+        defer { LocalStore.napWriteSave = { try $0.save() } }
+        XCTAssertFalse(try store.editNap(originalStart: hour(-3), newStart: hour(-2.9), newEnd: hour(-2)))
+        LocalStore.napWriteSave = { try $0.save() }
+        let nap = try XCTUnwrap(try napRows(store).first)
+        XCTAssertFalse(nap.isManuallyEdited, "the save stopped: not edited")
+        XCTAssertTrue(HelioEveningMemory.read().refused.contains { $0.intersects(span(-3, -2)) }, "the refusal is already written")
+        try await syncs(stillGap, from: -1 + 1.0 / 6, to: 12, store: store, health: health)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(store)).inBedStart, hour(-2), "not joined (at most the lead-in)")
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).store, 0)
+        XCTAssertEqual(try storeAsleepMinutes(in: span(-3, -2), store), 60, "the nap's sleep, once")
+        XCTAssertEqual(try asleepInBothNightAndNap(store), 0)
+    }
+
+    /// A ring nap edited and another deleted, on a ring-only install and on an install that switched to
+    /// the strap after the ring's nap: the evening memory's key is never written.
+    func testARingNapEditedOrDeletedNeverWritesTheMemory() throws {
+        let installs: [(String, DeviceOwnershipLog)] = [
+            ("ring-only install", DeviceOwnershipLog()),
+            ("the ring's time, strap later", DeviceOwnershipLog(entries: [.init(family: .ringConn, since: .distantPast),
+                                                                          .init(family: .zeppOS, since: hour(-1))])),
+        ]
+        for (label, log) in installs {
+            ownership.install(log)
+            UserDefaults.standard.removeObject(forKey: HelioEveningMemory.key)
+            let store = try makeStore()
+            try store.saveNap(start: hour(-5), end: hour(-4), asleepMin: 60, isLongNap: false, family: .ringConn)
+            try store.saveNap(start: hour(-3), end: hour(-2), asleepMin: 60, isLongNap: false, family: .ringConn)
+            XCTAssertTrue(try store.editNap(originalStart: hour(-5), newStart: hour(-4.9), newEnd: hour(-4)), label)
+            let second = try XCTUnwrap(try napRows(store).first { $0.start == hour(-3) }, label)
+            store.deleteNaps([second], reason: "wearer")
+            XCTAssertEqual(try napRows(store).count, 1, "\(label): deleted")
+            XCTAssertNil(UserDefaults.standard.object(forKey: HelioEveningMemory.key), "\(label): never written")
+        }
+    }
+
     /// The ring owned the evening part (21:45 to 22:15, the strap again from 22:50): it is never
     /// remembered and never joins.
     func testAPartTheOtherDeviceOwnedIsNeverRemembered() async throws {

@@ -2250,11 +2250,11 @@ struct LocalStore {
     /// failure leaves the rows for the next sweep.
     func deleteNaps(_ rows: [StoredNap], reason: String, night: Date? = nil) {
         guard !rows.isEmpty else { return }
-        let windows = rows.map { DateInterval(start: min($0.start, $0.effectiveStart), end: max($0.end, $0.effectiveEnd, $0.start)) }
+        // Decision 136l/136r: a deleted nap never comes back inside a night: its remembered part goes and
+        // is refused, before the delete is saved.
+        for row in rows { Self.refuseHelioEveningPart(of: row) }
         for row in rows { context.delete(row) }
-        do { try context.save() } catch { context.rollback(); return }
-        // Decision 136l: a deleted nap never comes back inside a night (its remembered part goes, refused).
-        for window in windows { Self.forgetHelioEveningParts(overlapping: window) }
+        do { try Self.napWriteSave(context) } catch { context.rollback(); return }
         let nightDetail = night.map { " night=\(Self.stamp($0))" } ?? ""
         ObservabilityStore().recordMetricEvent(source: "nap-prune",
                                                detail: "removed=\(rows.count) reason=\(reason)" + nightDetail)
@@ -3512,6 +3512,10 @@ struct LocalStore {
     /// Decision 80b: the save of `pruneAutoNaps`' deletes. Replaceable only by tests (a save that fails).
     static var pruneAutoNapsSave: @MainActor (ModelContext) throws -> Void = { try $0.save() }
 
+    /// Decision 136r: the save of `editNap`'s edit and `deleteNaps`' deletes. Replaceable only by tests (a
+    /// save that fails, standing in for a stop between the evening memory's refusal and the save).
+    static var napWriteSave: @MainActor (ModelContext) throws -> Void = { try $0.save() }
+
     /// #327 S1: the span a strap nap about to be pruned wrote to Apple Health (nil when it wrote
     /// nothing). Only a nap the strap owned all of, the rule a strap nap is stored and written under; a
     /// ring nap is left exactly as before (a ring-only install records nothing). Read before the delete.
@@ -3749,10 +3753,9 @@ struct LocalStore {
         if overlapsStoredNight(newStart, newEnd) { return false }
         let descriptor = FetchDescriptor<StoredNap>(predicate: #Predicate { $0.start == originalStart })
         guard let row = try? context.fetch(descriptor).first else { return false }
-        // Decision 136l: the wearer edited the nap: the part remembered from it goes and is refused, so it
-        // never comes back inside a night.
-        Self.forgetHelioEveningParts(overlapping: DateInterval(start: min(row.start, row.effectiveStart),
-                                                               end: max(row.end, row.effectiveEnd, row.start)))
+        // Decision 136l/136r: the wearer edited the nap: the part remembered from it goes and is refused,
+        // before the edit is saved, so it never comes back inside a night.
+        Self.refuseHelioEveningPart(of: row)
 
         // Reversibility BEFORE the destructive write, and only from a row that is still a pure
         // recording — an already-edited row's `napSegmentsData` is edit output, and copying it in
@@ -3782,7 +3785,7 @@ struct LocalStore {
             row.healthWritten = false
         }
         row.updatedAt = Date()
-        do { try context.save() } catch { context.rollback(); return false }
+        do { try Self.napWriteSave(context) } catch { context.rollback(); return false }
         return true
     }
 

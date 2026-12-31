@@ -152,6 +152,16 @@ extension LocalStore {
     /// and the window is refused for `lifetime` (aged out by a later sync's clock, never the wall clock
     /// here: a nap's window is judged against the sync that reads it), so the part never comes back inside
     /// a night.
+    /// Decision 136r: the wearer is editing or deleting `row`. Called BEFORE that write is saved, so a stop
+    /// between the two leaves the refusal (the part stays the nap it is) and never a remembered part
+    /// without its nap. Only for a nap wholly the strap's: a ring nap, or any nap on a ring-only install,
+    /// never writes the key.
+    static func refuseHelioEveningPart(of row: StoredNap) {
+        let window = DateInterval(start: min(row.start, row.effectiveStart), end: max(row.end, row.effectiveEnd, row.start))
+        guard window.duration > 0, ownershipLog().ownsWholly(.zeppOS, from: window.start, to: window.end) else { return }
+        forgetHelioEveningParts(overlapping: window)
+    }
+
     static func forgetHelioEveningParts(overlapping window: DateInterval) {
         guard window.duration > 0 else { return }
         var contents = HelioEveningMemory.read()
