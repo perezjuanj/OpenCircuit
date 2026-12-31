@@ -567,6 +567,11 @@ final class StrapEveningJoinTests: XCTestCase {
             }
         }
         let expected = try singleSyncNight(scene)
+        // Every sweep scene joins: the night starts at the first part and counts every part's minutes.
+        let partMinutes = scene.parts.reduce(0) { $0 + Int((($1.1 - $1.0) * 60).rounded()) }
+        XCTAssertEqual(expected?.window.start, hour(scene.parts.map(\.0).min()!), "\(label): joined", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(expected?.asleepMin ?? 0, Int(((scene.record.1 - scene.record.0) * 60).rounded()) + partMinutes,
+                                    "\(label): joined", file: file, line: line)
         XCTAssertEqual(shape(try night(store)), expected, "\(label): the sweep's night is the single sync's", file: file, line: line)
         XCTAssertEqual(try napRows(store).count, 0, "\(label): no nap left", file: file, line: line)
         // Health holds the night and nothing else this evening (the night before is its own), asleep where the night is asleep.
