@@ -830,6 +830,61 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertTrue(naps.allSatisfy(\.isManuallyAdded))
     }
 
+    // MARK: The lead-in still stops at a nap that can't join (136o)
+
+    /// The night's lead-in from the stored hypnogram (decision 77), if any.
+    private func leadIn(_ store: LocalStore) throws -> DateInterval? {
+        HelioSleepSelection.leadIn(in: SleepHypnogramCodec.decode(try XCTUnwrap(try night(store)).hypnogramData))
+    }
+
+    /// The strap's evening sleep 17:45-19:30 starts before 18:00, so it never joins, though the wearer
+    /// lay still at the sleeping level for the 90 min to the record: it stays a nap, and the night's
+    /// lead-in stops exactly at its end.
+    func testTheLeadInStopsAtAStrapNapThatStartsBefore1800() throws {
+        let store = try makeStore()
+        try sync(Scene(parts: [(-6.25, -4.5)], record: (-3, 6)), at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(try leadIn(store), span(-4.5, -3), "the lead-in stops at the nap's end")
+        XCTAssertEqual(row.inBedStart, hour(-4.5))
+        XCTAssertEqual(row.asleepMin, 540, "the record's sleep only")
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-6.25, -4.5)], "still a nap")
+    }
+
+    /// A nap the wearer added 21:00-22:00, then 90 min lying still at the sleeping level to the record:
+    /// the manual nap never joins, and the night's lead-in stops exactly at its end.
+    func testTheLeadInStopsAtAManualNap() throws {
+        let store = try makeStore()
+        XCTAssertTrue(try store.addManualNap(start: hour(-3), end: hour(-2)))
+        var scene = stillGap
+        scene.partsMarkedAsleep = false
+        try sync(scene, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(try leadIn(store), span(-2, -0.5), "the lead-in stops at the manual nap's end")
+        XCTAssertEqual(row.inBedStart, hour(-2))
+        XCTAssertEqual(row.asleepMin, 420, "the record's sleep only")
+        let naps = try napRows(store)
+        XCTAssertEqual(naps.map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)])
+        XCTAssertTrue(naps.allSatisfy(\.isManuallyAdded))
+    }
+
+    /// The ring's nap 21:00-22:00, the strap chosen at 22:00, then 90 min lying still at the sleeping
+    /// level to the record: the ring's nap never joins and stays, and the night's lead-in stops exactly
+    /// at its end.
+    func testTheLeadInStopsAtTheOtherDevicesNap() throws {
+        ownership.install(DeviceOwnershipLog(entries: [.init(family: .ringConn, since: .distantPast),
+                                                       .init(family: .zeppOS, since: hour(-2))]))
+        let store = try makeStore()
+        try store.saveNap(start: hour(-3), end: hour(-2), asleepMin: 60, isLongNap: false, family: .ringConn)
+        var scene = stillGap
+        scene.partsMarkedAsleep = false
+        try sync(scene, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(try leadIn(store), span(-2, -0.5), "the lead-in stops at the ring nap's end")
+        XCTAssertEqual(row.inBedStart, hour(-2))
+        XCTAssertEqual(row.asleepMin, 420, "the record's sleep only")
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)], "the ring's nap stays")
+    }
+
     // MARK: Devices
 
     /// A ring-only install: the strap's sync stores nothing, as before.

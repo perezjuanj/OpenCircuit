@@ -149,7 +149,7 @@ final class StrapLeadInNapTests: XCTestCase {
     /// minutes `activity` (spans of local hours: kind; heart rate 58, no steps), through the production path.
     @discardableResult
     private func sync(_ sessions: [[(Double, Double, UInt8)]], activity: [(Double, Double, UInt8)] = [],
-                      at now: Double, store: LocalStore) throws -> HelioSyncResult {
+                      noHeartRate: (Double, Double)? = nil, at now: Double, store: LocalStore) throws -> HelioSyncResult {
         clock = hour(now)
         let device = FakeZeppDevice(authKey: ZeppHex.bytes(jKeyHex)!, privateKey: Array(UInt8(0x81)...UInt8(0x98)),
                                     random: Array(UInt8(0xf0)...UInt8(0xff)), writeLength: 244)
@@ -159,7 +159,11 @@ final class StrapLeadInNapTests: XCTestCase {
         device.fetchData = [.sleepSession: (stamp(hour(0).timeIntervalSince1970 - 86_400), sessions.flatMap(sessionRecord))]
         if let first = activity.first {
             let bytes = activity.flatMap { span in
-                (0..<Int(((span.1 - span.0) * 60).rounded())).flatMap { _ in [span.2, 0x08, 0, 58, 0, 0, 0, 0] as [UInt8] }
+                (0..<Int(((span.1 - span.0) * 60).rounded())).flatMap { i -> [UInt8] in
+                    let h = span.0 + Double(i) / 60
+                    let worn = noHeartRate.map { !(h >= $0.0 - 1e-9 && h < $0.1 - 1e-9) } ?? true
+                    return [span.2, 0x08, 0, worn ? 58 : 0, 0, 0, 0, 0]
+                }
             }
             device.fetchData[.activity] = (stamp(hour(first.0).timeIntervalSince1970), bytes)
         }
@@ -209,7 +213,9 @@ final class StrapLeadInNapTests: XCTestCase {
     /// scheduled.
     func testALeadInEndingAtAnEveningNapKeepsTheNapAndSchedulesNoClean() throws {
         let store = try makeStore()
-        try storeHeartRate(-3.5, 7, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-3.5, -1.75, store: store)
+        try storeHeartRate(-1, 7, store: store)
         try sync([eveningNap], at: -2.25, store: store)
         XCTAssertEqual(try naps(store), [span(-4.5, -3.5)], "stored by the evening sync")
         try store.markNapWritten(start: hour(-4.5))
@@ -225,7 +231,9 @@ final class StrapLeadInNapTests: XCTestCase {
     /// pruned when the record is stored, and its Health write is scheduled for the clean (76l, merged tree).
     func testANapWithinAnHourOfTheNightsSleepIsStillPruned() throws {
         let store = try makeStore()
-        try storeHeartRate(-3.5, 7, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-3.5, -1.75, store: store)
+        try storeHeartRate(-1, 7, store: store)
         try store.saveNap(start: hour(-3.5), end: hour(-2 - 40.0 / 60), asleepMin: 50, isLongNap: false, family: .zeppOS)
         try store.markNapWritten(start: hour(-3.5))
         try sync([nightRecord], at: 7.5, store: store)
@@ -246,7 +254,11 @@ final class StrapLeadInNapTests: XCTestCase {
             func finalState(napFirst: Bool) throws -> (night: DateInterval, hypnogram: Data, naps: [DateInterval]) {
                 clearDefaults()
                 let store = try makeStore()
-                try storeHeartRate(-5, 8, store: store)
+                // Decision 136k: no heart rate from 15 min after the night's sleep starts to 23:00, so every
+                // delivery's first hour is covered for at most 15 of its 60 minutes and 136 never judges the
+                // night: the nap stays the nap this test is about.
+                try storeHeartRate(-5, -2 - wider / 60 + 0.25, store: store)
+                try storeHeartRate(-1, 8, store: store)
                 if napFirst {
                     try sync([eveningNap], at: -2.25, store: store)
                     try sync([eveningNap, nightRecord], at: 7.5, store: store)
@@ -281,11 +293,13 @@ final class StrapLeadInNapTests: XCTestCase {
         let store = try makeStore()
         let activity: [(Double, Double, UInt8)] = [(-5, -4.5, upKind), (-4.5, -3.5, asleepKind), (-3.5, -2, upKind),
                                                    (-2, 7, asleepKind), (7, 7.5, upKind)]
-        let result = try sync([nightRecord], activity: activity, at: 7.5, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes, so 136 never judges this night and
+        // the block stays the nap this test is about.
+        let result = try sync([nightRecord], activity: activity, noHeartRate: (-1.75, -1), at: 7.5, store: store)
         XCTAssertEqual(try leadIn(store), span(-3.5, -2), "the lead-in stops at the block's end")
         XCTAssertEqual(try naps(store), [span(-4.5, -3.5)])
         XCTAssertEqual(result.sleepRound?.napsFromBlocks, 1)
-        let again = try sync([nightRecord], activity: activity, at: 8, store: store)
+        let again = try sync([nightRecord], activity: activity, noHeartRate: (-1.75, -1), at: 8, store: store)
         XCTAssertEqual(again.sleepRound?.napsFromBlocks ?? 0, 0, "counted once")
         XCTAssertEqual(try naps(store), [span(-4.5, -3.5)])
         XCTAssertEqual(try leadIn(store), span(-3.5, -2))
@@ -338,7 +352,9 @@ final class StrapLeadInNapTests: XCTestCase {
     /// so. The written night's limit (ZEPP_PROTOCOL.md §21.6) is pinned in `StrapLeadInNapOrderTests`.
     func testANapSeenAfterTheNightIsStoredAndTheUnwrittenNightsLeadInThenStopsAtIt() throws {
         let store = try makeStore()
-        try storeHeartRate(-5, 8, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-5, -1.75, store: store)
+        try storeHeartRate(-1, 8, store: store)
         try syncNightAsAnOlderBuildStoredIt(store: store)
         XCTAssertEqual(try leadIn(store), span(-4, -2), "the night first, its lead-in at the cap")
 
@@ -362,7 +378,9 @@ final class StrapLeadInNapTests: XCTestCase {
     /// the WHOLE in-bed window because the lead-in is in Health.
     func testTheStaleNapCleanStopsClearOfTheNightsLeadIn() throws {
         let store = try makeStore()
-        try storeHeartRate(-5, 8, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-5, -1.75, store: store)
+        try storeHeartRate(-1, 8, store: store)
         try store.saveNap(start: hour(-4.5), end: hour(-3 - 10.0 / 60), asleepMin: 80, isLongNap: false, family: .zeppOS)
         try store.markNapWritten(start: hour(-4.5))
         try store.saveNap(start: hour(-4.5), end: hour(-3.5), asleepMin: 60, isLongNap: false, family: .zeppOS)
