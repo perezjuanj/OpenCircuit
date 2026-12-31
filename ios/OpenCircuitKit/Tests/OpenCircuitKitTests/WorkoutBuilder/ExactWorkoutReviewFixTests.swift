@@ -312,4 +312,33 @@ final class ExactWorkoutReviewFixTests: XCTestCase {
         XCTAssertEqual(stackFragments.count, 1, "one merged notice, the longest: \(stackFragments)")
         XCTAssertTrue(stackFragments.first?.contains("8") == true)
     }
+
+    /// The equipment written beside a short name picks that version, or none: "DB RDL" was built as the
+    /// barbell one without a word.
+    func testWrittenEquipmentNeverBecomesOtherEquipment() throws {
+        func match(_ text: String) -> Exercise? {
+            guard let entry = ExactWorkoutText.parse(text + " 3x10").entries.first else { return nil }
+            return ExactWorkoutMatch.match(entry, bank: Self.bank)
+        }
+        for (text, id) in [("DB RDL", "wger-1652"), ("BB RDL", "wger-507"), ("RDL", "wger-507"), ("RDL (dumbbells)", "wger-1652")] {
+            XCTAssertEqual(match(text)?.id, id, text)
+        }
+        XCTAssertEqual(match("DB incline bench press")?.name(in: .en), "Incline dumbbell press")
+        XCTAssertEqual(match("Incline bench press (dumbbells)")?.name(in: .en), "Incline dumbbell press")
+        XCTAssertNil(match("KB RDL"))
+        // Every short name with every kind of equipment, before it and in brackets.
+        let words: [(String, Gear)] = [("dumbbell", .dumbbells), ("barbell", .barbell), ("kettlebell", .kettlebell),
+                                       ("cable", .cables), ("band", .bands), ("machine", .machines)]
+        for key in ExactWorkoutMatch.normalizedAliases.keys {
+            // A short name that says its own equipment ("rope pushdown") keeps it.
+            guard !key.split(separator: " ").contains(where: { ["cable", "rope", "corda"].contains(String($0)) }) else { continue }
+            for (word, gear) in words {
+                for text in ["\(word) \(key)", "\(key) (\(word))"] {
+                    if let exercise = match(text) {
+                        XCTAssertTrue(exercise.gear.contains(gear), "\(text) -> \(exercise.name(in: .en))")
+                    }
+                }
+            }
+        }
+    }
 }

@@ -328,6 +328,21 @@ public enum ExactWorkoutMatch {
     // MARK: - Matching one entry (135f)
 
     public static func match(_ entry: ExactWorkoutText.Entry, bank: [Exercise]) -> Exercise? {
+        guard let exercise = matchByName(entry, bank: bank) else { return nil }
+        // The name found the version with other equipment ("DB RDL", "incline bench press (dumbbells)"
+        // are the barbell ones by their short name): take the same movement with the written equipment,
+        // or keep the row as written. Never the other one without a word (135aa). A bench or a pull-up
+        // bar is not a weight. "Barbell lunge" is not the bodyweight lunge either.
+        let places: Set<Gear> = [.bench, .pullUpBar]
+        let written = Set(tokens(entry.text).compactMap { gearToken($0) }).union(entry.equipment).subtracting(places)
+        let own = Set(exercise.gear).subtracting(places)
+        guard !written.isEmpty, own.isDisjoint(with: written) else { return exercise }
+        func movement(_ e: Exercise) -> Set<String> { Set(tokens(e.name(in: .en)).filter { gearToken($0) == nil }) }
+        let siblings = bank.filter { !Set($0.gear).isDisjoint(with: written) && movement($0) == movement(exercise) }
+        return siblings.count == 1 ? siblings[0] : nil
+    }
+
+    private static func matchByName(_ entry: ExactWorkoutText.Entry, bank: [Exercise]) -> Exercise? {
         let query = tokens(entry.text)
         guard !query.isEmpty else { return nil }
         let byId = Dictionary(bank.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -354,10 +369,16 @@ public enum ExactWorkoutMatch {
         // "DB RDL": when no name or whole alias fits, the gear word narrows and the alias fires on
         // the rest (round 3 row 6). The gear came from the written name, so it never blocks (135f).
         func aliasMinusGear() -> Exercise? {
-            let nonGear = query.filter { gearToken($0) == nil }
-            guard nonGear.count < query.count, !nonGear.isEmpty,
-                  let id = aliasId(for: nonGear.joined(separator: " ")) else { return nil }
-            return byId[id]
+            // A bench is part of many names ("incline bench press"), so it never says which weight is
+            // meant: it stays in the name, and only the other equipment decides.
+            func names(_ token: String) -> Gear? { gearToken(token).flatMap { $0 == .bench ? nil : $0 } }
+            let written = Set(query.compactMap(names)).union(entry.equipment.subtracting([.bench]))
+            let nonGear = query.filter { names($0) == nil }
+            guard !written.isEmpty, !nonGear.isEmpty,
+                  let id = aliasId(for: nonGear.joined(separator: " "))
+                    ?? aliasId(for: nonGear.filter { gearToken($0) == nil }.joined(separator: " ")),
+                  let exercise = byId[id] else { return nil }
+            return exercise
         }
 
         var candidates = bank.filter { exercise in

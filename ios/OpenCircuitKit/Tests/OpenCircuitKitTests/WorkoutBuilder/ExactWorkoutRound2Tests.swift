@@ -375,7 +375,7 @@ final class ExactWorkoutRound2Tests: XCTestCase {
         Case(name: "x06 bracketed weights, DB means dumbbell, /leg is per side",
              message: "1) Goblet Squat – 3 × 12 (50 lb)\n2) DB RDL – 3 × 10 (60 lb)\n3) Walking Lunge – 3 × 12/leg (30 lb)",
              rows: [Expect(nameContains: "oblet", sets: 3, reps: 12, weight: 50, unit: .lb),
-                    Expect(id: "wger-507", sets: 3, reps: 10, weight: 60, unit: .lb),
+                    Expect(id: "wger-1652", sets: 3, reps: 10, weight: 60, unit: .lb),
                     Expect(nameContains: "unge", sets: 3, reps: 12, weight: 30, unit: .lb)]),
         Case(name: "x07 weight x reps ladder with units",
              message: "Deadlift: 135 lb x 10, 185 lb x 8, 225 lb x 5",
