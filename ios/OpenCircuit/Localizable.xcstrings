@@ -6769,6 +6769,40 @@
         }
       }
     },
+    "%@: “%@” was read as the rest between sets." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: „%@“ wurde als Pause zwischen den Sätzen gelesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: «%@» se leyó como el descanso entre series."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : « %@ » a été lu comme le repos entre les séries."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: «%@» è stato letto come il recupero tra le serie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: “%@” foi lido como o descanso entre as séries."
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "localizations" : {
         "de" : {

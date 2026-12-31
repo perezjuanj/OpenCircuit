@@ -355,6 +355,80 @@ final class ExactWorkoutRound2Tests: XCTestCase {
                       "new \(new.passed)/\(Self.newCases.count), brief \(brief.passed)/\(Self.briefCases.count)")
     }
 
+    // MARK: - Round 3: the ten rows measured at 94c10e32, expected results written BEFORE the fix
+
+    static let r3Cases: [Case] = [
+        Case(name: "x01 60s beside sets x reps is an assumed rest, said; then separates rows",
+             message: "bench 3x8 185 then incline db press 3x10 60s then lateral raise 3x15 20s",
+             rows: [Expect(id: "wger-73", sets: 3, reps: 8, weight: 185, unit: .lb),
+                    Expect(id: "wger-537", sets: 3, reps: 10, noWeight: true, rest: 60),
+                    Expect(nameContains: "ateral raise", sets: 3, reps: 15, noWeight: true, rest: 20)],
+             noticeContains: ["60", "20"]),
+        Case(name: "x02 description: I did (round 2 row, re-pinned)",
+             message: "I did 5x5 yesterday, something light today", exact: false),
+        Case(name: "x03 description: counts and areas (round 2 row, re-pinned)",
+             message: "4 exercises, 3 sets each, chest and back", exact: false),
+        Case(name: "x04 description: sets of everything (round 2 row, re-pinned)",
+             message: "workout with 3 sets of everything", exact: false),
+        Case(name: "x05 description: I want 3 sets of 10 for chest and back",
+             message: "I want 3 sets of 10 for chest and back", exact: false),
+        Case(name: "x06 bracketed weights, DB means dumbbell, /leg is per side",
+             message: "1) Goblet Squat – 3 × 12 (50 lb)\n2) DB RDL – 3 × 10 (60 lb)\n3) Walking Lunge – 3 × 12/leg (30 lb)",
+             rows: [Expect(nameContains: "oblet", sets: 3, reps: 12, weight: 50, unit: .lb),
+                    Expect(id: "wger-507", sets: 3, reps: 10, weight: 60, unit: .lb),
+                    Expect(nameContains: "unge", sets: 3, reps: 12, weight: 30, unit: .lb)]),
+        Case(name: "x07 weight x reps ladder with units",
+             message: "Deadlift: 135 lb x 10, 185 lb x 8, 225 lb x 5",
+             rows: [Expect(id: "wger-184", sets: 3, perSetReps: [10, 8, 5], unit: .lb,
+                           perSetWeights: [135, 185, 225])]),
+        Case(name: "x08 ordinal sets fold into one row",
+             message: "Bench press 3 sets, first set 12 reps at 135, second set 10 reps at 155, third set 8 reps at 175",
+             rows: [Expect(id: "wger-73", sets: 3, perSetReps: [12, 10, 8],
+                           perSetWeights: [135, 155, 175])]),
+        Case(name: "x09a a trailing letter stays in the heading",
+             message: "Upper A\nbench press 3x10",
+             workoutName: "Upper A",
+             rows: [Expect(id: "wger-73", sets: 3, reps: 10)]),
+        Case(name: "x09b Day B stays whole too",
+             message: "Day B\nsquats 3x8",
+             workoutName: "Day B",
+             rows: [Expect(id: "everkinetic-485", sets: 3, reps: 8)]),
+        Case(name: "x10 an abbreviation's full stop does not end the clause",
+             message: "Kniebeuge 4x8 80 kg, Bankdrücken 4x8 60 kg, 90 Sek. Pause",
+             language: .de, fallback: .kg,
+             rows: [Expect(id: "everkinetic-485", sets: 4, reps: 8, weight: 80, unit: .kg, rest: 90),
+                    Expect(id: "wger-73", sets: 4, reps: 8, weight: 60, unit: .kg, rest: 90)]),
+        Case(name: "x20 a percentage is an intensity, never a weight (N5)",
+             message: "Squat 3x8 @ 70%",
+             rows: [Expect(id: "everkinetic-485", sets: 3, reps: 8, noWeight: true)],
+             noticeContains: ["70%"]),
+        Case(name: "x21 prose after real rows becomes a notice (S1)",
+             message: "Bench 3x10, last week was 3x8 at 80",
+             rows: [Expect(id: "wger-73", sets: 3, reps: 10)],
+             noticeContains: ["last week was"]),
+    ]
+
+    /// Eight MORE number-bearing descriptions (round 3): no entry's name matches the bank or an
+    /// alias, and no entry reads like an exercise line — so the whole message is a description.
+    static let r3Descriptions: [Case] = [
+        Case(name: "x11 want-phrase en", message: "can you build 3 sets of 12 for me", exact: false),
+        Case(name: "x12 vague plan", message: "something with 4 exercises and 3 sets each", exact: false),
+        Case(name: "x13 time and spread", message: "45 minutes, 3 sets of everything, nothing heavy", exact: false),
+        Case(name: "x14 past tense", message: "last time I did 4x8 and my arms hurt", exact: false),
+        Case(name: "x15 want-phrase de", message: "ich will 3 Sätze mit 10 Wiederholungen für den Rücken",
+             language: .de, exact: false),
+        Case(name: "x16 want-phrase es", message: "quiero 3 series de 10 para pecho", language: .es, exact: false),
+        Case(name: "x17 want-phrase fr", message: "je veux 3 séries de 12 pour le dos", language: .fr, exact: false),
+        Case(name: "x18 next-week plan", message: "next week 5x5 again, a bit heavier", exact: false),
+    ]
+
+    func testR3CorpusScores() {
+        let fixes = score(Self.r3Cases, label: "R3SCORE")
+        let described = score(Self.r3Descriptions, label: "R3DESCSCORE")
+        XCTAssertTrue(fixes.failures.isEmpty && described.failures.isEmpty,
+                      "r3 \(fixes.passed)/\(Self.r3Cases.count), descriptions \(described.passed)/\(Self.r3Descriptions.count)")
+    }
+
     // MARK: - The round-2 invariant: account for the whole message
 
     /// Every number in the message, and every line or comma piece with words in it, must end up in
@@ -368,23 +442,38 @@ final class ExactWorkoutRound2Tests: XCTestCase {
 
         // Everything a value may legitimately land in.
         var landed: Set<Double> = []
+        var weightsShown: Set<Double> = []
+        var restHold: Set<Double> = []
         for item in out.items {
             landed.insert(Double(item.sets))
             landed.insert(Double(item.restSeconds))
+            restHold.insert(Double(item.restSeconds))
+            restHold.insert(Double(item.restSeconds) / 60)
             if let v = item.reps { landed.insert(Double(v)) }
-            if let v = item.holdSeconds { landed.insert(Double(v)); landed.insert(Double(v) / 60) }
+            if let v = item.holdSeconds {
+                landed.insert(Double(v)); landed.insert(Double(v) / 60)
+                restHold.insert(Double(v)); restHold.insert(Double(v) / 60)
+            }
             for v in item.perSetReps ?? [] { landed.insert(Double(v)) }
             for w in [item.weight] + (item.perSetWeights ?? []) {
                 guard let w else { continue }
                 let shown = w.unit.fromKilograms(w.kg)
                 landed.insert((shown * 100).rounded() / 100)
                 landed.insert(shown.rounded())
+                weightsShown.insert((shown * 100).rounded() / 100)
+                weightsShown.insert(shown.rounded())
             }
             // "set 1-2 at 40 lb": the 1 and 2 are set POSITIONS, landed as the per-set slots.
             for k in 1...max(1, item.sets) { landed.insert(Double(k)) }
         }
-        if let v = draft.restSeconds { landed.insert(Double(v)); landed.insert(Double(v) / 60) }
-        if let v = draft.restUpperSeconds { landed.insert(Double(v)); landed.insert(Double(v) / 60) }
+        if let v = draft.restSeconds {
+            landed.insert(Double(v)); landed.insert(Double(v) / 60)
+            restHold.insert(Double(v)); restHold.insert(Double(v) / 60)
+        }
+        if let v = draft.restUpperSeconds {
+            landed.insert(Double(v)); landed.insert(Double(v) / 60)
+            restHold.insert(Double(v)); restHold.insert(Double(v) / 60)
+        }
         // "rest 1:30" lands as 90 s: its 1 and 30 are the clock's own parts.
         for v in landed where v >= 60 {
             landed.insert(v.truncatingRemainder(dividingBy: 60))
@@ -443,6 +532,36 @@ final class ExactWorkoutRound2Tests: XCTestCase {
                           file: file, line: line)
         }
 
+        // 1b) A number followed by a unit word is only ever used as THAT kind (rounds 2+3): "60s"
+        //     must never become a 60 lb weight, and "60 kg" must land as a weight or a notice.
+        let toks = ExactWorkoutText.tokenize(message)
+        for (idx, tok) in toks.enumerated() where tok.number != nil {
+            guard idx + 1 < toks.count else { continue }
+            let v = tok.number!
+            // "70%" (round 3, N5): a percentage is never a weight.
+            if toks[idx + 1].punct == "%" {
+                XCTAssertFalse(weightsShown.contains(v) && !noticeNumbers.contains(v),
+                               "“\(tok.text)%” was used as a weight: \(message)",
+                               file: file, line: line)
+                continue
+            }
+            guard let w = toks[idx + 1].word else { continue }
+            if ExactWorkoutText.secWords.contains(w) || ExactWorkoutText.minWords.contains(w) {
+                let seconds = ExactWorkoutText.minWords.contains(w) ? v * 60 : v
+                let usedAsWeightOnly = weightsShown.contains(v) && !restHold.contains(seconds)
+                    && !noticeNumbers.contains(v)
+                XCTAssertFalse(usedAsWeightOnly,
+                               "“\(tok.text)\(toks[idx + 1].text)” was used as a weight: \(message)",
+                               file: file, line: line)
+            }
+            if ExactWorkoutText.kgWords.contains(w) || ExactWorkoutText.lbWords.contains(w) {
+                let fine = weightsShown.contains(v) || noticeNumbers.contains(v)
+                    || ExactWorkoutPropertyCheck.limitInts.contains(Int(v.rounded()))
+                XCTAssertTrue(fine, "“\(tok.text) \(toks[idx + 1].text)” did not land as a weight or a notice: \(message)",
+                              file: file, line: line)
+            }
+        }
+
         // 2) Wordful pieces: some real word of every piece survives into a row name, the workout
         //    name, or a notice — or the piece is keywords through and through.
         var pieces: [String] = []
@@ -484,6 +603,9 @@ final class ExactWorkoutRound2Tests: XCTestCase {
         }
         out.formUnion(ExactWorkoutText.gearWords.keys)
         out.formUnion(ExactWorkoutText.calledWords)
+        // Ordinal set positions ("first set 12 reps") land as per-set slots (round 3 row 8).
+        out.formUnion(ExactWorkoutText.ordinalWords.keys)
+        out.formUnion(ExactWorkoutText.perSideTailWords)
         // Table headers and chat chrome around a pasted plan ("Here is your workout:").
         out.formUnion(["weight", "gewicht", "peso", "poids", "carga",
                        "here", "your", "this", "that", "all", "with", "each", "and", "its", "own"])
@@ -491,7 +613,7 @@ final class ExactWorkoutRound2Tests: XCTestCase {
     }()
 
     func testWholeMessageAccountingOverTheCorpus() {
-        for c in Self.newCases + Self.briefCases {
+        for c in Self.newCases + Self.briefCases + Self.r3Cases + Self.r3Descriptions {
             assertWholeMessageAccounted(c.message)
         }
         for message in ExactWorkoutTextTests.exactMessages
@@ -502,7 +624,7 @@ final class ExactWorkoutRound2Tests: XCTestCase {
 
     func testWholeMessageAccountingOverShuffledTruncatedAndJoinedCorpus() {
         var rng = SeededGenerator(seed: 0xB0BA)
-        for c in Self.newCases + Self.briefCases {
+        for c in Self.newCases + Self.briefCases + Self.r3Cases {
             // Joined: the same text with its line breaks flattened to commas.
             assertWholeMessageAccounted(c.message.replacingOccurrences(of: "\n", with: ", "))
             // Shuffled lines.
@@ -523,8 +645,8 @@ final class ExactWorkoutRound2Tests: XCTestCase {
 
     func testWholeMessageAccountingOverFuzz() {
         var rng = SeededGenerator(seed: 0xFACE)
-        let seeds = (Self.newCases + Self.briefCases).map(\.message)
-        let garbage: [Character] = ["x", "3", ",", ";", ":", "-", "@", "(", ")", "\n", " ", "."]
+        let seeds = (Self.newCases + Self.briefCases + Self.r3Cases).map(\.message)
+        let garbage: [Character] = ["x", "3", ",", ";", ":", "-", "@", "(", ")", "\n", " ", ".", "%"]
         for i in 0..<200 {
             var chars = Array(seeds[i % seeds.count])
             for _ in 0..<(rng.next() % 10) where !chars.isEmpty {

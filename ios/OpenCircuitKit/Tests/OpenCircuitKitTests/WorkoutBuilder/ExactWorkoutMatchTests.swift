@@ -252,7 +252,7 @@ final class ExactWorkoutMatchTests: XCTestCase {
                 }
                 text = String(base)
             }
-            _ = ExactWorkoutText.isExact(text)
+            _ = ExactWorkoutText.hasEntries(text)
             let out = ExactWorkoutMatch.build(ExactWorkoutText.parse(text), bank: bank, language: .en,
                                               fallbackUnit: .kg)
             let numbers = ExactWorkoutPropertyCheck.numericTokens(text)

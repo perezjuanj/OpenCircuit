@@ -249,4 +249,67 @@ final class ExactWorkoutReviewFixTests: XCTestCase {
         XCTAssertEqual(out.items.last?.sets, 4)
         XCTAssertEqual(out.items.last?.reps, 11)
     }
+
+    // MARK: Round 3 — the delta review of 94c10e32
+
+    func testN5APercentageIsNeverAWeight() {
+        let out = built("Squat 3x8 @ 70%")
+        XCTAssertEqual(out.items.count, 1)
+        XCTAssertNil(out.items.first?.weight, "70% is an intensity, never 70 lb")
+        XCTAssertEqual(out.items.first?.sets, 3)
+        XCTAssertEqual(out.items.first?.reps, 8)
+        let fragments = out.notices.compactMap { n -> String? in
+            if case .unread(_, let f) = n { return f }
+            return nil
+        }
+        XCTAssertTrue(fragments.contains { $0.contains("70%") }, "the percentage is said: \(out.notices)")
+    }
+
+    func testN5PercentWithoutTheAtWordToo() {
+        let out = built("deadlift 5x3 80%")
+        XCTAssertNil(out.items.first?.weight)
+        XCTAssertTrue(noticeTexts(out).contains { $0.contains("80%") })
+    }
+
+    func testS0WeightNoticesSortBeforeLeftoverText() {
+        let out = built("Warm up 5 min easy, mobility drills 2 min, Bench 3x10 at 1,000 lb")
+        XCTAssertGreaterThan(out.notices.count, 2, "several notices: \(out.notices)")
+        guard case .ambiguousNumber = out.notices.first else {
+            return XCTFail("the weight-affecting notice shows first, not folded: \(out.notices)")
+        }
+        // The warm-up and mobility leftovers follow behind the value notice.
+        if case .unread = out.notices.first {
+            XCTFail("leftover text must not outrank the weight notice")
+        }
+    }
+
+    func testS1ProseAfterRealRowsBecomesANoticeNotARow() {
+        let out = built("Bench 3x10, last week was 3x8 at 80")
+        XCTAssertEqual(out.items.count, 1, "rows: \(out.items.map(\.savedName))")
+        XCTAssertEqual(out.items.first?.sets, 3)
+        XCTAssertEqual(out.items.first?.reps, 10)
+        let fragments = out.notices.compactMap { n -> String? in
+            if case .unread(_, let f) = n { return f }
+            return nil
+        }
+        XCTAssertTrue(fragments.contains { $0.contains("last week was") && $0.contains("80") },
+                      "the prose part is said whole, numbers included: \(out.notices)")
+    }
+
+    func testS1AListLineWithAnUnknownExerciseStaysARow() {
+        let out = built("Bench 3x10\nZercher carry hold 3x8 at 80 lb")
+        XCTAssertEqual(out.items.count, 2, "rows: \(out.items.map(\.savedName))")
+        XCTAssertTrue(out.items[1].exerciseId.hasPrefix(ExactWorkoutMatch.typedIdPrefix))
+        XCTAssertEqual(out.items[1].weight, WorkoutWeight(kg: WeightUnit.lb.toKilograms(80), unit: .lb))
+    }
+
+    func testS2OverlappingFragmentsMergeIntoTheLongest() {
+        let out = built("machine row 3x10 stack 8 stack")
+        let stackFragments = out.notices.compactMap { n -> String? in
+            if case .unread(_, let f) = n, f.lowercased().contains("stack") { return f }
+            return nil
+        }
+        XCTAssertEqual(stackFragments.count, 1, "one merged notice, the longest: \(stackFragments)")
+        XCTAssertTrue(stackFragments.first?.contains("8") == true)
+    }
 }

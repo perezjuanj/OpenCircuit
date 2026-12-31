@@ -54,6 +54,14 @@ public enum ExactWorkoutText {
         public var unread: [String] = []
         /// "1.000 kg": read as thousands; the decimal reading also exists, so it is said (review N1).
         public var ambiguousNumbers: [String] = []
+        /// "3x10 60s" with no rest word: read as a rest and SAID (round 3 row 1).
+        public var assumedRests: [String] = []
+        /// Reads like an exercise line (round 3): its own list line or marker, or a clean
+        /// name-beside-numbers parse with nothing left over. Routing uses it for unknown names.
+        public var exerciseLike = false
+        /// Born at a line start or behind a list marker (round 3, S1): a list line with an unknown
+        /// exercise stays a row; a comma part reading like prose becomes a notice instead.
+        public var listLine = false
 
         public init() {}
     }
@@ -81,7 +89,10 @@ public enum ExactWorkoutText {
     }
 
     /// The path rule (135a): the exact path is taken when the message holds at least one entry.
-    public static func isExact(_ message: String) -> Bool {
+    /// Structure alone: entries with numbers exist. Routing must NOT use this — it cannot tell a
+    /// description ("I did 5x5 yesterday") from a plan; `ExactWorkoutMatch.isExact(_:bank:)` can,
+    /// and round 3 renamed this so no caller reaches for the wrong one again.
+    static func hasEntries(_ message: String) -> Bool {
         !parse(message).entries.isEmpty
     }
 
@@ -357,7 +368,7 @@ public enum ExactWorkoutText {
         }
 
         // Segments: inside a virtual line, run-on numbered markers, then semicolons.
-        var segments: [(text: String, lineStart: Bool)] = []
+        var segments: [(text: String, lineStart: Bool, marker: Bool)] = []
         for (index, line) in virtualLines.enumerated() {
             var pieces = [line]
             // "Push day - bench press 4x8" / "Leg day: squats 3x10": the first line's short lead
@@ -369,9 +380,10 @@ public enum ExactWorkoutText {
             for piece0 in pieces {
                 for part in splitRunOnNumbering(piece0) {
                     for piece in part.split(separator: ";").map(String.init) {
+                        let pieceTrim = piece.trimmingCharacters(in: .whitespaces)
                         let trimmed = stripListMarker(piece)
                         guard !trimmed.isEmpty else { continue }
-                        segments.append((trimmed, first))
+                        segments.append((trimmed, first, trimmed != pieceTrim))
                         first = false
                     }
                 }
@@ -383,7 +395,7 @@ public enum ExactWorkoutText {
         var sawEntry = false
         for (index, segment) in segments.enumerated() {
             let outcome = parseSegment(segment.text, isFirst: index == 0 && segment.lineStart && !sawEntry,
-                                       into: &draft)
+                                       marker: segment.marker, into: &draft)
             sawEntry = !draft.entries.isEmpty
             if outcome == .nothing, segment.text.rangeOfCharacter(from: .letters) != nil {
                 draft.unread.append(segment.text)
@@ -450,6 +462,27 @@ public enum ExactWorkoutText {
                                                  "plan", "routine", "rutina", "session", "sesion",
                                                  "sessione", "sessao", "program", "programm",
                                                  "programa", "programme", "programma"]
+
+    /// "12/leg", "10/arm": the word after a reps slash that means per side (round 3 row 6).
+    static let perSideTailWords: Set<String> = ["side", "sides", "leg", "legs", "arm", "arms",
+                                                "hand", "hands", "seite", "bein", "lado", "lados",
+                                                "pierna", "piernas", "brazo", "mano", "cote",
+                                                "jambe", "bras", "main", "lato", "gamba",
+                                                "braccio", "perna", "braco", "mao"]
+
+    /// Ordinal words for "first set 12 reps at 135" (round 3 row 8), folded, all six languages.
+    static let ordinalWords: [String: Int] = [
+        "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
+        "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10,
+        "erste": 1, "erster": 1, "ersten": 1, "zweite": 2, "zweiter": 2, "zweiten": 2,
+        "dritte": 3, "dritter": 3, "dritten": 3, "vierte": 4, "vierter": 4, "vierten": 4,
+        "funfte": 5, "funfter": 5, "funften": 5,
+        "primer": 1, "primero": 1, "primera": 1, "segundo": 2, "segunda": 2,
+        "tercer": 3, "tercero": 3, "tercera": 3, "cuarto": 4, "cuarta": 4, "quinto": 5, "quinta": 5,
+        "premier": 1, "premiere": 1, "deuxieme": 2, "troisieme": 3, "quatrieme": 4, "cinquieme": 5,
+        "primo": 1, "prima": 1, "secondo": 2, "seconda": 2, "terzo": 3, "terza": 3,
+        "primeiro": 1, "primeira": 1, "terceiro": 3, "terceira": 3,
+    ]
 
     /// Warm-up and cool-down words: their lines become whole notices, never rows or names.
     static let warmCoolWords: Set<String> = ["warm", "warmup", "cool", "cooldown", "aufwarmen",
@@ -574,6 +607,8 @@ public enum ExactWorkoutText {
             }
             entry.unread.append(contentsOf: leftover)
             if !entry.text.isEmpty, entry.sets != nil || entry.reps != nil || entry.holdSeconds != nil {
+                entry.listLine = true
+                entry.exerciseLike = true
                 draft.entries.append(entry)
             } else if !line.isEmpty {
                 draft.unread.append(line)
@@ -705,6 +740,8 @@ public enum ExactWorkoutText {
         var rounds: Int?
         var day: Int?
         var superset = false
+        /// "first set 12 reps at 135": per-set reps by ordinal position (round 3 row 8).
+        var ordinalReps: [(set: Int, reps: Int, text: String)] = []
         var hasClause = false
         var hasAnything: Bool {
             hasClause || entry.sets != nil || entry.reps != nil || entry.perSetReps != nil
@@ -718,17 +755,24 @@ public enum ExactWorkoutText {
     /// Parses one segment: entries (also several, comma- or connector-joined), or intro facts
     /// (a count, a general rest, a heading).
     @discardableResult
-    private static func parseSegment(_ segment: String, isFirst: Bool, into draft: inout Draft) -> SegmentOutcome {
+    private static func parseSegment(_ segment: String, isFirst: Bool, marker: Bool,
+                                     into draft: inout Draft) -> SegmentOutcome {
         let pieces = splitCommas(segment)
         var builder = Builder()
         var builders: [Builder] = []
+        // Builders born in the FIRST comma piece sit at line level (round 3, S1): a list line with
+        // an unknown exercise stays a row, a later comma piece reading like prose may not.
+        var p0Count = Int.max
 
         func close() {
             if builder.hasAnything || !builder.nameTokens.isEmpty { builders.append(builder) }
             builder = Builder()
         }
 
-        for piece in pieces {
+        for (pieceIndex, piece) in pieces.enumerated() {
+            if pieceIndex == 1 {
+                p0Count = builders.count + ((builder.hasAnything || !builder.nameTokens.isEmpty) ? 1 : 0)
+            }
             let tokens = tokenize(piece)
             guard !tokens.isEmpty else { continue }
             // A warm-up or cool-down piece is one whole notice (round 2): its numbers are easy
@@ -750,8 +794,10 @@ public enum ExactWorkoutText {
         var produced = false
         var madeRowOrFact = false
         let unreadBefore = draft.unread.count
-        for b in builders {
-            switch finish(b, isFirstSegment: isFirst && builders.count == 1, into: &draft) {
+        let entriesBefore = draft.entries.count
+        for (bi, b) in builders.enumerated() {
+            switch finish(b, isFirstSegment: isFirst && builders.count == 1,
+                          listLine: marker || bi < p0Count, into: &draft) {
             case .row, .fact:
                 produced = true
                 madeRowOrFact = true
@@ -766,6 +812,13 @@ public enum ExactWorkoutText {
         if !madeRowOrFact, draft.unread.count > unreadBefore {
             draft.unread.removeLast(draft.unread.count - unreadBefore)
             return .nothing
+        }
+        // An entry reads like an exercise line when its line carried a list marker or the whole
+        // segment parsed clean, with nothing left over (round 3): routing trusts unknown names
+        // only then.
+        let clean = draft.unread.count == unreadBefore
+        for k in entriesBefore..<draft.entries.count {
+            draft.entries[k].exerciseLike = marker || clean
         }
         return produced ? .produced : .nothing
     }
@@ -1037,7 +1090,8 @@ public enum ExactWorkoutText {
         while i < tokens.count {
             let t = tokens[i]
 
-            // Parenthetical: equipment or bodyweight words are consumed; anything else stays in the name.
+            // Parenthetical: equipment, bodyweight or a bracketed weight ("(50 lb)", round 3) are
+            // consumed; anything else stays in the name.
             if t.punct == "(" {
                 var j = i + 1
                 var inner: [Tok] = []
@@ -1045,7 +1099,15 @@ public enum ExactWorkoutText {
                 let words = inner.compactMap(\.word)
                 let gears = words.compactMap { gearWords[$0] }
                 let saysBodyweight = phraseIn(words, bodyweightPhrases)
-                if !gears.isEmpty || saysBodyweight || words.contains("single") {
+                if let value = inner.first?.number, value > 0, inner.count <= 2,
+                   inner.count == 1 || inner[1].word.map({ kgWords.contains($0) || lbWords.contains($0) }) == true {
+                    // "(50 lb)" after the numbers is the weight (round 3 row 6).
+                    let unit: WeightUnit? = inner.count == 2 ? (kgWords.contains(inner[1].word ?? "") ? .kg : .lb) : nil
+                    flushPendingIntoName()
+                    assignFlatWeight(value, unit)
+                    if inner[0].ambiguousThousands { b.entry.ambiguousNumbers.append(inner[0].text) }
+                    b.hasClause = true
+                } else if !gears.isEmpty || saysBodyweight || words.contains("single") {
                     b.entry.equipment.formUnion(gears)
                     b.entry.equipmentWords.append(contentsOf: inner.filter { $0.number == nil }.map(\.text))
                     if saysBodyweight { b.entry.bodyweight = true }
@@ -1104,6 +1166,13 @@ public enum ExactWorkoutText {
                     i = j
                     continue
                 }
+                // "70%" / "@ 70%": a percentage is never a weight (round 3, N5); said like RPE.
+                if tok(1)?.punct == "%" {
+                    b.entry.unread.append(t.text + "%")
+                    b.hasClause = true
+                    i += 2
+                    continue
+                }
                 // "135x5": a number too big for sets, or with a decimal, left of an x is a WEIGHT,
                 // never "135 sets" (round 2; the app's sets stop at 10).
                 if let value = t.number, let x = tok(1), x.isX, let reps = int(2),
@@ -1115,6 +1184,17 @@ public enum ExactWorkoutText {
                     b.hasClause = true
                     i += 3
                     if let unit = weightUnit(at: i) { b.weightRepsUnit = unit; i += 1 }
+                    continue
+                }
+                // "135 lb x 10, 185 lb x 8": weight with its unit, then the reps (round 3 row 7).
+                if let value = t.number, let unit = weightUnit(at: i + 1),
+                   let x = tok(2), x.isX, let reps = int(3), reps >= 1, reps <= 100 {
+                    flushPendingIntoName()
+                    b.weightReps.append((value, reps))
+                    if b.weightRepsUnit == nil { b.weightRepsUnit = unit }
+                    if t.ambiguousThousands { b.entry.ambiguousNumbers.append(t.text) }
+                    b.hasClause = true
+                    i += 4
                     continue
                 }
                 // "65/65/60 x 10": per-set weights, then the reps (round 2).
@@ -1150,6 +1230,11 @@ public enum ExactWorkoutText {
                     if let plus = tok(0), plus.punct == "+" {
                         b.entry.unread.append((tokens[i - 1].text) + "+")
                         i += 1
+                    }
+                    // "3 × 12/leg": a per-side tail on the reps (round 3 row 6).
+                    if let slash = tok(0), slash.punct == "/", let side = word(1),
+                       perSideTailWords.contains(side) {
+                        i += 2
                     }
                     continue
                 }
@@ -1244,6 +1329,21 @@ public enum ExactWorkoutText {
                         i = next + 1
                         continue
                     }
+                }
+                // "3x10 60s" with no rest word around: read as the rest and SAID (round 3 row 1).
+                if let (seconds, next, explicitUnit) = duration(at: i), explicitUnit,
+                   b.entry.sets != nil, b.entry.reps != nil || b.entry.perSetReps != nil,
+                   b.entry.restSeconds == nil, seconds >= 5, seconds <= 900,
+                   !(tokens.indices.contains(next) && tokens[next].word.map {
+                       restWords.contains($0) || forWords.contains($0)
+                   } == true) {
+                    flushPendingIntoName()
+                    b.entry.restSeconds = seconds
+                    b.entry.assumedRests.append(tokens[i..<min(next, tokens.count)].map(\.text)
+                        .joined(separator: " "))
+                    b.hasClause = true
+                    i = next
+                    continue
                 }
                 // A weight with its unit: "60 kg", "33.5 lb", "65/65/60 lb", "135,155,175 lb".
                 if let (values, next) = slashNumberList(from: i), values.count >= 2, let unit = weightUnit(at: next) {
@@ -1354,6 +1454,40 @@ public enum ExactWorkoutText {
                     i += 1
                     continue
                 }
+                // "first set 12 reps at 135" (round 3 row 8): per-set reps and weight by position.
+                if let ord = ordinalWords[word], tokens.indices.contains(i + 1),
+                   let w1 = tokens[i + 1].word, setsWords.contains(w1) {
+                    flushPendingIntoName()
+                    b.hasClause = true
+                    var j = i + 2
+                    if tokens.indices.contains(j), let reps = tokens[j].int,
+                       tokens.indices.contains(j + 1), let rw = tokens[j + 1].word,
+                       repsWords.contains(rw) {
+                        b.ordinalReps.append((set: ord, reps: reps, text: t.text))
+                        j += 2
+                    }
+                    var vi = j
+                    if tokens.indices.contains(vi), let aw = tokens[vi].word, atWords.contains(aw) {
+                        vi += 1
+                    } else if tokens.indices.contains(vi), tokens[vi].punct == "@" {
+                        vi += 1
+                    }
+                    if vi > j, tokens.indices.contains(vi), let value = tokens[vi].number {
+                        if tokens.indices.contains(vi + 1), tokens[vi + 1].punct == "%" {
+                            b.entry.unread.append(tokens[vi].text + "%")
+                            j = vi + 2
+                        } else {
+                            let unit = weightUnit(at: vi + 1)
+                            b.perSet.append(PerSetClause(fromSet: ord, toSet: ord, value: value, unit: unit))
+                            if tokens[vi].ambiguousThousands {
+                                b.entry.ambiguousNumbers.append(tokens[vi].text)
+                            }
+                            j = vi + 1 + (unit != nil ? 1 : 0)
+                        }
+                    }
+                    i = j
+                    continue
+                }
                 // "rest 90s" / "Pause 90 s" / "descanso de 90 s" / "rest: 1:30".
                 if restWords.contains(word) {
                     var j = i + 1
@@ -1399,6 +1533,11 @@ public enum ExactWorkoutText {
                         continue
                     }
                     if tokens.indices.contains(vi), let value = tokens[vi].number {
+                        // "@ 70%": a percentage — the number branch makes the notice (round 3, N5).
+                        if tokens.indices.contains(vi + 1), tokens[vi + 1].punct == "%" {
+                            i += 1
+                            continue
+                        }
                         // Not a duration or count: "at 60 kg" vs "at 8 reps" (reps handled above on numbers).
                         let unit = weightUnit(at: vi + 1)
                         if let unit {
@@ -1433,6 +1572,12 @@ public enum ExactWorkoutText {
                             i = next
                             continue
                         }
+                    }
+                    // No number follows: the at word is name material ("Upper A", "press with
+                    // handles" — round 3 row 9); the matcher's fillers drop it from the lookup.
+                    if t.punct == nil {
+                        pendingWords.append(word)
+                        pendingTexts.append(t.text)
                     }
                     i += 1
                     continue
@@ -1503,6 +1648,11 @@ public enum ExactWorkoutText {
                         i += 1
                         continue
                     }
+                    // "@ 70%" is never a weight either (round 3, N5): the number branch says it.
+                    if tokens.indices.contains(i + 2), tokens[i + 2].punct == "%" {
+                        i += 1
+                        continue
+                    }
                     let unit = weightUnit(at: i + 2)
                     flushPendingIntoName()
                     if let unit {
@@ -1535,7 +1685,8 @@ public enum ExactWorkoutText {
     /// Builds the entry (or intro facts) out of one scanned builder. A builder that produced only
     /// partial fragments (or nothing) lets the caller report the whole segment instead.
     @discardableResult
-    private static func finish(_ b: Builder, isFirstSegment: Bool, into draft: inout Draft) -> FinishOutcome {
+    private static func finish(_ b: Builder, isFirstSegment: Bool, listLine: Bool,
+                               into draft: inout Draft) -> FinishOutcome {
         var entry = b.entry
         let name = b.nameTokens.joined(separator: " ").trimmingCharacters(in: .whitespaces)
         entry.text = name
@@ -1556,6 +1707,21 @@ public enum ExactWorkoutText {
         if b.superset {
             draft.supersets = true
             producedFact = true
+        }
+
+        // "first set 12 reps, second set 10 reps": ordinal per-set reps; partial coverage is said,
+        // set by set, never guessed (round 3 row 8).
+        if !b.ordinalReps.isEmpty {
+            let maxOrd = b.ordinalReps.map(\.set).max() ?? 0
+            let n = max(entry.sets ?? 0, maxOrd)
+            var slots = [Int?](repeating: nil, count: max(n, 0))
+            for o in b.ordinalReps where o.set >= 1 && o.set <= slots.count { slots[o.set - 1] = o.reps }
+            if !slots.isEmpty, slots.allSatisfy({ $0 != nil }) {
+                entry.perSetReps = slots.map { $0! }
+                if entry.sets == nil { entry.sets = slots.count }
+            } else {
+                for o in b.ordinalReps { entry.unread.append("\(o.text): \(o.reps)") }
+            }
         }
 
         // Weights: slash lists, weight-by-reps groups and per-set clauses become per-set arrays.
@@ -1597,6 +1763,16 @@ public enum ExactWorkoutText {
             }
             entry.perSetWeights = weights
             if entry.sets == nil { entry.sets = count }
+            // A flat weight beside per-set clauses would be dropped by them: said instead (round 3).
+            if let (value, unit) = b.flatWeight {
+                let whole = value == value.rounded() && abs(value) < 1e12
+                let shown = whole ? String(Int(value)) : String(value)
+                let u = unit == .kg ? " kg" : (unit == .lb ? " lb" : "")
+                entry.unread.append(shown + u)
+            } else if let value = b.unitlessFlat {
+                let whole = value == value.rounded() && abs(value) < 1e12
+                entry.unread.append(whole ? String(Int(value)) : String(value))
+            }
         } else if b.weightReps.isEmpty, let (value, unit) = b.flatWeight {
             if value > 0 {
                 entry.weight = Weight(value: value, unit: unit)
@@ -1617,6 +1793,10 @@ public enum ExactWorkoutText {
             let whole = value == value.rounded() && abs(value) < 1e12
             entry.unread.append((whole ? String(Int(value)) : String(value)) + u)
         }
+        if !b.weightReps.isEmpty, let value = b.unitlessFlat {
+            let whole = value == value.rounded() && abs(value) < 1e12
+            entry.unread.append(whole ? String(Int(value)) : String(value))
+        }
         if entry.bodyweight, entry.weight == nil, entry.perSetWeights == nil {
             // Stated bodyweight: no weight at all.
         }
@@ -1625,6 +1805,7 @@ public enum ExactWorkoutText {
             && (entry.sets != nil || entry.reps != nil || entry.perSetReps != nil || entry.holdSeconds != nil)
 
         if isEntry {
+            entry.listLine = listLine
             draft.entries.append(entry)
             if let range = b.restRange {
                 // A range on a row is still a range: the general one, noted.

@@ -384,6 +384,8 @@ enum WorkoutBuilderCopy {
             return String(localized: "The message has \(String(days)) days; all were built into this one workout.")
         case .ambiguousNumber(let row, let text):
             return String(localized: "\(row): “\(text)” was read as a thousands figure, not a decimal. Check the weight.")
+        case .assumedRest(let row, let text):
+            return String(localized: "\(row): “\(text)” was read as the rest between sets.")
         }
     }
 

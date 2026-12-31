@@ -44,6 +44,8 @@ public enum ExactWorkoutMatch {
         case multipleDays(days: Int)
         /// "1.000 kg": read as a thousands number; the decimal reading also exists (review N1).
         case ambiguousNumber(row: String, text: String)
+        /// "3x10 60s" with no rest word: the seconds were read as the rest (round 3 row 1).
+        case assumedRest(row: String, text: String)
     }
 
     /// The id prefix of a row kept as written: impossible in the bank, so run, log, history and export
@@ -74,15 +76,26 @@ public enum ExactWorkoutMatch {
         let unitFallback = messageUnit ?? fallbackUnit
 
         var usedGeneralRest = false
-        for entry in draft.entries {
+        let matches = draft.entries.map { match($0, bank: bank) }
+        let hasRealRow = matches.contains { $0 != nil }
+        for (entryIndex, entry) in draft.entries.enumerated() {
             let rowName = entry.text
-            let exercise = match(entry, bank: bank)
+            let exercise = matches[entryIndex]
+            // A comma or sentence part that matches nothing and reads like prose is a notice in a
+            // message with real rows (round 3, S1); a list line with an unknown exercise stays a row.
+            if exercise == nil, !entry.listLine, hasRealRow, readsLikeProse(entry.text) {
+                notices.append(.unread(row: "", fragment: proseFragment(entry)))
+                continue
+            }
             var seenFragments = Set<String>()
             for fragment in entry.unread where seenFragments.insert(fragment).inserted {
                 notices.append(.unread(row: rowName, fragment: fragment))
             }
             for text in entry.ambiguousNumbers where seenFragments.insert(text).inserted {
                 notices.append(.ambiguousNumber(row: rowName, text: text))
+            }
+            for text in entry.assumedRests where seenFragments.insert(text).inserted {
+                notices.append(.assumedRest(row: rowName, text: text))
             }
 
             // Sets.
@@ -229,8 +242,88 @@ public enum ExactWorkoutMatch {
         for fragment in draft.unread where seenDraftFragments.insert(fragment).inserted {
             notices.append(.unread(row: "", fragment: fragment))
         }
+        // Overlapping leftovers ("stack" inside "stack 8") merge into the longest (round 3, S2).
+        let foldedFragments: [(index: Int, text: String)] = notices.enumerated().compactMap {
+            guard case .unread(_, let f) = $0.element else { return nil }
+            return ($0.offset, ExactWorkoutText.fold(f).lowercased().trimmingCharacters(in: .whitespaces))
+        }
+        var dropped = Set<Int>()
+        for a in foldedFragments {
+            for b in foldedFragments where a.index != b.index && !dropped.contains(b.index) {
+                guard b.text.contains(a.text) else { continue }
+                if b.text != a.text || a.index > b.index { dropped.insert(a.index); break }
+            }
+        }
+        if !dropped.isEmpty {
+            notices = notices.enumerated().filter { !dropped.contains($0.offset) }.map(\.element)
+        }
+        // Notices that change a row's numbers come first, then row leftovers, then loose text (S0):
+        // the two the editor shows uncollapsed are the ones that affect weights, reps, sets or rest.
+        func tier(_ notice: Notice) -> Int {
+            switch notice {
+            case .clamped, .repRange, .generalRestRange, .perSetCountMismatch, .ambiguousNumber,
+                 .assumedRest, .countMismatch: return 0
+            case .unread(let row, _): return row.isEmpty ? 2 : 1
+            case .supersets, .multipleDays: return 2
+            }
+        }
+        notices = notices.enumerated()
+            .sorted { (tier($0.element), $0.offset) < (tier($1.element), $1.offset) }
+            .map(\.element)
         return Output(name: draft.name, items: items, notices: notices)
     }
+
+    /// Every token is a stop, filler or tiny word: "last week was" reads like prose, "good mornings"
+    /// does not (round 3, S1).
+    static func readsLikeProse(_ text: String) -> Bool {
+        let words = ExactWorkoutText.fold(text).lowercased()
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        guard !words.isEmpty else { return true }
+        return words.allSatisfy { proseWords.contains($0) || fillerWords.contains($0) || $0.count <= 2 }
+    }
+
+    /// The whole dropped part, numbers included, so the notice carries everything it said.
+    static func proseFragment(_ entry: ExactWorkoutText.Entry) -> String {
+        func shown(_ v: Double) -> String { v == v.rounded() ? String(Int(v)) : String(v) }
+        func suffix(_ unit: WeightUnit?) -> String {
+            switch unit { case .kg: return " kg"; case .lb: return " lb"; case nil: return "" }
+        }
+        var parts: [String] = [entry.text]
+        if let s = entry.sets, let r = entry.reps { parts.append("\(s)x\(r)") }
+        else if let s = entry.sets { parts.append("\(s)") }
+        else if let r = entry.reps { parts.append("\(r)") }
+        if let upper = entry.repsUpper { parts.append("\(upper)") }
+        if let list = entry.perSetReps { parts.append(list.map(String.init).joined(separator: "/")) }
+        if let w = entry.weight { parts.append(shown(w.value) + suffix(w.unit)) }
+        for w in entry.perSetWeights ?? [] where w != nil {
+            parts.append(shown(w!.value) + suffix(w!.unit))
+        }
+        if let rest = entry.restSeconds { parts.append("\(rest)s") }
+        if let hold = entry.holdSeconds { parts.append("\(hold)s") }
+        parts.append(contentsOf: entry.unread)
+        parts.append(contentsOf: entry.ambiguousNumbers)
+        parts.append(contentsOf: entry.assumedRests)
+        return parts.joined(separator: " ")
+    }
+
+    /// Prose words beyond the stop list: tense, feel and calendar words in the six languages.
+    static let proseWords: Set<String> = {
+        var out = nameStopWords
+        out.formUnion(["was", "were", "is", "are", "be", "been", "felt", "feel", "feels", "easy",
+                       "hard", "heavy", "light", "want", "wants", "wanted", "need", "needs", "hurt",
+                       "hurts", "last", "next", "week", "weeks", "again", "something", "anything",
+                       "nothing", "practice", "maybe", "about",
+                       "war", "waren", "ist", "sind", "leicht", "schwer", "letzte", "woche",
+                       "nachste", "wieder", "etwas",
+                       "fue", "era", "fui", "estaba", "facil", "dificil", "pesado", "ligero",
+                       "semana", "pasada", "quiero", "algo",
+                       "etait", "etais", "facile", "dur", "lourd", "leger", "semaine", "derniere",
+                       "veux", "quelque",
+                       "stato", "difficile", "pesante", "leggero", "settimana", "scorsa", "voglio",
+                       "qualcosa",
+                       "foi", "estava", "leve", "passada", "quero", "alguma"])
+        return out
+    }()
 
     // MARK: - Matching one entry (135f)
 
@@ -258,6 +351,15 @@ public enum ExactWorkoutMatch {
             }
         }
 
+        // "DB RDL": when no name or whole alias fits, the gear word narrows and the alias fires on
+        // the rest (round 3 row 6). The gear came from the written name, so it never blocks (135f).
+        func aliasMinusGear() -> Exercise? {
+            let nonGear = query.filter { gearToken($0) == nil }
+            guard nonGear.count < query.count, !nonGear.isEmpty,
+                  let id = aliasId(for: nonGear.joined(separator: " ")) else { return nil }
+            return byId[id]
+        }
+
         var candidates = bank.filter { exercise in
             languagesTokens(exercise).contains { names in
                 query.allSatisfy { q in names.contains { same($0, q) } }
@@ -269,7 +371,7 @@ public enum ExactWorkoutMatch {
             if !filtered.isEmpty { candidates = filtered }
         }
         if candidates.count == 1 { return candidates[0] }
-        guard candidates.count > 1 else { return nil }
+        guard candidates.count > 1 else { return aliasMinusGear() }
         // Extra words beyond the query decide: an equipment word the text hinted costs nothing.
         func score(_ exercise: Exercise) -> Int {
             languagesTokens(exercise).map { names in
@@ -290,7 +392,7 @@ public enum ExactWorkoutMatch {
             let geared = tied.filter { !$0.gear.isEmpty }
             if geared.count == 1 { return geared[0] }
         }
-        return nil
+        return aliasMinusGear()
     }
 
     /// Bare squat words across the six languages, for the weighted/bodyweight split.
@@ -427,10 +529,14 @@ public enum ExactWorkoutMatch {
         }
         for key in normalizedAliases.keys { vocabulary.formUnion(key.split(separator: " ").map(String.init)) }
         vocabulary.subtract(nameStopWords)
+        // Articles, prepositions and two-letter bits never make a name an exercise (round 3, x15).
+        vocabulary.subtract(fillerWords)
+        vocabulary = vocabulary.filter { $0.count >= 3 }
         return draft.entries.contains { entry in
             let toks = tokens(entry.text)
             let hasVocab = toks.contains { token in
-                !nameStopWords.contains(token) && vocabulary.contains { same($0, token) }
+                !nameStopWords.contains(token) && !fillerWords.contains(token)
+                    && vocabulary.contains { same($0, token) }
             }
             if hasVocab { return true }
             // An unknown name still reads as an exercise when the entry is fully structured
@@ -440,7 +546,7 @@ public enum ExactWorkoutMatch {
                 && (entry.reps != nil || entry.perSetReps != nil || entry.holdSeconds != nil
                     || entry.weight != nil || entry.perSetWeights != nil)
             let hasRealWord = toks.contains { !nameStopWords.contains($0) && $0.count >= 3 }
-            return strong && hasRealWord
+            return strong && hasRealWord && entry.exerciseLike
         }
     }
 
@@ -456,6 +562,7 @@ public enum ExactWorkoutMatch {
             "petto", "schiena", "spalla", "spalle", "braccio", "braccia", "gamba", "gambe", "corpo",
             "peito", "costas", "ombro", "ombros", "braco", "bracos", "perna", "pernas",
             "did", "does", "doing", "more", "less", "time", "yesterday", "today", "i", "we",
+            "will", "want", "wants", "wanted", "quiero", "veux", "voglio", "quero",
         ]
         out.formUnion(ExactWorkoutText.genericTitleWords)
         out.formUnion(ExactWorkoutText.dayWords)
@@ -468,7 +575,8 @@ public enum ExactWorkoutMatch {
                                            "les", "au", "aux", "du", "des", "alla", "alle", "ai", "agli",
                                            "il", "lo", "gli", "sur", "da", "di", "com", "o", "os", "as",
                                            "um", "uma", "no", "na", "nos", "nas", "sin", "senza", "sem",
-                                           "do", "dos"]
+                                           "do", "dos", "at", "bei", "einer", "einem", "einen",
+                                           "den", "dem", "des", "fur"]
 
     static func gearToken(_ token: String) -> Gear? { ExactWorkoutText.gearWords[token] }
 
