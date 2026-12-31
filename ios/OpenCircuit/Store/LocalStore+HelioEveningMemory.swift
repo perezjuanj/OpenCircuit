@@ -251,11 +251,32 @@ extension LocalStore {
     /// Decision 136r: the wearer is editing or deleting `row`. Called BEFORE that write is saved, so a stop
     /// between the two leaves the refusal (the part stays the nap it is) and never a remembered part
     /// without its nap. Only for a nap wholly the strap's: a ring nap, or any nap on a ring-only install,
-    /// never writes the key.
-    static func refuseHelioEveningPart(of row: StoredNap) {
+    /// never writes the key. 136aa: a kept answer that joins the nap's part loses it here too.
+    func refuseHelioEveningPart(of row: StoredNap) {
         let window = DateInterval(start: min(row.start, row.effectiveStart), end: max(row.end, row.effectiveEnd, row.start))
-        guard window.duration > 0, ownershipLog().ownsWholly(.zeppOS, from: window.start, to: window.end) else { return }
-        forgetHelioEveningParts(overlapping: window)
+        guard window.duration > 0, Self.ownershipLog().ownsWholly(.zeppOS, from: window.start, to: window.end) else { return }
+        Self.forgetHelioEveningParts(overlapping: window)
+        dropRefusedHelioEveningParts(overlapping: window)
+    }
+
+    /// Decision 136aa: a kept answer that joins a part overlapping the refused `window` loses that part and
+    /// every part joined through it (the parts run nearest first, the chain from the night outward). Only
+    /// while the part is not in its stored night yet (a join whose save stopped, 136x): a part the row already
+    /// holds stays.
+    private func dropRefusedHelioEveningParts(overlapping window: DateInterval) {
+        var verdicts = HelioEveningVerdicts.read()
+        var changed = false
+        for index in verdicts.indices {
+            let parts = verdicts[index].parts
+            guard let first = parts.firstIndex(where: { part in
+                HelioEveningMemory.span(part.window).map { $0.start < window.end && window.start < $0.end } ?? false
+            }), let part = HelioEveningMemory.span(parts[first].window), let record = verdicts[index].recordWindow else { continue }
+            if let row = try? sleepSummaryOverlapping(start: record.start, end: record.end), row.inBedStart <= part.start { continue }
+            verdicts[index].notJoined += parts.count - first
+            verdicts[index].parts.removeSubrange(first...)
+            changed = true
+        }
+        if changed { HelioEveningVerdicts.write(verdicts) }
     }
 
     /// 136l: the wearer edited or deleted a nap over `window`: every remembered part overlapping it goes,

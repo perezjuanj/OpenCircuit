@@ -1113,6 +1113,123 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertEqual(writtenAsleep(health), try storedAsleep(store))
     }
 
+    // MARK: 136aa: a refusal reaches a kept answer not yet in its row
+
+    /// Asleep minutes of `span` in the stored night rows only.
+    private func nightAsleepMinutes(in span: DateInterval, _ store: LocalStore) throws -> Int {
+        let nights = try nightRows(store).flatMap { Self.asleepSpans(SleepHypnogramCodec.decode($0.hypnogramData)) }
+        return Int((Self.covered(nights, in: span) / 60).rounded())
+    }
+
+    /// Syncs and flushes to 06:40, then the join's save fails at 07:00 (136x's stop between the answer and
+    /// the row): the answer is kept with its parts, the naps are still stored.
+    private func stoppedJoin(_ scene: Scene, store: LocalStore, health: FakeHealth) async throws {
+        try await syncsUntil(6.5 + minutes(10), scene, store: store, health: health)
+        LocalStore.eveningJoinWillSave = { throw DeleteFailed() }
+        defer { LocalStore.eveningJoinWillSave = {} }
+        try await syncAndFlush(scene, at: 7, store: store, health: health)
+        XCTAssertFalse(try XCTUnwrap(store.helioEveningVerdict(for: span(scene.record.0, scene.record.1))).parts.isEmpty, "premise: the answer joins")
+    }
+
+    /// The wearer deletes a nap as the app does: its Health samples, then the row.
+    private func deleteNap(startingAt start: Double, store: LocalStore, health: FakeHealth) throws {
+        let rows = try napRows(store).filter { $0.start == hour(start) }
+        XCTAssertEqual(rows.count, 1, "premise: the nap at \(start) is stored")
+        health.delete { $0.owner == .nap(hour(start)) }
+        store.deleteNaps(rows, reason: "user")
+    }
+
+    /// The join's save stopped, then the wearer deleted the nap the answer joins: it never comes back inside
+    /// the night, in the store or in Health, and the answer no longer holds it.
+    func testANapDeletedAfterAStoppedJoinNeverComesBackInsideTheNight() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await stoppedJoin(stillGap, store: store, health: health)
+        try deleteNap(startingAt: -3, store: store, health: health)
+        try await syncAndFlush(stillGap, at: 7.25, store: store, health: health)
+        try await flush([], at: hour(8), store: store, health: health)
+        XCTAssertEqual(try storeAsleepMinutes(in: span(-3, -2), store), 0, "store")
+        XCTAssertEqual(healthAsleepMinutes(in: span(-3, -2), health), 0, "Health")
+        XCTAssertEqual(store.helioEveningVerdict(for: span(-0.5, 6.5))?.parts, [])
+        XCTAssertEqual(health.nightWrites[try XCTUnwrap(try night(store)).night], 1)
+    }
+
+    /// Two parts chained (the nearer joined first, the farther through it), the join's save stopped, the
+    /// nearer nap deleted: neither part comes back, and the farther stays the nap it is.
+    func testAChainWithTheNearerNapDeletedJoinsNeitherPart() async throws {
+        let scene = Scene(parts: [(-5, -4.5), (-3, -2)], record: (-0.5, 6.5))
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await stoppedJoin(scene, store: store, health: health)
+        XCTAssertEqual(store.helioEveningVerdict(for: span(-0.5, 6.5))?.parts.count, 2, "premise: both parts")
+        try deleteNap(startingAt: -3, store: store, health: health)
+        try await syncAndFlush(scene, at: 7.25, store: store, health: health)
+        XCTAssertEqual(try nightAsleepMinutes(in: span(-5, -2), store), 0)
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-5, -4.5)])
+        XCTAssertEqual(store.helioEveningVerdict(for: span(-0.5, 6.5))?.parts, [])
+        XCTAssertEqual(try asleepInBothNightAndNap(store), 0)
+        XCTAssertEqual(health.asleepInBothNightAndNap, 0)
+    }
+
+    /// The same chain with the FARTHER nap deleted: the nearer part still joins, the farther never.
+    func testAChainWithTheFartherNapDeletedStillJoinsTheNearer() async throws {
+        let scene = Scene(parts: [(-5, -4.5), (-3, -2)], record: (-0.5, 6.5))
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await stoppedJoin(scene, store: store, health: health)
+        try deleteNap(startingAt: -5, store: store, health: health)
+        try await syncAndFlush(scene, at: 7.25, store: store, health: health)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-3))
+        XCTAssertEqual(try nightAsleepMinutes(in: span(-5, -4.5), store), 0)
+        XCTAssertEqual(try storeAsleepMinutes(in: span(-3, -2), store), 60)
+        XCTAssertEqual(try napRows(store).count, 0)
+        XCTAssertEqual(store.helioEveningVerdict(for: span(-0.5, 6.5))?.parts.count, 1)
+        XCTAssertEqual(health.nightWrites[row.night], 1)
+        XCTAssertEqual(writtenAsleep(health), try storedAsleep(store))
+    }
+
+    /// The join's save stopped, then the wearer EDITS the nap instead: the part never joins, the edited nap
+    /// stays as edited.
+    func testANapEditedAfterAStoppedJoinNeverJoins() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await stoppedJoin(stillGap, store: store, health: health)
+        XCTAssertTrue(try store.editNap(originalStart: hour(-3), newStart: hour(-3), newEnd: hour(-2.25)))
+        try await syncAndFlush(stillGap, at: 7.25, store: store, health: health)
+        XCTAssertEqual(try nightAsleepMinutes(in: span(-3, -2), store), 0)
+        XCTAssertEqual(store.helioEveningVerdict(for: span(-0.5, 6.5))?.parts, [])
+        let naps = try napRows(store)
+        XCTAssertEqual(naps.count, 1)
+        XCTAssertTrue(naps.allSatisfy(\.isManuallyEdited))
+        XCTAssertEqual(try asleepInBothNightAndNap(store), 0)
+    }
+
+    /// A part already IN the stored night stays, whatever nap is later added and deleted over it: the
+    /// app's own add refuses a nap inside the night; a manual nap row there anyway (an older build's) is
+    /// deleted; then the strap extends the night and the part is still joined.
+    func testAPartAlreadyInTheNightStaysWhenANapOverItIsDeleted() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncsUntil(7, stillGap, store: store, health: health)
+        XCTAssertEqual(try night(store)?.inBedStart, hour(-3), "premise: joined and stored")
+        XCTAssertFalse(try store.addManualNap(start: hour(-3), end: hour(-2.5)), "the add refuses a nap inside the night")
+        let manual = StoredNap(start: hour(-3), end: hour(-2.5), asleepMin: 30, isLongNap: false)
+        manual.isManuallyAdded = true
+        store.context.insert(manual)
+        try store.context.save()
+        store.deleteNaps([manual], reason: "user")
+        var extended = stillGap
+        extended.record.1 += minutes(20)
+        for at in [8.0, 8.5] { try await syncAndFlush(extended, at: at, store: store, health: health) }
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedEnd, hour(6.5 + minutes(20)), "extended")
+        XCTAssertEqual(row.inBedStart, hour(-3), "the part stays")
+        XCTAssertEqual(try nightAsleepMinutes(in: span(-3, -2), store), 60)
+        XCTAssertEqual(store.helioEveningVerdict(for: span(-0.5, 6.5))?.parts.count, 1)
+        XCTAssertEqual(writtenAsleep(health), try storedAsleep(store))
+    }
+
     /// After the answer: a relaunch (a new store over the same data), re-deliveries with the record's start
     /// moved 5 min either way, and a switch to the ring all leave the joined night as it is, and nothing is
     /// judged again.

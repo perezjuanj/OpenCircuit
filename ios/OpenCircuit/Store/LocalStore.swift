@@ -2252,7 +2252,7 @@ struct LocalStore {
         guard !rows.isEmpty else { return }
         // Decision 136l/136r: a deleted nap never comes back inside a night: its remembered part goes and
         // is refused, before the delete is saved.
-        for row in rows { Self.refuseHelioEveningPart(of: row) }
+        for row in rows { refuseHelioEveningPart(of: row) }
         for row in rows { context.delete(row) }
         do { try Self.napWriteSave(context) } catch { context.rollback(); return }
         let nightDetail = night.map { " night=\(Self.stamp($0))" } ?? ""
@@ -3755,7 +3755,7 @@ struct LocalStore {
         guard let row = try? context.fetch(descriptor).first else { return false }
         // Decision 136l/136r: the wearer edited the nap: the part remembered from it goes and is refused,
         // before the edit is saved, so it never comes back inside a night.
-        Self.refuseHelioEveningPart(of: row)
+        refuseHelioEveningPart(of: row)
 
         // Reversibility BEFORE the destructive write, and only from a row that is still a pure
         // recording — an already-edited row's `napSegmentsData` is edit output, and copying it in
