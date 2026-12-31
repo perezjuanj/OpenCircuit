@@ -1650,6 +1650,11 @@ struct LocalStore {
     /// and does NOT re-mirror, so the actual Health sample may sit at the original `start…end` even
     /// after the displayed window moved to `editedStart…editedEnd`. Excluding both covers wherever the
     /// sample actually is.
+    ///
+    /// A nap that ends exactly at `start` counts: HealthKit's delete by time matches it
+    /// (`HealthKitWriter.nightSleepDeletePredicate`), so left out it would leave Apple Health with the
+    /// night's write. One that starts exactly at `end` does not: HealthKit doesn't match it, and as an
+    /// excluded window it would spare the night's own old samples that end there.
     func healthWrittenNapWindows(overlapping start: Date, to end: Date,
                                  manualOnly: Bool = false) -> [DateInterval] {
         let naps = (try? context.fetch(FetchDescriptor<StoredNap>())) ?? []
@@ -1658,7 +1663,7 @@ struct LocalStore {
             if manualOnly, !nap.isManuallyAdded, !nap.isManuallyEdited { return nil }
             let lo = min(nap.start, nap.effectiveStart)
             let hi = max(nap.end, nap.effectiveEnd)
-            guard hi > lo, lo < end, hi > start else { return nil }
+            guard hi > lo, lo < end, hi >= start else { return nil }
             return DateInterval(start: lo, end: hi)
         }
     }
