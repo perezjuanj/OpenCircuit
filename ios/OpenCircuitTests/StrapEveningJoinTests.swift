@@ -1023,6 +1023,104 @@ final class StrapEveningJoinTests: XCTestCase {
         try await shortGapSweeps(recordStart: 0.5, every: 7.0 / 60, "record 00:30, every 7 min")
     }
 
+    // MARK: 136p: a part the record follows is complete
+
+    /// Gaps of 0 to 21 min (73d's 20 min settle time and either side of it) before a record from
+    /// `recordStart`, a 40 min part, synced every `every` hours with the record readable 3 min late:
+    /// each sweep ends at the single sync's night, joined.
+    private func recordFollowsSweeps(recordStart: Double, every: Double, _ label: String) async throws {
+        for gap in [0.0, 1, 2, 5, 6, 10, 14, 19, 20, 21] {
+            let partEnd = recordStart - minutes(gap)
+            let scene = Scene(parts: [(partEnd - minutes(40), partEnd)], record: (recordStart, recordStart + 7))
+            try await sweep(scene, "\(label), \(Int(gap)) min gap", options: SweepOptions(every: every))
+            clearOverlays()
+        }
+    }
+
+    func testAPartTheRecordFollowsWithinTwentyMinutesJoinsBeforeA2245RecordEveryTenMinutes() async throws {
+        try await recordFollowsSweeps(recordStart: -1.25, every: 1.0 / 6, "record 22:45, every 10 min")
+    }
+
+    func testAPartTheRecordFollowsWithinTwentyMinutesJoinsBeforeA2245RecordEverySevenMinutes() async throws {
+        try await recordFollowsSweeps(recordStart: -1.25, every: 7.0 / 60, "record 22:45, every 7 min")
+    }
+
+    func testAPartTheRecordFollowsWithinTwentyMinutesJoinsBeforeARecordAfterMidnightEveryTenMinutes() async throws {
+        try await recordFollowsSweeps(recordStart: 0.25, every: 1.0 / 6, "record 00:15, every 10 min")
+    }
+
+    func testAPartTheRecordFollowsWithinTwentyMinutesJoinsBeforeARecordAfterMidnightEverySevenMinutes() async throws {
+        try await recordFollowsSweeps(recordStart: 0.25, every: 7.0 / 60, "record 00:15, every 7 min")
+    }
+
+    /// Two parts, the later ending 5 min before the record at 22:45 and the earlier 75 min before that:
+    /// both join, under syncs every 10 and every 7 min, as in the single sync.
+    func testTwoPartsTheLaterWithinTenMinutesOfTheRecordBothJoin() async throws {
+        let later = -1.25 - minutes(5)
+        let scene = Scene(parts: [(later - minutes(40) - minutes(75) - 0.5, later - minutes(40) - minutes(75)), (later - minutes(40), later)],
+                          record: (-1.25, 5.75))
+        try await sweep(scene, "two parts, every 10 min")
+        clearOverlays()
+        try await sweep(scene, "two parts, every 7 min", options: SweepOptions(every: 7.0 / 60))
+    }
+
+    /// A sync (and flush) every `every` hours from 19:00 to noon, no minute asleep in both a nap and the
+    /// night after any of them, then the night a single noon sync stores in a fresh store. Both stores,
+    /// and the evening memory as the sweep left it.
+    private func sweepAndSingle(_ scene: Scene, every: Double, _ label: String) async throws
+        -> (sweep: LocalStore, single: LocalStore, health: FakeHealth, memory: HelioEveningMemory.Contents) {
+        let store = try makeStore()
+        let health = FakeHealth()
+        var step = 0
+        while true {
+            let now = -5 + Double(step) * every
+            if now > 12 + 1e-9 { break }
+            step += 1
+            try await syncAndFlush(scene, at: now, store: store, health: health)
+            XCTAssertEqual(try asleepInBothNightAndNap(store), 0, String(format: "store: %@ at %.2f h", label, now))
+            XCTAssertEqual(health.asleepInBothNightAndNap, 0, String(format: "Health: %@ at %.2f h", label, now))
+        }
+        let memory = HelioEveningMemory.read()
+        HelioEveningMemory.clear()
+        let single = try makeStore()
+        try sync(scene, at: 12, store: single)
+        return (store, single, health, memory)
+    }
+
+    /// A 15 min part (under `minNapLength`) 2 min before the record: no block in any sync, never
+    /// remembered, so it joins in neither the sweep nor the single sync; the two nights are the same.
+    func testAPartUnderTheShortestNapJoinsInNeitherTheSweepNorTheSingleSync() async throws {
+        for every in [1.0 / 6, 7.0 / 60] {
+            let partEnd = -1.25 - minutes(2)
+            let scene = Scene(parts: [(partEnd - minutes(15), partEnd)], record: (-1.25, 5.75))
+            let label = "15 min part, every \(Int((every * 60).rounded())) min"
+            let (store, single, health, memory) = try await sweepAndSingle(scene, every: every, label)
+            XCTAssertEqual(shape(try night(store)), shape(try night(single)), label)
+            XCTAssertEqual(try storeAsleepMinutes(in: span(partEnd - minutes(15), partEnd), single), 0, "\(label): single sync")
+            XCTAssertEqual(try storeAsleepMinutes(in: span(partEnd - minutes(15), partEnd), store), 0, "\(label): sweep")
+            XCTAssertEqual(healthAsleepMinutes(in: span(partEnd - minutes(15), partEnd), health), 0, "\(label): Health")
+            XCTAssertEqual(memory.parts.filter { $0.end > hour(-3) && $0.start < hour(-1.25) }, [], "\(label): never remembered")
+            clearOverlays()
+        }
+    }
+
+    /// A part the ring owns (the strap chosen at the record's start, 22:45), 2 min before the record:
+    /// never remembered, never joined, the strap's night is the record's in the sweep and the single sync.
+    func testAPartTheRingOwnsIsNeverRememberedBeforeTheRecord() async throws {
+        for every in [1.0 / 6, 7.0 / 60] {
+            ownership.install(DeviceOwnershipLog(entries: [.init(family: .ringConn, since: .distantPast),
+                                                           .init(family: .zeppOS, since: hour(-1.25))]))
+            let partEnd = -1.25 - minutes(2)
+            let scene = Scene(parts: [(partEnd - minutes(40), partEnd)], record: (-1.25, 5.75))
+            let label = "ring's part, every \(Int((every * 60).rounded())) min"
+            let (store, single, _, memory) = try await sweepAndSingle(scene, every: every, label)
+            XCTAssertEqual(memory.parts.filter { $0.end > hour(-3) && $0.start < hour(-1.25) }, [], "\(label): never remembered")
+            XCTAssertEqual(try night(store)?.inBedStart, hour(-1.25), label)
+            XCTAssertEqual(shape(try night(store)), shape(try night(single)), label)
+            clearOverlays()
+        }
+    }
+
     /// A 15 min gap before a record from 23:00.
     private let shortGap = Scene(parts: [(-1.75, -1.25)], record: (-1.0, 6))
 

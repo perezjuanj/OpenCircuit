@@ -96,12 +96,13 @@ enum HelioEveningMemory {
     }
 
     /// `entries` with `window` merged in: an overlapping entry is replaced by the union. Sorted, at most
-    /// `limit` (oldest go first); nothing is aged out here.
+    /// `limit` (oldest go first); nothing is aged out here. Windows that only touch stay apart: a part
+    /// that ends exactly where the night's record starts is not the record (136n, 136p).
     static func merging(_ window: DateInterval, into entries: [DateInterval]) -> [DateInterval] {
         var merged = window
         var kept: [DateInterval] = []
         for entry in entries {
-            if entry.start <= merged.end && merged.start <= entry.end {
+            if entry.start < merged.end && merged.start < entry.end {
                 merged = DateInterval(start: min(entry.start, merged.start), end: max(entry.end, merged.end))
             } else {
                 kept.append(entry)

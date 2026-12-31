@@ -581,6 +581,18 @@ final class HelioStoreSink: HelioHistorySink {
         return HelioSleepSelection.nights(sessions: ownedSessions(staged, timeline: timeline), activityBlocks: blocks)
     }
 
+    /// Decision 136p: this sync's owned activity runs that end at or before the in-bed start of a staged
+    /// session the strap owns (`activityBlocksARecordCompletes`), each kept only when the strap owns its
+    /// own window, as `ownedSleep`'s blocks. For the evening memory only.
+    private func blocksARecordCompletes(timeline: SyncDeviceID, now: Date) -> [HelioSleepSelection.Night] {
+        let log = LocalStore.ownershipLog()
+        let family = DeviceOwnershipLog.Family(timeline: timeline)
+        let staged = sessions.compactMap { HelioSleepSelection.night(from: $0, now: now) }
+        return HelioSleepSelection.activityBlocksARecordCompletes(from: activity, sessions: staged,
+                                                                  ownedSessions: ownedSessions(staged, timeline: timeline), now: now)
+            .filter { log.owner(ofNightFrom: $0.window.start, to: $0.window.end) == family }
+    }
+
     /// Decision 73d: the latest end of the strap's own SESSION nights (no activity block), which holds
     /// the temperature watermark exactly as before decision 73. The activity round starts at that
     /// watermark at the latest (`HelioFetchPlan.plan`), so every sync re-fetches the activity minutes
@@ -610,8 +622,10 @@ final class HelioStoreSink: HelioHistorySink {
         let join = ownedSleep(timeline: timeline, now: now)
         let nights = join.nights
         // Decision 136l: remember every sleep of this sync that could be a night's earlier part, before
-        // any night is judged: a later sync won't fetch its minutes again.
-        store.rememberHelioEveningParts(join.aloneNights + nights.filter { !HelioSleepSelection.isOvernightSleep($0) }, now: now)
+        // any night is judged: a later sync won't fetch its minutes again. 136p: with the blocks a record
+        // has completed, which 73d still holds as unsettled (memory only).
+        store.rememberHelioEveningParts(join.aloneNights + nights.filter { !HelioSleepSelection.isOvernightSleep($0) }
+                                            + blocksARecordCompletes(timeline: timeline, now: now), now: now)
         guard let first = nights.first?.window.start, let last = nights.last?.window.end else {
             // Decision 76b: a sync whose only owned sleep is in the activity minutes still judges it as a nap.
             storeNaps([], offered: [], blocks: join.aloneNights, timeline: timeline, now: now)
