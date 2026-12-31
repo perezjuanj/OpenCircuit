@@ -1047,6 +1047,32 @@ final class StrapEveningJoinTests: XCTestCase {
         try await sweep(scene, "activity fails until 06:55", options: options)
     }
 
+    /// 136w: a kept "not joined" (the activity round failed past 3 h) holds when the minutes come later and
+    /// the strap then extends the night: the extension is written without the part, which stays its nap,
+    /// and the answer is the one kept.
+    func testAKeptAnswerIsNotJudgedAgainWhenTheStrapExtendsTheNight() async throws {
+        var scene = stillGap
+        scene.activityFails = { at in at >= -0.5 && at < 6.5 + 3.25 }
+        let store = try makeStore()
+        let health = FakeHealth()
+        for at in stride(from: -4.0, through: 10.5 + 1e-9, by: 1.0 / 6) { try await syncAndFlush(scene, at: at, store: store, health: health) }
+        let kept = try XCTUnwrap(store.helioEveningVerdict(for: span(-0.5, 6.5)))
+        XCTAssertEqual(kept.parts, [])
+        var extended = scene
+        extended.record.1 += minutes(20)
+        for at in [11.0, 11.5] { try await syncAndFlush(extended, at: at, store: store, health: health) }
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedEnd, hour(6.5 + minutes(20)), "extended")
+        XCTAssertEqual(store.helioEveningVerdict(for: span(-0.5, 6.5 + minutes(20))), kept, "never judged again")
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)])
+        XCTAssertGreaterThanOrEqual(row.inBedStart, hour(-2))
+        XCTAssertEqual(health.nightWrites[row.night], 2, "the first write and the extension")
+        // The night only: the nap ends where the night's lead-in starts, and master's night write removes
+        // such a nap's samples from Health (U1, unchanged here).
+        let nightAsleep = Set(Self.asleepSpans(SleepHypnogramCodec.decode(row.hypnogramData)).map { [$0.start, $0.end] })
+        XCTAssertEqual(writtenAsleep(health).filter { $0[0] >= row.inBedStart }, nightAsleep)
+    }
+
     /// The activity round fails until 3 h 15 min after the night: held for 3 h, then judged on what is stored
     /// (no heart rate in the first hour: not joined), and never judged again when the minutes come. The part
     /// stays the nap it is, in the store and Health once.
