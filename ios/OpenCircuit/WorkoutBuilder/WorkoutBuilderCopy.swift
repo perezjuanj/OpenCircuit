@@ -325,12 +325,13 @@ enum WorkoutBuilderCopy {
     static func weightLine(_ item: WorkoutItem, unit: WeightUnit) -> String? {
         if item.bodyweight == true { return bodyweight }
         if let perSet = item.perSetWeights, perSet.contains(where: { $0 != nil }) {
+            // Every weight in the app's display unit (review M4): a list written in mixed units
+            // ("30 kg … 70 lb") must never show one number in the wrong unit.
             let values = perSet.map { w -> String in
                 guard let w else { return "–" } // i18n: machine
-                return w.unit.fromKilograms(w.kg).formatted(.number.precision(.fractionLength(0...1)))
+                return unit.fromKilograms(w.kg).formatted(.number.precision(.fractionLength(0...1)))
             }.joined(separator: "/")
-            let shownUnit = perSet.compactMap { $0?.unit }.first ?? unit
-            return shownUnit == .kg ? String(localized: "\(values) kg") : String(localized: "\(values) lb")
+            return unit == .kg ? String(localized: "\(values) kg") : String(localized: "\(values) lb")
         }
         return item.weight.map { weightText($0, unit: unit) }
     }
@@ -377,8 +378,20 @@ enum WorkoutBuilderCopy {
             return String(localized: "The message says \(String(stated)) exercises; \(String(built)) were read. Check the list.")
         case .perSetCountMismatch(let row):
             return String(localized: "\(row): the per-set list doesn't match the number of sets.")
+        case .supersets:
+            return String(localized: "Supersets (A1/A2) are built as single exercises, in order.")
+        case .multipleDays(let days):
+            return String(localized: "The message has \(String(days)) days; all were built into this one workout.")
+        case .ambiguousNumber(let row, let text):
+            return String(localized: "\(row): “\(text)” was read as a thousands figure, not a decimal. Check the weight.")
         }
     }
+
+    /// "and N more" under the first two notices (round 2): they never bury the plan.
+    static func moreNotices(_ n: Int) -> String {
+        String(localized: "and \(String(n)) more")
+    }
+    static let moreNoticesHint = String(localized: "Shows the remaining notices about how the text was read.")
 
     static func restLine(_ seconds: Int) -> String {
         String(localized: "Rest \(self.seconds(seconds))")

@@ -34,12 +34,30 @@ final class ExactWorkoutFlowHostedTests: XCTestCase {
     3. Bicycle Crunch (bodyweight) — 3 sets x 16 reps, 45s rest
     """
 
+    /// Round 2: Return adds a line, so a person can TYPE a two-line list by hand; the build gets
+    /// both exercises. Typed character by character, the Return included, like the field would.
+    func testTwoTypedLinesWithAReturnBetweenThemBuildBothExercises() async throws {
+        await ExerciseLibrary.shared.loaded()
+        var typed = ""
+        for ch in "bench press 3x8\nsquats 3x10" { typed.append(ch) }
+        XCTAssertTrue(ExactWorkoutMatch.isExact(typed, bank: ExerciseLibrary.shared.exercises))
+        let model = WorkoutEditorModel(mode: .scratch)
+        model.buildExact(typed)
+        XCTAssertEqual(model.items.count, 2, "the Return between the lines kept both exercises")
+        XCTAssertEqual(model.items.first?.exerciseId, "wger-73")
+        XCTAssertEqual(model.items.first?.sets, 3)
+        XCTAssertEqual(model.items.first?.reps, 8)
+        XCTAssertEqual(model.items.last?.exerciseId, "everkinetic-485")
+        XCTAssertEqual(model.items.last?.sets, 3)
+        XCTAssertEqual(model.items.last?.reps, 10)
+    }
+
     func testPasteBuildEditSaveReopenRunFinishKeepsPerSetWeights() async throws {
         await ExerciseLibrary.shared.loaded()
 
         // Build from the pasted message, exactly as written.
         let model = WorkoutEditorModel(mode: .scratch)
-        XCTAssertTrue(ExactWorkoutText.isExact(Self.pasted))
+        XCTAssertTrue(ExactWorkoutMatch.isExact(Self.pasted, bank: ExerciseLibrary.shared.exercises))
         model.buildExact(Self.pasted)
         XCTAssertEqual(model.name, "Press Two")
         XCTAssertEqual(model.items.count, 3)

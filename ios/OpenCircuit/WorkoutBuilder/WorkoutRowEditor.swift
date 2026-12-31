@@ -224,9 +224,16 @@ struct WorkoutRowEditor: View {
     }
 
     /// The item's per-set list and its flat mirror (the last stated set, 135d) from the drafts.
+    /// Clearing EVERY per-set field leaves per-set mode: the row returns to one weight field and
+    /// the saved file can return to version 1 (review nit).
     private func syncPerSetWeights() {
         guard item.perSetWeights != nil else { return }
         let list = perSetWeights.map(\.saved)
+        if list.allSatisfy({ $0 == nil }) {
+            item.perSetWeights = nil
+            item.weight = nil
+            return
+        }
         item.perSetWeights = list
         item.weight = list.compactMap { $0 }.last
     }

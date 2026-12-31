@@ -30,6 +30,8 @@ struct WorkoutEditorView: View {
     @State private var askedOptions = false
     @State private var built = false
     @State private var readOnce = false
+    /// Several notices collapse to two with "and N more" (round 2): they never bury the plan.
+    @State private var noticesExpanded = false
     @FocusState private var naming: Bool
 
     init(model: @autoclosure @escaping () -> WorkoutEditorModel, initialMessage: String? = nil,
@@ -187,7 +189,7 @@ struct WorkoutEditorView: View {
             }
             if !readOnce, let initialMessage, !initialMessage.isEmpty {
                 readOnce = true
-                if ExactWorkoutText.isExact(initialMessage) {
+                if ExactWorkoutMatch.isExact(initialMessage, bank: library.exercises) {
                     // The exact path (135): plain Swift, works without the model, after the bank loaded.
                     model.buildExact(initialMessage)
                 } else {
@@ -315,9 +317,22 @@ struct WorkoutEditorView: View {
             Text(WorkoutBuilderCopy.lowRecoveryLine).font(.subheadline).foregroundStyle(.secondary)
         }
         // How a typed list was read (135h, 135j): clamps, unread fragments, a count mismatch.
-        ForEach(model.exactNotices, id: \.self) { line in
+        // Several notices never bury the plan (round 2): the first two show, the rest expand.
+        let shownNotices = noticesExpanded ? model.exactNotices : Array(model.exactNotices.prefix(2))
+        ForEach(shownNotices, id: \.self) { line in
             Text(line).font(.subheadline).foregroundStyle(.orange)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        if !noticesExpanded, model.exactNotices.count > 2 {
+            Button {
+                noticesExpanded = true
+            } label: {
+                Text(WorkoutBuilderCopy.moreNotices(model.exactNotices.count - 2))
+                    .font(.subheadline)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.orange)
+            .accessibilityHint(WorkoutBuilderCopy.moreNoticesHint)
         }
     }
 

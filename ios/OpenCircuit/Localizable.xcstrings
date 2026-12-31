@@ -6735,6 +6735,40 @@
         }
       }
     },
+    "%@: “%@” was read as a thousands figure, not a decimal. Check the weight." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: „%@“ wurde als Tausenderzahl gelesen, nicht als Dezimalzahl. Prüfe das Gewicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: «%@» se leyó como número de miles, no como decimal. Revisa el peso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : « %@ » a été lu comme un nombre en milliers, pas comme une décimale. Vérifie le poids."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: «%@» è stato letto come numero in migliaia, non come decimale. Controlla il peso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: “%@” foi lido como número em milhares, não como decimal. Confira o peso."
+          }
+        }
+      }
+    },
     "%@: %@" : {
       "localizations" : {
         "de" : {
@@ -16185,6 +16219,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "e"
+          }
+        }
+      }
+    },
+    "and %@ more" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "und %@ weitere"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "y %@ más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et %@ autres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e altri %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e mais %@"
           }
         }
       }
@@ -70453,6 +70521,40 @@
         }
       }
     },
+    "Shows the remaining notices about how the text was read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt die übrigen Hinweise dazu, wie der Text gelesen wurde."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra los avisos restantes sobre cómo se leyó el texto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche les autres remarques sur la lecture du texte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra gli avvisi rimanenti su come è stato letto il testo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra os avisos restantes sobre como o texto foi lido."
+          }
+        }
+      }
+    },
     "Shows today's strain" : {
       "localizations" : {
         "de" : {
@@ -77718,6 +77820,40 @@
         }
       }
     },
+    "Supersets (A1/A2) are built as single exercises, in order." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supersätze (A1/A2) werden als einzelne Übungen angelegt, in Reihenfolge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las superseries (A1/A2) se crean como ejercicios individuales, en orden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les supersets (A1/A2) sont créés comme des exercices séparés, dans l'ordre."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le superserie (A1/A2) vengono create come esercizi singoli, in ordine."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superséries (A1/A2) são criadas como exercícios individuais, em ordem."
+          }
+        }
+      }
+    },
     "Support Development" : {
       "localizations" : {
         "de" : {
@@ -81592,6 +81728,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A mediana das suas noites recentes, entre 0 e 60 minutos."
+          }
+        }
+      }
+    },
+    "The message has %@ days; all were built into this one workout." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nachricht enthält %@ Tage; alle wurden in dieses eine Training übernommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mensaje tiene %@ días; todos se crearon en este único entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le message contient %@ jours ; tous ont été réunis dans ce seul entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il messaggio contiene %@ giorni; tutti sono stati creati in questo unico allenamento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mensagem tem %@ dias; todos foram criados neste único treino."
           }
         }
       }

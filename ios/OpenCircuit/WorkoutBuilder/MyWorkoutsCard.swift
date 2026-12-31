@@ -87,20 +87,20 @@ struct MyWorkoutsCard: View {
                     TextField(text: $message, axis: .vertical) { EmptyView() }
                         .lineLimit(1...6)
                         .focused($typing)
-                        .submitLabel(.go)
-                        .onSubmit(submit)
-                        .onChange(of: message) { old, new in
+                        // Return adds a new line and never submits (round 2): a typed list needs
+                        // its line breaks. The card's button builds; while the keyboard covers it,
+                        // the toolbar button below does the same.
+                        .onChange(of: message) { _, _ in
                             boxNotice = nil
-                            // A field that grows with its text adds a line on Return: Return submits
-                            // instead. A PASTED line break is kept, because a list's lines carry its
-                            // exercises (135i); nothing is ever cut here.
-                            let typedReturn = new.count == old.count + 1
-                                && new.filter(\.isNewline).count == old.filter(\.isNewline).count + 1
-                            if typedReturn {
-                                var text = new
-                                if let i = text.lastIndex(where: \.isNewline) { text.remove(at: i) }
-                                message = text
-                                submit(text)
+                        }
+                        .toolbar {
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                if typing, hasTyped {
+                                    Button(action: primaryAction) {
+                                        Text(WorkoutBuilderCopy.textBoxSubmit).bold()
+                                    }
+                                }
                             }
                         }
                         .accessibilityLabel(WorkoutBuilderCopy.textBoxLabel)
@@ -137,7 +137,7 @@ struct MyWorkoutsCard: View {
         // decision comes BEFORE the request readers and their 200-character cap, so a typed-out
         // workout never reaches them. Anything else is a description for the model, or for the
         // plain Swift reading the glue falls back to. Too long is said, never cut (135i).
-        if ExactWorkoutText.isExact(text) {
+        if ExactWorkoutMatch.isExact(text, bank: library.exercises) {
             guard text.count <= ExactWorkoutText.maxCharacters else {
                 boxNotice = WorkoutBuilderCopy.tooLong(text.count)
                 return
@@ -246,6 +246,7 @@ struct WorkoutSheet: View {
     var recoveryNeedsImprovement: Bool
     var onClose: () -> Void
     @ObservedObject private var store = SavedWorkoutStore.shared
+    @ObservedObject private var library = ExerciseLibrary.shared
     /// A new workout just saved: its page replaces the builder (decision 132b).
     @State private var savedId: UUID?
 
@@ -263,7 +264,7 @@ struct WorkoutSheet: View {
     private var routed: some View {
             switch route {
             case .build(let message):
-                if let message, ExactWorkoutText.isExact(message) {
+                if let message, ExactWorkoutMatch.isExact(message, bank: library.exercises) {
                     // The exact path (135): the message IS the plan. No options behind it, so the
                     // editor claims no equipment and no skipped areas it never read (135j).
                     WorkoutEditorView(model: WorkoutEditorModel(mode: .scratch), initialMessage: message,

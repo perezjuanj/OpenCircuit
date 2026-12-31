@@ -81,21 +81,41 @@ final class WorkoutBuilderFollowUpTests: XCTestCase {
                       "nothing fits has no header, so Options stays reachable there")
     }
 
-    // MARK: The card's Return key (131q kept; 135i changed what a paste does)
+    // MARK: The card's Return key (round 2 replaced 131q: Return types, the button builds)
 
-    /// The Return key still submits, but a PASTED line break is kept now (a list's lines carry its
-    /// exercises) and nothing is ever cut in the field: too long is said on screen instead.
-    func testReturnInTheCardsTextBoxSubmitsAndAPasteKeepsItsLineBreaks() throws {
+    /// Return adds a new line and NEVER submits: typing a list by hand needs its line breaks. The
+    /// card's button builds; while the keyboard is up, the keyboard toolbar carries a build button.
+    /// Nothing is ever cut in the field: too long is said on screen instead.
+    func testReturnAddsALineAndTheKeyboardToolbarCarriesTheBuildButton() throws {
         let card = try source("OpenCircuit/WorkoutBuilder/MyWorkoutsCard.swift")
-        let change = try XCTUnwrap(card.range(of: ".onChange(of: message) { old, new in"))
-        let body = String(card[change.lowerBound...].prefix(900))
-        XCTAssertTrue(body.contains("new.filter(\\.isNewline).count == old.filter(\\.isNewline).count + 1"),
-                      "only the typed Return submits")
-        XCTAssertTrue(body.contains("submit(text)"))
-        XCTAssertFalse(body.contains("joined(separator: \" \")"), "a pasted line break is never turned into a space")
-        XCTAssertFalse(body.contains("capped("), "nothing is cut silently (135i)")
+        XCTAssertFalse(card.contains(".onSubmit(submit)"), "Return never submits (round 2)")
+        XCTAssertFalse(card.contains(".submitLabel(.go)"), "the normal return key label")
+        XCTAssertFalse(card.contains("text.remove(at: i)"), "no typed-Return removal code remains")
+        XCTAssertFalse(card.contains("typedReturn"), "the typed-Return detector is gone")
+        let toolbar = try XCTUnwrap(card.range(of: "ToolbarItemGroup(placement: .keyboard)"))
+        let body = String(card[toolbar.lowerBound...].prefix(400))
+        XCTAssertTrue(body.contains("Button(action: primaryAction)"),
+                      "the build button rides the keyboard, so six typed lines never hide it")
+        XCTAssertFalse(card.contains("joined(separator: \" \")"), "a line break is never turned into a space")
+        XCTAssertFalse(card.contains("capped("), "nothing is cut silently (135i)")
         // Both limits are said on screen, with the count, before anything is built.
         XCTAssertTrue(card.contains("WorkoutBuilderCopy.tooLong(text.count)"))
         XCTAssertTrue(card.contains("WorkoutBuilderCopy.tooLongForModel(text.count)"))
+    }
+
+    // MARK: Review M4 — a per-set list shows every weight in the app's display unit
+
+    func testAMixedUnitPerSetListShowsEveryWeightConverted() {
+        var item = WorkoutItem(exerciseId: "wger-567", savedName: "Shoulder press", sets: 3, reps: 10,
+                               holdSeconds: nil, restSeconds: 60,
+                               weight: WorkoutWeight(kg: WeightUnit.lb.toKilograms(25), unit: .lb))
+        item.perSetWeights = [WorkoutWeight(kg: 30, unit: .kg),
+                              WorkoutWeight(kg: WeightUnit.lb.toKilograms(70), unit: .lb),
+                              WorkoutWeight(kg: WeightUnit.lb.toKilograms(25), unit: .lb)]
+        let shown = WorkoutBuilderCopy.weightLine(item, unit: .kg)
+        XCTAssertEqual(shown, "30/31.8/11.3 kg",
+                       "every weight converts to the display unit; 70 lb never shows as 70 kg (review M4)")
+        let lbShown = WorkoutBuilderCopy.weightLine(item, unit: .lb)
+        XCTAssertEqual(lbShown, "66.1/70/25 lb")
     }
 }
