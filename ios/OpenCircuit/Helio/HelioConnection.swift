@@ -272,7 +272,7 @@ final class HelioConnection: NSObject {
         }
         UserDefaults.standard.removeObject(forKey: Self.savedPeripheralKey)
         HelioEveningMemory.clear()   // decision 136l: the remembered evening parts go with the strap
-        // Decision 136w: the kept answers (`HelioEveningVerdicts`) stay with the stored rows they describe.
+        // Decision 136ab/136ad: the kept answers and the recorded zones stay with the stored rows they describe.
     }
 
     /// Drop and re-open the link: a fresh auth with the key saved now.

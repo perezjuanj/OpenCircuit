@@ -3,29 +3,30 @@ import OpenCircuitKit
 import SwiftData
 import ZeppKit
 
-// Decision 136l: the evening part is remembered. Decision 136w: so is each night's answer.
+// Three versioned defaults values for decision 136, each in its own key. A value that doesn't decode, or
+// carries another version, reads as empty. Each is bounded (`HelioEveningMemory.limit`, oldest first) and
+// kept 30 days after its window ended (`HelioFetchPlan.maxLookback`: no night can be re-delivered later).
+// None is ever shown, counted, exported or written to Apple Health.
 //
-// A night is judged once it is over (136t). By then no sync fetches the evening's activity minutes again
-// (the activity round starts at the session nights' end), and a part within an hour of the record was
-// never a nap (76j), so nothing stored would hold it. So every strap-owned sleep a sync sees that could be
-// an earlier part (`HelioEveningMemory.couldBeEveningPart`) is remembered here, window only, and the
-// evening step (`judgeHelioEveningNights`) reads it after the stored naps.
-//
-// The answer (`HelioEveningVerdicts`, its own key): which night (its key and the window it was judged on) and
-// the parts that joined it, each with its segments and its gap's stage, or none ("not joined"). Every later
-// delivery of the night applies it and never judges again.
-//
-// - Replaced when a later sync derives the same one longer (an overlapping window: the union).
-// - Bounded (`limit` windows, oldest first) and kept 30 days after it ended (`HelioFetchPlan.maxLookback`:
-//   no night can be re-delivered later).
-// - Never shown, counted, exported or written to Apple Health by itself.
-// - Dropped, and refused for the same 30 days, when the wearer edits or deletes the nap made from it
-//   (`forgetHelioEveningParts(overlapping:)` from `editNap` and `deleteNaps`), so a deleted nap never comes
-//   back inside a night, from any source.
-// - Cleared by "Reset sync state" (`SyncStateReset`), forgetting the strap, and the store wipe.
-// - A stretch the other device owns is never remembered.
-//
-// The value is versioned. A value that doesn't decode, or carries another version, reads as empty.
+// 1. The remembered evening parts (`HelioEveningMemory`, 136l). A night is judged once it is over (136t). By
+//    then no sync fetches the evening's activity minutes again (the activity round starts at the session
+//    nights' end), and a part within an hour of the record was never a nap (76j), so nothing stored would
+//    hold it. So every strap-owned sleep a sync sees that could be an earlier part
+//    (`HelioEveningMemory.couldBeEveningPart`) is remembered here, window only, and the evening step
+//    (`judgeHelioEveningNights`) reads it after the stored naps.
+//    - Replaced when a later sync derives the same one longer (an overlapping window: the union).
+//    - Dropped, and refused for 30 days, when the wearer edits or deletes the nap made from it
+//      (`refuseHelioEveningPart(of:)` from `editNap` and `deleteNaps`), so a deleted nap never comes back
+//      inside a night, from any source.
+//    - A stretch the other device owns is never remembered.
+//    - Cleared by "Reset sync state" (`SyncStateReset`), forgetting the strap, and the store wipe.
+// 2. The kept answers (`HelioEveningVerdicts`, 136w): the window each night was judged on and the parts that
+//    joined it, each with its segments and its gap's stage, or none ("not joined"). Every later delivery of
+//    the night applies it and never judges again; it is matched by overlap alone (136ad). The same edit or
+//    delete takes a part, and every part joined through it, out of an answer whose night doesn't hold it yet
+//    (136aa). Cleared by the store wipe only (136ab).
+// 3. The stored strap nights' recorded zones (`HelioNightZones`, 136ad), in which the step judges 18:00 and
+//    the night's key. Cleared by the store wipe only.
 
 enum HelioEveningMemory {
 

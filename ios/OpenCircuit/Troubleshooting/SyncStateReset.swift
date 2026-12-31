@@ -23,9 +23,11 @@ import Foundation
 /// parts (`derivedSleepKeys`). They only help a night that has not been judged yet join its evening part
 /// (a judged night keeps its answer, below), so clearing them can at most leave one night not yet judged
 /// as it was before 136, and a troubleshooting reset should not leave a hidden input to sleep behind.
-/// Decision 136w's kept answers (`sleep.strapEveningVerdicts.v1`) stay: an answer that joined parts describes
-/// a stored row whose parts' naps are gone, so without it a later extension of that night would be stored and
-/// written without them.
+/// Decision 136ab: the kept answers (`sleep.strapEveningVerdicts.v1`) stay: an answer that joined parts
+/// describes a stored row whose parts' naps are gone, so without it a later extension of that night would be
+/// stored and written without them. Decision 136ad: so do the stored nights' recorded zones
+/// (`sleep.strapNightZones.v1`): the rows stay, and without their zone they would be judged in the phone's.
+/// Only the store wipe clears those two.
 /// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
 /// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),
 /// and `sleep.mirror.owedCleanBreadcrumbBudget.v1` is diagnostics state, not a gate

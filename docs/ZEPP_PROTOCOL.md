@@ -2825,11 +2825,12 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
   flush's own Health gate says so (20 min after its end, or Sleep Focus ending), and, for a night no
   sync carried, the 3 h hold of the stored-night backstop. A night already in Health is judged only if
   the strap extends it.
-- **The answer is kept**: which night, and the parts that joined (each with its segments and its gap's
-  stage), or "not joined", in versioned defaults (`sleep.strapEveningVerdicts.v1`, 30 days, at most
-  128). Every later delivery of the night, re-delivery or extension, applies the answer and never
-  judges again: a part the night now covers is dropped, and an asleep gap runs to the night's start as
-  it is then. The answer is written first, then the joined row and the removal of the part's nap in one
+- **The answer is kept**: the window the night was judged on, and the parts that joined (each with its
+  segments and its gap's stage), or "not joined", in versioned defaults
+  (`sleep.strapEveningVerdicts.v1`, 30 days, at most 128). It is found by overlap with the night alone,
+  never by a night key, which another zone would change. Every later delivery of the night, re-delivery
+  or extension, applies the answer and never judges again: a part the night now covers is dropped, and
+  an asleep gap runs to the night's start as it is then. The answer is written first, then the joined row and the removal of the part's nap in one
   save, then Health. A save that fails holds the night from Health for that flush. Health is offered
   the stored night, never a sync's copy. "Reset sync state" and removing the strap keep the answers
   (without one, an extension of a joined night would be stored without its part); the store wipe
@@ -2838,7 +2839,10 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
 - **Earlier part**: a strap sleep (activity block, session sleep, or the strap auto nap or 127
   kept-out block already stored from one) that ends at or before the night's first in-bed start `S`
   (its lead-in ignored), is wholly the strap's time, and starts at or after 18:00 in the night's
-  recorded calendar on the evening before its key. Parts within 60 min of each other are one part (as
+  recorded calendar on the evening before its key (decision 136ad: the row keeps no zone, so each sync
+  that stores a strap night keeps the strap record's zone with its window, `sleep.strapNightZones.v1`,
+  30 days, at most 128, cleared by the store wipe only; a night with none is judged in the phone's
+  zone). Parts within 60 min of each other are one part (as
   naps are stitched). Never a manual or edited nap, a nap a 104 promotion made, or another device's
   sleep: those are in the way, and a part behind them never joins.
 - **When it joins**: 77a's walk back from `S` over the STORED heart rate and steps reaches the part's
@@ -2848,8 +2852,9 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
 - **Complete data**: the night is judged once the strap's activity fetch cursor (`zepp.fetch.01`) is at
   or past its first sleep + 60 min, so the first hour, the gap and the part are all stored. If it is
   behind, the night is held, not judged and not written, for at most 3 h after its end; then it is
-  judged on what is stored. A strap with no activity cursor at all (no activity minute ever stored)
-  holds nothing. Stored strap heart rate covering under half of the first hour means "not
+  judged on what is stored. A strap with no activity cursor at all (no activity minute ever stored, the
+  first sync after pairing) holds nothing: with no heart rate stored the answer is "not joined", as
+  before 136. Stored strap heart rate covering under half of the first hour means "not
   joined", for good. A night shorter than its first hour gets no answer and is written as it is; if it
   later extends, it is judged before that rewrite.
 - **The gap**: asleep when its total steps are under 10 and at least 80 % of its minutes with heart
@@ -2872,7 +2877,10 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
   sleep; the activity round failing once and failing past 3 h; a stop between the answer and the row;
   a relaunch; re-deliveries with the record's start moved 5 min; a switch to the ring; a reset; a
   failed Health delete; a re-delivery and an extension; a kept "not joined" through minutes that come
-  later and an extension.
+  later and an extension; a nap deleted or edited after a stopped join (one part, or either part of a
+  chain of two), and a nap deleted over a part the night already holds; a night recorded in New York
+  judged in Los Angeles, London and Tokyo, parts from 17:30 and 18:30 recorded time, and an extension
+  after the zone change.
 - **The remembered part**: every strap-owned sleep that could be a part (starts 18:00 or later, or
   before noon) a sync sees is kept as a window in versioned defaults
   (`sleep.strapEveningParts.v1`, `LocalStore+HelioEveningMemory.swift`), the union when a later sync
@@ -2883,7 +2891,9 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
   unchanged; every session a strap sync stages is in the strap's own time). It is only an input to this rule: never shown, counted, exported or written to Health.
   A stretch another device owns is never kept. Editing or deleting a strap nap drops what is
   remembered over it and marks the window refused, before the edit or delete is saved; the refused
-  window is in the way for every source, so a deleted nap never comes back inside a night. A ring nap,
+  window is in the way for every source, so a deleted nap never comes back inside a night. A kept
+  answer whose night doesn't hold that part yet (a join whose save stopped) loses it and every part
+  joined through it (136aa); a part the night already holds stays. A ring nap,
   or any nap on a ring-only install, never writes the key. "Reset sync state", removing the strap and
   the store wipe clear it. A value that doesn't decode, or has another version, reads as
   empty.
@@ -3141,3 +3151,5 @@ Worked example O (constructed): a block starting at 1790000000000 ms with three 
   saved. No tag was promoted.
 - 2026-12-31: §21.7: the join is judged once, when the night is over, right before its first Health
   write, and the answer is kept. No tag was promoted.
+- 2026-12-31: §21.7: a nap edit or delete reaches a kept answer not yet in its night; the night is
+  judged in the zone it was recorded in, and its answer is found by overlap. No tag was promoted.

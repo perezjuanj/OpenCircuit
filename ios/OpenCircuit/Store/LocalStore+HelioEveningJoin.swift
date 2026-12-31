@@ -45,9 +45,13 @@ extension LocalStore {
     /// Such a row with no answer:
     /// - shorter than its first hour: no answer, written as is (judged before any later extension's rewrite);
     /// - the strap's activity cursor before the end of its first hour, and no more than
-    ///   `strapNewestNightHealthBuffer` since its end: held, no answer. (No activity cursor at all, a strap
-    ///   whose activity round never stored a minute, holds nothing: there is no fetch to wait for.);
+    ///   `strapNewestNightHealthBuffer` since its end: held, no answer. No activity cursor at all (136ac: no
+    ///   activity round ever stored a minute, the first sync after pairing) holds nothing: there is no fetch
+    ///   to wait for, and with no heart rate stored the answer is "not joined", master's result;
     /// - else judged (`HelioEveningJoin.join`) on what is stored, and the answer is kept.
+    ///
+    /// The night is rebuilt in the zone the strap recorded it in (136ad, `helioRecordedZone`), else the phone's,
+    /// so 18:00 and its key are the recorded ones.
     ///
     /// Then the answer is applied (also an answer kept by an earlier flush whose save never happened, 136x): in
     /// ONE save the joined row and the removal of the naps its parts came from. Applying twice changes nothing.
