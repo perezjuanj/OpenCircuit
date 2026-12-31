@@ -137,7 +137,10 @@ extension LocalStore {
             .filter({ $0.stage == .asleepCore || $0.stage == .asleepDeep || $0.stage == .asleepREM })
             .map(\.start).min() else { return unchanged }
         let from = max(reach.start, ownedSince)
-        let to = firstSleep.addingTimeInterval(HelioInBedLeadIn.sleepingLevelSpan)
+        // The first hour's heart rate, and (136q) whatever is stored after it up to an hour past the night's
+        // end: a minute at or after the hour's end says the hour is in. Every reader filters by time.
+        let levelEnd = firstSleep.addingTimeInterval(HelioInBedLeadIn.sleepingLevelSpan)
+        let to = max(levelEnd, night.window.end).addingTimeInterval(HelioInBedLeadIn.sleepingLevelSpan)
         let kindRaw = MetricKind.heartRate.rawValue
         let deviceID = device.rawValue
         let heartRate = FetchDescriptor<StoredSample>(

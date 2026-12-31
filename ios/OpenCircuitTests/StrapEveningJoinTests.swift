@@ -93,6 +93,9 @@ private struct Scene {
     /// record's first hour, so a profile that falls or rises through it moves the level between syncs
     /// while the record is in progress.
     var recordBPM: (Double) -> UInt8 = { _ in sleepingBPM }
+    /// The activity minutes (and so the heart rate) are readable up to this long before the sync, later
+    /// than the record (decision 136q).
+    var activityLag: Double = 0
 
     var firstPartStart: Double { parts.map(\.0).min() ?? record.0 }
 
@@ -276,7 +279,7 @@ final class StrapEveningJoinTests: XCTestCase {
         device.deviceInfoReply = deviceInfoReply
         device.dataPacketLength = 200
         let dataStart = scene.previousNight.0 - 1
-        let lastMinute = now - minutes(1)
+        let lastMinute = now - minutes(1) - scene.activityLag
         var records: [(Double, [UInt8])] = []
         if scene.previousNight.1 <= now - scene.lag {
             records.append((scene.previousNight.0, strapRecord(stages(scene.previousNight.0, scene.previousNight.1), midnight: -24)))
@@ -579,6 +582,8 @@ final class StrapEveningJoinTests: XCTestCase {
         var every: Double = 1.0 / 6
         /// false: the single sync does not join (the first part stays what it is without 136).
         var joins = true
+        /// Called after every sync of the sweep (and its flush), with the local hour.
+        var afterEachSync: ((LocalStore, Double) throws -> Void)?
     }
 
     /// A sync (and flush) every `options.every` from 19:00 to noon, then a re-delivery, then an extension.
@@ -605,6 +610,7 @@ final class StrapEveningJoinTests: XCTestCase {
                 napWrittenBeforeRecord = true
             }
             let at = String(format: "%@ at %.2f h", label, now)
+            try options.afterEachSync?(store, now)
             XCTAssertEqual(try asleepInBothNightAndNap(store), 0, "store: \(at)", file: file, line: line)
             if !health.failNightDeletes {
                 XCTAssertEqual(health.asleepInBothNightAndNap, 0, "Health: \(at)", file: file, line: line)
@@ -1021,6 +1027,55 @@ final class StrapEveningJoinTests: XCTestCase {
 
     func testShortGapsBeforeARecordAfterMidnightJoinWhenSyncingEverySevenMinutes() async throws {
         try await shortGapSweeps(recordStart: 0.5, every: 7.0 / 60, "record 00:30, every 7 min")
+    }
+
+    // MARK: 136q: the level is final only once the hour's heart rate is in
+
+    /// The strap's activity minutes (its heart rate) readable 13 or 23 min later than the record, so the
+    /// first hour's heart rate is complete one or two 10-min syncs after the record has covered the hour,
+    /// with half of it already in. The level falls (62 bpm for 29 min, then 50: the whole hour's median is
+    /// 50, a partial one's 62) or rises (48, then 56): the part joins either way, and the 90 min gap (60
+    /// or 58 bpm) is awake on the whole hour's falling level and asleep on the partial one's, or the
+    /// reverse when it rises. After every sync, a night that holds the part has the gap the whole hour
+    /// gives; the sweep ends at the single sync's night.
+    private func lateHeartRateSweep(rising: Bool, lag: Double) async throws {
+        var scene = Scene(parts: [(-1.5, -1.0)], record: (0.5, 7))
+        scene.activityLag = lag
+        scene.gapBPM = { _ in rising ? 58 : 60 }
+        scene.recordBPM = { h in h < 0.5 + minutes(28.5) ? (rising ? 48 : 62) : (rising ? 56 : 50) }
+        let label = "\(rising ? "rising" : "falling") level, heart rate \(Int((lag * 60).rounded())) min late"
+        let gap = span(-1.0, 0.5)
+        let final = rising ? 90 : 0
+        var judged: [Double] = []
+        var options = SweepOptions()
+        options.afterEachSync = { store, now in
+            guard let row = try self.night(store) else { return }
+            let hypnogram = SleepHypnogramCodec.decode(row.hypnogramData)
+            let asleep = Self.asleepSpans(hypnogram)
+            let partInNight = Int((Self.covered(asleep, in: span(-1.5, -1.0)) / 60).rounded())
+            guard partInNight > 0 else { return }
+            judged.append(now)
+            XCTAssertEqual(Int((Self.covered(asleep, in: gap) / 60).rounded()), final,
+                           String(format: "%@ at %.2f h: the gap as the whole hour judges it", label, now))
+        }
+        try await sweep(scene, label, options: options)
+        XCTAssertFalse(judged.isEmpty, "\(label): joined")
+    }
+
+    func testAFallingLevelWithHeartRateOneSyncLateIsJudgedOnTheWholeHour() async throws {
+        try await lateHeartRateSweep(rising: false, lag: minutes(13))
+    }
+
+    func testAFallingLevelWithHeartRateTwoSyncsLateIsJudgedOnTheWholeHour() async throws {
+        try await lateHeartRateSweep(rising: false, lag: minutes(23))
+    }
+
+    func testARisingLevelWithHeartRateOneSyncLateIsJudgedOnTheWholeHour() async throws {
+        try await lateHeartRateSweep(rising: true, lag: minutes(13))
+    }
+
+    func testARisingLevelWithHeartRateTwoSyncsLateIsJudgedOnTheWholeHour() async throws {
+        try await lateHeartRateSweep(rising: true, lag: minutes(23))
     }
 
     // MARK: 136p: a part the record follows is complete

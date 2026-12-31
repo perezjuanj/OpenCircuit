@@ -177,14 +177,18 @@ public enum HelioEveningJoin {
         return Result(night: current, counts: counts)
     }
 
-    /// 136k: whether `night`'s sleeping level is final: the night reaches `firstSleep +
-    /// sleepingLevelSpan` (the whole first hour) and `heartRate` covers at least `levelCoveragePercent` of
-    /// that hour's minutes. Then the level is the same number on every later delivery (the hour's stored
-    /// heart rate no longer changes).
+    /// 136k/136q: whether `night`'s sleeping level is final: the night reaches `firstSleep +
+    /// sleepingLevelSpan` (the whole first hour), a heart-rate minute at or after that hour's end is in
+    /// `heartRate` (136q), and `heartRate` covers at least `levelCoveragePercent` of the hour's minutes.
+    /// Then the level is the same number on every later delivery (the hour's stored heart rate no longer
+    /// changes).
     public static func levelIsFinal(of night: Night, firstSleep: Date, heartRate: [HelioInBedLeadIn.HeartRateMinute]) -> Bool {
         let span = HelioInBedLeadIn.sleepingLevelSpan
         let end = firstSleep.addingTimeInterval(span)
         guard night.window.end >= end else { return false }
+        // 136q: and the hour's heart rate is in. The strap delivers its minutes in order, so once a minute
+        // at or after the hour's end is stored, the hour can't change.
+        guard heartRate.contains(where: { $0.time >= end && $0.bpm > 0 }) else { return false }
         let covered = Set(heartRate.filter { $0.time >= firstSleep && $0.time < end && $0.bpm > 0 }
             .map { Int($0.time.timeIntervalSince(firstSleep) / 60) })
         return covered.count * 100 >= Int(span / 60) * levelCoveragePercent
