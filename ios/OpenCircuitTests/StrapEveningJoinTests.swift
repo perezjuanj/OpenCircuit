@@ -1573,6 +1573,26 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)])
     }
 
+    /// A night edited BEFORE it was ever judged: the step leaves it alone, though nothing else would (it has
+    /// no answer and no Health record, and its first part would join). Joining it would keep the edited
+    /// window but remove the first part's nap, so that sleep would be in neither.
+    func testANightEditedBeforeItIsJudgedKeepsItsFirstPartsNap() throws {
+        let store = try makeStore()
+        try sync(stillGap, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertNil(store.helioEveningVerdict(for: span(-0.5, 6.5)), "premise: not judged yet")
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)], "premise: a nap")
+        row.isManuallyEdited = true
+        row.editedInBedStart = hour(-0.75)
+        row.editedInBedEnd = hour(6.5)
+        try store.context.save()
+        let before = shape(row)
+        XCTAssertEqual(store.judgeHelioEveningNights(carried: [], timeline: timeline, now: hour(12.5)), [])
+        XCTAssertEqual(shape(try night(store)), before)
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)], "the nap stays")
+        XCTAssertNil(store.helioEveningVerdict(for: span(-0.5, 6.5)), "no answer is kept")
+    }
+
     /// A nap the person added over the first part is untouched, and the night doesn't reach over it.
     func testAManualNapIsUntouchedAndNotJoined() throws {
         let store = try makeStore()
