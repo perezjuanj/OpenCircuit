@@ -609,6 +609,9 @@ final class HelioStoreSink: HelioHistorySink {
     private func storeNights(timeline: SyncDeviceID, now: Date) throws {
         let join = ownedSleep(timeline: timeline, now: now)
         let nights = join.nights
+        // Decision 136l: remember every sleep of this sync that could be a night's earlier part, before
+        // any night is judged: a later sync won't fetch its minutes again.
+        store.rememberHelioEveningParts(join.aloneNights + nights.filter { !HelioSleepSelection.isOvernightSleep($0) }, now: now)
         guard let first = nights.first?.window.start, let last = nights.last?.window.end else {
             // Decision 76b: a sync whose only owned sleep is in the activity minutes still judges it as a nap.
             storeNaps([], offered: [], blocks: join.aloneNights, timeline: timeline, now: now)

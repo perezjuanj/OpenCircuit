@@ -271,6 +271,7 @@ final class HelioConnection: NSObject {
             StrapWorkoutWalkOwed().retire(timeline)   // decision 125m: its owed walk goes too
         }
         UserDefaults.standard.removeObject(forKey: Self.savedPeripheralKey)
+        HelioEveningMemory.clear()   // decision 136l: the remembered evening parts go with the strap
     }
 
     /// Drop and re-open the link: a fresh auth with the key saved now.

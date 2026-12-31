@@ -19,6 +19,10 @@ import Foundation
 /// night's lead-in is, not when a sync runs (`StrapKeptOutBlockLeadInTests` pins the keep).
 /// Nor the settling naps (`nap.strapSettling.v1`, decision 129): they are what a sync found, shown on screen.
 /// Nor the crash and exit reports file (`crash-and-exit-reports.v1.json`, decision 128d): it is evidence.
+/// Decision 136l is the one exception that clears something sleep assembly reads: the remembered evening
+/// parts (`derivedSleepKeys`). They only help a night that has not been judged yet join its evening part
+/// (a night already joined keeps it in its own row), so clearing them can at most leave one pending night
+/// as it was before 136, and a troubleshooting reset should not leave a hidden input to sleep behind.
 /// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
 /// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),
 /// and `sleep.mirror.owedCleanBreadcrumbBudget.v1` is diagnostics state, not a gate
@@ -39,6 +43,12 @@ struct SyncStateReset {
     static let clearedKeys: [String] = [
         HelioWakeState.lastCompletedSyncKey,
         HelioWakeState.lastBackgroundRunStartKey,
+    ]
+
+    /// Decision 136l: the remembered evening parts (`HelioEveningMemory`), the one sleep-derived key the
+    /// reset clears.
+    static let derivedSleepKeys: [String] = [
+        HelioEveningMemory.key,
     ]
 
     /// The background processing request the app believes pending: removed only when its aim has passed.
@@ -68,7 +78,7 @@ struct SyncStateReset {
     func run() -> Outcome {
         if let blocker = blocker() { return .blocked(blocker) }
         clearStrapBusyLatch()
-        var keys = Self.clearedKeys
+        var keys = Self.clearedKeys + Self.derivedSleepKeys
         if !Self.processingAimIsAhead(defaults: defaults, now: now()) { keys += Self.staleOnlyKeys }
         let present = keys.filter { defaults.object(forKey: $0) != nil }
         for key in keys { defaults.removeObject(forKey: key) }

@@ -2250,8 +2250,11 @@ struct LocalStore {
     /// failure leaves the rows for the next sweep.
     func deleteNaps(_ rows: [StoredNap], reason: String, night: Date? = nil) {
         guard !rows.isEmpty else { return }
+        let windows = rows.map { DateInterval(start: min($0.start, $0.effectiveStart), end: max($0.end, $0.effectiveEnd, $0.start)) }
         for row in rows { context.delete(row) }
         do { try context.save() } catch { context.rollback(); return }
+        // Decision 136l: a deleted nap never comes back inside a night (its remembered part goes, refused).
+        for window in windows { Self.forgetHelioEveningParts(overlapping: window) }
         let nightDetail = night.map { " night=\(Self.stamp($0))" } ?? ""
         ObservabilityStore().recordMetricEvent(source: "nap-prune",
                                                detail: "removed=\(rows.count) reason=\(reason)" + nightDetail)
@@ -3746,6 +3749,10 @@ struct LocalStore {
         if overlapsStoredNight(newStart, newEnd) { return false }
         let descriptor = FetchDescriptor<StoredNap>(predicate: #Predicate { $0.start == originalStart })
         guard let row = try? context.fetch(descriptor).first else { return false }
+        // Decision 136l: the wearer edited the nap: the part remembered from it goes and is refused, so it
+        // never comes back inside a night.
+        Self.forgetHelioEveningParts(overlapping: DateInterval(start: min(row.start, row.effectiveStart),
+                                                               end: max(row.end, row.effectiveEnd, row.start)))
 
         // Reversibility BEFORE the destructive write, and only from a row that is still a pure
         // recording — an already-edited row's `napSegmentsData` is edit output, and copying it in

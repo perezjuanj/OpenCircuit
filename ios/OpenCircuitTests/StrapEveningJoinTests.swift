@@ -247,6 +247,7 @@ final class StrapEveningJoinTests: XCTestCase {
             UserDefaults.standard.removeObject(forKey: key)
         }
         UserDefaults.standard.removeObject(forKey: LocalStore.owedNightCleansKey)
+        HelioEveningMemory.clear()
     }
 
     private func makeStore() throws -> LocalStore {
@@ -744,7 +745,6 @@ final class StrapEveningJoinTests: XCTestCase {
 
     /// A short gap before a record that starts after midnight: the record is a night on its first delivery.
     func testTheSweepGivesTheSingleSyncNightForAShortGapBeforeARecordAfterMidnight() async throws {
-        XCTExpectFailure("136k holds the judgement for the first hour, and nothing stored holds a part within an hour of the record by then (136l remembers it)", strict: false)
         try await sweep(Scene(parts: [(-1, -0.25)], record: (0.5, 7)), "45 min gap, record after midnight")
     }
 
@@ -759,18 +759,11 @@ final class StrapEveningJoinTests: XCTestCase {
         try await sweep(stillGap, "failed delete", options: SweepOptions(failNightDeletesFrom: 9, failNightDeletesUntil: 11))
     }
 
-    /// KNOWN LIMIT (reported, not fixed): a gap of an hour or less before a record that starts before
-    /// midnight. The record is no night on its first delivery (it doesn't end in the wake window yet), the
-    /// first part is no nap (within the hour of the record), and later syncs no longer fetch its minutes,
-    /// so none of the store's sources holds it when the night is first stored.
-    func testKnownLimitAShortGapBeforeARecordBeforeMidnightStaysSplitUnderFrequentSyncs() async throws {
-        let scene = Scene(parts: [(-2, -1.5)], record: (-1.5 + minutes(35), 5.5))
-        let store = try makeStore()
-        for step in 0...((12 + 5) * 6) { try sync(scene, at: -5 + Double(step) / 6, store: store) }
-        let single = try singleSyncNight(scene)
-        XCTAssertEqual(single?.window.start, hour(-2), "one sync joins it")
-        XCTExpectFailure("a first part within an hour of a record that starts before midnight is not stored anywhere the later syncs can read")
-        XCTAssertEqual(shape(try night(store)), single)
+    /// A 35 min gap before a record that starts before midnight: on the record's first delivery it is no
+    /// overnight sleep yet and the part is no nap (within the hour), and later syncs no longer fetch the
+    /// part's minutes. The remembered part (136l) joins it on every grid.
+    func testTheSweepJoinsAShortGapBeforeARecordBeforeMidnight() async throws {
+        try await sweep(Scene(parts: [(-2, -1.5)], record: (-1.5 + minutes(35), 5.5)), "35 min gap, record before midnight")
     }
 
     // MARK: 136g: forward only
@@ -933,14 +926,241 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertTrue(line.hasSuffix("; evening parts: joinedAsleep=1 joinedAwake=0 notJoined=0"), line)
         XCTAssertNil(line.range(of: #"\d{1,2}:\d{2}"#, options: .regularExpression), line)
 
+        HelioEveningMemory.clear()
         let apart = try makeStore()
         var tripped = stillGap
         tripped.gapSteps = { h in abs(h - (-0.5 - minutes(10))) < minutes(0.5) ? 40 : 0 }
         let kept = try XCTUnwrap(try sync(tripped, at: 12, store: apart).sleepRound?.text)
         XCTAssertTrue(kept.hasSuffix("; evening parts: joinedAsleep=0 joinedAwake=0 notJoined=1"), kept)
 
+        HelioEveningMemory.clear()
         let none = try makeStore()
         let plain = try XCTUnwrap(try sync(Scene(parts: [], record: stillGap.record), at: 12, store: none).sleepRound?.text)
         XCTAssertFalse(plain.contains("evening parts"), plain)
+    }
+
+    // MARK: 136l: the evening part is remembered
+
+    /// Gaps of 15, 36 and 59 min before a record from `recordStart`, synced every `every` hours with the
+    /// record readable while in progress: each sweep ends at the single sync's night, joined.
+    private func shortGapSweeps(recordStart: Double, every: Double, _ label: String) async throws {
+        for gap in [15.0, 36, 59] {
+            let partEnd = recordStart - minutes(gap)
+            let scene = Scene(parts: [(partEnd - 0.5, partEnd)], record: (recordStart, recordStart + 7))
+            try await sweep(scene, "\(label), \(Int(gap)) min gap", options: SweepOptions(every: every))
+            clearOverlays()
+        }
+    }
+
+    func testShortGapsBeforeARecordFrom2245JoinWhenSyncingEveryTenMinutes() async throws {
+        try await shortGapSweeps(recordStart: -1.25, every: 1.0 / 6, "record 22:45, every 10 min")
+    }
+
+    func testShortGapsBeforeARecordFrom2245JoinWhenSyncingEverySevenMinutes() async throws {
+        try await shortGapSweeps(recordStart: -1.25, every: 7.0 / 60, "record 22:45, every 7 min")
+    }
+
+    func testShortGapsBeforeARecordAfterMidnightJoinWhenSyncingEveryTenMinutes() async throws {
+        try await shortGapSweeps(recordStart: 0.5, every: 1.0 / 6, "record 00:30, every 10 min")
+    }
+
+    func testShortGapsBeforeARecordAfterMidnightJoinWhenSyncingEverySevenMinutes() async throws {
+        try await shortGapSweeps(recordStart: 0.5, every: 7.0 / 60, "record 00:30, every 7 min")
+    }
+
+    /// A 15 min gap before a record from 23:00.
+    private let shortGap = Scene(parts: [(-1.75, -1.25)], record: (-1.0, 6))
+
+    /// The app relaunched between every two syncs (a new store on a new context of the same container):
+    /// the remembered part still joins.
+    func testARelaunchBetweenTheSyncsStillJoinsTheRememberedPart() async throws {
+        let expected = try singleSyncNight(shortGap)
+        _ = try makeStore()
+        let container = try XCTUnwrap(containers.last)
+        let health = FakeHealth()
+        var store = LocalStore(ModelContext(container))
+        for at in stride(from: -3.0, through: 12.0 + 1e-9, by: 1.0 / 6) {
+            try await syncAndFlush(shortGap, at: at, store: store, health: health)
+            store = LocalStore(ModelContext(container))
+        }
+        XCTAssertEqual(expected?.window.start, hour(-1.75))
+        XCTAssertEqual(shape(try night(store)), expected)
+    }
+
+    /// Syncs every 10 min from `from` to `to`.
+    private func syncs(_ scene: Scene, from: Double, to: Double, store: LocalStore, health: FakeHealth) async throws {
+        for at in stride(from: from, through: to + 1e-9, by: 1.0 / 6) { try await syncAndFlush(scene, at: at, store: store, health: health) }
+    }
+
+    /// The night's own asleep minutes before `before` (local hours), in the store and in Health.
+    private func nightAsleepMinutes(before: Double, _ store: LocalStore, _ health: FakeHealth) throws -> (store: Int, health: Int) {
+        let row = try XCTUnwrap(try night(store))
+        let span = DateInterval(start: hour(-12), end: hour(before))
+        let stored = Self.covered(Self.asleepSpans(SleepHypnogramCodec.decode(row.hypnogramData)), in: span)
+        let written = Self.covered(health.samples.filter { $0.owner == .night(row.night) && FakeHealth.isAsleep($0.stage) }
+            .map { DateInterval(start: $0.start, end: $0.end) }, in: span)
+        return (Int((stored / 60).rounded()), Int((written / 60).rounded()))
+    }
+
+    /// The wearer deletes the strap nap (through the store's nap delete, the one the app has) before the
+    /// record arrives: the part never comes back inside the night, though later syncs still see its minutes.
+    func testANapDeletedBeforeTheRecordArrivesNeverComesBackInsideTheNight() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncs(stillGap, from: -5, to: -1, store: store, health: health)
+        let nap = try XCTUnwrap(try napRows(store).first, "the part is a nap before the record")
+        store.deleteNaps([nap], reason: "wearer")
+        try await syncs(stillGap, from: -1 + 1.0 / 6, to: 12, store: store, health: health)
+        try await syncAndFlush(stillGap, at: 13, store: store, health: health)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(store)).inBedStart, hour(-2), "not joined (at most the lead-in)")
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).store, 0)
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).health, 0)
+        XCTAssertFalse(HelioEveningMemory.read().parts.contains { $0.intersects(span(-3, -2)) })
+    }
+
+    /// The same delete after the record arrived, while its first hour is still pending: the night is
+    /// then judged without it. (Once the night has joined the part there is no nap row left to delete.)
+    func testANapDeletedWhileItsNightIsPendingNeverJoins() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncs(stillGap, from: -5, to: 0.25, store: store, health: health)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(store)).inBedStart, hour(-2), "pending: not judged yet (at most the lead-in)")
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).store, 0, "pending")
+        let nap = try XCTUnwrap(try napRows(store).first, "still a nap while pending")
+        store.deleteNaps([nap], reason: "wearer")
+        try await syncs(stillGap, from: 0.25 + 1.0 / 6, to: 12, store: store, health: health)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(store)).inBedStart, hour(-2), "not joined (at most the lead-in)")
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).store, 0)
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).health, 0)
+    }
+
+    /// The wearer edits the strap nap before the record arrives: the memory drops it, the night never
+    /// joins it, and the edited nap stays as edited.
+    func testAnEditedNapIsForgottenAndNeverJoins() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncs(stillGap, from: -5, to: -1, store: store, health: health)
+        XCTAssertTrue(HelioEveningMemory.read().parts.contains { $0.intersects(span(-3, -2)) }, "remembered")
+        XCTAssertTrue(try store.editNap(originalStart: hour(-3), newStart: hour(-2.9), newEnd: hour(-2)))
+        XCTAssertFalse(HelioEveningMemory.read().parts.contains { $0.intersects(span(-3, -2)) }, "forgotten")
+        try await syncs(stillGap, from: -1 + 1.0 / 6, to: 12, store: store, health: health)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(store)).inBedStart, hour(-2), "not joined (at most the lead-in to the edited nap)")
+        let edited = try XCTUnwrap(try napRows(store).first)
+        XCTAssertTrue(edited.isManuallyEdited)
+        XCTAssertEqual(edited.editedStart, hour(-2.9))
+        XCTAssertEqual(try nightAsleepMinutes(before: -0.5, store, health).store, 0)
+    }
+
+    /// The ring owned the evening part (21:45 to 22:15, the strap again from 22:50): it is never
+    /// remembered and never joins.
+    func testAPartTheOtherDeviceOwnedIsNeverRemembered() async throws {
+        ownership.install(DeviceOwnershipLog(entries: [.init(family: .zeppOS, since: .distantPast),
+                                                       .init(family: .ringConn, since: hour(-2.5)),
+                                                       .init(family: .zeppOS, since: hour(-1.2))]))
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncs(shortGap, from: -5, to: 12, store: store, health: health)
+        XCTAssertFalse(HelioEveningMemory.read().parts.contains { $0.intersects(span(-1.75, -1.25)) })
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(store)).inBedStart, hour(-1.2))
+    }
+
+    /// "Reset sync state" clears the memory: a night still pending then stays as it is without 136 (no
+    /// worse than before 136). A night already joined keeps the part through a reset (its own row holds
+    /// it, 136e), on every later delivery.
+    func testASyncResetClearsTheMemoryAndNeverUndoesAJoinedNight() async throws {
+        let reset = SyncStateReset(defaults: .standard, syncRunning: { false }, workoutRunning: { false }, clearStrapBusyLatch: {})
+        // A 36 min gap before a record from 00:30: once the night is stored (00:40) the strap's minutes of
+        // the part are no longer fetched, and the night is pending until 01:30. The reset at 01:00 leaves
+        // the remembered part as the only thing that could have joined it.
+        let remembered = Scene(parts: [(-0.6, -0.1)], record: (0.5, 7.5))
+        let pending = try makeStore()
+        let health = FakeHealth()
+        try await syncs(remembered, from: -5, to: 1, store: pending, health: health)
+        // (Its in-bed start may already be 77's lead-in back over the part, awake in bed: no asleep minute.)
+        XCTAssertEqual(try nightAsleepMinutes(before: 0.5, pending, health).store, 0, "pending: not judged yet")
+        XCTAssertFalse(HelioEveningMemory.read().parts.isEmpty, "remembered while pending")
+        XCTAssertEqual(reset.run(), .done)
+        XCTAssertNil(UserDefaults.standard.object(forKey: HelioEveningMemory.key), "cleared by the reset")
+        try await syncs(remembered, from: 1 + 1.0 / 6, to: 12, store: pending, health: health)
+        XCTAssertEqual(try nightAsleepMinutes(before: 0.5, pending, health).store, 0, "pending through the reset: not joined")
+        XCTAssertEqual(try nightAsleepMinutes(before: 0.5, pending, health).health, 0)
+
+        clearOverlays()
+        let joined = try makeStore()
+        let joinedHealth = FakeHealth()
+        try await syncs(shortGap, from: -5, to: 12, store: joined, health: joinedHealth)
+        let before = shape(try night(joined))
+        XCTAssertEqual(before?.window.start, hour(-1.75))
+        XCTAssertEqual(reset.run(), .done)
+        try await syncAndFlush(shortGap, at: 13, store: joined, health: joinedHealth)
+        var extended = shortGap
+        extended.record.1 += minutes(20)
+        try await syncAndFlush(extended, at: 13.5, store: joined, health: joinedHealth)
+        XCTAssertEqual(try night(joined)?.inBedStart, hour(-1.75), "the joined night survives the reset")
+        XCTAssertEqual(try night(joined)?.asleepMin, (before?.asleepMin ?? 0) + 20)
+    }
+
+    /// The reset's inventory: the memory is the one sleep-derived key it clears; 127j's list stays.
+    func testTheResetInventoryClearsTheMemoryAndKeepsTheKeptOutBlocks() {
+        XCTAssertEqual(SyncStateReset.derivedSleepKeys, [HelioEveningMemory.key])
+        let suite = "StrapEveningJoinTests.reset.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        HelioEveningMemory.write(.init(parts: [span(-2, -1.5)]), defaults)
+        defaults.set([[1.0, 2.0]], forKey: LocalStore.helioKeptOutBlocksKey)
+        var notes: [String] = []
+        let reset = SyncStateReset(defaults: defaults, syncRunning: { false }, workoutRunning: { false }, clearStrapBusyLatch: {},
+                                   note: { notes.append($0) })
+        XCTAssertEqual(reset.run(), .done)
+        XCTAssertNil(defaults.object(forKey: HelioEveningMemory.key))
+        XCTAssertNotNil(defaults.object(forKey: LocalStore.helioKeptOutBlocksKey))
+        XCTAssertTrue(notes.contains { $0.contains(HelioEveningMemory.key) })
+    }
+
+    /// Bounded: the oldest windows go past the limit; a window 30 days after it ended goes, one a minute
+    /// younger stays; the same part derived longer replaces the shorter one.
+    func testTheMemoryIsBoundedAndKeptThirtyDays() throws {
+        let store = try makeStore()
+        func sleep(_ from: Double, _ to: Double) -> HelioSleepSelection.Night {
+            HelioSleepSelection.Night(segments: [SleepSegment(start: hour(from), end: hour(to), stage: .inBed)],
+                                      window: span(from, to), strapScore: nil, recordedTimeZone: TimeZone(identifier: "America/New_York"))
+        }
+        // 130 short parts in one evening and night (3 min each, every 5 min from 18:00).
+        let many = (0..<130).map { k in sleep(-6 + Double(k * 5) / 60, -6 + Double(k * 5 + 3) / 60) }
+        store.rememberHelioEveningParts(many, now: hour(12))
+        let kept = HelioEveningMemory.read().parts
+        XCTAssertEqual(kept.count, HelioEveningMemory.limit)
+        XCTAssertEqual(kept.first, span(-6 + 10.0 / 60, -6 + 13.0 / 60), "the two oldest went")
+
+        HelioEveningMemory.clear()
+        let old = sleep(-2, -1.5)
+        let thirty = HelioEveningMemory.lifetime / 3600
+        store.rememberHelioEveningParts([old], now: hour(-1.5))
+        store.rememberHelioEveningParts([], now: hour(-1.5 + thirty))
+        XCTAssertEqual(HelioEveningMemory.read().parts, [span(-2, -1.5)], "kept 30 days")
+        store.rememberHelioEveningParts([], now: hour(-1.5 + thirty) + 60)
+        XCTAssertEqual(HelioEveningMemory.read().parts, [], "gone a minute later")
+
+        store.rememberHelioEveningParts([sleep(-2, -1.75)], now: hour(-1.7))
+        store.rememberHelioEveningParts([sleep(-2, -1.5)], now: hour(-1.4))
+        XCTAssertEqual(HelioEveningMemory.read().parts, [span(-2, -1.5)], "the same part, longer")
+        // A daytime sleep (14:00) is never a part.
+        store.rememberHelioEveningParts([sleep(-10, -9)], now: hour(-8))
+        XCTAssertEqual(HelioEveningMemory.read().parts, [span(-2, -1.5)])
+    }
+
+    /// A value that doesn't decode, has another version or another type reads as empty, and the next
+    /// sync writes a good one and still joins.
+    func testACorruptOrUnknownMemoryReadsAsEmpty() async throws {
+        let unknown = try JSONEncoder().encode(HelioEveningMemory.Value(version: 2, parts: [[1, 2]], refused: []))
+        for bad: Any in [Data("not json".utf8), unknown, [[1.0, 2.0]], "text", Data()] {
+            UserDefaults.standard.set(bad, forKey: HelioEveningMemory.key)
+            XCTAssertEqual(HelioEveningMemory.read(), HelioEveningMemory.Contents(), "\(bad)")
+        }
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncs(shortGap, from: -5, to: 12, store: store, health: health)
+        XCTAssertEqual(try night(store)?.inBedStart, hour(-1.75), "joined after a corrupt value")
+        XCTAssertFalse(HelioEveningMemory.read().parts.isEmpty)
     }
 }

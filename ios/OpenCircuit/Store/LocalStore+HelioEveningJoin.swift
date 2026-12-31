@@ -11,7 +11,9 @@ import ZeppKit
 // order for any stretch of time:
 //   1. this sync's own sleeps before the night (its activity blocks, an evening session record);
 //   2. else the strap's auto nap stored from one, or the block decision 127 kept out (127j);
-//   3. else the stored night's own earlier fragments (a night already joined).
+//   3. else the remembered part (136l, `LocalStore+HelioEveningMemory.swift`);
+//   4. else the stored night's own earlier fragments (a night already joined).
+// A window the wearer refused (a nap edited or deleted, 136l) is in the way, whichever source holds it.
 // So a re-delivery or an extension of the night derives the same night, and no union delete can remove
 // the joined part or its gap from Apple Health.
 //
@@ -91,7 +93,19 @@ extension LocalStore {
         }
         add(stored)
 
-        // 3. The stored night's own earlier fragments (a night already joined), without its lead-in and
+        // 2b. The remembered parts (136l): after this sync's sleeps and the stored naps. A remembered window
+        //     that runs into the night is the night's own start seen early, never in the way.
+        let memory = helioEveningMemory(from: floor.addingTimeInterval(-86_400), to: night.window.end)
+        add(memory.parts.filter(near).map { span in
+            HelioSleepSelection.Night(
+                segments: [SleepSegment(start: span.start, end: span.end, stage: .inBed),
+                           SleepSegment(start: span.start, end: span.end, stage: HelioSleepSelection.activityBlockStage)],
+                window: span, strapScore: nil, recordedTimeZone: zone)
+        }, intoTheNightBlocks: false)
+        // A nap the wearer edited or deleted is refused (136l): in the way, whichever source holds it.
+        blockers += memory.refused
+
+        // 4. The stored night's own earlier fragments (a night already joined), without its lead-in and
         //    its awake fill. A fragment the night now reaches over is its own, never in the way.
         if let row = ownRow, !row.isManuallyEdited, row.isStrapNight(log: log), row.inBedStart < inBedStart {
             let window = DateInterval(start: row.inBedStart, end: row.inBedEnd)
