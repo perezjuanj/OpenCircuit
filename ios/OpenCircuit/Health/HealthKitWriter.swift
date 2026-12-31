@@ -3220,7 +3220,17 @@ final class HealthKitWriter {
     private func deleteNightSleep(from start: Date, to end: Date,
                                   napWindows: [DateInterval], keeping newUUIDs: [String]) async throws {
         guard end > start else { return }
-        let type = HKCategoryType(.sleepAnalysis)
+        _ = try await store.deleteObjects(
+            of: HKCategoryType(.sleepAnalysis),
+            predicate: Self.nightSleepDeletePredicate(from: start, to: end, napWindows: napWindows, keeping: newUUIDs))
+    }
+
+    /// What `deleteNightSleep` asks HealthKit to delete. `predicateForSamples` with no options matches a
+    /// sample that ends at or after the window's start and starts BEFORE its end, so a sample that ends
+    /// exactly at `start` is matched and one that starts exactly at `end` is not. A nap that ends where
+    /// the night starts must therefore be one of `napWindows` (`LocalStore.healthWrittenNapWindows`).
+    static func nightSleepDeletePredicate(from start: Date, to end: Date,
+                                          napWindows: [DateInterval], keeping newUUIDs: [String]) -> NSPredicate {
         var subs: [NSPredicate] = [
             HKQuery.predicateForSamples(withStart: start, end: end, options: []),
         ]
@@ -3233,8 +3243,7 @@ final class HealthKitWriter {
             subs.append(NSCompoundPredicate(notPredicateWithSubpredicate:
                 HKQuery.predicateForSamples(withStart: window.start, end: window.end, options: [])))
         }
-        let pred = subs.count == 1 ? subs[0] : NSCompoundPredicate(andPredicateWithSubpredicates: subs)
-        _ = try await store.deleteObjects(of: type, predicate: pred)
+        return subs.count == 1 ? subs[0] : NSCompoundPredicate(andPredicateWithSubpredicates: subs)
     }
 
     /// Decision 126c: a retry of an owed night clean (`owedNightCleanPredicate`). Throws so the retry can
