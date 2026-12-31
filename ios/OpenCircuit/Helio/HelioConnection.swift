@@ -272,6 +272,7 @@ final class HelioConnection: NSObject {
         }
         UserDefaults.standard.removeObject(forKey: Self.savedPeripheralKey)
         HelioEveningMemory.clear()   // decision 136l: the remembered evening parts go with the strap
+        // Decision 136w: the kept answers (`HelioEveningVerdicts`) stay with the stored rows they describe.
     }
 
     /// Drop and re-open the link: a fresh auth with the key saved now.
@@ -508,11 +509,12 @@ final class HelioConnection: NSObject {
     /// time T Sleep Focus ended, if a Focus wake is behind this flush (decision 31's in-memory T): it
     /// reaches `flushStrap`, which decides per night with the persisted T (decision 78a).
     static func healthFlush(timeline: SyncDeviceID, store: LocalStore, nights: [HelioSleepSelection.Night],
-                            identity: WearableIdentity?, nightsFinalized: Date? = nil) async -> HealthKitWriter.FlushResult? {
+                            identity: WearableIdentity?, nightsFinalized: Date? = nil,
+                            now: Date = Date()) async -> HealthKitWriter.FlushResult? {
         // Decision 136u: the evening step runs on every strap flush, also one that writes nothing.
         func judgeOnly() {
-            _ = strapNights(nights.map(\.segments), store: store, timeline: timeline, now: Date(),
-                            finalization: SleepFocusFinalization.nights(inMemory: nightsFinalized, flushStartsAt: Date(), defaults: .standard))
+            _ = strapNights(nights.map(\.segments), store: store, timeline: timeline, now: now,
+                            finalization: SleepFocusFinalization.nights(inMemory: nightsFinalized, flushStartsAt: now, defaults: .standard))
         }
         guard HealthKitWriter.isAvailable else {
             judgeOnly()
@@ -530,7 +532,7 @@ final class HelioConnection: NSObject {
             return nil
         }
         let flush = await flushStrap(HealthKitWriter(), store: store, timeline: timeline,
-                                     nights: nights.map(\.segments), focusEndedAt: nightsFinalized)
+                                     nights: nights.map(\.segments), focusEndedAt: nightsFinalized, now: now)
         helioLog.notice("helio: Health flush samples=\(flush.samples, privacy: .public) sleep=\(flush.sleepSegments, privacy: .public) steps=\(flush.steps, privacy: .public) rhr=\(flush.restingDays, privacy: .public)\(flush.recoveryHRVLogSuffix, privacy: .public)")
         return flush
     }
@@ -577,7 +579,11 @@ final class HelioConnection: NSObject {
             return DateInterval(start: start, end: end)
         }
         let held = store.judgeHelioEveningNights(carried: nights, timeline: timeline, now: now, finalization: finalization)
-        let stored = nights.compactMap { window($0).flatMap { store.storedStrapNightSegments(overlapping: $0, timeline: timeline) } }
+        // 136y: a carried night is offered as stored, never as the copy the caller made before the step.
+        // A copy no stored strap row overlaps (nothing to join, nothing stored) is offered as it is.
+        let stored = nights.map { night in
+            window(night).flatMap { store.storedStrapNightSegments(overlapping: $0, timeline: timeline) } ?? night
+        }
         var offered: [[SleepSegment]] = []
         var windows: Set<DateInterval> = []
         for night in stored + store.strapNightsAwaitingHealth(timeline: timeline, now: now, finalization: finalization) {

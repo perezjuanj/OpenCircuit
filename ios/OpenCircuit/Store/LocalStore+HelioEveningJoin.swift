@@ -45,12 +45,14 @@ extension LocalStore {
     /// Such a row with no answer:
     /// - shorter than its first hour: no answer, written as is (judged before any later extension's rewrite);
     /// - the strap's activity cursor before the end of its first hour, and no more than
-    ///   `strapNewestNightHealthBuffer` since its end: held, no answer;
+    ///   `strapNewestNightHealthBuffer` since its end: held, no answer. (No activity cursor at all, a strap
+    ///   whose activity round never stored a minute, holds nothing: there is no fetch to wait for.);
     /// - else judged (`HelioEveningJoin.join`) on what is stored, and the answer is kept.
     ///
     /// Then the answer is applied (also an answer kept by an earlier flush whose save never happened, 136x): in
     /// ONE save the joined row and the removal of the naps its parts came from. Applying twice changes nothing.
-    /// Nothing at all with an empty ownership log (a ring-only install).
+    /// A night whose save fails is held too, so Health never gets it without its parts. Nothing at all with an
+    /// empty ownership log (a ring-only install).
     @discardableResult
     func judgeHelioEveningNights(carried: [[SleepSegment]], timeline: SyncDeviceID, now: Date,
                                  finalization: SleepFocusFinalization.Nights = .none) -> [DateInterval] {
@@ -65,7 +67,7 @@ extension LocalStore {
         let since = now.addingTimeInterval(-Self.strapNightHealthLookback)
         let descriptor = FetchDescriptor<StoredSleepSummary>(predicate: #Predicate { $0.inBedStart >= since },
                                                              sortBy: [SortDescriptor(\.night, order: .forward)])
-        let activityCursor = helioFetchCursors(device: timeline)[.activity] ?? .distantPast
+        let activityCursor = helioFetchCursors(device: timeline)[.activity]
         var held: [DateInterval] = []
         for row in (try? context.fetch(descriptor)) ?? [] {
             guard row.inBedEnd > row.inBedStart, !row.isManuallyEdited,
@@ -89,7 +91,7 @@ extension LocalStore {
                 guard let firstSleep = segments.filter({ Self.isAsleepStage($0.stage) }).map(\.start).min() else { continue }
                 let hourEnd = firstSleep.addingTimeInterval(HelioInBedLeadIn.sleepingLevelSpan)
                 guard base.window.end >= hourEnd else { continue }
-                if activityCursor < hourEnd, now.timeIntervalSince(nightEnd) <= Self.strapNewestNightHealthBuffer {
+                if let activityCursor, activityCursor < hourEnd, now.timeIntervalSince(nightEnd) <= Self.strapNewestNightHealthBuffer {
                     held.append(stored)
                     continue
                 }
@@ -111,16 +113,21 @@ extension LocalStore {
             guard let verdict else { continue }
             let joined = HelioEveningJoin.apply(verdict.joinedParts(zone: base.recordedTimeZone), to: base)
             guard joined != base else { continue }
-            saveHelioEveningJoin(joined, record: base, device: timeline)
+            if !saveHelioEveningJoin(joined, record: base, device: timeline) { held.append(stored) }
         }
         return held
     }
+
+    /// 136x: the save of a joined row. Replaceable only by tests (a save that fails, standing in for a stop
+    /// between the kept answer and the row).
+    static var eveningJoinWillSave: @MainActor () throws -> Void = {}
 
     /// 136x: `joined` stored over its row, and the strap's auto naps its parts came from removed, in the one
     /// save `saveHelioNight` makes. The night gets its awake fill and lead-in (136h); its skin temperature is
     /// judged over the record's own sleep (`record`), as without the join. A removed nap's Health span is
     /// remembered for the pruned-nap clean after the save, as `pruneAutoNaps` does.
-    private func saveHelioEveningJoin(_ joined: HelioSleepSelection.Night, record: HelioSleepSelection.Night, device: SyncDeviceID) {
+    private func saveHelioEveningJoin(_ joined: HelioSleepSelection.Night, record: HelioSleepSelection.Night, device: SyncDeviceID) -> Bool {
+        guard (try? Self.eveningJoinWillSave()) != nil else { return false }
         let parts = joined.window.start < record.window.start ? DateInterval(start: joined.window.start, end: record.window.start) : nil
         let naps = parts.map { autoNaps(overlapping: $0.start, to: $0.end) } ?? []
         let spans = naps.compactMap(prunedNapHealthSpan)
@@ -130,9 +137,10 @@ extension LocalStore {
         let outcome = try? saveHelioNight(night, device: device, replacingStoredCopy: true, temperatureSpans: record.sleepSpans)
         guard outcome == .inserted || outcome == .updated, !context.hasChanges else {
             context.rollback()
-            return
+            return false
         }
         for span in spans { rememberPrunedNapHealthSpan(span) }
+        return true
     }
 
     /// 136b-136d on the store: `night`'s earlier parts (the stored auto naps and kept-out blocks, then the
