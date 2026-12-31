@@ -166,6 +166,11 @@ public enum WorkoutSetLogs {
             guard let last = entry.sets.last(where: { $0.rowId == item.id }),
                   let weight = last.weight, weight != item.weight else { continue }
             out.items[i].weight = weight
+            // A real weight logged on a stated-bodyweight row replaces the statement (review M5):
+            // otherwise the flag would make the run ignore this weight next time.
+            if item.bodyweight == true, weight.kg > 0 {
+                out.items[i].bodyweight = nil
+            }
             changed = true
         }
         return changed ? out : nil

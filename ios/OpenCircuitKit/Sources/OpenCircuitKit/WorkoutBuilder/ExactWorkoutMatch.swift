@@ -38,6 +38,12 @@ public enum ExactWorkoutMatch {
         case countMismatch(stated: Int, built: Int)
         /// A per-set list longer or shorter than the row's sets.
         case perSetCountMismatch(row: String)
+        /// "A1/A2" markers or the word superset: the app builds them as single exercises (review N2).
+        case supersets
+        /// "Day 1 … Day 2 …": more than one day, built as one workout (round 2).
+        case multipleDays(days: Int)
+        /// "1.000 kg": read as a thousands number; the decimal reading also exists (review N1).
+        case ambiguousNumber(row: String, text: String)
     }
 
     /// The id prefix of a row kept as written: impossible in the bank, so run, log, history and export
@@ -45,8 +51,13 @@ public enum ExactWorkoutMatch {
     public static let typedIdPrefix = "typed-"
 
     public static func typedId(for text: String) -> String {
-        let slug = normalize(text).split(separator: " ").joined(separator: "-").prefix(40)
-        return typedIdPrefix + (slug.isEmpty ? "row" : String(slug))
+        let full = normalize(text).split(separator: " ").joined(separator: "-")
+        if full.isEmpty { return typedIdPrefix + "row" }
+        guard full.count > 40 else { return typedIdPrefix + full }
+        // Long texts sharing their first 40 characters stay distinct: a short stable hash.
+        var hash: UInt64 = 5381
+        for byte in full.utf8 { hash = hash &* 33 &+ UInt64(byte) }
+        return typedIdPrefix + full.prefix(40) + "-" + String(format: "%06x", hash % 0x1000000)
     }
 
     // MARK: - Build (the draft -> WorkoutItems)
@@ -66,8 +77,12 @@ public enum ExactWorkoutMatch {
         for entry in draft.entries {
             let rowName = entry.text
             let exercise = match(entry, bank: bank)
-            for fragment in entry.unread {
+            var seenFragments = Set<String>()
+            for fragment in entry.unread where seenFragments.insert(fragment).inserted {
                 notices.append(.unread(row: rowName, fragment: fragment))
+            }
+            for text in entry.ambiguousNumbers where seenFragments.insert(text).inserted {
+                notices.append(.ambiguousNumber(row: rowName, text: text))
             }
 
             // Sets.
@@ -190,7 +205,10 @@ public enum ExactWorkoutMatch {
                                    sets: finalSets, reps: reps, holdSeconds: hold, restSeconds: rest,
                                    weight: bodyweight ? nil : weight)
             item.perSetReps = perSetReps
-            item.perSetWeights = bodyweight ? nil : perSetWeights
+            // A per-set list with no weights left collapses to none, so the file stays version 1
+            // and the editor keeps one weight field (review nit).
+            let keptPerSet = bodyweight ? nil : perSetWeights
+            item.perSetWeights = keptPerSet?.contains(where: { $0 != nil }) == true ? keptPerSet : nil
             item.bodyweight = bodyweight ? true : nil
             items.append(item)
         }
@@ -201,7 +219,14 @@ public enum ExactWorkoutMatch {
         if let stated = draft.statedCount, stated != items.count {
             notices.append(.countMismatch(stated: stated, built: items.count))
         }
-        for fragment in draft.unread {
+        if draft.supersets {
+            notices.append(.supersets)
+        }
+        if draft.dayNumbers.count > 1 {
+            notices.append(.multipleDays(days: draft.dayNumbers.count))
+        }
+        var seenDraftFragments = Set<String>()
+        for fragment in draft.unread where seenDraftFragments.insert(fragment).inserted {
             notices.append(.unread(row: "", fragment: fragment))
         }
         return Output(name: draft.name, items: items, notices: notices)
@@ -213,10 +238,21 @@ public enum ExactWorkoutMatch {
         let query = tokens(entry.text)
         guard !query.isEmpty else { return nil }
         let byId = Dictionary(bank.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let entryHasWeight = entry.weight != nil
+            || entry.perSetWeights?.contains(where: { $0 != nil }) == true
 
-        // The alias table first: common shorthand. The text's equipment may veto an alias (a
+        // A bare "squat(s)" (any language): the everyday meaning is the barbell back squat; only a
+        // stated bodyweight makes it the bodyweight squat. Explainable both ways, never a coin toss.
+        if query.count == 1, let only = query.first, squatFamilyWords.contains(where: { same($0, only) }) {
+            if let exercise = byId[entry.bodyweight ? "wger-1951" : "everkinetic-485"] {
+                return exercise
+            }
+        }
+
+        // The alias table next: common shorthand, keys normalised like the lookup (review M2), a
+        // plural matching like its singular (review M3). The text's equipment may veto an alias (a
         // parenthetical that names other gear falls through to the candidates).
-        if let id = aliases[normalize(entry.text)], let exercise = byId[id] {
+        if let id = aliasId(for: entry.text), let exercise = byId[id] {
             if entry.equipment.isEmpty || !exercise.gear.isDisjoint(with: entry.equipment) {
                 return exercise
             }
@@ -246,8 +282,46 @@ public enum ExactWorkoutMatch {
         }
         let scored = candidates.map { (score($0), $0) }.sorted { $0.0 < $1.0 }
         guard let best = scored.first, scored.count > 1 else { return scored.first?.1 }
-        return scored[1].0 > best.0 ? best.1 : nil
+        if scored[1].0 > best.0 { return best.1 }
+        // A tie: a stated weight prefers the one geared variant ("Kniebeugen 5x5 mit 100 kg" is the
+        // barbell squat). Otherwise it stays unmatched with the candidates a tap away (review M1).
+        if entryHasWeight {
+            let tied = scored.prefix(while: { $0.0 == best.0 }).map(\.1)
+            let geared = tied.filter { !$0.gear.isEmpty }
+            if geared.count == 1 { return geared[0] }
+        }
+        return nil
     }
+
+    /// Bare squat words across the six languages, for the weighted/bodyweight split.
+    static let squatFamilyWords: Set<String> = ["squat", "squats", "kniebeuge", "kniebeugen",
+                                                "sentadilla", "sentadillas", "agachamento",
+                                                "agachamentos"]
+
+    /// The alias id for a text: keys normalised exactly like the lookup, and a plural falls back
+    /// to its singular ("deadlifts" matches like "deadlift").
+    static func aliasId(for text: String) -> String? {
+        let norm = normalize(text)
+        if let id = normalizedAliases[norm] { return id }
+        let singular = norm.split(separator: " ").map { token -> String in
+            var s = String(token)
+            if s.count >= 3, s.hasSuffix("s"), !s.hasSuffix("ss") { s.removeLast() }
+            return s
+        }.joined(separator: " ")
+        guard singular != norm else { return nil }
+        return normalizedAliases[singular]
+    }
+
+    /// `aliases` with every key normalised (review M2: "curl de biceps" must fire even though
+    /// normalising drops "de").
+    static let normalizedAliases: [String: String] = {
+        var out: [String: String] = [:]
+        for (key, id) in aliases {
+            let norm = normalize(key)
+            out[norm] = out[norm] ?? id
+        }
+        return out
+    }()
 
     /// The closest exercises to a kept-as-written row, best first: shared words (the last word of the
     /// query weighs double, it is usually the movement), then the text's equipment, then fewer extra
@@ -308,18 +382,26 @@ public enum ExactWorkoutMatch {
         tokens(text).joined(separator: " ")
     }
 
-    /// Folded, dashes and punctuation to spaces, filler words dropped. The folding is the typed-request
-    /// readers' own `WorkoutRequestReading.folded` (steer 2026-12-30: reuse it, never a copy), so bank
+    /// Folded, dashes and punctuation to spaces, filler words dropped, gym shorthand expanded
+    /// ("db" reads as "dumbbell"). The folding is the typed-request readers' own
+    /// `WorkoutRequestReadingGlue.folded` (steer 2026-12-30: reuse it, never a copy), so bank
     /// names and typed names normalise identically on both paths.
     static func tokens(_ text: String) -> [String] {
         WorkoutRequestReadingGlue.folded(text).split(separator: " ").map(String.init)
             .filter { !fillerWords.contains($0) }
+            .map { shorthand[$0] ?? $0 }
     }
 
+    /// Gym shorthand that reads as the full word in names ("incline db press").
+    static let shorthand: [String: String] = ["db": "dumbbell", "bb": "barbell", "kb": "kettlebell"]
+
     /// Two name words are the same when they match exactly or up to a plural/ending
-    /// (press/presses, kniebeuge/kniebeugen, liegestutz/liegestutze, curl/curls).
+    /// (press/presses, kniebeuge/kniebeugen, liegestutz/liegestutze, curl/curls, fly/flys).
     static func same(_ a: String, _ b: String) -> Bool {
         if a == b { return true }
+        // A plain plural "s" already counts from three letters ("ups" vs "up", "flys" vs "fly").
+        if a.count >= 3, a.hasSuffix("s"), !a.hasSuffix("ss"), String(a.dropLast()) == b { return true }
+        if b.count >= 3, b.hasSuffix("s"), !b.hasSuffix("ss"), String(b.dropLast()) == a { return true }
         guard a.count > 3, b.count > 3 else { return false }
         for suffix in ["es", "s", "en", "n", "e"] {
             if a.hasSuffix(suffix), String(a.dropLast(suffix.count)) == b { return true }
@@ -328,12 +410,65 @@ public enum ExactWorkoutMatch {
         return false
     }
 
+    // MARK: - Which path (135a, round 2)
+
+    /// Whether a message is a WRITTEN LIST for the exact path. Structure first (at least one entry
+    /// with numbers), then the round-2 rule: at least one entry's name must hold a word the bank
+    /// or the alias table knows, beyond bare body areas and generic titles — otherwise
+    /// "I did 5x5 yesterday" or "4 exercises, 3 sets each, chest and back" would stop being the
+    /// descriptions they are. An empty bank falls back to structure alone (nothing to check against).
+    public static func isExact(_ message: String, bank: [Exercise]) -> Bool {
+        let draft = ExactWorkoutText.parse(message)
+        guard !draft.entries.isEmpty else { return false }
+        guard !bank.isEmpty else { return true }
+        var vocabulary = Set<String>()
+        for exercise in bank {
+            for names in languagesTokens(exercise) { vocabulary.formUnion(names) }
+        }
+        for key in normalizedAliases.keys { vocabulary.formUnion(key.split(separator: " ").map(String.init)) }
+        vocabulary.subtract(nameStopWords)
+        return draft.entries.contains { entry in
+            let toks = tokens(entry.text)
+            let hasVocab = toks.contains { token in
+                !nameStopWords.contains(token) && vocabulary.contains { same($0, token) }
+            }
+            if hasVocab { return true }
+            // An unknown name still reads as an exercise when the entry is fully structured
+            // ("Zottman carry 3x10 at 20 lb"): kept-as-written rows must stay on the exact path.
+            // "I did 5x5" and "Do 10 more minutes" have no real name word, so they stay descriptions.
+            let strong = entry.sets != nil
+                && (entry.reps != nil || entry.perSetReps != nil || entry.holdSeconds != nil
+                    || entry.weight != nil || entry.perSetWeights != nil)
+            let hasRealWord = toks.contains { !nameStopWords.contains($0) && $0.count >= 3 }
+            return strong && hasRealWord
+        }
+    }
+
+    /// Words that never make a name an exercise on their own: bare body areas in the six languages,
+    /// generic titles and day words.
+    static let nameStopWords: Set<String> = {
+        var out: Set<String> = [
+            "chest", "back", "shoulder", "shoulders", "arm", "arms", "leg", "legs", "core", "abs",
+            "body", "upper", "lower", "full", "push", "pull",
+            "brust", "rucken", "schulter", "schultern", "beine", "bein", "bauch", "korper",
+            "pecho", "espalda", "hombro", "hombros", "brazo", "brazos", "pierna", "piernas", "cuerpo",
+            "poitrine", "dos", "epaule", "epaules", "bras", "jambe", "jambes", "corps",
+            "petto", "schiena", "spalla", "spalle", "braccio", "braccia", "gamba", "gambe", "corpo",
+            "peito", "costas", "ombro", "ombros", "braco", "bracos", "perna", "pernas",
+            "did", "does", "doing", "more", "less", "time", "yesterday", "today", "i", "we",
+        ]
+        out.formUnion(ExactWorkoutText.genericTitleWords)
+        out.formUnion(ExactWorkoutText.dayWords)
+        return out
+    }()
+
     static let fillerWords: Set<String> = ["the", "a", "an", "with", "to", "on", "mit", "der", "die",
                                            "das", "ein", "eine", "am", "an", "im", "con", "el", "la",
                                            "los", "las", "un", "una", "en", "de", "del", "avec", "le",
                                            "les", "au", "aux", "du", "des", "alla", "alle", "ai", "agli",
                                            "il", "lo", "gli", "sur", "da", "di", "com", "o", "os", "as",
-                                           "um", "uma", "no", "na", "nos", "nas", "sin", "senza", "sem"]
+                                           "um", "uma", "no", "na", "nos", "nas", "sin", "senza", "sem",
+                                           "do", "dos"]
 
     static func gearToken(_ token: String) -> Gear? { ExactWorkoutText.gearWords[token] }
 
@@ -358,7 +493,6 @@ public enum ExactWorkoutMatch {
         "flat bench press": "wger-73",
         "incline bench press": "wger-538",
         "incline press": "wger-538",
-        "squat": "everkinetic-485",
         "back squat": "everkinetic-485",
         "front squat": "wger-257",
         "deadlift": "wger-184",
@@ -412,18 +546,24 @@ public enum ExactWorkoutMatch {
         "calf raises": "wger-1243",
         "russian twist": "wger-1193",
         "russian twists": "wger-1193",
+        "shoulder press": "wger-567",
+        "cable fly": "wger-323",
+        "cable flys": "wger-323",
+        "cable flies": "wger-323",
+        "fly": "wger-238",
+        "flys": "wger-238",
+        "flies": "wger-238",
+        "ez bar curl": "wger-91",
+        "ez curl": "wger-91",
+        "bench": "wger-73",
         "one arm row": "wger-1186",
         "single arm row": "wger-1186",
         "one arm dumbbell row": "wger-1186",
         "single arm dumbbell row": "wger-1186",
         "one arm bent over row": "wger-1186",
-        "dips": "wger-1000",
-        "dip": "wger-1000",
         "shrug": "wger-572",
         "shrugs": "wger-572",
-        // de
-        "kniebeuge": "everkinetic-485",
-        "kniebeugen": "everkinetic-485",
+        // de (bare squat words are handled by the weighted squat rule, not the table)
         "kreuzheben": "wger-184",
         "rumanisches kreuzheben": "wger-507",
         "klimmzug": "wger-475",
@@ -440,8 +580,6 @@ public enum ExactWorkoutMatch {
         "bizepscurl": "wger-92",
         "bizepscurls": "wger-92",
         // es
-        "sentadilla": "everkinetic-485",
-        "sentadillas": "everkinetic-485",
         "peso muerto": "wger-184",
         "peso muerto rumano": "wger-507",
         "dominada": "wger-475",
@@ -471,6 +609,7 @@ public enum ExactWorkoutMatch {
         "rowing": "wger-81",
         "curl biceps": "wger-92",
         "planche": "wger-458",
+        "gainage": "wger-458",
         // it
         "panca piana": "wger-73",
         "stacco": "wger-184",
@@ -484,8 +623,6 @@ public enum ExactWorkoutMatch {
         "affondi": "wger-999",
         "rematore": "wger-81",
         // pt
-        "agachamento": "everkinetic-485",
-        "agachamentos": "everkinetic-485",
         "levantamento terra": "wger-184",
         "barra fixa": "wger-475",
         "flexao": "wger-1551",

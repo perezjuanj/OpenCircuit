@@ -97,13 +97,17 @@ final class ExactWorkoutTextTests: XCTestCase {
 
     func testExactMessagesTakeTheExactPath() {
         for message in Self.exactMessages {
-            XCTAssertTrue(ExactWorkoutText.isExact(message), "should be exact: \(message)")
+            XCTAssertTrue(ExactWorkoutMatch.isExact(message, bank: WorkoutBuilderFixture.exercises),
+                          "should be exact: \(message)")
         }
     }
 
     func testOtherMessagesStayWithTheReader() {
+        // The app routes with the vocabulary-aware check (round 2): an entry whose name holds no
+        // word the bank or aliases know ("Do 10 more minutes…") is a description.
         for message in Self.notExactMessages {
-            XCTAssertFalse(ExactWorkoutText.isExact(message), "should NOT be exact: \(message)")
+            XCTAssertFalse(ExactWorkoutMatch.isExact(message, bank: WorkoutBuilderFixture.exercises),
+                           "should NOT be exact: \(message)")
         }
     }
 
