@@ -1075,7 +1075,7 @@ final class StrapEveningJoinTests: XCTestCase {
 
     /// The activity round fails until 3 h 15 min after the night: held for 3 h, then judged on what is stored
     /// (no heart rate in the first hour: not joined), and never judged again when the minutes come. The part
-    /// stays the nap it is, in the store and Health once.
+    /// stays the nap it is in the store (Health never holds it twice; whether it keeps it at all is U1).
     func testAnActivityRoundFailingPastThreeHoursJudgesTheNightOnWhatIsStored() async throws {
         var scene = stillGap
         scene.activityFails = { at in at >= -0.5 && at < 6.5 + 3.25 }
