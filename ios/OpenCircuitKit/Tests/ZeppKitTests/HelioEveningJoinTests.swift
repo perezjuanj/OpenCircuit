@@ -325,6 +325,36 @@ final class HelioEveningJoinTests: XCTestCase {
         XCTAssertEqual(Join.apply(awake.parts, to: record(bed, wake)), awake.night)
     }
 
+    /// Heart rate in 29 of the first hour's 60 minutes: not joined, for good (136v; it was "nothing judged"
+    /// while the night was judged during the night). In 30 (half) the night joins.
+    func testUnderHalfTheFirstHourCoveredIsNotJoinedForGood() {
+        func run(_ covered: Int) -> Join.Result {
+            Join.join(record(bed, wake), candidates: [block(1260, 1320)], blockers: [], ownedSince: .distantPast,
+                      heartRate: beats(1320, bed) + beats(bed, bed + covered) + beats(bed + 60, bed + 61), steps: [])
+        }
+        XCTAssertEqual(run(29).night, record(bed, wake))
+        XCTAssertEqual(run(29).counts, Join.Counts(notJoined: 1))
+        XCTAssertFalse(run(29).isPending)
+        XCTAssertEqual(startMinute(run(30)), 1260)
+        XCTAssertEqual(run(30).counts, Join.Counts(joinedAsleep: 1))
+    }
+
+    /// The whole hour covered and no heart-rate minute after it: judged, and the night joins (136t: the
+    /// night is over when it is judged, so nothing waits for a later minute; 136q's wait is gone). A later
+    /// minute, or one with no reading, changes nothing.
+    func testTheWholeHourCoveredIsJudgedWithNoMinuteAfterIt() {
+        func run(_ heartRate: [HelioInBedLeadIn.HeartRateMinute]) -> Join.Result {
+            Join.join(record(bed, wake), candidates: [block(1260, 1320)], blockers: [], ownedSince: .distantPast,
+                      heartRate: beats(1320, bed) + heartRate, steps: [])
+        }
+        XCTAssertEqual(startMinute(run(beats(bed, bed + 60))), 1260, "the hour, nothing after it")
+        XCTAssertFalse(run(beats(bed, bed + 60)).isPending)
+        XCTAssertEqual(startMinute(run(beats(bed, bed + 61))), 1260, "a minute at the hour's end")
+        XCTAssertEqual(startMinute(run(beats(bed, bed + 60) + beats(bed + 75, bed + 76))), 1260, "a later minute")
+        XCTAssertEqual(startMinute(run(beats(bed, bed + 60) + [HelioInBedLeadIn.HeartRateMinute(time: at(bed + 60), bpm: 0)])), 1260,
+                       "a minute with no reading")
+    }
+
     /// The level is the whole first hour's median: 15 min at 72 then 45 at 60 is a level of 60, so a gap
     /// at 72 (over level + 5) is awake, as it would be once the record's first minutes are history.
     func testTheLevelIsTheWholeFirstHoursMedian() {
