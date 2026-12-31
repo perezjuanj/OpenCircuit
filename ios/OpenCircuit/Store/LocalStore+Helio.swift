@@ -734,6 +734,8 @@ final class HelioStoreSink: HelioHistorySink {
             let replacing = promotion != nil || (extending == nil && store.helioReplacesStoredCopy(with: night, sleep: filled))
             let outcome = try store.saveHelioNight(night, device: timeline, replacingStoredCopy: replacing,
                                                    temperatureSpans: temperatureSpans)
+            // Decision 136ad: the evening step judges the stored night in the zone it was recorded in.
+            if let zone = staged.recordedTimeZone { LocalStore.keepHelioNightZone(zone, window: night.window, now: now) }
             // Keyed by the stitched sleep's own window (what `storeNaps` looks up), never the lead-in's.
             nightOutcomes[staged.window] = outcome
             if outcome == .inserted || outcome == .updated { storedNights.append(night) }

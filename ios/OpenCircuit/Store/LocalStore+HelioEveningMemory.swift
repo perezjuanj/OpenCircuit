@@ -146,9 +146,7 @@ enum HelioEveningVerdicts {
 
     /// One night's answer.
     struct Verdict: Codable, Equatable {
-        /// The night's key (`SleepNightKey`) and the window it was judged on (without its parts, lead-in and
-        /// awake fill), seconds since 1970.
-        var key: Double
+        /// The window the night was judged on (without its parts, lead-in and awake fill), seconds since 1970.
         var record: [Double]
         /// The parts that joined, nearest first. Empty: not joined.
         var parts: [Part]
@@ -163,11 +161,11 @@ enum HelioEveningVerdicts {
 
         var recordWindow: DateInterval? { HelioEveningMemory.span(record) }
 
-        /// Whether this is the answer for a night over `window`: the same key, and the windows overlap.
+        /// Whether this is the answer for a night over `window`: the windows overlap. Overlap alone (136ad): two
+        /// stored nights never overlap, and a night key made in another zone must not orphan an answer.
         func matches(_ window: DateInterval) -> Bool {
             guard let judged = recordWindow else { return false }
-            return key == SleepNightKey.night(inBedStart: window.start, inBedEnd: window.end).timeIntervalSince1970
-                && judged.start < window.end && window.start < judged.end
+            return judged.start < window.end && window.start < judged.end
         }
 
         func joinedParts(zone: TimeZone?) -> [HelioEveningJoin.JoinedPart] {
@@ -205,7 +203,75 @@ enum HelioEveningVerdicts {
     }
 }
 
+/// Decision 136ad: the zone each stored strap night was recorded in, which its row doesn't hold. The step
+/// judges 136a's 18:00 and the night's key in it; a night with none is judged in the phone's zone.
+///
+/// - Kept by the sync whenever it stores a strap night (`storeNights`), the identifier of the strap record's
+///   zone with the stored window; an entry overlapping it is replaced.
+/// - The memory's bounds: 30 days after the night ended, at most `HelioEveningMemory.limit`.
+/// - Like the answers, it describes stored rows: cleared by the store wipe only, never by "Reset sync state"
+///   or forgetting the strap (the rows stay, and would be judged in the phone's zone). A value that doesn't
+///   decode, or carries another version, reads as empty.
+enum HelioNightZones {
+
+    static let key = "sleep.strapNightZones.v1"
+
+    static let version = 1
+
+    struct Value: Codable, Equatable {
+        var version: Int
+        var nights: [Entry]
+    }
+
+    struct Entry: Codable, Equatable {
+        /// The stored night's window, seconds since 1970.
+        var window: [Double]
+        /// `TimeZone.identifier` of the zone the strap recorded it in.
+        var zone: String
+    }
+
+    static func read(_ defaults: UserDefaults = .standard) -> [Entry] {
+        guard let data = defaults.data(forKey: key),
+              let value = try? JSONDecoder().decode(Value.self, from: data), value.version == version else { return [] }
+        return value.nights.filter { HelioEveningMemory.span($0.window) != nil }
+    }
+
+    static func write(_ nights: [Entry], _ defaults: UserDefaults = .standard) {
+        guard !nights.isEmpty else {
+            defaults.removeObject(forKey: key)
+            return
+        }
+        if let data = try? JSONEncoder().encode(Value(version: version, nights: nights)) { defaults.set(data, forKey: key) }
+    }
+
+    static func clear(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key)
+    }
+}
+
 extension LocalStore {
+
+    /// 136ad: keep `zone` for the strap night stored over `window`.
+    static func keepHelioNightZone(_ zone: TimeZone, window: DateInterval, now: Date) {
+        guard window.duration > 0 else { return }
+        let oldest = now.addingTimeInterval(-HelioEveningMemory.lifetime)
+        var nights = HelioNightZones.read().filter { entry in
+            guard let span = HelioEveningMemory.span(entry.window) else { return false }
+            return span.end >= oldest && !(span.start < window.end && window.start < span.end)
+        }
+        nights.append(HelioNightZones.Entry(window: [window.start.timeIntervalSince1970, window.end.timeIntervalSince1970],
+                                            zone: zone.identifier))
+        nights.sort { $0.window[0] < $1.window[0] }
+        if nights.count > HelioEveningMemory.limit { nights.removeFirst(nights.count - HelioEveningMemory.limit) }
+        HelioNightZones.write(nights)
+    }
+
+    /// 136ad: the zone the strap night over `window` was recorded in, if one was kept.
+    func helioRecordedZone(overlapping window: DateInterval) -> TimeZone? {
+        HelioNightZones.read().last { entry in
+            HelioEveningMemory.span(entry.window).map { $0.start < window.end && window.start < $0.end } ?? false
+        }.flatMap { TimeZone(identifier: $0.zone) }
+    }
 
     /// 136l: remember this sync's strap-owned sleeps that could be an earlier part. Never a window the
     /// strap does not wholly own, never one the wearer refused.

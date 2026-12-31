@@ -744,6 +744,7 @@ struct OpenCircuitApp: App {
         SleepScoreFactorStore.shared.removeAll()
         HelioEveningMemory.clear()   // decision 136l: the remembered evening parts describe a wiped history
         HelioEveningVerdicts.clear()   // decision 136w: so do the kept answers
+        HelioNightZones.clear()   // decision 136ad: and the stored nights' recorded zones
         let fresh: ModelContainer
         do {
             fresh = try ModelContainer(for: schema, migrationPlan: MigrationPlan.self,

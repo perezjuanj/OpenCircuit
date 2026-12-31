@@ -21,8 +21,15 @@ import ZeppKit
 private let eMidnight: TimeInterval = 1_791_936_000          // 2026-10-14T00:00:00Z
 private let eNow = Date(timeIntervalSince1970: eMidnight + 12 * 3600)
 private let eKeyHex = "00112233445566778899aabbccddeeff"
-/// Local hour `h` of the night's wake day (negative: the evening before).
-private func hour(_ h: Double) -> Date { Calendar.current.startOfDay(for: eNow).addingTimeInterval(h * 3600) }
+/// The zone the strap records in (every test runs with it as the phone's zone too, unless it changes it).
+private let recordedZone = TimeZone(identifier: "America/New_York")!
+/// Local hour `h` of the night's wake day in `recordedZone` (negative: the evening before), whatever the
+/// phone's zone is later.
+private func hour(_ h: Double) -> Date {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = recordedZone
+    return calendar.startOfDay(for: eNow).addingTimeInterval(h * 3600)
+}
 private func span(_ from: Double, _ to: Double) -> DateInterval { DateInterval(start: hour(from), end: hour(to)) }
 private func minutes(_ m: Double) -> Double { m / 60 }
 
@@ -236,7 +243,7 @@ final class StrapEveningJoinTests: XCTestCase {
     override func setUp() {
         super.setUp()
         savedZone = NSTimeZone.default
-        NSTimeZone.default = TimeZone(identifier: "America/New_York")!
+        NSTimeZone.default = recordedZone
         clearOverlays()
         observabilitySuite = "StrapEveningJoinTests.observability.\(UUID().uuidString)"
         observability = ObservabilityStore(UserDefaults(suiteName: observabilitySuite)!)
@@ -265,6 +272,7 @@ final class StrapEveningJoinTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: LocalStore.owedNightCleansKey)
         HelioEveningMemory.clear()
         HelioEveningVerdicts.clear()
+        HelioNightZones.clear()
     }
 
     private func makeStore() throws -> LocalStore {
@@ -1230,6 +1238,113 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertEqual(writtenAsleep(health), try storedAsleep(store))
     }
 
+    // MARK: 136ad: the recorded zone, not the phone's
+
+    /// The night's syncs in New York (where the strap records) until 06:40, then the phone in `zone` for the
+    /// flush that judges it. The test host's `Calendar.current` follows `NSTimeZone.default` (its
+    /// `TimeZone.current` does not), so the zone truly changes for the step.
+    private func judgedIn(_ zone: String, _ scene: Scene, store: LocalStore, health: FakeHealth) async throws {
+        try await syncsUntil(scene.record.1 + minutes(10), scene, store: store, health: health)
+        XCTAssertNil(store.helioEveningVerdict(for: span(scene.record.0, scene.record.1)), "premise: not judged before the zone change")
+        NSTimeZone.default = TimeZone(identifier: zone)!
+        XCTAssertEqual(Calendar.current.timeZone.identifier, zone, "premise: the zone changed")
+        try await syncAndFlush(scene, at: scene.record.1 + minutes(30), store: store, health: health)
+    }
+
+    /// A night recorded in New York (a part 19:30-20:30, the record from 22:00) is judged in Los Angeles,
+    /// London and Tokyo: it joins as it does in New York (18:00 and the night's key in the recorded zone).
+    func testANightRecordedInNewYorkJoinsTheSameJudgedInAnotherZone() async throws {
+        let scene = Scene(parts: [(-4.5, -3.5)], record: (-2, 6))
+        for zone in ["America/Los_Angeles", "Europe/London", "Asia/Tokyo"] {
+            clearOverlays()
+            NSTimeZone.default = recordedZone
+            let store = try makeStore()
+            let health = FakeHealth()
+            try await judgedIn(zone, scene, store: store, health: health)
+            let row = try XCTUnwrap(try night(store), zone)
+            XCTAssertEqual(row.inBedStart, hour(-4.5), "joined: \(zone)")
+            XCTAssertEqual(try napRows(store).count, 0, zone)
+            XCTAssertEqual(store.helioEveningVerdict(for: span(-2, 6))?.parts.count, 1, zone)
+            XCTAssertEqual(writtenAsleep(health), try storedAsleep(store), zone)
+        }
+    }
+
+    /// A part from 17:30 recorded time never joins and one from 18:30 does, judged in Los Angeles, London
+    /// or Tokyo.
+    func testAPartFrom1730RecordedNeverJoinsAndOneFrom1830DoesInAnyZone() async throws {
+        for zone in ["America/Los_Angeles", "Europe/London", "Asia/Tokyo"] {
+            for (start, joins) in [(-6.5, false), (-5.5, true)] {
+                clearOverlays()
+                NSTimeZone.default = recordedZone
+                let scene = Scene(parts: [(start, start + 0.5)], record: (start + 2, 6))
+                let store = try makeStore()
+                let health = FakeHealth()
+                try await judgedIn(zone, scene, store: store, health: health)
+                let row = try XCTUnwrap(try night(store), zone)
+                let label = "\(zone), part from \(start)"
+                if joins {
+                    XCTAssertEqual(row.inBedStart, hour(start), label)
+                } else {
+                    XCTAssertGreaterThanOrEqual(row.inBedStart, hour(start + 0.5), label)
+                    XCTAssertEqual(try nightAsleepMinutes(in: span(start, start + 0.5), store), 0, label)
+                }
+                XCTAssertEqual(try asleepInBothNightAndNap(store), 0, label)
+            }
+        }
+    }
+
+    /// 136ad's list: a stored strap night keeps its recorded zone; a reset keeps it (the rows stay); 30 days,
+    /// the bound, and a value that doesn't decode or has another version reads as empty.
+    func testTheRecordedZonesAreKeptBoundedAndVersioned() throws {
+        let store = try makeStore()
+        try sync(stillGap, at: 7, store: store)
+        let row = try XCTUnwrap(try night(store))
+        let zone = try XCTUnwrap(store.helioRecordedZone(overlapping: DateInterval(start: row.inBedStart, end: row.inBedEnd)))
+        XCTAssertEqual(zone.secondsFromGMT(for: hour(0)), recordedZone.secondsFromGMT(for: hour(0)))
+        let kept = HelioNightZones.read()
+        let reset = SyncStateReset(defaults: .standard, syncRunning: { false }, workoutRunning: { false }, clearStrapBusyLatch: {})
+        XCTAssertEqual(reset.run(), .done)
+        XCTAssertEqual(HelioNightZones.read(), kept, "kept through the reset")
+        let unknown = try JSONEncoder().encode(HelioNightZones.Value(version: 2, nights: kept))
+        for bad: Any in [Data("not json".utf8), unknown, "text", Data()] {
+            UserDefaults.standard.set(bad, forKey: HelioNightZones.key)
+            XCTAssertEqual(HelioNightZones.read(), [], "\(bad)")
+            XCTAssertNil(store.helioRecordedZone(overlapping: span(-1, 6)))
+        }
+        HelioNightZones.clear()
+        let tokyo = TimeZone(identifier: "Asia/Tokyo")!
+        LocalStore.keepHelioNightZone(tokyo, window: span(-1, 6), now: hour(6) + HelioEveningMemory.lifetime)
+        XCTAssertEqual(store.helioRecordedZone(overlapping: span(5, 7)), tokyo)
+        LocalStore.keepHelioNightZone(recordedZone, window: span(23, 30), now: hour(6) + HelioEveningMemory.lifetime + 60)
+        XCTAssertNil(store.helioRecordedZone(overlapping: span(-1, 6)), "gone 30 days after it ended")
+        for day in 2..<(HelioEveningMemory.limit + 5) {
+            LocalStore.keepHelioNightZone(tokyo, window: span(Double(day) * 24 - 1, Double(day) * 24 + 6), now: hour(0))
+        }
+        XCTAssertEqual(HelioNightZones.read().count, HelioEveningMemory.limit)
+    }
+
+    /// Joined in New York; the strap extends the night after the phone moved to Los Angeles: the kept
+    /// answer is found (matched by overlap alone, never by a key made in another zone), the extension is
+    /// stored, and the joined part survives in the store and in Health.
+    func testAnExtensionAfterAZoneChangeFindsTheAnswerAndKeepsThePart() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncsUntil(7.5, stillGap, store: store, health: health)
+        XCTAssertEqual(try night(store)?.inBedStart, hour(-3), "premise: joined in New York")
+        NSTimeZone.default = TimeZone(identifier: "America/Los_Angeles")!
+        XCTAssertNotNil(store.helioEveningVerdict(for: span(-0.5, 6.5)), "the answer is found after the zone change")
+        var extended = stillGap
+        extended.record.1 += minutes(20)
+        for at in [8.0, 8.5, 12.0] { try await syncAndFlush(extended, at: at, store: store, health: health) }
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-3), "the part survives")
+        XCTAssertEqual(try nightAsleepMinutes(in: span(-3, -2), store), 60)
+        XCTAssertEqual(healthAsleepMinutes(in: span(-3, -2), health), 60)
+        XCTAssertEqual(try napRows(store).count, 0)
+        XCTAssertNotNil(store.helioEveningVerdict(for: DateInterval(start: row.inBedStart, end: row.inBedEnd)))
+        XCTAssertEqual(row.inBedEnd, hour(6.5 + minutes(20)), "extended")
+    }
+
     /// After the answer: a relaunch (a new store over the same data), re-deliveries with the record's start
     /// moved 5 min either way, and a switch to the ring all leave the joined night as it is, and nothing is
     /// judged again.
@@ -1287,8 +1402,8 @@ final class StrapEveningJoinTests: XCTestCase {
         HelioEveningVerdicts.clear()
         func answer(_ day: Int) -> HelioEveningVerdicts.Verdict {
             let night = span(Double(day) * 24 - 1, Double(day) * 24 + 6)
-            return HelioEveningVerdicts.Verdict(key: SleepNightKey.night(inBedStart: night.start, inBedEnd: night.end).timeIntervalSince1970,
-                                                record: [night.start.timeIntervalSince1970, night.end.timeIntervalSince1970], parts: [], notJoined: 0)
+            return HelioEveningVerdicts.Verdict(record: [night.start.timeIntervalSince1970, night.end.timeIntervalSince1970], parts: [],
+                                                notJoined: 0)
         }
         LocalStore.keepHelioEveningVerdict(answer(0), now: hour(6) + HelioEveningMemory.lifetime)
         LocalStore.keepHelioEveningVerdict(answer(1), now: hour(6) + HelioEveningMemory.lifetime)

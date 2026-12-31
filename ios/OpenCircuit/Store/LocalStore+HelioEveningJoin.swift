@@ -85,7 +85,7 @@ extension LocalStore {
             let segments = HelioSleepSelection.withoutAwakeFill(HelioSleepSelection.withoutLeadIn(recorded))
             let base = HelioSleepSelection.Night(
                 segments: segments, window: HelioSleepSelection.windowWithoutLeadIn(recorded, window: DateInterval(start: row.inBedStart, end: row.inBedEnd)),
-                strapScore: nil, recordedTimeZone: .current)
+                strapScore: nil, recordedTimeZone: helioRecordedZone(overlapping: DateInterval(start: row.inBedStart, end: row.inBedEnd)))
             var verdict = helioEveningVerdict(for: base.window)
             if verdict == nil {
                 guard let firstSleep = segments.filter({ Self.isAsleepStage($0.stage) }).map(\.start).min() else { continue }
@@ -98,7 +98,6 @@ extension LocalStore {
                 let result = judgeHelioEvening(base, firstSleep: firstSleep, device: timeline)
                 guard !result.isPending else { continue }
                 let judged = HelioEveningVerdicts.Verdict(
-                    key: SleepNightKey.night(inBedStart: base.window.start, inBedEnd: base.window.end).timeIntervalSince1970,
                     record: [base.window.start.timeIntervalSince1970, base.window.end.timeIntervalSince1970],
                     parts: result.parts.map { joined in
                         HelioEveningVerdicts.Verdict.Part(window: [joined.part.window.start.timeIntervalSince1970, joined.part.window.end.timeIntervalSince1970],
