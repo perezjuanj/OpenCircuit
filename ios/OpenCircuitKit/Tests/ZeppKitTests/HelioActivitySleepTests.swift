@@ -117,9 +117,8 @@ final class HelioActivitySleepTests: XCTestCase {
 
     // MARK: 136p: a run the record follows is complete (the evening memory only)
 
-    private func completed(_ minutes: [ZeppActivityMinute], sessions: [Selection.Night], owned: [Selection.Night]? = nil,
-                           now: Date? = nil) -> [Selection.Night] {
-        Selection.activityBlocksARecordCompletes(from: minutes, sessions: sessions, ownedSessions: owned ?? sessions, now: now ?? morning)
+    private func completed(_ minutes: [ZeppActivityMinute], sessions: [Selection.Night], now: Date? = nil) -> [Selection.Night] {
+        Selection.activityBlocksARecordCompletes(from: minutes, sessions: sessions, now: now ?? morning)
     }
 
     /// A 40 min run ending 0, 2 or 10 min before the record (23:00), synced 5 min into the record: not a
@@ -139,8 +138,7 @@ final class HelioActivitySleepTests: XCTestCase {
     }
 
     /// Every other block rule stays: a run under `minNapLength` is none, and one ending AFTER the record's
-    /// in-bed start (after the session) is not completed by it; nor by a session the strap doesn't own,
-    /// or with no session at all.
+    /// in-bed start (after the session) is not completed by it, and nothing is with no session at all.
     func testARunTheRecordFollowsKeepsEveryOtherBlockRule() {
         let record = session(1380, 1390)
         XCTAssertEqual(completed(up(1300, 1361) + asleep(1361, 1380) + asleep(1380, 1390), sessions: [record], now: at(1393)), [],
@@ -151,7 +149,6 @@ final class HelioActivitySleepTests: XCTestCase {
         XCTAssertEqual(completed(asleep(1300, 1340) + up(1340, 1345) + asleep(1345, 1390), sessions: [after], now: at(1393)), [],
                        "a run after the session is not completed by it")
         let minutes = up(1300, 1330) + asleep(1330, 1378) + up(1378, 1380) + asleep(1380, 1390)
-        XCTAssertEqual(completed(minutes, sessions: [record], owned: [], now: at(1393)), [], "the session isn't the strap's")
         XCTAssertEqual(completed(minutes, sessions: [], now: at(1393)), [], "no session")
     }
 

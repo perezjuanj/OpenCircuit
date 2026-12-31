@@ -52,12 +52,13 @@ extension HelioSleepSelection {
     /// sync: unsettled when the record first arrives, and not fetched again afterwards (the activity
     /// round starts at the session nights' end). But the record has taken over, so the run is over. Here
     /// a run (formed exactly as in `activityBlocks`) whose end (last sleep minute + 1 min) is at or before
-    /// the in-bed start of one of `ownedSessions` (the staged sessions the strap owns, among `sessions`) is
-    /// a block whatever 73d says. Every other block rule stays: 73a's gap, `minNapLength`,
-    /// `maxNightLength`, the hour past `now`; the caller judges the block's own ownership as for any block.
+    /// the in-bed start of one of `sessions` is a block whatever 73d says. Every other block rule stays:
+    /// 73a's gap, `minNapLength`, `maxNightLength`, the hour past `now`; the caller judges the block's own
+    /// ownership as for any block. (Every session a strap sync stages is in the strap's own time: the fetch
+    /// plan starts every type at the strap's current ownership start, `HelioFetchPlan.plan`'s `notBefore`.)
     public static func activityBlocksARecordCompletes(from minutes: [ZeppActivityMinute], sessions: [Night],
-                                                      ownedSessions: [Night], now: Date) -> [Night] {
-        let recordStarts = ownedSessions.compactMap { $0.inBedSpans.map(\.start).min() }
+                                                      now: Date) -> [Night] {
+        let recordStarts = sessions.compactMap { $0.inBedSpans.map(\.start).min() }
         guard !recordStarts.isEmpty else { return [] }
         return sleepRuns(in: minutes, outside: sessions.flatMap(\.inBedSpans)).compactMap { run -> Night? in
             guard let last = run.last else { return nil }

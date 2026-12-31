@@ -45,9 +45,8 @@ final class HelioEveningJoinTests: XCTestCase {
               window: DateInterval(start: at(from), end: at(to)), strapScore: nil, recordedTimeZone: zone)
     }
 
-    /// The night's own heart rate after its first sleep minute, at the sleeping level: the first hour and
-    /// the minute after it (136q: the hour's heart rate is in).
-    private var nightBeats: [HelioInBedLeadIn.HeartRateMinute] { beats(bed, bed + 61) }
+    /// The night's own heart rate after its first sleep minute, at the sleeping level.
+    private var nightBeats: [HelioInBedLeadIn.HeartRateMinute] { beats(bed, bed + 60) }
 
     private func join(_ parts: [Night], gap: [HelioInBedLeadIn.HeartRateMinute], steps: [HelioInBedLeadIn.StepMinute] = [],
                       night: Night? = nil, blockers: [DateInterval] = [], ownedSince: Date = .distantPast) -> Join.Result {
@@ -169,7 +168,7 @@ final class HelioEveningJoinTests: XCTestCase {
         let night = record(1260, wake)
         func joined(_ part: Night) -> Join.Result {
             Join.join(night, candidates: [part], blockers: [], ownedSince: .distantPast,
-                      heartRate: beats(1140, 1260) + beats(1260, 1321), steps: [])
+                      heartRate: beats(1140, 1260) + beats(1260, 1320), steps: [])
         }
         let atSix = joined(block(1080, 1140))
         XCTAssertEqual(atSix.night.window.start, at(1080))
@@ -185,13 +184,13 @@ final class HelioEveningJoinTests: XCTestCase {
         // A reading every sixth minute: the walk bridges every hole, but under half the gap is covered.
         let sparse = stride(from: 1320, to: bed, by: 6).flatMap { beats($0, $0 + 1) }
         XCTAssertEqual(join([block(1260, 1320)], gap: sparse).counts, Join.Counts(joinedAwake: 1))
-        // No heart rate in the night's first hour: no sleeping level, so nothing is judged (136k): the
-        // night stays as it is and nothing is counted.
+        // No heart rate in the night's first hour: no sleeping level, so the night joins nothing, for good
+        // (136v: the night is judged once it is over, on what is stored).
         let noLevel = Join.join(record(bed, wake), candidates: [block(1260, 1320)], blockers: [], ownedSince: .distantPast,
                                 heartRate: beats(1320, bed), steps: [])
         XCTAssertEqual(noLevel.night, record(bed, wake))
-        XCTAssertEqual(noLevel.counts, Join.Counts())
-        XCTAssertTrue(noLevel.isPending)
+        XCTAssertEqual(noLevel.counts, Join.Counts(notJoined: 1))
+        XCTAssertFalse(noLevel.isPending)
     }
 
     // MARK: What never joins
@@ -212,10 +211,11 @@ final class HelioEveningJoinTests: XCTestCase {
     }
 
     func testANightThatIsNoOvernightSleepJoinsNothing() {
-        // A record still going on before midnight: it doesn't end in its key's wake window.
-        let evening = record(bed, 1430)
-        let result = Join.join(evening, candidates: [block(1260, 1320)], blockers: [], ownedSince: .distantPast,
-                               heartRate: beats(1320, 1430), steps: [])
+        // A record still going on before midnight: it doesn't end in its key's wake window. (Over an hour
+        // long, so it is judged at all, 136v.)
+        let evening = record(1290, 1430)
+        let result = Join.join(evening, candidates: [block(1200, 1260)], blockers: [], ownedSince: .distantPast,
+                               heartRate: beats(1260, 1430), steps: [])
         XCTAssertEqual(result.night, evening)
         XCTAssertEqual(result.counts, Join.Counts(notJoined: 1))
     }
@@ -274,7 +274,7 @@ final class HelioEveningJoinTests: XCTestCase {
         XCTAssertEqual(calendar.dateComponents([.day, .hour, .minute], from: floor), DateComponents(day: 31, hour: 18, minute: 0))
     }
 
-    // MARK: 136k: no judgement before the level is final
+    // MARK: 136v: what the night is judged on
 
     /// A night that reaches 59 min past its first sleep judges nothing: the part stays what it is and
     /// nothing is counted. At 60 min (the whole first hour) it joins.
@@ -289,39 +289,47 @@ final class HelioEveningJoinTests: XCTestCase {
         XCTAssertFalse(whole.isPending)
     }
 
-    /// Heart rate in 29 of the first hour's 60 minutes judges nothing; in 30 (half) the night joins.
-    func testNothingIsJudgedUntilHeartRateCoversHalfTheFirstHour() {
+    /// Heart rate in 29 of the first hour's 60 minutes: the night joins nothing, for good (136v); in 30
+    /// (half) it joins.
+    func testHeartRateUnderHalfTheFirstHourJoinsNothing() {
         func run(_ covered: Int) -> Join.Result {
             Join.join(record(bed, wake), candidates: [block(1260, 1320)], blockers: [], ownedSince: .distantPast,
-                      heartRate: beats(1320, bed) + beats(bed, bed + covered) + beats(bed + 60, bed + 61), steps: [])
+                      heartRate: beats(1320, bed) + beats(bed, bed + covered), steps: [])
         }
         XCTAssertEqual(run(29).night, record(bed, wake))
-        XCTAssertEqual(run(29).counts, Join.Counts())
-        XCTAssertTrue(run(29).isPending)
+        XCTAssertEqual(run(29).counts, Join.Counts(notJoined: 1))
+        XCTAssertFalse(run(29).isPending)
         XCTAssertEqual(startMinute(run(30)), 1260)
         XCTAssertEqual(run(30).counts, Join.Counts(joinedAsleep: 1))
     }
 
-    /// 136q: the whole hour covered but no heart-rate minute after it yet judges nothing (its last minutes
-    /// may still be on their way); one minute at the hour's end, or later, and the night joins.
-    func testNothingIsJudgedUntilAHeartRateMinuteAfterTheHourIsIn() {
-        func run(_ heartRate: [HelioInBedLeadIn.HeartRateMinute]) -> Join.Result {
-            Join.join(record(bed, wake), candidates: [block(1260, 1320)], blockers: [], ownedSince: .distantPast,
-                      heartRate: beats(1320, bed) + heartRate, steps: [])
+    /// 136w: the kept parts laid on a later delivery give the night `join` gave, without judging again;
+    /// a delivery whose start moved 5 min either way keeps the part and lays an asleep gap to its start
+    /// as it is now; a delivery that now covers the part drops it; an awake gap stays a gap.
+    func testAKeptAnswerLaidOnALaterDeliveryGivesTheSameNight() throws {
+        let judged = join([block(1260, 1320)], gap: beats(1320, bed))
+        XCTAssertEqual(judged.parts.map(\.gap), [.asleep])
+        XCTAssertEqual(Join.apply(judged.parts, to: record(bed, wake)), judged.night)
+        for moved in [-5, 5] {
+            let night = Join.apply(judged.parts, to: record(bed + moved, wake))
+            XCTAssertEqual(night.window, DateInterval(start: at(1260), end: at(wake)), "moved \(moved)")
+            XCTAssertTrue(night.segments.contains(SleepSegment(start: at(1320), end: at(bed + moved), stage: HelioSleepSelection.activityBlockStage)),
+                          "moved \(moved)")
         }
-        XCTAssertTrue(run(beats(bed, bed + 60)).isPending, "the hour, nothing after it")
-        XCTAssertEqual(run(beats(bed, bed + 60)).night, record(bed, wake))
-        XCTAssertEqual(startMinute(run(beats(bed, bed + 61))), 1260, "a minute at the hour's end")
-        XCTAssertEqual(startMinute(run(beats(bed, bed + 60) + beats(bed + 75, bed + 76))), 1260, "a later minute")
-        XCTAssertTrue(run(beats(bed, bed + 60) + [HelioInBedLeadIn.HeartRateMinute(time: at(bed + 60), bpm: 0)]).isPending,
-                      "a minute with no reading is no heart rate")
+        XCTAssertEqual(Join.apply(judged.parts, to: record(1250, wake)), record(1250, wake), "a part the night covers is dropped")
+        let cut = Join.apply(judged.parts, to: record(1300, wake))
+        XCTAssertEqual(cut.window.start, at(1260), "a part the night reaches into is cut at its start")
+        XCTAssertFalse(cut.segments.contains { $0.end > at(1300) && $0.start < at(1300) && $0.stage != .inBed })
+        let awake = join([block(1260, 1320)], gap: beats(1320, bed, 68))
+        XCTAssertEqual(awake.parts.map(\.gap), [.awake])
+        XCTAssertEqual(Join.apply(awake.parts, to: record(bed, wake)), awake.night)
     }
 
     /// The level is the whole first hour's median: 15 min at 72 then 45 at 60 is a level of 60, so a gap
     /// at 72 (over level + 5) is awake, as it would be once the record's first minutes are history.
     func testTheLevelIsTheWholeFirstHoursMedian() {
         let result = Join.join(record(bed, wake), candidates: [block(1260, 1320)], blockers: [], ownedSince: .distantPast,
-                               heartRate: beats(1320, bed, 72) + beats(bed, bed + 15, 72) + beats(bed + 15, bed + 61), steps: [])
+                               heartRate: beats(1320, bed, 72) + beats(bed, bed + 15, 72) + beats(bed + 15, bed + 60), steps: [])
         XCTAssertEqual(result.counts, Join.Counts(joinedAwake: 1))
     }
 }

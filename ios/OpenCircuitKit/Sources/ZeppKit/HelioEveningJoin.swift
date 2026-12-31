@@ -9,9 +9,11 @@ import OpenCircuitKit
 /// first in-bed start (decision 77a's walk, constants unchanged) reaches the part's end with nothing
 /// ending it: the wearer stayed in bed. The gap is then sleep or awake-in-bed, judged on the whole gap.
 ///
-/// Pure: the store gathers the candidate parts (this sync's sleeps, else the stored nap or kept-out
-/// block, else the stored night's own earlier fragments, 136e), the sleeps in the way, and the strap's
-/// own stored heart rate and steps.
+/// Pure. Decision 136t: judged once, when the night is over (the store's evening step, right before the
+/// night's first write to Apple Health), and the answer is kept: `join` judges, `apply` lays a kept answer
+/// on any later delivery of the night. The store gathers the candidate parts (the stored naps and kept-out
+/// blocks, then the remembered parts), the sleeps in the way, and the strap's own stored heart rate and
+/// steps.
 public enum HelioEveningJoin {
 
     // MARK: 136's constants
@@ -33,8 +35,8 @@ public enum HelioEveningJoin {
     /// 136c: a gap with heart rate in fewer than this share (percent) of its minutes is awake.
     public static let minHeartRateCoveragePercent = 50
 
-    /// 136k: the night is judged only once stored heart rate covers at least this share (percent) of the
-    /// minutes of its whole first hour (`HelioInBedLeadIn.sleepingLevelSpan` from its first sleep).
+    /// 136v: a night whose stored heart rate covers less than this share (percent) of the minutes of its
+    /// first hour (`HelioInBedLeadIn.sleepingLevelSpan` from its first sleep) joins nothing, for good.
     public static let levelCoveragePercent = 50
 
     public typealias Night = HelioSleepSelection.Night
@@ -61,15 +63,26 @@ public enum HelioEveningJoin {
         public var isEmpty: Bool { joined + notJoined == 0 }
     }
 
-    /// The night with every earlier part that joined, and the counts.
+    /// One earlier part that joined, as kept (136w): the part as it was judged, and its gap's stage.
+    public struct JoinedPart: Equatable, Sendable {
+        public let part: Night
+        public let gap: GapStage
+        public init(part: Night, gap: GapStage) {
+            self.part = part
+            self.gap = gap
+        }
+    }
+
+    /// The night with every earlier part that joined, the parts (nearest first), and the counts.
     public struct Result: Equatable {
         public let night: Night
+        public let parts: [JoinedPart]
         public let counts: Counts
-        /// 136k: the night's sleeping level is not final yet (the night has not reached its whole first
-        /// hour, or stored heart rate covers less than half of it): nothing was judged.
+        /// 136v: the night is shorter than its first hour: nothing was judged, and nothing is kept.
         public let isPending: Bool
-        public init(night: Night, counts: Counts, isPending: Bool = false) {
+        public init(night: Night, parts: [JoinedPart] = [], counts: Counts, isPending: Bool = false) {
             self.night = night
+            self.parts = parts
             self.counts = counts
             self.isPending = isPending
         }
@@ -135,26 +148,28 @@ public enum HelioEveningJoin {
     /// the SAME sleeping level (the night's own, from its first sleep). The joined night must stay an
     /// overnight sleep of the night's own key and at most `maxNightLength`; the first part that would
     /// break any of this is not joined, nor is anything before it. The night keeps its own score and zone.
-    /// A night that is no overnight sleep, or has no sleeping level, joins nothing.
+    /// A night that is no overnight sleep, has no sleeping level, or whose first hour's heart rate covers
+    /// less than `levelCoveragePercent` of it, joins nothing (136v). A night shorter than its first hour is
+    /// not judged (`isPending`).
     public static func join(_ night: Night, candidates: [Night], blockers: [DateInterval], ownedSince: Date,
                             heartRate: [HelioInBedLeadIn.HeartRateMinute], steps: [HelioInBedLeadIn.StepMinute]) -> Result {
+        let firstSleep = night.segments.filter({ isAsleep($0.stage) }).map(\.start).min()
+        if let firstSleep, night.window.end < firstSleep.addingTimeInterval(HelioInBedLeadIn.sleepingLevelSpan) {
+            return Result(night: night, counts: Counts(), isPending: true)
+        }
         guard let floor = eveningFloor(of: night) else { return Result(night: night, counts: Counts()) }
         let parts = earlierParts(candidates, before: night.window.start, floor: floor)
         guard !parts.isEmpty else { return Result(night: night, counts: Counts()) }
-        var counts = Counts()
-        guard HelioSleepSelection.isOvernightSleep(night),
-              let firstSleep = night.segments.filter({ isAsleep($0.stage) }).map(\.start).min() else {
-            counts.notJoined = parts.count
+        var counts = Counts(notJoined: parts.count)
+        guard HelioSleepSelection.isOvernightSleep(night), let firstSleep,
+              levelIsCovered(firstSleep: firstSleep, heartRate: heartRate),
+              let level = HelioInBedLeadIn.sleepingLevel(firstSleep: firstSleep, heartRate: heartRate) else {
             return Result(night: night, counts: counts)
         }
-        // 136k: no judgement on a partial first hour. Until the level is final the night stays as it is
-        // and nothing is counted, so the part stays what it is without 136 and nothing is pruned early.
-        guard levelIsFinal(of: night, firstSleep: firstSleep, heartRate: heartRate),
-              let level = HelioInBedLeadIn.sleepingLevel(firstSleep: firstSleep, heartRate: heartRate) else {
-            return Result(night: night, counts: Counts(), isPending: true)
-        }
+        counts.notJoined = 0
         let key = HelioSleepSelection.nightKey(of: night)
         var current = night
+        var joinedParts: [JoinedPart] = []
         for (index, part) in parts.enumerated() {
             let inBedStart = current.window.start
             let reach = DateInterval(start: part.window.start, end: inBedStart)
@@ -172,26 +187,39 @@ public enum HelioEveningJoin {
                 break
             }
             current = joined
+            joinedParts.append(JoinedPart(part: part, gap: stage))
             if stage == .asleep { counts.joinedAsleep += 1 } else { counts.joinedAwake += 1 }
         }
-        return Result(night: current, counts: counts)
+        return Result(night: current, parts: joinedParts, counts: counts)
     }
 
-    /// 136k/136q: whether `night`'s sleeping level is final: the night reaches `firstSleep +
-    /// sleepingLevelSpan` (the whole first hour), a heart-rate minute at or after that hour's end is in
-    /// `heartRate` (136q), and `heartRate` covers at least `levelCoveragePercent` of the hour's minutes.
-    /// Then the level is the same number on every later delivery (the hour's stored heart rate no longer
-    /// changes).
-    public static func levelIsFinal(of night: Night, firstSleep: Date, heartRate: [HelioInBedLeadIn.HeartRateMinute]) -> Bool {
+    /// 136v: whether `heartRate` covers at least `levelCoveragePercent` of the minutes of the first hour
+    /// from `firstSleep`.
+    public static func levelIsCovered(firstSleep: Date, heartRate: [HelioInBedLeadIn.HeartRateMinute]) -> Bool {
         let span = HelioInBedLeadIn.sleepingLevelSpan
         let end = firstSleep.addingTimeInterval(span)
-        guard night.window.end >= end else { return false }
-        // 136q: and the hour's heart rate is in. The strap delivers its minutes in order, so once a minute
-        // at or after the hour's end is stored, the hour can't change.
-        guard heartRate.contains(where: { $0.time >= end && $0.bpm > 0 }) else { return false }
         let covered = Set(heartRate.filter { $0.time >= firstSleep && $0.time < end && $0.bpm > 0 }
             .map { Int($0.time.timeIntervalSince(firstSleep) / 60) })
         return covered.count * 100 >= Int(span / 60) * levelCoveragePercent
+    }
+
+    /// 136w: a kept answer laid on a delivery of its night: each part (nearest first) joined with its kept
+    /// gap stage, never judged again. A part the night itself now covers is dropped, one it reaches into is
+    /// cut at the night's start, and an asleep gap runs to the night's start as it is now.
+    public static func apply(_ parts: [JoinedPart], to night: Night) -> Night {
+        var current = night
+        for joined in parts {
+            let start = current.window.start
+            guard joined.part.window.start < start else { continue }
+            let segments = joined.part.segments.compactMap { segment -> SleepSegment? in
+                let end = min(segment.end, start)
+                return end > segment.start ? SleepSegment(start: segment.start, end: end, stage: segment.stage) : nil
+            }
+            let part = Night(segments: segments, window: DateInterval(start: joined.part.window.start, end: min(joined.part.window.end, start)),
+                             strapScore: joined.part.strapScore, recordedTimeZone: joined.part.recordedTimeZone)
+            current = joinedNight(part, stage: joined.gap, current)
+        }
+        return current
     }
 
     /// `part` and `night` as one night: the part's segments as they are, then the night's. An asleep gap

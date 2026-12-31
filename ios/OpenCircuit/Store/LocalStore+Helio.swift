@@ -581,15 +581,14 @@ final class HelioStoreSink: HelioHistorySink {
         return HelioSleepSelection.nights(sessions: ownedSessions(staged, timeline: timeline), activityBlocks: blocks)
     }
 
-    /// Decision 136p: this sync's owned activity runs that end at or before the in-bed start of a staged
-    /// session the strap owns (`activityBlocksARecordCompletes`), each kept only when the strap owns its
-    /// own window, as `ownedSleep`'s blocks. For the evening memory only.
+    /// Decision 136p: this sync's activity runs that end at or before the in-bed start of a staged session
+    /// (`activityBlocksARecordCompletes`), each kept only when the strap owns its own window, as
+    /// `ownedSleep`'s blocks. For the evening memory only.
     private func blocksARecordCompletes(timeline: SyncDeviceID, now: Date) -> [HelioSleepSelection.Night] {
         let log = LocalStore.ownershipLog()
         let family = DeviceOwnershipLog.Family(timeline: timeline)
         let staged = sessions.compactMap { HelioSleepSelection.night(from: $0, now: now) }
-        return HelioSleepSelection.activityBlocksARecordCompletes(from: activity, sessions: staged,
-                                                                  ownedSessions: ownedSessions(staged, timeline: timeline), now: now)
+        return HelioSleepSelection.activityBlocksARecordCompletes(from: activity, sessions: staged, now: now)
             .filter { log.owner(ofNightFrom: $0.window.start, to: $0.window.end) == family }
     }
 
