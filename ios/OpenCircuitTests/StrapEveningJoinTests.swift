@@ -929,6 +929,36 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertEqual(writtenAsleep(health), try storedAsleep(store))
     }
 
+    /// A strap flush without Health permission (the simulator never has it) still runs the step through
+    /// `flushStrap`, before the writer's own guard returns.
+    func testAFlushWithoutHealthPermissionStillRunsTheStep() async throws {
+        let store = try makeStore()
+        for at in stride(from: -4.0, through: 6.5 + 1e-9, by: 1.0 / 6) { try sync(stillGap, at: at, store: store) }
+        let result = try sync(stillGap, at: 7, store: store)
+        let writer = HealthKitWriter()
+        XCTAssertFalse(writer.isShareAuthorized)
+        _ = await HelioConnection.flushStrap(writer, store: store, timeline: timeline, nights: result.nights.map(\.segments), now: hour(7))
+        XCTAssertEqual(try night(store)?.inBedStart, hour(-3))
+        XCTAssertNotNil(store.helioEveningVerdict(for: span(-0.5, 6.5)))
+    }
+
+    /// Heart rate only in the night's first hour, none after it until 40 min past its end, the activity
+    /// minutes all in: the activity cursor is past the hour, so the night is judged and written once its
+    /// margin has passed, not held for a later heart-rate minute.
+    func testANightWithNoHeartRateAfterItsFirstHourIsJudgedAtItsMargin() async throws {
+        var scene = stillGap
+        scene.recordBPM = { h in h < -0.5 + 1 ? sleepingBPM : 0 }
+        scene.outsideBPM = { h in h > -0.5 && h < 6.5 + minutes(40) ? 0 : upBPM }
+        let store = try makeStore()
+        let health = FakeHealth()
+        try await syncsUntil(6.5 + minutes(30), scene, store: store, health: health)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertNotNil(store.helioEveningVerdict(for: span(-0.5, 6.5)), "judged by 07:00")
+        XCTAssertEqual(row.inBedStart, hour(-3))
+        XCTAssertEqual(health.nightWrites[row.night], 1)
+        XCTAssertEqual(writtenAsleep(health), try storedAsleep(store))
+    }
+
     /// A strap flush `mayFlush` skips (the strap left before it had an identity) still runs the step.
     func testAFlushSkippedBeforeItWritesStillRunsTheStep() async throws {
         XCTAssertFalse(HelioConnection.mayFlush(timeline: timeline, strapChosen: ActiveDeviceChoiceStore.shared.isHelio,
@@ -1250,6 +1280,7 @@ final class StrapEveningJoinTests: XCTestCase {
                            SleepSegment(start: hour(-3), end: hour(-2), stage: HelioSleepSelection.activityBlockStage)]
         try store.saveNap(start: hour(-3), end: hour(-2), asleepMin: 60, isLongNap: false, segments: napSegments, family: .zeppOS)
         try await flush([], at: hour(10), store: store, health: health)
+        HelioEveningVerdicts.clear()  // a night written before this build has no kept answer (136z)
         let written = shape(try night(store))
         let key = try XCTUnwrap(try night(store)).night
         let mirror = try XCTUnwrap(store.mirroredNight(night: key), "the night is in Health")
