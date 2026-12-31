@@ -372,7 +372,7 @@ enum WorkoutBuilderCopy {
         case .generalRestRange(let lower, let upper):
             return String(localized: "Rests written as \(String(lower))-\(String(upper)) s: rows without their own rest use \(String(lower)) s.")
         case .unread(let row, let fragment):
-            if row.isEmpty { return String(localized: "Couldn't read “\(fragment)”, so it wasn't used.") }
+            if row.isEmpty { return String(localized: "Not in this plan: “\(fragment)”") }
             return String(localized: "\(row): couldn't read “\(fragment)”, so it wasn't used.")
         case .countMismatch(let stated, let built):
             return String(localized: "The message says \(String(stated)) exercises; \(String(built)) were read. Check the list.")

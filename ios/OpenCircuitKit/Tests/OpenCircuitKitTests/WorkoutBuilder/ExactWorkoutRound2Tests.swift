@@ -194,8 +194,7 @@ final class ExactWorkoutRound2Tests: XCTestCase {
              noticeContains: ["bike", "stretching"]),
         Case(name: "r17 assistant chatter around the list",
              message: "Here is your workout:\nPull-ups 3x8\nSeated cable row 3x12 at 120 lb\nHope that helps!",
-             rows: [Expect(id: "wger-475", sets: 3, reps: 8), Expect(id: "wger-1117", sets: 3, reps: 12, weight: 120, unit: .lb)],
-             noticeContains: ["helps"]),
+             rows: [Expect(id: "wger-475", sets: 3, reps: 8), Expect(id: "wger-1117", sets: 3, reps: 12, weight: 120, unit: .lb)]),
         Case(name: "r18 slashed weights then reps",
              message: "Lateral raises: 15/15/12.5 x 12",
              rows: [Expect(id: "wger-348", sets: 3, reps: 12, perSetWeights: [15, 15, 12.5])]),
@@ -489,7 +488,7 @@ final class ExactWorkoutRound2Tests: XCTestCase {
         // A matched row shows the BANK's name ("Push-up" for "pushups"): the person's own words
         // live in the parser's entry texts, so both count as landings. Everything folded, because
         // the checked word tokens are folded ("Schulterdrücken" vs "schulterdrucken").
-        let nameTexts = ExactWorkoutText.fold((out.items.map(\.savedName) + [out.name ?? ""] + draft.leadIn
+        let nameTexts = ExactWorkoutText.fold((out.items.map(\.savedName) + [out.name ?? ""] + out.chatter
                          + draft.entries.flatMap { [$0.text] + $0.equipmentWords })
             .joined(separator: " | ")).lowercased()
 

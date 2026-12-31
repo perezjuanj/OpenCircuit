@@ -630,12 +630,12 @@ public enum ExactWorkoutText {
         return true
     }
 
-    private static func words(of text: String) -> [String] {
+    static func words(of text: String) -> [String] {
         WorkoutRequestReadingGlue.folded(text).split(separator: " ").map(String.init)
     }
 
     /// Words only: a number, a "no", a sore spot or something the app doesn't support stays said.
-    private static func isPlainLeadIn(_ fragment: String) -> Bool {
+    static func isPlainLeadIn(_ fragment: String) -> Bool {
         guard !fragment.contains(where: \.isNumber) else { return false }
         let padded = " " + words(of: fragment).joined(separator: " ") + " "
         return !words(of: fragment).contains { WorkoutRequestReadingGlue.negators.contains($0) || unsupportedWords.contains($0) }

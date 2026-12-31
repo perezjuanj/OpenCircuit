@@ -360,4 +360,22 @@ final class ExactWorkoutReviewFixTests: XCTestCase {
             XCTAssertFalse(built(opening + list).notices.isEmpty, opening)
         }
     }
+
+    /// Chatter around a pasted list is no warning; anything the plan may be missing still is.
+    func testChatterAroundTheListIsNoWarning() {
+        func leftovers(_ text: String) -> [String] {
+            built(text).notices.compactMap { if case .unread(_, let f) = $0 { return f }; return nil }
+        }
+        let list = "Bench press 3x10 at 50 lb\n"
+        for line in ["Let me know if you want any changes to this!", "Enjoy your workout and stay hydrated!",
+                     "Keep your elbows tucked and control the weight", "Would you like me to add a warm up?",
+                     "Sag mir Bescheid, wenn du etwas ändern willst!", "Dime si quieres cambiar algo"] {
+            XCTAssertEqual(leftovers(list + line), [], line)
+        }
+        XCTAssertEqual(leftovers("Here's your Push Day!\n\n" + list), [])
+        for line in ["Hammer curl", "Zottman curl", "Nordics", "Standing one arm hammer curl with dumbbells",
+                     "Skip anything overhead because my shoulder hurts", "Finish with 10 minutes on the bike"] {
+            XCTAssertFalse(leftovers(list + line).isEmpty, line)
+        }
+    }
 }

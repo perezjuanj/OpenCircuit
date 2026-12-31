@@ -14,6 +14,8 @@ public enum ExactWorkoutMatch {
         public var name: String?
         public var items: [WorkoutItem]
         public var notices: [Notice]
+        /// Chatter around the list ("Let me know if you want changes!"): read, and nothing to warn about.
+        public var chatter: [String] = []
 
         public init(name: String?, items: [WorkoutItem], notices: [Notice]) {
             self.name = name
@@ -63,6 +65,19 @@ public enum ExactWorkoutMatch {
     }
 
     // MARK: - Build (the draft -> WorkoutItems)
+
+    /// Whether a leftover piece of text is chatter that needs no warning (135ac): words only, nothing
+    /// about pain, skipping or effort, and nothing that could be an exercise the plan is missing
+    /// (one or two bare words, or a line made mostly of words from exercise names).
+    static func isChatter(_ fragment: String, bank: [Exercise]) -> Bool {
+        guard ExactWorkoutText.isPlainLeadIn(fragment) else { return false }
+        let words = ExactWorkoutText.words(of: fragment)
+        let isSentence = fragment.trimmingCharacters(in: .whitespaces).last.map { "!?".contains($0) } ?? false
+        if words.count <= 2 && !isSentence { return false }
+        let query = tokens(fragment)
+        let known = query.filter { q in bank.contains { languagesTokens($0).contains { $0.contains { same($0, q) } } } }
+        return known.count * 2 < words.count
+    }
 
     public static func build(_ draft: ExactWorkoutText.Draft, bank: [Exercise],
                              language: ExerciseLanguage, fallbackUnit: WeightUnit) -> Output {
@@ -239,8 +254,13 @@ public enum ExactWorkoutMatch {
             notices.append(.multipleDays(days: draft.dayNumbers.count))
         }
         var seenDraftFragments = Set<String>()
+        var chatter = draft.leadIn
         for fragment in draft.unread where seenDraftFragments.insert(fragment).inserted {
-            notices.append(.unread(row: "", fragment: fragment))
+            if isChatter(fragment, bank: bank) {
+                chatter.append(fragment)
+            } else {
+                notices.append(.unread(row: "", fragment: fragment))
+            }
         }
         // Overlapping leftovers ("stack" inside "stack 8") merge into the longest (round 3, S2).
         let foldedFragments: [(index: Int, text: String)] = notices.enumerated().compactMap {
@@ -270,7 +290,9 @@ public enum ExactWorkoutMatch {
         notices = notices.enumerated()
             .sorted { (tier($0.element), $0.offset) < (tier($1.element), $1.offset) }
             .map(\.element)
-        return Output(name: draft.name, items: items, notices: notices)
+        var output = Output(name: draft.name, items: items, notices: notices)
+        output.chatter = chatter
+        return output
     }
 
     /// Every token is a stop, filler or tiny word: "last week was" reads like prose, "good mornings"

@@ -25180,40 +25180,6 @@
         }
       }
     },
-    "Couldn't read “%@”, so it wasn't used." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ konnte nicht gelesen werden und wurde nicht verwendet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo leer «%@», así que no se usó."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de lire « %@ », donc non utilisé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è stato possibile leggere “%@”, quindi non è stato usato."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível ler “%@”, então não foi usado."
-          }
-        }
-      }
-    },
     "Couldn't read Apple Health history on this build." : {
       "localizations" : {
         "de" : {
@@ -53489,6 +53455,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ainda não está no app Saúde: aguardando a distância da esteira."
+          }
+        }
+      }
+    },
+    "Not in this plan: “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht in diesem Plan: „%@“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está en este plan: «%@»"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas dans ce plan : « %@ »"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non in questo piano: “%@”"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não está neste plano: “%@”"
           }
         }
       }
