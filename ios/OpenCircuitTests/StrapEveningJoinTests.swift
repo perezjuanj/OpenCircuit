@@ -1,0 +1,818 @@
+import SwiftData
+import XCTest
+import OpenCircuitKit
+import ZeppKit
+@testable import OpenCircuit
+
+// Decision 136 (#278): a strap night starts at its first evening sleep when the wearer stayed in bed.
+//
+// Every sync here goes through the production path (a `HelioSession` over `FakeZeppDevice`,
+// `HelioStoreSink`, the store), served the way the strap serves it: the night's `0x48` record readable
+// while it goes on (its end a few minutes before the sync), and every type fetched only from the
+// watermark the app asked for (so the evening's activity minutes stop coming once the record has moved
+// the temperature watermark past them). Every flush goes through the writer's own entry points
+// (`HelioConnection.strapNights`, `mirrorStrapNight`'s bails, `writeNightThenClean`,
+// `retryOwedNightCleans`, `cleanPrunedNaps`, `pendingNaps`, `mirrorNap`) against `FakeHealth`, which
+// stands for the store HealthKit would hold. Every key, reading, id and time is synthetic and rounded;
+// the nights are in October and November 2026, in a fixed zone, wholly in the past.
+
+// MARK: - Fixtures
+
+private let eMidnight: TimeInterval = 1_791_936_000          // 2026-10-14T00:00:00Z
+private let eNow = Date(timeIntervalSince1970: eMidnight + 12 * 3600)
+private let eKeyHex = "00112233445566778899aabbccddeeff"
+/// Local hour `h` of the night's wake day (negative: the evening before).
+private func hour(_ h: Double) -> Date { Calendar.current.startOfDay(for: eNow).addingTimeInterval(h * 3600) }
+private func span(_ from: Double, _ to: Double) -> DateInterval { DateInterval(start: hour(from), end: hour(to)) }
+private func minutes(_ m: Double) -> Double { m / 60 }
+
+private func le16(_ v: UInt16) -> [UInt8] { [UInt8(v & 0xff), UInt8(v >> 8)] }
+private func le32(_ v: UInt32) -> [UInt8] { (0..<4).map { UInt8((v >> (8 * UInt32($0))) & 0xff) } }
+private func stamp(_ t: TimeInterval) -> [UInt8] {
+    ZeppFetchTimestamp.encode(Date(timeIntervalSince1970: t), timeZone: TimeZone(identifier: "UTC")!)
+}
+
+private let light: UInt8 = 0x04, deep: UInt8 = 0x05
+private typealias Stages = [(Double, Double, UInt8)]
+
+/// One strap sleep-session record over local hours, its minutes counted from the local midnight at hour
+/// `midnight` minus a day. Its session timestamp (what the strap filters a fetch's *since* against) is
+/// its first stage's start.
+private func strapRecord(_ stages: Stages, midnight: Double) -> [UInt8] {
+    var r = [UInt8](repeating: 0, count: ZeppSleepSession.recordLength)
+    func put(_ bytes: [UInt8], at offset: Int) { for (i, b) in bytes.enumerated() { r[offset + i] = b } }
+    func minute(_ h: Double) -> UInt16 { UInt16(((h - midnight + 24) * 60).rounded()) }
+    put(le32(UInt32(hour(stages.first!.0).timeIntervalSince1970)), at: 0x000)
+    put(le32(UInt32(hour(midnight).timeIntervalSince1970)), at: 0x004)
+    r[0x008] = 1
+    r[0x009] = 1
+    put(le16(minute(stages.first!.0)), at: 0x00A)
+    put(le16(minute(stages.last!.1)), at: 0x00C)
+    r[0x016] = 81
+    r[0x054] = UInt8(stages.count)
+    for (i, stage) in stages.enumerated() { put(le16(minute(stage.0)) + le16(minute(stage.1) - 1) + [stage.2], at: 0x056 + 5 * i) }
+    return r
+}
+
+/// A record's stages over `from ..< to`: an hour light, an hour deep, the rest light.
+private func stages(_ from: Double, _ to: Double) -> Stages {
+    let a = min(from + 1, to), b = min(from + 2, to)
+    return [(from, a, light), (a, b, deep), (b, to, light)].filter { $0.1 > $0.0 }
+}
+
+/// `stages` as the strap shows them while the sleep goes on, up to `end`; nil before a whole minute exists.
+private func truncated(_ stages: Stages, at end: Double) -> Stages? {
+    let out = stages.compactMap { s -> (Double, Double, UInt8)? in
+        let e = min(s.1, end)
+        return e - s.0 >= 1.0 / 60 - 1e-9 ? (s.0, e, s.2) : nil
+    }
+    return out.isEmpty ? nil : out
+}
+
+/// The strap's sleeping heart rate in these fixtures, and an up-and-about one.
+private let sleepingBPM: UInt8 = 55
+private let upBPM: UInt8 = 80
+
+/// One evening and night as the strap records it.
+private struct Scene {
+    /// The night before (record and sleep minutes), local hours.
+    var previousNight = (-25.0, -17.0)
+    /// The evening's sleep, in the activity minutes only (kind sleep), local hours.
+    var parts: [(Double, Double)]
+    /// The night's `0x48` record.
+    var record: (Double, Double)
+    /// Heart rate of a not-asleep minute between the first part's start and the record, by local hour.
+    var gapBPM: (Double) -> UInt8 = { _ in sleepingBPM }
+    /// Steps in a not-asleep minute between the first part's start and the record, by local hour.
+    var gapSteps: (Double) -> UInt8 = { _ in 0 }
+    /// The record is readable up to this long before the sync (decision 58's measured lag).
+    var lag = minutes(3)
+    /// false: the evening parts' minutes are still and at the sleeping level but not marked asleep.
+    var partsMarkedAsleep = true
+
+    var firstPartStart: Double { parts.map(\.0).min() ?? record.0 }
+
+    func inPart(_ h: Double) -> Bool { parts.contains { $0.0 <= h + 1e-9 && h < $0.1 - 1e-9 } }
+    func inRecord(_ h: Double) -> Bool { record.0 <= h + 1e-9 && h < record.1 - 1e-9 }
+    func inPreviousNight(_ h: Double) -> Bool { previousNight.0 <= h + 1e-9 && h < previousNight.1 - 1e-9 }
+
+    /// One activity minute at local hour `h`: kind, steps, heart rate.
+    func minute(_ h: Double) -> (UInt8, UInt8, UInt8) {
+        if inPreviousNight(h) || inRecord(h) || (partsMarkedAsleep && inPart(h)) { return (ZeppActivityMinute.kindSleep, 0, sleepingBPM) }
+        if inPart(h) { return (0x01, 0, sleepingBPM) }
+        if h >= firstPartStart && h < record.0 { return (0x01, gapSteps(h), gapBPM(h)) }
+        return (0x01, 30, upBPM)
+    }
+}
+
+private let services: [(endpoint: UInt16, flag: UInt8)] = [
+    (0x0000, 0), (0x000A, 1), (0x000F, 0), (0x001A, 1), (0x001D, 0), (0x0029, 0), (0x0043, 0), (0x0047, 0), (0x004B, 0),
+    (0x0082, 0),
+]
+private let deviceInfoReply: [UInt8] = [0x02, 0x01, 0x0c, 0, 0, 0, 0, 0, 0, 0]
+    + Array("9.9.9.9".utf8) + [0] + Array("1.2.3.4".utf8) + [0]
+
+@MainActor
+private final class Transport: HelioTransport {
+    let device: FakeZeppDevice
+    weak var session: HelioSession?
+    var available = Set(ZeppCharacteristic.allCases).subtracting([.firmwareRevision, .currentTime])
+    var maxWriteLength = 244
+    private var inbox: [(ZeppCharacteristic, [UInt8]?, Bool)] = []
+
+    init(device: FakeZeppDevice) { self.device = device }
+    func has(_ c: ZeppCharacteristic) -> Bool { available.contains(c) }
+    func canNotify(_ c: ZeppCharacteristic) -> Bool {
+        has(c) && ![ZeppCharacteristic.hardwareRevision, .firmwareRevision, .currentTime].contains(c)
+    }
+    func write(_ write: ZeppWrite) {
+        for n in device.phoneWrote(write) { inbox.append((n.characteristic, n.bytes, false)) }
+    }
+    func setNotify(_ c: ZeppCharacteristic, enabled: Bool) { inbox.append((c, nil, enabled)) }
+    func read(_ c: ZeppCharacteristic) {
+        switch c {
+        case .hardwareRevision: inbox.append((c, Array("9.9.9.9".utf8), false))
+        case .batteryLevel: inbox.append((c, [64], false))
+        default: break
+        }
+    }
+    func drain() {
+        var n = 0
+        while !inbox.isEmpty, n < 1_000_000 {
+            n += 1
+            let (c, bytes, enabled) = inbox.removeFirst()
+            if let bytes { session?.received(c, bytes) } else { session?.notificationStateChanged(c, enabled: enabled, failed: false) }
+        }
+    }
+}
+
+@MainActor
+private final class Keys: HelioKeyStoring {
+    var isRejected = false
+    func load() -> ZeppAuthKey? { HelioKeyText.parse(eKeyHex) }
+    func save(pasted text: String) throws -> Bool { true }
+    func forget() {}
+    func markRejected() { isRejected = true }
+}
+
+private struct DeleteFailed: Error {}
+
+/// What Apple Health would hold of OpenCircuit's sleep: each sample with whose write it came from.
+/// Deletes follow HealthKit's rule for this app's deletes and the predicates the writer builds.
+@MainActor
+private final class FakeHealth {
+    enum Owner: Hashable { case night(Date), nap(Date) }
+    struct Sample: Equatable {
+        let uuid: String
+        let start: Date, end: Date
+        let stage: SleepStage
+        let owner: Owner
+    }
+    var samples: [Sample] = []
+    /// A night write's delete that throws (a locked phone): the clean is owed (decision 126).
+    var failNightDeletes = false
+
+    func add(_ segments: [SleepSegment], owner: Owner) -> [String] {
+        segments.map { s in
+            let sample = Sample(uuid: UUID().uuidString, start: s.start, end: s.end, stage: s.stage, owner: owner)
+            samples.append(sample)
+            return sample.uuid
+        }
+    }
+
+    /// `predicateForSamples(withStart:end:options: [])`: samples that share time with the span.
+    static func touches(_ s: Sample, _ span: DateInterval) -> Bool { s.start <= span.end && s.end >= span.start }
+
+    func delete(where match: (Sample) -> Bool) { samples.removeAll(where: match) }
+
+    static func isAsleep(_ stage: SleepStage) -> Bool { stage == .asleepCore || stage == .asleepDeep || stage == .asleepREM }
+
+    /// Asleep time (seconds) that a night's and a nap's samples both cover.
+    var asleepInBothNightAndNap: TimeInterval {
+        let asleep = samples.filter { Self.isAsleep($0.stage) }
+        var total: TimeInterval = 0
+        for a in asleep { guard case .night = a.owner else { continue }
+            for b in asleep { guard case .nap = b.owner else { continue }
+                total += max(0, min(a.end, b.end).timeIntervalSince(max(a.start, b.start)))
+            }
+        }
+        return total
+    }
+}
+
+// MARK: - Tests
+
+@MainActor
+final class StrapEveningJoinTests: XCTestCase {
+    private var containers: [ModelContainer] = []
+    private var clock = eNow
+    private let ownership = OwnershipOverride()
+    private let strapID = "5B1E4C2A-0000-4000-8000-00000000E136"
+    private var observabilitySuite = ""
+    private(set) var observability = ObservabilityStore()
+    private var savedZone = NSTimeZone.default
+
+    override func setUp() {
+        super.setUp()
+        savedZone = NSTimeZone.default
+        NSTimeZone.default = TimeZone(identifier: "America/New_York")!
+        clearOverlays()
+        observabilitySuite = "StrapEveningJoinTests.observability.\(UUID().uuidString)"
+        observability = ObservabilityStore(UserDefaults(suiteName: observabilitySuite)!)
+        ownership.install(.strapOwnsAllTime)
+    }
+
+    override func tearDown() {
+        clearOverlays()
+        UserDefaults().removePersistentDomain(forName: observabilitySuite)
+        ownership.restore()
+        containers.removeAll()
+        NSTimeZone.default = savedZone
+        super.tearDown()
+    }
+
+    private func clearOverlays() {
+        for day in -40...40 {
+            let key = Calendar.current.startOfDay(for: hour(Double(day) * 24))
+            MirroredNightOverlay.clear(storedNight: key)
+            StrapNightDeclinedOverlay.clear(storedNight: key)
+        }
+        for key in [LocalStore.prunedNapHealthSpansKey, LocalStore.demotedNapNearnessExemptKey, HelioSettlingNaps.key,
+                    StrapSleepRehealLedger.key(device: timeline)] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        UserDefaults.standard.removeObject(forKey: LocalStore.owedNightCleansKey)
+    }
+
+    private func makeStore() throws -> LocalStore {
+        let container = try ModelContainer(
+            for: StoredSample.self, StoredCursor.self, StoredSleepSummary.self, StoredDaily.self, StoredNap.self,
+            StoredPeriodEntry.self, StoredDaytimeTemp.self, StoredStepSample.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        containers.append(container)
+        return LocalStore(container.mainContext)
+    }
+
+    private var timeline: SyncDeviceID { SyncDeviceID.timeline(for: .zeppOS(model: ""), identityID: strapID) }
+
+    // MARK: Syncing and flushing
+
+    /// One strap sync at local hour `at` through the production path, in a fresh session and sink, the
+    /// strap serving `scene` as it stands then: each type only from the *since* the app asked for, the
+    /// night's record up to `lag` before the sync, activity minutes up to the minute before it, skin
+    /// temperature while asleep.
+    @discardableResult
+    private func sync(_ scene: Scene, at now: Double, store: LocalStore) throws -> HelioSyncResult {
+        clock = hour(now)
+        let device = FakeZeppDevice(authKey: ZeppHex.bytes(eKeyHex)!, privateKey: Array(UInt8(0x81)...UInt8(0x98)),
+                                    random: Array(UInt8(0xf0)...UInt8(0xff)), writeLength: 244)
+        device.services = services
+        device.deviceInfoReply = deviceInfoReply
+        device.dataPacketLength = 200
+        let dataStart = scene.previousNight.0 - 1
+        let lastMinute = now - minutes(1)
+        var records: [(Double, [UInt8])] = []
+        if scene.previousNight.1 <= now - scene.lag {
+            records.append((scene.previousNight.0, strapRecord(stages(scene.previousNight.0, scene.previousNight.1), midnight: -24)))
+        }
+        if let shown = truncated(stages(scene.record.0, scene.record.1), at: min(scene.record.1, now - scene.lag)) {
+            records.append((scene.record.0, strapRecord(shown, midnight: 0)))
+        }
+        func minuteHours(since: Int64) -> [Double] {
+            let first = max(dataStart, (Double(since) - hour(0).timeIntervalSince1970) / 3600)
+            let firstMinute = (first * 60).rounded(.up) / 60
+            guard firstMinute <= lastMinute else { return [] }
+            return stride(from: firstMinute, through: lastMinute + 1e-9, by: minutes(1)).map { ($0 * 60).rounded() / 60 }
+        }
+        device.fetchDataSince = { type, since in
+            switch type {
+            case .sleepSession:
+                let served = records.filter { Int64(hour($0.0).timeIntervalSince1970) >= since }.flatMap(\.1)
+                return (stamp(TimeInterval(since)), served)
+            case .activity:
+                let hours = minuteHours(since: since)
+                guard let first = hours.first else { return (stamp(TimeInterval(since)), []) }
+                let bytes = hours.flatMap { h -> [UInt8] in
+                    let (kind, steps, bpm) = scene.minute(h)
+                    return [kind, 0x08, steps, bpm, 0, 0, 0, 0]
+                }
+                return (stamp(hour(first).timeIntervalSince1970), bytes)
+            case .temperature:
+                let hours = minuteHours(since: since)
+                guard let first = hours.first else { return (stamp(TimeInterval(since)), []) }
+                let bytes = hours.flatMap { h -> [UInt8] in
+                    let asleep = scene.inPreviousNight(h) || (scene.inRecord(h) && h < now - scene.lag)
+                    return [0xff, 0x7f] + (asleep ? le16(3350) : [0xff, 0x7f]) + [0x5a, 0x5a, 0x5a, 0x5a]
+                }
+                return (stamp(hour(first).timeIntervalSince1970), bytes)
+            default:
+                return nil
+            }
+        }
+        let transport = Transport(device: device)
+        let keys = Keys()
+        let session = HelioSession(transport: transport, identityID: strapID, key: keys.load(), keyStore: keys,
+                                   sink: HelioStoreSink(store: store, observability: observability),
+                                   findState: HelioFindState(), clock: { [unowned self] in self.clock }, autoTick: false,
+                                   autoSyncOnConnect: true)
+        transport.session = session
+        session.start()
+        transport.drain()
+        let result = try XCTUnwrap(session.lastSyncResult)
+        XCTAssertEqual(result.interrupted, false)
+        return result
+    }
+
+    /// One strap flush at `now`, as `HealthKitWriter.flushToHealth` runs it for the strap: the nights
+    /// `HelioConnection.strapNights` offers through the writer's margin gate and `mirrorStrapNight`'s
+    /// bails, each that reaches the write step through `writeNightThenClean` (write, union delete with the
+    /// writer's exclusions, record; a delete that throws is owed); then the owed cleans' retry; then the
+    /// naps as `flushNaps` runs them.
+    private func flush(_ nights: [[SleepSegment]], at now: Date, store: LocalStore, health: FakeHealth) async throws {
+        for night in HelioConnection.strapNights(nights, store: store, timeline: timeline, now: now)
+        where SleepHealthGate.isReadyToWrite(latestSegmentEnd: night.map(\.end).max(), now: now, finalized: false) {
+            switch await HealthKitWriter().mirrorStrapNight(local: store, segments: night) {
+            case .unchanged, .declined: continue
+            case .wrote, .failed: break
+            }
+            let start = night.map(\.start).min()!, end = night.map(\.end).max()!
+            let row = try store.sleepSummaryOverlapping(start: start, end: end)
+            let key = row?.night ?? SleepNightKey.night(inBedStart: start, inBedEnd: end)
+            let family = LocalStore.ownershipLog().owner(ofNightFrom: start, to: end)
+            _ = await HealthKitWriter.writeNightThenClean(
+                local: store, segments: night, night: key, signature: HealthKitWriter.sleepSignature(night),
+                start: start, end: end, last: store.mirroredNight(night: key), row: row, family: family, now: now,
+                write: { health.add($0, owner: .night(key)) },
+                delete: { span, fenced, fresh in
+                    if health.failNightDeletes { throw DeleteFailed() }
+                    health.delete { s in
+                        !fresh.contains(s.uuid) && FakeHealth.touches(s, span) && !fenced.contains { FakeHealth.touches(s, $0) }
+                    }
+                })
+        }
+        await HealthKitWriter.retryOwedNightCleans(store: store, now: now, delete: { work in
+            if health.failNightDeletes { throw DeleteFailed() }
+            health.delete { s in
+                s.start >= work.span.start && s.end <= work.span.end && !work.keep.contains(s.uuid)
+                    && !work.excluded.contains { FakeHealth.touches(s, $0) }
+            }
+        })
+        await HealthKitWriter.cleanPrunedNaps(store: store, now: now, delete: { piece in
+            health.delete { FakeHealth.touches($0, piece) }
+            return true
+        })
+        for nap in try store.pendingNaps() {
+            let segments = nap.stagedSegments ?? [SleepSegment(start: nap.effectiveStart, end: nap.effectiveEnd, stage: .asleepCore)]
+            try await HealthKitWriter.mirrorNap(nap, segments: segments, store: store,
+                                                write: { segs, _ in health.add(segs, owner: .nap(nap.start)) },
+                                                deleteStale: { stale, keep, current in
+                                                    health.delete { s in
+                                                        FakeHealth.touches(s, stale) && !keep.contains(s.uuid)
+                                                            && !(current.lowerBound < current.upperBound
+                                                                 && s.start > current.lowerBound && s.end < current.upperBound)
+                                                    }
+                                                })
+        }
+    }
+
+    @discardableResult
+    private func syncAndFlush(_ scene: Scene, at now: Double, store: LocalStore, health: FakeHealth) async throws -> HelioSyncResult {
+        let result = try sync(scene, at: now, store: store)
+        try await flush(result.nights.map(\.segments), at: hour(now), store: store, health: health)
+        return result
+    }
+
+    // MARK: Reading the state
+
+    private func nightRows(_ store: LocalStore) throws -> [StoredSleepSummary] {
+        try store.context.fetch(FetchDescriptor<StoredSleepSummary>(sortBy: [SortDescriptor(\.inBedStart)]))
+    }
+
+    private func napRows(_ store: LocalStore) throws -> [StoredNap] {
+        try store.context.fetch(FetchDescriptor<StoredNap>(sortBy: [SortDescriptor(\.start)]))
+    }
+
+    /// The night of the scene's key (the row whose window ends on the wake day), if stored.
+    private func night(_ store: LocalStore) throws -> StoredSleepSummary? {
+        try nightRows(store).last { $0.inBedEnd > hour(0) }
+    }
+
+    private static func asleepSpans(_ segments: [SleepSegment]) -> [DateInterval] {
+        segments.filter { FakeHealth.isAsleep($0.stage) && $0.end > $0.start }.map { DateInterval(start: $0.start, end: $0.end) }
+    }
+
+    /// Asleep time (seconds) that a stored night and a stored nap both cover.
+    private func asleepInBothNightAndNap(_ store: LocalStore) throws -> TimeInterval {
+        let nights = try nightRows(store).flatMap { Self.asleepSpans(SleepHypnogramCodec.decode($0.hypnogramData)) }
+        let naps = try napRows(store).flatMap { Self.asleepSpans($0.stagedSegments ?? []) }
+        var total: TimeInterval = 0
+        for a in nights { for b in naps { total += max(0, min(a.end, b.end).timeIntervalSince(max(a.start, b.start))) } }
+        return total
+    }
+
+    /// What a test compares of a night: window, asleep minutes and the set of segments.
+    private struct NightShape: Equatable {
+        let window: DateInterval
+        let asleepMin: Int
+        let segments: Set<[TimeInterval]>
+    }
+
+    private func shape(_ row: StoredSleepSummary?) -> NightShape? {
+        guard let row else { return nil }
+        let segments = SleepHypnogramCodec.decode(row.hypnogramData)
+        return NightShape(window: DateInterval(start: row.inBedStart, end: row.inBedEnd), asleepMin: row.asleepMin,
+                          segments: Set(segments.map { [$0.start.timeIntervalSince1970, $0.end.timeIntervalSince1970,
+                                                         Double(SleepStage.allCases.firstIndex(of: $0.stage) ?? -1)] }))
+    }
+
+    private func asleepMinutes(_ row: StoredSleepSummary?) -> Int { row?.asleepMin ?? -1 }
+
+    /// The night a single sync at noon stores from `scene`, in a fresh store.
+    private func singleSyncNight(_ scene: Scene) throws -> NightShape? {
+        let store = try makeStore()
+        try sync(scene, at: 12, store: store)
+        return shape(try night(store))
+    }
+
+    // MARK: Field shapes, one sync at noon
+
+    /// A 60 min first part, a 90 min still gap at the sleeping level with no steps, then a 7 h record:
+    /// one night from the first part, the gap asleep (one generic-sleep segment), no nap.
+    private let stillGap = Scene(parts: [(-3, -2)], record: (-0.5, 6.5))
+
+    func testAStillGapAtSleepingLevelMakesOneNightFromTheFirstPart() throws {
+        let store = try makeStore()
+        try sync(stillGap, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-3))
+        XCTAssertEqual(row.inBedEnd, hour(6.5))
+        XCTAssertEqual(row.asleepMin, 60 + 90 + 420)
+        let segments = SleepHypnogramCodec.decode(row.hypnogramData)
+        XCTAssertTrue(segments.contains(SleepSegment(start: hour(-2), end: hour(-0.5), stage: HelioSleepSelection.activityBlockStage)))
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    /// The shortest first part and gap seen (30 and 35 min): joined.
+    func testAShortFirstPartAndShortGapJoin() throws {
+        let store = try makeStore()
+        try sync(Scene(parts: [(-2, -1.5)], record: (-1.5 + minutes(35), 5.5)), at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-2))
+        XCTAssertEqual(row.asleepMin, 30 + 35 + Int(((5.5 - (-1.5 + minutes(35))) * 60).rounded()))
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    /// The longest seen (90 min first part, 115 min gap, a 5 h record that starts before midnight).
+    func testALongFirstPartAndLongGapJoin() throws {
+        let store = try makeStore()
+        let record = (-4 + 1.5 + minutes(115), 4.5)
+        try sync(Scene(parts: [(-4, -2.5)], record: record), at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-4))
+        XCTAssertEqual(row.asleepMin, 90 + 115 + Int(((record.1 - record.0) * 60).rounded()))
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    /// A calm gap a little above the sleeping level: joined, the gap awake in bed (decision 74's fill).
+    func testACalmGapAboveTheSleepingLevelJoinsAsAwakeInBed() throws {
+        let store = try makeStore()
+        var scene = stillGap
+        scene.gapBPM = { _ in sleepingBPM + 8 }
+        try sync(scene, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-3))
+        XCTAssertEqual(row.asleepMin, 60 + 420)
+        let segments = SleepHypnogramCodec.decode(row.hypnogramData)
+        XCTAssertEqual(HelioSleepSelection.awakeFillRuns(in: segments), [span(-2, -0.5)])
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    /// A trip out of bed 10 min before the record: stays split (the first part a nap, as before).
+    func testATripOutOfBedInTheGapKeepsTheNightSplit() throws {
+        let store = try makeStore()
+        var scene = stillGap
+        scene.gapSteps = { h in abs(h - (-0.5 - minutes(10))) < minutes(0.5) ? 40 : 0 }
+        try sync(scene, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertGreaterThanOrEqual(row.inBedStart, hour(-0.5 - minutes(10)))
+        XCTAssertEqual(row.asleepMin, 420)
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)])
+    }
+
+    /// An evening doze two hours before bed, with walking and a raised heart rate between: stays a nap.
+    func testAnEveningDozeWithWalkingBetweenStaysANap() throws {
+        let store = try makeStore()
+        var scene = Scene(parts: [(-3.5, -2.5)], record: (-0.5, 6.5))
+        scene.gapBPM = { h in h < -1.5 ? 92 : sleepingBPM }
+        scene.gapSteps = { h in h < -1.5 ? 25 : 0 }
+        try sync(scene, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertGreaterThan(row.inBedStart, hour(-2.5))
+        XCTAssertEqual(row.asleepMin, 420)
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3.5, -2.5)])
+    }
+
+    /// Two evening parts before one record (136d): both join.
+    func testTwoEveningPartsBeforeOneRecordBothJoin() throws {
+        let store = try makeStore()
+        try sync(Scene(parts: [(-5, -4.5), (-3, -2)], record: (-0.5, 6.5)), at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-5))
+        XCTAssertEqual(row.asleepMin, 30 + 90 + 60 + 90 + 420)
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    /// A first part that starts at 17:59 is no earlier part; at 18:00 it is.
+    func testAFirstPartFromSixJoinsAndOneFromAMinuteEarlierDoesNot() throws {
+        let atSix = try makeStore()
+        try sync(Scene(parts: [(-6, -5)], record: (-3, 6)), at: 12, store: atSix)
+        XCTAssertEqual(try night(atSix)?.inBedStart, hour(-6))
+        let before = try makeStore()
+        try sync(Scene(parts: [(-6 - minutes(1), -5)], record: (-3, 6)), at: 12, store: before)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(before)).inBedStart, hour(-5))
+    }
+
+    // MARK: The sync sweep (136e/136f)
+
+    private struct SweepOptions {
+        var skipFlushAt: Double?
+        var failNightDeletesFrom: Double?
+        var failNightDeletesUntil: Double?
+    }
+
+    /// A sync (and flush) every 10 min from 19:00 to noon, then a re-delivery, then an extension. After
+    /// every finished sync no minute is asleep in both a nap and the night, in the store or in Health
+    /// (except while a night write's delete keeps failing: then the old nap's samples stay until the owed
+    /// clean runs, decision 126). After the last: the night equals the single-sync result, and Health
+    /// holds exactly it.
+    private func sweep(_ scene: Scene, _ label: String, options: SweepOptions = SweepOptions(), file: StaticString = #filePath,
+                       line: UInt = #line) async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        var napWrittenBeforeRecord = false
+        for step in 0...((12 + 5) * 6) {
+            let now = -5 + Double(step) / 6
+            if let from = options.failNightDeletesFrom { health.failNightDeletes = now >= from && now < (options.failNightDeletesUntil ?? 99) }
+            let result = try sync(scene, at: now, store: store)
+            if options.skipFlushAt.map({ abs($0 - now) < 1e-6 }) != true {
+                try await flush(result.nights.map(\.segments), at: hour(now), store: store, health: health)
+            }
+            if now < scene.record.0, health.samples.contains(where: { if case .nap = $0.owner { return true } else { return false } }) {
+                napWrittenBeforeRecord = true
+            }
+            let at = String(format: "%@ at %.2f h", label, now)
+            XCTAssertEqual(try asleepInBothNightAndNap(store), 0, "store: \(at)", file: file, line: line)
+            if !health.failNightDeletes {
+                XCTAssertEqual(health.asleepInBothNightAndNap, 0, "Health: \(at)", file: file, line: line)
+            }
+        }
+        let expected = try singleSyncNight(scene)
+        XCTAssertEqual(shape(try night(store)), expected, "\(label): the sweep's night is the single sync's", file: file, line: line)
+        XCTAssertEqual(try napRows(store).count, 0, "\(label): no nap left", file: file, line: line)
+        // Health holds the night and nothing else, asleep where the night is asleep.
+        let row = try XCTUnwrap(try night(store), label, file: file, line: line)
+        let written = Set(health.samples.filter { FakeHealth.isAsleep($0.stage) }.map { [$0.start, $0.end] })
+        let stored = Set(Self.asleepSpans(SleepHypnogramCodec.decode(row.hypnogramData)).map { [$0.start, $0.end] })
+        XCTAssertEqual(written, stored, "\(label): Health holds the stored night", file: file, line: line)
+        if scene.record.0 - scene.parts.map(\.1).max()! > 1 + minutes(10) {
+            XCTAssertTrue(napWrittenBeforeRecord, "\(label): the first part reached Health as a nap before the record", file: file, line: line)
+        }
+
+        // A re-delivery: nothing changes.
+        try await syncAndFlush(scene, at: 13, store: store, health: health)
+        XCTAssertEqual(shape(try night(store)), expected, "\(label): re-delivered", file: file, line: line)
+        // An extension (the strap re-stages the end 20 min later): the night grows at the end, its
+        // first part and gap stay, and Health holds the grown night.
+        var extended = scene
+        extended.record.1 += minutes(20)
+        try await syncAndFlush(extended, at: 13.5, store: store, health: health)
+        try await flush([], at: hour(18), store: store, health: health)
+        let grown = try XCTUnwrap(try night(store), label, file: file, line: line)
+        XCTAssertEqual(grown.inBedStart, expected?.window.start, "\(label): extended", file: file, line: line)
+        XCTAssertEqual(grown.inBedEnd, hour(extended.record.1), "\(label): extended", file: file, line: line)
+        XCTAssertEqual(grown.asleepMin, (expected?.asleepMin ?? 0) + 20, "\(label): extended", file: file, line: line)
+        let rewritten = Set(health.samples.filter { FakeHealth.isAsleep($0.stage) }.map { [$0.start, $0.end] })
+        let grownStored = Set(Self.asleepSpans(SleepHypnogramCodec.decode(grown.hypnogramData)).map { [$0.start, $0.end] })
+        XCTAssertEqual(rewritten, grownStored, "\(label): Health holds the extended night", file: file, line: line)
+        XCTAssertEqual(health.asleepInBothNightAndNap, 0, "\(label): extended", file: file, line: line)
+    }
+
+    func testTheSweepGivesTheSingleSyncNightForAStillGap() async throws {
+        try await sweep(stillGap, "still gap 90 min")
+    }
+
+    func testTheSweepGivesTheSingleSyncNightForTheLongestShape() async throws {
+        try await sweep(Scene(parts: [(-4, -2.5)], record: (-4 + 1.5 + minutes(115), 4.5)), "90 min part, 115 min gap")
+    }
+
+    func testTheSweepGivesTheSingleSyncNightForAnAwakeGap() async throws {
+        var scene = stillGap
+        scene.gapBPM = { _ in sleepingBPM + 8 }
+        try await sweep(scene, "awake gap")
+    }
+
+    func testTheSweepGivesTheSingleSyncNightForTwoEveningParts() async throws {
+        try await sweep(Scene(parts: [(-5, -4.5), (-3, -2)], record: (-0.5, 6.5)), "two parts")
+    }
+
+    /// A short gap before a record that starts after midnight: the record is a night on its first delivery.
+    func testTheSweepGivesTheSingleSyncNightForAShortGapBeforeARecordAfterMidnight() async throws {
+        try await sweep(Scene(parts: [(-1, -0.25)], record: (0.5, 7)), "45 min gap, record after midnight")
+    }
+
+    /// Killed between the store and the flush on the sync that first stores the joined night.
+    func testTheSweepHoldsWhenKilledBetweenTheStoreAndTheFlush() async throws {
+        try await sweep(stillGap, "killed before the flush", options: SweepOptions(skipFlushAt: 0 + 1.0 / 6))
+    }
+
+    /// The night write's delete fails for the first hours it is written: the old nap's samples stay
+    /// (the clean is owed) until a delete succeeds, then the invariant holds again.
+    func testTheSweepRecoversFromAFailedHealthDelete() async throws {
+        try await sweep(stillGap, "failed delete", options: SweepOptions(failNightDeletesFrom: 9, failNightDeletesUntil: 11))
+    }
+
+    /// KNOWN LIMIT (reported, not fixed): a gap of an hour or less before a record that starts before
+    /// midnight. The record is no night on its first delivery (it doesn't end in the wake window yet), the
+    /// first part is no nap (within the hour of the record), and later syncs no longer fetch its minutes,
+    /// so none of the store's sources holds it when the night is first stored.
+    func testKnownLimitAShortGapBeforeARecordBeforeMidnightStaysSplitUnderFrequentSyncs() async throws {
+        let scene = Scene(parts: [(-2, -1.5)], record: (-1.5 + minutes(35), 5.5))
+        let store = try makeStore()
+        for step in 0...((12 + 5) * 6) { try sync(scene, at: -5 + Double(step) / 6, store: store) }
+        let single = try singleSyncNight(scene)
+        XCTAssertEqual(single?.window.start, hour(-2), "one sync joins it")
+        XCTExpectFailure("a first part within an hour of a record that starts before midnight is not stored anywhere the later syncs can read")
+        XCTAssertEqual(shape(try night(store)), single)
+    }
+
+    // MARK: 136g: forward only
+
+    /// A night already in Health before this build (written from the record, its first part a nap in
+    /// Health too) is unchanged by re-deliveries: row, nap, mirror record and Health.
+    func testANightAlreadyInHealthIsUnchangedByReDeliveries() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        // Master's state, built through the same paths: the night from the record, written; the first part
+        // a strap nap, written. (The first sync's minutes are as still as tonight's, so the stored rows
+        // would let the walk reach the first part.)
+        var before = stillGap
+        before.partsMarkedAsleep = false
+        try await syncAndFlush(before, at: 10, store: store, health: health)
+        let napSegments = [SleepSegment(start: hour(-3), end: hour(-2), stage: .inBed),
+                           SleepSegment(start: hour(-3), end: hour(-2), stage: HelioSleepSelection.activityBlockStage)]
+        try store.saveNap(start: hour(-3), end: hour(-2), asleepMin: 60, isLongNap: false, segments: napSegments, family: .zeppOS)
+        try await flush([], at: hour(10), store: store, health: health)
+        let written = shape(try night(store))
+        let key = try XCTUnwrap(try night(store)).night
+        let mirror = try XCTUnwrap(store.mirroredNight(night: key), "the night is in Health")
+        XCTAssertEqual(written?.window.start, hour(-0.5))
+        XCTAssertTrue(health.samples.contains { $0.owner == .nap(hour(-3)) }, "the nap is in Health")
+        let samples = health.samples.map(\.uuid)
+        for at in [10.5, 11.0, 12.0] {
+            try await syncAndFlush(stillGap, at: at, store: store, health: health)
+            XCTAssertEqual(shape(try night(store)), written, "at \(at)")
+            XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)], "at \(at)")
+            XCTAssertEqual(store.mirroredNight(night: key)?.signature, mirror.signature, "at \(at)")
+            XCTAssertEqual(health.samples.map(\.uuid), samples, "at \(at)")
+        }
+    }
+
+    /// An edited night is untouched, and so is its first part's nap.
+    func testAnEditedNightIsUntouched() async throws {
+        let store = try makeStore()
+        try sync(Scene(parts: [], record: stillGap.record), at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        row.isManuallyEdited = true
+        row.editedInBedStart = hour(-0.75)
+        row.editedInBedEnd = hour(6.5)
+        try store.context.save()
+        let napSegments = [SleepSegment(start: hour(-3), end: hour(-2), stage: .inBed),
+                           SleepSegment(start: hour(-3), end: hour(-2), stage: HelioSleepSelection.activityBlockStage)]
+        try store.saveNap(start: hour(-3), end: hour(-2), asleepMin: 60, isLongNap: false, segments: napSegments, family: .zeppOS)
+        let before = shape(row)
+        try sync(stillGap, at: 12.5, store: store)
+        XCTAssertEqual(shape(try night(store)), before)
+        XCTAssertTrue(try XCTUnwrap(try night(store)).isManuallyEdited)
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)])
+    }
+
+    /// A nap the person added over the first part is untouched, and the night doesn't reach over it.
+    func testAManualNapIsUntouchedAndNotJoined() throws {
+        let store = try makeStore()
+        XCTAssertTrue(try store.addManualNap(start: hour(-3), end: hour(-2)))
+        try sync(stillGap, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertGreaterThanOrEqual(row.inBedStart, hour(-2))
+        XCTAssertEqual(row.asleepMin, 420)
+        let naps = try napRows(store)
+        XCTAssertEqual(naps.map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)])
+        XCTAssertTrue(naps.allSatisfy(\.isManuallyAdded))
+    }
+
+    // MARK: Devices
+
+    /// A ring-only install: the strap's sync stores nothing, as before.
+    func testARingOnlyInstallStoresNothing() throws {
+        ownership.install(DeviceOwnershipLog())
+        let store = try makeStore()
+        let result = try sync(stillGap, at: 12, store: store)
+        XCTAssertEqual(result.nights.count, 0)
+        XCTAssertEqual(try nightRows(store).count, 0)
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    /// The ring's stored night is left exactly as it is.
+    func testTheRingsNightIsUntouched() throws {
+        ownership.install(DeviceOwnershipLog(entries: [.init(family: .ringConn, since: .distantPast),
+                                                       .init(family: .zeppOS, since: hour(8))]))
+        let store = try makeStore()
+        let segments = [SleepSegment(start: hour(-3), end: hour(6.5), stage: .inBed),
+                        SleepSegment(start: hour(-3), end: hour(6.5), stage: .asleepCore)]
+        var extras = LocalStore.SleepNightExtras()
+        extras.hypnogram = segments
+        let key = Calendar.current.startOfDay(for: hour(0))
+        _ = try store.saveSleepSummary(SleepStaging.summary(segments), night: key, inBedStart: hour(-3), inBedEnd: hour(6.5),
+                                       sleepOnset: hour(-3), sleepWake: hour(6.5), extras: extras)
+        let before = shape(try night(store))
+        try sync(stillGap, at: 12, store: store)
+        XCTAssertEqual(try nightRows(store).count, 1)
+        XCTAssertEqual(shape(try night(store)), before)
+    }
+
+    /// The strap was chosen between the first part and the record: the first part is the ring's time and
+    /// never joins; the strap's night is the record's.
+    func testADeviceSwitchBetweenTheFirstPartAndTheRecordKeepsThemApart() throws {
+        ownership.install(DeviceOwnershipLog(entries: [.init(family: .ringConn, since: .distantPast),
+                                                       .init(family: .zeppOS, since: hour(-1.5))]))
+        let store = try makeStore()
+        try sync(stillGap, at: 12, store: store)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertGreaterThanOrEqual(row.inBedStart, hour(-1.5))
+        XCTAssertEqual(row.asleepMin, 420)
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    // MARK: Decisions 104 and 129 with an earlier part present
+
+    /// Decision 104: a written first part of the night, then a longer later sleep delivered alone, with an
+    /// evening part before the written one (stored as a nap). The later sleep is promoted and the written
+    /// part becomes a nap as before; the evening part stays the nap it is.
+    func testAPromotionWithAnEveningPartPresentIsUnchanged() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        // The evening part: stored as a nap by the evening's syncs (a separate block, more than an hour
+        // before the first record).
+        let evening = Scene(parts: [(-4, -3)], record: (-0.5, 1.5))
+        for at in stride(from: -2.5, through: -1.0, by: 0.5) { try await syncAndFlush(evening, at: at, store: store, health: health) }
+        XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-4, -3)])
+        // The first record (23:30 to 01:30) is stored, settles and is written; then the strap holds only
+        // the later sleep (03:00 to 09:00), with the wearer up between.
+        for at in [2.0, 2.5, 5.0] { try await syncAndFlush(evening, at: at, store: store, health: health) }
+        let firstNight = try XCTUnwrap(try night(store))
+        XCTAssertEqual(DateInterval(start: firstNight.inBedStart, end: firstNight.inBedEnd).end, hour(1.5))
+        XCTAssertNotNil(store.mirroredNight(night: firstNight.night), "the first part is in Health")
+        var later = Scene(parts: [], record: (3, 9))
+        later.previousNight = evening.previousNight
+        later.gapBPM = { _ in upBPM }
+        later.gapSteps = { _ in 30 }
+        let result = try await syncAndFlush(later, at: 12.5, store: store, health: health)
+        XCTAssertEqual(result.sleepRound?.demoted, 1)
+        XCTAssertEqual(try night(store).map { DateInterval(start: $0.inBedStart, end: $0.inBedEnd).end }, hour(9))
+        let naps = try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }
+        XCTAssertTrue(naps.contains(span(-4, -3)), "the evening part stays a nap: \(naps)")
+        XCTAssertTrue(naps.contains { $0.start >= hour(-0.75) && $0.end <= hour(1.5) }, "the written first part is a nap: \(naps)")
+    }
+
+    /// Decision 129: a first part within the hour of the record is shown as settling while it is held;
+    /// once the night joins it, it is no longer shown.
+    func testASettlingFirstPartGoesOnceTheNightJoinsIt() throws {
+        let store = try makeStore()
+        let scene = Scene(parts: [(-1, -0.25)], record: (0.5, 7))
+        try sync(scene, at: 0.25, store: store)
+        XCTAssertTrue(LocalStore.helioSettlingNaps().contains(span(-1, -0.25)), "settling before the record")
+        try sync(scene, at: 0.5 + 1.0 / 6, store: store)
+        XCTAssertEqual(try night(store)?.inBedStart, hour(-1))
+        XCTAssertFalse(LocalStore.helioSettlingNaps().contains { $0.start < hour(0.5) && hour(-1) < $0.end }, "no longer settling")
+        XCTAssertEqual(try napRows(store).count, 0)
+    }
+
+    // MARK: Decision 136i: diagnostics
+
+    func testTheSleepRoundLineCountsTheEveningPartsAndHoldsNoTime() throws {
+        let store = try makeStore()
+        let joined = try sync(stillGap, at: 12, store: store)
+        let line = try XCTUnwrap(joined.sleepRound?.text)
+        XCTAssertTrue(line.hasSuffix("; evening parts: joinedAsleep=1 joinedAwake=0 notJoined=0"), line)
+        XCTAssertNil(line.range(of: #"\d{1,2}:\d{2}"#, options: .regularExpression), line)
+
+        let apart = try makeStore()
+        var tripped = stillGap
+        tripped.gapSteps = { h in abs(h - (-0.5 - minutes(10))) < minutes(0.5) ? 40 : 0 }
+        let kept = try XCTUnwrap(try sync(tripped, at: 12, store: apart).sleepRound?.text)
+        XCTAssertTrue(kept.hasSuffix("; evening parts: joinedAsleep=0 joinedAwake=0 notJoined=1"), kept)
+
+        let none = try makeStore()
+        let plain = try XCTUnwrap(try sync(Scene(parts: [], record: stillGap.record), at: 12, store: none).sleepRound?.text)
+        XCTAssertFalse(plain.contains("evening parts"), plain)
+    }
+}
