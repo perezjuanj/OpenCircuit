@@ -689,13 +689,12 @@ final class HelioStoreSink: HelioHistorySink {
         // only the strap's own sleeps).
         for staged in HelioSleepSelection.nightsToWrite(offered, manuallyEdited: edited)
         where log.owner(ofNightFrom: staged.window.start, to: staged.window.end) == family {
-            // Decision 136 (#278): the night's first evening sleep joins it when the wearer stayed in bed
-            // (`helioEveningJoin`: from this sync's sleeps, else the stored nap, else the stored night's
-            // own earlier fragments, 136e). 136h: before the awake fill and the lead-in, so both see the
-            // joined night. 136g: forward only. A night already in Apple Health takes the join only when
-            // Health holds the joined night already or the strap extends it (58b); otherwise, and never
-            // into a promotion (104a), the night goes on exactly as it would without the join.
-            let joined = store.helioEveningJoin(staged, sleeps: nights, blocks: join.aloneNights, device: timeline)
+            // Decision 136 (#278): the night's kept answer (136w), if the evening step has judged it: its
+            // earlier evening parts joined, never judged here (136t). 136h: before the awake fill and the
+            // lead-in, so both see the joined night. 136g: forward only. A night already in Apple Health takes
+            // the join only when Health holds the joined night already or the strap extends it (58b);
+            // otherwise, and never into a promotion (104a), the night goes on exactly as it would without it.
+            let joined = store.helioEveningVerdictApplied(staged)
             guard !storedNights.contains(where: { $0.windowWithoutLeadIn == staged.window || $0.windowWithoutLeadIn == joined.night.window })
             else { continue }
             var plan = nightPlan(joined.night, nights: nights, blocks: join.aloneNights, family: family, timeline: timeline, now: now)

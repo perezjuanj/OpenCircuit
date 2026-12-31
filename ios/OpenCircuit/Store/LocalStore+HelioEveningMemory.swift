@@ -3,14 +3,17 @@ import OpenCircuitKit
 import SwiftData
 import ZeppKit
 
-// Decision 136l: the evening part is remembered.
+// Decision 136l: the evening part is remembered. Decision 136w: so is each night's answer.
 //
-// A night is judged only once its whole first hour is stored (136k). By then a later sync no longer
-// fetches the evening's activity minutes (the activity round starts at the session nights' end), and a
-// part within an hour of the record was never a nap (76j), so nothing stored would hold it. So every
-// strap-owned sleep a sync sees that could be an earlier part (`HelioEveningMemory.couldBeEveningPart`)
-// is remembered here, window only, and `helioEveningJoin` reads it after this sync's sleeps and the
-// stored naps.
+// A night is judged once it is over (136t). By then no sync fetches the evening's activity minutes again
+// (the activity round starts at the session nights' end), and a part within an hour of the record was
+// never a nap (76j), so nothing stored would hold it. So every strap-owned sleep a sync sees that could be
+// an earlier part (`HelioEveningMemory.couldBeEveningPart`) is remembered here, window only, and the
+// evening step (`judgeHelioEveningNights`) reads it after the stored naps.
+//
+// The answer (`HelioEveningVerdicts`, its own key): which night (its key and the window it was judged on) and
+// the parts that joined it, each with its segments and its gap's stage, or none ("not joined"). Every later
+// delivery of the night applies it and never judges again.
 //
 // - Replaced when a later sync derives the same one longer (an overlapping window: the union).
 // - Bounded (`limit` windows, oldest first) and kept 30 days after it ended (`HelioFetchPlan.maxLookback`:
@@ -35,7 +38,7 @@ enum HelioEveningMemory {
     /// How long a window is kept after it ended (the fetch plan's whole reach).
     static let lifetime: TimeInterval = HelioFetchPlan.maxLookback
 
-    /// The most windows kept in each list. One evening holds a few; 30 days of evenings, under a hundred.
+    /// The most entries kept in each list. One evening holds a few; 30 days of evenings, under a hundred.
     static let limit = 128
 
     struct Value: Codable, Equatable {
@@ -51,16 +54,15 @@ enum HelioEveningMemory {
         var refused: [DateInterval] = []
     }
 
+    static func span(_ pair: [Double]) -> DateInterval? {
+        guard pair.count == 2, pair[0].isFinite, pair[1].isFinite, pair[1] > pair[0] else { return nil }
+        return DateInterval(start: Date(timeIntervalSince1970: pair[0]), end: Date(timeIntervalSince1970: pair[1]))
+    }
+
     static func read(_ defaults: UserDefaults = .standard) -> Contents {
         guard let data = defaults.data(forKey: key),
               let value = try? JSONDecoder().decode(Value.self, from: data), value.version == version else { return Contents() }
-        func spans(_ raw: [[Double]]) -> [DateInterval] {
-            raw.compactMap { pair in
-                guard pair.count == 2, pair[0].isFinite, pair[1].isFinite, pair[1] > pair[0] else { return nil }
-                return DateInterval(start: Date(timeIntervalSince1970: pair[0]), end: Date(timeIntervalSince1970: pair[1]))
-            }
-        }
-        return Contents(parts: spans(value.parts), refused: spans(value.refused))
+        return Contents(parts: value.parts.compactMap(span), refused: value.refused.compactMap(span))
     }
 
     static func write(_ contents: Contents, _ defaults: UserDefaults = .standard) {
@@ -122,6 +124,87 @@ enum HelioEveningMemory {
     }
 }
 
+/// Decision 136w: the kept answers, one per judged strap night, in their own versioned key.
+///
+/// - Kept 30 days after the night ended (`HelioEveningMemory.lifetime`), at most `HelioEveningMemory.limit`.
+/// - NOT cleared by "Reset sync state", nor by forgetting the strap: an answer that joined parts describes a
+///   stored row (the parts' naps are gone, and Health holds the joined night), so without it a later
+///   extension of that night would store and write it without its parts. Cleared with the store, by the
+///   store wipe. A value that doesn't decode, or carries another version, reads as empty.
+/// - Only ever read for a strap night (`storeNights` and the evening step run for the strap alone), so an
+///   answer never applies to the other device's night.
+enum HelioEveningVerdicts {
+
+    static let key = "sleep.strapEveningVerdicts.v1"
+
+    static let version = 1
+
+    struct Value: Codable, Equatable {
+        var version: Int
+        var verdicts: [Verdict]
+    }
+
+    /// One night's answer.
+    struct Verdict: Codable, Equatable {
+        /// The night's key (`SleepNightKey`) and the window it was judged on (without its parts, lead-in and
+        /// awake fill), seconds since 1970.
+        var key: Double
+        var record: [Double]
+        /// The parts that joined, nearest first. Empty: not joined.
+        var parts: [Part]
+        /// How many earlier parts did not join (136i's count).
+        var notJoined: Int
+
+        struct Part: Codable, Equatable {
+            var window: [Double]
+            var segments: [SleepSegment]
+            var gapAsleep: Bool
+        }
+
+        var recordWindow: DateInterval? { HelioEveningMemory.span(record) }
+
+        /// Whether this is the answer for a night over `window`: the same key, and the windows overlap.
+        func matches(_ window: DateInterval) -> Bool {
+            guard let judged = recordWindow else { return false }
+            return key == SleepNightKey.night(inBedStart: window.start, inBedEnd: window.end).timeIntervalSince1970
+                && judged.start < window.end && window.start < judged.end
+        }
+
+        func joinedParts(zone: TimeZone?) -> [HelioEveningJoin.JoinedPart] {
+            parts.compactMap { part in
+                guard let window = HelioEveningMemory.span(part.window) else { return nil }
+                return HelioEveningJoin.JoinedPart(
+                    part: HelioSleepSelection.Night(segments: part.segments, window: window, strapScore: nil, recordedTimeZone: zone),
+                    gap: part.gapAsleep ? .asleep : .awake)
+            }
+        }
+
+        var counts: HelioEveningJoin.Counts {
+            HelioEveningJoin.Counts(joinedAsleep: parts.filter(\.gapAsleep).count, joinedAwake: parts.filter { !$0.gapAsleep }.count,
+                                    notJoined: notJoined)
+        }
+    }
+
+
+    static func read(_ defaults: UserDefaults = .standard) -> [Verdict] {
+        guard let data = defaults.data(forKey: key),
+              let value = try? JSONDecoder().decode(Value.self, from: data), value.version == version else { return [] }
+        return value.verdicts.filter { $0.recordWindow != nil }
+    }
+
+    static func write(_ verdicts: [Verdict], _ defaults: UserDefaults = .standard) {
+        guard !verdicts.isEmpty else {
+            defaults.removeObject(forKey: key)
+            return
+        }
+        if let data = try? JSONEncoder().encode(Value(version: version, verdicts: verdicts)) { defaults.set(data, forKey: key) }
+    }
+
+    static func clear(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: key)
+    }
+}
+
 extension LocalStore {
 
     /// 136l: remember this sync's strap-owned sleeps that could be an earlier part. Never a window the
@@ -141,6 +224,23 @@ extension LocalStore {
         if contents != before { HelioEveningMemory.write(contents) }
     }
 
+    /// 136w: the kept answer for a night over `window`, if any.
+    func helioEveningVerdict(for window: DateInterval) -> HelioEveningVerdicts.Verdict? {
+        HelioEveningVerdicts.read().last { $0.matches(window) }
+    }
+
+    /// 136w: keep `verdict`, replacing any answer for the same night; answers for nights that ended more than
+    /// `lifetime` before `now` go, then the oldest past `limit`.
+    static func keepHelioEveningVerdict(_ verdict: HelioEveningVerdicts.Verdict, now: Date) {
+        guard let window = verdict.recordWindow else { return }
+        let oldest = now.addingTimeInterval(-HelioEveningMemory.lifetime)
+        var verdicts = HelioEveningVerdicts.read()
+        verdicts.removeAll { $0.matches(window) || ($0.recordWindow?.end ?? .distantPast) < oldest }
+        verdicts.append(verdict)
+        if verdicts.count > HelioEveningMemory.limit { verdicts.removeFirst(verdicts.count - HelioEveningMemory.limit) }
+        HelioEveningVerdicts.write(verdicts)
+    }
+
     /// 136l: the remembered parts and the refused windows that overlap `[from, to)`.
     func helioEveningMemory(from: Date, to: Date) -> HelioEveningMemory.Contents {
         let contents = HelioEveningMemory.read()
@@ -148,10 +248,6 @@ extension LocalStore {
         return HelioEveningMemory.Contents(parts: contents.parts.filter(near), refused: contents.refused.filter(near))
     }
 
-    /// 136l: the wearer edited or deleted a nap over `window`: every remembered part overlapping it goes,
-    /// and the window is refused for `lifetime` (aged out by a later sync's clock, never the wall clock
-    /// here: a nap's window is judged against the sync that reads it), so the part never comes back inside
-    /// a night.
     /// Decision 136r: the wearer is editing or deleting `row`. Called BEFORE that write is saved, so a stop
     /// between the two leaves the refusal (the part stays the nap it is) and never a remembered part
     /// without its nap. Only for a nap wholly the strap's: a ring nap, or any nap on a ring-only install,
@@ -162,6 +258,10 @@ extension LocalStore {
         forgetHelioEveningParts(overlapping: window)
     }
 
+    /// 136l: the wearer edited or deleted a nap over `window`: every remembered part overlapping it goes,
+    /// and the window is refused for `lifetime` (aged out by a later sync's clock, never the wall clock
+    /// here: a nap's window is judged against the sync that reads it), so the part never comes back inside
+    /// a night.
     static func forgetHelioEveningParts(overlapping window: DateInterval) {
         guard window.duration > 0 else { return }
         var contents = HelioEveningMemory.read()

@@ -255,6 +255,7 @@ final class StrapEveningJoinTests: XCTestCase {
         }
         UserDefaults.standard.removeObject(forKey: LocalStore.owedNightCleansKey)
         HelioEveningMemory.clear()
+        HelioEveningVerdicts.clear()
     }
 
     private func makeStore() throws -> LocalStore {
@@ -473,6 +474,12 @@ final class StrapEveningJoinTests: XCTestCase {
 
     /// The night a single sync at noon stores from `scene`, in a fresh store.
     private func singleSyncNight(_ scene: Scene) throws -> NightShape? {
+        // A fresh install: a fresh store, and none of the defaults another store's syncs and flushes wrote
+        // (Health records, kept answers, remembered parts), which are put back afterwards.
+        let domain = try XCTUnwrap(Bundle.main.bundleIdentifier)
+        let snapshot = UserDefaults.standard.persistentDomain(forName: domain) ?? [:]
+        clearOverlays()
+        defer { UserDefaults.standard.setPersistentDomain(snapshot, forName: domain) }
         let store = try makeStore()
         try syncAndJudge(scene, at: 12, store: store)
         return shape(try night(store))
@@ -495,7 +502,7 @@ final class StrapEveningJoinTests: XCTestCase {
 
     func testAStillGapAtSleepingLevelMakesOneNightFromTheFirstPart() throws {
         let store = try makeStore()
-        try sync(stillGap, at: 12, store: store)
+        try syncAndJudge(stillGap, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(row.inBedStart, hour(-3))
         XCTAssertEqual(row.inBedEnd, hour(6.5))
@@ -508,7 +515,7 @@ final class StrapEveningJoinTests: XCTestCase {
     /// The shortest first part and gap seen (30 and 35 min): joined.
     func testAShortFirstPartAndShortGapJoin() throws {
         let store = try makeStore()
-        try sync(Scene(parts: [(-2, -1.5)], record: (-1.5 + minutes(35), 5.5)), at: 12, store: store)
+        try syncAndJudge(Scene(parts: [(-2, -1.5)], record: (-1.5 + minutes(35), 5.5)), at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(row.inBedStart, hour(-2))
         XCTAssertEqual(row.asleepMin, 30 + 35 + Int(((5.5 - (-1.5 + minutes(35))) * 60).rounded()))
@@ -519,7 +526,7 @@ final class StrapEveningJoinTests: XCTestCase {
     func testALongFirstPartAndLongGapJoin() throws {
         let store = try makeStore()
         let record = (-4 + 1.5 + minutes(115), 4.5)
-        try sync(Scene(parts: [(-4, -2.5)], record: record), at: 12, store: store)
+        try syncAndJudge(Scene(parts: [(-4, -2.5)], record: record), at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(row.inBedStart, hour(-4))
         XCTAssertEqual(row.asleepMin, 90 + 115 + Int(((record.1 - record.0) * 60).rounded()))
@@ -531,7 +538,7 @@ final class StrapEveningJoinTests: XCTestCase {
         let store = try makeStore()
         var scene = stillGap
         scene.gapBPM = { _ in sleepingBPM + 8 }
-        try sync(scene, at: 12, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(row.inBedStart, hour(-3))
         XCTAssertEqual(row.asleepMin, 60 + 420)
@@ -545,7 +552,7 @@ final class StrapEveningJoinTests: XCTestCase {
         let store = try makeStore()
         var scene = stillGap
         scene.gapSteps = { h in abs(h - (-0.5 - minutes(10))) < minutes(0.5) ? 40 : 0 }
-        try sync(scene, at: 12, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertGreaterThanOrEqual(row.inBedStart, hour(-0.5 - minutes(10)))
         XCTAssertEqual(row.asleepMin, 420)
@@ -558,7 +565,7 @@ final class StrapEveningJoinTests: XCTestCase {
         var scene = Scene(parts: [(-3.5, -2.5)], record: (-0.5, 6.5))
         scene.gapBPM = { h in h < -1.5 ? 92 : sleepingBPM }
         scene.gapSteps = { h in h < -1.5 ? 25 : 0 }
-        try sync(scene, at: 12, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertGreaterThan(row.inBedStart, hour(-2.5))
         XCTAssertEqual(row.asleepMin, 420)
@@ -568,7 +575,7 @@ final class StrapEveningJoinTests: XCTestCase {
     /// Two evening parts before one record (136d): both join.
     func testTwoEveningPartsBeforeOneRecordBothJoin() throws {
         let store = try makeStore()
-        try sync(Scene(parts: [(-5, -4.5), (-3, -2)], record: (-0.5, 6.5)), at: 12, store: store)
+        try syncAndJudge(Scene(parts: [(-5, -4.5), (-3, -2)], record: (-0.5, 6.5)), at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(row.inBedStart, hour(-5))
         XCTAssertEqual(row.asleepMin, 30 + 90 + 60 + 90 + 420)
@@ -578,10 +585,12 @@ final class StrapEveningJoinTests: XCTestCase {
     /// A first part that starts at 17:59 is no earlier part; at 18:00 it is.
     func testAFirstPartFromSixJoinsAndOneFromAMinuteEarlierDoesNot() throws {
         let atSix = try makeStore()
-        try sync(Scene(parts: [(-6, -5)], record: (-3, 6)), at: 12, store: atSix)
+        try syncAndJudge(Scene(parts: [(-6, -5)], record: (-3, 6)), at: 12, store: atSix)
         XCTAssertEqual(try night(atSix)?.inBedStart, hour(-6))
+        HelioEveningMemory.clear()
+        HelioEveningVerdicts.clear()
         let before = try makeStore()
-        try sync(Scene(parts: [(-6 - minutes(1), -5)], record: (-3, 6)), at: 12, store: before)
+        try syncAndJudge(Scene(parts: [(-6 - minutes(1), -5)], record: (-3, 6)), at: 12, store: before)
         XCTAssertGreaterThanOrEqual(try XCTUnwrap(try night(before)).inBedStart, hour(-5))
     }
 
@@ -740,7 +749,7 @@ final class StrapEveningJoinTests: XCTestCase {
         var scene = falling(Scene(parts: [(-1.5, -1.0)], record: (0.5, 7)))
         scene.gapBPM = { _ in 70 }
         let store = try makeStore()
-        try sync(scene, at: 12, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         XCTAssertEqual(try night(store)?.inBedStart, hour(0.5), "single sync: not joined")
         XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-1.5, -1.0)], "single sync: a nap")
         try await sweep(scene, "falling first hour, 70 bpm gap", options: SweepOptions(joins: false))
@@ -863,7 +872,7 @@ final class StrapEveningJoinTests: XCTestCase {
     /// An edited night is untouched, and so is its first part's nap.
     func testAnEditedNightIsUntouched() async throws {
         let store = try makeStore()
-        try sync(Scene(parts: [], record: stillGap.record), at: 12, store: store)
+        try syncAndJudge(Scene(parts: [], record: stillGap.record), at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         row.isManuallyEdited = true
         row.editedInBedStart = hour(-0.75)
@@ -873,7 +882,7 @@ final class StrapEveningJoinTests: XCTestCase {
                            SleepSegment(start: hour(-3), end: hour(-2), stage: HelioSleepSelection.activityBlockStage)]
         try store.saveNap(start: hour(-3), end: hour(-2), asleepMin: 60, isLongNap: false, segments: napSegments, family: .zeppOS)
         let before = shape(row)
-        try sync(stillGap, at: 12.5, store: store)
+        try syncAndJudge(stillGap, at: 12.5, store: store)
         XCTAssertEqual(shape(try night(store)), before)
         XCTAssertTrue(try XCTUnwrap(try night(store)).isManuallyEdited)
         XCTAssertEqual(try napRows(store).map { DateInterval(start: $0.start, end: $0.end) }, [span(-3, -2)])
@@ -883,7 +892,7 @@ final class StrapEveningJoinTests: XCTestCase {
     func testAManualNapIsUntouchedAndNotJoined() throws {
         let store = try makeStore()
         XCTAssertTrue(try store.addManualNap(start: hour(-3), end: hour(-2)))
-        try sync(stillGap, at: 12, store: store)
+        try syncAndJudge(stillGap, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertGreaterThanOrEqual(row.inBedStart, hour(-2))
         XCTAssertEqual(row.asleepMin, 420)
@@ -904,7 +913,7 @@ final class StrapEveningJoinTests: XCTestCase {
     /// lead-in stops exactly at its end.
     func testTheLeadInStopsAtAStrapNapThatStartsBefore1800() throws {
         let store = try makeStore()
-        try sync(Scene(parts: [(-6.25, -4.5)], record: (-3, 6)), at: 12, store: store)
+        try syncAndJudge(Scene(parts: [(-6.25, -4.5)], record: (-3, 6)), at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(try leadIn(store), span(-4.5, -3), "the lead-in stops at the nap's end")
         XCTAssertEqual(row.inBedStart, hour(-4.5))
@@ -919,7 +928,7 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertTrue(try store.addManualNap(start: hour(-3), end: hour(-2)))
         var scene = stillGap
         scene.partsMarkedAsleep = false
-        try sync(scene, at: 12, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(try leadIn(store), span(-2, -0.5), "the lead-in stops at the manual nap's end")
         XCTAssertEqual(row.inBedStart, hour(-2))
@@ -939,7 +948,7 @@ final class StrapEveningJoinTests: XCTestCase {
         try store.saveNap(start: hour(-3), end: hour(-2), asleepMin: 60, isLongNap: false, family: .ringConn)
         var scene = stillGap
         scene.partsMarkedAsleep = false
-        try sync(scene, at: 12, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertEqual(try leadIn(store), span(-2, -0.5), "the lead-in stops at the ring nap's end")
         XCTAssertEqual(row.inBedStart, hour(-2))
@@ -953,7 +962,7 @@ final class StrapEveningJoinTests: XCTestCase {
     func testARingOnlyInstallStoresNothing() throws {
         ownership.install(DeviceOwnershipLog())
         let store = try makeStore()
-        let result = try sync(stillGap, at: 12, store: store)
+        let result = try syncAndJudge(stillGap, at: 12, store: store)
         XCTAssertEqual(result.nights.count, 0)
         XCTAssertEqual(try nightRows(store).count, 0)
         XCTAssertEqual(try napRows(store).count, 0)
@@ -972,7 +981,7 @@ final class StrapEveningJoinTests: XCTestCase {
         _ = try store.saveSleepSummary(SleepStaging.summary(segments), night: key, inBedStart: hour(-3), inBedEnd: hour(6.5),
                                        sleepOnset: hour(-3), sleepWake: hour(6.5), extras: extras)
         let before = shape(try night(store))
-        try sync(stillGap, at: 12, store: store)
+        try syncAndJudge(stillGap, at: 12, store: store)
         XCTAssertEqual(try nightRows(store).count, 1)
         XCTAssertEqual(shape(try night(store)), before)
     }
@@ -983,7 +992,7 @@ final class StrapEveningJoinTests: XCTestCase {
         ownership.install(DeviceOwnershipLog(entries: [.init(family: .ringConn, since: .distantPast),
                                                        .init(family: .zeppOS, since: hour(-1.5))]))
         let store = try makeStore()
-        try sync(stillGap, at: 12, store: store)
+        try syncAndJudge(stillGap, at: 12, store: store)
         let row = try XCTUnwrap(try night(store))
         XCTAssertGreaterThanOrEqual(row.inBedStart, hour(-1.5))
         XCTAssertEqual(row.asleepMin, 420)
@@ -1029,6 +1038,7 @@ final class StrapEveningJoinTests: XCTestCase {
         try sync(scene, at: 0.25, store: store)
         XCTAssertTrue(LocalStore.helioSettlingNaps().contains(span(-1, -0.25)), "settling before the record")
         try sync(scene, at: 0.5 + 1.0 / 6, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         XCTAssertEqual(try night(store)?.inBedStart, hour(-1))
         XCTAssertFalse(LocalStore.helioSettlingNaps().contains { $0.start < hour(0.5) && hour(-1) < $0.end }, "no longer settling")
         XCTAssertEqual(try napRows(store).count, 0)
@@ -1038,21 +1048,26 @@ final class StrapEveningJoinTests: XCTestCase {
 
     func testTheSleepRoundLineCountsTheEveningPartsAndHoldsNoTime() throws {
         let store = try makeStore()
-        let joined = try sync(stillGap, at: 12, store: store)
+        try syncAndJudge(stillGap, at: 12, store: store)
+        let joined = try sync(stillGap, at: 12.5, store: store)
         let line = try XCTUnwrap(joined.sleepRound?.text)
         XCTAssertTrue(line.hasSuffix("; evening parts: joinedAsleep=1 joinedAwake=0 notJoined=0"), line)
         XCTAssertNil(line.range(of: #"\d{1,2}:\d{2}"#, options: .regularExpression), line)
 
         HelioEveningMemory.clear()
+        HelioEveningVerdicts.clear()
         let apart = try makeStore()
         var tripped = stillGap
         tripped.gapSteps = { h in abs(h - (-0.5 - minutes(10))) < minutes(0.5) ? 40 : 0 }
-        let kept = try XCTUnwrap(try sync(tripped, at: 12, store: apart).sleepRound?.text)
+        try syncAndJudge(tripped, at: 12, store: apart)
+        let kept = try XCTUnwrap(try sync(tripped, at: 12.5, store: apart).sleepRound?.text)
         XCTAssertTrue(kept.hasSuffix("; evening parts: joinedAsleep=0 joinedAwake=0 notJoined=1"), kept)
 
         HelioEveningMemory.clear()
+        HelioEveningVerdicts.clear()
         let none = try makeStore()
-        let plain = try XCTUnwrap(try sync(Scene(parts: [], record: stillGap.record), at: 12, store: none).sleepRound?.text)
+        try syncAndJudge(Scene(parts: [], record: stillGap.record), at: 12, store: none)
+        let plain = try XCTUnwrap(try sync(Scene(parts: [], record: stillGap.record), at: 12.5, store: none).sleepRound?.text)
         XCTAssertFalse(plain.contains("evening parts"), plain)
     }
 
@@ -1193,8 +1208,9 @@ final class StrapEveningJoinTests: XCTestCase {
         }
         let memory = HelioEveningMemory.read()
         HelioEveningMemory.clear()
+        HelioEveningVerdicts.clear()
         let single = try makeStore()
-        try sync(scene, at: 12, store: single)
+        try syncAndJudge(scene, at: 12, store: single)
         return (store, single, health, memory)
     }
 

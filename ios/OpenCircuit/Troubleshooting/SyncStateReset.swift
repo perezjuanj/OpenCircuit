@@ -21,8 +21,11 @@ import Foundation
 /// Nor the crash and exit reports file (`crash-and-exit-reports.v1.json`, decision 128d): it is evidence.
 /// Decision 136l is the one exception that clears something sleep assembly reads: the remembered evening
 /// parts (`derivedSleepKeys`). They only help a night that has not been judged yet join its evening part
-/// (a night already joined keeps it in its own row), so clearing them can at most leave one pending night
+/// (a judged night keeps its answer, below), so clearing them can at most leave one night not yet judged
 /// as it was before 136, and a troubleshooting reset should not leave a hidden input to sleep behind.
+/// Decision 136w's kept answers (`sleep.strapEveningVerdicts.v1`) stay: an answer that joined parts describes
+/// a stored row whose parts' naps are gone, so without it a later extension of that night would be stored and
+/// written without them.
 /// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
 /// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),
 /// and `sleep.mirror.owedCleanBreadcrumbBudget.v1` is diagnostics state, not a gate

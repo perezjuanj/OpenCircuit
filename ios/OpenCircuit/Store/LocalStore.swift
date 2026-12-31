@@ -3519,14 +3519,14 @@ struct LocalStore {
     /// #327 S1: the span a strap nap about to be pruned wrote to Apple Health (nil when it wrote
     /// nothing). Only a nap the strap owned all of, the rule a strap nap is stored and written under; a
     /// ring nap is left exactly as before (a ring-only install records nothing). Read before the delete.
-    private func prunedNapHealthSpan(_ nap: StoredNap) -> DateInterval? {
+    func prunedNapHealthSpan(_ nap: StoredNap) -> DateInterval? {
         guard let span = Self.napMirroredSpan(nap),
               Self.ownershipLog().ownsWholly(.zeppOS, from: nap.effectiveStart, to: nap.effectiveEnd) else { return nil }
         return span
     }
 
     /// #327 S1: remember `span` for the nap flush's clean. Decision 80b: only after the prune is saved.
-    private func rememberPrunedNapHealthSpan(_ span: DateInterval) {
+    func rememberPrunedNapHealthSpan(_ span: DateInterval) {
         var spans = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]] ?? []
         spans.append([span.start.timeIntervalSince1970, span.end.timeIntervalSince1970])
         UserDefaults.standard.set(spans, forKey: Self.prunedNapHealthSpansKey)

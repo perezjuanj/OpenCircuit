@@ -509,7 +509,15 @@ final class HelioConnection: NSObject {
     /// reaches `flushStrap`, which decides per night with the persisted T (decision 78a).
     static func healthFlush(timeline: SyncDeviceID, store: LocalStore, nights: [HelioSleepSelection.Night],
                             identity: WearableIdentity?, nightsFinalized: Date? = nil) async -> HealthKitWriter.FlushResult? {
-        guard HealthKitWriter.isAvailable else { return nil }
+        // Decision 136u: the evening step runs on every strap flush, also one that writes nothing.
+        func judgeOnly() {
+            _ = strapNights(nights.map(\.segments), store: store, timeline: timeline, now: Date(),
+                            finalization: SleepFocusFinalization.nights(inMemory: nightsFinalized, flushStartsAt: Date(), defaults: .standard))
+        }
+        guard HealthKitWriter.isAvailable else {
+            judgeOnly()
+            return nil
+        }
         // Decision 28 (review-224 S3): record the identity the sync ended with, so this flush — and
         // any later one for these rows — names THIS strap even if the wearer has switched back to
         // the ring meanwhile. A strap that never passed the first-write guard writes nothing once
@@ -518,6 +526,7 @@ final class HelioConnection: NSObject {
         guard mayFlush(timeline: timeline, strapChosen: ActiveDeviceChoiceStore.shared.isHelio,
                        wearable: ActiveWearable.shared) else {
             helioLog.notice("helio: Health flush skipped: switched away before the strap had an identity")
+            judgeOnly()
             return nil
         }
         let flush = await flushStrap(HealthKitWriter(), store: store, timeline: timeline,
@@ -552,21 +561,31 @@ final class HelioConnection: NSObject {
         return flush
     }
 
-    /// The nights a strap flush offers the writer: the sync's own `nights`, then the stored strap
-    /// nights that never reached Apple Health (decision 50b, #253). A sync's nights cover that sync
-    /// only, so a night whose later re-deliveries were all kept as thinner was never offered again;
-    /// both flush sites run through here, so every strap flush catches it. A stored night is skipped
-    /// when the sync already carries the same window. The writer's gate, `mirrorSettledNight` and its
-    /// bails judge these exactly as the sync's own.
+    /// The nights a strap flush offers the writer, after the evening step (decision 136u,
+    /// `judgeHelioEveningNights`, which runs first on every strap flush): the stored row of each of the
+    /// sync's own `nights` (136y: never the sync's copy, which the step may have made stale, nor the copy
+    /// `ContentView.flushHealth` repeats from the last sync), then the stored strap nights that never reached
+    /// Apple Health (decision 50b, #253). A sync's nights cover that sync only, so a night whose later
+    /// re-deliveries were all kept as thinner was never offered again; both flush sites run through here,
+    /// so every strap flush catches it. A stored night is offered once. A night the step held for complete
+    /// data (136v) is not offered. The writer's gate, `mirrorSettledNight` and its bails judge these exactly
+    /// as before.
     static func strapNights(_ nights: [[SleepSegment]], store: LocalStore, timeline: SyncDeviceID,
                             now: Date, finalization: SleepFocusFinalization.Nights = .none) -> [[SleepSegment]] {
         func window(_ night: [SleepSegment]) -> DateInterval? {
             guard let start = night.map(\.start).min(), let end = night.map(\.end).max(), end > start else { return nil }
             return DateInterval(start: start, end: end)
         }
-        let carried = Set(nights.compactMap(window))
-        return nights + store.strapNightsAwaitingHealth(timeline: timeline, now: now, finalization: finalization)
-            .filter { window($0).map { !carried.contains($0) } ?? false }
+        let held = store.judgeHelioEveningNights(carried: nights, timeline: timeline, now: now, finalization: finalization)
+        let stored = nights.compactMap { window($0).flatMap { store.storedStrapNightSegments(overlapping: $0, timeline: timeline) } }
+        var offered: [[SleepSegment]] = []
+        var windows: Set<DateInterval> = []
+        for night in stored + store.strapNightsAwaitingHealth(timeline: timeline, now: now, finalization: finalization) {
+            guard let w = window(night), !held.contains(where: { $0.start < w.end && w.start < $0.end }),
+                  windows.insert(w).inserted else { continue }
+            offered.append(night)
+        }
+        return offered
     }
 
     /// Whether a strap sync's flush may write (decision 28, review-224 S3). Attribution follows the

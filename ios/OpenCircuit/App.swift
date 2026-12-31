@@ -743,6 +743,7 @@ struct OpenCircuitApp: App {
         // scored before factors were saved.
         SleepScoreFactorStore.shared.removeAll()
         HelioEveningMemory.clear()   // decision 136l: the remembered evening parts describe a wiped history
+        HelioEveningVerdicts.clear()   // decision 136w: so do the kept answers
         let fresh: ModelContainer
         do {
             fresh = try ModelContainer(for: schema, migrationPlan: MigrationPlan.self,
