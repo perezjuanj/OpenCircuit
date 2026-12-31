@@ -3239,7 +3239,6 @@ struct ContentView: View {
     /// fabricates sleep: real segments are still required and the sleep watermark keeps later flushes
     /// append-only.
     private func flushHealth(finalized: Bool = false) {
-        guard healthAuthorized else { return }
         let store = LocalStore(modelContext)
         if !ringActive {
             // The Helio Strap (#215): its timeline's pending samples (`HelioConnection.flushStrap`'s
@@ -3250,6 +3249,12 @@ struct ContentView: View {
             }
             guard let timeline else { return }
             let nights = helioSession?.lastSyncResult?.nights.map(\.segments) ?? []
+            guard healthAuthorized else {
+                // Decision 136u: the evening step runs on every strap flush, also one that writes nothing.
+                _ = HelioConnection.strapNights(nights, store: store, timeline: timeline, now: Date(),
+                                                finalization: SleepFocusFinalization.nights(inMemory: nil, flushStartsAt: Date(), defaults: .standard))
+                return
+            }
             Task {
                 await SleepFocusDetection.awaitForegroundCheck()
                 let r = await HelioConnection.flushStrap(health, store: store, timeline: timeline, nights: nights)
@@ -3264,6 +3269,7 @@ struct ContentView: View {
             }
             return
         }
+        guard healthAuthorized else { return }
         // `healthSleepSegments` encodes the staged-vs-coarse policy once (prefer the HR-aware,
         // onset-trimmed staging — issue #15 — and fall back to coarse only when no overnight block
         // was staged; empty on a non-worn night). The background BGTask reads the same property.

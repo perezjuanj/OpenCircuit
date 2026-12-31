@@ -2810,6 +2810,118 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   (decision 76l). One within 60 min of the RING's night (synced after the strap's nap, on a switch)
   is not: a ring night prunes by overlap only. Whether that ever happens on a real switch is open.
 
+
+### 21.7 A night's first evening sleep (decision 136, #278)
+
+The strap often leaves the evening's first sleep only as kind-sleep activity minutes and starts its
+`0x48` record after a gap. Before 136 that first part became a nap (gap over 60 min) or was stored
+nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
+`HelioEveningJoin` (ZeppKit); the app's one step that judges is `LocalStore+HelioEveningJoin.swift`.
+
+- **When the join happens**: once the night is over, right before it is first written to Apple Health,
+  and only then (decision 136t). During the night the first part still shows as a nap (or as nothing,
+  as before 136), exactly as without 136. Every strap flush runs the step before it offers Health
+  anything, also when Health isn't allowed or the flush writes nothing. A night is over when the
+  flush's own Health gate says so (20 min after its end, or Sleep Focus ending), and, for a night no
+  sync carried, the 3 h hold of the stored-night backstop. A night already in Health is judged only if
+  the strap extends it.
+- **The answer is kept**: the window the night was judged on, and the parts that joined (each with its
+  segments and its gap's stage), or "not joined", in versioned defaults
+  (`sleep.strapEveningVerdicts.v1`, 30 days, at most 128). It is found by overlap with the night alone,
+  never by a night key, which another zone would change. Every later delivery of the night, re-delivery
+  or extension, applies the answer and never judges again: a part the night now covers is dropped, and
+  an asleep gap runs to the night's start as it is then. The answer is written first, then the joined row and the removal of the part's nap in one
+  save, then Health. A save that fails holds the night from Health for that flush. Health is offered
+  the stored night, never a sync's copy. "Reset sync state" and removing the strap keep the answers
+  (without one, an extension of a joined night would be stored without its part); the store wipe
+  clears them.
+
+- **Earlier part**: a strap sleep (activity block, session sleep, or the strap auto nap or 127
+  kept-out block already stored from one) that ends at or before the night's first in-bed start `S`
+  (its lead-in ignored), is wholly the strap's time, and starts at or after 18:00 in the night's
+  recorded calendar on the evening before its key (decision 136ad: the row keeps no zone, so each sync
+  that stores a strap night keeps the strap record's zone with its window, `sleep.strapNightZones.v1`,
+  30 days, at most 128, cleared by the store wipe only; a night with none is judged in the phone's
+  zone). Parts within 60 min of each other are one part (as
+  naps are stitched). Never a manual or edited nap, a nap a 104 promotion made, or another device's
+  sleep: those are in the way, and a part behind them never joins.
+- **When it joins**: 77a's walk back from `S` over the STORED heart rate and steps reaches the part's
+  end with nothing ending it (no minute of 10+ steps, no heart rate over level + 15, no hole over
+  `maxHoleMinutes`), and the gap is at most 120 min (a gap of exactly 120 min joins). Same constants
+  as the lead-in.
+- **Complete data**: the night is judged once the strap's activity fetch cursor (`zepp.fetch.01`) is at
+  or past its first sleep + 60 min, so the first hour, the gap and the part are all stored. If it is
+  behind, the night is held, not judged and not written, for at most 3 h after its end; then it is
+  judged on what is stored. A strap with no activity cursor at all (no activity minute ever stored, the
+  first sync after pairing) holds nothing: with no heart rate stored the answer is "not joined", as
+  before 136. Stored strap heart rate covering under half of the first hour means "not
+  joined", for good. A night shorter than its first hour gets no answer and is written as it is; if it
+  later extends, it is judged before that rewrite.
+- **The gap**: asleep when its total steps are under 10 and at least 80 % of its minutes with heart
+  rate are at most level + 5 bpm (level: the median of the whole first hour from the night's first sleep);
+  otherwise awake in bed. Judged on the whole gap. A gap with less than half its minutes covered by
+  heart rate is awake. An asleep gap is one generic sleep segment (written to Health as core sleep),
+  never deep or REM. A part that ends exactly at `S` has no gap and joins as asleep.
+- **Chain**: the rule repeats from the joined part's start with the same level. The joined night
+  must stay an overnight sleep on the same key and at most `maxNightLength`.
+- **Where the parts come from**: the store only (no later sync fetches the evening's minutes): the
+  strap auto nap or 127 kept-out block, else the remembered part.
+- **Tested** (`StrapEveningJoinTests`, through the production sync and flush paths): the night ends as
+  a single sync after it gives, reaches Health once (more only when the strap extends it), and no minute
+  is asleep in both a nap and a night, in the store or in Health, after any sync. Syncs every 3, 7, 10
+  and 25 min and at irregular times, with the record readable 3 min late, for gaps of 0 to 120 min
+  before records from 22:45 and 00:30; still, calm, falling and rising first hours; heart rate late,
+  missing for part of the first hour, or missing for the rest of the night; Sleep Focus ending; the
+  20 min margin; the backstop after 3 h; no Health permission, then Health allowed the next day; a
+  flush `mayFlush` skips; a flush repeating an old sync's copy; waking for 30 min after 40 min or 2 h of
+  sleep; the activity round failing once and failing past 3 h; a stop between the answer and the row;
+  a relaunch; re-deliveries with the record's start moved 5 min; a switch to the ring; a reset; a
+  failed Health delete; a re-delivery and an extension; a kept "not joined" through minutes that come
+  later and an extension; a nap deleted or edited after a stopped join (one part, or either part of a
+  chain of two), and a nap deleted over a part the night already holds; a night recorded in New York
+  judged in Los Angeles, London and Tokyo, parts from 17:30 and 18:30 recorded time, and an extension
+  after the zone change.
+- **The remembered part**: every strap-owned sleep that could be a part (starts 18:00 or later, or
+  before noon) a sync sees is kept as a window in versioned defaults
+  (`sleep.strapEveningParts.v1`, `LocalStore+HelioEveningMemory.swift`), the union when a later sync
+  sees it longer (windows that only touch stay apart), at most 128, each for 30 days. That includes an
+  activity run that ends at or before the in-bed start of a record the strap owns in the same sync: it
+  is complete although 73d's 20 min settle time hasn't passed, because no later sync fetches its
+  minutes (`activityBlocksARecordCompletes`, for the memory only; activity blocks and naps are
+  unchanged; every session a strap sync stages is in the strap's own time). It is only an input to this rule: never shown, counted, exported or written to Health.
+  A stretch another device owns is never kept. Editing or deleting a strap nap drops what is
+  remembered over it and marks the window refused, before the edit or delete is saved; the refused
+  window is in the way for every source, so a deleted nap never comes back inside a night. A kept
+  answer whose night doesn't hold that part yet (a join whose save stopped) loses it and every part
+  joined through it (136aa); a part the night already holds stays. A ring nap,
+  or any nap on a ring-only install, never writes the key. "Reset sync state", removing the strap and
+  the store wipe clear it. A value that doesn't decode, or has another version, reads as
+  empty.
+- **Order**: before 74's awake fill and 77's lead-in, so both see the joined night.
+- **No double count**: the part's nap row goes through the existing prune, and its Health samples
+  through the existing pruned-nap clean and owed delete.
+- **Forward only**: a night already in Health stays as written (28f) unless the strap extends it
+  (58b), and a night written without an answer (by this build or an earlier one) is judged only then.
+  A join that would make the night a 104 promotion or a kept-out night is not made. An edited night is
+  never touched. Ring nights and ring-only installs never reach this code.
+- **Skin temperature** is judged over the record's own sleep spans: the temperature fetch never held
+  the evening part's minutes, so including them would dilute coverage and withhold the night.
+- **Diagnostics**: the `sleep round` line ends with
+  `evening parts: joinedAsleep=N joinedAwake=N notJoined=N` when a sync applied a kept answer that
+  considered any part; the step logs the same counts when it judges.
+- **Known limits**:
+  - Someone who dozes, then lies still and calm but awake (TV in bed) for up to 2 h gets that time
+    as sleep.
+  - A trip out of bed within the gap keeps the night split.
+  - The constants come from one wearer.
+  - A doze the record starts inside stays out of the night when its nap was stored before the record
+    arrived, as before 136.
+  - The 77 lead-in note above ("a standalone doze just before bed ... labelled awake") still holds
+    for a doze that does not join (before 18:00, or with the walk ended).
+  - Activity minutes that reach the phone more than about 20 min after the record starts, with a
+    short gap, can lose the part: each later sync fetches only a slice of it, too short to be a nap
+    or a remembered part. This was so before 136 too.
+
 ---
 
 ## 22. The strap's own workout records (`0x05` / `0x06`, #226)
@@ -3032,3 +3144,12 @@ Worked example O (constructed): a block starting at 1790000000000 ms with three 
   record of a phone-started workout begins ~1.5 s AFTER the phone's end rather than covering it, and the
   strap also keeps its own record of a workout another app recorded with it as the heart-rate source.
   §22.6's third open question is answered in part.
+- 2026-12-30: §21.7, a night's first evening sleep (decision 136, #278): judged only on the whole first
+  hour, the remembered part, the same night on every delivery. No tag was promoted.
+- 2026-12-31: §21.7: an evening part the record follows within 20 min is remembered, the night is judged
+  only once its first hour's heart rate is in, and a refusal is written before the nap edit or delete is
+  saved. No tag was promoted.
+- 2026-12-31: §21.7: the join is judged once, when the night is over, right before its first Health
+  write, and the answer is kept. No tag was promoted.
+- 2026-12-31: §21.7: a nap edit or delete reaches a kept answer not yet in its night; the night is
+  judged in the zone it was recorded in, and its answer is found by overlap. No tag was promoted.

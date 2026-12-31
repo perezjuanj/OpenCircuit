@@ -2255,8 +2255,11 @@ struct LocalStore {
     /// failure leaves the rows for the next sweep.
     func deleteNaps(_ rows: [StoredNap], reason: String, night: Date? = nil) {
         guard !rows.isEmpty else { return }
+        // Decision 136l/136r: a deleted nap never comes back inside a night: its remembered part goes and
+        // is refused, before the delete is saved.
+        for row in rows { refuseHelioEveningPart(of: row) }
         for row in rows { context.delete(row) }
-        do { try context.save() } catch { context.rollback(); return }
+        do { try Self.napWriteSave(context) } catch { context.rollback(); return }
         let nightDetail = night.map { " night=\(Self.stamp($0))" } ?? ""
         ObservabilityStore().recordMetricEvent(source: "nap-prune",
                                                detail: "removed=\(rows.count) reason=\(reason)" + nightDetail)
@@ -3514,17 +3517,21 @@ struct LocalStore {
     /// Decision 80b: the save of `pruneAutoNaps`' deletes. Replaceable only by tests (a save that fails).
     static var pruneAutoNapsSave: @MainActor (ModelContext) throws -> Void = { try $0.save() }
 
+    /// Decision 136r: the save of `editNap`'s edit and `deleteNaps`' deletes. Replaceable only by tests (a
+    /// save that fails, standing in for a stop between the evening memory's refusal and the save).
+    static var napWriteSave: @MainActor (ModelContext) throws -> Void = { try $0.save() }
+
     /// #327 S1: the span a strap nap about to be pruned wrote to Apple Health (nil when it wrote
     /// nothing). Only a nap the strap owned all of, the rule a strap nap is stored and written under; a
     /// ring nap is left exactly as before (a ring-only install records nothing). Read before the delete.
-    private func prunedNapHealthSpan(_ nap: StoredNap) -> DateInterval? {
+    func prunedNapHealthSpan(_ nap: StoredNap) -> DateInterval? {
         guard let span = Self.napMirroredSpan(nap),
               Self.ownershipLog().ownsWholly(.zeppOS, from: nap.effectiveStart, to: nap.effectiveEnd) else { return nil }
         return span
     }
 
     /// #327 S1: remember `span` for the nap flush's clean. Decision 80b: only after the prune is saved.
-    private func rememberPrunedNapHealthSpan(_ span: DateInterval) {
+    func rememberPrunedNapHealthSpan(_ span: DateInterval) {
         var spans = UserDefaults.standard.array(forKey: Self.prunedNapHealthSpansKey) as? [[Double]] ?? []
         spans.append([span.start.timeIntervalSince1970, span.end.timeIntervalSince1970])
         UserDefaults.standard.set(spans, forKey: Self.prunedNapHealthSpansKey)
@@ -3751,6 +3758,9 @@ struct LocalStore {
         if overlapsStoredNight(newStart, newEnd) { return false }
         let descriptor = FetchDescriptor<StoredNap>(predicate: #Predicate { $0.start == originalStart })
         guard let row = try? context.fetch(descriptor).first else { return false }
+        // Decision 136l/136r: the wearer edited the nap: the part remembered from it goes and is refused,
+        // before the edit is saved, so it never comes back inside a night.
+        refuseHelioEveningPart(of: row)
 
         // Reversibility BEFORE the destructive write, and only from a row that is still a pure
         // recording — an already-edited row's `napSegmentsData` is edit output, and copying it in
@@ -3780,7 +3790,7 @@ struct LocalStore {
             row.healthWritten = false
         }
         row.updatedAt = Date()
-        do { try context.save() } catch { context.rollback(); return false }
+        do { try Self.napWriteSave(context) } catch { context.rollback(); return false }
         return true
     }
 

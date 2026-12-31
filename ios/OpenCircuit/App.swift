@@ -742,6 +742,9 @@ struct OpenCircuitApp: App {
         // scores back but not their factors, so those nights show the badge alone, like any night
         // scored before factors were saved.
         SleepScoreFactorStore.shared.removeAll()
+        HelioEveningMemory.clear()   // decision 136l: the remembered evening parts describe a wiped history
+        HelioEveningVerdicts.clear()   // decision 136w: so do the kept answers
+        HelioNightZones.clear()   // decision 136ad: and the stored nights' recorded zones
         let fresh: ModelContainer
         do {
             fresh = try ModelContainer(for: schema, migrationPlan: MigrationPlan.self,
