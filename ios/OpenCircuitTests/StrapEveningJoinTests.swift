@@ -96,6 +96,8 @@ private struct Scene {
     /// The activity minutes (and so the heart rate) are readable up to this long before the sync, later
     /// than the record (decision 136q).
     var activityLag: Double = 0
+    /// Heart rate of a minute outside the evening and the record (up and about), by local hour; 0 for none.
+    var outsideBPM: (Double) -> UInt8 = { _ in upBPM }
 
     var firstPartStart: Double { parts.map(\.0).min() ?? record.0 }
 
@@ -109,7 +111,7 @@ private struct Scene {
         if inPreviousNight(h) || (partsMarkedAsleep && inPart(h)) { return (ZeppActivityMinute.kindSleep, 0, sleepingBPM) }
         if inPart(h) { return (0x01, 0, sleepingBPM) }
         if h >= firstPartStart && h < record.0 { return (0x01, gapSteps(h), gapBPM(h)) }
-        return (0x01, 30, upBPM)
+        return (0x01, 30, outsideBPM(h))
     }
 }
 
@@ -177,6 +179,8 @@ private final class FakeHealth {
         let owner: Owner
     }
     var samples: [Sample] = []
+    /// How many times each night (by key) was written.
+    var nightWrites: [Date: Int] = [:]
     /// A night write's delete that throws (a locked phone): the clean is owed (decision 126).
     var failNightDeletes = false
 
@@ -351,7 +355,7 @@ final class StrapEveningJoinTests: XCTestCase {
             _ = await HealthKitWriter.writeNightThenClean(
                 local: store, segments: night, night: key, signature: HealthKitWriter.sleepSignature(night),
                 start: start, end: end, last: store.mirroredNight(night: key), row: row, family: family, now: now,
-                write: { health.add($0, owner: .night(key)) },
+                write: { health.nightWrites[key, default: 0] += 1; return health.add($0, owner: .night(key)) },
                 delete: { span, fenced, fresh in
                     if health.failNightDeletes { throw DeleteFailed() }
                     health.delete { s in
@@ -470,8 +474,17 @@ final class StrapEveningJoinTests: XCTestCase {
     /// The night a single sync at noon stores from `scene`, in a fresh store.
     private func singleSyncNight(_ scene: Scene) throws -> NightShape? {
         let store = try makeStore()
-        try sync(scene, at: 12, store: store)
+        try syncAndJudge(scene, at: 12, store: store)
         return shape(try night(store))
+    }
+
+    /// One sync, then the evening step every strap flush runs before it offers Health anything
+    /// (`HelioConnection.strapNights`, decision 136u), without Health.
+    @discardableResult
+    private func syncAndJudge(_ scene: Scene, at now: Double, store: LocalStore) throws -> HelioSyncResult {
+        let result = try sync(scene, at: now, store: store)
+        _ = HelioConnection.strapNights(result.nights.map(\.segments), store: store, timeline: timeline, now: hour(now))
+        return result
     }
 
     // MARK: Field shapes, one sync at noon
@@ -616,6 +629,10 @@ final class StrapEveningJoinTests: XCTestCase {
                 XCTAssertEqual(health.asleepInBothNightAndNap, 0, "Health: \(at)", file: file, line: line)
             }
         }
+        // 136u: the night reaches Health once, already joined, never split first and rewritten after.
+        if let key = try night(store)?.night {
+            XCTAssertEqual(health.nightWrites[key], 1, "\(label): the night was written once", file: file, line: line)
+        }
         let expected = try singleSyncNight(scene)
         let partMinutes = scene.parts.reduce(0) { $0 + Int((($1.1 - $1.0) * 60).rounded()) }
         if options.joins {
@@ -672,6 +689,45 @@ final class StrapEveningJoinTests: XCTestCase {
         let start = s.record.0
         s.recordBPM = { h in h < start + span ? high : low }
         return s
+    }
+
+    // MARK: 136t: judged once, when the night is over
+
+    /// The strap's heart rate stops 30 min into the record's first hour and comes back only 40 min after
+    /// the night ends. The night is judged once it is over, on the half hour stored, and reaches Health
+    /// once, joined: never written split and rewritten for the join after.
+    func testANightWhoseHeartRateStopsInItsFirstHourIsJudgedOnceAndWrittenOnce() async throws {
+        var scene = Scene(parts: [(-1.5, -1.0)], record: (0, 7))
+        scene.recordBPM = { h in h < 0.5 ? sleepingBPM : 0 }
+        scene.outsideBPM = { h in h > 0 && h < 7 + minutes(40) ? 0 : upBPM }
+        try await sweep(scene, "heart rate stops at 00:30, back at 07:40")
+    }
+
+    /// The same with a part wider than the lead-in reaches (60 min, then a 90 min gap): the sweep ends with
+    /// the single sync's night, not a night that depends on when the syncs ran.
+    func testAWideEveningPartWithHeartRateBackAfterTheNightEndsAsTheSingleSync() async throws {
+        var scene = Scene(parts: [(-2.5, -1.5)], record: (0, 7))
+        scene.recordBPM = { h in h < 0.5 ? sleepingBPM : 0 }
+        scene.outsideBPM = { h in h > 0 && h < 7 + minutes(40) ? 0 : upBPM }
+        try await sweep(scene, "a 60 min part, heart rate back at 07:40")
+    }
+
+    /// 136y: the flush that judges the night offers Health the stored night, and a later flush repeating
+    /// the same sync's copy (`ContentView.flushHealth` passes the last sync's nights) changes nothing.
+    func testAFlushOffersHealthTheStoredNightNeverTheSyncsCopy() async throws {
+        let store = try makeStore()
+        let health = FakeHealth()
+        for at in stride(from: -4.0, to: 6.75, by: 1.0 / 6) { try await syncAndFlush(stillGap, at: at, store: store, health: health) }
+        let copy = try sync(stillGap, at: 7, store: store).nights.map(\.segments)
+        try await flush(copy, at: hour(7), store: store, health: health)
+        try await flush(copy, at: hour(7.5), store: store, health: health)
+        let row = try XCTUnwrap(try night(store))
+        XCTAssertEqual(row.inBedStart, hour(-3))
+        XCTAssertEqual(try napRows(store).count, 0)
+        let written = Set(health.samples.filter { FakeHealth.isAsleep($0.stage) && $0.start >= hour(-12) }.map { [$0.start, $0.end] })
+        XCTAssertEqual(written, Set(Self.asleepSpans(SleepHypnogramCodec.decode(row.hypnogramData)).map { [$0.start, $0.end] }))
+        XCTAssertEqual(health.nightWrites[row.night], 1)
+        XCTAssertNil(StrapNightDeclinedOverlay.load(storedNight: row.night))
     }
 
     // MARK: 136k: no judgement before the level is final
