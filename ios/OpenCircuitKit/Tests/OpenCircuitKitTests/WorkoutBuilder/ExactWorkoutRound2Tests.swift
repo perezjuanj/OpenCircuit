@@ -489,7 +489,7 @@ final class ExactWorkoutRound2Tests: XCTestCase {
         // A matched row shows the BANK's name ("Push-up" for "pushups"): the person's own words
         // live in the parser's entry texts, so both count as landings. Everything folded, because
         // the checked word tokens are folded ("Schulterdrücken" vs "schulterdrucken").
-        let nameTexts = ExactWorkoutText.fold((out.items.map(\.savedName) + [out.name ?? ""]
+        let nameTexts = ExactWorkoutText.fold((out.items.map(\.savedName) + [out.name ?? ""] + draft.leadIn
                          + draft.entries.flatMap { [$0.text] + $0.equipmentWords })
             .joined(separator: " | ")).lowercased()
 

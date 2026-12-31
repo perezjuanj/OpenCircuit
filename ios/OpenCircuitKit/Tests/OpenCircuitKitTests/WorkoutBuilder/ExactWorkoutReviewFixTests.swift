@@ -341,4 +341,23 @@ final class ExactWorkoutReviewFixTests: XCTestCase {
             }
         }
     }
+
+    /// The sentence before the list is not a warning, unless it says something the list doesn't.
+    func testTheOpeningSentenceIsNoWarning() {
+        let list = "\n\n1. Bench press 3x10 at 50 lb\n2. Barbell row 3x10 at 60 lb"
+        for opening in ["Create a full body strength workout called “Monday A” with these 2 exercises, all with 45-75 second rests:",
+                        "Here is a push workout for today:", "Build me this routine:", "Erstelle ein Training mit diesen 2 Übungen:",
+                        "Crea un entrenamiento con estos 2 ejercicios:"] {
+            for text in [opening + list, (opening + list).replacingOccurrences(of: "\n", with: " ")] {
+                let out = built(text)
+                XCTAssertEqual(out.items.count, 2, text)
+                XCTAssertFalse(out.notices.contains { if case .unread = $0 { return true }; return false }, "\(text): \(out.notices)")
+            }
+        }
+        // These say something the plan leaves out.
+        for opening in ["Build this workout but skip the shoulders:", "A light workout, my knee hurts:", "Superset workout with tempo work:",
+                        "Workout for 45 minutes at RPE 8:", "Standing one arm hammer curl"] {
+            XCTAssertFalse(built(opening + list).notices.isEmpty, opening)
+        }
+    }
 }

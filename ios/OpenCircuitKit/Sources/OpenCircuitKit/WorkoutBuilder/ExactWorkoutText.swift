@@ -76,6 +76,8 @@ public enum ExactWorkoutText {
         public var restUpperSeconds: Int?
         /// "these 7 exercises": checked against what was read, never read as sets or reps.
         public var statedCount: Int?
+        /// Words of the sentence that introduces the list, read and needing no warning (135ab).
+        public var leadIn: [String] = []
         /// Number-bearing segments that did not become an entry.
         public var unread: [String] = []
         /// Day markers seen ("Day 1", "Tag 2"): more than one distinct day is said in a notice.
@@ -393,6 +395,7 @@ public enum ExactWorkoutText {
         // Parse each segment. A segment with words that yields no row, fact, heading or notice is
         // reported whole: nothing typed may be lost in silence (the round-2 invariant).
         var sawEntry = false
+        var leadIn = 0
         for (index, segment) in segments.enumerated() {
             let outcome = parseSegment(segment.text, isFirst: index == 0 && segment.lineStart && !sawEntry,
                                        marker: segment.marker, into: &draft)
@@ -400,6 +403,16 @@ public enum ExactWorkoutText {
             if outcome == .nothing, segment.text.rangeOfCharacter(from: .letters) != nil {
                 draft.unread.append(segment.text)
             }
+            if index == 0, !sawEntry { leadIn = draft.unread.count }
+        }
+        // The sentence that introduces the list ("Create a push workout with these 5 exercises:") asks
+        // for nothing the list doesn't say, so its leftover words are no warning (135ab).
+        // Only a sentence that says it is about a workout: a first line that is an exercise without
+        // numbers still gets its warning.
+        if leadIn > 0, !draft.entries.isEmpty, let opening = segments.first?.text,
+           words(of: opening).contains(where: { genericTitleWords.contains($0) || exercisesWords.contains($0) }) {
+            draft.leadIn = draft.unread.prefix(leadIn).filter(isPlainLeadIn)
+            draft.unread.replaceSubrange(0..<leadIn, with: draft.unread.prefix(leadIn).filter { !isPlainLeadIn($0) })
         }
 
         // "5 rounds:" — rows that stated no sets of their own take the round count.
@@ -615,6 +628,19 @@ public enum ExactWorkoutText {
             }
         }
         return true
+    }
+
+    private static func words(of text: String) -> [String] {
+        WorkoutRequestReadingGlue.folded(text).split(separator: " ").map(String.init)
+    }
+
+    /// Words only: a number, a "no", a sore spot or something the app doesn't support stays said.
+    private static func isPlainLeadIn(_ fragment: String) -> Bool {
+        guard !fragment.contains(where: \.isNumber) else { return false }
+        let padded = " " + words(of: fragment).joined(separator: " ") + " "
+        return !words(of: fragment).contains { WorkoutRequestReadingGlue.negators.contains($0) || unsupportedWords.contains($0) }
+            && !["avoid", "skip", "light", "easy", "heavy"].contains { padded.contains(" " + $0) }
+            && !WorkoutRequestReadingGlue.sorenessNeedles.contains { padded.contains(" " + $0) }
     }
 
     /// "called "X"" in any language; returns the name and the whole phrase's range. All index work
