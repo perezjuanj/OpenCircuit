@@ -2828,8 +2828,10 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
   end with nothing ending it (no minute of 10+ steps, no heart rate over level + 15, no hole over
   `maxHoleMinutes`), and the gap is at most 120 min (a gap of exactly 120 min joins). Same constants
   as the lead-in.
-- **Only on the whole first hour**: nothing is judged until the night reaches its first sleep + 60 min
-  and stored strap heart rate covers at least half of that hour's minutes. Until then the night is
+- **Only on the whole first hour**: nothing is judged until the night reaches its first sleep + 60 min,
+  a stored strap heart-rate minute exists at or after that hour's end (the strap sends its minutes in
+  order, so the hour's heart rate is then in), and stored strap heart rate covers at least half of the
+  hour's minutes. Until then the night is
   pending: nothing joins, nothing is pruned for it, and the part stays exactly what it is without 136
   (a nap, a settling nap, a kept-out block, or nothing). So the level is the same number on every
   delivery that judges the night. A night whose first hour stays mostly unworn is never judged.
@@ -2842,17 +2844,25 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
   must stay an overnight sleep on the same key and at most `maxNightLength`.
 - **Every delivery**: later syncs no longer fetch the evening's minutes, so the parts come from the
   store each time: this sync's blocks, else the stored nap or kept-out block, else the remembered part,
-  else the stored night's own earlier fragments. A night gets the same result on every delivery: a
-  sync every 10 or 7 minutes from the evening, a relaunch between syncs, a re-delivery and an
-  extension all give the night a single sync after it gives (tested, `StrapEveningJoinTests` sweeps).
+  else the stored night's own earlier fragments. Tested to give the night a single sync after it gives
+  (`StrapEveningJoinTests`): syncs every 10 or 7 min from the evening with the record readable 3 min
+  late, for gaps of 0 to 21 min and of 15 to 59 min before records starting before and after midnight,
+  still, calm, falling and rising first hours, heart rate arriving 13 or 23 min after the record, a
+  relaunch between syncs, a stop between the store and the Health write, a failed Health delete, a
+  re-delivery and an extension.
 - **The remembered part**: every strap-owned sleep that could be a part (starts 18:00 or later, or
   before noon) seen before its night is judged is kept as a window in versioned defaults
   (`sleep.strapEveningParts.v1`, `LocalStore+HelioEveningMemory.swift`), the union when a later sync
-  sees it longer, at most 128, each for 30 days. It is only an input to this rule: never shown,
-  counted, exported or written to Health. A stretch another device owns is never kept. Editing or
-  deleting a nap drops what is remembered over it and marks the window refused, which is in the way for
-  every source, so a deleted nap never comes back inside a night. "Reset sync state", removing the
-  strap and the store wipe clear it. A value that doesn't decode, or has another version, reads as
+  sees it longer (windows that only touch stay apart), at most 128, each for 30 days. That includes an
+  activity run that ends at or before the in-bed start of a record the strap owns in the same sync: it
+  is complete although 73d's 20 min settle time hasn't passed, because no later sync fetches its
+  minutes (`activityBlocksARecordCompletes`, for the memory only; activity blocks and naps are
+  unchanged). It is only an input to this rule: never shown, counted, exported or written to Health.
+  A stretch another device owns is never kept. Editing or deleting a strap nap drops what is
+  remembered over it and marks the window refused, before the edit or delete is saved; the refused
+  window is in the way for every source, so a deleted nap never comes back inside a night. A ring nap,
+  or any nap on a ring-only install, never writes the key. "Reset sync state", removing the strap and
+  the store wipe clear it. A value that doesn't decode, or has another version, reads as
   empty.
 - **Order**: before 74's awake fill and 77's lead-in, so both see the joined night.
 - **No double count**: the part's nap row goes through the existing prune, and its Health samples
@@ -2869,10 +2879,8 @@ nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
     as sleep.
   - A trip out of bed within the gap keeps the night split.
   - The constants come from one wearer.
-  - A doze the record starts inside (the record's awake start overlaps the doze's end): the doze's
-    minutes before the record end at `S`, but a nap stored from the whole doze before the record
-    arrived runs into the night and is in the way, so the doze stays out of the night. Whether it
-    joins can depend on whether the record arrived before that nap was stored.
+  - A doze the record starts inside stays out of the night when its nap was stored before the record
+    arrived, as before 136.
   - The 77 lead-in note above ("a standalone doze just before bed ... labelled awake") still holds
     for a doze that does not join (before 18:00, or with the walk ended).
 
@@ -3100,3 +3108,6 @@ Worked example O (constructed): a block starting at 1790000000000 ms with three 
   §22.6's third open question is answered in part.
 - 2026-12-30: §21.7, a night's first evening sleep (decision 136, #278): judged only on the whole first
   hour, the remembered part, the same night on every delivery. No tag was promoted.
+- 2026-12-31: §21.7: an evening part the record follows within 20 min is remembered, the night is judged
+  only once its first hour's heart rate is in, and a refusal is written before the nap edit or delete is
+  saved. No tag was promoted.
