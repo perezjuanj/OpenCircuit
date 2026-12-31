@@ -2809,6 +2809,55 @@ naps as `StoredNap` rows next to the ring's (`HelioStoreSink.storeNaps`). Where 
   (decision 76l). One within 60 min of the RING's night (synced after the strap's nap, on a switch)
   is not: a ring night prunes by overlap only. Whether that ever happens on a real switch is open.
 
+
+### 21.7 A night's first evening sleep (decision 136, #278)
+
+The strap often leaves the evening's first sleep only as kind-sleep activity minutes and starts its
+`0x48` record after a gap. Before 136 that first part became a nap (gap over 60 min) or was stored
+nowhere (decision 73f/73i), and the night started 1.5 to 3 h late. The rule is
+`HelioEveningJoin` (ZeppKit); the app gathers its inputs in `LocalStore+HelioEveningJoin.swift`.
+
+- **Earlier part**: a strap sleep (activity block, session sleep, or the strap auto nap or 127
+  kept-out block already stored from one) that ends at or before the night's first in-bed start `S`
+  (its lead-in ignored), is wholly the strap's time, and starts at or after 18:00 in the night's
+  recorded calendar on the evening before its key. Parts within 60 min of each other are one part (as
+  naps are stitched). Never a manual or edited nap, a nap a 104 promotion made, or another device's
+  sleep: those are in the way, and a part behind them never joins.
+- **When it joins**: 77a's walk back from `S` over the STORED heart rate and steps reaches the part's
+  end with nothing ending it (no minute of 10+ steps, no heart rate over level + 15, no hole over
+  `maxHoleMinutes`), and the gap is at most 120 min. Same constants as the lead-in.
+- **The gap**: asleep when its total steps are under 10 and at least 80 % of its minutes with heart
+  rate are at most level + 5 bpm (level: the median of the first hour from the night's first sleep);
+  otherwise awake in bed. Judged on the whole gap. A gap with less than half its minutes covered by
+  heart rate is awake. An asleep gap is one generic sleep segment (written to Health as core sleep),
+  never deep or REM. A part that ends exactly at `S` has no gap and joins as asleep.
+- **Chain**: the rule repeats from the joined part's start with the same level. The joined night
+  must stay an overnight sleep on the same key and at most `maxNightLength`.
+- **Every delivery**: later syncs no longer fetch the evening's minutes, so the parts come from the
+  store each time: this sync's blocks, else the stored nap or kept-out block, else the stored night's
+  own earlier fragments. A re-delivery or an extension gives the same night.
+- **Order**: before 74's awake fill and 77's lead-in, so both see the joined night.
+- **No double count**: the part's nap row goes through the existing prune, and its Health samples
+  through the existing pruned-nap clean and owed delete.
+- **Forward only**: a night already in Health stays as written (28f) unless the strap extends it
+  (58b). A join that would make the night a 104 promotion or a kept-out night is not made. An edited
+  night is never touched. Ring nights and ring-only installs never reach this code.
+- **Skin temperature** is judged over the record's own sleep spans: the temperature fetch never held
+  the evening part's minutes, so including them would dilute coverage and withhold the night.
+- **Diagnostics**: the `sleep round` line ends with
+  `evening parts: joinedAsleep=N joinedAwake=N notJoined=N` when any part was considered.
+- **Known limits**:
+  - Someone who dozes, then lies still and calm but awake (TV in bed) for up to 2 h gets that time
+    as sleep.
+  - A trip out of bed within the gap keeps the night split.
+  - The constants come from one wearer.
+  - A gap of 60 min or less before a record that starts before midnight stays split when the app
+    syncs often: on the record's first delivery it is no overnight sleep yet, the part is no nap
+    (within the hour of the record), and later syncs no longer fetch its minutes, so no stored
+    source holds it. A single sync after the night joins it.
+  - The 77 lead-in note above ("a standalone doze just before bed ... labelled awake") still holds
+    for a doze that does not join (before 18:00, or with the walk ended).
+
 ---
 
 ## 22. The strap's own workout records (`0x05` / `0x06`, #226)
