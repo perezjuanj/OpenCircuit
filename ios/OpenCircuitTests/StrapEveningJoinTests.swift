@@ -569,9 +569,9 @@ final class StrapEveningJoinTests: XCTestCase {
         let expected = try singleSyncNight(scene)
         XCTAssertEqual(shape(try night(store)), expected, "\(label): the sweep's night is the single sync's", file: file, line: line)
         XCTAssertEqual(try napRows(store).count, 0, "\(label): no nap left", file: file, line: line)
-        // Health holds the night and nothing else, asleep where the night is asleep.
+        // Health holds the night and nothing else this evening (the night before is its own), asleep where the night is asleep.
         let row = try XCTUnwrap(try night(store), label, file: file, line: line)
-        let written = Set(health.samples.filter { FakeHealth.isAsleep($0.stage) }.map { [$0.start, $0.end] })
+        let written = Set(health.samples.filter { FakeHealth.isAsleep($0.stage) && $0.start >= hour(-12) }.map { [$0.start, $0.end] })
         let stored = Set(Self.asleepSpans(SleepHypnogramCodec.decode(row.hypnogramData)).map { [$0.start, $0.end] })
         XCTAssertEqual(written, stored, "\(label): Health holds the stored night", file: file, line: line)
         if scene.record.0 - scene.parts.map(\.1).max()! > 1 + minutes(10) {
@@ -591,7 +591,7 @@ final class StrapEveningJoinTests: XCTestCase {
         XCTAssertEqual(grown.inBedStart, expected?.window.start, "\(label): extended", file: file, line: line)
         XCTAssertEqual(grown.inBedEnd, hour(extended.record.1), "\(label): extended", file: file, line: line)
         XCTAssertEqual(grown.asleepMin, (expected?.asleepMin ?? 0) + 20, "\(label): extended", file: file, line: line)
-        let rewritten = Set(health.samples.filter { FakeHealth.isAsleep($0.stage) }.map { [$0.start, $0.end] })
+        let rewritten = Set(health.samples.filter { FakeHealth.isAsleep($0.stage) && $0.start >= hour(-12) }.map { [$0.start, $0.end] })
         let grownStored = Set(Self.asleepSpans(SleepHypnogramCodec.decode(grown.hypnogramData)).map { [$0.start, $0.end] })
         XCTAssertEqual(rewritten, grownStored, "\(label): Health holds the extended night", file: file, line: line)
         XCTAssertEqual(health.asleepInBothNightAndNap, 0, "\(label): extended", file: file, line: line)
