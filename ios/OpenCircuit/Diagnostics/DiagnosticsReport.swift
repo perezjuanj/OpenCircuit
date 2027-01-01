@@ -278,7 +278,8 @@ enum DiagnosticsReport {
     static func historyDrainSection(_ records: [MetricRecord], format: (Date?) -> String) -> [String] {
         let drainSources: Set<String> = ["history-drain", "history-orphan", "archive-repair", "osa",
                                          RingBacklogBreadcrumbs.source, RingStreamWatchdogBreadcrumbs.source,
-                                         LocalStore.dayKeyBreadcrumbSource, RingSleepVetoBreadcrumbs.source]
+                                         LocalStore.dayKeyBreadcrumbSource, RingSleepVetoBreadcrumbs.source,
+                                         RingScanner.linkBreadcrumbSource]
         let drainLog = records
             .filter { drainSources.contains($0.source) }
             .sorted { $0.date > $1.date }

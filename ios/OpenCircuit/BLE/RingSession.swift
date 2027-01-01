@@ -508,6 +508,77 @@ final class RingSession: NSObject {
     /// decisions, and applying the hint on top of either inverts them inside a ~30 s BGTask window.
     var resumeChannelHint: HistoryDrainPlan.Step?
 
+    /// Discovery failed, so this session can never become `ready`; the scanner drops the link and retries.
+    @ObservationIgnored var onLinkUnusable: (() -> Void)?
+    /// The one retry of a failed notify subscription has been used.
+    @ObservationIgnored private var subscribeRetried = false
+    /// This connection answered a challenge without the ring's MAC, i.e. almost certainly wrongly.
+    @ObservationIgnored private var answeredWithoutMAC = false
+    /// What the handshake got as far as, for `recordSilentLink`.
+    @ObservationIgnored private var challengesSeen = 0
+    @ObservationIgnored private var authReplySeen = false
+    @ObservationIgnored private var lastWriteError: String?
+    var peripheralID: UUID { peripheral.identifier }
+
+    /// A challenge lost before the subscription, or answered wrongly, was never asked for again, and an
+    /// unauthenticated ring ignores the watchdog's `0xD0`: the link stayed silent until it dropped. If
+    /// nothing has arrived halfway to that probe, ask for a fresh challenge. `status0` never walks the
+    /// history pointer.
+    private func reauthenticateIfSilent() async {
+        try? await Task.sleep(for: .seconds(Self.firstFrameTimeout / 2))
+        guard peripheral.delegate === self, notifySubscribed, !gotDataFrame,
+              syncTask == nil, !monitoring, !livePreparing else { return }
+        ringLog.notice("auth: still no data frame — asking for a fresh challenge")
+        write(Command.status0)
+    }
+
+    /// This ring's firmware speaks the encrypted protocol (FR05.014, #458), which OpenCircuit can't read.
+    private(set) var encryptedProtocol = false
+
+    // FR05.014 (#458) post-auth SESSION state. The `81 01` AUTH-OK opens a ChaCha20 session:
+    // linkKey = BLAKE2s((rand4 ⊕ MAC[5]) ‖ MAC); frames are `header4 ‖ ct`, nonce = linkKey[4:12] ‖ header4.
+    @ObservationIgnored private var lastEncryptedChallenge: [UInt8]?
+    @ObservationIgnored private var sessionCipher: RingSessionCipher?
+    @ObservationIgnored private var txSessionCounter: UInt32 = 0
+    @ObservationIgnored private var rxSessionCounter: UInt32 = 0
+
+    /// A ring that never answered the legacy hello is asked the encrypted protocol's, only to tell the
+    /// two silences apart. A ring that ever sent a legacy challenge never receives it.
+    private func askForEncryptedProtocol() {
+        guard challengesSeen == 0, !gotDataFrame else { return }
+        write(Command.encryptedHello)
+    }
+
+    /// FR05.014 AUTH-OK → open the ChaCha20 session, then kick the normal streaming flow (#458).
+    /// linkKey = BLAKE2s((rand4 ⊕ MAC[5]) ‖ MAC) (the full auth digest); from here `write()` and the
+    /// RX path encrypt/decrypt transparently, so status0/fetch drive the ring like any other gen.
+    private func openEncryptedSession() {
+        guard let chal = self.lastEncryptedChallenge, chal.count >= 6, let mac = self.ringMAC else {
+            ringLog.notice("FR05.014 session: missing challenge/MAC, cannot open")   // machine
+            return
+        }
+        let rand4 = Array(chal[2..<6])   // challenge = 81 00 <rand4> 01 <xor>
+        let cipher = RingSessionCipher(rand4: rand4, mac6: Array(mac.prefix(6)))
+        self.sessionCipher = cipher
+        self.txSessionCounter = 0
+        self.rxSessionCounter = 0
+        // The official app's FIRST encrypted frame (ctr0) is the sync OPEN — no status0/fetch before
+        // it (#458, captured). Send exactly that; write() rewrites it to the FR05 open format and
+        // seals it at ctr0. The ring replies on RX ctr0, then we pull pages.
+        ringLog.notice("FR05.014 session open — sending OPEN as first frame (ctr0)")   // machine
+        self.write(Command.syncUpToNow())
+    }
+
+    /// Where a silent link stopped, for the diagnostics export: no challenge (subscription), no or wrong
+    /// MAC (auth), a refused write (bond), or all fine and still silent. Never the MAC itself.
+    private func recordSilentLink() {
+        let match = ringMAC.flatMap { RingAuth.macMatchesName($0, peripheral.name) }.map { "\($0)" } ?? "unknown"
+        // i18n: machine (diagnostics line)
+        let detail = "silent challenges=\(challengesSeen) authReply=\(authReplySeen) mac=\(ringMAC != nil) macMatchesName=\(match) writeError=\(lastWriteError ?? "none")"
+        observability.recordMetricEvent(source: RingScanner.linkBreadcrumbSource, detail: detail)
+        ringLog.notice("\(detail, privacy: .public)")
+    }
+
     /// The channel actively mid-wait (open sent, no `0x82`/pages yet, or streaming but unfinished)
     /// right now — read by `RingScanner.teardownSession()` BEFORE it cancels `syncTask`, so this
     /// reflects the true in-flight channel rather than whatever `drainChannel`'s cancellation branch
@@ -1336,6 +1407,8 @@ final class RingSession: NSObject {
             setNotStreaming: { [weak self] in
                 self?.ringActivityQuiet = false
                 self?.notStreaming = true
+                self?.recordSilentLink()
+                self?.askForEncryptedProtocol()
                 ringLog.notice("stream: subscribed but no data frame after the probe — link up, ring silent (#54)")
             },
             setActivityQuiet: { [weak self] in
@@ -5691,9 +5764,46 @@ final class RingSession: NSObject {
         if captureRawFrames {
             rawCaptureLog.append("Write 0x0802 " + bytes.map { String(format: "%02x", $0) }.joined(separator: " "))
         }
-        // Write char advertises `write` (with response).
         ringLog.debug("→ write \(bytes.map { String(format: "%02x", $0) }.joined(separator: " "), privacy: .public)")
-        peripheral.writeValue(Data(bytes), for: writeChar, type: .withResponse)
+        // FR05.014 (#458): `status0` (01 00 00) is the PRE-session auth kick. Inside the ChaCha
+        // session the ring reads it as "restart auth" and re-issues the 81 00 challenge, which tears
+        // the session down (counters reset, in-flight commands leak plaintext). The official app never
+        // sends it in-session. So once the session is open, drop status0 re-primes silently — the
+        // 02 00 open already replaced it. 🟢 on-device: sessions that sent 01 00 01 got re-challenged;
+        // the one that didn't drained the full history (sleep/PPG/HR/HRV) clean.
+        if self.sessionCipher != nil, bytes == [0x01, 0x00, 0x00] {
+            ringLog.notice("FR05.014 suppress in-session status0 (would force re-challenge)")   // machine
+            return true
+        }
+        // FR05.014 (#458): once the session is open every command is a ChaCha20 frame
+        // `header4 ‖ ct` (header = 0x80000000 | txCtr). Encrypt transparently so all existing
+        // command flows (status0 / fetch / statusQuery / sync) drive the ring unchanged.
+        // FR05.014 (#458): the encrypted ring's sync-open wants `02 00 <cur4> <ch> 01 38 3d b6 42 <xor>`
+        // (13B + XOR checksum), not the legacy `…01 00` (9B). Rewrite the open here so all open call
+        // sites stay unchanged. 🟡 `38 3d b6 42` is constant across this ring's captures; general
+        // source not yet RE'd (bring-up constant, like the auth table was).
+        var plain = bytes
+        if self.encryptedProtocol, plain.count == 9,
+           plain[0] == 0x02, plain[1] == 0x00, plain[7] == 0x01, plain[8] == 0x00 {
+            plain = Array(plain[0..<8]) + [0x38, 0x3d, 0xb6, 0x42]
+            plain.append(plain.reduce(0, ^))   // trailing XOR checksum over the 12 bytes
+            ringLog.notice("FR05.014 open → \(plain.map { String(format: "%02x", $0) }.joined(separator: " "), privacy: .public)")   // machine
+        } else if self.encryptedProtocol, plain.count >= 2 {
+            // FR05.014 (#458): every command frame ends with a 1-byte XOR checksum of the preceding
+            // bytes; the legacy builders leave a 00 placeholder there. Fill it in, or the ring
+            // silently drops the command (noAck): fetch 07 00 00 → 07 00 07, live 95 00 00 → 95 00 95,
+            // vibrate 0b 03 01 64 00 → …6d. 🟢 decoded from the official app's own HCI btsnoop.
+            // Idempotent on frames already carrying a valid checksum (e.g. the plaintext auth reply).
+            plain[plain.count - 1] = plain[0..<(plain.count - 1)].reduce(0, ^)
+        }
+        var outBytes = plain
+        if let cipher = self.sessionCipher {
+            let header = RingSessionCipher.txHeader(counter: self.txSessionCounter)
+            self.txSessionCounter &+= 1
+            outBytes = header + cipher.seal(plaintext: plain, header4: header)
+        }
+        // Write char advertises `write` (with response).
+        peripheral.writeValue(Data(outBytes), for: writeChar, type: .withResponse)
         return true
     }
 
@@ -5724,6 +5834,14 @@ extension RingSession: CBPeripheralDelegate {
     }
 
     nonisolated func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+        let hasDataService = peripheral.services?.contains {
+            $0.uuid == CBUUID(string: OpenCircuitKit.Transport.dataServiceUUID)
+        } ?? false
+        guard error == nil, hasDataService else {
+            ringLog.error("service discovery failed (data service found=\(hasDataService)): \(error?.localizedDescription ?? "no error", privacy: .public)")
+            Task { @MainActor in self.onLinkUnusable?() }
+            return
+        }
         for service in peripheral.services ?? [] {
             peripheral.discoverCharacteristics(nil, for: service)
         }
@@ -5751,6 +5869,11 @@ extension RingSession: CBPeripheralDelegate {
             }
             self.ready = (self.notifyChar != nil && self.writeChar != nil)
             ringLog.notice("ready=\(self.ready) (notify=\(self.notifyChar != nil), write=\(self.writeChar != nil))")
+            if !self.ready, service.uuid == self.dataServiceUUID {
+                ringLog.error("data characteristics missing: \(error?.localizedDescription ?? "no error", privacy: .public)")
+                self.onLinkUnusable?()
+                return
+            }
             if self.ready {
                 self.startKeepalive()      // continuous descriptor polling (temp/steps/battery)
                 self.startAutoMeasure()    // periodic HR/SpO₂ reads so those refresh on their own
@@ -5770,7 +5893,7 @@ extension RingSession: CBPeripheralDelegate {
             // System ID read (DIS 0x2a23) — recover the ring's MAC for the auth challenge-response
             // (#54). Not a ring data frame, so handle + return before the frame logic below.
             if characteristic.uuid == self.systemIDUUID {
-                if let mac = RingAuth.macFromSystemID(wire) {
+                if let mac = RingAuth.macFromSystemID(wire, advertisedName: peripheral.name) {
                     self.ringMAC = mac
                     let macStr = mac.map { String(format: "%02x", $0) }.joined(separator: ":")
                     ringLog.notice("ring MAC (System ID): \(macStr, privacy: .public) → auth V=0x\(String(format: "%02x", RingAuth.macTailXor(mac)), privacy: .public)")
@@ -5778,13 +5901,20 @@ extension RingSession: CBPeripheralDelegate {
                     // The auth challenge can arrive BEFORE this read completes (service-discovery
                     // race). When it does, it was answered with the legacy fixed fallback — correct
                     // ONLY for the originally-captured ring, so ANY OTHER ring never starts streaming
-                    // (#multi-ring). Now that we have THIS ring's MAC, re-prime the handshake: a fresh
-                    // `status0` makes the ring re-challenge and we answer with the correct SM3. Gated on
-                    // a ready write path + no data yet, so it's a one-shot that never disturbs a stream
-                    // that already authed.
-                    if self.writeChar != nil, !self.gotDataFrame {
-                        ringLog.notice("auth: MAC arrived after challenge — re-priming status0 for SM3 reply (#multi-ring)")
-                        self.write(Command.status0)
+                    // (#multi-ring). Now that we have THIS ring's MAC, re-prime the handshake so the
+                    // ring re-challenges and we answer correctly. The kick is protocol-specific:
+                    // FR05.014 (#458) ignores `status0` and re-challenges only on `encryptedHello`
+                    // (`01 00 01`); the legacy path (#54) uses `status0` (`01 00 00`). Gated on a ready
+                    // write path + no data yet, so it's a one-shot that never disturbs a live stream.
+                    if self.writeChar != nil, !self.gotDataFrame || self.answeredWithoutMAC {
+                        self.answeredWithoutMAC = false
+                        if self.encryptedProtocol {
+                            ringLog.notice("auth: MAC arrived after challenge — re-priming encryptedHello for BLAKE2s reply (#458)")   // machine
+                            self.write(Command.encryptedHello)
+                        } else {
+                            ringLog.notice("auth: MAC arrived after challenge — re-priming status0 for SM3 reply (#54)")   // machine
+                            self.write(Command.status0)
+                        }
                     }
                 } else {
                     ringLog.notice("System ID unparsed (\(wire.count, privacy: .public)B): \(wire.map { String(format: "%02x", $0) }.joined(separator: " "), privacy: .public)")
@@ -5806,6 +5936,15 @@ extension RingSession: CBPeripheralDelegate {
             if characteristic.uuid == self.hardwareRevUUID {
                 if let s = String(bytes: wire, encoding: .utf8) { self.firmwareInfo.hardwareRevision = s }
                 return
+            }
+            // FR05.014 (#458): after AUTH-OK the ring's frames are ChaCha20 session frames
+            // `header4 ‖ ct` (header = RX counter, starts 0x00). Decrypt transparently here so the
+            // rest of the pipeline sees ordinary plaintext. 🟢 key + nonce confirmed on hardware.
+            var wire = wire
+            if let cipher = self.sessionCipher, wire.first == 0x00, wire.count >= 4,
+               let pt = cipher.open(frame: wire) {
+                self.rxSessionCounter &+= 1
+                wire = pt
             }
             // RING CLOCK (decision 109). Every ring frame passes here exactly once, RAW, before anything
             // reads it: a `0x4c` page is an estimator sample, a correction that engages, changes or is
@@ -6291,11 +6430,38 @@ extension RingSession: CBPeripheralDelegate {
                 // challenge — reply with `01 01 <SM3([V,chal])[-3:]> 00` so the ring activates its
                 // data stream. Needs the MAC (read from System ID); without it, fall back to the
                 // legacy fixed auth (`status1`), which is only correct when the challenge is 0xb0.
+                if RingAuth.isEncryptedChallenge(bytes) {
+                    // FR05.014 encrypted protocol (#458): reply `01 01 <BLAKE2s((chal⊕mac[5])‖mac)[-3:]> <xor>`.
+                    // MAC-only, no cloud key (🟢 RE'd + confirmed end-to-end on hardware). Needs the MAC (System ID).
+                    self.encryptedProtocol = true
+                    self.challengesSeen += 1
+                    self.lastEncryptedChallenge = Array(bytes.prefix(8))   // eightBytes for the session key (#458)
+                    self.sessionCipher = nil; self.txSessionCounter = 0; self.rxSessionCounter = 0
+                    if let mac = self.ringMAC, let auth = RingAuth.encryptedAuthCommand(challengeFrame: bytes, mac: mac) {
+                        self.observability.recordMetricEvent(source: RingScanner.linkBreadcrumbSource, detail: "encrypted protocol auth (#458)")   // i18n: machine
+                        ringLog.notice("← 0x81 FR05.014 challenge, reply BLAKE2s auth")
+                        self.answeredWithoutMAC = false
+                        self.write(auth)
+                    } else {
+                        self.observability.recordMetricEvent(source: RingScanner.linkBreadcrumbSource, detail: "encrypted protocol, no MAC (#458)")   // i18n: machine
+                        ringLog.notice("← 0x81 FR05.014 challenge but no MAC yet — cannot auth")
+                        self.answeredWithoutMAC = true
+                    }
+                    return
+                }
                 if bytes.count >= 3, bytes[1] == 0x00 {
                     let chal = bytes[2]
+                    self.challengesSeen += 1
                     let auth = self.ringMAC.map { RingAuth.authCommand(challenge: chal, mac: $0) } ?? Command.status1
                     ringLog.notice("← 0x81 challenge=0x\(String(format: "%02x", chal), privacy: .public), reply \(self.ringMAC == nil ? "legacy-fixed" : "SM3 auth", privacy: .public)")
+                    self.answeredWithoutMAC = self.ringMAC == nil
                     self.write(auth)
+                } else if bytes.count >= 2, bytes[1] == 0x01, self.encryptedProtocol {
+                    // FR05.014 AUTH-OK (`81 01 …`): open the BLAKE2s-AEAD session and drive data (#458).
+                    self.authReplySeen = true
+                    self.openEncryptedSession()
+                } else {
+                    self.authReplySeen = true
                 }
                 return
             case 0x86:
@@ -6368,6 +6534,8 @@ extension RingSession: CBPeripheralDelegate {
                                 error: Error?) {
         if let error {
             ringLog.error("write FAILED: \(error.localizedDescription, privacy: .public)")
+            let code = "\((error as NSError).domain) \((error as NSError).code)"
+            Task { @MainActor in self.lastWriteError = code }
         }
     }
 
@@ -6384,6 +6552,14 @@ extension RingSession: CBPeripheralDelegate {
             if let error {
                 ringLog.error("notify subscribe FAILED: \(error.localizedDescription, privacy: .public)")
                 self.notifySubscribed = false
+                // The first subscribe can race the bond's encryption: try once more before giving up.
+                if !self.subscribeRetried {
+                    self.subscribeRetried = true
+                    try? await Task.sleep(for: .seconds(2))
+                    guard peripheral.delegate === self, peripheral.state == .connected else { return }
+                    peripheral.setNotifyValue(true, for: characteristic)
+                    return
+                }
                 self.notStreaming = true
                 return
             }
@@ -6391,6 +6567,7 @@ extension RingSession: CBPeripheralDelegate {
             ringLog.notice("notify subscribed=\(characteristic.isNotifying)")
             if characteristic.isNotifying {
                 self.startStreamWatchdog()
+                Task { await self.reauthenticateIfSilent() }
                 self.reassertAutomaticWorkoutDetectionIfNeeded()
                 self.clearStrandedSportModeIfNeeded()
             }

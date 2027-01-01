@@ -32,6 +32,9 @@ public enum Opcode {
 public enum Command {
     public static let status0: [UInt8] = [0x01, 0x00, 0x00]
     public static let status1: [UInt8] = [0x01, 0x01, 0x31, 0x82, 0x67, 0x00]
+    /// The hello of the encrypted protocol (Gen 3 FR05.014, #458). Such a ring ignores `status0` and
+    /// answers this with `81 00 <4 random bytes> 01 <xor>` (PROTOCOL.md §5.8.1). Used only to recognise it.
+    public static let encryptedHello: [UInt8] = [0x01, 0x00, 0x01]
     /// Open the data session at cursor 0xFFFFFFFF — a far-FUTURE cursor. Believed to return an
     /// EMPTY history (the LIVE path's "skip the backlog, fast HR" open) — ⚠️ 🟡 NOT ground-truthed
     /// (§3): the official app never sends it, and whether it ADVANCES the ring's resume pointer is

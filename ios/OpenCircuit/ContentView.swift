@@ -2241,7 +2241,9 @@ struct ContentView: View {
             // official app is NOT the fix — a never-activated ring streams on our SM3 auth alone
             // (#106, confirmed out-of-box on Gen 3 FR05.005) — so point at the real causes
             // (off-wrist / another app holding the ring) instead of spinning forever.
-            if connected, session?.notStreaming == true { notStreamingHint }
+            if connected, session?.notStreaming == true {
+                if session?.encryptedProtocol == true { encryptedProtocolHint } else { notStreamingHint }
+            }
             // Silent, but only because the ring is tracking its own activity (#442, decision 111b):
             // a neutral line, not the warning.
             if connected, session?.notStreaming != true, session?.ringActivityQuiet == true { ringActivityQuietHint }
@@ -2281,6 +2283,11 @@ struct ContentView: View {
                     // forgetActiveRing() so hasSavedRing → false and the foreground auto-refresh won't
                     // silently re-arm the reconnect (the old disconnect() left it re-armable). When the
                     // reconnect has stalled, relabel it "Stop reconnecting" to match the calmer status.
+                    if scanner.pairingLost {
+                        Text("The ring no longer recognizes this iPhone. In Settings ▸ Bluetooth, tap ⓘ next to the ring and choose Forget This Device, then connect again here.")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     HStack {
                         Spacer()
                         Button(scanner.reconnectStalled ? String(localized: "Stop Reconnecting") : String(localized: "Cancel")) {
@@ -2466,6 +2473,25 @@ struct ContentView: View {
                 Text("Ring isn't streaming").font(.subheadline.weight(.medium))
                 Text("Connected, but the ring hasn't sent data yet. Check that it's on your finger and off the charger, and fully close the official RingConn app if it's running — only one app can connect to the ring at a time. This often clears on the next reconnect.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.12)))
+    }
+
+    /// Shown instead of `notStreamingHint` when the silence is the firmware's encrypted protocol (#458):
+    /// nothing the wearer does to the ring or the other app changes it.
+    private var encryptedProtocolHint: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "lock.fill").foregroundStyle(.orange)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Ring firmware not supported yet").font(.subheadline.weight(.medium))
+                Text("This ring’s firmware uses a new encrypted protocol that OpenCircuit can’t read yet. Your ring is fine: keep using the official RingConn app for now.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if let version = session?.firmwareInfo.version, !version.isEmpty {
+                    Text(verbatim: version).font(.caption.monospaced()).foregroundStyle(.secondary)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

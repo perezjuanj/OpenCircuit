@@ -17,6 +17,57 @@ import Foundation
 
 public enum RingAuth {
 
+    /// Whether a `0x81` reply is the encrypted protocol's challenge (`81 00 <c0..c3> 01 <xor>`, #458),
+    /// not the legacy 4-byte `81 00 <chal> <xor>`. Answer it with `encryptedAuthCommand` (see below).
+    public static func isEncryptedChallenge(_ bytes: [UInt8]) -> Bool {
+        bytes.count == 8 && bytes[0] == 0x81 && bytes[1] == 0x00 && bytes[6] == 0x01
+            && bytes.dropLast().reduce(0, ^) == bytes[7]
+    }
+
+    // MARK: - FR05.014 encrypted protocol (Gen 3, issue #458)
+    //
+    // 🟢 Reverse-engineered 2027-01-01 from the official app's Dart AOT (blutter-decompiled FR05.014
+    // build) and VERIFIED end-to-end against 23 captured challenge→response pairs AND a live Frida
+    // capture (the BLAKE2s preimage and digest both matched). The ring challenges `01 00 01` with
+    // `81 00 <c0 c1 c2 c3> 01 <xor>`; the host must reply `01 01 <r0 r1 r2> <xor>` where:
+    //
+    //   (r0,r1,r2) = BLAKE2s-256( [c0^k, c1^k, c2^k, c3^k] ‖ MAC6 )[29..31]   (last 3 digest bytes)
+    //   k = MAC6[5]   (the ring's last MAC byte; the xor key is MAC-derived, not a constant)
+    //
+    // 🟡 byte-4-vs-5 unconfirmed: the only cracked ring has MAC `…AE:AE` (MAC6[4]==MAC6[5]==0xAE),
+    //    so a key of MAC6[4] fits the same captures. We use MAC6[5]; a ring whose two low bytes
+    //    differ is needed to settle it. (Doesn't affect that ring or any `…XY:XY` ring.)
+    //
+    // Like the Gen 2 path, the ONLY key material is the ring's own public MAC — no cloud key, no
+    // per-device secret. (field12 in the app is `MAC6 ‖ 00 00 00 ‖ 3 device bytes`, but only its
+    // MAC6 prefix is hashed.) So this is computable offline for any Gen 3 ring from its MAC (read via
+    // the System ID characteristic, `macFromSystemID`).
+
+    /// The 4 challenge bytes `c0..c3` of a valid FR05.014 challenge frame, else nil.
+    public static func encryptedChallengeBytes(_ frame: [UInt8]) -> [UInt8]? {
+        guard isEncryptedChallenge(frame) else { return nil }
+        return Array(frame[2..<6])
+    }
+
+    /// The 3 response bytes for a 4-byte FR05.014 challenge = last 3 bytes of
+    /// `BLAKE2s((challenge ⊕ MAC6[5]) ‖ MAC6)`.
+    public static func encryptedResponse(challenge: [UInt8], mac: [UInt8]) -> [UInt8]? {
+        guard challenge.count == 4, mac.count >= 6 else { return nil }
+        let k = mac[5]
+        let preimage = challenge.map { $0 ^ k } + Array(mac.prefix(6))
+        return Array(BLAKE2s.hash(preimage).suffix(3))
+    }
+
+    /// Build the `01 01 <r0 r1 r2> <xor>` reply for an FR05.014 challenge frame, given the ring's MAC.
+    /// Returns nil if the frame isn't a valid encrypted challenge. The trailer is the frame XOR
+    /// (§3 / Frame.xorTrailer) — the encrypted protocol checksums its frames (unlike legacy commands).
+    public static func encryptedAuthCommand(challengeFrame: [UInt8], mac: [UInt8]) -> [UInt8]? {
+        guard let c = encryptedChallengeBytes(challengeFrame),
+              let r = encryptedResponse(challenge: c, mac: mac) else { return nil }
+        let body: [UInt8] = [0x01, 0x01, r[0], r[1], r[2]]
+        return body + [body.reduce(0, ^)]
+    }
+
     /// Build the `01 01 …` auth response for a ring challenge, given the ring's 6-byte MAC.
     public static func authCommand(challenge: UInt8, mac: [UInt8]) -> [UInt8] {
         let r = response(challenge: challenge, mac: mac)
@@ -35,6 +86,27 @@ public enum RingAuth {
     public static func macTailXor(_ mac: [UInt8]) -> UInt8 {
         guard mac.count >= 6 else { return 0 }
         return mac[3] ^ mac[4] ^ mac[5]
+    }
+
+    /// `macFromSystemID(_:)`, checked against the advertised name, whose suffix is the MAC's last two
+    /// bytes ("RingConn Gen3-C384"). A System ID in a layout the plain parser misreads (byte-reversed
+    /// without the `FF FE` marker) gives a wrong MAC, so every auth reply is wrong and the ring stays
+    /// silent. The reversed reading is used only when the name confirms it and refutes the plain one.
+    public static func macFromSystemID(_ sysid: [UInt8], advertisedName: String?) -> [UInt8]? {
+        let plain = macFromSystemID(sysid)
+        guard sysid.count == 6 || sysid.count == 8, let plain,
+              macMatchesName(plain, advertisedName) == false else { return plain }
+        let reversed = Array(sysid.reversed())
+        let mac = Array(reversed.prefix(3) + reversed.suffix(3))
+        return macMatchesName(mac, advertisedName) == true ? mac : plain
+    }
+
+    /// Whether the name's suffix is this MAC's last two bytes; nil when the name carries no suffix.
+    public static func macMatchesName(_ mac: [UInt8], _ name: String?) -> Bool? {
+        guard mac.count == 6, let name, let dash = name.lastIndex(of: "-") else { return nil }
+        let suffix = name[name.index(after: dash)...]
+        guard suffix.count == 4, let tail = UInt16(suffix, radix: 16) else { return nil }
+        return tail == UInt16(mac[4]) << 8 | UInt16(mac[5])
     }
 
     /// Extract the 6-byte MAC from a Device-Information System ID (0x2a23) value. The BLE System ID

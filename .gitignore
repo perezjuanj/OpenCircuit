@@ -42,3 +42,8 @@ ios/DerivedData/
 # The skills under `.claude/skills/` are project knowledge and MAY be worth tracking — if so,
 # add them deliberately with `git add -f .claude/skills`, never by relaxing this rule.
 .claude/
+
+# Third-party APKs for protocol RE — never commit (large, not ours)
+*.xapk
+*.apk
+sysdiagnose_*.tar.gz
