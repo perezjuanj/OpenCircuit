@@ -59399,6 +59399,40 @@
         }
       }
     },
+    "Ring firmware not supported yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring-Firmware noch nicht unterstützt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware del anillo aún no compatible"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware de la bague pas encore pris en charge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware dell’anello non ancora supportato"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware do anel ainda não compatível"
+          }
+        }
+      }
+    },
     "Ring fully charged" : {
       "localizations" : {
         "de" : {
@@ -74098,6 +74132,40 @@
         }
       }
     },
+    "The ring no longer recognizes this iPhone. In Settings ▸ Bluetooth, tap ⓘ next to the ring and choose Forget This Device, then connect again here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ring erkennt dieses iPhone nicht mehr. Tippe in Einstellungen ▸ Bluetooth neben dem Ring auf ⓘ, wähle „Dieses Gerät ignorieren“ und verbinde dich dann hier erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El anillo ya no reconoce este iPhone. En Configuración ▸ Bluetooth, toca ⓘ junto al anillo y elige Omitir dispositivo; luego vuelve a conectarte aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bague ne reconnaît plus cet iPhone. Dans Réglages ▸ Bluetooth, touchez ⓘ à côté de la bague et choisissez Oublier cet appareil, puis reconnectez-vous ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’anello non riconosce più questo iPhone. In Impostazioni ▸ Bluetooth, tocca ⓘ accanto all’anello e scegli Dissocia questo dispositivo, poi ricollegati da qui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O anel não reconhece mais este iPhone. Em Ajustes ▸ Bluetooth, toque em ⓘ ao lado do anel e escolha Esquecer Este Dispositivo; depois, conecte de novo aqui."
+          }
+        }
+      }
+    },
     "The ring reads skin temperature on the finger and the strap on the arm, so each has its own line and average." : {
       "localizations" : {
         "de" : {
@@ -76985,6 +77053,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este anel não tem um motor de vibração que o OpenCircuit possa controlar."
+          }
+        }
+      }
+    },
+    "This ring’s firmware uses a new encrypted protocol that OpenCircuit can’t read yet. Your ring is fine: keep using the official RingConn app for now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Firmware dieses Rings nutzt ein neues verschlüsseltes Protokoll, das OpenCircuit noch nicht lesen kann. Dein Ring ist in Ordnung: Nutze vorerst weiter die offizielle RingConn-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El firmware de este anillo usa un nuevo protocolo cifrado que OpenCircuit aún no puede leer. Tu anillo está bien: por ahora, sigue usando la app oficial de RingConn."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le firmware de cette bague utilise un nouveau protocole chiffré qu’OpenCircuit ne sait pas encore lire. Votre bague fonctionne bien : continuez pour l’instant avec l’app officielle RingConn."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il firmware di questo anello usa un nuovo protocollo cifrato che OpenCircuit non sa ancora leggere. Il tuo anello funziona: per ora continua a usare l’app ufficiale RingConn."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O firmware deste anel usa um novo protocolo criptografado que o OpenCircuit ainda não consegue ler. Seu anel está bem: por enquanto, continue usando o app oficial da RingConn."
           }
         }
       }

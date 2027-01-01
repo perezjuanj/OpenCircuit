@@ -7,7 +7,7 @@ came from. Treat unconfirmed entries as hypotheses to disprove.
 Confidence legend: 🟢 confirmed (reproduced) · 🟡 probable · 🔴 guess / unverified
 
 **Reference capture:** Android btsnoop, FW **FR02.018**, ring `RingConn Gen2-03AD`
-(MAC `F8:79:99:F7:03:AD`), 2026-06-13 21:51. 326 ATT events: identity reads, a live
+(MAC `F8:79:99:XX:XX:XX`), 2026-06-13 21:51. 326 ATT events: identity reads, a live
 measurement (`0x95` poll loop), and a bulk history/PPG download. Pin observations
 below to this FW until re-confirmed on another version.
 
@@ -62,7 +62,7 @@ phones, so this doesn't disturb the Android pairing.
 | Manufacturer (`0x2a29`, val `0x0032`) | `JZ_Tech` | 🟢 | capture + scan |
 | Serial (`0x2a25`, val `0x0034`) | `RCA1F252311002B09` | 🟢 | capture + scan |
 | Firmware (`0x2a26`, val `0x0036`) | `FR02.018` | 🟢 | capture + scan |
-| System ID / MAC (`0x2a23`, val `0x0038`) | `F8:79:99:F7:03:AD` | 🟢 | capture + scan |
+| System ID / MAC (`0x2a23`, val `0x0038`) | `F8:79:99:XX:XX:XX` | 🟢 | capture + scan |
 | Hardware rev (`0x2a27`, val `0x003a`) | `00010001` | 🟢 | capture + scan |
 
 ### Primary data service `8327ad99-2d87-4a22-a8ce-6dd7971c0437` (handle `0x0800`) 🟢
@@ -1150,10 +1150,11 @@ response = SM3( bytes([V, challenge]) )[29:32] # last 3 bytes of the 32-byte SM3
 ```
 
 `SM3` is the Chinese national 256-bit hash (GB/T 32905). The **only** key material is the ring's
-own MAC — **no cloud key, no app secret** — so it's computable offline for any RingConn. For this
-ring (`F8:79:99:F7:03:AD`): `V = F7^03^AD = 0x59`, e.g. `f(0xe5)=52 0b e1`, `f(0xb0)=31 82 67`. The
-old hardcoded `01 01 31 82 67` was simply `f(0xb0)`, which is why it only worked when the challenge
-happened to be `0xb0`. Impl: `RingAuth.authCommand(challenge:mac:)` (`OpenCircuitKit/RingAuth.swift`).
+own MAC — **no cloud key, no app secret** — so it's computable offline for any RingConn: `V` folds
+the last three MAC bytes, and `response` is the last 3 bytes of `SM3([V, challenge])`. A ring whose
+firmware shipped one hardcoded `01 01 <3 bytes> 00` reply only authenticates when the challenge
+equals the single byte that reply was computed for. Impl: `RingAuth.authCommand(challenge:mac:)`
+(`OpenCircuitKit/RingAuth.swift`).
 
 **MAC on iOS:** CoreBluetooth hides the MAC, but the ring exposes it via the DIS **System ID**
 characteristic (`0x2a23`, §1) — read it once on connect (`RingAuth.macFromSystemID`).
@@ -1174,6 +1175,50 @@ a one-time pairing (seen once at 17:51:58; every reconnect since is re-encryptio
 LTK — 25 EncryptionChange events, zero re-pairings, incl. across the 2026-06-16 login). So offline
 decoding is sound and HCI-snoop ATT is plaintext. CoreBluetooth auto-bonds; there is **no app-layer
 key exchange to replicate for the bond** — the replicable gate is the `f(chal)` auth above.
+
+### 5.8.1 FR05.014 — encrypted Gen 3 protocol, CRACKED 🟢 (issue #458)
+
+FR05.014 rings (Device-Information firmware string `FR05.014`) wrap the whole post-auth link in a
+per-connection stream cipher. Both the auth reply and the session key derive from the ring's
+**public BLE MAC only** — no per-device secret, no cloud key — so OpenCircuit authenticates and
+decrypts fully offline.
+
+**Auth reply — 🟢 MAC-only (verified against captured challenge→reply pairs + a live ring):**
+
+    linkKey = BLAKE2s-256( bytes(r ^ MAC6[5] for r in rand4) ‖ MAC6 )     # 32 bytes
+    reply   = 01 01 ‹linkKey[29:32]› ‹xor›        xor = XOR of the 5 preceding bytes
+
+`rand4` = the 4 challenge bytes of `81 00 ‹rand4› 01 ‹xor›`; `MAC6` = the ring's BLE MAC, read from
+the Device-Information System-ID characteristic `0x2a23`. There is **no `field12`, no server/Secure-
+Enclave secret**. Synthetic vector (no real device): `rand4 = 01 02 03 04`, `MAC6 = aa bb cc dd ee ff`
+→ `linkKey = dfaf1a8a…026ba79f`, reply frame `01 01 6b a7 9f 53`. Reference + check: `desktop/fr05_014_auth.py`.
+🟡 The XOR key is `MAC6[5]` (`MAC6.last`) by disassembly — the key is loaded from a getter on the MAC
+object, with no baked immediate on the per-connect path. A ring whose last two MAC bytes differ would
+settle byte 5 vs byte 4; either reading is public-derivable, so the offline property holds regardless.
+
+**Session — 🟢 raw ChaCha20 (confirmed on-device AND by decrypting the official app's own HCI btsnoop):**
+after the `81 01` AUTH-OK, every frame is ChaCha20 (RFC 7539, **no Poly1305 tag**) XORed at the GATT layer:
+
+    key    = linkKey                        # the full 32-byte auth digest, reused
+    nonce  = linkKey[4:12] ‖ header4         # 8 key bytes ‖ the frame's 4-byte BE wire header
+    ChaCha block counter = 1                 # RFC-7539 AEAD convention (block 0 reserved), though there is no tag
+    TX (app→ring) 0x0802:  ‹header4 = BE(0x80000000 | txCtr)› ‹ciphertext›
+    RX (ring→app) 0x0804:  ‹header4 = BE(rxCtr)›              ‹ciphertext›   # separate TX/RX counters, each from 0
+
+`len(ct) == len(plaintext)`; encrypt == decrypt (stream XOR). **Every command's plaintext ends with a
+1-byte XOR checksum of all preceding bytes** — e.g. fetch `07 00 07`, page-ack `cc 00 cc` / `c7 00 c7`,
+and the sync-open `02 00 ‹cur4› ‹ch› 01 38 3d b6 42 ‹xor›` (the `38 3d b6 42` is a constant bring-up
+token). The open is the first TX frame (ctr0); the ring answers `82 00 00 82`. Decrypted RX frames are
+the **same formats as the cleartext Gen 2 protocol** in §5.1–§5.6: `0x10`/`0x87` status, `0x47` PPG page,
+`0x4c` sleep page, `0x50` end-of-history, `0x51` detail page. `status0` (`01 00 00`) is the PRE-session
+auth kick only — sent in-session the ring reads it as "restart auth" and re-challenges, so it must be
+suppressed once the session is open.
+
+**Dead ends (do not retry):** the session is **not** AES-GCM/HKDF; the auth is **not** SM3/SHA-256 and
+has **no** 12-byte `field12` secret. Those were wrong static-RE tracks (Shorebird/blutter snapshot dumps,
+`javax.crypto` hooks, heap/watchpoint hunts for a non-existent per-device key). The MAC-only BLAKE2s +
+ChaCha20 recipe above is confirmed end-to-end: it decrypts the official Android app's captured HCI
+btsnoop and drives a live Gen 3 ring from OpenCircuit (auth, full sleep/HR/HRV/SpO2 sync, vibrate).
 
 ### 5.9 `0x0b` — VIBRATION MOTOR (Gen 3) 🟢 CONFIRMED
 

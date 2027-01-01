@@ -203,7 +203,7 @@ final class RingScanner: NSObject {
 
     /// Set when a reconnect was requested before Bluetooth finished powering on; retried
     /// from `centralManagerDidUpdateState` once `.poweredOn` arrives.
-    private var reconnectWhenPoweredOn = false
+    private(set) var reconnectWhenPoweredOn = false
 
     /// A scan requested before the (freshly-created, lazy) central finished powering on (#142). A
     /// cold-created central is `.unknown` until `centralManagerDidUpdateState`, so the first "Scan &
@@ -239,6 +239,10 @@ final class RingScanner: NSObject {
     /// on elapsed attempts, NOT a decoded charging byte (that descriptor bit is protocol-blocked,
     /// #41) — we never claim to KNOW the ring is charging.
     private(set) var reconnectStalled = false
+
+    /// The ring dropped the bond this iPhone still holds (reset, or re-paired elsewhere). No retry can
+    /// fix that: only Settings ▸ Bluetooth ▸ Forget This Device can, so the card says so.
+    private(set) var pairingLost = false
 
     private override init() {
         Self.migrateLegacyRingStateIfNeeded()
@@ -339,6 +343,18 @@ final class RingScanner: NSObject {
         }
         state = .scanning
         central?.scanForPeripherals(withServices: services)
+        if allowPicker { discoverSystemConnectedRings() }
+    }
+
+    /// A ring iOS already holds a link to (the official app has it open) doesn't advertise, so a scan
+    /// never sees it and ended in "No ring found". CoreBluetooth hands it over by service instead, and
+    /// `connect` shares the existing link.
+    private func discoverSystemConnectedRings() {
+        for peripheral in central?.retrieveConnectedPeripherals(withServices: Self.backgroundScanServices) ?? []
+        where peripheral.identifier != session?.peripheralID {
+            // No advertisement, so no RSSI: the system link is up, so show it as near.
+            noteDiscovered(peripheral, name: peripheral.name ?? "RingConn", rssi: -50)   // i18n: machine (device name)
+        }
     }
 
     /// Scan for OTHER nearby rings for the in-app "Connect a different ring" picker, WITHOUT dropping
@@ -356,6 +372,7 @@ final class RingScanner: NSObject {
         choosingRing = true    // never auto-connect a lone ring — the user is explicitly choosing
         clearDiscovery()
         central?.scanForPeripherals(withServices: nil)
+        discoverSystemConnectedRings()
     }
 
     /// Stop the in-app picker scan (sheet dismissed / ring chosen). Leaves any current link intact.
@@ -517,6 +534,7 @@ final class RingScanner: NSObject {
         connectStableTask?.cancel(); connectStableTask = nil
         reconnectAttempts = 0
         reconnectStalled = false
+        pairingLost = false
         reconnectWhenPoweredOn = false
     }
 
@@ -828,55 +846,77 @@ final class RingScanner: NSObject {
 
 extension RingScanner: CBCentralManagerDelegate {
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        Task { @MainActor in
-            switch central.state {
-            case .poweredOn:
-                // Don't clobber a link state restoration already rebuilt: willRestoreState
-                // runs BEFORE this and may have set .connected/.connecting. Only fall back to
-                // .idle from a non-connected state (otherwise the UI would show "Scan & connect"
-                // over a live connection).
-                switch self.state {
-                case .connected, .connecting: break
-                default: self.state = .idle
-                }
-                // A reconnect was requested before Bluetooth was ready (cold/background launch,
-                // or a backoff reconnect that armed while the radio was off) — complete it now.
-                // When we already hold the peripheral object, connect it directly: a backoff sets
-                // state to `.connecting`, which `reconnectKnownPeripheral` treats as "already
-                // connecting" and no-ops — connecting `target` ourselves avoids that stall. (#35)
-                if self.reconnectWhenPoweredOn {
-                    self.reconnectWhenPoweredOn = false
-                    if let target = self.target {
-                        if self.central?.state == .poweredOn { self.central?.connect(target) }
-                    } else {
-                        self.reconnectKnownPeripheral()
-                    }
-                }
-                // Run a scan requested before the (lazy, cold-created) central finished powering on,
-                // so a single "Scan & connect" tap connects instead of no-opping the first time (#142).
-                if let scan = self.pendingScan {
-                    self.pendingScan = nil
-                    switch scan {
-                    case .start(let services): self.start(services: services)
-                    case .browse:              self.startBrowsing()
-                    }
-                }
-                // A session restored before the radio was up may have fired its discovery
-                // into the void (chars never matched → never `ready`). Re-kick it now. The
-                // session also self-heals on the first frame it receives (#reconnect).
-                if let session = self.session, session.ready != true {
-                    session.rediscoverIfNeeded()
-                }
-            case .poweredOff:
-                self.pendingScan = nil   // a stashed scan can't run with BT off — drop it (#142)
-                self.state = .poweredOff
-            case .unauthorized:
-                self.pendingScan = nil   // permission denied — the stashed scan is moot (#142)
-                self.state = .unauthorized
-            default:
-                self.pendingScan = nil
-                self.state = .idle
+        Task { @MainActor in self.centralStateChanged(central.state) }
+    }
+
+    /// Tests only: the wish to be connected, without a radio.
+    func setWantConnectionForTesting(_ want: Bool) { wantConnection = want }
+
+    /// Bluetooth went away. CoreBluetooth drops the link AND any standing connect, often without
+    /// calling `didDisconnectPeripheral`, so nothing would reconnect when it comes back: let go of the
+    /// dead session and peripheral here, and re-arm the reconnect for power-on.
+    private func radioLost() {
+        let rearm = wantConnection && Self.activePeripheralID != nil
+        resetReconnectBackoff()
+        teardownSession(reason: .linkDropped)
+        target = nil   // reconnect retrieves a fresh object by identifier; a late disconnect is ignored
+        reconnectWhenPoweredOn = rearm
+    }
+
+    /// The central's state, apart from CoreBluetooth so a test can deliver it.
+    func centralStateChanged(_ newState: CBManagerState) {
+        switch newState {
+        case .poweredOn:
+            // Don't clobber a link state restoration already rebuilt: willRestoreState
+            // runs BEFORE this and may have set .connected/.connecting. Only fall back to
+            // .idle from a non-connected state (otherwise the UI would show "Scan & connect"
+            // over a live connection).
+            switch self.state {
+            case .connected, .connecting: break
+            default: self.state = .idle
             }
+            // A reconnect was requested before Bluetooth was ready (cold/background launch,
+            // or a backoff reconnect that armed while the radio was off) — complete it now.
+            // When we already hold the peripheral object, connect it directly: a backoff sets
+            // state to `.connecting`, which `reconnectKnownPeripheral` treats as "already
+            // connecting" and no-ops — connecting `target` ourselves avoids that stall. (#35)
+            if self.reconnectWhenPoweredOn {
+                self.reconnectWhenPoweredOn = false
+                if let target = self.target {
+                    if self.central?.state == .poweredOn { self.central?.connect(target) }
+                } else {
+                    self.reconnectKnownPeripheral()
+                }
+            }
+            // Run a scan requested before the (lazy, cold-created) central finished powering on,
+            // so a single "Scan & connect" tap connects instead of no-opping the first time (#142).
+            if let scan = self.pendingScan {
+                self.pendingScan = nil
+                switch scan {
+                case .start(let services): self.start(services: services)
+                case .browse:              self.startBrowsing()
+                }
+            }
+            // A session restored before the radio was up may have fired its discovery
+            // into the void (chars never matched → never `ready`). Re-kick it now. The
+            // session also self-heals on the first frame it receives (#reconnect).
+            if let session = self.session, session.ready != true {
+                session.rediscoverIfNeeded()
+            }
+        case .poweredOff:
+            self.pendingScan = nil   // a stashed scan can't run with BT off — drop it (#142)
+            self.radioLost()
+            self.state = .poweredOff
+        case .resetting:   // the system Bluetooth service restarted: same loss, `.poweredOn` follows
+            self.pendingScan = nil
+            self.radioLost()
+            self.state = .idle
+        case .unauthorized:
+            self.pendingScan = nil   // permission denied — the stashed scan is moot (#142)
+            self.state = .unauthorized
+        default:
+            self.pendingScan = nil
+            self.state = .idle
         }
     }
 
@@ -902,9 +942,7 @@ extension RingScanner: CBCentralManagerDelegate {
                 // restore) before replacing it, so its tasks don't keep writing to the peripheral
                 // behind the new session (#42).
                 self.teardownSession(reason: .sessionReplaced)
-                let restored = RingSession(peripheral: peripheral, localStore: self.localStore)
-                restored.resumeChannelHint = self.consumeDrainResumeHint(for: peripheral)
-                self.session = restored
+                self.session = self.makeSession(for: peripheral)
             case .connecting:
                 // Pending connect still in flight; `didConnect` will complete it.
                 self.state = .connecting(peripheral.name ?? "RingConn")
@@ -919,6 +957,35 @@ extension RingScanner: CBCentralManagerDelegate {
                 }
             }
         }
+    }
+
+    private func makeSession(for peripheral: CBPeripheral) -> RingSession {
+        let made = RingSession(peripheral: peripheral, localStore: localStore)
+        made.resumeChannelHint = consumeDrainResumeHint(for: peripheral)
+        // Discovery failed: "connected" would stay up forever with no usable session. Drop the link, so
+        // `didDisconnectPeripheral` retries with the usual backoff.
+        made.onLinkUnusable = { [weak self, weak made] in
+            guard let self, let made, self.session === made, self.central?.state == .poweredOn else { return }
+            self.central?.cancelPeripheralConnection(peripheral)
+        }
+        return made
+    }
+
+    nonisolated static let linkBreadcrumbSource = "ring-link"   // i18n: machine
+
+    /// Why a link ended or never came up: kept for the diagnostics export (it was discarded), and a
+    /// lost bond is told apart from a ring that is merely away.
+    private func noteLinkError(_ error: Error?, event: String) {
+        guard let error else { return }
+        if Self.isPairingLost(error) { pairingLost = true }
+        let ns = error as NSError
+        let detail = "\(event) \(ns.domain) \(ns.code)"
+        ringLog.error("link: \(detail, privacy: .public)")
+        ObservabilityStore().recordMetricEvent(source: Self.linkBreadcrumbSource, detail: detail)
+    }
+
+    nonisolated static func isPairingLost(_ error: Error) -> Bool {
+        (error as? CBError)?.code == .peerRemovedPairingInformation
     }
 
     /// Pick which restored peripheral to re-adopt: prefer the active ring, else the first.
@@ -948,21 +1015,25 @@ extension RingScanner: CBCentralManagerDelegate {
                 if self.central?.state == .poweredOn { self.central?.connect(peripheral) }
                 return
             }
-            // Foreground: accumulate distinct rings, then debounce → auto-connect one / show a picker.
-            let id = peripheral.identifier
-            let isNew = self.discoveredPeripherals[id] == nil
-            self.discoveredPeripherals[id] = peripheral
-            if let idx = self.discovered.firstIndex(where: { $0.id == id }) {
-                // Keep a previously-seen name if this advertisement frame lacks one.
-                let keptName = name.isEmpty ? self.discovered[idx].name : name
-                self.discovered[idx] = DiscoveredRing(id: id, name: keptName, rssi: rssi)
-            } else {
-                self.discovered.append(DiscoveredRing(id: id, name: name, rssi: rssi))
-            }
-            // Re-arm only when a NEW ring appears — RSSI refreshes of a known ring must not keep
-            // pushing the auto-connect decision out.
-            if isNew { self.armSelectionDebounce() }
+            self.noteDiscovered(peripheral, name: name, rssi: rssi)
         }
+    }
+
+    /// Foreground: accumulate distinct rings, then debounce → auto-connect one / show a picker.
+    private func noteDiscovered(_ peripheral: CBPeripheral, name: String, rssi: Int) {
+        let id = peripheral.identifier
+        let isNew = discoveredPeripherals[id] == nil
+        discoveredPeripherals[id] = peripheral
+        if let idx = discovered.firstIndex(where: { $0.id == id }) {
+            // Keep a previously-seen name if this advertisement frame lacks one.
+            let keptName = name.isEmpty ? discovered[idx].name : name
+            discovered[idx] = DiscoveredRing(id: id, name: keptName, rssi: rssi)
+        } else {
+            discovered.append(DiscoveredRing(id: id, name: name, rssi: rssi))
+        }
+        // Re-arm only when a NEW ring appears — RSSI refreshes of a known ring must not keep
+        // pushing the auto-connect decision out.
+        if isNew { armSelectionDebounce() }
     }
 
     nonisolated func centralManager(_ central: CBCentralManager,
@@ -984,8 +1055,7 @@ extension RingScanner: CBCentralManagerDelegate {
             // Tear down any prior session before replacing it so its keepalive/auto-measure/sync
             // tasks can't keep driving the same peripheral behind the new session (#42).
             self.teardownSession(reason: .sessionReplaced)
-            let newSession = RingSession(peripheral: peripheral, localStore: self.localStore)
-            newSession.resumeChannelHint = self.consumeDrainResumeHint(for: peripheral)
+            let newSession = self.makeSession(for: peripheral)
             self.session = newSession
             self.armConnectStabilityReset()
             // Reconnect-resume (#reconnect): a mid-workout BLE drop tore down the old session and its
@@ -1007,6 +1077,7 @@ extension RingScanner: CBCentralManagerDelegate {
             guard let self, !Task.isCancelled else { return }
             if case .connected = self.state, self.session?.lastFrameAt != nil {
                 self.reconnectAttempts = 0
+                self.pairingLost = false
             }
         }
     }
@@ -1020,6 +1091,7 @@ extension RingScanner: CBCentralManagerDelegate {
             // a late `didDisconnect` for the OLD ring must not tear down the new session or reconnect
             // the old ring (which would bounce us back and leak the new link). (#multi-ring)
             guard peripheral.identifier == self.target?.identifier else { return }
+            self.noteLinkError(error, event: "disconnected")   // i18n: machine
             self.connectStableTask?.cancel(); self.connectStableTask = nil
             // CAPTURES the resume hint (#reconnect): this is the genuine churn path — the link
             // dropped under a possibly mid-flight drain, and auto-reconnect below will bring up a
@@ -1048,6 +1120,7 @@ extension RingScanner: CBCentralManagerDelegate {
             // Same identity guard as didDisconnect: a failed connect for a ring we've switched away
             // from must not schedule a reconnect to it over the new target. (#multi-ring)
             guard peripheral.identifier == self.target?.identifier else { return }
+            self.noteLinkError(error, event: "connect failed")   // i18n: machine
             self.connectStableTask?.cancel(); self.connectStableTask = nil
             if self.wantConnection {
                 self.scheduleReconnect(peripheral)
@@ -1077,7 +1150,7 @@ extension RingScanner {
         reconnectAttempts += 1
         let inBackground = UIApplication.shared.applicationState != .active
         let delay = ReconnectBackoff.delay(forAttempt: reconnectAttempts, inBackground: inBackground)
-        reconnectStalled = ReconnectBackoff.shouldSurfaceCalmState(attempts: reconnectAttempts)
+        reconnectStalled = pairingLost || ReconnectBackoff.shouldSurfaceCalmState(attempts: reconnectAttempts)
         target = peripheral
         state = .connecting(peripheral.name ?? "RingConn")
         if inBackground {
@@ -1104,6 +1177,7 @@ extension RingScanner {
                 }
             }
             guard !Task.isCancelled, self.wantConnection else { return }
+            self.reconnectTask = nil   // fired: `reconnectKnownPeripheral` must not read it as pending
             // Don't fight a link that already came back during the wait.
             if case .connected = self.state { return }
             self.issueReconnectNow(peripheral)   // single standing pending connect (no scan)
