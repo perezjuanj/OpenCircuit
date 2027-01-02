@@ -174,8 +174,13 @@ public enum ZeppWorkoutState: Equatable, Sendable {
     case idle
     /// `10 06 01 00 01 <u32 start, Unix s> <u8 sport>`.
     case running(startTime: UInt32, sport: UInt8)
-    /// A state reply this spec can't place (another status, another state byte, truncated). Never
-    /// read as idle: nothing is started on it, and nothing on it is touched.
+    /// Decision 134: an accepted reply with a state byte other than idle and running, followed by a
+    /// start and a sport in the running layout. `03` is a paused workout (🟢 own strap, 2026-12-30);
+    /// any other byte is 🔴. Never read as idle, and only ever acted on when the start and sport
+    /// are exactly ours (`ZeppWorkoutModeMarker.isHeldForUs`).
+    case held(state: UInt8, startTime: UInt32, sport: UInt8)
+    /// A state reply this spec can't place (another status, a state byte with no start and sport after
+    /// it, truncated). Never read as idle: nothing is started on it, and nothing on it is touched.
     case unknown
 
     /// nil unless the payload is a `10 06` reply.
@@ -189,9 +194,20 @@ public enum ZeppWorkoutState: Equatable, Sendable {
             var reader = ZeppByteReader(reply.body, offset: 2)
             guard let start = reader.u32(), let sport = reader.u8() else { return .unknown }
             return .running(startTime: start, sport: sport)
+        case 0x00:
+            return .unknown   // idle with extra bytes is not the idle reply
         default:
-            return .unknown
+            var reader = ZeppByteReader(reply.body, offset: 2)
+            guard let start = reader.u32(), let sport = reader.u8() else { return .unknown }
+            return .held(state: reply.body[1], startTime: start, sport: sport)
         }
+    }
+
+    /// Decision 134: a reply `parse` can't use, as control bytes for the diagnostics: status, state
+    /// byte and length. Never the start time, never a value.
+    static func shape(_ payload: [UInt8]) -> String {
+        func byte(_ i: Int) -> String { payload.count > i ? String(format: "%02x", payload[i]) : "--" }
+        return "status \(byte(2)), state \(byte(3)) \(byte(4)), \(payload.count) B"
     }
 }
 
@@ -320,6 +336,13 @@ public struct ZeppWorkoutModeMarker: Codable, Equatable, Sendable {
         return Self.unconfirmedStartWindow.contains(Int64(start) - Int64(startTime))
     }
 
+    /// Decision 134: the strap still holds THIS workout in a state other than running: our sport and our
+    /// exact start time. Never the start-unconfirmed window: only an exact match is proof.
+    public func isHeldForUs(_ state: ZeppWorkoutState) -> Bool {
+        guard case .held(_, let start, let sport) = state else { return false }
+        return sport == sportCode && start == startTime
+    }
+
     /// 89p (b): this marker written over `persisted` of the same workout: an End already persisted
     /// stays, and the larger active seconds win. The pause state and the start-unconfirmed flag are
     /// this marker's (only the machine changes them). A persisted marker of another start is ignored.
@@ -393,8 +416,11 @@ public struct ZeppWorkoutModeMachine: Equatable {
         case idle
         /// A workout that isn't ours is running: never touched; the marker is cleared.
         case foreign
-        /// No usable reply: the marker stays for the next connection.
+        /// No reply in time: the marker stays for the next connection.
         case noReply
+        /// Decision 134: a reply came that can't be placed or isn't provably ours (`shape`: control bytes
+        /// only). Nothing is touched; the marker stays for the next connection.
+        case unplaced(shape: String)
     }
 
     public enum Event: Equatable, Sendable {
@@ -706,7 +732,7 @@ public struct ZeppWorkoutModeMachine: Equatable {
             // 89q (b): a late reply while the start is unconfirmed is decided like an on-time one.
             return startConfirmed(ZeppWorkoutState.parse(payload) ?? .unknown, now: now)
         case (.reconciling, ZeppWorkoutCommand.stateOpcode):
-            return reconciled(ZeppWorkoutState.parse(payload) ?? .unknown, now: now)
+            return reconciled(ZeppWorkoutState.parse(payload) ?? .unknown, shape: ZeppWorkoutState.shape(payload), now: now)
         case (_, ZeppWorkoutCommand.controlOpcode):
             return receiveControlReply(reply, now: now)
         default:
@@ -764,7 +790,7 @@ public struct ZeppWorkoutModeMachine: Equatable {
             foreignReadDuringStart = true
             phase = .startUnconfirmed
             return Output(events: [.unavailable(.notIdle)])
-        case .unknown:
+        case .held, .unknown:
             phase = .startUnconfirmed
             return Output(events: [.unavailable(.noReply(.start))])
         }
@@ -813,7 +839,7 @@ public struct ZeppWorkoutModeMachine: Equatable {
         return out
     }
 
-    private mutating func reconciled(_ state: ZeppWorkoutState, now: Date) -> Output {
+    private mutating func reconciled(_ state: ZeppWorkoutState, shape: String, now: Date) -> Output {
         let queued = self.queued
         self.queued = []
         guard let marker else { phase = .done; return Output() }
@@ -825,7 +851,10 @@ public struct ZeppWorkoutModeMachine: Equatable {
             phase = .done
             self.marker = nil
             return Output(events: [.reconciled(.idle), .clearMarker(startTime: marker.startTime)])
-        case .running(let start, _) where marker.isOurs(state):
+        case .running(let start, _) where marker.isOurs(state), .held(_, let start, _) where marker.isHeldForUs(state):
+            // Decision 134: a workout of ours the strap holds in another state (a pause whose end never
+            // arrived) is settled exactly like a running one. Left alone, the strap stays in workout
+            // mode and records no HRV, SpO₂ or sleep respiratory rate until something else ends it.
             var marker = marker
             var confirmed = Output()
             if start == marker.startTime, marker.startUnconfirmed {
@@ -865,9 +894,9 @@ public struct ZeppWorkoutModeMachine: Equatable {
             phase = .done
             self.marker = nil
             return Output(events: [.reconciled(.foreign), .clearMarker(startTime: marker.startTime)])
-        case .unknown:
+        case .held, .unknown:
             phase = .done
-            return Output(events: [.reconciled(.noReply)])
+            return Output(events: [.reconciled(.unplaced(shape: shape))])
         }
     }
 

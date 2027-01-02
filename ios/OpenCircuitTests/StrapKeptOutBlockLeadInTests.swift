@@ -253,13 +253,14 @@ final class StrapKeptOutBlockLeadInTests: XCTestCase {
     /// up (30 steps a minute) until the block; the block, 90 min of kind-sleep minutes (72 bpm, its last
     /// 20 at 62: level 72, 17 above sleep, kept out; a lead-in walk passes its last 20 minutes and stops
     /// at the 72s); still minutes (not kind sleep, no steps, 62 bpm) to 23:00; asleep 23:00–07:00 at 55;
-    /// up after 07:00 until `until`.
-    private func evening(minutesBeforeSleep: Double = 90, until: Double = 7 + 5.0 / 60) -> [Span] {
+    /// up after 07:00 until `until`. `sparseFirstHour` (decision 136k): no heart rate from 23:15 to 00:00,
+    /// so the night's first hour is covered for 15 of its 60 minutes and 136 never judges the night.
+    private func evening(minutesBeforeSleep: Double = 90, until: Double = 7 + 5.0 / 60, sparseFirstHour: Bool = false) -> [Span] {
         let blockEnd = -1 - minutesBeforeSleep / 60, blockStart = blockEnd - 1.5
         return [Span(from: blockStart - 1, to: blockStart, kind: upKind, steps: 30, hr: { _ in 85 }),
                 Span(from: blockStart, to: blockEnd, kind: asleepKind, steps: 0, hr: { $0 < 70 ? 72 : 62 }),
                 Span(from: blockEnd, to: -1, kind: stillKind, steps: 0, hr: { _ in 62 }),
-                Span(from: -1, to: 7, kind: asleepKind, steps: 0, hr: { _ in sleepingBPM }),
+                Span(from: -1, to: 7, kind: asleepKind, steps: 0, hr: { sparseFirstHour && (15..<60).contains($0) ? 0 : sleepingBPM }),
                 Span(from: 7, to: until, kind: upKind, steps: 30, hr: { _ in 85 })]
     }
 
@@ -313,7 +314,7 @@ final class StrapKeptOutBlockLeadInTests: XCTestCase {
         try await inFixedZone {
             ownership.install(.strapOwnsAllTime)
             try await compare("PROBE1", block: span(-4, -2.5)) { store, keptOut in
-                try sync(spans: evening(), at: 7 + 5.0 / 60, store: store)
+                try sync(spans: evening(sparseFirstHour: true), at: 7 + 5.0 / 60, store: store)
                 let a = try nightState(store)
                 XCTAssertEqual(a.inBedStart, hour(-2.5), "the lead-in stops at the block's end")
                 if keptOut { XCTAssertEqual(try napWindows(store), []) } else { XCTAssertEqual(try napWindows(store), [span(-4, -2.5)]) }
@@ -330,7 +331,7 @@ final class StrapKeptOutBlockLeadInTests: XCTestCase {
         try await inFixedZone {
             ownership.install(.strapOwnsAllTime)
             try await compare("third sync", block: span(-4, -2.5)) { store, _ in
-                try sync(spans: evening(), at: 7 + 5.0 / 60, store: store)
+                try sync(spans: evening(sparseFirstHour: true), at: 7 + 5.0 / 60, store: store)
                 let a = try nightState(store)
                 try sync(spans: morning(until: 7 + 10.0 / 60), at: 7 + 10.0 / 60, store: store)
                 let b = try nightState(store)
@@ -350,7 +351,7 @@ final class StrapKeptOutBlockLeadInTests: XCTestCase {
             var written: [Bool: [String]] = [:]
             var offeredAfter: [Bool: [[SleepSegment]]] = [:]
             try await compare("written", block: span(-4, -2.5)) { store, keptOut in
-                let first = try sync(spans: evening(), at: 7 + 5.0 / 60, store: store)
+                let first = try sync(spans: evening(sparseFirstHour: true), at: 7 + 5.0 / 60, store: store)
                 let a = try nightState(store)
                 let at = hour(7.5)
                 let input = HelioConnection.strapNights(first.nights.map(\.segments), store: store, timeline: timeline, now: at)
@@ -387,7 +388,7 @@ final class StrapKeptOutBlockLeadInTests: XCTestCase {
                 let file = try newStoreFile()
                 var store: LocalStore? = try makeStore(file: file)
                 try seedNights(store!, keptOut: keptOut)
-                try sync(spans: evening(), at: 7 + 5.0 / 60, store: store!)
+                try sync(spans: evening(sparseFirstHour: true), at: 7 + 5.0 / 60, store: store!)
                 let a = try nightState(store!)
                 if keptOut {
                     let saved = UserDefaults.standard.array(forKey: LocalStore.helioKeptOutBlocksKey) as? [[Double]]
@@ -413,7 +414,7 @@ final class StrapKeptOutBlockLeadInTests: XCTestCase {
             for minutes in 61...180 {
                 let blockEnd = -1 - Double(minutes) / 60
                 try await compare("block ends \(minutes) min before sleep", block: span(blockEnd - 1.5, blockEnd)) { store, _ in
-                    try sync(spans: evening(minutesBeforeSleep: Double(minutes)), at: 7 + 5.0 / 60, store: store)
+                    try sync(spans: evening(minutesBeforeSleep: Double(minutes), sparseFirstHour: true), at: 7 + 5.0 / 60, store: store)
                     let a = try nightState(store)
                     try sync(spans: morning(until: 7 + 10.0 / 60), at: 7 + 10.0 / 60, store: store)
                     return [a, try nightState(store)]

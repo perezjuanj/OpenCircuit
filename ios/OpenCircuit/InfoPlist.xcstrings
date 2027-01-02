@@ -85,6 +85,48 @@
         }
       }
     },
+    "NSAlarmKitUsageDescription" : {
+      "comment" : "Privacy - AlarmKit Usage Description (iOS 26+ opt-in RingConn Gen 3 alarm)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit plant einen Weckalarm auf deinem iPhone, wenn du für deinen RingConn Gen 3-Wecker den Modus „Weckalarm“ oder „Beides“ aktivierst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "OpenCircuit schedules a wake-up alarm on your iPhone when you enable Alarm or Both mode for your RingConn Gen 3 alarm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit programa una alarma en tu iPhone cuando activas el modo Alarma o Ambos para tu alarma del RingConn Gen 3."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit programme une alarme sur votre iPhone lorsque vous activez le mode Alarme ou Les deux pour votre alarme RingConn Gen 3."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenCircuit programma una sveglia sul tuo iPhone quando attivi la modalità Sveglia o Entrambi per la sveglia di RingConn Gen 3."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OpenCircuit programa um alarme no seu iPhone quando você ativa o modo Alarme ou Ambos para o alarme do RingConn Gen 3."
+          }
+        }
+      }
+    },
     "NSBluetoothAlwaysUsageDescription" : {
       "comment" : "Privacy - Bluetooth Always Usage Description",
       "extractionState" : "extracted_with_value",

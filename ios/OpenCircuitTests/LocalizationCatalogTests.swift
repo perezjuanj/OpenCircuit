@@ -66,7 +66,7 @@ final class LocalizationCatalogTests: XCTestCase {
     func testThePermissionStringsAreInTheInfoPlistCatalog() throws {
         let info = try XCTUnwrap(Bundle.main.infoDictionary)
         let catalog = try strings("OpenCircuit/InfoPlist.xcstrings")
-        for key in ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription",
+        for key in ["NSAlarmKitUsageDescription", "NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription",
                     "NSBluetoothAlwaysUsageDescription", "NSLocationWhenInUseUsageDescription", "CFBundleDisplayName"] {
             let entry = try XCTUnwrap(catalog[key], key)
             let value = ((entry["localizations"] as? [String: Any])?["en"] as? [String: Any])

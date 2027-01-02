@@ -232,7 +232,9 @@ final class StrapNapFenceAndRetryTests: XCTestCase {
     /// second clear of the lead-in). Afterwards the card's nap and Health agree.
     func testANapReDetectedToEndWhereTheLeadInStartsIsRewrittenAndOnlyItsOldWriteIsCleaned() async throws {
         let store = try makeStore()
-        try storeHeartRate(-5, 8, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-5, -1.75, store: store)
+        try storeHeartRate(-1, 8, store: store)
         let oldEnd = hour(-3.5).addingTimeInterval(-150)
         try store.saveNap(start: hour(-4.5), end: oldEnd, asleepMin: 57, isLongNap: false, family: .zeppOS)
         try store.markNapWritten(start: hour(-4.5))
@@ -276,7 +278,9 @@ final class StrapNapFenceAndRetryTests: XCTestCase {
         for past in [0.0, 1, 59] {
             clearDefaults()
             let store = try makeStore()
-            try storeHeartRate(-5, 8, store: store)
+            // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+            try storeHeartRate(-5, -1.75, store: store)
+            try storeHeartRate(-1, 8, store: store)
             try store.saveNap(start: hour(-4.5), end: hour(-3.5), asleepMin: 60, isLongNap: false, family: .zeppOS)
             try store.markNapWritten(start: hour(-4.5))
             try sync([eveningNap, nightRecord], at: 7.5, store: store)
@@ -333,7 +337,9 @@ final class StrapNapFenceAndRetryTests: XCTestCase {
     /// lead-in (from 21:20), and deletes the nap's own samples only.
     func testAPruneWhoseSaveFailedIsRetriedByAReDeliveryTheMergeKeepsOutAndCleansClearOfTheNight() async throws {
         let store = try makeStore()
-        try storeHeartRate(-3.5, 8, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-3.5, -1.75, store: store)
+        try storeHeartRate(-1, 8, store: store)
         let napEnd = hour(-2 - 40.0 / 60)
         try store.saveNap(start: hour(-3.5), end: napEnd, asleepMin: 50, isLongNap: false, family: .zeppOS)
         try store.markNapWritten(start: hour(-3.5))

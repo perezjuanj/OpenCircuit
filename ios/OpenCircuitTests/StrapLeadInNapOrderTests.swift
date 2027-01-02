@@ -232,7 +232,9 @@ final class StrapLeadInNapOrderTests: XCTestCase {
                     let context = "nap \(Int(napEndsBeforeSleep)) min before, \(written ? "written" : "not written"), \(label)"
                     clearDefaults()
                     let store = try makeStore()
-                    try storeHeartRate(-5, 8, store: store)
+                    // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+                    try storeHeartRate(-5, -1.75, store: store)
+                    try storeHeartRate(-1, 8, store: store)
                     try syncNightAsAnOlderBuildStoredIt(store: store)
                     XCTAssertEqual(try leadIn(store), span(-4, -2), "\(context): the night first, its lead-in at the cap")
                     if written { try markWritten(store) }
@@ -259,7 +261,9 @@ final class StrapLeadInNapOrderTests: XCTestCase {
     /// window from the nap's end, and the same row (the person's rating kept).
     func testTheReplacedNightIsTheReDeliveredOneOnTheSameRow() throws {
         let store = try makeStore()
-        try storeHeartRate(-5, 8, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (22:00-23:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-5, -1.75, store: store)
+        try storeHeartRate(-1, 8, store: store)
         try sync([nightRecord], at: 7.5, store: store)
         let row = try XCTUnwrap(try nights(store).first)
         let (asleep, wake) = (row.asleepMin, row.inBedEnd)

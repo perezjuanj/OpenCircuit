@@ -72,6 +72,9 @@ struct OpenCircuitApp: App {
                 // is off. (`RingAlarmController`)
                 // The ring's wake-up alarm drives the ring only; with the Helio Strap active the ring
                 // is never touched (decision 1), and the strap's alarms live on the strap.
+                // Reconcile AlarmKit deadlines before evaluating so an early wake on app open
+                // doesn't get its generation bumped and cancelled right after starting.
+                RingAlarmController.shared.reconcileSystemAlarms()
                 if ActiveDeviceChoiceStore.shared.isRing {
                     RingAlarmController.shared.evaluate(session: RingScanner.shared.session)
                 }
@@ -739,6 +742,9 @@ struct OpenCircuitApp: App {
         // scores back but not their factors, so those nights show the badge alone, like any night
         // scored before factors were saved.
         SleepScoreFactorStore.shared.removeAll()
+        HelioEveningMemory.clear()   // decision 136l: the remembered evening parts describe a wiped history
+        HelioEveningVerdicts.clear()   // decision 136w: so do the kept answers
+        HelioNightZones.clear()   // decision 136ad: and the stored nights' recorded zones
         let fresh: ModelContainer
         do {
             fresh = try ModelContainer(for: schema, migrationPlan: MigrationPlan.self,
