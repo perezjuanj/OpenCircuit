@@ -115,6 +115,43 @@ final class HelioActivitySleepTests: XCTestCase {
                        "20 minutes on: settled")
     }
 
+    // MARK: 136p: a run the record follows is complete (the evening memory only)
+
+    private func completed(_ minutes: [ZeppActivityMinute], sessions: [Selection.Night], now: Date? = nil) -> [Selection.Night] {
+        Selection.activityBlocksARecordCompletes(from: minutes, sessions: sessions, now: now ?? morning)
+    }
+
+    /// A 40 min run ending 0, 2 or 10 min before the record (23:00), synced 5 min into the record: not a
+    /// block yet (73d, unchanged), but complete under 136p, with the same window and segments
+    /// `activityBlocks` gives once it settles.
+    func testARunTheRecordFollowsIsCompleteThoughNotSettled() throws {
+        for gap in [0, 2, 10] {
+            let end = 1380 - gap
+            let record = session(1380, 1385)
+            let minutes = up(1300, end - 40) + asleep(end - 40, end) + up(end, 1380) + asleep(1380, 1385)
+            XCTAssertEqual(blocks(minutes, sessions: [record], now: at(1388)), [], "gap \(gap): 73d still holds it")
+            let found = completed(minutes, sessions: [record], now: at(1388))
+            XCTAssertEqual(found.map(\.window), [span(end - 40, end)], "gap \(gap)")
+            let settled = blocks(minutes + asleep(1385, 1420), sessions: [session(1380, 1420)], now: at(1423))
+            XCTAssertEqual(found.first?.segments, settled.first?.segments, "gap \(gap): the block it settles into")
+        }
+    }
+
+    /// Every other block rule stays: a run under `minNapLength` is none, and one ending AFTER the record's
+    /// in-bed start (after the session) is not completed by it, and nothing is with no session at all.
+    func testARunTheRecordFollowsKeepsEveryOtherBlockRule() {
+        let record = session(1380, 1390)
+        XCTAssertEqual(completed(up(1300, 1361) + asleep(1361, 1380) + asleep(1380, 1390), sessions: [record], now: at(1393)), [],
+                       "19 min: under the shortest nap")
+        XCTAssertEqual(completed(up(1300, 1360) + asleep(1360, 1380) + asleep(1380, 1390), sessions: [record], now: at(1393)).map(\.window),
+                       [span(1360, 1380)], "20 min: a block")
+        let after = session(1300, 1340)
+        XCTAssertEqual(completed(asleep(1300, 1340) + up(1340, 1345) + asleep(1345, 1390), sessions: [after], now: at(1393)), [],
+                       "a run after the session is not completed by it")
+        let minutes = up(1300, 1330) + asleep(1330, 1378) + up(1378, 1380) + asleep(1380, 1390)
+        XCTAssertEqual(completed(minutes, sessions: [], now: at(1393)), [], "no session")
+    }
+
     /// No activity minutes (the activity round failed or ran out of time): the nights are the sessions'
     /// own stitch, exactly.
     func testWithoutActivityMinutesTheNightsAreTheSessionsStitchUnchanged() {

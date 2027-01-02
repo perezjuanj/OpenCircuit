@@ -148,10 +148,15 @@ extension HelioVerifier {
             }
         case (.ending, 0x03):
             if workout.phase == .ending, endStage == 1 {
-                endStage = 2
-                let end: UInt8 = options.workoutEnd == .save ? 0x04 : 0x05
-                send(workoutEndpoint, [0x03, end] + le32(4) + le32(workout.lastActiveSeconds))
-                log("workout: end (03 \(String(format: "%02x", end)), \(options.workoutEnd.rawValue))")
+                // Decision 134: ask what a PAUSED workout reads as (`03`, §18.9) before ending
+                // it. The end never depends on the answer: without one it goes out after 3 s.
+                log("workout: paused; state query (06 00)")
+                send(workoutEndpoint, [0x06, 0x00])
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+                    guard let self, !self.isFinishing, self.workout.phase == .ending, self.endStage == 1 else { return }
+                    self.log("workout: no reply to the paused state query in 3 s")
+                    self.sendFinalEnd()
+                }
             } else if endStage == 2 {
                 workout.phase = .ended
                 clearRunningState()
@@ -161,11 +166,21 @@ extension HelioVerifier {
                     self?.wrapUpWorkout()
                 }
             }
+        case (.ending, 0x06) where endStage == 1:
+            log("workout: PAUSED state reads \(hex(p))")
+            sendFinalEnd()
         case (.ended, 0x06):
             log("workout: state after end \(p.count >= 5 && p[3] == 0 && p[4] == 0 ? "idle" : hex(p))")
         default:
             break
         }
+    }
+
+    func sendFinalEnd() {
+        endStage = 2
+        let end: UInt8 = options.workoutEnd == .save ? 0x04 : 0x05
+        send(workoutEndpoint, [0x03, end] + le32(4) + le32(workout.lastActiveSeconds))
+        log("workout: end (03 \(String(format: "%02x", end)), \(options.workoutEnd.rawValue))")
     }
 
     /// `14 00 24 01 00 <fields>` live frames. Seen: fields `0e` (pickleball, 19 B, with u16 swings)

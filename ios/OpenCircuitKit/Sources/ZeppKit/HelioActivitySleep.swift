@@ -38,26 +38,56 @@ extension HelioSleepSelection {
     /// strap: no minute is filled in.
     public static func activityBlocks(from minutes: [ZeppActivityMinute], sessions: [Night], now: Date) -> [Night] {
         guard let newest = minutes.map(\.time).max() else { return [] }
-        let minute: TimeInterval = 60
-        let runs = sleepRuns(in: minutes, outside: sessions.flatMap(\.inBedSpans))
-        return runs.compactMap { run -> Night? in
-            guard let first = run.first, let last = run.last else { return nil }
-            let window = DateInterval(start: first, end: last.addingTimeInterval(minute))
-            guard window.duration >= minNapLength, window.duration <= maxNightLength,
-                  newest.timeIntervalSince(last) >= activityBlockSettleTime,
-                  window.end <= now.addingTimeInterval(3600) else { return nil }
-            var stages: [SleepSegment] = []
-            for t in run {
-                if let previous = stages.last, previous.end == t {
-                    stages[stages.count - 1] = SleepSegment(start: previous.start, end: t.addingTimeInterval(minute), stage: previous.stage)
-                } else {
-                    stages.append(SleepSegment(start: t, end: t.addingTimeInterval(minute), stage: activityBlockStage))
-                }
-            }
-            let zone = sessions.min { gap($0.window, window) < gap($1.window, window) }?.recordedTimeZone
-            return Night(segments: [SleepSegment(start: window.start, end: window.end, stage: .inBed)] + stages,
-                         window: window, strapScore: nil, recordedTimeZone: zone)
+        return sleepRuns(in: minutes, outside: sessions.flatMap(\.inBedSpans)).compactMap { run -> Night? in
+            guard let last = run.last, newest.timeIntervalSince(last) >= activityBlockSettleTime else { return nil }
+            return block(from: run, sessions: sessions, now: now)
         }
+    }
+
+    /// Decision 136p: the activity sleep blocks a record has completed, for the evening memory ONLY
+    /// (`rememberHelioEveningParts`), never for nights, naps, joins or the nap hold.
+    ///
+    /// 73d keeps a run out of `activityBlocks` until its last sleep minute is 20 min before the newest
+    /// minute. When the night's `0x48` record starts within those 20 min, that run is never a block in any
+    /// sync: unsettled when the record first arrives, and not fetched again afterwards (the activity
+    /// round starts at the session nights' end). But the record has taken over, so the run is over. Here
+    /// a run (formed exactly as in `activityBlocks`) whose end (last sleep minute + 1 min) is at or before
+    /// the in-bed start of one of `sessions` is a block whatever 73d says. Every other block rule stays:
+    /// 73a's gap, `minNapLength`, `maxNightLength`, the hour past `now`; the caller judges the block's own
+    /// ownership as for any block. (Every session a strap sync stages is in the strap's own time: the fetch
+    /// plan starts every type at the strap's current ownership start, `HelioFetchPlan.plan`'s `notBefore`.)
+    public static func activityBlocksARecordCompletes(from minutes: [ZeppActivityMinute], sessions: [Night],
+                                                      now: Date) -> [Night] {
+        let recordStarts = sessions.compactMap { $0.inBedSpans.map(\.start).min() }
+        guard !recordStarts.isEmpty else { return [] }
+        return sleepRuns(in: minutes, outside: sessions.flatMap(\.inBedSpans)).compactMap { run -> Night? in
+            guard let last = run.last else { return nil }
+            let end = last.addingTimeInterval(60)
+            guard recordStarts.contains(where: { end <= $0 }) else { return nil }
+            return block(from: run, sessions: sessions, now: now)
+        }
+    }
+
+    /// One run as a block (73a/73b), or nil when it is shorter than `minNapLength`, longer than
+    /// `maxNightLength`, or ends more than an hour past `now`. The one segment code of `activityBlocks`
+    /// and `activityBlocksARecordCompletes`.
+    private static func block(from run: [Date], sessions: [Night], now: Date) -> Night? {
+        let minute: TimeInterval = 60
+        guard let first = run.first, let last = run.last else { return nil }
+        let window = DateInterval(start: first, end: last.addingTimeInterval(minute))
+        guard window.duration >= minNapLength, window.duration <= maxNightLength,
+              window.end <= now.addingTimeInterval(3600) else { return nil }
+        var stages: [SleepSegment] = []
+        for t in run {
+            if let previous = stages.last, previous.end == t {
+                stages[stages.count - 1] = SleepSegment(start: previous.start, end: t.addingTimeInterval(minute), stage: previous.stage)
+            } else {
+                stages.append(SleepSegment(start: t, end: t.addingTimeInterval(minute), stage: activityBlockStage))
+            }
+        }
+        let zone = sessions.min { gap($0.window, window) < gap($1.window, window) }?.recordedTimeZone
+        return Night(segments: [SleepSegment(start: window.start, end: window.end, stage: .inBed)] + stages,
+                     window: window, strapScore: nil, recordedTimeZone: zone)
     }
 
     /// The kind-sleep minutes of `minutes` outside every span of `spans`, as runs, oldest first: each

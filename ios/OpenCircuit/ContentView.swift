@@ -8,6 +8,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isWideSplit) private var isWide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The system's minimum list row height, read outside Today's list (which lowers it to 0).
     @Environment(\.defaultMinListRowHeight) private var systemMinRowHeight
     /// Which wearable the app drives (#215, decision 1). The ring's scanner is read only while the
@@ -116,6 +117,8 @@ struct ContentView: View {
     /// First-run onboarding gate (#103): false until the user finishes/skips the welcome flow, then
     /// it never auto-shows again. Re-openable from the profile screen's About section.
     @AppStorage(OnboardingView.completedKey) private var onboardingCompleted = false
+    /// Live-observes the ring alarm config so the Sleep tab card updates immediately after edits.
+    @AppStorage(RingAlarmController.Key.alarm) private var storedRingAlarmData = Data()
     /// Typed navigation-stack path for the Today tab. Reorderable cards push by appending a `Route`
     /// instead of wrapping in a `NavigationLink`, so the enclosing `List` doesn't draw its own row
     /// chevron on top of each card's custom one.
@@ -481,9 +484,18 @@ struct ContentView: View {
             // monitoring stops (both persist fresh samples to the store), push whatever's
             // pending to Health. Each metric is watermark-gated, so this never double-writes
             // and is a no-op until the user has authorized Health.
-            .onChange(of: session?.syncing) { _, syncing in
+            // Only the activity-log row is limited to a finished sync (`SyncConclusionRule`). The
+            // optional projection also flips to `false` when a FRESH session is installed where none
+            // was (nil → false, on every background wake), and that used to record a failed "session
+            // replaced — no drain ran" row per healthy connect. #188's genuine mid-sync swap still
+            // records: it is observed as true → false with empty drain traces.
+            // The Health flush, alerts and reminders keep running on a fresh session too: its flush
+            // is what writes a night the previous session saved but never got into Health.
+            .onChange(of: session?.syncing) { previousSyncing, syncing in
                 if syncing == false {
-                    recordForegroundSync()
+                    if SyncConclusionRule.concluded(previous: previousSyncing, current: syncing) {
+                        recordForegroundSync()
+                    }
                     flushHealth()
                     evaluateHealthAlerts()   // #73/#85: a fresh sync may cross a threshold
                     // #145: evaluate the sedentary reminder only now, against the freshly-synced
@@ -886,6 +898,9 @@ struct ContentView: View {
                                  metricUnit: "h", metricDecimals: 1)
                     }
                     sleepCard
+                    if showsSmartAlarmSleepCard {
+                        smartAlarmSleepCard
+                    }
                     // Browse any of the last 30 nights with its stage chart (#216).
                     DetailLink { SleepNightsBrowserView() } label: {
                         card {
@@ -968,6 +983,97 @@ struct ContentView: View {
                 sleepTrendsPane
             }
         }
+    }
+
+    private var showsSmartAlarmSleepCard: Bool {
+        guard ringActive else { return false }
+#if DEBUG && targetEnvironment(simulator)
+        return true
+#else
+        if let gen = session?.firmwareInfo.generation, gen != .unknown {
+            return RingVibration.isSupported(gen)
+        }
+        return RingMetadataStore().load().generation == RingGeneration.gen3.rawValue
+#endif
+    }
+
+    private var smartAlarmSleepCard: some View {
+        let alarm = (try? JSONDecoder().decode(RingAlarm.self, from: storedRingAlarmData)) ?? RingAlarm()
+        let window = alarm.clampedSmartWindowMinutes
+        let endDate = Calendar.current.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: Date())
+        let startParts = alarm.smartWindowStartComponents
+        let startDate = Calendar.current.date(bySettingHour: startParts.hour, minute: startParts.minute, second: 0, of: Date())
+        let formattedTime = endDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
+        let formattedStart = startDate.map { $0.formatted(date: .omitted, time: .shortened) } ?? ""
+        let statusText = alarm.isEnabled ? (window > 0 ? "\(formattedStart) – \(formattedTime)" : formattedTime) : String(localized: "Off")
+        let effectiveMode = RingAlarmController.shared.effectiveWakeMode(for: alarm)
+        return DetailLink { RingVibrationView(session: session) } label: {
+            card {
+                VStack(alignment: .leading, spacing: 6) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        HStack {
+                            Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                        Text("SMART WAKE ALARM")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(statusText)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(alarm.isEnabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        HStack(spacing: 8) {
+                            Image(systemName: "alarm.waves.left.and.right").foregroundStyle(Theme.sleep)
+                            Text("SMART WAKE ALARM").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Spacer()
+                            Text(statusText)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(alarm.isEnabled ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                        }
+                    }
+                    if alarm.isEnabled, window > 0 {
+                        switch effectiveMode {
+                        case .alarm:
+                            Text("Phone alarm when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .both:
+                            Text("Ring buzz and phone alarm when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .buzz:
+                            Text("Silent ring buzz when you move, up to \(String(window)) min early")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else if alarm.isEnabled {
+                        switch effectiveMode {
+                        case .alarm:
+                            Text("Phone alarm at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .both:
+                            Text("Ring buzz and phone alarm at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .buzz:
+                            Text("Silent ring buzz at your scheduled wake time")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else {
+                        Text("Wake up when you move with a silent buzz on your ring")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     /// The wide right pane's default, and what the "Sleep Trends" row reopens.
@@ -1948,7 +2054,11 @@ struct ContentView: View {
     /// A history sync just finished — record its outcome so "Last successful sync" reflects
     /// manual/auto refreshes too, not only BGTask runs. Success = the session actually received
     /// frames on this connection. Labelled by where the app WAS when it finished (this runs from a
-    /// SwiftUI `onChange`, which also fires while backgrounded).
+    /// SwiftUI `onChange`, which also fires while backgrounded). Reached ONLY through
+    /// `SyncConclusionRule.concluded` (true → false): a fresh session appearing with no sync in
+    /// flight (nil → false) is session lifecycle, not an outcome, and records nothing — it used to
+    /// land one failed "session replaced" row per healthy background connect (and per overnight
+    /// wake, whose drain the quiet gate holds before `syncing` ever flips).
     private func recordForegroundSync() {
         // Read the DRAIN TRACES, not live session state (#188). The old test was
         // `session?.lastFrameAt != nil`, and `lastFrameAt` is stamped by EVERY inbound frame and
@@ -3199,7 +3309,6 @@ struct ContentView: View {
     /// fabricates sleep: real segments are still required and the sleep watermark keeps later flushes
     /// append-only.
     private func flushHealth(finalized: Bool = false) {
-        guard healthAuthorized else { return }
         let store = LocalStore(modelContext)
         if !ringActive {
             // The Helio Strap (#215): its timeline's pending samples (`HelioConnection.flushStrap`'s
@@ -3210,6 +3319,12 @@ struct ContentView: View {
             }
             guard let timeline else { return }
             let nights = helioSession?.lastSyncResult?.nights.map(\.segments) ?? []
+            guard healthAuthorized else {
+                // Decision 136u: the evening step runs on every strap flush, also one that writes nothing.
+                _ = HelioConnection.strapNights(nights, store: store, timeline: timeline, now: Date(),
+                                                finalization: SleepFocusFinalization.nights(inMemory: nil, flushStartsAt: Date(), defaults: .standard))
+                return
+            }
             Task {
                 await SleepFocusDetection.awaitForegroundCheck()
                 let r = await HelioConnection.flushStrap(health, store: store, timeline: timeline, nights: nights)
@@ -3224,6 +3339,7 @@ struct ContentView: View {
             }
             return
         }
+        guard healthAuthorized else { return }
         // `healthSleepSegments` encodes the staged-vs-coarse policy once (prefer the HR-aware,
         // onset-trimmed staging — issue #15 — and fall back to coarse only when no overnight block
         // was staged; empty on a non-worn night). The background BGTask reads the same property.

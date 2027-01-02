@@ -175,7 +175,8 @@ final class StrapActivityNapTests: XCTestCase {
     /// local hour carry the strap's "no reading" heart-rate byte (a record that starts inside a doze).
     @discardableResult
     private func sync(_ sessions: [[(Double, Double, UInt8)]] = [lastNight], activity: [(Double, Double, UInt8)],
-                      at now: Double, store: LocalStore, noHeartRateBefore: Double? = nil) throws -> HelioSyncResult {
+                      at now: Double, store: LocalStore, noHeartRateBefore: Double? = nil,
+                      noHeartRate: (Double, Double)? = nil) throws -> HelioSyncResult {
         clock = hour(now)
         let device = FakeZeppDevice(authKey: ZeppHex.bytes(nKeyHex)!, privateKey: Array(UInt8(0x81)...UInt8(0x98)),
                                     random: Array(UInt8(0xf0)...UInt8(0xff)), writeLength: 244)
@@ -186,7 +187,9 @@ final class StrapActivityNapTests: XCTestCase {
         if let first = activity.first {
             let bytes = activity.flatMap { span in
                 (0..<Int(((span.1 - span.0) * 60).rounded())).flatMap { i -> [UInt8] in
-                    let worn = noHeartRateBefore.map { span.0 + Double(i) / 60 >= $0 - 1e-9 } ?? true
+                    let h = span.0 + Double(i) / 60
+                    let worn = (noHeartRateBefore.map { h >= $0 - 1e-9 } ?? true)
+                        && (noHeartRate.map { !(h >= $0.0 - 1e-9 && h < $0.1 - 1e-9) } ?? true)
                     return [span.2, 0x08, span.2 == upKind ? 30 : 0, worn ? 55 : 0, 0, 0, 0, 0]
                 }
             }
@@ -840,6 +843,9 @@ final class StrapActivityNapTests: XCTestCase {
         var awakeMinutes: Double
         var recordFrom: Double? = nil
         var recordStart: Double? = nil
+        /// Local hours with no heart rate (decision 136k: a night whose first hour is mostly unworn is
+        /// never judged by 136).
+        var noHeartRate: (Double, Double)? = nil
     }
 
     /// The reviewer's 32 shapes (review-327c), and the in-progress-record variant of each.
@@ -862,8 +868,11 @@ final class StrapActivityNapTests: XCTestCase {
             shapes.append(NightShape(label: "twoDozes frag15 awake\(Int(awake))", dozes: [(19 + 20.0 / 60, 20), (20 + 40.0 / 60, 21 + 20.0 / 60)],
                                      fragStart: 21 + 40.0 / 60, fragMinutes: 15, awakeMinutes: awake, recordFrom: recordFrom))
         }
+        // Decision 136k: with the record in progress, heart rate in 15 of the night's first 60 minutes
+        // (22:30-23:30), so 136 never judges this night and the 76l prune this sweep is about still happens.
         shapes.append(NightShape(label: "record starts in the doze, sleep 70 min after it", dozes: doze40, fragStart: 22.5,
-                                 fragMinutes: 30, awakeMinutes: 0, recordFrom: recordFrom, recordStart: 21 + 10.0 / 60))
+                                 fragMinutes: 30, awakeMinutes: 0, recordFrom: recordFrom, recordStart: 21 + 10.0 / 60,
+                                 noHeartRate: recordFrom == nil ? nil : (22.75, 23.5)))
         shapes.append(NightShape(label: "record's first 50 min awake from 20 min after the doze", dozes: doze40, fragStart: 22.5,
                                  fragMinutes: 30, awakeMinutes: 0, recordFrom: recordFrom, recordStart: 21 + 40.0 / 60))
         return shapes
@@ -932,14 +941,14 @@ final class StrapActivityNapTests: XCTestCase {
             var sessions = [lastNight]
             if let from = shape.recordFrom, at >= from { sessions.append(record(until: at)) }
             try sync(sessions, activity: minutes(asleep: asleep, from: 12, until: at), at: at, store: store,
-                     noHeartRateBefore: recordStart)
+                     noHeartRateBefore: recordStart, noHeartRate: shape.noHeartRate)
             try await flushNaps(store, health: &health, written: &written, at: at, "\(shape.label) at minute \(minute)")
             syncs += 1
             minute += 10
         }
         let asleep = shape.dozes + [(shape.fragStart, fragEnd), (resume, 31)]
         try sync([lastNight, record(until: 31)], activity: minutes(asleep: asleep, from: 12, until: 32), at: 32, store: store,
-                 noHeartRateBefore: recordStart)
+                 noHeartRateBefore: recordStart, noHeartRate: shape.noHeartRate)
         syncs += 1
         let night = try XCTUnwrap(try nightWindows(store).last, shape.label)
         XCTAssertEqual(night.start, hour(recordStart), "\(shape.label): the record's night is stored")

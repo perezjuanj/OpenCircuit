@@ -516,6 +516,7 @@ enum PointerWalkTripwire {
         Site(file: "BLE/RingSession.swift", function: "backlogAsk", call: "Command.fetch"): (1, .automaticGated),
         // Decision 124: the background workout pass. `startWorkoutPassIfOwed` asks the hold first.
         Site(file: "BLE/RingSession.swift", function: "readSportChannel", call: "Command.fetch"): (1, .automaticGated),
+        Site(file: "BLE/RingSession.swift", function: "maybeProbeSmartAlarmHR", call: "startMonitoring("): (1, .automaticGated),
         Site(file: "BLE/RingScanner.swift", function: "captureForBackground", call: "startMonitoring("): (1, .automaticGated),
         Site(file: "Wearable/AutoLiveHeartRateOnOpen.swift", function: "startMeasure", call: "startMonitoring("): (1, .automaticGated),
         Site(file: "Breathing/BreathingHeartRate.swift", function: "start", call: "startMonitoring("): (1, .userInitiated),
@@ -579,6 +580,9 @@ enum PointerWalkTripwire {
         // Decision 103c: `SleepBacklogDriver` asks this before every automatic backlog ask.
         ("BLE/RingSession.swift", "holdsAutomaticAsk", [
             "func holdsAutomaticAsk() -> Bool { session.holdsAutomaticPointerWalk(.keepalive) }",
+        ]),
+        ("BLE/RingSession.swift", "maybeProbeSmartAlarmHR", [
+            "guard pointerQuiet.autoMeasureMayStart(link: linkState(syncing: syncTask != nil || syncing), inSleepWindow: isInSleepWindow) else { return }",
         ]),
     ]
 

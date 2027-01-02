@@ -323,7 +323,9 @@ final class StrapInBedLeadInTests: XCTestCase {
     func testAStoredNapEndingTwentyMinutesBeforeClampsTheLeadIn() throws {
         let store = try makeStore()
         try store.saveNap(start: hour(-2), end: hour(-1 - 20.0 / 60), asleepMin: 40, isLongNap: false, family: .zeppOS)
-        try storeHeartRate(-3, 7, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (23:00-00:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-3, -0.75, store: store)
+        try storeHeartRate(0, 7, store: store)
         XCTAssertEqual(try sync([night], at: hour(8), store: store).nights.first?.leadIn, leadIn(from: -1 - 20.0 / 60))
     }
 
@@ -390,7 +392,9 @@ final class StrapInBedLeadInTests: XCTestCase {
     func testTheLeadInNeverChangesWhichSleepsJoin() throws {
         // A doze 21:00–21:55, 65 minutes before the record: not stitched, a nap, with or without the lead-in.
         let store = try makeStore()
-        try storeHeartRate(-4, 8, store: store)
+        // Decision 136k: heart rate in 15 of the night's first 60 minutes (23:00-00:00), so 136 never judges this night and the nap stays the nap this test is about.
+        try storeHeartRate(-4, -0.75, store: store)
+        try storeHeartRate(0, 8, store: store)
         let doze: [(Double, Double, UInt8)] = [(-3, -2 + 55.0 / 60 - 1, light)]
         let result = try sync([doze, night], at: hour(12), store: store)
         XCTAssertEqual(result.nights.map(\.windowWithoutLeadIn), [record], "the doze isn't joined")

@@ -110,13 +110,44 @@ public enum HelioInBedLeadIn {
     /// reaches into the other device's time.
     public static func walk(inBedStart: Date, firstSleep: Date, heartRate: [HeartRateMinute],
                             steps: [StepMinute], earliest: Date) -> Walk {
-        let levelEnd = firstSleep.addingTimeInterval(sleepingLevelSpan)
         let cap = inBedStart.addingTimeInterval(-maxLength)
-        guard let level = median(heartRate.filter { $0.time >= firstSleep && $0.time < levelEnd }.map(\.bpm)) else {
+        guard let level = sleepingLevel(firstSleep: firstSleep, heartRate: heartRate) else {
             return Walk(start: nil, reachedCap: false)
         }
-        let ceiling = level + heartRateMarginBPM
         let floor = max(earliest, cap)
+        let minute: TimeInterval = 60
+        let (start, ended) = trace(inBedStart: inBedStart, level: level, heartRate: heartRate, steps: steps, floor: floor)
+        let reachedCap = !ended && floor < cap.addingTimeInterval(minute) && inBedStart > floor
+        guard !reachedCap, inBedStart.timeIntervalSince(start) >= minLength else { return Walk(start: nil, reachedCap: reachedCap) }
+        return Walk(start: start, reachedCap: false)
+    }
+
+    /// Decision 77a: the night's sleeping level, the median of `heartRate` in `[firstSleep, firstSleep +
+    /// sleepingLevelSpan)`, or nil with none there.
+    public static func sleepingLevel(firstSleep: Date, heartRate: [HeartRateMinute]) -> Double? {
+        let levelEnd = firstSleep.addingTimeInterval(sleepingLevelSpan)
+        return median(heartRate.filter { $0.time >= firstSleep && $0.time < levelEnd }.map(\.bpm))
+    }
+
+    /// Decision 136b (#278): whether `walk` from `inBedStart` runs all the way down to `earliest` with
+    /// nothing ending it (no minute of `stepsThatEndIt` steps, no heart rate over the level +
+    /// `heartRateMarginBPM`, no hole longer than `maxHoleMinutes`), `earliest` lying at most `maxLength`
+    /// before `inBedStart`. The same walk, the same constants: only the question differs. The lead-in
+    /// asks where the walk stopped (and gives nothing at the cap, decision 123); this asks whether it got
+    /// to `earliest`, the end of an earlier sleep. false with no sleeping level.
+    public static func reaches(inBedStart: Date, firstSleep: Date, heartRate: [HeartRateMinute],
+                               steps: [StepMinute], earliest: Date) -> Bool {
+        guard earliest <= inBedStart, inBedStart.timeIntervalSince(earliest) <= maxLength,
+              let level = sleepingLevel(firstSleep: firstSleep, heartRate: heartRate) else { return false }
+        return !trace(inBedStart: inBedStart, level: level, heartRate: heartRate, steps: steps, floor: earliest).ended
+    }
+
+    /// The minute-by-minute walk of `walk` (77a) back from `inBedStart` down to `floor`: where the lead-in
+    /// would start (the earliest minute that joined, `inBedStart` when none did) and whether something
+    /// ended the walk before `floor`.
+    private static func trace(inBedStart: Date, level: Double, heartRate: [HeartRateMinute],
+                              steps: [StepMinute], floor: Date) -> (start: Date, ended: Bool) {
+        let ceiling = level + heartRateMarginBPM
         let minute: TimeInterval = 60
         var start = inBedStart
         var holes = 0
@@ -137,9 +168,7 @@ public enum HelioInBedLeadIn {
             start = minuteStart
             holes = 0
         }
-        let reachedCap = !ended && floor < cap.addingTimeInterval(minute) && inBedStart > floor
-        guard !reachedCap, inBedStart.timeIntervalSince(start) >= minLength else { return Walk(start: nil, reachedCap: reachedCap) }
-        return Walk(start: start, reachedCap: false)
+        return (start, ended)
     }
 
     /// The median, or nil for none.

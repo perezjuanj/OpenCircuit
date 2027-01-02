@@ -527,7 +527,76 @@ final class WorkoutModeMachineTests: XCTestCase {
         XCTAssertEqual(m.tick(now: at(9)).events, [.reconciled(.noReply)])
         m = Machine()
         _ = m.reconcile(marker(), owner: nil, now: t0)
-        XCTAssertEqual(m.receive(hex("10 06 01 00 05"), now: at(1)).events, [.reconciled(.noReply)])
+        XCTAssertEqual(m.receive(hex("10 06 01 00 05"), now: at(1)).events,
+                       [.reconciled(.unplaced(shape: "status 01, state 00 05, 5 B"))])
+    }
+
+    // MARK: Decision 134: a workout of ours the strap still holds in another state
+
+    /// The end is a pause then an end. When only the pause arrives the strap holds the workout in a state
+    /// that is neither idle nor running; every reconnect must finish it, not shrug.
+    func testAnEndedWorkoutTheStrapStillHoldsIsEndedOnReconnect() {
+        for state in [UInt8(0x02), 0x03, 0x7f] {
+            var m = Machine()
+            _ = m.reconcile(marker(appEnded: true), owner: nil, now: t0)
+            let out = m.receive([0x10, 0x06, 0x01, 0x00, state] + le32(start) + [0x11], now: at(1))
+            XCTAssertEqual(out.events, [.reconciled(.endedForApp)], "state \(state)")
+            XCTAssertEqual(out.messages.map { Array($0.prefix(2)) }, [[0x03, 0x02], [0x03, 0x04]], "state \(state)")
+            _ = m.receive(hex("10 03 01"), now: at(2))
+            XCTAssertEqual(m.receive(hex("10 03 01"), now: at(2)).events, [.ended, .clearMarker(startTime: start)])
+        }
+    }
+
+    /// The strap's own reply to `06 00` for a paused workout (own strap, 2026-12-30), also after a reconnect.
+    func testTheStrapsPausedReplyIsHeld() {
+        XCTAssertEqual(ZeppWorkoutState.parse(hex("10 06 01 00 03 a7 93 35 6b e3")),
+                       .held(state: 0x03, startTime: 0x6b3593a7, sport: 0xe3))
+    }
+
+    func testAPausedWorkoutStillGoingInTheAppIsCarriedOn() {
+        var m = Machine()
+        _ = m.reconcile(marker(), owner: Machine.Owner(startTime: start, activeSeconds: 950, paused: true), now: t0)
+        let out = m.receive([0x10, 0x06, 0x01, 0x00, 0x02] + le32(start) + [0x11], now: at(1))
+        XCTAssertTrue(out.events.contains(.reconciled(.carriedOn)))
+        XCTAssertFalse(out.messages.contains { $0.starts(with: [0x03, 0x04]) }, "never ended under the person")
+        XCTAssertTrue(m.isActive)
+    }
+
+    /// Only an exact start and sport prove it is ours: not one second off, not even while the start is
+    /// unconfirmed, and never a payload with no identity in it.
+    func testAHeldWorkoutThatIsNotProvablyOursIsNeverTouched() {
+        func held(_ s: UInt32, _ sport: UInt8) -> [UInt8] { [0x10, 0x06, 0x01, 0x00, 0x02] + le32(s) + [sport] }
+        for reply in [held(start + 1, 0x11), held(start, 0x34), hex("10 06 01 00 02"), hex("10 06 01 00 02 00 08")] {
+            for unconfirmed in [false, true] {
+                var mine = marker(appEnded: true)
+                mine.startUnconfirmed = unconfirmed
+                var m = Machine()
+                _ = m.reconcile(mine, owner: nil, now: t0)
+                let out = m.receive(reply, now: at(1))
+                XCTAssertEqual(out.messages, [])
+                guard case .reconciled(.unplaced)? = out.events.first, out.events.count == 1 else {
+                    return XCTFail("marker kept, nothing else: \(out.events)")
+                }
+                XCTAssertEqual(m.tick(now: at(30)).messages, [])
+            }
+        }
+    }
+
+    func testAHeldWorkoutIsNotIdleSoNothingStartsOverIt() {
+        XCTAssertEqual(ZeppWorkoutState.parse([0x10, 0x06, 0x01, 0x00, 0x02] + le32(start) + [0x11]),
+                       .held(state: 0x02, startTime: start, sport: 0x11))
+        var m = Machine()
+        _ = m.start(tennis, startTime: start + 7200, now: t0)
+        _ = m.receive(hex("10 01 01 03 01 01 01 03 00 00 00"), now: at(1))
+        let out = m.receive([0x10, 0x06, 0x01, 0x00, 0x02] + le32(start) + [0x11], now: at(2))
+        XCTAssertEqual(out.events, [.unavailable(.notIdle)])
+        XCTAssertEqual(out.messages, [])
+    }
+
+    func testTheUnplacedShapeHoldsNoStartTime() {
+        let shape = ZeppWorkoutState.shape([0x10, 0x06, 0x01, 0x00, 0x02] + le32(start) + [0x34])
+        XCTAssertEqual(shape, "status 01, state 00 02, 10 B")
+        XCTAssertEqual(ZeppWorkoutState.shape(hex("10 06")), "status --, state -- --, 2 B")
     }
 
     func testAStartDuringReconciliationStaysPhoneSide() {

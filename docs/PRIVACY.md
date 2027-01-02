@@ -53,6 +53,9 @@ what the app does and does not do with your data.
   or the workout ends.
 - **Notifications** (if you allow them) are scheduled on your device for the health
   alerts and reminders you turn on.
+- **Alarms** (iOS 26+, if you allow them) are scheduled on your device via AlarmKit
+  only when you turn on the RingConn Gen 3 wake-up alarm in **Alarm** or **Both**
+  mode (including the optional smart wake follow-up alarm). Nothing leaves your phone.
 
 ## Optional Zepp sign-in (Helio Strap only)
 

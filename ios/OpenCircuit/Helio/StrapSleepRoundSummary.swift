@@ -44,6 +44,11 @@ struct StrapSleepRoundSummary: Equatable {
     var lateMainSleepsOffered = 0
     var lateMainSleepsKeptOut = 0
     var neitherOvernightNorLateMainSleep = 0
+    /// Decision 136i (#278): the earlier evening parts that joined a night over an asleep gap, over an awake
+    /// gap, and those that didn't join. Counts only: never a time or a heart rate.
+    var eveningJoinedAsleep = 0
+    var eveningJoinedAwake = 0
+    var eveningNotJoined = 0
 
     /// The one breadcrumb line. Digits only; no clock time.
     var text: String {
@@ -68,5 +73,9 @@ struct StrapSleepRoundSummary: Equatable {
             // Only when there was a block, so a sync without one leaves the line decision 72 shipped.
             + (activityBlocksJoined + activityBlocksAlone > 0
                 ? "; activity blocks: joined=\(activityBlocksJoined) alone=\(activityBlocksAlone)" : "")
+            // Decision 136i: only when one of the three is non-zero, so every line without one is the line
+            // shipped before.
+            + (eveningJoinedAsleep + eveningJoinedAwake + eveningNotJoined > 0
+                ? "; evening parts: joinedAsleep=\(eveningJoinedAsleep) joinedAwake=\(eveningJoinedAwake) notJoined=\(eveningNotJoined)" : "")
     }
 }

@@ -2397,7 +2397,7 @@ extension StrapNightHealthTests {
     /// "no reading" heart-rate byte, so the night gets no in-bed lead-in from the stored heart rate.
     private func syncWithActivity(_ sessions: [[(Double, Double, UInt8)]], activity: [(Double, Double, UInt8)],
                                   temperatureFrom: Double? = nil, at now: Date, store: LocalStore,
-                                  noHeartRateBefore: Double? = nil) throws -> HelioSyncResult {
+                                  noHeartRateBefore: Double? = nil, noHeartRate: (Double, Double)? = nil) throws -> HelioSyncResult {
         clock = now
         let device = makeStrap(sessions[0])
         device.fetchData[.sleepSession] = (stamp(hour(0).timeIntervalSince1970 - 86_400), sessions.flatMap(session))
@@ -2408,7 +2408,9 @@ extension StrapNightHealthTests {
         if let first = activity.first {
             let bytes = activity.flatMap { span in
                 (0..<Int(((span.1 - span.0) * 60).rounded())).flatMap { i -> [UInt8] in
-                    let worn = noHeartRateBefore.map { span.0 + Double(i) / 60 >= $0 - 1e-9 } ?? true
+                    let h = span.0 + Double(i) / 60
+                    let worn = (noHeartRateBefore.map { h >= $0 - 1e-9 } ?? true)
+                        && (noHeartRate.map { !(h >= $0.0 - 1e-9 && h < $0.1 - 1e-9) } ?? true)
                     return [span.2, 0x08, 0, worn ? 55 : 0, 0, 0, 0, 0]
                 }
             }
@@ -2583,7 +2585,8 @@ extension StrapNightHealthTests {
             let wholeNight: [(Double, Double, UInt8)] = [(-1, 7, light)]
             let activity: [(Double, Double, UInt8)] = [(-4, -3, asleepKind), (-3, -1, upKind), (-1, 7, asleepKind), (7, 13, upKind),
                                                         (13, 14, asleepKind), (14, 15, upKind)]
-            let result = try syncWithActivity([wholeNight], activity: activity, at: hour(15), store: store)
+            // Decision 136k: heart rate in 15 of the night's first 60 minutes (23:00-00:00), so 136 never judges this night and the nap stays the nap this test is about.
+            let result = try syncWithActivity([wholeNight], activity: activity, at: hour(15), store: store, noHeartRate: (-0.75, 0))
             // Decision 77 (amended), then 123 (#488): every fixture minute carries the strap's heart rate
             // (55 bpm, no steps), so the walk back from the record runs into its two-hour cap (the evening
             // nap ends on the cap's minute: the cap rule wins, 123b) and finds no bedtime: no lead-in.
@@ -2707,7 +2710,8 @@ extension StrapNightHealthTests {
             let store = try makeStore()
             let early: [(Double, Double, UInt8)] = [(-2, -1 - 20.0 / 60, asleepKind), (-1 - 20.0 / 60, -1, upKind),
                                                      (-1, 2, asleepKind), (2, 3, upKind)]
-            let first = try syncWithActivity([sleepA], activity: early, at: hour(3), store: store)
+            // Decision 136k: heart rate in 15 of the night's first 60 minutes (23:00-00:00), so 136 never judges this night and the doze stays the doze this test is about.
+            let first = try syncWithActivity([sleepA], activity: early, at: hour(3), store: store, noHeartRate: (-0.75, 0))
             // Decision 77 (amended): the doze's and the following minutes' STORED heart rate (55 bpm, no
             // steps, from 22:00) give A an in-bed lead-in from 22:00, awake and in bed, no sleep. It comes
             // from the store, so the 08:00 sync, which fetches nothing before 02:00, derives the same one.
