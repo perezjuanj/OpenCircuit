@@ -94,6 +94,18 @@ extension LocalStore {
         }
     }
 
+    /// Decision 136y: the stored hypnogram of the strap night over `window` (the row it overlaps), with the
+    /// awake fill as the backstop gives it, for a flush to offer in place of a sync's copy; nil when there is
+    /// no such row, or it is edited, empty or not the strap's.
+    func storedStrapNightSegments(overlapping window: DateInterval, timeline: SyncDeviceID) -> [SleepSegment]? {
+        guard let row = try? sleepSummaryOverlapping(start: window.start, end: window.end), !row.isManuallyEdited,
+              Self.ownershipLog().owner(ofNightFrom: row.inBedStart, to: row.inBedEnd) == DeviceOwnershipLog.Family(timeline: timeline)
+        else { return nil }
+        let segments = SleepHypnogramCodec.decode(row.hypnogramData)
+        guard let start = segments.map(\.start).min(), let end = segments.map(\.end).max(), end > start else { return nil }
+        return helioAwakeFilled(segments, window: DateInterval(start: start, end: end), device: timeline)
+    }
+
     /// Decision 57b (#262): when the newest stored strap night that hasn't reached Apple Health leaves
     /// its 20-minute settle margin (`SleepHealthGate`), while it is still inside it; nil otherwise. A
     /// strap flush whose own sync no longer carries that night (the strap stopped re-delivering it)
@@ -178,7 +190,7 @@ extension LocalStore {
     /// passed. A key after `now` can only come from a future-dated night (a device clock set ahead),
     /// and as the newest key it would hold back every night before it until real time caught up.
     /// Such a row is not judged here; it is just not allowed to be the guard.
-    private func newestSleepNightKey(notAfter now: Date) -> Date? {
+    func newestSleepNightKey(notAfter now: Date) -> Date? {
         var descriptor = FetchDescriptor<StoredSleepSummary>(
             predicate: #Predicate { $0.night <= now },
             sortBy: [SortDescriptor(\.night, order: .reverse)])

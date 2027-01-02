@@ -27,5 +27,7 @@ final class TestHostDefaults: NSObject {
             LocalStore.dayKeyDefaults = { defaults }
             LocalStore.dayKeyBodyAgeHistory = { history }
         }
+        // Decision 136l: no test sees another test's remembered evening parts.
+        XCTestObservationCenter.shared.addTestObserver(EveningMemoryTestIsolation())
     }
 }

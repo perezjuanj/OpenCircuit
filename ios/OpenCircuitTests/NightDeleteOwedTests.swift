@@ -619,6 +619,37 @@ final class NightDeleteOwedTests: XCTestCase {
         XCTAssertFalse(predicate.evaluate(with: touchingNap), "touching an excluded window: never")
     }
 
+    /// A nap in Apple Health that ends exactly where the night starts (the strap's in-bed lead-in stops at
+    /// such a nap) stays there when the night is written and when it is written again, and the night's
+    /// old copy still goes. Judged with the write path's real predicate: this file's stand-in counts both
+    /// touching ends as overlap, HealthKit only the start.
+    func testANapThatTouchesTheNightStaysInHealth() async throws {
+        let store = try makeStore()
+        try saveNight(firstStaging, store: store)
+        for (from, to) in [(-2.0, -1.0), (7.0, 8.0)] {   // ends at the night's start; starts at its end
+            try store.saveNap(start: hour(from), end: hour(to), asleepMin: 50, isLongNap: false, family: .ringConn)
+            try store.markNapWritten(start: hour(from))
+        }
+        await flush(store, night: firstStaging)
+        await flush(store, night: reStaged)
+        XCTAssertEqual(nightDeletes.count, 2)
+
+        let type = HKCategoryType(.sleepAnalysis)
+        func sample(_ from: Double, _ to: Double) -> HKCategorySample {
+            HKCategorySample(type: type, value: HKCategoryValueSleepAnalysis.asleepCore.rawValue, start: hour(from), end: hour(to))
+        }
+        for (i, delete) in nightDeletes.enumerated() {
+            let predicate = HealthKitWriter.nightSleepDeletePredicate(
+                from: delete.span.start, to: delete.span.end, napWindows: delete.excluded, keeping: delete.keep)
+            XCTAssertFalse(predicate.evaluate(with: sample(-2, -1)), "write \(i): the nap that ends at the night's start stays")
+            XCTAssertFalse(predicate.evaluate(with: sample(7, 8)), "write \(i): the nap that starts at the night's end stays")
+            for old in firstStaging {
+                let copy = HKCategorySample(type: type, value: HKCategoryValueSleepAnalysis.asleepCore.rawValue, start: old.start, end: old.end)
+                XCTAssertTrue(predicate.evaluate(with: copy), "write \(i): the night's old copy goes, its first and last sample too")
+            }
+        }
+    }
+
     /// `mirrorSettledNight` reaches `writeNightThenClean` with the live write and delete, and
     /// `flushToHealth` retries the owed cleans on every flush (not inside a branch), after the ring's and
     /// the strap's night and before the edit backfill, with the live owed-clean delete and breadcrumbs.

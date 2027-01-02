@@ -22,6 +22,15 @@ import Foundation
 /// Nor the saved workouts (`SavedWorkouts.json`) and the builder's remembered gear and minutes
 /// (`workoutBuilder.gear.v1`, `workoutBuilder.minutes.v1`, decision 131m): settings the person made.
 /// Nor the set log (`WorkoutSetLogs.json`, decision 132o): the sets, reps and weights the person logged.
+/// Decision 136l is the one exception that clears something sleep assembly reads: the remembered evening
+/// parts (`derivedSleepKeys`). They only help a night that has not been judged yet join its evening part
+/// (a judged night keeps its answer, below), so clearing them can at most leave one night not yet judged
+/// as it was before 136, and a troubleshooting reset should not leave a hidden input to sleep behind.
+/// Decision 136ab: the kept answers (`sleep.strapEveningVerdicts.v1`) stay: an answer that joined parts
+/// describes a stored row whose parts' naps are gone, so without it a later extension of that night would be
+/// stored and written without them. Decision 136ad: so do the stored nights' recorded zones
+/// (`sleep.strapNightZones.v1`): the rows stay, and without their zone they would be judged in the phone's.
+/// Only the store wipe clears those two.
 /// Decision 126 (#498) keeps its two keys too: `sleep.mirror.owedCleans.v1` is a sleep-to-Health ledger
 /// (old copies of nights still to delete from Apple Health; cleared, they would stay there for good),
 /// and `sleep.mirror.owedCleanBreadcrumbBudget.v1` is diagnostics state, not a gate
@@ -42,6 +51,12 @@ struct SyncStateReset {
     static let clearedKeys: [String] = [
         HelioWakeState.lastCompletedSyncKey,
         HelioWakeState.lastBackgroundRunStartKey,
+    ]
+
+    /// Decision 136l: the remembered evening parts (`HelioEveningMemory`), the one sleep-derived key the
+    /// reset clears.
+    static let derivedSleepKeys: [String] = [
+        HelioEveningMemory.key,
     ]
 
     /// The background processing request the app believes pending: removed only when its aim has passed.
@@ -71,7 +86,7 @@ struct SyncStateReset {
     func run() -> Outcome {
         if let blocker = blocker() { return .blocked(blocker) }
         clearStrapBusyLatch()
-        var keys = Self.clearedKeys
+        var keys = Self.clearedKeys + Self.derivedSleepKeys
         if !Self.processingAimIsAhead(defaults: defaults, now: now()) { keys += Self.staleOnlyKeys }
         let present = keys.filter { defaults.object(forKey: $0) != nil }
         for key in keys { defaults.removeObject(forKey: key) }

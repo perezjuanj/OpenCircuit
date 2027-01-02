@@ -2256,7 +2256,8 @@ final class HelioSession: WearableSession {
             case .endedForApp: return "reconnect: 06 00 ours and the app's workout ended; sending 03 02 + 03 04"
             case .idle: return "reconnect: 06 00 idle; marker cleared"
             case .foreign: return "reconnect: 06 00 running but not ours; not touched, marker cleared"
-            case .noReply: return "reconnect: no usable 06 00 reply; marker kept"
+            case .noReply: return "reconnect: no 06 00 reply in 8 s; marker kept"
+            case .unplaced(let shape): return "reconnect: 06 00 answered with \(shape); not touched, marker kept"
             }
         case .frame, .setMarker, .markStrapPaused, .clearMarker:
             return nil
