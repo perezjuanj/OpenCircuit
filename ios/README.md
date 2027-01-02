@@ -9,13 +9,13 @@ Whoop 4.0.
 
 > **OpenCircuit** is the user-facing name (home screen / store). The Xcode target,
 > the bundle id (`com.standardsoftwaresolutions.opencircuit`), and the `OpenCircuitKit` Swift package
-> keep their original internal names for continuity. See [`docs/ROADMAP.md`](docs/ROADMAP.md)
+> keep their original internal names for continuity. See [`docs/ROADMAP.md`](../docs/ROADMAP.md)
 > for status.
 
 > ⚠️ **Not affiliated with RingConn.** OpenCircuit is an independent interoperability
 > project — not affiliated with, authorized, or endorsed by RingConn or JZ_Tech.
 > "RingConn" is a trademark of its respective owner. OpenCircuit is **not a medical
-> device**. Privacy: [`docs/PRIVACY.md`](docs/PRIVACY.md) · License: [`LICENSE`](LICENSE) (PolyForm Noncommercial 1.0.0).
+> device**. Privacy: [`docs/PRIVACY.md`](../docs/PRIVACY.md) · License: [`LICENSE`](LICENSE) (PolyForm Noncommercial 1.0.0).
 
 ## Why this exists
 
@@ -80,7 +80,7 @@ no Oura or Whoop subscription required.
   BLE straight to a client you control.
 - All decoding and analytics run **on-device**; raw BLE captures used for protocol
   reverse-engineering are gitignored and never committed — only decoded *findings* live
-  in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+  in [`docs/PROTOCOL.md`](../docs/PROTOCOL.md).
 
 ## Architecture
 
