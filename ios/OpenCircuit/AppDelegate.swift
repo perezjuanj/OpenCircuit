@@ -395,7 +395,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        // "Rest is over" isn't shown while the run screen is in front: the screen already says it (#504, 132i).
+        let identifier = notification.request.identifier
+        if identifier == RestNotification.identifier, await MainActor.run(body: { RestNotification.runScreenInFront }) {
+            return []
+        }
+        return [.banner, .sound, .list]
     }
 
     /// Fire debounced local notifications for silent-failure conditions after a background run.

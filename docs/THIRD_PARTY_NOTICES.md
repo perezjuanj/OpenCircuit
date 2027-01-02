@@ -11,7 +11,10 @@ The Today dashboard's and onboarding's icons (`ios/OpenCircuit/Assets.xcassets/K
 commit `2dc0f0c`): `activity`, `arrow-down-right`, `arrow-up-right`, `battery` and `plug` (added for
 Today's device pill), `bluetooth`, `calendar`, `check`, `chevron-left`, `chevron-right`, `circle`, `circle-alert`,
 `circle-check`, `droplet`, `heart`, `info`, `minus`, `lock` (added for the Edit Today sheet, #394), `route`,
-`share` (added for the share card, #464; from the `@iconify-json/keyline-icons` 1.2.29 npm package), `sparkles`, `thermometer`, `wind`.
+`share` (added for the share card, #464; from the `@iconify-json/keyline-icons` 1.2.29 npm package), `sparkles`, `thermometer`, `wind`, plus
+`arrow-swap`, `bin`, `copy`, `dumbbell`, `grip-vertical`, `more-horizontal`, `pen` and `shuffle` (added for the workout
+builder, #504; from the `@iconify-json/keyline-icons` 1.2.33 npm package, wrapped in a 24×24 `<svg>` without other changes),
+and `list`, `pause`, `play`, `skip-forward` and `undo` (added for running a saved workout, #504; same package, wrapped the same way).
 
 ```
 MIT License
@@ -36,6 +39,19 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Exercise pictures and steps (CC BY-SA 4.0)
+
+The workout builder's exercise pictures, names and steps (`ios/ExerciseLibrary/`) come from
+[Open Exercises 3D](https://github.com/yupipi93/open-exercises-3d) by yupipi93, taken at commit
+[`2e71b32c9f78c1c9302772638204fbfafae1e86c`](https://github.com/yupipi93/open-exercises-3d/tree/2e71b32c9f78c1c9302772638204fbfafae1e86c).
+They are licensed under the [Creative Commons Attribution-ShareAlike 4.0 International licence](https://creativecommons.org/licenses/by-sa/4.0/)
+(some step texts under CC BY-SA 3.0 or MIT, as recorded per exercise), **not** under OpenCircuit's licence.
+The pictures are shipped byte-identical to that commit. OpenCircuit changed some names and step texts
+(translations, Brazilian Portuguese wording, two rewordings); every change is listed in
+[`ios/ExerciseLibrary/README.md`](../ios/ExerciseLibrary/README.md) and marked in `bank.json`. The full licence
+text is [`ios/ExerciseLibrary/LICENSE`](../ios/ExerciseLibrary/LICENSE); upstream's own sources and authors
+(wger, Everkinetic, exercises-dataset, Z-Anatomy, BodyParts3D) are in `SOURCES.md` and `AUTHORS.md` beside it.
 
 ## Liveline
 

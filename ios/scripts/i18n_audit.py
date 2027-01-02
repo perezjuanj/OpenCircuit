@@ -435,9 +435,13 @@ MACHINE = {
     KIT + 'Analytics/TodayBrief.swift': 'on-device model instructions and facts (stay English, 99d)',
     KIT + 'Analytics/SleepRecap.swift': 'on-device model instructions and facts (stay English, 99d)',
     KIT + 'Analytics/WeeklyRead.swift': 'on-device model instructions and facts (stay English, 99d; #427)',
+    KIT + 'WorkoutBuilder/WorkoutRequestReading.swift': 'typed-request word lists and model instructions, matched and never shown',
+    KIT + 'WorkoutBuilder/WorkoutRequestPlainReading.swift': 'typed-request word lists, matched and never shown',
     KIT + 'SyncDevice.swift': 'device identity keys',
     KIT + 'Wearable.swift': 'brand names',
     KIT + 'MachineFormat.swift': 'the machine formatter itself',
+    KIT + 'WorkoutBuilder/ExactWorkoutText.swift': 'the exact-path reader: keyword tables in all six languages are the typed message\u2019s own words, parsed and never shown (decision 135l)',
+    KIT + 'WorkoutBuilder/ExactWorkoutMatch.swift': 'the exact-path matcher: alias keys and bank ids are matching data, never shown (decision 135f)',
 }
 # Never localized and never edited here (99f).
 SKIP = ['OpenCircuitKit/Sources/ZeppKit', 'OpenCircuitKit/Sources/ZeppAccountKit',

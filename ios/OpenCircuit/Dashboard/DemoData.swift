@@ -416,6 +416,10 @@ struct DemoScreenModifier: ViewModifier {
             DemoShareCard()   // #464, `-OCDemoShareLayout portrait|square|story`, `-OCDemoShareState scored|missing`
         } else if id == "today-scores-states" {
             DemoTodayScoresStates()
+        } else if DemoWorkoutRun.screens.contains(id) {
+            DemoWorkoutRun.screen(id)   // #504 part 2, with `-OCDemoSavedWorkouts 1` or more
+        } else if id.hasPrefix("workout-builder") || id == "workout-editor" || id == "workout-options" || id == "exercise" || id == "workout-list" {
+            DemoWorkouts.screen(id)   // #504: `-OCDemoSavedWorkouts 0|1|4` seeds the list
         } else if id == "bodyAge" || id == "bodyAge-tile" {
             DemoBodyAgeScreen(tileOnly: id == "bodyAge-tile")   // #426, `-OCDemoBodyAgeState`
         } else {
@@ -425,6 +429,93 @@ struct DemoScreenModifier: ViewModifier {
 }
 
 private struct DemoScreenID: Identifiable { let id: String }
+
+/// `-OCDemoSavedWorkouts 0|1|4` (#504): the saved-workouts list over SYNTHETIC workouts in a temporary
+/// file (the real file is never touched). `-OCDemoScreen workout-builder | workout-builder-nothing |
+/// workout-editor | exercise | workout-list` opens a builder screen. The builder's typed request is read
+/// by a stub (a simulator may have no on-device model); `workout-builder-nothing` uses a bank without the
+/// one exercise that fits every request, because the shipped bank never reaches "nothing fits".
+enum DemoWorkouts {
+    static let countKey = "OCDemoSavedWorkouts"
+
+    static func fileIfRequested() -> SavedWorkoutFile? {
+        guard DemoData.isRequested, UserDefaults.standard.object(forKey: countKey) != nil else { return nil }
+        let count = UserDefaults.standard.integer(forKey: countKey)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("DemoSavedWorkouts.json")
+        try? FileManager.default.removeItem(at: url)
+        if let data = try? SavedWorkouts.encode(Array(workouts().prefix(count))) { try? data.write(to: url) }
+        return SavedWorkoutFile(url: url)
+    }
+
+    static func workouts() -> [SavedWorkout] {
+        guard let bank = ExerciseLibrary.readBundledBank() else { return [] }
+        let now = Date()
+        let specs: [(String, WorkoutRequest, Double)] = [
+            ("Full body, dumbbells", WorkoutRequest(minutes: 40, gear: [.dumbbells], focus: .fullBody, skipped: [.shoulder]), 0),
+            ("Leg day", WorkoutRequest(minutes: 50, gear: [.barbell, .bench, .machines], focus: .lowerBody), 3),
+            ("Hotel room", WorkoutRequest(minutes: 15, gear: [], focus: .fullBody), 14),
+            ("Push, cables and machines", WorkoutRequest(minutes: 45, gear: [.cables, .machines], focus: .push), 20),
+        ]
+        return specs.enumerated().compactMap { index, spec in
+            guard case .workout(var items) = WorkoutPlanner.build(spec.1, bank: bank.exercises, history: RotationHistory(),
+                                                                   seed: UInt64(7 + index)) else { return nil }
+            // Weights on the first weighted rows only, so "Add weight" shows on the others.
+            var weighted = 0
+            for i in items.indices where bank.byId[items[i].exerciseId]?.takesWeight == true && weighted < 2 {
+                items[i].weight = WorkoutWeight(kg: Double(14 + 4 * weighted), unit: .kg)
+                weighted += 1
+            }
+            let date = now.addingTimeInterval(-spec.2 * 86_400)
+            return SavedWorkout(name: spec.0, createdAt: date, savedAt: date, request: spec.1, items: items)
+        }
+    }
+
+    struct StubReader: WorkoutRequestReader {
+        func read(prompt: String) async throws -> WorkoutRequestReading {
+            WorkoutRequestReading(minutes: 40, gear: [.dumbbells], focus: nil, skipped: [.shoulder], effort: nil)
+        }
+    }
+
+    @MainActor @ViewBuilder
+    static func screen(_ id: String) -> some View {
+        switch id {
+        case "workout-builder":
+            WorkoutEditorView(model: WorkoutEditorModel(mode: .build, defaults: demoDefaults(), seed: { 11 }),
+                              initialMessage: "40 min, just dumbbells, shoulder's bugging me",
+                              reader: StubReader(), onClose: {})
+        case "workout-builder-nothing":
+            let bank = ExerciseLibrary.readBundledBank()
+            let trimmed = bank.map { ExerciseBank(source: $0.source, commit: $0.commit, license: $0.license,
+                                                  exercises: $0.exercises.filter { $0.id != "gw-dead-bug-heel-slide" }) }
+            let library = trimmed.map { ExerciseLibrary(preloaded: $0) } ?? .shared
+            let defaults = demoDefaults()
+            let _ = defaults.set([String](), forKey: WorkoutBuilderSettings.gearKey)
+            WorkoutEditorView(model: {
+                let m = WorkoutEditorModel(mode: .build, library: library, defaults: defaults, seed: { 3 })
+                m.change { $0.focus = .core; $0.skipped = Set(BodyArea.allCases) }
+                return m
+            }(), onClose: {})
+        case "workout-options":
+            WorkoutOptionsView(request: WorkoutRequest(minutes: 40, gear: [.dumbbells], skipped: [.shoulder]),
+                               lowRecoveryNote: false, onCancel: {}, onBuild: { _ in })
+        case "workout-editor":
+            if let workout = workouts().first {
+                WorkoutEditorView(model: WorkoutEditorModel(mode: .edit, workout: workout), onClose: {})
+            }
+        case "exercise":
+            ExercisePageView(exerciseId: "wger-1084")
+        default:
+            SavedWorkoutsListView(onClose: {})
+        }
+    }
+
+    /// A throwaway defaults domain, so a demo never changes the remembered gear and minutes.
+    static func demoDefaults() -> UserDefaults {
+        let d = UserDefaults(suiteName: "demo.workoutBuilder") ?? .standard
+        d.removePersistentDomain(forName: "demo.workoutBuilder")
+        return d
+    }
+}
 
 /// `-OCDemoScreen naps` (#nap-separate-section): SYNTHETIC naps spread over several days, so the
 /// Naps browser's day groups and its running total can be reviewed by screenshot. The ring demo

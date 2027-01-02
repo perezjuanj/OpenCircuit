@@ -59,6 +59,10 @@ final class SyncStateResetTests: XCTestCase {
         "strapWorkout.stepStreamOffOwed.v1", "battery.inferredCharging", "localHistoryResetAt", "localHistoryWasReset",
         "hk.workoutCredits.revision", "obs.lastSuccessfulSync", "obs.bgLastRun", "reminder.lastRingDataAt",
         "diagnostics.captureHistoryFrames", "autoMeasure.enabled", "liveHeartRate.onOpen.v1.helioStrap",
+        // Decision 131m: the workout builder's remembered gear and minutes (settings the person made;
+        // the saved workouts are a file, out of the reset's reach). Decision 132o: so is the set log
+        // (`WorkoutSetLogs.json`), and it adds no key here.
+        "workoutBuilder.gear.v1", "workoutBuilder.minutes.v1",
     ]
 
     private func reset(syncing: Bool = false, workout: Bool = false, now: Date = Date(timeIntervalSince1970: 3_000_000),

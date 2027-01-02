@@ -402,6 +402,9 @@ final class StrapWorkoutRecorder {
     /// puts it off) before the Save button's action, and the user's Save must still find it. Taken
     /// (set to nil) by the first Save or Discard, so a later put-off is a no-op for that workout.
     @ObservationIgnored private var offer: RecoveryOffer?
+    /// The start of the interrupted workout Save and Discard would answer (#504, 132l: its set log is found
+    /// by it). Read-only, and still there after "Not now"'s hide, as the offer is.
+    var offeredRecoveryStart: Date? { offer?.workout.ledger.start }
     private struct RecoveryOffer {
         let workout: RecoveredStrapWorkout
         let slot: RecoverySlot
