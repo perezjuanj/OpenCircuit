@@ -69,6 +69,12 @@ targets:
       # ScoresShared/ is the Today scores widget's snapshot + drawing, compiled into BOTH the app (which
       # writes the snapshot) and the ScoresWidget extension (which reads and draws it). #398.
       - path: ScoresShared
+      # Exercise pictures and steps for the workout builder (#504, decision 131): CC BY-SA 4.0, NOT
+      # under the app's licence. A folder reference, so the files reach the .app byte-identical, in
+      # their own folder, next to their licence texts and credit (ExerciseLibrary/README.md).
+      - path: ExerciseLibrary
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: OpenCircuitKit
         product: OpenCircuitKit
