@@ -50,7 +50,7 @@ final class WorkoutRequestReadingTests: XCTestCase {
 
     func testRefusalTwiceIsCouldNotRead() async {
         let stub = Stub([.refuse, .refuse])
-        let result = await WorkoutRequestReadingGlue.read("chest and triceps", with: stub)
+        let result = await WorkoutRequestReadingGlue.read("something nice", with: stub)
         XCTAssertEqual(result, .failure(.couldNotRead))
         let count = await stub.prompts.count
         XCTAssertEqual(count, 2, "one retry, no more")
@@ -65,7 +65,7 @@ final class WorkoutRequestReadingTests: XCTestCase {
     func testTimeoutIsCouldNotRead() async {
         let stub = Stub([.hang])
         let start = Date()
-        let result = await WorkoutRequestReadingGlue.read("legs", with: stub, timeout: .milliseconds(100))
+        let result = await WorkoutRequestReadingGlue.read("something nice", with: stub, timeout: .milliseconds(100))
         XCTAssertEqual(result, .failure(.couldNotRead))
         XCTAssertLessThan(Date().timeIntervalSince(start), 1.5, "the timeout wins over a hung reader")
         XCTAssertEqual(WorkoutRequestReadingGlue.timeout, .seconds(15))

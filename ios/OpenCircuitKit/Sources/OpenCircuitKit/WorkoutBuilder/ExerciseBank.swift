@@ -75,6 +75,12 @@ public enum ExerciseLevel: String, Codable, Sendable {
     case standard, harder
 }
 
+/// OpenCircuit's own compound/isolation tag (decision 133a): compounds come first in a plan,
+/// isolations after, core last. A programming order, never a claim about the exercise.
+public enum ExerciseKind: String, Codable, Sendable {
+    case compound, isolation
+}
+
 /// A muscle group as the bank names it (the pictures light the same groups).
 public enum MuscleGroup: String, Codable, CaseIterable, Sendable {
     case shoulders, glutes, lowerBack = "lower_back", obliques, hamstrings, traps, quads, abs, adductors
@@ -115,6 +121,8 @@ public final class Exercise: Codable, Equatable, Hashable, Identifiable, Sendabl
     /// Near-duplicates share a family; a workout never holds two of one family (decision 131e).
     public let family: String
     public let level: ExerciseLevel
+    /// Compound or isolation (decision 133a); orders the plan.
+    public let kind: ExerciseKind
     /// Done one side, then the other: twice the time per set.
     public let perSide: Bool
     /// A held position in seconds per set, instead of reps.
@@ -145,7 +153,7 @@ public final class Exercise: Codable, Equatable, Hashable, Identifiable, Sendabl
     public let skipMask: UInt16
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, names, slot, gear, skipFor, family, level, perSide, hold, animated, muscles, steps
+        case id, name, names, slot, gear, skipFor, family, level, kind, perSide, hold, animated, muscles, steps
         case stepsLicense, stepsChanged
     }
 
@@ -159,6 +167,7 @@ public final class Exercise: Codable, Equatable, Hashable, Identifiable, Sendabl
         skipFor = try c.decode(Set<BodyArea>.self, forKey: .skipFor)
         family = try c.decode(String.self, forKey: .family)
         level = try c.decode(ExerciseLevel.self, forKey: .level)
+        kind = try c.decode(ExerciseKind.self, forKey: .kind)
         perSide = try c.decode(Bool.self, forKey: .perSide)
         hold = try c.decodeIfPresent(Int.self, forKey: .hold)
         animated = try c.decode(Bool.self, forKey: .animated)

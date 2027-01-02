@@ -913,10 +913,12 @@ public enum ExportEngine {
     /// The value column is named after the JSON block it mirrors — as `field,unit` mirrors `units`
     /// and `topic,note` mirrors `notes` — so a reader who has only ever seen one of the two views
     /// can join them, and so the word a consumer searches for is in the file.
-    public static func provenanceCSV(includesSleepSessions: Bool, includesSavedWorkouts: Bool = false) -> String {
+    public static func provenanceCSV(includesSleepSessions: Bool, includesSavedWorkouts: Bool = false,
+                                     includesWorkoutSetLogs: Bool = false) -> String {
         keyValueCSV(header: "section,provenance",
                     map: provenance(includesSleepSessions: includesSleepSessions,
-                                    includesSavedWorkouts: includesSavedWorkouts))
+                                    includesSavedWorkouts: includesSavedWorkouts,
+                                    includesWorkoutSetLogs: includesWorkoutSetLogs))
     }
 
     /// CSV for the units map. Header: `field,unit`.
@@ -981,7 +983,8 @@ public enum ExportEngine {
                               metadata: ExportMetadata? = nil,
                               sleepSessions: [SleepSessionRow] = [],
                               epochArchives: [EpochArchiveRow] = [],
-                              savedWorkouts: [SavedWorkout] = []) -> String? {
+                              savedWorkouts: [SavedWorkout] = [],
+                              workoutSetLogs: [WorkoutSetLogEntry] = []) -> String? {
         var root: [String: Any] = [
             "schemaVersion": schemaVersion,
             "exportedAt": iso8601.string(from: now),
@@ -1261,9 +1264,14 @@ public enum ExportEngine {
         if !savedWorkouts.isEmpty {
             root["savedWorkouts"] = SavedWorkoutsExport.jsonObjects(savedWorkouts)
         }
+        // The sets logged while following a saved workout (#504, decision 132o): additive, only when any.
+        if !workoutSetLogs.isEmpty {
+            root["workoutSetLogs"] = WorkoutSetLogsExport.jsonObjects(workoutSetLogs)
+        }
         root["provenance"] = provenance(includesSleepSessions: !sleepSessions.isEmpty,
                                         includesEpochArchive: !epochArchives.isEmpty,
-                                        includesSavedWorkouts: !savedWorkouts.isEmpty)
+                                        includesSavedWorkouts: !savedWorkouts.isEmpty,
+                                        includesWorkoutSetLogs: !workoutSetLogs.isEmpty)
         root["units"] = units
         root["notes"] = notes
 
@@ -1285,7 +1293,8 @@ public enum ExportEngine {
     /// section added without a classification fails the suite rather than shipping unlabelled.
     private static func provenance(includesSleepSessions: Bool,
                                    includesEpochArchive: Bool = false,
-                                   includesSavedWorkouts: Bool = false) -> [String: String] {
+                                   includesSavedWorkouts: Bool = false,
+                                   includesWorkoutSetLogs: Bool = false) -> [String: String] {
         var map: [String: String] = [
             "samples": "measured",
             "stepSamples": "measured",
@@ -1298,6 +1307,10 @@ public enum ExportEngine {
         if includesSavedWorkouts {
             // ENTERED: chosen and typed by the person in the workout builder; no reading is involved.
             map["savedWorkouts"] = SavedWorkoutsExport.provenance
+        }
+        if includesWorkoutSetLogs {
+            // ENTERED: the sets, reps and weights the person logged while following a saved workout.
+            map["workoutSetLogs"] = WorkoutSetLogsExport.provenance
         }
         if includesEpochArchive {
             // MEASURED: these are the ring's own bytes, deduped — nothing is estimated.

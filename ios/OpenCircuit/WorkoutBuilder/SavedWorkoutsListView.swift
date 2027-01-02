@@ -1,4 +1,4 @@
-// All saved workouts (#504, decision 131l): open to edit, rename, duplicate, delete (with
+// All saved workouts (#504, decision 131l): open the page (132b), rename, duplicate, delete (with
 // confirmation). Rows read the store directly, so a rename shows at once.
 
 import OpenCircuitKit
@@ -8,6 +8,8 @@ struct SavedWorkoutsListView: View {
     var onClose: () -> Void
     @ObservedObject private var store = SavedWorkoutStore.shared
     @State private var editingId: UUID?
+    /// The menu's Edit: straight to the editor.
+    @State private var editorId: UUID?
     @State private var renaming: SavedWorkout?
     @State private var newName = ""
     @State private var deleting: SavedWorkout?
@@ -52,8 +54,11 @@ struct SavedWorkoutsListView: View {
             ToolbarItem(placement: .confirmationAction) { Button(WorkoutBuilderCopy.done) { onClose() } }
         }
         .navigationDestination(item: $editingId) { id in
+            WorkoutPageView(workoutId: id, onClose: nil)
+        }
+        .navigationDestination(item: $editorId) { id in
             if let workout = store.workouts.first(where: { $0.id == id }) {
-                WorkoutEditorView(model: WorkoutEditorModel(mode: .edit, workout: workout)) { editingId = nil }
+                WorkoutEditorView(model: WorkoutEditorModel(mode: .edit, workout: workout)) { editorId = nil }
                     .navigationBarBackButtonHidden(true)
             }
         }
@@ -89,7 +94,7 @@ struct SavedWorkoutsListView: View {
 
     @ViewBuilder
     private func actions(_ workout: SavedWorkout) -> some View {
-        Button { editingId = workout.id } label: { Text(WorkoutBuilderCopy.edit) }
+        Button { editorId = workout.id } label: { Text(WorkoutBuilderCopy.edit) }
         Button { startRename(workout) } label: { Text(WorkoutBuilderCopy.rename) }
         Button { duplicate(workout) } label: {
             Label { Text(WorkoutBuilderCopy.duplicate) } icon: { Image(keyline: .copy) }

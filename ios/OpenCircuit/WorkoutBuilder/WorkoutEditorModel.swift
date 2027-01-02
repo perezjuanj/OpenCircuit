@@ -40,6 +40,9 @@ final class WorkoutEditorModel: ObservableObject {
     @Published private(set) var edited = false
     @Published private(set) var reading: Reading = .idle
     @Published private(set) var lowRecoveryNote = false
+    /// Decision 132p: the build came out short ("Only 3 exercises fit your options."). Cleared by any
+    /// row change, after which the rows are the person's own.
+    @Published private(set) var fewFit: Int?
     @Published private(set) var saving = false
     @Published var saveError: String?
     /// Changed options waiting for "Replace your changes?".
@@ -47,6 +50,11 @@ final class WorkoutEditorModel: ObservableObject {
     @Published var pendingShuffle = false
 
     private var effortSetByPerson = false
+    /// The waiting `pendingRequest` sets the effort: the low-Recovery line goes only once it applies.
+    private var pendingSetsEffort = false
+    /// The options the person chose while a message was read, even one changed back (review N3).
+    /// nil while nothing is being read.
+    private var chosenWhileReading: Set<WorkoutRequest.Field>?
     private var nameEditedByPerson = false
     /// The rows are still those of the saved workout this editor opened.
     private var rowsAreSaved = false
@@ -105,33 +113,54 @@ final class WorkoutEditorModel: ObservableObject {
 
     /// The options changed. With row edits, it asks first (`pendingRequest`).
     func change(_ update: (inout WorkoutRequest) -> Void, effortTouched: Bool = false) {
-        guard var next = request else { return }
+        guard let current = request else { return }
+        var next = pendingRequest ?? current
+        let before = next
         update(&next)
-        guard next != request else { return }
-        if effortTouched {
-            effortSetByPerson = true
-            lowRecoveryNote = false
-        }
-        applyAskingFirst(next)
+        guard next != before else { return }
+        chosenWhileReading?.formUnion(before.changedFields(to: next))
+        // Changed back to what is on screen: nothing is left to replace.
+        if next == current, pendingRequest != nil, !pendingShuffle { return cancelPending() }
+        applyAskingFirst(next, setsEffort: effortTouched)
+    }
+
+    /// The effort was set by the person (or their message), and that change is now in effect.
+    private func effortApplied() {
+        effortSetByPerson = true
+        lowRecoveryNote = false
     }
 
     /// The rows are the person's own: they changed one, or they come from a saved workout.
     private var rowsAreTheirs: Bool { (edited || rowsAreSaved) && !items.isEmpty }
 
-    private func applyAskingFirst(_ next: WorkoutRequest) {
-        if rowsAreTheirs { pendingRequest = next } else { apply(next) }
+    /// With the person's rows on screen the change waits behind "Replace your changes?"; the low-Recovery
+    /// line stays until a change that sets the effort really applies (review N2).
+    private func applyAskingFirst(_ next: WorkoutRequest, setsEffort: Bool) {
+        if rowsAreTheirs {
+            if pendingRequest == nil { pendingSetsEffort = false }
+            pendingRequest = next
+            pendingSetsEffort = pendingSetsEffort || setsEffort
+        } else {
+            if setsEffort { effortApplied() }
+            apply(next)
+        }
     }
 
     func confirmPending() {
-        if let next = pendingRequest { apply(next) }
+        if let next = pendingRequest {
+            if pendingSetsEffort { effortApplied() }
+            apply(next)
+        }
         if pendingShuffle { rebuildShuffled() }
         pendingRequest = nil
         pendingShuffle = false
+        pendingSetsEffort = false
     }
 
     func cancelPending() {
         pendingRequest = nil
         pendingShuffle = false
+        pendingSetsEffort = false
     }
 
     private func apply(_ next: WorkoutRequest) {
@@ -166,12 +195,15 @@ final class WorkoutEditorModel: ObservableObject {
         case .needsGear:
             plan = .needsGear
             items = []
+            fewFit = nil
         case .nothingFits(let reason):
             plan = .nothingFits(reason)
             items = []
+            fewFit = nil
         case .workout(let list):
             plan = .items
             items = list
+            fewFit = WorkoutPlanner.fewFit(list, askedMinutes: request.minutes, bank: library.byId)
         }
         edited = false
         rowsAreSaved = false
@@ -191,7 +223,10 @@ final class WorkoutEditorModel: ObservableObject {
             return
         }
         reading = .reading
+        chosenWhileReading = []
         let outcome = await WorkoutRequestReadingGlue.read(message, with: reader, timeout: timeout)
+        let chosen = chosenWhileReading ?? []
+        chosenWhileReading = nil
         // The screen closed meanwhile: a late answer changes nothing, not even the remembered equipment.
         guard !Task.isCancelled, let current = request else {
             reading = .idle
@@ -200,12 +235,20 @@ final class WorkoutEditorModel: ObservableObject {
         switch outcome {
         case .success(let result):
             reading = .idle
-            if result.statesEffort {
-                effortSetByPerson = true
-                lowRecoveryNote = false
+            // An open "Replace your changes?" holds the person's own choice: the answer merges into it
+            // and never overwrites it (review S2). Whatever they chose while it was read stays theirs,
+            // even a choice changed back (N3).
+            let base = pendingRequest ?? current
+            let theirs = chosen.union(asked.changedFields(to: current)).union(current.changedFields(to: base))
+            let next = result.applied(to: base).keeping(theirs, from: base)
+            if pendingRequest != nil {
+                pendingRequest = next
+                pendingSetsEffort = pendingSetsEffort || result.statesEffort
+            } else if next != current {
+                applyAskingFirst(next, setsEffort: result.statesEffort)
+            } else if result.statesEffort {
+                effortApplied()
             }
-            let next = result.applied(to: current).keeping(changesFrom: asked, to: current)
-            if next != request { applyAskingFirst(next) }
         case .failure(.empty):
             reading = .idle
         case .failure(.couldNotRead):
@@ -219,16 +262,19 @@ final class WorkoutEditorModel: ObservableObject {
         guard let i = items.firstIndex(where: { $0.id == item.id }), items[i] != item else { return }
         items[i] = item
         edited = true
+        fewFit = nil
     }
 
     func remove(_ id: UUID) {
         items.removeAll { $0.id == id }
         edited = true
+        fewFit = nil
     }
 
     func move(from source: IndexSet, to destination: Int) {
         items.move(fromOffsets: source, toOffset: destination)
         edited = true
+        fewFit = nil
     }
 
     func swapOffers(for item: WorkoutItem) -> [Exercise] {
@@ -244,6 +290,7 @@ final class WorkoutEditorModel: ObservableObject {
         items.append(WorkoutPlanner.newItem(exercise, effort: request?.effort ?? .normal, weights: store.lastWeights,
                                             language: library.language))
         edited = true
+        fewFit = nil
         if plan != .items { plan = .items }
     }
 
@@ -293,6 +340,8 @@ final class WorkoutEditorModel: ObservableObject {
         do {
             try await store.save(workout)
             if let request, mode == .build { WorkoutBuilderSettings.remember(request, defaults) }
+            // Saved rows are the person's: a later change asks before replacing them (review S2).
+            rowsAreSaved = true
             name = finalName
             saveError = nil
             return true

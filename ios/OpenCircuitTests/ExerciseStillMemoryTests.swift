@@ -51,16 +51,16 @@ final class ExerciseStillMemoryTests: XCTestCase {
         XCTAssertGreaterThan(library.stillCacheCostLimit, 0, "an NSCache without a cost limit keeps every decoded still")
         XCTAssertLessThanOrEqual(library.stillCacheCostLimit, 32 * 1024 * 1024)
         // Every list thumbnail at 3x fits the budget, so scrolling a list doesn't evict and re-decode.
-        XCTAssertGreaterThan(library.stillCacheCostLimit, 90 * 168 * 135 * 4)
+        XCTAssertGreaterThan(library.stillCacheCostLimit, 103 * 168 * 135 * 4)
     }
 
-    /// All 90 stills, each shown once: as list thumbnails through the library (now), then decoded at
+    /// All 103 stills, each shown once: as list thumbnails through the library (now), then decoded at
     /// full size and kept, as the cache did before (no thumbnail, no cost limit, the pixels decoded
     /// when the list drew them). Thumbnails first, so
     /// the full-size run can't reuse pages the thumbnails freed.
     func testMemoryForAllNinetyStills() async throws {
         let all = ids
-        XCTAssertEqual(all.count, 90)
+        XCTAssertEqual(all.count, 103)
         let library = ExerciseLibrary()
         let pixels = try XCTUnwrap(ExerciseLibrary.thumbnailPixels(forTile: 56, scale: 3))
         let start = footprint()

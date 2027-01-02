@@ -46,6 +46,11 @@ struct WorkoutView: View {
     @AppStorage("units.distance") private var distUnitRaw = DistanceUnit.localeDefault.rawValue
     private var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distUnitRaw) ?? .metric }
 
+    /// The running workout has a saved workout's run (#504, 132d).
+    private var runOwnsWorkout: Bool {
+        WorkoutRunCoordinator.shared.owns(device: .ring, start: manager.runWorkoutStart)
+    }
+
     /// True while a session is starting/active (recording in progress).
     private var isRecording: Bool {
         switch manager.recordingState {
@@ -65,7 +70,13 @@ struct WorkoutView: View {
                         idleView
                     }
                 case .starting, .active:
-                    activeView
+                    // A saved workout's run (#504, 132d) shows in place of the live screen; a workout
+                    // started the old way looks as before.
+                    if runOwnsWorkout {
+                        WorkoutRunView(coordinator: .shared)
+                    } else {
+                        activeView
+                    }
                 case .finishing:
                     ProgressView("Saving workout…")
                         .padding()
@@ -100,8 +111,15 @@ struct WorkoutView: View {
                     // be blocked: the session lives in ContentView, so closing this only puts the
                     // recording in the background. Named "Minimize" so it can't be misread as
                     // "finish" — ending a workout is only ever the red Stop button below.
-                    if isRecording {
+                    if isRecording && !runOwnsWorkout {
                         Button("Minimize") { dismiss() }
+                    }
+                }
+                // The run screen keeps the list button on the right, so Minimize moves left.
+                ToolbarItem(placement: .topBarLeading) {
+                    if isRecording && runOwnsWorkout {
+                        // A value still being typed is saved first; an invalid one keeps the screen up (132q-1).
+                        Button("Minimize") { if WorkoutRunCoordinator.shared.prepareToMinimize() { dismiss() } }
                     }
                 }
             }
@@ -458,21 +476,23 @@ struct WorkoutView: View {
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .disabled(manager.recordingState != .active)
+                // The confirmation sits on the button that asked for it (Juan, 2026-12-30): attached to
+                // the row instead, it anchored to the row's own top edge on a regular-width screen.
+                .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
+                    Button("Pause") { manager.pause() }
+                    Button("Keep Going", role: .cancel) {}
+                } message: {
+                    Text("Time, heart rate and distance stop counting until you resume.")
+                }
                 HoldToEndButton(title: String(localized: "End")) { confirmEnd = true }
+                    .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
+                        Button("End and Save", role: .destructive) { Task { await manager.stop() } }
+                        Button("Keep Going", role: .cancel) {}
+                    } message: {
+                        Text("It will be saved to Apple Health.")
+                    }
             }
             .padding()
-            .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
-                Button("Pause") { manager.pause() }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("Time, heart rate and distance stop counting until you resume.")
-            }
-            .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
-                Button("End and Save", role: .destructive) { Task { await manager.stop() } }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("It will be saved to Apple Health.")
-            }
         }
     }
 
@@ -481,6 +501,10 @@ struct WorkoutView: View {
     private func summaryView(_ summary: WorkoutSummary) -> some View {
         ScrollView {
             VStack(spacing: 20) {
+                // A saved workout's sets (#504, 132m), when its log matches this workout.
+                WorkoutRunSummarySets(device: .ring, start: summary.startDate,
+                                      savedToHealth: manager.finishedWorkoutSavedToHealth, showsPictures: false)
+                    .padding(.horizontal)
                 // Header
                 VStack(spacing: 6) {
                     Image(systemName: summary.sport.systemImageName)
@@ -513,24 +537,6 @@ struct WorkoutView: View {
                     statCell(String(localized: "HR Readings"), "\(summary.hrSampleCount)")
                     if let dist = summary.distanceMeters {
                         statCell(String(localized: "Distance"), UnitsFormatter.distance(dist, unit: distanceUnit, fractionDigits: 2))
-                    }
-                }
-                .padding(.horizontal)
-
-                // Zone chart
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("HR ZONE DISTRIBUTION").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if summary.zoneBreakdown.totalZoneSeconds > 0 {
-                        ForEach(HRZone.allCases, id: \.rawValue) { zone in
-                            ZoneBarRow(
-                                zone: zone,
-                                seconds: summary.zoneBreakdown.seconds(in: zone),
-                                fraction: summary.zoneBreakdown.fraction(in: zone)
-                            )
-                        }
-                    } else {
-                        Text("No HR zone data captured (insufficient readings).")
-                            .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.horizontal)
@@ -584,14 +590,18 @@ struct WorkoutView: View {
                     }
                 }
                 .padding(.horizontal)
-
-                Button("Done") {
-                    manager.reset()
-                    dismiss()
-                }
-                .buttonStyle(.borderedProminent)
-                .padding()
             }
+        }
+        // Juan, 2026-12-30: Done pinned, so it's never a scroll away (matches the run screen, 132q-6).
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button("Done") {
+                manager.reset()
+                dismiss()
+            }
+            .buttonStyle(.borderedProminent)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color(.systemBackground))
         }
     }
 

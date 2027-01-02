@@ -68,7 +68,9 @@ final class WorkoutPlannerTests: XCTestCase {
     private func inside(_ e: Exercise, _ r: WorkoutRequest) -> Bool {
         let owned = r.gear ?? []
         return e.gear.allSatisfy { owned.contains($0) } && !e.skipFor.contains { r.skipped.contains($0) }
-            && (e.level == .standard || r.effort == .harder)
+            && (e.level == .standard || r.effort == .harder
+                // 133k: a normal day with a pull-up bar and no cables gets its pull-ups.
+                || (r.effort == .normal && e.slot == .pullV && !owned.contains(.cables)))
     }
 
     private func violations(_ items: [WorkoutItem], _ r: WorkoutRequest) -> [String] {
@@ -78,30 +80,37 @@ final class WorkoutPlannerTests: XCTestCase {
         let exercises = items.compactMap { byId[$0.exerciseId] }
         if exercises.count != items.count { fail("unknown id") }
         for e in exercises where !inside(e, r) { fail("\(e.id) outside the request") }
-        if Set(exercises.map(\.family)).count != exercises.count { fail("two of one family") }
+        // 133c: at most two of a family, never the same exercise twice.
+        if Set(items.map(\.exerciseId)).count != items.count { fail("an exercise repeats") }
+        var families: [String: Int] = [:]
+        for e in exercises { families[e.family, default: 0] += 1 }
+        for (family, n) in families where n > 2 { fail("\(n) of family \(family)") }
         let estimate = WorkoutPlanner.estimateSeconds(items, bank: byId)
         if estimate > r.minutes * 60 + 5 * 60 { fail("estimate \(estimate) s passes \(r.minutes) min by more than 5") }
         for item in items where item.sets < 1 || item.sets > 5 { fail("\(item.sets) sets") }
-        // Each non-core row matches a slot at or after the previous row's slot; core rows come last.
-        let slots = WorkoutPlanner.slots(for: r.focus)
-        var pos = 0, inCore = false
+        // Every exercise is of the focus; core comes last (at most one for a non-core focus, 133d).
+        let slots = Set(WorkoutPlanner.slots(for: r.focus))
+        var inCore = false
         for e in exercises {
+            if !slots.contains(e.slot) { fail("\(e.id) (\(e.slot)) off focus"); break }
             if e.slot == .core { inCore = true; continue }
             if inCore { fail("core not last \(exercises.map(\.slot))"); break }
-            guard let i = slots[pos...].firstIndex(of: e.slot) else { fail("order \(exercises.map(\.slot))"); break }
-            pos = i
         }
+        if r.focus != .core, exercises.filter({ $0.slot == .core }).count > 1 { fail("more than one core") }
         // Swap offers and Add suggestions obey the same rules.
         for item in items {
             let offers = WorkoutPlanner.swapOffers(for: item, in: items, request: r, bank: bank, byId: byId)
-            let others = Set(items.filter { $0.id != item.id }.compactMap { byId[$0.exerciseId]?.family })
-            for o in offers where !inside(o, r) || others.contains(o.family) || o.slot != byId[item.exerciseId]?.slot {
+            var otherFamilies: [String: Int] = [:]
+            let otherIds = Set(items.filter { $0.id != item.id }.map(\.exerciseId))
+            for other in otherIds { if let f = byId[other]?.family { otherFamilies[f, default: 0] += 1 } }
+            for o in offers where !inside(o, r) || otherFamilies[o.family, default: 0] >= 2
+                || otherIds.contains(o.id) || o.slot != byId[item.exerciseId]?.slot {
                 fail("swap offer \(o.id)")
             }
         }
-        let families = Set(exercises.map(\.family))
+        let rowIds = Set(items.map(\.exerciseId))
         for s in WorkoutPlanner.addSuggestions(for: items, request: r, bank: bank, byId: byId)
-        where !inside(s, r) || families.contains(s.family) {
+        where !inside(s, r) || families[s.family, default: 0] >= 2 || rowIds.contains(s.id) {
             fail("add suggestion \(s.id)")
         }
         return out
@@ -146,10 +155,12 @@ final class WorkoutPlannerTests: XCTestCase {
 
     func testHarderOnlyWhenEffortIsHarder() {
         let pullUp = byId["wger-475"]!
-        XCTAssertFalse(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .normal)))
+        XCTAssertFalse(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar, .cables], effort: .normal)))
+        XCTAssertTrue(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .normal)), "133k")
+        XCTAssertFalse(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .easier)))
         XCTAssertTrue(WorkoutPlanner.allows(pullUp, WorkoutRequest(gear: [.pullUpBar], effort: .harder)))
         // A bank where only a harder exercise fits: "nothing fits" names effort.
-        XCTAssertEqual(WorkoutPlanner.build(WorkoutRequest(gear: [.pullUpBar], focus: .pull), bank: [pullUp],
+        XCTAssertEqual(WorkoutPlanner.build(WorkoutRequest(gear: [.pullUpBar], focus: .pull, effort: .easier), bank: [pullUp],
                                             history: RotationHistory(), seed: 1),
                        .nothingFits(.effort))
         guard case .workout = WorkoutPlanner.build(WorkoutRequest(gear: [.pullUpBar], focus: .pull, effort: .harder),
@@ -167,18 +178,27 @@ final class WorkoutPlannerTests: XCTestCase {
         }
     }
 
-    func testSwapOffersRespectTheFamilyOfOtherRows() throws {
-        // Two squats of different families; offers for the second never repeat the first's family.
+    func testSwapOffersRespectTheFamilyCapOfOtherRows() throws {
+        // Two squats of different families; offers for the second list fresh families first, may
+        // repeat a family with one row (133c), and never repeat a family already at two.
         let r = WorkoutRequest(minutes: 40, gear: Set(Gear.allCases), focus: .lowerBody)
         let goblet = WorkoutPlanner.newItem(byId["wger-203"]!) // family squat
+        let front = WorkoutPlanner.newItem(byId["wger-1640"]!) // family squat (second of it)
         let legPress = WorkoutPlanner.newItem(byId["wger-371"]!) // family press-legs
-        let offers = WorkoutPlanner.swapOffers(for: legPress, in: [goblet, legPress], request: r, bank: bank)
+        let offers = WorkoutPlanner.swapOffers(for: legPress, in: [goblet, front, legPress], request: r, bank: bank)
         XCTAssertFalse(offers.isEmpty)
-        XCTAssertFalse(offers.contains { $0.family == "squat" }, "\(offers.map(\.id))")
+        XCTAssertFalse(offers.contains { $0.family == "squat" }, "two squat rows cap the family: \(offers.map(\.id))")
         XCTAssertTrue(offers.allSatisfy { $0.slot == .squat })
-        // The row's own family is fine to swap within.
+        // With one squat row, a second of its family is offered, after the fresh families.
+        let oneRow = WorkoutPlanner.swapOffers(for: legPress, in: [goblet, legPress], request: r, bank: bank)
+        XCTAssertTrue(oneRow.contains { $0.family == "squat" })
+        let firstSquatFamily = oneRow.firstIndex { $0.family == "squat" }!
+        let lastFresh = oneRow.lastIndex { $0.family != "squat" }!
+        XCTAssertLessThan(lastFresh, firstSquatFamily, "fresh families come first: \(oneRow.map(\.id))")
+        // The row's own family is fine to swap within, but never into another row's exercise.
         let own = WorkoutPlanner.swapOffers(for: goblet, in: [goblet], request: r, bank: bank)
         XCTAssertTrue(own.contains { $0.family == "squat" })
+        XCTAssertFalse(own.contains { $0.id == "wger-203" })
     }
 
     func testManualAddMarksRowsOutsideTheRequest() throws {
@@ -192,8 +212,10 @@ final class WorkoutPlannerTests: XCTestCase {
         let item = WorkoutPlanner.newItem(byId["wger-1640"]!) // family squat
         XCTAssertEqual(WorkoutPlanner.marks(for: goblet, in: [item], request: WorkoutRequest(gear: [.dumbbells]), bank: byId),
                        [.sameKindAs(exerciseId: "wger-1640")])
-        XCTAssertTrue(WorkoutPlanner.marks(for: byId["wger-475"]!, in: [], request: WorkoutRequest(gear: [.pullUpBar]), bank: byId)
+        XCTAssertTrue(WorkoutPlanner.marks(for: byId["wger-475"]!, in: [], request: WorkoutRequest(gear: [.pullUpBar, .cables]), bank: byId)
             .contains(.harder))
+        XCTAssertFalse(WorkoutPlanner.marks(for: byId["wger-475"]!, in: [], request: WorkoutRequest(gear: [.pullUpBar]), bank: byId)
+            .contains(.harder), "133k")
     }
 
     // MARK: Sets and estimate (131g)

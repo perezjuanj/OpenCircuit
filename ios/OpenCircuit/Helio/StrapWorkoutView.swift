@@ -22,6 +22,11 @@ struct StrapWorkoutView: View {
     @AppStorage("units.distance") private var distUnitRaw = DistanceUnit.localeDefault.rawValue
     private var distanceUnit: DistanceUnit { DistanceUnit(rawValue: distUnitRaw) ?? .metric }
 
+    /// The running workout has a saved workout's run (#504, 132d).
+    private var runOwnsWorkout: Bool {
+        WorkoutRunCoordinator.shared.owns(device: .strap, start: recorder.isRecording ? recorder.ledger?.start : nil)
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -33,7 +38,13 @@ struct StrapWorkoutView: View {
                         idleView
                     }
                 case .active:
-                    activeView
+                    // A saved workout's run (#504, 132d) in place of the live screen; a workout started
+                    // the old way looks as before.
+                    if runOwnsWorkout {
+                        WorkoutRunView(coordinator: .shared)
+                    } else {
+                        activeView
+                    }
                 case .finishing:
                     ProgressView("Saving workout…").padding()
                 case .measuringRecovery(let summary, let saved), .finished(let summary, let saved):
@@ -56,10 +67,15 @@ struct StrapWorkoutView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if recorder.state == .idle { Button("Cancel") { dismiss() } }
+                    // The run screen keeps the list button on the right, so Minimize moves left.
+                    // A value still being typed is saved first; an invalid one keeps the screen up (132q-1).
+                    if recorder.isRecording && runOwnsWorkout {
+                        Button("Minimize") { if WorkoutRunCoordinator.shared.prepareToMinimize() { dismiss() } }
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     // As the ring's: closing the sheet only puts the recording in the background.
-                    if recorder.isRecording { Button("Minimize") { dismiss() } }
+                    if recorder.isRecording && !runOwnsWorkout { Button("Minimize") { dismiss() } }
                 }
             }
         }
@@ -270,21 +286,23 @@ struct StrapWorkoutView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                // The confirmation sits on the button that asked for it (Juan, 2026-12-30): attached to
+                // the row instead, it anchored to the row's own top edge on a regular-width screen.
+                .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
+                    Button("Pause") { recorder.pause() }
+                    Button("Keep Going", role: .cancel) {}
+                } message: {
+                    Text("Time, heart rate and distance stop counting until you resume.")
+                }
                 HoldToEndButton(title: String(localized: "End")) { confirmEnd = true }
+                    .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
+                        Button("End and Save", role: .destructive) { Task { await recorder.end() } }
+                        Button("Keep Going", role: .cancel) {}
+                    } message: {
+                        Text("It will be saved to Apple Health.")
+                    }
             }
             .padding()
-            .confirmationDialog("Pause this workout?", isPresented: $confirmPause, titleVisibility: .visible) {
-                Button("Pause") { recorder.pause() }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("Time, heart rate and distance stop counting until you resume.")
-            }
-            .confirmationDialog("End this workout?", isPresented: $confirmEnd, titleVisibility: .visible) {
-                Button("End and Save", role: .destructive) { Task { await recorder.end() } }
-                Button("Keep Going", role: .cancel) {}
-            } message: {
-                Text("It will be saved to Apple Health.")
-            }
         }
     }
 
@@ -302,6 +320,9 @@ struct StrapWorkoutView: View {
         let summary = result.summary
         return ScrollView {
             VStack(spacing: 20) {
+                // A saved workout's sets (#504, 132m), when its log matches this workout.
+                WorkoutRunSummarySets(device: .strap, start: summary.startDate, savedToHealth: saved, showsPictures: false)
+                    .padding(.horizontal)
                 VStack(spacing: 6) {
                     Image(systemName: summary.sport.systemImageName).font(.system(size: 40)).foregroundStyle(.blue)
                     Text(summary.sport.displayName).font(.title2.weight(.bold))
@@ -329,22 +350,8 @@ struct StrapWorkoutView: View {
                 }
                 .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("HR ZONE DISTRIBUTION").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if summary.zoneBreakdown.totalZoneSeconds > 0 {
-                        ForEach(HRZone.allCases, id: \.rawValue) { zone in
-                            ZoneBarRow(zone: zone, seconds: summary.zoneBreakdown.seconds(in: zone),
-                                       fraction: summary.zoneBreakdown.fraction(in: zone))
-                        }
-                    } else {
-                        Text("No HR zone data captured (no readings from the strap).")
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal)
-
-                // Heart rate recovery (#337): the countdown and Skip while the window is open, then
-                // the result or why there is none.
+                // Heart rate recovery (#337): the countdown while the window is open, then the result
+                // or why there is none. Skip/Done is pinned below (Juan, 2026-12-30), not a scroll away.
                 recoverySection
                     .padding(.horizontal)
 
@@ -408,14 +415,21 @@ struct StrapWorkoutView: View {
                     }
                 }
                 .padding(.horizontal)
-
-                // Not while the recovery window is open: Skip ends it first.
-                if !recorder.isMeasuringRecovery {
-                    Button("Done") { recorder.reset(); dismiss() }
-                        .buttonStyle(.borderedProminent)
-                        .padding()
+            }
+        }
+        // Juan, 2026-12-30: one pinned action, never a scroll away — Skip while recovery is measuring
+        // (matches the run screen's one-pinned-button rule, 132q-6), else Done.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Group {
+                if recorder.isMeasuringRecovery {
+                    Button("Skip") { recorder.skipRecovery() }.buttonStyle(.bordered)
+                } else {
+                    Button("Done") { recorder.reset(); dismiss() }.buttonStyle(.borderedProminent)
                 }
             }
+            .frame(maxWidth: .infinity)
+            .padding()
+            .background(Color(.systemBackground))
         }
     }
 
@@ -437,9 +451,6 @@ struct StrapWorkoutView: View {
                 }
                 Text("Stay still for the most accurate recovery reading.")
                     .font(.caption).foregroundStyle(.secondary)
-                Button("Skip") { recorder.skipRecovery() }
-                    .buttonStyle(.bordered)
-                    .frame(maxWidth: .infinity)
             }
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemGroupedBackground)))
@@ -599,8 +610,13 @@ struct StrapWorkoutHooks: ViewModifier {
                 get: { recoveryAlert.isPresented },
                 set: { recoveryAlert.setPresented($0) })
             ) {
-                Button("Save to Health") { recoveryAlert.save() }
-                Button("Discard", role: .destructive) { recoveryAlert.discard() }
+                // A saved workout's set log is kept on Save and deleted on Discard (#504, 132l).
+                Button("Save to Health") {
+                    StrapRecoveryAnswers.save(recoveryAlert, recorder: recorder, runs: .shared)
+                }
+                Button("Discard", role: .destructive) {
+                    StrapRecoveryAnswers.discard(recoveryAlert, recorder: recorder, runs: .shared)
+                }
                 Button("Not Now", role: .cancel) { recoveryAlert.notNow() }
             } message: {
                 if let recovered = recorder.recoverable { Text(Self.message(recovered)) }
@@ -689,5 +705,24 @@ struct StrapWristPicker: View {
             }
             .pickerStyle(.segmented)
         }
+    }
+}
+
+/// The interrupted-workout alert's Save and Discard, with the saved workout's set log (#504, 132l): kept
+/// on Save, deleted on Discard. The log is found by the workout's start, read from the recorder's offer
+/// at the tap: SwiftUI may run the alert's `isPresented` setter (which hides `recoverable`) before or
+/// after the button's action (#296), and the offer outlives that hide, as the ring's snapshot does.
+@MainActor
+enum StrapRecoveryAnswers {
+    static func save(_ alert: StrapRecoveryAlert, recorder: StrapWorkoutRecorder, runs: WorkoutRunCoordinator) {
+        let start = recorder.offeredRecoveryStart ?? recorder.recoverable?.ledger.start
+        alert.save()
+        runs.recoverySaved(device: .strap, start: start)
+    }
+
+    static func discard(_ alert: StrapRecoveryAlert, recorder: StrapWorkoutRecorder, runs: WorkoutRunCoordinator) {
+        let start = recorder.offeredRecoveryStart ?? recorder.recoverable?.ledger.start
+        alert.discard()
+        runs.recoveryDiscarded(device: .strap, start: start)
     }
 }

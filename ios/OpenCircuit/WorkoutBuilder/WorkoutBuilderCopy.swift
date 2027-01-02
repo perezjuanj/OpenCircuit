@@ -32,6 +32,8 @@ enum WorkoutBuilderCopy {
     static let equipmentFootnote = String(localized: "Pick everything you have. Only exercises that use what you picked are chosen.")
     static let done = String(localized: "Done")
     static let focusTitle = String(localized: "Focus")
+    static let emphasisTitle = String(localized: "Emphasis")
+    static let noEmphasis = String(localized: "No emphasis")
     static let effortTitle = String(localized: "Effort")
     static let skipTitle = String(localized: "Skip areas")
     static let noAreas = String(localized: "No areas")
@@ -46,6 +48,11 @@ enum WorkoutBuilderCopy {
     static let replaceMessage = String(localized: "This builds a new plan, and your changes to this one are lost.")
     static let replace = String(localized: "Replace")
     static let keepEditing = String(localized: "Keep my changes")
+    /// 132p. One whole sentence per count; N other than 1 reads as the plural in every shipped language.
+    static func onlyFit(_ n: Int) -> String {
+        n == 1 ? String(localized: "Only 1 exercise fits your options.")
+            : String(localized: "Only \(String(n)) exercises fit your options.")
+    }
     static let estimateFootnote = String(localized: "Times are estimates from OpenCircuit's own defaults: 40 s a set, rests between sets, and a minute per exercise.")
 
     // MARK: Nothing fits
@@ -78,6 +85,9 @@ enum WorkoutBuilderCopy {
     static let weight = String(localized: "Weight")
     static let weightFootnote = String(localized: "Leave empty for no weight. Saved when you leave the field.")
     static let exerciseInfo = String(localized: "About this exercise")
+    /// VoiceOver names the exercise, so the rotor doesn't list eight identical buttons (review N1).
+    static func about(_ exercise: String) -> String { String(localized: "About \(exercise)") }
+    static func swap(_ exercise: String) -> String { String(localized: "Swap \(exercise)") }
     static func weightProblem(_ p: TypedValue.Problem) -> String {
         switch p {
         case .notANumber: return String(localized: "That isn't a number. The weight wasn't changed.")
@@ -159,6 +169,49 @@ enum WorkoutBuilderCopy {
         case .easier: return String(localized: "Easier")
         case .normal: return String(localized: "Normal")
         case .harder: return String(localized: "Harder")
+        }
+    }
+
+    /// The emphasis in the Options row (decision 133f). Muscle words follow `muscle(_:)`; back and
+    /// arms get their own keys ("Back" alone is the navigation word).
+    static func emphasis(_ e: WorkoutEmphasis) -> String {
+        switch e {
+        case .chest: return muscle(.chest)
+        case .back: return String(localized: "workoutEmphasis.back", defaultValue: "Back",
+                                  comment: "The back muscles, as a workout emphasis")
+        case .shoulders: return muscle(.shoulders)
+        case .biceps: return muscle(.biceps)
+        case .triceps: return muscle(.triceps)
+        case .arms: return String(localized: "workoutEmphasis.arms", defaultValue: "Arms",
+                                  comment: "Both arms' muscles, as a workout emphasis")
+        case .quads: return muscle(.quads)
+        case .hamstrings: return muscle(.hamstrings)
+        case .glutes: return muscle(.glutes)
+        }
+    }
+
+    /// The emphasis inside a workout's default name: "Lower body (hamstrings), dumbbells". Lower
+    /// case where the language writes muscles lower case; German keeps its capitals.
+    static func emphasisInName(_ e: WorkoutEmphasis) -> String {
+        switch e {
+        case .chest: return String(localized: "workoutEmphasisInName.chest", defaultValue: "chest",
+                                   comment: "The chest, lower case, inside a workout name")
+        case .back: return String(localized: "workoutEmphasisInName.back", defaultValue: "back",
+                                  comment: "The back, lower case, inside a workout name")
+        case .shoulders: return String(localized: "workoutEmphasisInName.shoulders", defaultValue: "shoulders",
+                                       comment: "The shoulders, lower case, inside a workout name")
+        case .biceps: return String(localized: "workoutEmphasisInName.biceps", defaultValue: "biceps",
+                                    comment: "The biceps, lower case, inside a workout name")
+        case .triceps: return String(localized: "workoutEmphasisInName.triceps", defaultValue: "triceps",
+                                     comment: "The triceps, lower case, inside a workout name")
+        case .arms: return String(localized: "workoutEmphasisInName.arms", defaultValue: "arms",
+                                  comment: "The arms, lower case, inside a workout name")
+        case .quads: return String(localized: "workoutEmphasisInName.quads", defaultValue: "front of thighs",
+                                   comment: "The front of the thighs, lower case, inside a workout name")
+        case .hamstrings: return String(localized: "workoutEmphasisInName.hamstrings", defaultValue: "hamstrings",
+                                        comment: "The hamstrings, lower case, inside a workout name")
+        case .glutes: return String(localized: "workoutEmphasisInName.glutes", defaultValue: "glutes",
+                                    comment: "The glutes, lower case, inside a workout name")
         }
     }
 
@@ -277,10 +330,15 @@ enum WorkoutBuilderCopy {
         unit == .kg ? String(localized: "Weight, kg") : String(localized: "Weight, lb")
     }
 
-    /// The default name: focus and gear ("Full body, dumbbells").
+    /// The default name: focus, emphasis and gear ("Lower body (hamstrings), dumbbells").
     static func defaultName(_ request: WorkoutRequest?) -> String {
         guard let request else { return String(localized: "My workout") }
-        let focusName = focus(request.focus)
+        var focusName = focus(request.focus)
+        if let emphasis = request.emphasis {
+            focusName = String(localized: "workoutName.focusWithEmphasis",
+                               defaultValue: "\(focusName) (\(emphasisInName(emphasis)))",
+                               comment: "A workout name's focus with its emphasis in brackets")
+        }
         let gear = (request.gear ?? []).sorted()
         let gearText: String
         switch gear.count {
@@ -320,5 +378,6 @@ enum WorkoutBuilderCopy {
     }
 
     static let accessibilityBuild = String(localized: "Opens the options for a new workout")
+    static let accessibilityBuildFromText = String(localized: "Builds a workout from what you typed above")
     static let accessibilityOpen = String(localized: "Opens the workout to change it")
 }

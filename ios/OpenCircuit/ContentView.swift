@@ -1577,6 +1577,64 @@ struct ContentView: View {
                           show: $showStrapWorkout,
                           onWorkoutsChanged: { workoutHistoryToken += 1 })
             .concat(workoutShortcutHooks)
+            .concat(workoutRunHooks)
+    }
+
+    // MARK: - Running a saved workout (#504, decision 132c)
+
+    /// The workout page's Start, handed down to the card's sheet.
+    private var workoutRunHooks: WorkoutRunHooks {
+        WorkoutRunHooks(launcher: WorkoutRunLauncher(block: savedWorkoutStartBlock,
+                                                     start: { await startSavedWorkout($0) }),
+                        ringManager: workoutManager, openRingSheet: { openWorkoutSheet(.ring) })
+    }
+
+    /// Why a saved workout can't start right now, from the shortcut's own gates; nil = it can.
+    private var savedWorkoutStartBlock: WorkoutRunStartBlock? {
+        let ready: Bool, noKey: Bool, syncing: Bool
+        if ringActive {
+            ready = session?.ready == true
+            noKey = false
+            syncing = session?.syncing == true || session?.workoutHolding == true
+        } else {
+            ready = helioSession?.ready == true
+            noKey = helioSession?.canStreamHeartRate == false
+            syncing = helioSession?.syncing == true
+        }
+        return WorkoutRunStart.block(.init(
+            recording: workoutIsRecording || strapWorkouts.isRecording,
+            recoveryWaiting: workoutRecoveryAlertShowing,
+            deviceReady: ready, strapWithoutKey: noKey, syncing: syncing,
+            shortcutGateOpen: workoutShortcutDeviceReady))
+    }
+
+    /// Starts a Strength workout on the chosen device through the shortcut's own steps, and the run of
+    /// `workout` on it only if the recorder really started. Then the workout sheet opens, once the
+    /// card's sheet (hidden with the card while a workout records) has gone.
+    @MainActor
+    private func startSavedWorkout(_ workout: SavedWorkout) async -> Bool {
+        guard savedWorkoutStartBlock == nil else { return false }
+        let device: WorkoutShortcutStart.Device = ringActive ? .ring : .strap
+        let recorder: any WorkoutRunRecording = ringActive ? RingRunRecorder(workoutManager) : StrapRunRecorder(strapWorkouts)
+        let started = await WorkoutRunCoordinator.shared.start(
+            workout, rows: WorkoutRunRows.rows(for: workout, library: .shared), recorder: recorder) {
+            // Asked again after the permission question: the device may have gone meanwhile.
+            guard savedWorkoutStartBlock == nil, prepareShortcutWorkout(.strengthTraining, on: device) else { return false }
+            switch device {
+            case .ring:
+                guard let session else { return false }
+                workoutManager.start(session: session, store: LocalStore(modelContext))
+            case .strap:
+                strapWorkouts.start()
+            }
+            return true
+        }
+        guard started else { return false }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            openWorkoutSheet(device.linkTarget)
+        }
+        return true
     }
 
     /// The shortcut's triggers (`WorkoutShortcutHooks`).
@@ -1772,6 +1830,8 @@ struct ContentView: View {
     private func saveRecoverableWorkout() {
         guard let recovered = recoverableWorkout else { return }
         recoverableWorkout = nil
+        // Its set log, if a saved workout ran on it, is kept and closed (#504, 132l).
+        WorkoutRunCoordinator.shared.recoverySaved(device: .ring, start: recovered.start)
         // Clear the snapshot BEFORE the async write, not after: a second launch racing this one
         // must not be able to offer (and write) the same workout twice. A failed write is reported
         // to the log rather than re-armed — HealthKit rejecting a save is not a reason to keep
@@ -1787,6 +1847,10 @@ struct ContentView: View {
 
     @MainActor
     private func discardRecoverableWorkout() {
+        // The workout is gone, and so is its set log (#504, 132l). Read before the snapshot is cleared:
+        // the alert's binding may have cleared `recoverableWorkout` already.
+        let start = recoverableWorkout?.start ?? WorkoutSessionManager.persistedSessionSnapshot?.startDate
+        WorkoutRunCoordinator.shared.recoveryDiscarded(device: .ring, start: start)
         recoverableWorkout = nil
         WorkoutSessionManager.clearSessionSnapshot()
         workoutManager.discardPendingReadings()   // 84l: an indoor run's readings go with it

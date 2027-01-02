@@ -13,7 +13,8 @@ Today's device pill), `bluetooth`, `calendar`, `check`, `chevron-left`, `chevron
 `circle-check`, `droplet`, `heart`, `info`, `minus`, `lock` (added for the Edit Today sheet, #394), `route`,
 `share` (added for the share card, #464; from the `@iconify-json/keyline-icons` 1.2.29 npm package), `sparkles`, `thermometer`, `wind`, plus
 `arrow-swap`, `bin`, `copy`, `dumbbell`, `grip-vertical`, `more-horizontal`, `pen` and `shuffle` (added for the workout
-builder, #504; from the `@iconify-json/keyline-icons` 1.2.33 npm package, wrapped in a 24×24 `<svg>` without other changes).
+builder, #504; from the `@iconify-json/keyline-icons` 1.2.33 npm package, wrapped in a 24×24 `<svg>` without other changes),
+and `list`, `pause`, `play`, `skip-forward` and `undo` (added for running a saved workout, #504; same package, wrapped the same way).
 
 ```
 MIT License

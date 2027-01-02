@@ -94,7 +94,10 @@ struct WorkoutHistoryListView: View {
         deleting = true
         defer { deleting = false }
         let outcome = await WorkoutDeleter(health: HealthKitWorkoutStore()).delete(item.deletionTarget)
-        if outcome.removedWorkout { removed(item.id) }
+        if outcome.removedWorkout {
+            WorkoutSetLogStore.shared.deleteLogs(ofWorkoutStartingAt: item.start)   // #504, 132o
+            removed(item.id)
+        }
         if let message = outcome.failureMessage {
             failureTitle = outcome.failureTitle
             failure = message
@@ -154,6 +157,8 @@ struct WorkoutDetailView: View {
                     }
                 } else {
                     header
+                    // A saved workout's sets (#504, 132m), when a log matches its start and device.
+                    WorkoutRunSummarySets(device: isStrapWorkout ? .strap : .ring, start: item.start, savedToHealth: true)
                     summary
                     if loaded {
                         heartRateCard
@@ -368,6 +373,7 @@ struct WorkoutDetailView: View {
         defer { deleting = false }
         let outcome = await WorkoutDeleter(health: HealthKitWorkoutStore()).delete(item.deletionTarget)
         if outcome.removedWorkout {
+            WorkoutSetLogStore.shared.deleteLogs(ofWorkoutStartingAt: item.start)   // #504, 132o
             deleted = true
             onDeleted(item.id)
         }

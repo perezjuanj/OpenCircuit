@@ -416,6 +416,8 @@ struct DemoScreenModifier: ViewModifier {
             DemoShareCard()   // #464, `-OCDemoShareLayout portrait|square|story`, `-OCDemoShareState scored|missing`
         } else if id == "today-scores-states" {
             DemoTodayScoresStates()
+        } else if DemoWorkoutRun.screens.contains(id) {
+            DemoWorkoutRun.screen(id)   // #504 part 2, with `-OCDemoSavedWorkouts 1` or more
         } else if id.hasPrefix("workout-builder") || id == "workout-editor" || id == "workout-options" || id == "exercise" || id == "workout-list" {
             DemoWorkouts.screen(id)   // #504: `-OCDemoSavedWorkouts 0|1|4` seeds the list
         } else if id == "bodyAge" || id == "bodyAge-tile" {

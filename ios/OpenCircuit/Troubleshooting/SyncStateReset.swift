@@ -21,6 +21,7 @@ import Foundation
 /// Nor the crash and exit reports file (`crash-and-exit-reports.v1.json`, decision 128d): it is evidence.
 /// Nor the saved workouts (`SavedWorkouts.json`) and the builder's remembered gear and minutes
 /// (`workoutBuilder.gear.v1`, `workoutBuilder.minutes.v1`, decision 131m): settings the person made.
+/// Nor the set log (`WorkoutSetLogs.json`, decision 132o): the sets, reps and weights the person logged.
 /// Decision 136l is the one exception that clears something sleep assembly reads: the remembered evening
 /// parts (`derivedSleepKeys`). They only help a night that has not been judged yet join its evening part
 /// (a judged night keeps its answer, below), so clearing them can at most leave one night not yet judged

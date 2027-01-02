@@ -364,6 +364,9 @@ public final class WorkoutSessionAggregator: @unchecked Sendable {
     /// The zones this session classifies against, fixed when it started.
     public let zones: HeartRateZones
 
+    /// When the session started: the date its summary starts at (read only).
+    public var sessionStartDate: Date { startDate }
+
     /// - Parameters:
     ///   - startDate: When the session started (wall clock).
     ///   - userAge: The age behind the default zones (Automatic max HR, % of max) when `zones` is nil.

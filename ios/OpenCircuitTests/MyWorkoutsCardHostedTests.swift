@@ -85,4 +85,19 @@ final class MyWorkoutsCardHostedTests: XCTestCase {
         let shown = labels(MyWorkoutsCard(recoveryNeedsImprovement: false, textBoxAvailable: false), width: 390)
         XCTAssertEqual(shown.filter { $0.contains("Saved ") }.count, 1, "\(shown)")
     }
+
+    /// Decision 131n, Juan's screenshot feedback (2026-12-30): the card has one build button, not two.
+    /// A typed message turns that same button into the one that uses it, so what the box says is
+    /// always what the button means; there is never a second, smaller button hiding under it.
+    func testTheOneButtonUsesWhatIsTyped() async throws {
+        try await useFile(with: 0)
+        let empty = labels(MyWorkoutsCard(recoveryNeedsImprovement: false, textBoxAvailable: true), width: 390)
+        XCTAssertTrue(empty.contains(WorkoutBuilderCopy.build), "\(empty)")
+        XCTAssertFalse(empty.contains(WorkoutBuilderCopy.textBoxSubmit), "nothing to build from yet: \(empty)")
+
+        let typed = labels(MyWorkoutsCard(recoveryNeedsImprovement: false, textBoxAvailable: true,
+                                          initialMessage: "Legs, hamstrings"), width: 390)
+        XCTAssertTrue(typed.contains(WorkoutBuilderCopy.textBoxSubmit), "\(typed)")
+        XCTAssertFalse(typed.contains(WorkoutBuilderCopy.build), "one button, not two: \(typed)")
+    }
 }

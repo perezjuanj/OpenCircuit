@@ -13,6 +13,8 @@ struct WorkoutEditorView: View {
     /// "Build workout" without a message asks for the options before it shows a plan.
     private let asksOptionsFirst: Bool
     var onClose: () -> Void
+    /// After a Save of a new workout: its page opens (decision 132b), so Save and Start are one tap apart.
+    var onSaved: ((UUID) -> Void)?
 
     @ObservedObject private var library = ExerciseLibrary.shared
     @AppStorage(WorkoutWeightUnit.key) private var bodyUnitRaw: String = ""
@@ -31,8 +33,10 @@ struct WorkoutEditorView: View {
     @FocusState private var naming: Bool
 
     init(model: @autoclosure @escaping () -> WorkoutEditorModel, initialMessage: String? = nil,
-         reader: (any WorkoutRequestReader)? = nil, asksOptionsFirst: Bool = false, onClose: @escaping () -> Void) {
+         reader: (any WorkoutRequestReader)? = nil, asksOptionsFirst: Bool = false,
+         onSaved: ((UUID) -> Void)? = nil, onClose: @escaping () -> Void) {
         _model = StateObject(wrappedValue: model())
+        self.onSaved = onSaved
         self.initialMessage = initialMessage
         self.reader = reader
         self.asksOptionsFirst = asksOptionsFirst
@@ -45,6 +49,9 @@ struct WorkoutEditorView: View {
     private var showsPlan: Bool { model.plan == .items && model.reading != .reading }
     /// At accessibility text sizes the bottom bar would cover a third of the screen: Save moves up.
     private var savesFromToolbar: Bool { typeSize.isAccessibilitySize }
+    /// ...and Options moves into the header beside Shuffle, so the toolbar holds only Cancel and Save:
+    /// on an iPhone SE in German three items don't fit and Save went into the overflow menu.
+    private var optionsInHeader: Bool { typeSize.isAccessibilitySize && model.hasOptions }
 
     var body: some View {
         List {
@@ -77,7 +84,7 @@ struct WorkoutEditorView: View {
             ToolbarItem(placement: .cancellationAction) {
                 Button(WorkoutBuilderCopy.cancel) { onClose() }
             }
-            if model.hasOptions {
+            if model.hasOptions && !optionsInHeader {
                 ToolbarItem(placement: .primaryAction) {
                     Button(WorkoutBuilderCopy.optionsTitle) { showOptions = true }
                         .disabled(model.reading == .reading)
@@ -141,10 +148,13 @@ struct WorkoutEditorView: View {
                 }
             }
         }
-        .confirmationDialog(WorkoutBuilderCopy.replaceTitle,
-                            isPresented: Binding(get: { model.pendingRequest != nil || model.pendingShuffle },
-                                                 set: { if !$0 { model.cancelPending() } }),
-                            titleVisibility: .visible) {
+        // An alert, not a confirmation dialog: iOS 26 shows a dialog as a popover with only the
+        // destructive button, so "Keep my changes" was never on screen (review N4). Only its two
+        // buttons close it, and SwiftUI may run the setter before a button's action, so the setter
+        // does nothing: a setter that cancelled could empty the question before Replace read it.
+        .alert(WorkoutBuilderCopy.replaceTitle,
+               isPresented: Binding(get: { model.pendingRequest != nil || model.pendingShuffle },
+                                    set: { _ in })) {
             Button(WorkoutBuilderCopy.replace, role: .destructive) { model.confirmPending() }
             Button(WorkoutBuilderCopy.keepEditing, role: .cancel) { model.cancelPending() }
         } message: {
@@ -186,7 +196,8 @@ struct WorkoutEditorView: View {
 
     private func saveAndClose() {
         Task {
-            if await model.save() { onClose() }
+            guard await model.save() else { return }
+            if let onSaved { onSaved(model.workoutId) } else { onClose() }
         }
     }
 
@@ -213,9 +224,20 @@ struct WorkoutEditorView: View {
             .frame(minHeight: 44)
             if !model.items.isEmpty {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { planLine.lineLimit(1); Spacer(minLength: 0); shuffleButton }
-                    VStack(alignment: .leading, spacing: 0) { planLine; shuffleButton }
+                    HStack(spacing: 12) { planLine.lineLimit(1); Spacer(minLength: 0); shuffleButton; headerOptionsButton }
+                    VStack(alignment: .leading, spacing: 0) {
+                        planLine
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 20) { shuffleButton; headerOptionsButton }
+                            VStack(alignment: .leading, spacing: 0) { shuffleButton; headerOptionsButton }
+                        }
+                    }
                 }
+            }
+            // 132p: a short build says so; nothing outside the options is added to fill the time.
+            if let few = model.fewFit {
+                Text(WorkoutBuilderCopy.onlyFit(few)).font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -247,6 +269,21 @@ struct WorkoutEditorView: View {
             }
             .buttonStyle(.borderless)
             .accessibilityHint(WorkoutBuilderCopy.shuffleHint)
+        }
+    }
+
+    /// Options in the header, at accessibility text sizes only (see `optionsInHeader`).
+    @ViewBuilder
+    private var headerOptionsButton: some View {
+        if optionsInHeader {
+            Button { showOptions = true } label: {
+                Text(WorkoutBuilderCopy.optionsTitle).font(.subheadline.weight(.medium))
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .disabled(model.reading == .reading)
         }
     }
 
@@ -285,6 +322,8 @@ struct WorkoutEditorView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(WorkoutBuilderCopy.nothingFitsTitle).font(.headline)
                     Text(WorkoutBuilderCopy.nothingFits(reason)).font(.subheadline).foregroundStyle(.secondary)
+                    // No header here, so at accessibility sizes Options lives in this section instead.
+                    headerOptionsButton
                 }
                 .padding(.vertical, 4)
             }
@@ -373,7 +412,7 @@ struct WorkoutRowView: View {
             }
             .buttonStyle(.borderless)
             .frame(minWidth: 44, minHeight: 44)
-            .accessibilityLabel(WorkoutBuilderCopy.exerciseInfo)
+            .accessibilityLabel(WorkoutBuilderCopy.about(library.name(of: item)))
         } else {
             ExerciseStill(exerciseId: item.exerciseId)
         }
@@ -407,7 +446,7 @@ struct WorkoutRowView: View {
                 .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(WorkoutBuilderCopy.swap)
+        .accessibilityLabel(WorkoutBuilderCopy.swap(library.name(of: item)))
         .disabled(exercise == nil)
     }
 

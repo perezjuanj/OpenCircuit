@@ -89,6 +89,24 @@ final class WorkoutSessionManager: NSObject {
     var isRunning: Bool {
         switch recordingState { case .starting, .active: return true; default: return false }
     }
+    /// The running session's start (#504, decision 132a): what a saved workout's run links to. nil
+    /// while nothing records. Read only.
+    var runWorkoutStart: Date? {
+        switch recordingState {
+        // The aggregator starts at the same instant; it alone is seated by the simulator's demo state.
+        case .starting, .active: return sessionStart ?? aggregator?.sessionStartDate
+        default: return nil
+        }
+    }
+    /// Decision 132m: whether the finished workout reached Apple Health, for a sport whose summary has no
+    /// other save line (not an indoor run or walk, which has its own, and not an outdoor run, whose VO2
+    /// max write shares the status). nil when it can't be told. Read only: `stop()` sets
+    /// `vo2MaxHealthStatus` to `.failed` exactly when its `writeWorkout` failed.
+    var finishedWorkoutSavedToHealth: Bool? {
+        guard case .finished(let summary) = recordingState, indoorRun == nil,
+              summary.sport != .runningOutdoor else { return nil }
+        return vo2MaxHealthStatus != .failed
+    }
     /// The finished workout's RUNNING time (pauses left out), for the summary screen. nil until one
     /// finishes; `WorkoutSummary.durationSeconds` stays wall-clock.
     private(set) var finishedActiveSeconds: TimeInterval?

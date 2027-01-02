@@ -151,7 +151,8 @@ enum ExportBuilder {
                       format: Format,
                       now: Date = Date(),
                       scheduleWake: ScheduleWake? = nil,
-                      savedWorkouts: [SavedWorkout]? = nil) throws -> Outcome {
+                      savedWorkouts: [SavedWorkout]? = nil,
+                      workoutSetLogs: [WorkoutSetLogEntry]? = nil) throws -> Outcome {
         // Resolved ONCE for the whole file: it is a `UserDefaults` read plus pure date math, and a
         // per-night resolve would repeat both across up to `maxExportDays` nights on the main actor.
         let scheduleWake = scheduleWake ?? manualScheduleWake()
@@ -435,6 +436,8 @@ enum ExportBuilder {
 
         // Workouts the person built and saved (#504, decision 131m), read from their own file.
         let savedWorkouts = savedWorkouts ?? SavedWorkoutStore.readForExport()
+        // The sets logged while following them (#504, decision 132o), from the set log's own file.
+        let workoutSetLogs = workoutSetLogs ?? WorkoutSetLogStore.readForExport()
 
         let content: String
         switch format {
@@ -467,7 +470,8 @@ enum ExportBuilder {
                 // `hrvSDNN` holds RMSSD — while the screen said every section was labelled.
                 "",
                 ExportEngine.provenanceCSV(includesSleepSessions: !sessionRows.isEmpty,
-                                           includesSavedWorkouts: !savedWorkouts.isEmpty),
+                                           includesSavedWorkouts: !savedWorkouts.isEmpty,
+                                           includesWorkoutSetLogs: !workoutSetLogs.isEmpty),
                 "",
                 ExportEngine.unitsCSV(),
                 "",
@@ -475,6 +479,8 @@ enum ExportBuilder {
             ].joined(separator: "\n")
                 // Appended last (positional compatibility), and only when there are saved workouts.
                 + (savedWorkouts.isEmpty ? "" : "\n\n" + SavedWorkoutsExport.csv(savedWorkouts))
+                // Then the set log, also last and only when there is one.
+                + (workoutSetLogs.isEmpty ? "" : "\n\n" + WorkoutSetLogsExport.csv(workoutSetLogs))
         case .json:
             guard let json = ExportEngine.toJSON(samples: sampleRows, sleep: sleepRows,
                                                  daily: dailyRows,
@@ -486,7 +492,8 @@ enum ExportBuilder {
                                                  metadata: meta,
                                                  sleepSessions: sessionRows,
                                                  epochArchives: archiveRows,
-                                                 savedWorkouts: savedWorkouts) else {
+                                                 savedWorkouts: savedWorkouts,
+                                                 workoutSetLogs: workoutSetLogs) else {
                 throw Failure.serializationFailed
             }
             content = json
