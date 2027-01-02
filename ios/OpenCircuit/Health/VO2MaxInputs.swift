@@ -32,6 +32,11 @@ enum VO2MaxInputs {
         ProfileAge.resolved(defaults)
     }
 
+    /// The max HR the user typed in Heart Rate Zones, nil for Automatic.
+    static func userSetMaxHR(_ defaults: UserDefaults = .standard) -> Int? {
+        HeartRateZoneDefaults.manualMaxHR(defaults)
+    }
+
     /// The daily resting HR from the stored history of the 9 days before the workout, its own
     /// window left out (`VO2MaxEstimate.restingHR` takes the median of the last 7 days).
     @MainActor

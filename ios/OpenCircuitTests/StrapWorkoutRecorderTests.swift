@@ -104,10 +104,12 @@ private final class FakeHRStore: StrapWorkoutHRStore {
 @MainActor
 private final class FakeVO2: StrapVO2MaxProviding {
     var age: Int? = 40
+    var maxHR: Int?
     var resting: Double? = 60
     var status: VO2MaxHealthWriter.Status = .saved
     private(set) var saves: [(estimate: VO2MaxEstimate.Estimate, end: Date, timeline: SyncDeviceID)] = []
     func userSetAge() -> Int? { age }
+    func userSetMaxHR() -> Int? { maxHR }
     func restingHR(workoutStart: Date, workoutEnd: Date) -> Double? { resting }
     func save(_ estimate: VO2MaxEstimate.Estimate, workoutEnd: Date,
               timeline: SyncDeviceID) async -> VO2MaxHealthWriter.Status {
@@ -324,6 +326,26 @@ final class StrapWorkoutRecorderTests: XCTestCase {
         rig.recorder.reset()
         XCTAssertNil(rig.recorder.vo2MaxOutcome)
         XCTAssertNil(rig.recorder.vo2MaxHealthStatus)
+    }
+
+    func testATypedMaxHRReachesTheStrapRunsVO2Max() async throws {
+        let source = makeSource()
+        let vo2 = FakeVO2()
+        vo2.maxHR = 195
+        let rig = makeRig(source: { source }, vo2: vo2)
+        rig.recorder.selectedSport = .runningOutdoor
+        rig.recorder.start()
+        rig.location.route = steadyRoute(seconds: 900, metersPerMinute: 200)
+        rig.location.distanceMeters = 3000
+        await stream(rig, source, from: 0, to: 900, bpm: 150)
+        await rig.recorder.end()
+        await settle(rig)
+        guard case .estimate(let e)? = rig.recorder.vo2MaxOutcome else {
+            return XCTFail("expected an estimate, got \(String(describing: rig.recorder.vo2MaxOutcome))")
+        }
+        XCTAssertEqual(e.maxHR, 195)
+        XCTAssertEqual(e.maxHRSource, .manual)
+        XCTAssertEqual(vo2.saves.first?.estimate, e, "the number shown is the number saved")
     }
 
     func testRRIntervalsAreCountedFromWhenTheWorkoutAttached() async throws {

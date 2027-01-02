@@ -6,7 +6,7 @@
 // and the grade is the typed incline ÷ 100 (0 when none was typed). Everything else is the outdoor
 // rule, unchanged: the 10-minute minimum on running time, the 4-minute warm-up, the steady 5-minute
 // segment (speed CV ≤ 10 %, heart-rate spread ≤ 10 bpm, 80–400 m/min), the 50 % heart-rate-reserve
-// floor, Tanaka/observed maximum, Swain's extrapolation and the plausible range.
+// floor, the same maximum (typed, Tanaka or observed), Swain's extrapolation and the plausible range.
 //
 // Only with a typed distance AND step data: without the treadmill's distance a stride from height is
 // a guess, and a guess of speed is exactly what the estimate's error budget can't absorb. Each
@@ -30,11 +30,13 @@ extension VO2MaxEstimate {
         /// The typed incline in percent (0–15), nil when none was typed.
         public let inclinePercent: Double?
         public let age: Int?
+        /// The max HR the user typed in Heart Rate Zones, nil for Automatic.
+        public let manualMaxHR: Int?
         public let restingHR: Double?
 
         public init(sport: WorkoutSportType, start: Date, end: Date, activeSeconds: TimeInterval,
                     heartRate: [HRSample], steps: [WorkoutStepDelta], typedDistance: Double?,
-                    inclinePercent: Double?, age: Int?, restingHR: Double?) {
+                    inclinePercent: Double?, age: Int?, manualMaxHR: Int?, restingHR: Double?) {
             self.sport = sport
             self.start = start
             self.end = end
@@ -44,6 +46,7 @@ extension VO2MaxEstimate {
             self.typedDistance = typedDistance
             self.inclinePercent = inclinePercent
             self.age = age
+            self.manualMaxHR = manualMaxHR
             self.restingHR = restingHR
         }
 
@@ -62,7 +65,7 @@ extension VO2MaxEstimate {
         guard input.heartRate.count >= minReadingsPerMinute * segmentMinutes else {
             return .skipped(.noHeartRate)
         }
-        guard let age = input.age else { return .skipped(.noAge) }
+        guard maximumHeartRate(age: input.age, manual: input.manualMaxHR, observed: nil) != nil else { return .skipped(.noAge) }
         guard let restingHR = input.restingHR, restingHR > 0 else { return .skipped(.noRestingHR) }
         // The typed incline is the grade (decision 84g). The entry field only accepts 0–15 %; anything
         // else is a bad input, not a slope to clamp.
@@ -75,16 +78,9 @@ extension VO2MaxEstimate {
         // heart-rate rules only, and the typed grade is used below.
         guard let segment = steadiestSegment(bins: bins, route: []) else { return .skipped(.noSteadySegment) }
 
-        let observedMax = bins.compactMap(\.heartRate).max()
-        let tanaka = tanakaMaxHR(age: age)
-        let maxHR: Double
-        let source: MaxHRSource
-        if let observedMax, observedMax > tanaka {
-            maxHR = observedMax
-            source = .observed
-        } else {
-            maxHR = tanaka
-            source = .ageFormula
+        guard let (maxHR, source) = maximumHeartRate(
+            age: input.age, manual: input.manualMaxHR, observed: bins.compactMap(\.heartRate).max()) else {
+            return .skipped(.noAge)
         }
         let reserve = maxHR - restingHR
         guard reserve > 0, (segment.heartRate - restingHR) / reserve >= minimumReserveFraction else {

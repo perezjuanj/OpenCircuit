@@ -612,7 +612,7 @@ reused for another algorithm. A new write site is classified in the table below 
 | `indoorWorkoutDistance` | 1 | An indoor run or walk's distance from its steps (#339) |
 | `indoorRunSpeedAndStride` | 1 | An indoor run's per-minute speed and stride (84f) |
 | `workoutGPSDistance` | 1 | An outdoor workout's distance from the phone's GPS track, fitted (#365) |
-| `vo2Max` | 1 | VO₂ max estimate (ACSM + Swain, docs/TRAINING_METRICS.md) |
+| `vo2Max` | 2 | VO₂ max estimate (ACSM + Swain, docs/TRAINING_METRICS.md). 2: a typed max HR replaces the age formula |
 | `cardioRecovery` | 1 | Cardio Recovery, the one-minute heart-rate drop (decision 82) |
 | `bloodPressure` | 1 | The blood-pressure estimate from the ring's PPG calibration |
 

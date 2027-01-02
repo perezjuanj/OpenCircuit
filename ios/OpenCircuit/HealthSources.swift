@@ -94,7 +94,7 @@ enum HealthSources {
         // HeartRateZones.swift, MaxHeartRate, VO2MaxEstimate.swift
         HealthSource(
             topic: .heartRate, title: String(localized: "Maximum heart rate and heart-rate zones"),
-            method: String(localized: "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve (maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the Tanaka formula (208 − 0.7 × age) or your highest recorded heart rate, whichever is higher."),
+            method: String(localized: "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve (maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the maximum you entered, or the Tanaka formula (208 − 0.7 × age) if you haven't entered one. If your heart rate went higher during the run, they use that instead."),
             citations: [fox, tanaka, karvonen, garber]),
         // RestingHR.swift
         HealthSource(

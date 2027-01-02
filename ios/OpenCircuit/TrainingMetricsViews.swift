@@ -77,9 +77,18 @@ struct WorkoutTrainingMetricsSection: View {
         }
     }
 
+    /// Where the caption's maximum heart rate came from.
+    static func maxHRSourceText(_ source: VO2MaxEstimate.MaxHRSource) -> String {
+        switch source {
+        case .ageFormula: return String(localized: "age formula")
+        case .manual: return String(localized: "set by you")
+        case .observed: return String(localized: "the highest in this run")
+        }
+    }
+
     static func estimateCaption(_ e: VO2MaxEstimate.Estimate, unit: DistanceUnit) -> String {
         if e.speedSource == .treadmillSteps { return indoorCaption(e, unit: unit) }
-        let maxSource = e.maxHRSource == .observed ? String(localized: "the highest in this run") : String(localized: "age formula")
+        let maxSource = maxHRSourceText(e.maxHRSource)
         let grade = e.gradeFromElevation
             ? OnScreenFormat.string(format: String(localized: "%.0f%% grade from GPS elevation"), e.grade * 100)
             : String(localized: "assumed flat (GPS elevation not reliable)")
@@ -89,7 +98,7 @@ struct WorkoutTrainingMetricsSection: View {
     /// The indoor run's (decision 84g): the speed is the steps times the stride the typed distance gave,
     /// and the grade is the typed incline.
     static func indoorCaption(_ e: VO2MaxEstimate.Estimate, unit: DistanceUnit) -> String {
-        let maxSource = e.maxHRSource == .observed ? String(localized: "the highest in this run") : String(localized: "age formula")
+        let maxSource = maxHRSourceText(e.maxHRSource)
         let grade = e.grade > 0 ? OnScreenFormat.string(format: String(localized: "%g%% incline as you typed it"), e.grade * 100) : String(localized: "no incline (treated as flat)")
         return String(localized: "Estimated from a steady 5-minute stretch at \(pace(e.speed, unit: unit)) (your steps times the stride the treadmill distance gave) and \(String(Int(e.heartRate.rounded()))) bpm, \(grade); resting heart rate \(String(Int(e.restingHR.rounded()))), maximum \(String(Int(e.maxHR.rounded()))) (\(maxSource)).")
     }

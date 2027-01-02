@@ -11,12 +11,13 @@
 //      29(3):410–414):
 //          (HR − HRrest) / (HRmax − HRrest) = (VO₂ − 3.5) / (VO₂max − 3.5)
 //      ⇒  VO₂max = 3.5 + (VO₂ − 3.5) × (HRmax − HRrest) / (HR − HRrest)
-//   3. HRmax = the higher of Tanaka's age formula (208 − 0.7 × age; Tanaka H, Monahan KD, Seals DR.
-//      "Age-predicted maximal heart rate revisited." J Am Coll Cardiol 2001;37(1):153–156) and the
-//      highest 1-minute mean heart rate seen in this run. HRrest = the app's daily resting HR.
+//   3. HRmax = the maximum the user typed in Heart Rate Zones when there is one, else Tanaka's age
+//      formula (208 − 0.7 × age; Tanaka H, Monahan KD, Seals DR. "Age-predicted maximal heart rate
+//      revisited." J Am Coll Cardiol 2001;37(1):153–156). Either one gives way to the highest 1-minute
+//      mean heart rate seen in this run when that is higher. HRrest = the app's daily resting HR.
 //
 // Every refusal is a `SkipReason` the UI states in words. No input is ever defaulted: an unset age
-// or a missing resting HR skips the estimate instead of borrowing a placeholder.
+// (with no typed maximum) or a missing resting HR skips the estimate instead of borrowing a placeholder.
 //
 // Device-agnostic and pure: heart-rate samples, cumulative GPS distance and the profile in, a
 // number or a reason out. No CoreLocation, no HealthKit.
@@ -40,6 +41,23 @@ public enum VO2MaxEstimate {
     /// Tanaka 2001 age-predicted maximal heart rate.
     public static func tanakaMaxHR(age: Int) -> Double {
         208 - 0.7 * Double(age)
+    }
+
+    /// The maximum heart rate an estimate extrapolates to, and where it came from: the user's typed
+    /// maximum when it is a valid one (`MaxHeartRate.manualRange`), else Tanaka's from `age`. The run's
+    /// own highest 1-minute mean wins over either when it is higher, because a maximum the run went past
+    /// isn't one. nil without a typed maximum or an age. The ONE place both estimates choose it.
+    static func maximumHeartRate(age: Int?, manual: Int?, observed: Double?) -> (bpm: Double, source: MaxHRSource)? {
+        let base: (bpm: Double, source: MaxHRSource)
+        if let manual, MaxHeartRate.isValidManual(manual) {
+            base = (Double(manual), .manual)
+        } else if let age {
+            base = (tanakaMaxHR(age: age), .ageFormula)
+        } else {
+            return nil
+        }
+        if let observed, observed > base.bpm { return (observed, .observed) }
+        return base
     }
 
     /// Swain & Leutholtz 1997 %HRR ≈ %VO₂R, solved for VO₂max. nil when the heart rate isn't above
@@ -81,17 +99,20 @@ public enum VO2MaxEstimate {
         public let route: [RoutePoint]
         /// The user's age, nil when they never set it (the app's 35 placeholder is NOT an input).
         public let age: Int?
+        /// The max HR the user typed in Heart Rate Zones, nil for Automatic.
+        public let manualMaxHR: Int?
         /// The daily resting HR (bpm), nil when there isn't enough history.
         public let restingHR: Double?
 
         public init(sport: WorkoutSportType, start: Date, end: Date, heartRate: [HRSample],
-                    route: [RoutePoint], age: Int?, restingHR: Double?) {
+                    route: [RoutePoint], age: Int?, manualMaxHR: Int?, restingHR: Double?) {
             self.sport = sport
             self.start = start
             self.end = end
             self.heartRate = heartRate
             self.route = route
             self.age = age
+            self.manualMaxHR = manualMaxHR
             self.restingHR = restingHR
         }
     }
@@ -166,6 +187,8 @@ public enum VO2MaxEstimate {
 
     public enum MaxHRSource: Equatable, Sendable {
         case ageFormula
+        /// The maximum the user typed in Heart Rate Zones.
+        case manual
         case observed
     }
 
@@ -215,7 +238,7 @@ public enum VO2MaxEstimate {
         guard input.heartRate.count >= minReadingsPerMinute * segmentMinutes else {
             return .skipped(.noHeartRate)
         }
-        guard let age = input.age else { return .skipped(.noAge) }
+        guard maximumHeartRate(age: input.age, manual: input.manualMaxHR, observed: nil) != nil else { return .skipped(.noAge) }
         guard let restingHR = input.restingHR, restingHR > 0 else { return .skipped(.noRestingHR) }
 
         let bins = minuteBins(input, route: route)
@@ -223,16 +246,9 @@ public enum VO2MaxEstimate {
             return .skipped(.noSteadySegment)
         }
 
-        let observedMax = bins.compactMap(\.heartRate).max()
-        let tanaka = tanakaMaxHR(age: age)
-        let maxHR: Double
-        let source: MaxHRSource
-        if let observedMax, observedMax > tanaka {
-            maxHR = observedMax
-            source = .observed
-        } else {
-            maxHR = tanaka
-            source = .ageFormula
+        guard let (maxHR, source) = maximumHeartRate(
+            age: input.age, manual: input.manualMaxHR, observed: bins.compactMap(\.heartRate).max()) else {
+            return .skipped(.noAge)
         }
 
         let reserve = maxHR - restingHR

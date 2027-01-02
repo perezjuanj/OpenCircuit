@@ -118,6 +118,8 @@ struct IndoorRunInputs: Equatable {
     let stepsInterrupted: Bool
     let heartRate: [HRSample]
     let age: Int?
+    /// The max HR the user typed in Heart Rate Zones, nil for Automatic.
+    let manualMaxHR: Int?
     let restingHR: Double?
 
     var activeSteps: Int { steps.total }
@@ -394,6 +396,7 @@ final class IndoorRunFinish {
         VO2MaxEstimate.estimateIndoor(VO2MaxEstimate.IndoorInput(
             sport: inputs.sport, start: inputs.start, end: inputs.end, activeSeconds: inputs.activeSeconds,
             heartRate: inputs.heartRate, steps: inputs.steps.deltas, typedDistance: typed,
-            inclinePercent: incline, age: inputs.age, restingHR: inputs.restingHR))
+            inclinePercent: incline, age: inputs.age, manualMaxHR: inputs.manualMaxHR,
+            restingHR: inputs.restingHR))
     }
 }

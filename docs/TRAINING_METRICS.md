@@ -67,7 +67,8 @@ load always agrees with what the user sees.
 - *Max HR.* Automatic is 220 − age, exactly as before, and the same value is used by the calorie,
   strain and exercise-minute estimates. The user can instead type a maximum (an integer, 100 to 230
   bpm), which then replaces 220 − age in all of those. Edwards uses the athlete's measured maximum,
-  so a typed maximum is closer to his method. VO₂ max keeps its own Tanaka rule and is untouched.
+  so a typed maximum is closer to his method. VO₂ max uses the typed maximum too (§2.1); with
+  Automatic it keeps its own Tanaka rule.
 - *Gaps.* Each reading is held until the next one, for at most 30 s (`timeInZonesHeld`). A dropout
   longer than that adds nothing, and nothing is interpolated (#45). Where the ring missed readings,
   the load is a lower bound.
@@ -209,9 +210,13 @@ no acute:chronic thresholds (the same stance as §1.1). The copy says "Suggested
        ⇒ VO₂max = 3.5 + (VO₂ − 3.5) × (HRmax − HRrest) / (HR − HRrest)
 
 3. **Max HR.** The higher of:
-   - Tanaka's age formula, 208 − 0.7 × age (Tanaka H, Monahan KD, Seals DR. "Age-predicted maximal
-     heart rate revisited." *J Am Coll Cardiol*. 2001;37(1):153–156);
-   - the highest 1-minute mean HR in this run.
+   - the maximum the user typed in Heart Rate Zones, or, when it is on Automatic, Tanaka's age
+     formula, 208 − 0.7 × age (Tanaka H, Monahan KD, Seals DR. "Age-predicted maximal heart rate
+     revisited." *J Am Coll Cardiol*. 2001;37(1):153–156). A typed maximum replaces the formula even
+     when it is lower;
+   - the highest 1-minute mean HR in this run (a maximum the run went past isn't one).
+
+   Estimates already saved are not recomputed when the setting changes.
 
 **Worked example** (in the tests): 200 m/min (12 km/h) on the flat at 160 bpm, age 40, resting 60:
 
@@ -230,7 +235,8 @@ The same run up a reliable 5 % grade costs 40 + 9 + 3.5 = 52.5, so VO₂max = 3.
 | Speed | the phone's GPS fixes, as cumulative distance (the same running sum as the workout's distance: accuracy ≤ 50 m, no cached fixes) | no route: skipped |
 | Grade | GPS altitude, only when reliable (§2.3) | assumed flat, and the UI says so |
 | Heart rate | the workout's recorded readings (ring now, strap via #227) | too few: skipped |
-| Age | Profile, only if the user set it. The app's placeholder 35 is never used here | skipped: "set your age in Profile" |
+| Age | Profile, only if the user set it. The app's placeholder 35 is never used here | skipped: "set your age in Profile", unless a maximum is typed (the age has no other use) |
+| Maximum HR | Heart Rate Zones, only if typed (100 to 230 bpm) | Tanaka's formula from the age |
 | Resting HR | median of the last 7 daily resting-HR values on or before the run day (`RestingHR.dailyValues`, the series the app already shows). The workout's own window is excluded | fewer than 3 days: skipped |
 
 ### 2.3 Rules and where each comes from
@@ -316,7 +322,7 @@ indoors, so each 1-minute bin's speed comes from steps.
   grade range's uphill half; no elevation is read.
 - **Everything else is §2.3 unchanged:** the 10-minute minimum on running time, the 4-minute warm-up,
   the steady 5-minute segment (speed CV ≤ 10 %, HR spread ≤ 10 bpm, 80–400 m/min), the 50 %
-  reserve floor, the maximum (Tanaka or observed), Swain's extrapolation and the 15–90 range.
+  reserve floor, the maximum (typed, Tanaka or observed), Swain's extrapolation and the 15–90 range.
 - **Only with a typed distance AND step data.** A stride from height (§2.7) is a rough estimate; the
   estimate's error budget can't absorb a guessed speed, so without the treadmill's distance there is
   no number. A strap run whose step stream stopped with the link (§2.7) is skipped too: its steps

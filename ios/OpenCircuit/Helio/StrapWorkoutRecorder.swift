@@ -264,12 +264,14 @@ struct StrapWorkoutOrphanStop {
     }
 }
 
-/// What the VO₂ max estimate (#232) needs beyond the workout itself: the age the user set, the daily
-/// resting heart rate before the run, and the Apple Health write. `StrapVO2MaxLive` in the app.
+/// What the VO₂ max estimate (#232) needs beyond the workout itself: the age and the max HR the user
+/// set, the daily resting heart rate before the run, and the Apple Health write. `StrapVO2MaxLive` in the app.
 @MainActor
 protocol StrapVO2MaxProviding: AnyObject {
     /// nil while the user never set an age (the profile's placeholder is not an age).
     func userSetAge() -> Int?
+    /// The max HR the user typed in Heart Rate Zones, nil for Automatic.
+    func userSetMaxHR() -> Int?
     /// The daily resting HR from the stored history, the workout's own window left out.
     func restingHR(workoutStart: Date, workoutEnd: Date) -> Double?
     func save(_ estimate: VO2MaxEstimate.Estimate, workoutEnd: Date,
@@ -282,6 +284,7 @@ final class StrapVO2MaxLive: StrapVO2MaxProviding {
     private let store: @MainActor () -> LocalStore?
     init(store: @escaping @MainActor () -> LocalStore?) { self.store = store }
     func userSetAge() -> Int? { VO2MaxInputs.userSetAge() }
+    func userSetMaxHR() -> Int? { VO2MaxInputs.userSetMaxHR() }
     func restingHR(workoutStart: Date, workoutEnd: Date) -> Double? {
         guard let store = store() else { return nil }
         return VO2MaxInputs.restingHR(store: store, workoutStart: workoutStart, workoutEnd: workoutEnd)
@@ -1007,7 +1010,7 @@ final class StrapWorkoutRecorder {
                 activeSeconds: summary.activeSeconds, activeSegments: ledger.activeSegments(until: end),
                 steps: indoorSteps.log, stride: indoorSteps.stride, stepsInterrupted: stepsInterrupted,
                 heartRate: counted,
-                age: vo2?.userSetAge(),
+                age: vo2?.userSetAge(), manualMaxHR: vo2?.userSetMaxHR(),
                 restingHR: selectedSport == .runningIndoor
                     ? vo2?.restingHR(workoutStart: ledger.start, workoutEnd: end) : nil),
                 workoutSaved: waitsForPrompt ? nil : saved,
@@ -1320,7 +1323,7 @@ final class StrapWorkoutRecorder {
         return VO2MaxEstimate.estimate(VO2MaxEstimate.Input(
             sport: summary.sport, start: summary.startDate, end: summary.endDate,
             heartRate: samples, route: VO2MaxInputs.routePoints(route),
-            age: vo2.userSetAge(),
+            age: vo2.userSetAge(), manualMaxHR: vo2.userSetMaxHR(),
             restingHR: vo2.restingHR(workoutStart: summary.startDate, workoutEnd: summary.endDate)))
     }
 
