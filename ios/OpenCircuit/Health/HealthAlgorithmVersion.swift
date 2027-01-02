@@ -40,6 +40,7 @@ enum HealthAlgorithmVersion: CaseIterable {
     /// and cut into about 15-second samples (#365, `WorkoutSplits`).
     case workoutGPSDistance
     /// The VO₂ max estimate (ACSM running equation + Swain %HRR, docs/TRAINING_METRICS.md).
+    /// 2: a max HR typed in Heart Rate Zones replaces Tanaka's age formula (decision 137).
     case vo2Max
     /// Cardio Recovery: the one-minute heart-rate drop after a workout (decision 82).
     case cardioRecovery
@@ -58,7 +59,7 @@ enum HealthAlgorithmVersion: CaseIterable {
         case .indoorWorkoutDistance: return 1
         case .indoorRunSpeedAndStride: return 1
         case .workoutGPSDistance: return 1
-        case .vo2Max: return 1
+        case .vo2Max: return 2
         case .cardioRecovery: return 1
         case .bloodPressure: return 1
         }

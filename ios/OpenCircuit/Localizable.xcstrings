@@ -28277,36 +28277,36 @@
         }
       }
     },
-    "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve (maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the Tanaka formula (208 − 0.7 × age) or your highest recorded heart rate, whichever is higher." : {
+    "Estimated maximum heart rate is 220 minus your age, unless you enter your own in Heart Rate Zones. Zones start at 50, 60, 70, 80 and 90% of that maximum, or of your heart-rate reserve (maximum minus resting, the Karvonen method) if you choose it. VO₂ max estimates use the maximum you entered, or the Tanaka formula (208 − 0.7 × age) if you haven't entered one. If your heart rate went higher during the run, they use that instead." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die geschätzte maximale Herzfrequenz ist 220 minus dein Alter, außer du gibst unter „Herzfrequenzzonen“ deine eigene ein. Die Zonen beginnen bei diesen Anteilen dieses Maximums oder, wenn du sie wählst, deiner Herzfrequenzreserve (Maximum minus Ruhewert, die Karvonen-Methode): 50, 60, 70, 80 und 90 %. VO₂max-Schätzungen nutzen die Tanaka-Formel (208 − 0,7 × Alter) oder deine höchste aufgezeichnete Herzfrequenz, je nachdem, welcher Wert höher ist."
+            "value" : "Die geschätzte maximale Herzfrequenz ist 220 minus dein Alter, außer du gibst unter „Herzfrequenzzonen“ deine eigene ein. Die Zonen beginnen bei diesen Anteilen dieses Maximums oder, wenn du sie wählst, deiner Herzfrequenzreserve (Maximum minus Ruhewert, die Karvonen-Methode): 50, 60, 70, 80 und 90 %. VO₂max-Schätzungen nutzen das von dir eingegebene Maximum oder, falls du keines eingegeben hast, die Tanaka-Formel (208 − 0,7 × Alter). War deine Herzfrequenz während des Laufs höher, wird dieser Wert verwendet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La frecuencia cardiaca máxima estimada es 220 menos tu edad, salvo que introduzcas la tuya en Zonas de frecuencia cardiaca. Las zonas comienzan en estos porcentajes de ese máximo, o de tu reserva de frecuencia cardiaca (máximo menos reposo, el método de Karvonen) si la eliges: 50, 60, 70, 80 y 90 %. Las estimaciones de VO₂ máx. usan la fórmula de Tanaka (208 − 0.7 × edad) o tu frecuencia cardiaca más alta registrada, la que sea mayor."
+            "value" : "La frecuencia cardiaca máxima estimada es 220 menos tu edad, salvo que introduzcas la tuya en Zonas de frecuencia cardiaca. Las zonas comienzan en estos porcentajes de ese máximo, o de tu reserva de frecuencia cardiaca (máximo menos reposo, el método de Karvonen) si la eliges: 50, 60, 70, 80 y 90 %. Las estimaciones de VO₂ máx. usan la máxima que introdujiste o, si no introdujiste ninguna, la fórmula de Tanaka (208 − 0.7 × edad). Si tu frecuencia cardiaca subió más durante la carrera, usan ese valor."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fréquence cardiaque maximale estimée est de 220 moins votre âge, sauf si vous saisissez la vôtre dans Zones de fréquence cardiaque. Les zones commencent à ces pourcentages de ce maximum, ou de votre réserve de fréquence cardiaque (maximale moins repos, la méthode de Karvonen) si vous la choisissez : 50, 60, 70, 80 et 90 %. Les estimations de VO₂ max utilisent la formule de Tanaka (208 − 0,7 × âge) ou votre fréquence cardiaque la plus élevée enregistrée, selon la valeur la plus haute."
+            "value" : "La fréquence cardiaque maximale estimée est de 220 moins votre âge, sauf si vous saisissez la vôtre dans Zones de fréquence cardiaque. Les zones commencent à ces pourcentages de ce maximum, ou de votre réserve de fréquence cardiaque (maximale moins repos, la méthode de Karvonen) si vous la choisissez : 50, 60, 70, 80 et 90 %. Les estimations de VO₂ max utilisent la fréquence maximale que vous avez saisie ou, si vous n’en avez pas saisi, la formule de Tanaka (208 − 0,7 × âge). Si votre fréquence cardiaque est montée plus haut pendant la course, c’est cette valeur qui est utilisée."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La frequenza cardiaca massima stimata è 220 meno la tua età, a meno che tu non inserisca la tua in Zone di frequenza cardiaca. Le zone iniziano a queste percentuali di quel massimo, oppure della tua riserva di frequenza cardiaca (massima meno a riposo, il metodo Karvonen) se scegli questa opzione: 50, 60, 70, 80 e 90%. Le stime del VO₂ max usano la formula di Tanaka (208 − 0,7 × età) o la tua frequenza cardiaca più alta registrata, se maggiore."
+            "value" : "La frequenza cardiaca massima stimata è 220 meno la tua età, a meno che tu non inserisca la tua in Zone di frequenza cardiaca. Le zone iniziano a queste percentuali di quel massimo, oppure della tua riserva di frequenza cardiaca (massima meno a riposo, il metodo Karvonen) se scegli questa opzione: 50, 60, 70, 80 e 90%. Le stime del VO₂ max usano la frequenza massima che hai inserito o, se non ne hai inserita una, la formula di Tanaka (208 − 0,7 × età). Se durante la corsa la tua frequenza cardiaca è salita di più, usano quel valore."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A frequência cardíaca máxima estimada é 220 menos a sua idade, a menos que você insira a sua própria em Zonas de frequência cardíaca. As zonas começam nestas porcentagens desse máximo, ou da sua reserva de frequência cardíaca (máxima menos repouso, o método de Karvonen) se você escolher essa opção: 50, 60, 70, 80 e 90%. As estimativas de VO₂ máx. usam a fórmula de Tanaka (208 − 0,7 × idade) ou a sua frequência cardíaca mais alta registrada, a que for maior."
+            "value" : "A frequência cardíaca máxima estimada é 220 menos a sua idade, a menos que você insira a sua própria em Zonas de frequência cardíaca. As zonas começam nestas porcentagens desse máximo, ou da sua reserva de frequência cardíaca (máxima menos repouso, o método de Karvonen) se você escolher essa opção: 50, 60, 70, 80 e 90%. As estimativas de VO₂ máx. usam a máxima que você inseriu ou, se você não inseriu nenhuma, a fórmula de Tanaka (208 − 0,7 × idade). Se a sua frequência cardíaca subiu mais durante a corrida, elas usam esse valor."
           }
         }
       }
@@ -61791,6 +61791,40 @@
         }
       }
     },
+    "set by you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von dir festgelegt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "configurada por ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "définie par vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "impostata da te"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "definida por você"
+          }
+        }
+      }
+    },
     "Set from this phone" : {
       "localizations" : {
         "de" : {
@@ -89265,36 +89299,36 @@
         }
       }
     },
-    "Zones are used for the live workout screen, the Live Activity, and the time-in-zone bars and training load in workout history. History is worked out again from each workout's heart-rate readings with the zones you have set now. A maximum heart rate you set also replaces 220 minus your age in the calorie, strain and exercise-minute estimates." : {
+    "Zones are used for the live workout screen, the Live Activity, and the time-in-zone bars and training load in workout history. History is worked out again from each workout's heart-rate readings with the zones you have set now. A maximum heart rate you set also replaces 220 minus your age in the calorie, strain and exercise-minute estimates, and is used for new VO₂ max estimates." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zonen werden für den Live-Trainingsbildschirm, die Live-Aktivität sowie die Zeit-in-Zone-Balken und die Trainingslast im Trainingsverlauf verwendet. Der Verlauf wird aus den Herzfrequenz-Messwerten jedes Trainings mit den aktuell eingestellten Zonen neu berechnet. Eine von dir eingestellte maximale Herzfrequenz ersetzt außerdem 220 minus dein Alter in den Schätzungen für Kalorien, Belastung und Trainingsminuten."
+            "value" : "Zonen werden für den Live-Trainingsbildschirm, die Live-Aktivität sowie die Zeit-in-Zone-Balken und die Trainingslast im Trainingsverlauf verwendet. Der Verlauf wird aus den Herzfrequenz-Messwerten jedes Trainings mit den aktuell eingestellten Zonen neu berechnet. Eine von dir eingestellte maximale Herzfrequenz ersetzt außerdem 220 minus dein Alter in den Schätzungen für Kalorien, Belastung und Trainingsminuten. Für neue VO₂max-Schätzungen wird sie ebenfalls verwendet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las zonas se usan en la pantalla del entrenamiento en vivo, la Actividad en vivo y las barras de tiempo en zona y la carga de entrenamiento del historial de entrenamientos. El historial se vuelve a calcular a partir de las lecturas de frecuencia cardiaca de cada entrenamiento con las zonas que tienes configuradas ahora. Una frecuencia cardiaca máxima que configures también reemplaza 220 menos tu edad en las estimaciones de calorías, esfuerzo y minutos de ejercicio."
+            "value" : "Las zonas se usan en la pantalla del entrenamiento en vivo, la Actividad en vivo y las barras de tiempo en zona y la carga de entrenamiento del historial de entrenamientos. El historial se vuelve a calcular a partir de las lecturas de frecuencia cardiaca de cada entrenamiento con las zonas que tienes configuradas ahora. Una frecuencia cardiaca máxima que configures también reemplaza 220 menos tu edad en las estimaciones de calorías, esfuerzo y minutos de ejercicio. También se usa en las nuevas estimaciones de VO₂ máx."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les zones sont utilisées pour l’écran d’entraînement en direct, l’Activité en direct, ainsi que les barres de temps par zone et la charge d’entraînement de l’historique des entraînements. L’historique est recalculé à partir des mesures de fréquence cardiaque de chaque entraînement avec les zones que vous avez définies maintenant. Une fréquence cardiaque maximale que vous définissez remplace aussi 220 moins votre âge dans les estimations de calories, d’effort et de minutes d’exercice."
+            "value" : "Les zones sont utilisées pour l’écran d’entraînement en direct, l’Activité en direct, ainsi que les barres de temps par zone et la charge d’entraînement de l’historique des entraînements. L’historique est recalculé à partir des mesures de fréquence cardiaque de chaque entraînement avec les zones que vous avez définies maintenant. Une fréquence cardiaque maximale que vous définissez remplace aussi 220 moins votre âge dans les estimations de calories, d’effort et de minutes d’exercice. Elle est aussi utilisée pour les nouvelles estimations de VO₂ max."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le zone sono usate nella schermata dell’allenamento in tempo reale, nell’Attività in tempo reale e nelle barre del tempo in zona e nel carico di allenamento della cronologia degli allenamenti. La cronologia viene ricalcolata dalle letture della frequenza cardiaca di ogni allenamento con le zone che hai impostato ora. Una frequenza cardiaca massima che imposti sostituisce anche 220 meno la tua età nelle stime di calorie, sforzo e minuti di esercizio."
+            "value" : "Le zone sono usate nella schermata dell’allenamento in tempo reale, nell’Attività in tempo reale e nelle barre del tempo in zona e nel carico di allenamento della cronologia degli allenamenti. La cronologia viene ricalcolata dalle letture della frequenza cardiaca di ogni allenamento con le zone che hai impostato ora. Una frequenza cardiaca massima che imposti sostituisce anche 220 meno la tua età nelle stime di calorie, sforzo e minuti di esercizio. Viene usata anche per le nuove stime del VO₂ max."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As zonas são usadas na tela do treino ao vivo, na Atividade ao Vivo e nas barras de tempo por zona e na carga de treino do histórico de treinos. O histórico é recalculado a partir das leituras de frequência cardíaca de cada treino com as zonas que você definiu agora. Uma frequência cardíaca máxima que você definir também substitui 220 menos sua idade nas estimativas de calorias, esforço e minutos de exercício."
+            "value" : "As zonas são usadas na tela do treino ao vivo, na Atividade ao Vivo e nas barras de tempo por zona e na carga de treino do histórico de treinos. O histórico é recalculado a partir das leituras de frequência cardíaca de cada treino com as zonas que você definiu agora. Uma frequência cardíaca máxima que você definir também substitui 220 menos sua idade nas estimativas de calorias, esforço e minutos de exercício. Ela também é usada nas novas estimativas de VO₂ máx."
           }
         }
       }
@@ -89335,16 +89369,16 @@
     },
     "%@ Phone alarm follows in %@ min." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ Phone alarm follows in %2$@ min."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ Weckalarm auf dem iPhone folgt in %2$@ Min."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Phone alarm follows in %2$@ min."
           }
         },
         "es" : {
@@ -90226,16 +90260,16 @@
     },
     "Phone alarm triggered about %@ min before your %@ alarm (heart rate rose)." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone alarm triggered about %1$@ min before your %2$@ alarm (heart rate rose)."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weckalarm etwa %1$@ Min. vor deinem Weckalarm um %2$@ ausgelöst (Herzfrequenz gestiegen)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone alarm triggered about %1$@ min before your %2$@ alarm (heart rate rose)."
           }
         },
         "es" : {
@@ -90266,16 +90300,16 @@
     },
     "Phone alarm triggered about %@ min before your %@ alarm (movement detected)." : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone alarm triggered about %1$@ min before your %2$@ alarm (movement detected)."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weckalarm etwa %1$@ Min. vor deinem Weckalarm um %2$@ ausgelöst (Bewegung erkannt)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone alarm triggered about %1$@ min before your %2$@ alarm (movement detected)."
           }
         },
         "es" : {

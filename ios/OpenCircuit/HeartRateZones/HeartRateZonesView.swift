@@ -64,7 +64,7 @@ struct HeartRateZonesSettingsView: View {
             if method == .custom { customSection }
             zonesSection
             Section {
-                Text("Zones are used for the live workout screen, the Live Activity, and the time-in-zone bars and training load in workout history. History is worked out again from each workout's heart-rate readings with the zones you have set now. A maximum heart rate you set also replaces 220 minus your age in the calorie, strain and exercise-minute estimates.")
+                Text("Zones are used for the live workout screen, the Live Activity, and the time-in-zone bars and training load in workout history. History is worked out again from each workout's heart-rate readings with the zones you have set now. A maximum heart rate you set also replaces 220 minus your age in the calorie, strain and exercise-minute estimates, and is used for new VO₂ max estimates.")
                     .font(.footnote).foregroundStyle(.secondary)
                 NavigationLink {
                     HealthSourcesView(focus: .heartRate)

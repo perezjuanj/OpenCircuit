@@ -13,7 +13,7 @@ final class VO2MaxIndoorEstimateTests: XCTestCase {
     private func treadmillRun(minutes: Int = 20, sport: WorkoutSportType = .runningIndoor,
                               cadence: (Int) -> Int = { _ in 160 }, heartRate: (Int) -> Int = { _ in 160 },
                               strideMeters: Double = 1.25, typed: Bool = true, incline: Double? = nil,
-                              age: Int? = 40, restingHR: Double? = 60,
+                              age: Int? = 40, manualMaxHR: Int? = nil, restingHR: Double? = 60,
                               noStepsDuring: ClosedRange<Int>? = nil) -> VO2MaxEstimate.IndoorInput {
         let seconds = minutes * 60
         var steps: [WorkoutStepDelta] = []
@@ -29,7 +29,7 @@ final class VO2MaxIndoorEstimateTests: XCTestCase {
         return .init(sport: sport, start: t0, end: t0.addingTimeInterval(Double(seconds)),
                      activeSeconds: Double(seconds), heartRate: hr, steps: steps,
                      typedDistance: typed ? (total > 0 ? Double(total) * strideMeters : 3_000) : nil, inclinePercent: incline,
-                     age: age, restingHR: restingHR)
+                     age: age, manualMaxHR: manualMaxHR, restingHR: restingHR)
     }
 
     private func skip(_ input: VO2MaxEstimate.IndoorInput) -> VO2MaxEstimate.SkipReason? {
@@ -50,6 +50,18 @@ final class VO2MaxIndoorEstimateTests: XCTestCase {
         XCTAssertEqual(e.vo2Max, 3.5 + (cost - 3.5) * (180 - 60) / (160 - 60), accuracy: 0.0001)
         XCTAssertEqual(e.maxHRSource, .ageFormula)
         XCTAssertEqual(e.segmentStart, t0.addingTimeInterval(4 * 60), "the outdoor warm-up rule applies")
+    }
+
+    func testATypedMaxHRReplacesTheAgeFormulaIndoorsToo() throws {
+        for (typedMax, expected, source) in [(195, 195.0, VO2MaxEstimate.MaxHRSource.manual), (170, 170, .manual), (99, 180, .ageFormula)] {
+            let outcome = VO2MaxEstimate.estimateIndoor(treadmillRun(cadence: { _ in 156 }, manualMaxHR: typedMax))
+            guard case .estimate(let e) = outcome else { return XCTFail("expected an estimate, got \(outcome)") }
+            XCTAssertEqual(e.maxHRSource, source)
+            XCTAssertEqual(e.maxHR, expected)
+            XCTAssertEqual(e.vo2Max, 3.5 + 39 * (expected - 60) / 100, accuracy: 0.0001)
+        }
+        XCTAssertEqual(skip(treadmillRun(cadence: { _ in 156 }, age: nil)), .noAge)
+        XCTAssertNil(skip(treadmillRun(cadence: { _ in 156 }, age: nil, manualMaxHR: 195)))
     }
 
     func testTheTypedInclineIsTheGrade() throws {
@@ -90,7 +102,7 @@ final class VO2MaxIndoorEstimateTests: XCTestCase {
         var input = treadmillRun(minutes: 14)
         input = .init(sport: input.sport, start: input.start, end: input.end, activeSeconds: 8 * 60,
                       heartRate: input.heartRate, steps: input.steps, typedDistance: input.typedDistance,
-                      inclinePercent: nil, age: 40, restingHR: 60)
+                      inclinePercent: nil, age: 40, manualMaxHR: nil, restingHR: 60)
         XCTAssertEqual(skip(input), .tooShort)
     }
 
@@ -98,7 +110,7 @@ final class VO2MaxIndoorEstimateTests: XCTestCase {
 
     func testTheOutdoorEstimateStillRefusesAnIndoorRunAndStillNamesTheRouteAsItsSpeed() throws {
         let indoor = VO2MaxEstimate.Input(sport: .runningIndoor, start: t0, end: t0.addingTimeInterval(1_200),
-                                          heartRate: [], route: [], age: 40, restingHR: 60)
+                                          heartRate: [], route: [], age: 40, manualMaxHR: nil, restingHR: 60)
         XCTAssertEqual(VO2MaxEstimate.estimate(indoor), .skipped(.notAnOutdoorRun))
         // A steady outdoor run (fix every 5 s at 200 m/min, HR 160 every 10 s).
         let route = stride(from: 0, through: 1_200, by: 5).map {
@@ -106,7 +118,7 @@ final class VO2MaxIndoorEstimateTests: XCTestCase {
         }
         let hr = stride(from: 0, to: 1_200, by: 10).map { HRSample(bpm: 160, start: t0.addingTimeInterval(Double($0))) }
         let outdoor = VO2MaxEstimate.Input(sport: .runningOutdoor, start: t0, end: t0.addingTimeInterval(1_200),
-                                           heartRate: hr, route: route, age: 40, restingHR: 60)
+                                           heartRate: hr, route: route, age: 40, manualMaxHR: nil, restingHR: 60)
         guard case .estimate(let e) = VO2MaxEstimate.estimate(outdoor) else { return XCTFail("expected an estimate") }
         XCTAssertEqual(e.speedSource, .gpsRoute)
         XCTAssertEqual(e.speed, 200, accuracy: 0.001)

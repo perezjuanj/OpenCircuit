@@ -173,6 +173,7 @@ final class VO2MaxEstimateTests: XCTestCase {
                      verticalAccuracy: Double = 5,
                      gpsGap: ClosedRange<Double>? = nil,              // minutes with no fixes
                      age: Int? = 40,
+                     manualMaxHR: Int? = nil,
                      restingHR: Double? = 60) -> VO2MaxEstimate.Input {
         let seconds = Int(minutes * 60)
         var route: [VO2MaxEstimate.RoutePoint] = []
@@ -189,7 +190,7 @@ final class VO2MaxEstimateTests: XCTestCase {
             HRSample(bpm: heartRate(Double($0) / 60), start: t0.addingTimeInterval(Double($0)))
         }
         return .init(sport: sport, start: t0, end: t0.addingTimeInterval(Double(seconds)),
-                     heartRate: hr, route: route, age: age, restingHR: restingHR)
+                     heartRate: hr, route: route, age: age, manualMaxHR: manualMaxHR, restingHR: restingHR)
     }
 
     private func estimate(_ input: VO2MaxEstimate.Input,
@@ -247,6 +248,46 @@ final class VO2MaxEstimateTests: XCTestCase {
         XCTAssertEqual(e.vo2Max, 55.5, accuracy: 1e-6)
     }
 
+    // MARK: The typed maximum (Heart Rate Zones, decision 137)
+
+    func testATypedMaxHRReplacesTheAgeFormula() {
+        //   VO₂max = 3.5 + 40 × (195 − 60) / (160 − 60) = 3.5 + 54 = 57.5 (the formula's 180 gives 51.5)
+        guard let e = estimate(syntheticRun(manualMaxHR: 195)) else { return }
+        XCTAssertEqual(e.maxHRSource, .manual)
+        XCTAssertEqual(e.maxHR, 195, accuracy: 1e-9)
+        XCTAssertEqual(e.vo2Max, 57.5, accuracy: 1e-6)
+    }
+
+    func testATypedMaxHRBelowTheAgeFormulaIsStillUsed() {
+        //   VO₂max = 3.5 + 40 × (170 − 60) / (160 − 60) = 3.5 + 44 = 47.5
+        guard let e = estimate(syntheticRun(manualMaxHR: 170)) else { return }
+        XCTAssertEqual(e.maxHRSource, .manual)
+        XCTAssertEqual(e.maxHR, 170, accuracy: 1e-9)
+        XCTAssertEqual(e.vo2Max, 47.5, accuracy: 1e-6)
+    }
+
+    func testARunThatWentPastTheTypedMaxHRUsesWhatTheRunReached() {
+        guard let e = estimate(syntheticRun(heartRate: { $0 >= 18 ? 190 : 160 }, manualMaxHR: 185)) else { return }
+        XCTAssertEqual(e.maxHRSource, .observed)
+        XCTAssertEqual(e.maxHR, 190, accuracy: 1e-9)
+        XCTAssertEqual(e.vo2Max, 55.5, accuracy: 1e-6)
+    }
+
+    func testAnOutOfRangeTypedMaxHRIsAutomatic() {
+        for bad in [0, 99, 231] {
+            guard let e = estimate(syntheticRun(manualMaxHR: bad)) else { return }
+            XCTAssertEqual(e.maxHRSource, .ageFormula, "\(bad)")
+            XCTAssertEqual(e.vo2Max, 51.5, accuracy: 1e-6, "\(bad)")
+        }
+    }
+
+    func testATypedMaxHRNeedsNoAge() {
+        guard let e = estimate(syntheticRun(age: nil, manualMaxHR: 195)) else { return }
+        XCTAssertEqual(e.vo2Max, 57.5, accuracy: 1e-6)
+        XCTAssertEqual(skipReason(syntheticRun(age: nil)), .noAge)
+        XCTAssertEqual(skipReason(syntheticRun(age: nil, manualMaxHR: 99)), .noAge)
+    }
+
     func testTheEvenestSegmentWins() {
         // Minutes 0–10 alternate 190/210 m/min (CV = 10/200 = 5 %, steady enough); from minute 10 a
         // dead-even 180 m/min (CV 0) — the even stretch is chosen.
@@ -287,7 +328,7 @@ final class VO2MaxEstimateTests: XCTestCase {
         let pause = t0.addingTimeInterval(2 * 60) ..< t0.addingTimeInterval(7 * 60)
         return .init(sport: run.sport, start: run.start, end: run.end,
                      heartRate: run.heartRate.filter { !pause.contains($0.start) },
-                     route: run.route, age: 40, restingHR: 60)
+                     route: run.route, age: 40, manualMaxHR: nil, restingHR: 60)
     }
 
     func testAPausedRunIsEstimatedFromItsRunningMinutesOnly() {
@@ -321,12 +362,12 @@ final class VO2MaxEstimateTests: XCTestCase {
     func testMissingInputsAreSkippedNotDefaulted() {
         var noGPS = syntheticRun()
         noGPS = .init(sport: noGPS.sport, start: noGPS.start, end: noGPS.end,
-                      heartRate: noGPS.heartRate, route: [], age: 40, restingHR: 60)
+                      heartRate: noGPS.heartRate, route: [], age: 40, manualMaxHR: nil, restingHR: 60)
         XCTAssertEqual(skipReason(noGPS), .noGPS)
 
         var noHR = syntheticRun()
         noHR = .init(sport: noHR.sport, start: noHR.start, end: noHR.end,
-                     heartRate: [], route: noHR.route, age: 40, restingHR: 60)
+                     heartRate: [], route: noHR.route, age: 40, manualMaxHR: nil, restingHR: 60)
         XCTAssertEqual(skipReason(noHR), .noHeartRate)
 
         XCTAssertEqual(skipReason(syntheticRun(age: nil)), .noAge)

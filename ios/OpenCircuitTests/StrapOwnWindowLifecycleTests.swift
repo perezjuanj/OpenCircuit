@@ -265,6 +265,7 @@ private final class OwnHRStore: StrapWorkoutHRStore {
 @MainActor
 private final class OwnVO2Inputs: StrapVO2MaxProviding {
     func userSetAge() -> Int? { 40 }
+    func userSetMaxHR() -> Int? { nil }
     func restingHR(workoutStart: Date, workoutEnd: Date) -> Double? { 60 }
     func save(_ estimate: VO2MaxEstimate.Estimate, workoutEnd: Date, timeline: SyncDeviceID) async -> VO2MaxHealthWriter.Status { .saved }
 }

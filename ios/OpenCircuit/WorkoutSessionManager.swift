@@ -836,7 +836,8 @@ final class WorkoutSessionManager: NSObject {
                 sport: summary.sport, timeline: .ringConn, start: summary.startDate, end: summary.endDate,
                 activeSeconds: activeSeconds, activeSegments: activeSegments, steps: indoor.log,
                 stride: indoor.stride, stepsInterrupted: false,
-                heartRate: agg.collectedSamples, age: VO2MaxInputs.userSetAge(), restingHR: restingHR),
+                heartRate: agg.collectedSamples, age: VO2MaxInputs.userSetAge(),
+                manualMaxHR: VO2MaxInputs.userSetMaxHR(), restingHR: restingHR),
                 workoutSaved: waitsForPrompt ? nil : saved,
                 health: IndoorRunHealthWriter(), calibrations: IndoorStrideCalibrations())
             indoorRun = finish
@@ -900,7 +901,7 @@ final class WorkoutSessionManager: NSObject {
 
     /// The inputs `VO2MaxEstimate` needs, gathered from this session: the GPS fixes as cumulative
     /// distance (the same running sum as `distanceMeters`), the age only if the user set one (the
-    /// profile's 35 placeholder is not an age), and the daily resting HR from the stored history
+    /// profile's 35 placeholder is not an age), the max HR they typed, and the daily resting HR from the stored history
     /// outside this workout's own window.
     private func vo2MaxEstimate(summary: WorkoutSummary, hrSamples: [HRSample],
                                 route: [CLLocation]) -> VO2MaxEstimate.Outcome {
@@ -913,7 +914,8 @@ final class WorkoutSessionManager: NSObject {
         }
         return VO2MaxEstimate.estimate(VO2MaxEstimate.Input(
             sport: summary.sport, start: summary.startDate, end: summary.endDate,
-            heartRate: hrSamples, route: points, age: age, restingHR: restingHR))
+            heartRate: hrSamples, route: points, age: age,
+            manualMaxHR: VO2MaxInputs.userSetMaxHR(), restingHR: restingHR))
     }
 
     /// Discard the session without writing to HealthKit.

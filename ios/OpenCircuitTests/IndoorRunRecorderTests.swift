@@ -149,6 +149,7 @@ private final class HRStore: StrapWorkoutHRStore {
 @MainActor
 private final class VO2Inputs: StrapVO2MaxProviding {
     func userSetAge() -> Int? { 40 }
+    func userSetMaxHR() -> Int? { 195 }
     func restingHR(workoutStart: Date, workoutEnd: Date) -> Double? { 60 }
     func save(_ estimate: VO2MaxEstimate.Estimate, workoutEnd: Date, timeline: SyncDeviceID) async -> VO2MaxHealthWriter.Status { .saved }
 }
@@ -485,14 +486,14 @@ final class IndoorRunRecorderTests: XCTestCase {
 
     // MARK: Indoor VO₂ max (84g)
 
-    private func steadyInputs(sport: WorkoutSportType = .runningIndoor) -> IndoorRunInputs {
+    private func steadyInputs(sport: WorkoutSportType = .runningIndoor, manualMaxHR: Int? = nil) -> IndoorRunInputs {
         var log = WorkoutStepLog()
         for s in stride(from: 10, through: 1_200, by: 10) { log.add(26, at: at(Double(s) - 0.5)) }   // 156 spm
         let hr = stride(from: 0, to: 1_200, by: 10).map { HRSample(bpm: 160, start: at(Double($0))) }
         return IndoorRunInputs(sport: sport, timeline: timeline, start: t0, end: at(1_200), activeSeconds: 1_200,
                                activeSegments: [DateInterval(start: t0, end: at(1_200))], steps: log,
                                stride: IndoorStride(meters: 1.17, source: .height), stepsInterrupted: false,
-                               heartRate: hr, age: 40, restingHR: 60)
+                               heartRate: hr, age: 40, manualMaxHR: manualMaxHR, restingHR: 60)
     }
 
     func testTheIndoorVO2MaxIsComputedFromTheTypedDistanceAndInclineAndWrittenWithTheTreadmillMethod() async throws {
@@ -512,6 +513,16 @@ final class IndoorRunRecorderTests: XCTestCase {
         XCTAssertEqual(finish.vo2MaxHealthStatus, .saved)
         XCTAssertEqual(IndoorRunHealthWriter.indoorVO2MaxMethod,
                        "ACSM running equation + Swain %HRR (estimate), treadmill distance + steps")
+    }
+
+    func testATypedMaxHRReachesTheIndoorVO2Max() async {
+        let finish = IndoorRunFinish(inputs: steadyInputs(manualMaxHR: 195), workoutSaved: true, health: IndoorHealth(),
+                                     calibrations: IndoorStrideCalibrations(defaults()))
+        finish.submit(typedMeters: 3_900, inclinePercent: nil)
+        await finish.writeTask?.value
+        guard case .estimate(let e)? = finish.vo2MaxOutcome else { return XCTFail("expected an estimate") }
+        XCTAssertEqual(e.maxHR, 195)
+        XCTAssertEqual(e.maxHRSource, .manual)
     }
 
     func testAWorkoutHealthRefusedGetsNoIndoorWritesAtAll() async {
