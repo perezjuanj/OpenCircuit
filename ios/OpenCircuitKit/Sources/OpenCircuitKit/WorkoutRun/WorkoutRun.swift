@@ -149,13 +149,19 @@ public struct WorkoutRun: Equatable, Sendable {
 
     /// `lastWeights`: the last logged weight per exercise id (from earlier workouts' logs). A row starts
     /// from it, else from the saved workout's weight, else no weight ("Add weight"), never a guess (132f).
+    /// A row with per-set targets starts each set from its own planned entry instead (135e), and a row
+    /// whose text said bodyweight starts without a weight.
     public init(rows: [Row], lastWeights: [String: WorkoutWeight] = [:]) {
         self.rows = rows
         current = 0
         var drafts: [UUID: Draft] = [:]
         for row in rows {
-            drafts[row.id] = Draft(weight: lastWeights[row.item.exerciseId] ?? row.item.weight,
-                                   reps: row.item.reps, seconds: row.item.holdSeconds)
+            let item = row.item
+            var weight = item.bodyweight == true ? nil : (lastWeights[item.exerciseId] ?? item.weight)
+            if let planned = item.perSetWeights?.first, let w = planned { weight = w }
+            var reps = item.reps
+            if let planned = item.perSetReps?.first { reps = planned }
+            drafts[row.id] = Draft(weight: weight, reps: reps, seconds: item.holdSeconds)
         }
         self.drafts = drafts
         if rows.isEmpty || nextPosition(from: 0) == nil { phase = .allDone } else { current = nextPosition(from: 0)! }
@@ -357,6 +363,19 @@ public struct WorkoutRun: Equatable, Sendable {
     private mutating func record(_ entry: WorkoutLoggedSet, before: Snapshot) {
         undoStack.append(before)
         logged.append(entry)
+        // The next set of a per-set row starts from its own planned entry (135e); a nil entry keeps
+        // the draft (what was just lifted), as a flat row always did.
+        if let row = rows.first(where: { $0.id == entry.rowId }) {
+            let next = done(row.id) + 1
+            if next <= row.item.sets {
+                if let planned = row.item.perSetWeights, next - 1 < planned.count, let w = planned[next - 1] {
+                    drafts[row.id]?.weight = w
+                }
+                if let planned = row.item.perSetReps, next - 1 < planned.count {
+                    drafts[row.id]?.reps = planned[next - 1]
+                }
+            }
+        }
     }
 
     /// After a logged set: rest (unless it was the last set left, or the rest is 0), then the next set.

@@ -30,6 +30,8 @@ struct WorkoutEditorView: View {
     @State private var askedOptions = false
     @State private var built = false
     @State private var readOnce = false
+    /// Several notices collapse to two with "and N more" (round 2): they never bury the plan.
+    @State private var noticesExpanded = false
     @FocusState private var naming: Bool
 
     init(model: @autoclosure @escaping () -> WorkoutEditorModel, initialMessage: String? = nil,
@@ -122,9 +124,18 @@ struct WorkoutEditorView: View {
         }
         .sheet(item: $swapping) { item in
             NavigationStack {
-                SwapExerciseView(offers: model.swapOffers(for: item)) { exercise in
-                    model.swap(item, to: exercise)
-                    swapping = nil
+                if library.exercise(item.exerciseId) == nil {
+                    // A row kept as written (135g): closest matches first, then the whole bank; the
+                    // person's sets, reps, weights and rest stay as they wrote them.
+                    PickExerciseView(query: item.savedName) { exercise in
+                        model.pick(item, exercise: exercise)
+                        swapping = nil
+                    }
+                } else {
+                    SwapExerciseView(offers: model.swapOffers(for: item)) { exercise in
+                        model.swap(item, to: exercise)
+                        swapping = nil
+                    }
                 }
             }
         }
@@ -178,7 +189,12 @@ struct WorkoutEditorView: View {
             }
             if !readOnce, let initialMessage, !initialMessage.isEmpty {
                 readOnce = true
-                await model.read(initialMessage, with: reader)
+                if ExactWorkoutMatch.isExact(initialMessage, bank: library.exercises) {
+                    // The exact path (135): plain Swift, works without the model, after the bank loaded.
+                    model.buildExact(initialMessage)
+                } else {
+                    await model.read(initialMessage, with: reader)
+                }
             }
         }
     }
@@ -299,6 +315,24 @@ struct WorkoutEditorView: View {
         }
         if model.lowRecoveryNote && model.reading != .reading {
             Text(WorkoutBuilderCopy.lowRecoveryLine).font(.subheadline).foregroundStyle(.secondary)
+        }
+        // How a typed list was read (135h, 135j): clamps, unread fragments, a count mismatch.
+        // Several notices never bury the plan (round 2): the first two show, the rest expand.
+        let shownNotices = noticesExpanded ? model.exactNotices : Array(model.exactNotices.prefix(2))
+        ForEach(shownNotices, id: \.self) { line in
+            Text(line).font(.subheadline).foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if !noticesExpanded, model.exactNotices.count > 2 {
+            Button {
+                noticesExpanded = true
+            } label: {
+                Text(WorkoutBuilderCopy.moreNotices(model.exactNotices.count - 2))
+                    .font(.subheadline)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.orange)
+            .accessibilityHint(WorkoutBuilderCopy.moreNoticesHint)
         }
     }
 
@@ -423,7 +457,9 @@ struct WorkoutRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(library.name(of: item)).font(.headline).foregroundStyle(.primary)
                 if exercise == nil {
-                    Text(WorkoutBuilderCopy.unknownExercise).font(.caption).foregroundStyle(.secondary)
+                    // Visible, never silent (135g): the row wasn't matched, and the arrows pick one.
+                    Text(WorkoutBuilderCopy.unknownExercise).font(.caption).foregroundStyle(.orange)
+                    Text(WorkoutBuilderCopy.unmatchedPickHint).font(.caption).foregroundStyle(.secondary)
                 }
                 detailLine
                 Text(WorkoutBuilderCopy.restLine(item.restSeconds)).font(.subheadline).foregroundStyle(.secondary)
@@ -447,14 +483,14 @@ struct WorkoutRowView: View {
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(WorkoutBuilderCopy.swap(library.name(of: item)))
-        .disabled(exercise == nil)
     }
 
     @ViewBuilder
     private var detailLine: some View {
         let sets = WorkoutBuilderCopy.setsLine(item)
-        if let weight = item.weight {
-            Text("\(sets), \(WorkoutBuilderCopy.weightText(weight, unit: unit))").font(.subheadline).foregroundStyle(.secondary)
+        if let weight = WorkoutBuilderCopy.weightLine(item, unit: unit) {
+            // One weight, per-set weights ("30/30/25 kg", 135b) or a stated bodyweight.
+            Text("\(sets), \(weight)").font(.subheadline).foregroundStyle(.secondary)
         } else if exercise?.takesWeight == true {
             (Text("\(sets), ") + Text(WorkoutBuilderCopy.addWeight).foregroundStyle(Theme.accent))
                 .font(.subheadline).foregroundStyle(.secondary)

@@ -119,7 +119,8 @@ struct WorkoutPageView: View {
 
     private func details(_ item: WorkoutItem) -> String {
         var parts = [WorkoutBuilderCopy.setsLine(item)]
-        if let weight = item.weight { parts.append(WorkoutBuilderCopy.weightText(weight, unit: unit)) }
+        // One weight, per-set weights ("30/30/25 kg", 135b) or a stated bodyweight.
+        if let weight = WorkoutBuilderCopy.weightLine(item, unit: unit) { parts.append(weight) }
         parts.append(WorkoutBuilderCopy.restLine(item.restSeconds))
         return parts.joined(separator: " · ") // i18n: machine
     }

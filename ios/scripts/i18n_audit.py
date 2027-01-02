@@ -440,6 +440,8 @@ MACHINE = {
     KIT + 'SyncDevice.swift': 'device identity keys',
     KIT + 'Wearable.swift': 'brand names',
     KIT + 'MachineFormat.swift': 'the machine formatter itself',
+    KIT + 'WorkoutBuilder/ExactWorkoutText.swift': 'the exact-path reader: keyword tables in all six languages are the typed message\u2019s own words, parsed and never shown (decision 135l)',
+    KIT + 'WorkoutBuilder/ExactWorkoutMatch.swift': 'the exact-path matcher: alias keys and bank ids are matching data, never shown (decision 135f)',
 }
 # Never localized and never edited here (99f).
 SKIP = ['OpenCircuitKit/Sources/ZeppKit', 'OpenCircuitKit/Sources/ZeppAccountKit',

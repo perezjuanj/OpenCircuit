@@ -40,8 +40,17 @@ public struct WorkoutItem: Codable, Equatable, Hashable, Identifiable, Sendable 
     /// Seconds held per set, or nil for reps.
     public var holdSeconds: Int?
     public var restSeconds: Int
-    /// nil = no weight yet ("Add weight"), never a guessed number.
+    /// nil = no weight yet ("Add weight"), never a guessed number. For a row with per-set weights it
+    /// mirrors the last stated set, so "new workouts start from it" (131k) keeps working (135d).
     public var weight: WorkoutWeight?
+    /// A weight per set (decision 135b), from a typed workout ("set 1-2 at 30 kg, set 3 at 25 kg") or
+    /// the row editor. nil entries are sets the text gave no weight. nil = one weight for every set.
+    public var perSetWeights: [WorkoutWeight?]?
+    /// Reps per set ("12/10/8"); `reps` mirrors the last entry. nil = the same reps every set.
+    public var perSetReps: [Int]?
+    /// true = the person SAID bodyweight: the row never asks to "Add weight", whatever the exercise's
+    /// gear tag says (135b). nil = not stated (older rows decode to nil and encode as before).
+    public var bodyweight: Bool?
 
     public init(id: UUID = UUID(), exerciseId: String, savedName: String, sets: Int, reps: Int?,
                 holdSeconds: Int?, restSeconds: Int, weight: WorkoutWeight? = nil) {

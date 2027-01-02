@@ -80,8 +80,8 @@ extension WorkoutRequestReadingGlue {
 
     // MARK: The whole request, without the model
 
-    private static let sorenessNeedles = [
-        "hurt", "sore", "pain", "ache", "aching", "injur", "bad ", "bugging", "tight", "tweaked", "sensitive", "protect",
+    static let sorenessNeedles = [
+        "hurt", "sore", "pain", "ache", "aching", "injur", "bad ", "bugging", "acting", "tight", "tweaked", "sensitive", "protect",
         "careful", "easy on", "weh", "schmerz", "verletz", "schon", "duele", "dolor", "lesion", "molest", "cuidar",
         "mal ", "douleur", "bless", "menager", "male ", "dolore", "infortun", "fastidio", "doi", "doendo", "dor ",
         "lesao", "machuc", "poupar",

@@ -19,9 +19,14 @@ struct WorkoutRowEditor: View {
     @State private var weight: WeightDraft
     @State private var repsText: String
     @State private var repsProblem: TypedValue.Problem?
+    /// One draft per set for a row with per-set weights (135b); empty otherwise.
+    @State private var perSetWeights: [WeightDraft]
+    /// One text per set for a row with per-set reps; empty otherwise.
+    @State private var perSetRepsTexts: [String]
+    @State private var perSetRepsProblem: TypedValue.Problem?
     @FocusState private var focus: Field?
 
-    private enum Field { case reps, weight }
+    private enum Field: Hashable { case reps, weight, perSetWeight(Int), perSetReps(Int) }
 
     init(item: WorkoutItem, unit: WeightUnit, onSave: @escaping (WorkoutItem) -> Void, onRemove: @escaping () -> Void) {
         self.original = item
@@ -31,6 +36,10 @@ struct WorkoutRowEditor: View {
         _item = State(initialValue: item)
         _weight = State(initialValue: WeightDraft(saved: item.weight, unit: unit, locale: .current))
         _repsText = State(initialValue: item.reps.map(String.init) ?? "")
+        _perSetWeights = State(initialValue: (item.perSetWeights ?? []).map {
+            WeightDraft(saved: $0, unit: unit, locale: .current)
+        })
+        _perSetRepsTexts = State(initialValue: (item.perSetReps ?? []).map(String.init))
     }
 
     private var exercise: Exercise? { library.exercise(item.exerciseId) }
@@ -58,6 +67,23 @@ struct WorkoutRowEditor: View {
                         LabeledContent(WorkoutBuilderCopy.hold, value: WorkoutBuilderCopy.seconds(hold))
                     }
                     .frame(minHeight: 44)
+                } else if item.perSetReps != nil {
+                    // Per-set reps (135b): each set has its own target.
+                    ForEach(perSetRepsTexts.indices, id: \.self) { i in
+                        LabeledContent(WorkoutBuilderCopy.setField(i + 1)) {
+                            TextField(WorkoutBuilderCopy.reps, text: $perSetRepsTexts[i])
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                                .focused($focus, equals: .perSetReps(i))
+                                .onSubmit { commitPerSetReps(i) }
+                                .accessibilityLabel("\(WorkoutBuilderCopy.reps), \(WorkoutBuilderCopy.setField(i + 1))") // i18n: machine
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    if let perSetRepsProblem {
+                        Text(WorkoutBuilderCopy.repsProblem(perSetRepsProblem)).font(.footnote).foregroundStyle(.orange)
+                    }
+                    Text(WorkoutBuilderCopy.differentRepsFootnote).font(.footnote).foregroundStyle(.secondary)
                 } else {
                     LabeledContent(WorkoutBuilderCopy.reps) {
                         TextField(WorkoutBuilderCopy.reps, text: $repsText)
@@ -77,8 +103,33 @@ struct WorkoutRowEditor: View {
                 }
                 .frame(minHeight: 44)
             }
-            if exercise?.takesWeight == true || item.weight != nil {
+            if item.perSetWeights != nil {
+                // Per-set weights (135b): each set has its own, shown and edited one per set.
                 Section {
+                    ForEach(perSetWeights.indices, id: \.self) { i in
+                        LabeledContent("\(WorkoutBuilderCopy.setField(i + 1)) · \(WorkoutBuilderCopy.weightField(perSetWeights[i].unit))") { // i18n: machine
+                            TextField(WorkoutBuilderCopy.addWeight, text: $perSetWeights[i].text)
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .focused($focus, equals: .perSetWeight(i))
+                                .onSubmit { commitPerSetWeight(i) }
+                                .accessibilityLabel("\(WorkoutBuilderCopy.weightField(perSetWeights[i].unit)), \(WorkoutBuilderCopy.setField(i + 1))") // i18n: machine
+                        }
+                        .frame(minHeight: 44)
+                        if let problem = perSetWeights[i].problem {
+                            Text(WorkoutBuilderCopy.weightProblem(problem)).font(.footnote).foregroundStyle(.orange)
+                        }
+                    }
+                } footer: {
+                    Text(WorkoutBuilderCopy.differentWeightsFootnote)
+                }
+            } else if exercise?.takesWeight == true || item.weight != nil || item.bodyweight == true {
+                Section {
+                    if item.bodyweight == true {
+                        // The text said bodyweight (135b): no weight is asked for; typing one replaces it.
+                        LabeledContent(WorkoutBuilderCopy.weight, value: WorkoutBuilderCopy.bodyweight)
+                            .frame(minHeight: 44)
+                    }
                     LabeledContent(WorkoutBuilderCopy.weightField(weight.unit)) {
                         TextField(WorkoutBuilderCopy.addWeight, text: $weight.text)
                             .keyboardType(.decimalPad)
@@ -114,18 +165,32 @@ struct WorkoutRowEditor: View {
         .navigationDestination(for: ExerciseRoute.self) { ExercisePageView(exerciseId: $0.id) }
         // Focus loss saves the field that lost it.
         .onChange(of: focus) { old, _ in
-            if old == .reps { commitReps() }
-            if old == .weight { commitWeight() }
+            switch old {
+            case .reps: commitReps()
+            case .weight: commitWeight()
+            case .perSetWeight(let i): commitPerSetWeight(i)
+            case .perSetReps(let i): commitPerSetReps(i)
+            case nil: break
+            }
         }
         // The unit setting flipped while this screen is open: save or clear first.
         .onChange(of: unit) { _, newUnit in
-            item.weight = weight.unitChanged(to: newUnit, locale: locale)
+            if item.perSetWeights != nil {
+                for i in perSetWeights.indices { _ = perSetWeights[i].unitChanged(to: newUnit, locale: locale) }
+                syncPerSetWeights()
+            } else {
+                item.weight = weight.unitChanged(to: newUnit, locale: locale)
+            }
         }
+        // More or fewer sets: the per-set lists follow (new sets start without a weight).
+        .onChange(of: item.sets) { _, sets in resizePerSet(to: sets) }
         .onChange(of: item) { _, new in onSave(new) }
-        // Leaving the screen saves both drafts.
+        // Leaving the screen saves every draft.
         .onDisappear {
             commitReps()
             commitWeight()
+            for i in perSetWeights.indices { commitPerSetWeight(i) }
+            for i in perSetRepsTexts.indices { commitPerSetReps(i) }
             onSave(item)
         }
     }
@@ -143,7 +208,117 @@ struct WorkoutRowEditor: View {
     }
 
     private func commitWeight() {
-        item.weight = weight.commit(locale: locale)
+        guard item.perSetWeights == nil else { return }
+        let committed = weight.commit(locale: locale)
+        item.weight = committed
+        // A typed weight on a stated-bodyweight row replaces the statement (the person decides).
+        if committed != nil { item.bodyweight = nil }
+    }
+
+    // MARK: Per set (135b)
+
+    private func commitPerSetWeight(_ i: Int) {
+        guard i < perSetWeights.count else { return }
+        _ = perSetWeights[i].commit(locale: locale)
+        syncPerSetWeights()
+    }
+
+    /// The item's per-set list and its flat mirror (the last stated set, 135d) from the drafts.
+    /// Clearing EVERY per-set field leaves per-set mode: the row returns to one weight field and
+    /// the saved file can return to version 1 (review nit).
+    private func syncPerSetWeights() {
+        guard item.perSetWeights != nil else { return }
+        let list = perSetWeights.map(\.saved)
+        if list.allSatisfy({ $0 == nil }) {
+            item.perSetWeights = nil
+            item.weight = nil
+            return
+        }
+        item.perSetWeights = list
+        item.weight = list.compactMap { $0 }.last
+    }
+
+    private func commitPerSetReps(_ i: Int) {
+        guard var list = item.perSetReps, i < perSetRepsTexts.count else { return }
+        switch TypedValue.reps(perSetRepsTexts[i], locale: locale) {
+        case .success(let reps):
+            while list.count <= i { list.append(reps) }
+            list[i] = reps
+            item.perSetReps = list
+            item.reps = list.last
+            perSetRepsProblem = nil
+        case .failure(let p):
+            perSetRepsProblem = p
+            if i < list.count { perSetRepsTexts[i] = String(list[i]) }
+        }
+    }
+
+    /// More or fewer sets: the per-set lists keep their stated sets; new sets start without a weight
+    /// (never a guess) and with the last stated reps.
+    private func resizePerSet(to sets: Int) {
+        guard sets >= 1 else { return }
+        if item.perSetWeights != nil {
+            while perSetWeights.count < sets {
+                perSetWeights.append(WeightDraft(saved: nil, unit: weight.unit, locale: locale))
+            }
+            if perSetWeights.count > sets { perSetWeights.removeLast(perSetWeights.count - sets) }
+            syncPerSetWeights()
+        }
+        if var reps = item.perSetReps {
+            while reps.count < sets { reps.append(reps.last ?? 10) }
+            if reps.count > sets { reps.removeLast(reps.count - sets) }
+            item.perSetReps = reps
+            item.reps = reps.last
+            perSetRepsTexts = reps.map(String.init)
+        }
+    }
+}
+
+/// Picking the exercise a kept-as-written row means (135g): the closest matches first (the person's
+/// words decide the ranking, their equipment word breaking ties), then the whole bank, searchable.
+/// Picking never changes their sets, reps, weights or rest.
+struct PickExerciseView: View {
+    let query: String
+    var onPick: (Exercise) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var library = ExerciseLibrary.shared
+    @State private var search = ""
+
+    private func matches(_ e: Exercise) -> Bool {
+        search.isEmpty || e.name(in: library.language).localizedCaseInsensitiveContains(search)
+            || e.name.localizedCaseInsensitiveContains(search)
+    }
+
+    var body: some View {
+        let closest = ExactWorkoutMatch.closest(to: query, bank: library.exercises,
+                                                language: library.language, limit: 5).filter(matches)
+        let all = library.exercises.filter(matches)
+            .sorted { $0.name(in: library.language).localizedCompare($1.name(in: library.language)) == .orderedAscending }
+        List {
+            if !closest.isEmpty {
+                Section(WorkoutBuilderCopy.closestMatches) {
+                    ForEach(closest) { row($0) }
+                }
+            }
+            Section(WorkoutBuilderCopy.allExercises) {
+                ForEach(all) { row($0) }
+            }
+        }
+        .searchable(text: $search, prompt: WorkoutBuilderCopy.searchPrompt)
+        .navigationTitle(WorkoutBuilderCopy.pickTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(WorkoutBuilderCopy.cancel) { dismiss() } } }
+    }
+
+    private func row(_ exercise: Exercise) -> some View {
+        Button { onPick(exercise) } label: {
+            HStack(spacing: 12) {
+                ExerciseStill(exerciseId: exercise.id)
+                Text(exercise.name(in: library.language)).foregroundStyle(.primary)
+                Spacer()
+            }
+            .frame(minHeight: 44)
+        }
     }
 }
 
